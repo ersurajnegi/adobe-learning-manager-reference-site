@@ -137,7 +137,7 @@ const PrimeTrainingCard: React.FC<{
             <div className={styles.bottomBar}>
               <div className={styles.title}>{name}</div>
               <div className={styles.trainingType}>{trainingTypeLabel}</div>
-              {<span className={styles.price}>{"$100"}</span>}
+              {priceLabel && <span className={styles.price}>{priceLabel}</span>}
               <div
                 className={styles.descriptionContainer}
                 onMouseEnter={onMouseEnterHandler}

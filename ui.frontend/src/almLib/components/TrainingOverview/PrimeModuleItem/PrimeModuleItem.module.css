@@ -221,10 +221,6 @@ a.details {
   .title {
     width: 50%;
   }
-  .previewable {
-    width: 50%;
-    justify-content: end;
-  }
 }
 
 .fileSubmissionContainer {

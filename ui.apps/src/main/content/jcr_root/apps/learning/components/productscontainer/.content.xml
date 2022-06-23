@@ -3,4 +3,5 @@
     cq:isContainer="{Boolean}true"
     jcr:primaryType="cq:Component"
     jcr:title="Products Container"
+    jcr:description="Products Container Component"
     componentGroup="Learning - Structure"/>

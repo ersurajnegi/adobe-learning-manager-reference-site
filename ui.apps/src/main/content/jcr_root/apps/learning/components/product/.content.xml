@@ -3,5 +3,6 @@
     granite:rel="skills-image"
     jcr:primaryType="cq:Component"
     jcr:title="Product"
+    jcr:description="Product Component"
     sling:resourceSuperType="core/wcm/components/image/v2/image"
     componentGroup="Learning - Structure"/>

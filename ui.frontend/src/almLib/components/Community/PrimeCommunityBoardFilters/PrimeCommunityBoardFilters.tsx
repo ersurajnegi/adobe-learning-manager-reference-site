@@ -13,12 +13,12 @@ import styles from "./PrimeCommunityBoardFilters.module.css";
 import { useEffect, useRef, useState } from "react";
 import { PrimeDropdown } from "../PrimeDropdown";
 import { DATE_UPDATED } from "../../../utils/constants";
-import {
-  GetTranslation
-} from "../../../utils/translationService";
+import { GetTranslation } from "../../../utils/translationService";
+import { useIntl } from "react-intl";
 
 const PrimeCommunityBoardFilters = (props: any) => {
   const ref = useRef<any>();
+  const { formatMessage } = useIntl();
 
   let defaultSkillFilter = props.selectedSkill;
   const [selectedSkillFilter, setSelectedSkillFilter] =
@@ -92,7 +92,10 @@ const PrimeCommunityBoardFilters = (props: any) => {
             ></PrimeDropdown>
           )}
           <PrimeDropdown
-            label={sortFilterLabel}
+            label={formatMessage({
+              id: "alm.community.board.sortBy",
+              defaultMessage: "Sort by",
+            })}
             optionList={Object.keys(sortFilters)}
             selectedOption={selectedSortFilter}
             optionClickHandler={sortClickHandler}

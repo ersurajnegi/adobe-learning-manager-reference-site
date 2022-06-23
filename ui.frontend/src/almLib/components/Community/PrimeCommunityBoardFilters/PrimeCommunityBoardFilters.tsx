@@ -13,6 +13,9 @@ import styles from "./PrimeCommunityBoardFilters.module.css";
 import { useEffect, useRef, useState } from "react";
 import { PrimeDropdown } from "../PrimeDropdown";
 import { DATE_UPDATED } from "../../../utils/constants";
+import {
+  GetTranslation
+} from "../../../utils/translationService";
 
 const PrimeCommunityBoardFilters = (props: any) => {
   const ref = useRef<any>();
@@ -48,11 +51,6 @@ const PrimeCommunityBoardFilters = (props: any) => {
     }
   }, [skills]);
 
-  const skillFilterLabel = {
-    id: "alm.community.board.skill",
-    defaultMessage: "Skill",
-  };
-
   let defaultSortFilter = DATE_UPDATED;
   const [selectedSortFilter, setSelectedSortFilter] =
     useState(defaultSortFilter);
@@ -87,7 +85,7 @@ const PrimeCommunityBoardFilters = (props: any) => {
         <div ref={ref} className={styles.primeBoardFilters}>
           {showSkillFilter && (
             <PrimeDropdown
-              label={skillFilterLabel}
+              label={GetTranslation("alm.community.board.skills", true)}
               optionList={Object.keys(skillList)}
               selectedOption={selectedSkillFilter}
               optionClickHandler={skillClickHandler}

@@ -66,12 +66,6 @@ const PrimeNotificationContainer = () => {
     showNotifications,
   ]);
 
-  if (isLoading) {
-    return <></>;
-  }
-
-
-
   return (
     <ALMErrorBoundary>
       <div ref={wrapperRef} className={styles.notificationDropdown}>
@@ -94,6 +88,7 @@ const PrimeNotificationContainer = () => {
           <PrimeNotificationList
             notifications={notifications}
             unreadCount={unreadCount}
+            isLoading={isLoading}
             loadMoreNotifications={loadMoreNotifications}
             redirectOverviewPage={redirectOverviewPage}
           />

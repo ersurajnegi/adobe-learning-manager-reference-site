@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Button } from "@adobe/react-spectrum";
 import Calendar from "@spectrum-icons/workflow/Calendar";
 import Location from "@spectrum-icons/workflow/Location";
 import Money from "@spectrum-icons/workflow/Money";
@@ -107,23 +106,21 @@ const PrimeInstanceItem = (props: any) => {
               aria-hidden="true"
             >
               <Money />
-
             </span>
             {getFormattedPrice(price)}
           </p>
         )}
       </div>
       <div className={styles.actionWrapper}>
-        <Button
-          variant="primary"
-          onPress={selectHandler}
-          UNSAFE_className={styles.button}
+        <button
+          onClick={selectHandler}
+          className={`almButton secondary ${styles.button}`}
         >
           {formatMessage({
             id: "alm.instance.see.details",
             defaultMessage: "See details",
           })}
-        </Button>
+        </button>
       </div>
     </li>
   );

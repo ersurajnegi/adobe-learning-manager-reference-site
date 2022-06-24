@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
+import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useIntl } from "react-intl";
 import { PrimeBoard } from "../../../models/PrimeModels";
 import { PrimeCommunityBoard } from "../PrimeCommunityBoard";
@@ -34,17 +34,15 @@ const PrimeCommunityBoardsContainer: React.FC<{
       <div id="load-more-boards" className={styles.loadMoreContainer}>
         {hasMoreItems ? (
           <Provider theme={lightTheme} colorScheme={"light"}>
-            <Button
-              variant="cta"
-              isQuiet
-              onPress={loadMoreBoards}
-              UNSAFE_className={styles.loadMoreButton}
+            <button
+              onClick={loadMoreBoards}
+              className={`almButton secondary ${styles.loadMoreButton}`}
             >
               {formatMessage({
                 id: "alm.community.loadMore",
                 defaultMessage: "Load more",
               })}
-            </Button>
+            </button>
           </Provider>
         ) : (
           ""

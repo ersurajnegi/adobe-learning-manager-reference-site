@@ -36,6 +36,7 @@ import {
   APPROVED,
   CHANGE,
   CLASSROOM,
+  COMPLETED,
   ELEARNING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
@@ -66,6 +67,7 @@ import {
   XLS_SVG,
 } from "../../../utils/inline_svg";
 import {
+  arePrerequisiteEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -109,6 +111,7 @@ const PrimeModuleItem: React.FC<{
   canPlay?: boolean;
   updateFileSubmissionUrl: Function;
   isPartOfLP: boolean;
+  isParentLOEnrolled: boolean;
 }> = (props) => {
   const {
     training,
@@ -120,6 +123,7 @@ const PrimeModuleItem: React.FC<{
     canPlay,
     updateFileSubmissionUrl,
     isPartOfLP = false,
+    isParentLOEnrolled = false,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -131,13 +135,20 @@ const PrimeModuleItem: React.FC<{
 
   useEffect(() => {
     if (showCannotSkipDialog) {
-      almAlert(
-        true,
-        GetTranslation("alm.overview.cannot.skip.ordered.module", true),
-        AlertType.error
+      let messages: string = GetTranslation(
+        "alm.overview.cannot.skip.ordered.module",
+        true
       );
+      if (!arePrerequisiteEnforcedAndCompleted(training)) {
+        messages = GetTranslation(
+          "alm.overview.cannot.skip.prerequisite.module",
+          true
+        );
+      }
+      almAlert(true, messages, AlertType.error);
     }
   }, [almAlert, showCannotSkipDialog]);
+
 
   const config = getALMConfig();
   const locale = config.locale;
@@ -169,7 +180,7 @@ const PrimeModuleItem: React.FC<{
     resource.dateStart && resource.completionDeadline ? true : false;
 
   const durationText = convertSecondsToTimeText(
-    resource.authorDesiredDuration || resource.desiredDuration
+    resource.authorDesiredDuration ?? resource.desiredDuration
   );
 
   const moduleIcon =
@@ -204,6 +215,9 @@ const PrimeModuleItem: React.FC<{
   };
 
   const itemClickHandler = (event: any) => {
+    if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
+      return;
+    }
     if (isEnrolled && !canPlay) {
       setShowCannotSkipDialog(true);
       setTimeout(() => setShowCannotSkipDialog(false), 3000);
@@ -265,7 +279,8 @@ const PrimeModuleItem: React.FC<{
   );
 
   const inputRef = useRef<null | HTMLInputElement>(null);
-  const startFileUpload = () => {
+  const startFileUpload = (event: any) => {
+    event?.stopPropagation();
     (inputRef?.current as HTMLInputElement)?.click();
   };
 
@@ -403,6 +418,7 @@ const PrimeModuleItem: React.FC<{
             id={inputElementId}
             className={styles.uploadFileSubmission}
             onChange={(event: any) => fileSelected(event)}
+            onClick={(event: any) => stopClickPropagation(event)}
             ref={inputRef}
           />
         </span>
@@ -421,7 +437,7 @@ const PrimeModuleItem: React.FC<{
           href={submissionUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={anchorClickHandler}
+          onClick={(event: any) => stopClickPropagation(event)}
         >
           {getSubmissionFileName(submissionUrl)}
         </a>
@@ -430,7 +446,7 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
-  const anchorClickHandler = (event: any) => {
+  const stopClickPropagation = (event: any) => {
     event?.stopPropagation();
   };
 

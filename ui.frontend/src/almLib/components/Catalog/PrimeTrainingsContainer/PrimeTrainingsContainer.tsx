@@ -9,7 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button } from "@adobe/react-spectrum";
 import { useIntl } from "react-intl";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { PrimeTrainingCard } from "../PrimeTrainingCard";
@@ -40,14 +39,9 @@ const PrimeTrainingsContainer: React.FC<{
       {listHtml}
       <div id="load-more-trainings" className={styles.loadMoreContainer}>
         {hasMoreItems ? (
-          <Button
-            variant="cta"
-            isQuiet
-            onPress={loadMoreTraining}
-            UNSAFE_className={styles.loadMoreButton}
-          >
-            Load more
-          </Button>
+          <button onClick={loadMoreTraining} className="almButton secondary">
+            {formatMessage({ id: "alm.community.loadMore" })}
+          </button>
         ) : (
           ""
         )}

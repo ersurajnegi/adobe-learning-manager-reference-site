@@ -10,7 +10,6 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { Button } from "@adobe/react-spectrum";
 import React, { useState } from "react";
 import { useCartPage } from "../../hooks/CartPage/useCartPage";
 import { useCheckoutPage } from "../../hooks/CheckoutPage/useCheckoutPage";
@@ -32,7 +31,6 @@ export default function CheckoutPage() {
 
   // const totalPrice = prices["grand_total"]?.value || 0;
   const [canPlaceOrder, setCanPlaceOrder] = useState(false);
-
 
   const {
     paymentModes,
@@ -76,43 +74,34 @@ export default function CheckoutPage() {
       <h2 className={styles.paymentHeading}>Payment Method</h2>
       {paymentMethods.slice(0, 1).map((paymentMethod) => {
         return (
-          <>
-            <div className={styles.paymentContainer}>
-              <div
-                key={paymentMethod.code}
-                className={styles.paymentModeContainer}
-              >
-                <input
-                  id={paymentMethod.code}
-                  type="radio"
-                  defaultChecked={selectedPaymentMode === paymentMethod.code}
-                  name="paymentMethod"
-                  value={paymentMethod.code}
-                  onChange={() =>
-                    handlePaymentModeSelection(paymentMethod.code)
-                  }
-                />
-                <label htmlFor={paymentMethod.code}>
-                  {paymentMethod.title}
-                </label>
-              </div>
+          <div className={styles.paymentContainer} key={paymentMethod.code}>
+            <div className={styles.paymentModeContainer}>
+              <input
+                id={paymentMethod.code}
+                type="radio"
+                defaultChecked={selectedPaymentMode === paymentMethod.code}
+                name="paymentMethod"
+                value={paymentMethod.code}
+                onChange={() => handlePaymentModeSelection(paymentMethod.code)}
+              />
+              <label htmlFor={paymentMethod.code}>{paymentMethod.title}</label>
             </div>
-          </>
+          </div>
         );
       })}
       <div className={styles.buttonContainer}>
-        <Button
-          variant="cta"
+        <button
           type="button"
-          onPress={placeOrder}
-          isDisabled={shouldShowLoadingIndicator || !canPlaceOrder}
+          onClick={placeOrder}
+          disabled={shouldShowLoadingIndicator || !canPlaceOrder}
+          className={`almButton primary`}
         >
           {shouldShowLoadingIndicator ? (
             <CommerceLoader size="S" />
           ) : (
             "Place Order"
           )}
-        </Button>
+        </button>
       </div>
     </>
   );

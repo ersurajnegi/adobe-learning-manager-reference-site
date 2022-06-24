@@ -32,25 +32,26 @@
   border-radius: 0;
   max-width: 60rem;
   min-height: 7rem;
-  min-width: 18.75rem;
+  min-width: 15rem;
   height: 7rem;
-  padding: 1rem;
+  padding-right: 30px;
   position: relative;
-  top: 18rem;
+  top: 50%;
+  margin-top: -50px;
   font-size: var(----prime-font-size-16);
 }
 
-.error {
+.alertbackdrop .alert .error {
   color: var(--prime-error-color);
 }
 
-.alertIcon {
+.alertbackdrop .alert .alertIcon {
   width: 50px;
   height: 65px;
   margin: 0px 20px;
 }
 
-.success {
+.alertbackdrop .alert .success {
   color: var(--prime-color-primary);
 }
 

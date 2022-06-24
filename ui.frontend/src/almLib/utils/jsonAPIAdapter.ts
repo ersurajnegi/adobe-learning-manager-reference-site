@@ -91,7 +91,7 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
         isList = true;
       }
     }
-  } else {
+  } else if (data) {
     if (data["type"] === "searchResult") {
       data = jsonApiResponse.included.filter(
         (item: { type: any }) => item.type === "learningObject"
@@ -104,7 +104,8 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   const retval: any = {};
   if (dataType) {
     retval[
-      `${dataType === "searchResult" ? "learningObject" : dataType}${isList ? "List" : ""
+      `${dataType === "searchResult" ? "learningObject" : dataType}${
+        isList ? "List" : ""
       }`
     ] = result;
   }
@@ -179,10 +180,10 @@ export class ObjectWrapper {
         } else
           retval = relData
             ? ObjectWrapper.GetWrapper(
-              relData["type"],
-              relData["id"],
-              this.ALMStore
-            )
+                relData["type"],
+                relData["id"],
+                this.ALMStore
+              )
             : undefined;
       }
     }
@@ -474,4 +475,4 @@ export function parseCommerceResponse(
   });
   return loResponse;
 }
-export { };
+export {};

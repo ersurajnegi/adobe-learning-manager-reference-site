@@ -20,7 +20,7 @@ import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { getALMConfig } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
-import { getFormattedPrice } from "../../../utils/price";
+import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCard.module.css";
 
@@ -74,12 +74,16 @@ const PrimeTrainingCard: React.FC<{
     ""
   );
   const hasCompletedTrainingHtml = enrollment?.hasPassed ? (
-    <div className={styles.completed}>
-      {formatMessage({
-        id: "alm.catalog.card.complete.label",
-        defaultMessage: "Complete",
-      })}
-    </div>
+    type !== JOBAID ? (
+      <div className={styles.completed}>
+        {formatMessage({
+          id: "alm.catalog.card.complete.label",
+          defaultMessage: "Complete",
+        })}
+      </div>
+    ) : (
+      ""
+    )
   ) : (
     enrollmentHtml
   );
@@ -105,7 +109,7 @@ const PrimeTrainingCard: React.FC<{
   let priceLabel = "";
   const price = training.price;
 
-  if (price) {
+  if (price && isCommerceEnabled()) {
     priceLabel = getFormattedPrice(price);
   }
   const extraIconHtml = (
@@ -115,25 +119,25 @@ const PrimeTrainingCard: React.FC<{
   return (
     <>
       <li className={styles.listItem}>
-        <a
+        <div
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
-          href={"javascript:void(0)"}
+          // href={"javascript:void(0)"}
           onClick={cardClickHandler}
+          tabIndex={0}
+          aria-label={name}
         >
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>
 
           {imageUrl ? <div className={styles.backdrop}></div> : ""}
 
           <div className={styles.detailsContainer}>
-            <div className={styles.topBar}>
-              <div className={styles.format}>{fomatLabel}</div>
-            </div>
+            
 
             <div className={styles.bottomBar}>
-              {priceLabel && <span className={styles.price}>{priceLabel}</span>}
               <div className={styles.title}>{name}</div>
               <div className={styles.trainingType}>{trainingTypeLabel}</div>
+              {priceLabel && <span className={styles.price}>{priceLabel}</span>}
               <div
                 className={styles.descriptionContainer}
                 onMouseEnter={onMouseEnterHandler}
@@ -194,29 +198,35 @@ const PrimeTrainingCard: React.FC<{
                   ) : (
                     ""
                   )}
-                  <div className={styles.skillsContainer}>
-                    {enrollment && type !== JOBAID ? (
-                      <>
-                        {enrollmentHtml}
-                        <div className={styles.percentComplete}>
-                          {formatMessage(
-                            {
-                              id: "alm.catalog.card.progress.percent",
-                              defaultMessage: `${enrollment?.progressPercent}% completes`,
-                            },
-                            { "0": enrollment?.progressPercent }
-                          )}
-                        </div>
-                      </>
-                    ) : (
-                      ""
-                    )}
-                  </div>
+
+                  {enrollment && type !== JOBAID ? (
+                    <div
+                      className={styles.skillsContainer}
+                      style={{ marginBottom: 0 }}
+                    >
+                      {enrollmentHtml}
+                      <div className={styles.percentComplete}>
+                        {formatMessage(
+                          {
+                            id: "alm.catalog.card.progress.percent",
+                            defaultMessage: `${enrollment?.progressPercent}% completes`,
+                          },
+                          { "0": enrollment?.progressPercent }
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </div>
               </div>
             </div>
+
+            <div className={styles.topBar}>
+              <div className={styles.format}>{fomatLabel}</div>
+            </div>
           </div>
-        </a>
+        </div>
       </li>
     </>
   );

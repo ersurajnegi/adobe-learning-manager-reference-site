@@ -59,10 +59,7 @@ const PrimeNotificationContainer = () => {
     showNotifications,
   ]);
 
-  if (isLoading) {
-    return <></>;
-  }
-
+  
   const handleClickOutside = (event: any) => {
     let element = wrapperRef.current;
     if (element && !element.contains(event.target)) {
@@ -92,6 +89,7 @@ const PrimeNotificationContainer = () => {
           <PrimeNotificationList
             notifications={notifications}
             unreadCount={unreadCount}
+            isLoading={isLoading}
             loadMoreNotifications={loadMoreNotifications}
             redirectOverviewPage={redirectOverviewPage}
           />

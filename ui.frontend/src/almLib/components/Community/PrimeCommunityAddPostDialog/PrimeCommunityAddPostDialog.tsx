@@ -69,9 +69,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         setResource(props.post?.resource);
         setFileUploadProgress(100);
         setTextMode(false);
-      } else {
+      } else if (textMode) {
         state.fileUpload.fileName = "";
-        setTextMode(true);
       }
       if (props.post.postingType === QUESTION) {
         setQuestionTypeSelected(true);
@@ -437,10 +436,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             })}
           </button>
         ) : (
-          <button
-            disabled={true}
-            className={`almButton primary`}
-          >
+          <button disabled={true} className={`almButton primary`}>
             {formatMessage({
               id: "alm.community.post.label",
               defaultMessage: "Post",

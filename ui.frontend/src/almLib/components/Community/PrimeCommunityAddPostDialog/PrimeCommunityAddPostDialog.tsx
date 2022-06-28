@@ -266,7 +266,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             defaultMessage: "Write or paste something here...",
           })}
           characterLimit={COMMENT_CHAR_LIMIT}
-          defaultValue={props.post?.richText}
+          defaultValue={props.description}
           enablePrimaryAction={() => {
             enableSaveButton();
           }}

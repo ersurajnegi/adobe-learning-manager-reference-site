@@ -50,6 +50,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   };
 
   const [saveEnabled, setSaveEnabled] = useState(isInputFilled());
+  const [isUploading, setIsUploading] = useState(false);
   const [fileUploadProgress, setFileUploadProgress] = useState(
     state.fileUpload.uploadProgress
   );
@@ -144,6 +145,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   const preUploadChecks = () => {
     setSaveEnabled(false);
     setTextMode(false);
+    setIsUploading(true);
   };
 
   const upload = async () => {
@@ -169,6 +171,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
 
   const postUploadChecks = () => {
     setFileUploadProgress(100);
+    setIsUploading(false);
     setSaveEnabled(isInputFilled());
   };
 
@@ -222,6 +225,12 @@ const PrimeCommunityAddPostDialog = (props: any) => {
     setPollOptions(pollOptions);
   };
 
+  const enableSaveButton = () => {
+    if (!isUploading) {
+      setSaveEnabled(true);
+    }
+  };
+
   return (
     <Dialog UNSAFE_className={styles.primeConfirmationDialog}>
       <Heading>
@@ -259,7 +268,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
           characterLimit={COMMENT_CHAR_LIMIT}
           defaultValue={props.post?.richText}
           enablePrimaryAction={() => {
-            setSaveEnabled(true);
+            enableSaveButton();
           }}
           disablePrimaryAction={() => {
             setSaveEnabled(false);

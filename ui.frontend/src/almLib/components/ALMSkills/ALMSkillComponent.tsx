@@ -13,6 +13,7 @@ import React, { useState } from "react";
 import { useIntl } from "react-intl";
 import { useSkills } from "../../hooks/community/useSkills";
 import { useUserSkillInterest } from "../../hooks/community/useUserSkillInterest";
+import { GetTranslation } from "../../utils/translationService";
 import styles from "./ALMSkillComponent.module.css";
 
 const ALMSkillComponent = (props: any) => {
@@ -299,9 +300,7 @@ const ALMSkillComponent = (props: any) => {
         {mode === "view" && noSkillInterestPresent() && (
           <div className={styles.skillsContainer}>
             <span>
-              {formatMessage({
-                id: "alm.profile.skills.noSkillInterest",
-              })}
+              {GetTranslation("alm.profile.skills.noSkillInterest", true)}
             </span>
           </div>
         )}
@@ -357,9 +356,7 @@ const ALMSkillComponent = (props: any) => {
         {mode === "edit" && noSkillPresent() && (
           <div className={styles.skillsContainer}>
             <span>
-              {formatMessage({
-                id: "alm.profile.skills.noSkill",
-              })}
+              {GetTranslation("alm.profile.skills.noSkill", true)}
             </span>
           </div>
         )}

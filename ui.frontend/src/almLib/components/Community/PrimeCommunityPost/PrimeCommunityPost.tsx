@@ -195,6 +195,7 @@ const PrimeCommunityPost = (props: any) => {
         <PrimeCommunityObjectHeader
           object={post}
           type={POST}
+          description={postDescription}
           updateObjectHandler={(
             input: any,
             postingType: any,

@@ -65,9 +65,6 @@
     "aem-clientlib-generator": "^1.7.7",
     "aemsync": "^4.0.3"
   },
-  "config": {
-    "unsafe-perm": true
-  },
   "scripts": {
     "start": "node scripts/start.js",
     "build": "node scripts/build.js && clientlib",

@@ -19,6 +19,8 @@ import ProductList from "../CartPage/productList";
 import CommerceLoader from "../Common/Loader";
 import styles from "./CheckoutPage.module.css";
 
+const BRAINTREE = "braintree";
+
 export default function CheckoutPage() {
   const {
     cartItems,

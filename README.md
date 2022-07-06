@@ -1,4 +1,4 @@
-# Sample AEM project template check
+# Sample AEM project template
 
 This is a project template for AEM-based applications. It is intended as a best-practice set of examples as well as a potential starting point to develop your own functionality.
 
@@ -22,7 +22,7 @@ AEM package for the component
 To build all the modules run in the project root directory the following command with Maven 3:
 
     mvn clean install
-
+    
 This will build only the artefacts for an AEM as a Cloud Service target. To build the artefacts for AEM on-premise as target use the -Pclassic profile:
 
     mvn clean install -Pclassic
@@ -49,9 +49,9 @@ The `classic` profile can be combined with either of the examples mentioned abov
 
 There are three levels of testing contained in the project:
 
-- unit test in core: this show-cases classic unit testing of the code contained in the bundle. To test, execute:
+* unit test in core: this show-cases classic unit testing of the code contained in the bundle. To test, execute:
 
-  mvn clean test
+    mvn clean test
 
 
 ## ClientLibs

@@ -164,7 +164,7 @@ const PrimeModuleItem: React.FC<{
   const resource = useResource(loResource, locale);
 
   const isModulePreviewAble =
-    isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
+    isPreviewEnabled && !isEnrolled && loResource.previewEnabled;
 
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM ||
@@ -215,7 +215,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const itemClickHandler = (event: any) => {
-    if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
+    if (isPartOfLP && !isParentLOEnrolled) {
       return;
     }
     if (isEnrolled && !canPlay) {

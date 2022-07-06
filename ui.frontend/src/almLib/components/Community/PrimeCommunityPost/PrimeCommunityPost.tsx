@@ -48,9 +48,7 @@ const PrimeCommunityPost = (props: any) => {
   });
   const [buttonLabel, setButtonLabel] = useState(showCommentsLabel);
   const [commentCount, setCommentCount] = useState(post.commentCount);
-  const [postDescription, setPostDescription] = useState(post.richText);
   const [almConfirmationAlert] = useConfirmationAlert();
-  const EMPTY = "";
 
   const viewButtonClickHandler = () => {
     if (!showComments) {
@@ -149,13 +147,13 @@ const PrimeCommunityPost = (props: any) => {
         isResourceModified,
         pollOptions
       );
-      showConfirmationDialog(input);
+      showConfirmationDialog();
     } catch (exception) {
       console.log("Error in creating Post");
     }
   };
 
-  const showConfirmationDialog = (input: any) => {
+  const showConfirmationDialog = () => {
     almConfirmationAlert(
       formatMessage({
         id: "alm.community.postPublished.label",
@@ -169,14 +167,8 @@ const PrimeCommunityPost = (props: any) => {
       formatMessage({
         id: "alm.community.ok.label",
         defaultMessage: "Ok",
-      }),
-      EMPTY,
-      () => setPostText(input)
+      })
     );
-  };
-
-  const setPostText = (input: any) => {
-    setPostDescription(input);
   };
 
   const submitPoll = (optionId: any) => {
@@ -195,7 +187,6 @@ const PrimeCommunityPost = (props: any) => {
         <PrimeCommunityObjectHeader
           object={post}
           type={POST}
-          description={postDescription}
           updateObjectHandler={(
             input: any,
             postingType: any,
@@ -215,7 +206,6 @@ const PrimeCommunityPost = (props: any) => {
         <PrimeCommunityObjectBody
           object={post}
           type={POST}
-          description={postDescription}
           submitPoll={(optionId: any) => {
             submitPoll(optionId);
           }}

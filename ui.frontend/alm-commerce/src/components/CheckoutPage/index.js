@@ -10,9 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { Button } from "@adobe/react-spectrum";
-import dropin from "braintree-web-drop-in";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useCartPage } from "../../hooks/CartPage/useCartPage";
 import { useCheckoutPage } from "../../hooks/CheckoutPage/useCheckoutPage";
 import { formatPrice } from "../../utils/price";
@@ -25,68 +23,32 @@ export default function CheckoutPage() {
   const {
     cartItems,
     hasItems,
+    // isCartUpdating,
     shouldShowLoadingIndicator: cartLoading,
+    // totalQuantity,
     prices = {},
   } = useCartPage();
 
+  // const totalPrice = prices["grand_total"]?.value || 0;
   const [canPlaceOrder, setCanPlaceOrder] = useState(false);
-  const [braintreeInstance, setBraintreeInstance] = useState(undefined);
+
+
   const {
     paymentModes,
     createOrder,
     shouldShowLoadingIndicator,
-    tokenData,
   } = useCheckoutPage();
 
   const paymentMethods = paymentModes?.cart?.available_payment_methods || [];
 
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("checkmo");
 
-  const brainTreeDropIn = "braintree-drop-in-div";
-
-  const braintreeContainer = useRef(null);
-
-  const executeScroll = () => braintreeContainer.current.scrollIntoView();
-  useEffect(() => {
-    if (selectedPaymentMode == "braintree") {
-      executeScroll();
-    }
-  }, [selectedPaymentMode]);
-
-  useEffect(() => {
-    const initializeBraintree = () => {
-      if (!tokenData) {
-        return;
-      }
-      dropin.create(
-        {
-          authorization: tokenData.createBraintreeClientToken,
-          container: `#${brainTreeDropIn}`,
-        },
-        function (error, instance) {
-          if (error) {
-            console.error(error);
-          } else {
-            setBraintreeInstance(instance);
-          }
-        }
-      );
-    };
-
-    if (braintreeInstance) {
-      braintreeInstance.teardown().then(() => {
-        initializeBraintree();
-      });
-    } else {
-      initializeBraintree();
-    }
-  }, [tokenData]);
+  const handlePaymentModeSelection = (paymentMode) => {
+    setSelectedPaymentMode(paymentMode);
+  };
 
   const placeOrder = () => {
-    createOrder({
-      paymentMode: selectedPaymentMode,
-      braintreeInstance: braintreeInstance,
-    });
+    createOrder({ paymentMode: selectedPaymentMode });
   };
 
   if (cartLoading) {
@@ -99,12 +61,10 @@ export default function CheckoutPage() {
       </h1>
     );
   }
-  console.log(paymentModes);
 
   return (
     <>
       <AddressBook setCanPlaceOrder={setCanPlaceOrder} />
-
       <ProductList cartItems={cartItems} canDeleteProduct={false} />
       <hr />
       <div className={styles.totalPrice}>
@@ -113,44 +73,45 @@ export default function CheckoutPage() {
       </div>
 
       <h2 className={styles.paymentHeading}>Payment Method</h2>
-      {paymentMethods.map((paymentMethod) => {
-        const paymentMode = paymentMethod.code;
-
+      {paymentMethods.slice(0, 1).map((paymentMethod) => {
         return (
-          <div className={styles.paymentContainer}>
-            <div key={paymentMode} className={styles.paymentModeContainer}>
-              <input
-                id={paymentMode}
-                type="radio"
-                defaultChecked={selectedPaymentMode === paymentMode}
-                name="paymentMethod"
-                value={paymentMode}
-                onChange={() => setSelectedPaymentMode(paymentMode)}
-              />
-              <label htmlFor={paymentMode}>{paymentMethod.title}</label>
+          <>
+            <div className={styles.paymentContainer}>
+              <div
+                key={paymentMethod.code}
+                className={styles.paymentModeContainer}
+              >
+                <input
+                  id={paymentMethod.code}
+                  type="radio"
+                  defaultChecked={selectedPaymentMode === paymentMethod.code}
+                  name="paymentMethod"
+                  value={paymentMethod.code}
+                  onChange={() =>
+                    handlePaymentModeSelection(paymentMethod.code)
+                  }
+                />
+                <label htmlFor={paymentMethod.code}>
+                  {paymentMethod.title}
+                </label>
+              </div>
             </div>
-          </div>
+          </>
         );
       })}
-      <div
-        ref={braintreeContainer}
-        id={brainTreeDropIn}
-        className={selectedPaymentMode === "braintree" ? "" : styles.hidden}
-      />
-
       <div className={styles.buttonContainer}>
-        <Button
-          variant="cta"
+        <button
           type="button"
-          onPress={placeOrder}
-          isDisabled={shouldShowLoadingIndicator || !canPlaceOrder}
+          onClick={placeOrder}
+          disabled={shouldShowLoadingIndicator || !canPlaceOrder}
+          className={`almButton primary`}
         >
           {shouldShowLoadingIndicator ? (
             <CommerceLoader size="S" />
           ) : (
             "Place Order"
           )}
-        </Button>
+        </button>
       </div>
     </>
   );

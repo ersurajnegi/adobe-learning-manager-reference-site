@@ -351,6 +351,8 @@ const PrimeTrainingPage = () => {
                     isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
                     showMandatoryLabel={showMandatoryLabel}
                     isprerequisiteLO={true}
+                    isPreviewEnabled={isPreviewEnabled}
+                    isParentLOEnrolled={isEnrolled}
                   />
                 </section>
               );

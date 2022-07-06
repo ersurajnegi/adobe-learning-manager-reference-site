@@ -1,4 +1,4 @@
-# Sample AEM project template
+# Sample AEM project template check
 
 This is a project template for AEM-based applications. It is intended as a best-practice set of examples as well as a potential starting point to develop your own functionality.
 
@@ -6,19 +6,19 @@ This is a project template for AEM-based applications. It is intended as a best-
 
 The main parts of the template are:
 
-* core: Java bundle containing all core functionality like OSGi services, listeners or schedulers, as well as component-related Java code such as servlets or request filters.
-* ui.apps: contains the /apps (and /etc) parts of the project, ie JS&CSS clientlibs, components, templates, runmode specific configs as well as Hobbes-tests
-* ui.content: contains sample content using the components from the ui.apps
-* ui.tests: Java bundle containing JUnit tests that are executed server-side. This bundle is not to be deployed onto production.
-* ui.launcher: contains glue code that deploys the ui.tests bundle (and dependent bundles) to the server and triggers the remote JUnit execution
-* ui.frontend: an optional dedicated front-end build mechanism (Angular, React or general Webpack project)
+- core: Java bundle containing all core functionality like OSGi services, listeners or schedulers, as well as component-related Java code such as servlets or request filters.
+- ui.apps: contains the /apps (and /etc) parts of the project, ie JS&CSS clientlibs, components, templates, runmode specific configs as well as Hobbes-tests
+- ui.content: contains sample content using the components from the ui.apps
+- ui.tests: Java bundle containing JUnit tests that are executed server-side. This bundle is not to be deployed onto production.
+- ui.launcher: contains glue code that deploys the ui.tests bundle (and dependent bundles) to the server and triggers the remote JUnit execution
+- ui.frontend: an optional dedicated front-end build mechanism (Angular, React or general Webpack project)
 
 ## How to build
 
 To build all the modules run in the project root directory the following command with Maven 3:
 
     mvn clean install
-    
+
 This will build only the artefacts for an AEM as a Cloud Service target. To build the artefacts for AEM on-premise as target use the -Pclassic profile:
 
     mvn clean install -Pclassic
@@ -45,17 +45,17 @@ The `classic` profile can be combined with either of the examples mentioned abov
 
 There are three levels of testing contained in the project:
 
-* unit test in core: this show-cases classic unit testing of the code contained in the bundle. To test, execute:
+- unit test in core: this show-cases classic unit testing of the code contained in the bundle. To test, execute:
 
-    mvn clean test
+  mvn clean test
 
-* server-side integration tests: this allows to run unit-like tests in the AEM-environment, ie on the AEM server. To test, execute:
+- server-side integration tests: this allows to run unit-like tests in the AEM-environment, ie on the AEM server. To test, execute:
 
-    mvn clean verify -PintegrationTests
+  mvn clean verify -PintegrationTests
 
-* client-side Hobbes.js tests: JavaScript-based browser-side tests that verify browser-side behavior. To test:
+- client-side Hobbes.js tests: JavaScript-based browser-side tests that verify browser-side behavior. To test:
 
-    in the browser, open the page in 'Developer mode', open the left panel and switch to the 'Tests' tab and find the generated 'MyName Tests' and run them.
+  in the browser, open the page in 'Developer mode', open the left panel and switch to the 'Tests' tab and find the generated 'MyName Tests' and run them.
 
 ## ClientLibs
 

@@ -90,24 +90,26 @@
         "jcr:title": "ALM",
         accountId: "1",
         magentoRootCategoryId: "1",
-        clientSecret: "xxxx",
+        clientSecret: "8ca8ded0-9ead-44c3-bc6d-96af99b213d8",
         "cq:template": "/apps/aem-learn-components/configuration/page/template",
         almBaseURL: "https://captivateprimeqe.adobe.com",
         primeApiURL: "https://captivateprimeqe.adobe.com/primeapi/v2/",
         "cq:template": "/apps/learning/configuration/page/template",
+        magentoGraphqlEndpoint: "/magento/graphql",
         locale: "en-US",
         primeRegisterUrl: "1",
         cdnBaseUrl: "https://cpcontentsqe.adobe.com",
         "jcr:created": "2022-03-02T22:19:50.386+05:30",
         "cq:lastModified": "2022-03-03T13:57:24.962+05:30",
-        refreshToken: "xxxx",
-        usageType: "aem-commerce",
-        clientId: "xxxxx",
+        refreshToken: "1",
+        usageType: "aem-es",
+        clientId: "eb391052-1a8e-472a-a6c5-227156f37229",
         "sling:resourceType": "learning/configuration/page",
         primeBaseUrl: "1",
         "sling:configPropertyInherit": "true",
         "cq:lastModifiedBy": "admin",
-        esBaseUrl: "xxxxxx",
+        esBaseUrl:
+          "https://primeapps-stage.adobe.com/almsearch/api/v1/qe/7110/a75477eb-2a4c-4f6e-b897-a6506da18e3f",
         siteMap: "siteMap",
         instancePath: "http://localhost:3000/instance.html",
         catalogPath: "http://localhost:3000/catalog.html",
@@ -116,7 +118,9 @@
         communityBoardsPath: "http://localhost:3000/community.html",
         communityBoardDetailsPath: "http://localhost:3000/community.html",
         commerceBasePath: "/",
-        almCdnBaseUrl: "xxxxxx",
+        //almCdnBaseUrl: "https://cpcontentsqe.adobe.com",
+        almCdnBaseUrl:
+          "https://cpcontentsqe.adobe.com/public/guest/qe/api/a75477eb-2a4c-4f6e-b897-a6506da18e3f/7110",
         primeTileColors: {
           0: "#00000",
           1: "#FFFFFF",
@@ -124,11 +128,12 @@
         },
         authorMode: true,
         customerTokenLifetime: "3600",
-        commerceURL: "xxxxxx",
+        commerceURL:
+          "https://forprime-keiokya-i6chtryvajcii.ap-4.magentosite.cloud/graphql",
       };
 
       const getAccessToken = () => {
-        return "xxxxxx";
+        return "9e87bc3fd1b022fe801fdabed5c0b00c";
       };
 
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
@@ -259,19 +264,7 @@
       };
 
       function handleLogOut() {
-        const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
-        const ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
-        document.cookie =
-          ACCESS_TOKEN_COOKIE_NAME +
-          "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-
-        document.cookie =
-          COMMERCE_TOKEN_COOKIE_NAME +
-          "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-        window.ALM.storage.removeItem("user");
-        window.ALM.storage.removeItem("CART_ID");
-        window.ALM.storage.removeItem("PRIME_CATALOG_FILTER");
-        window.ALM.storage.removeItem("COMMERCE_FILTERS");
+        console.log("logout");
       }
 
       window.ALM = window.ALM || {};

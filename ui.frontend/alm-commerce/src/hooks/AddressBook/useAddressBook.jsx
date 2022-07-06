@@ -54,32 +54,11 @@ export const useAddressBook = (props) => {
         }
     }, [navigate])
 
-    const addBillingAddress = useCallback(async (input = {}) => {
+    const addBillingAddress = useCallback(async (variables = {}) => {
         await addDefaultBillingAddress({
-            variables: {
-                address: input.address
-            }
+            variables
         });
-        let request = {
-            cart_id: input.cartId,
-            "billing_address": {
-                address: {
-                    firstname: input.address.firstname,
-                    lastname: input.address.lastname,
-                    street: input.address.street,
-                    city: input.address.city,
-                    region: input.address.region["region_id"] || input.address.region["region"],
-                    postcode: input.address.postcode,
-                    country_code: input.address.country_code,
-                    telephone: input.address.telephone
-                }
-            }
-        }
-        await addBillingAddressOnCart({
-            variables: {
-                request
-            }
-        });
+        await addBillingAddressOnCart({ variables });
 
     }, [addBillingAddressOnCart, addDefaultBillingAddress]);
 

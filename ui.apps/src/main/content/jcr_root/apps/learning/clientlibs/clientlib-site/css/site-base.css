@@ -424,4 +424,8 @@ governing permissions and limitations under the License.
     width: 100%;
     max-width: 100%;
   }
+
+  .news-section {
+    padding: 20px;
+  }
 }

@@ -62,15 +62,15 @@ const PrimeCommunityPosts = (props: any) => {
   const resetSearchHandler = async () => {
     setIsSearchMode(false);
     setSearchResult(0);
-    getPosts();
+    getPosts(board.id);
   };
   const sortFilterChangeHandler = async (sortValue: any) => {
-    getPosts(sortValue);
+    getPosts(board.id, sortValue);
   };
 
-  const getPosts = async (sortValue?: any) => {
+  const getPosts = async (boardId: any, sortValue?: any) => {
     setShowLoader(true);
-    await fetchPosts(board.id, sortValue);
+    await fetchPosts(boardId, sortValue);
     setShowLoader(false);
   };
 
@@ -103,10 +103,7 @@ const PrimeCommunityPosts = (props: any) => {
       <div className={styles.primeCommunityActionRowContainer}>
         <div className={styles.primeCommunityActionRowWrapper}>
           {isNewPostAllowed() && (
-            <PrimeCommunityAddPost
-              boardId={board.id}
-              reloadPosts={getPosts}
-            ></PrimeCommunityAddPost>
+            <PrimeCommunityAddPost boardId={board.id}></PrimeCommunityAddPost>
           )}
           <div className={styles.primeCommunitySearchWrapper}>
             {posts?.length > 0 && (

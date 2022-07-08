@@ -366,6 +366,8 @@ governing permissions and limitations under the License.
     margin: 0 auto;
   }
 
+  #catalog-page-container,
+  #home-catalog-container,
   #learning-parent-container {
     margin-top: 50px;
   }

@@ -114,7 +114,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
 
-  //const [isTrainingNotSynced, setIsTrainingNotSynced] = useState(false);
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<

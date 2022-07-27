@@ -114,7 +114,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
 
-  const [isTrainingSynced, setIsTrainingSynced] = useState(true);
+  const [isTrainingNotSynced, setIsTrainingNotSynced] = useState(false);
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
@@ -369,20 +369,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     const computeIsSynced = async () => {
       const account = await getALMAccount();
       if (
-        !account ||
-        !isPrimeUserLoggedIn ||
-        new Date(training.dateCreated) <=
-          new Date(account.lastSyncedDateCreatedForMagento)
+        new Date(training.dateCreated) >
+        new Date(account.lastSyncedDateCreatedForMagento)
       ) {
-        setIsTrainingSynced(true);
+        setIsTrainingNotSynced(true);
       } else {
-        setIsTrainingSynced(false);
+        setIsTrainingNotSynced(false);
       }
     };
     computeIsSynced();
   }, [training.dateCreated, training.price]);
 
-  const trainingNotAvailableForPurchaseText = !isTrainingSynced ? (
+  const trainingNotAvailableForPurchaseText = isTrainingNotSynced ? (
     <p style={{ textAlign: "center" }} className={styles.label}>
       {formatMessage(
         {
@@ -597,7 +595,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               className={`almButton primary ${styles.commonButton}`}
               onClick={addToCart}
               disabled={
-                !isTrainingSynced ||
+                isTrainingNotSynced ||
                 !isSeatAvailable ||
                 hasEnrollmentDeadlinePassed
               }

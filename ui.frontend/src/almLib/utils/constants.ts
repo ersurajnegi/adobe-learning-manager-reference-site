@@ -48,3 +48,5 @@ export const DELETE = "DELETE";
 export const VIDEO = "VIDEO";
 export const AUDIO = "AUDIO";
 export const IMAGE = "IMAGE";
+export const HEADLINE = "HEADLINE";
+export const DESCRIPTION = "DESCRIPTION";

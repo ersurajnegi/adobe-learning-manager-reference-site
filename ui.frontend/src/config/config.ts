@@ -24,6 +24,7 @@ const mountingPoints = {
   navigationBarContainer: ".navigationBar__container",
   mastHeadContainer: ".mastHead__container",
   categoryBrowserContainer: ".categoryBrowser__container",
+  footerContainer: ".footer__container",
 };
 
 (window as any).ALM = (window as any).ALM || {};

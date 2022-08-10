@@ -226,5 +226,7 @@
   "alm.text.home": "Home",
   "alm.text.catalog": "Catalog",
   "alm.text.signUp": "Sign up",
-  "alm.text.signIn": "Sign in"
+  "alm.text.signIn": "Sign in",
+  "alm.text.help": "Help",
+  "alm.text.contactAdmin": "Contact Admin"
 }

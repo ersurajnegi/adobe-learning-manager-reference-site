@@ -13,8 +13,9 @@ import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import { LEFT_ARROW_SVG, RIGHT_ARROW_SVG } from "../../utils/inline_svg";
 import { swipeEvents } from "../../utils/swipeDetector";
+import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
+import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
 
 type MastHeadData = {
@@ -559,7 +560,7 @@ const ALMMasthead = () => {
                     })}
                     onClick={() => swipe("right")}
                   >
-                    {LEFT_ARROW_SVG()}
+                    {<ChevronLeft/>}
                   </button>
                   <button
                     id="rotateRight"
@@ -575,7 +576,7 @@ const ALMMasthead = () => {
                     })}
                     onClick={() => swipe("left")}
                   >
-                    {RIGHT_ARROW_SVG()}
+                    {<ChevronRight/>}
                   </button>
                 </div>
               </div>

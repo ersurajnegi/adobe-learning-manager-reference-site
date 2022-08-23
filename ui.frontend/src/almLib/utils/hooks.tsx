@@ -52,7 +52,8 @@ const useCardIcon = (training: PrimeLearningObject) => {
 const useCardBackgroundStyle = (
   training: PrimeLearningObject,
   cardIconUrl: string,
-  color: string
+  color: string,
+  isListView?: boolean
 ): CardBgStyle => {
   return useMemo(() => {
     if (!training) {
@@ -69,9 +70,9 @@ const useCardBackgroundStyle = (
           background: `${color} url(
                   ${cardIconUrl}
               ) center center no-repeat`,
-          backgroundSize: "80px",
+          backgroundSize: isListView ? "40px" : "80px",
         };
-  }, [cardIconUrl, color, training]);
+  }, [cardIconUrl, color, training, isListView]);
 };
 
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {

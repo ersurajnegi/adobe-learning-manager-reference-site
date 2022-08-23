@@ -26,6 +26,10 @@ import {
   PrimeTrainingPage,
 } from "./almLib";
 import "./App.css";
+import { ALMMasthead } from "./almLib/components/Masthead";
+import { ALMCategoryBrowser } from "./almLib/components/CategoryBrowser";
+import { ALMNavigationBar } from "./almLib/components/NavigationBar";
+import { ALMFooter } from "./almLib/components/Footer";
 
 const App = (props: any) => {
   // const { mountingPoints } = config;
@@ -62,6 +66,18 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.boardsContainer}>
             <PrimeCommunityBoardList />
+          </Portal>
+          <Portal selector={mountingPoints.navigationBarContainer}>
+            <ALMNavigationBar />
+          </Portal>
+          <Portal selector={mountingPoints.mastHeadContainer}>
+            <ALMMasthead />
+          </Portal>
+          <Portal selector={mountingPoints.categoryBrowserContainer}>
+            <ALMCategoryBrowser />
+          </Portal>
+          <Portal selector={mountingPoints.footerContainer}>
+            <ALMFooter />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

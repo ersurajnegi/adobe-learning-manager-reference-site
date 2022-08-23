@@ -1,0 +1,80 @@
+.header {
+  height: 58px;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+.navbarFixed {
+  position: fixed;
+  width: inherit;
+  background-color: white;
+}
+.navbar {
+  display: flex;
+  height: 55px;
+  position: relative;
+  width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  /* padding-left: 80px;
+  padding-right: 80px; */
+}
+
+.companyLogo {
+  width: 137px;
+  height: 33px;
+  margin-top: 10px;
+}
+
+.headerMenu {
+  list-style-type: none;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.homeButton,
+.catalogButton {
+  border: none;
+  background: transparent;
+  margin-right: 35px;
+  padding-bottom: 5px;
+}
+
+.homeButton:hover,
+.catalogButton:hover {
+  cursor: pointer;
+}
+
+.activeTab {
+  border-bottom: 3px solid #fb704b !important;
+}
+
+.actionMenu {
+  margin-left: auto;
+}
+
+.signUpButton,
+.signInButton {
+  border: none;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.signUpButton {
+  margin-right: 35px;
+  background: #306eb5 0 0 no-repeat padding-box;
+  border-radius: 24px;
+  width: 90px;
+  height: 32px;
+  text-align: center;
+  font: normal normal 600 14px/17px source-sans-pro;
+  letter-spacing: 0;
+  color: #fcfcfc;
+  border: 0;
+}
+
+.signInButton {
+  background: transparent;
+}

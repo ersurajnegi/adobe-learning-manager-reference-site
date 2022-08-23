@@ -1,0 +1,106 @@
+.categoryBrowserSection {
+  width: 100%;
+}
+
+.categoryHeadingSection {
+  max-width: 716px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.primeCategoriesHeadline {
+  margin-top: 60px;
+  text-align: center;
+  font: normal normal bold 27px/42px source-sans-pro;
+  letter-spacing: 0;
+  color: #292929;
+}
+
+.primeCategoriesDescription {
+  text-align: center;
+  font: normal normal normal 18px/33px source-sans-pro;
+  letter-spacing: 0;
+  color: #292929;
+}
+
+.carousel {
+  display: flex;
+  justify-content: center;
+}
+
+.categoriesWrapper {
+  display: flex;
+  padding: 40px 0px 20px 0px;
+  max-width: 1074px;
+  overflow: hidden;
+}
+
+.categoryList {
+  margin-right: 10px;
+  height: auto;
+  width: 348px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.categoryImage {
+  width: 234px;
+  height: 234px;
+  border-radius: 50%;
+}
+
+.categoryHeading {
+  font: normal normal bold 18px/23px source-sans-pro;
+  letter-spacing: 0;
+  color: #292929;
+  padding-top: 32px;
+}
+
+.categoryDescription {
+  font: normal normal normal 16px/26px source-sans-pro;
+  letter-spacing: 0;
+  color: #292929;
+  padding-top: 26px;
+}
+
+.exploreCategory {
+  margin-top: 32px;
+  background: #306eb5 0 0 no-repeat padding-box;
+  border-radius: 24px;
+  width: 160px;
+  height: 48px;
+  text-align: center;
+  font: normal normal 600 16px/22px source-sans-pro;
+  letter-spacing: 0;
+  color: #fcfcfc;
+  cursor: pointer;
+  border: 0;
+}
+
+.categoriesLeft,
+.categoriesRight {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.categoriesLeft {
+  margin-right: 15px;
+}
+
+.categoriesRight {
+  margin-left: 15px;
+}
+
+.categoriesLeftIcon,
+.categoriesRightIcon {
+  background: transparent;
+  border: none;
+  width: 40px;
+}
+
+.categoriesLeftIcon:hover,
+.categoriesRightIcon:hover {
+  cursor: pointer;
+}

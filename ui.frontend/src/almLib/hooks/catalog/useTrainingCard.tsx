@@ -28,7 +28,10 @@ import { getALMConfig, getALMObject } from "../../utils/global";
 import { useCardBackgroundStyle, useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
-import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+} from "../../utils/translationService";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
@@ -71,6 +74,12 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     // return skills?.map((item) => item.skillLevel?.skill?.name)
   }, [skillNames, skills]);
   const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
+  const listThumbnailBgStyle = useCardBackgroundStyle(
+    training,
+    cardIconUrl,
+    color,
+    true
+  );
 
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
@@ -145,6 +154,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     cardIconUrl,
     color,
     cardBgStyle,
+    listThumbnailBgStyle,
     enrollment,
     cardClickHandler,
     training,

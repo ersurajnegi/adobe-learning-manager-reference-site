@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import primeMessages from "../i18n/en-us.json";
+import primeMessages from "../i18n/en_US.json";
 import { PrimeAccountTerminology } from "../models/PrimeModels";
 interface AccountTerminology {
   name_lxpv: string;
@@ -174,19 +174,21 @@ export function SetupAccountTerminologies(
 
 export function ReplaceLoTypeWithAccountTerminology(term: string): string {
   const terminologiesLoType =
-        term === "learningProgram"
-            ? "LEARNING_PATH"
-            : term === "jobAid"
-            ? "JOB_AID"
-            : term === "certification"
-            ? "CERTIFICATION"
-            : term === "MODULES"
-            ? "MODULES"
-            : term === "MODULE"
-            ? "MODULE"
-            : "COURSE";
-  return accountTerminologyMap[terminologiesLoType]?accountTerminologyMap[terminologiesLoType]['name_lxpv']:term;
-} 
+    term === "learningProgram"
+      ? "LEARNING_PATH"
+      : term === "jobAid"
+      ? "JOB_AID"
+      : term === "certification"
+      ? "CERTIFICATION"
+      : term === "MODULES"
+      ? "MODULES"
+      : term === "MODULE"
+      ? "MODULE"
+      : "COURSE";
+  return accountTerminologyMap[terminologiesLoType]
+    ? accountTerminologyMap[terminologiesLoType]["name_lxpv"]
+    : term;
+}
 
 const defaultAccountTerminologies = [
   {

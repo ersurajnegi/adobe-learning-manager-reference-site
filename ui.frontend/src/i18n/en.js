@@ -10,8 +10,8 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import primeMessages from "../almLib/i18n/en-us.json";
-import localizedMessages from "./en-US.json";
+import primeMessages from "../almLib/i18n/en_US.json";
+import localizedMessages from "./en_US.json";
 
 export const messages = { ...primeMessages, ...localizedMessages };
-export const locale = 'en';
+export const locale = "en";

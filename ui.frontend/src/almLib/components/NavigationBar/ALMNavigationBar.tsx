@@ -74,39 +74,41 @@ const ALMNavigationBar = (props: any) => {
           <div className={styles.companyName}>{companyName}</div>
           <ul className={styles.headerMenu}>
             <li>
-              <button
+              <Link
+                to={props.homeLink}
                 id={HOME}
                 className={styles.homeButton}
                 onClick={goToHomePage}
               >
                 {formatMessage({ id: "alm.text.home" })}
-              </button>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                to={props.catalogLink}
                 id={CATALOG}
                 className={styles.catalogButton}
                 onClick={goToCatalogPage}
               >
                 {formatMessage({ id: "alm.text.catalog" })}
-              </button>
+              </Link>
             </li>
           </ul>
           <div className={styles.actionMenu}>
-            <button
+            <Link
+              to={props.signUpLink}
               id={CATALOG}
               className={styles.signUpButton}
-              onClick={goToCatalogPage}
             >
               {formatMessage({ id: "alm.text.signUp" })}
-            </button>
-            <button
+            </Link>
+            <Link
+              to={props.signInLink}
               id={CATALOG}
               className={styles.signInButton}
-              onClick={goToCatalogPage}
             >
               {formatMessage({ id: "alm.text.signIn" })}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

@@ -11,22 +11,26 @@ governing permissions and limitations under the License.
 */
 import { useIntl } from "react-intl";
 import styles from "./ALMNavigationBar.module.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { CATALOG, HOME } from "../../utils/constants";
+import { useEffect, useState } from "react";
 
 const ALMNavigationBar = (props: any) => {
+  const location = useLocation();
   const { formatMessage } = useIntl();
-  const HOME = "home";
-  const CATALOG = "catalog";
+  const accountData = props.accountJson.accountData;
+  const accountAttributes = accountData
+    ? JSON.parse(accountData).data.attributes
+    : {};
 
-  const companyLogo =
-    "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/lrng-logo.png";
+  const companyLogo = accountAttributes ? accountAttributes.logoUrl : "";
+  const companyName = accountAttributes ? accountAttributes.name : "";
 
-  const setActiveButton = (buttonLabel: string) => {
-    let homeButton = document.getElementById("home");
-    let catalogButton = document.getElementById("catalog");
+  const setActiveButtonCss = (buttonLabel: string) => {
+    let homeButton = document.getElementById(HOME);
+    let catalogButton = document.getElementById(CATALOG);
     const activeMenuCss = "3px solid #306eb5";
     const NONE = "none";
-
     if (homeButton && catalogButton) {
       if (buttonLabel.indexOf(HOME) > -1) {
         homeButton.style.borderBottom = activeMenuCss;
@@ -37,12 +41,27 @@ const ALMNavigationBar = (props: any) => {
       }
     }
   };
+
   const goToHomePage = () => {
-    setActiveButton(HOME);
+    setActiveButtonCss(HOME);
   };
+
   const goToCatalogPage = () => {
-    setActiveButton(CATALOG);
+    setActiveButtonCss(CATALOG);
   };
+
+  const setActiveTab = () => {
+    if (window.location.pathname.indexOf(HOME) > -1) {
+      setActiveButtonCss(HOME);
+    } else if (window.location.pathname.indexOf(CATALOG) > -1) {
+      setActiveButtonCss(CATALOG);
+    }
+  };
+
+  useEffect(() => {
+    setActiveTab();
+  }, [location]);
+
   return (
     <div className={styles.header}>
       <div className={styles.navbarFixed}>
@@ -52,6 +71,7 @@ const ALMNavigationBar = (props: any) => {
             src={companyLogo}
             alt={companyLogo}
           />
+          <div className={styles.companyName}>{companyName}</div>
           <ul className={styles.headerMenu}>
             <li>
               <Link

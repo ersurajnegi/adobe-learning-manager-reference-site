@@ -52,3 +52,5 @@ export const HEADLINE = "HEADLINE";
 export const DESCRIPTION = "DESCRIPTION";
 export const TILE_VIEW = "TILE_VIEW";
 export const LIST_VIEW = "LIST_VIEW";
+export const HOME = "home";
+export const CATALOG = "catalog";

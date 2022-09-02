@@ -10,13 +10,31 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useIntl } from "react-intl";
+import { getDataForLocale } from "../../utils/nl-utils";
 import styles from "./ALMFooter.module.css";
 
-const ALMFooter = () => {
+const ALMFooter = (props: any) => {
   const { formatMessage } = useIntl();
+  const linkClickHandler = (link: string) => {
+    window.open(link, "__blank");
+  };
 
-  const helpClickHandler = () => {};
-  const contactAdminClickHandler = () => {};
+  const accountData = props.accountJson.accountData;
+
+  const helpLink = accountData
+    ? getDataForLocale(
+        JSON.parse(accountData).data.attributes.learnerHelpLinks[0]
+          .localizedHelpLink
+      ).link
+    : "";
+
+  const contactAdminLink = accountData
+    ? "mailto:" +
+      getDataForLocale(
+        JSON.parse(accountData).data.attributes.learnerHelpLinks[1]
+          .localizedHelpLink
+      ).link
+    : "";
 
   const getSeparator = () => {
     return <span className={styles.footerSeparator}>|</span>;
@@ -26,13 +44,20 @@ const ALMFooter = () => {
     <div className={styles.header}>
       <div className={styles.footer}>
         <div className={styles.footerMenu}>
-          <button className={styles.helpButton} onClick={helpClickHandler}>
+          <button
+            className={styles.helpButton}
+            onClick={() => {
+              linkClickHandler(helpLink);
+            }}
+          >
             {formatMessage({ id: "alm.text.help" })}
           </button>
           {getSeparator()}
           <button
             className={styles.contactAdminButton}
-            onClick={contactAdminClickHandler}
+            onClick={() => {
+              linkClickHandler(contactAdminLink);
+            }}
           >
             {formatMessage({ id: "alm.text.contactAdmin" })}
           </button>

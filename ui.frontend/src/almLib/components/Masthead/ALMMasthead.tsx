@@ -13,16 +13,17 @@ import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import { swipeEvents } from "../../utils/swipeDetector";
 import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
+import { PrimeMastHeadContentData, PrimeMastHeadData } from "../../models";
+import { getDataForLocale } from "../../utils/nl-utils";
 
 type MastHeadData = {
   actionUrl?: string;
   contentUrl?: string;
+  sourceUrl?: string;
   contentType?: string;
-  contentSources?: Record<string, string>[];
 };
 type Dimensions = {
   width?: string;
@@ -31,9 +32,9 @@ type Dimensions = {
 
 const mastHeads: MastHeadData[] = [];
 
-const ALMMasthead = () => {
+const ALMMasthead = (props: any) => {
   const { formatMessage } = useIntl();
-
+  let mastHeads = props.mastHeads;
   const MIN_WIDTH = 300;
   const MIN_HEIGHT = 187;
   const MAX_HEIGHT = 360;
@@ -64,10 +65,10 @@ const ALMMasthead = () => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
-    if (!mastHeadInitialized) {
+    if (!mastHeadInitialized && mastHeads) {
       getMastHeads();
     }
-  }, [mastHeadInitialized]);
+  }, [mastHeads, mastHeadInitialized]);
 
   useEffect(() => {
     if (isFirstRender && mastHeadsArray.length > 1) {
@@ -79,67 +80,19 @@ const ALMMasthead = () => {
   const getMastHeads = async () => {
     setMastHeadDimensions(getMastHeadDimensions("medium"));
     const resourceTemplate = "banner_${locale}.png";
-    const defaultMashHead: MastHeadData = {
-      contentUrl:
-        "https://cpcontentsqe.adobe.com/public/embeddable-widgets/assets/banner_en-US.187891801a3f8a1d7f32.png", //GetLocalizedManifestResourcePath(resourceTemplate)!,
-      contentType: "IMAGE",
-      contentSources: [],
-    };
-
-    const test2: MastHeadData = {
-      contentUrl:
-        "https://www.csdprint.co.uk/wp-content/uploads/2019/03/mesh-banners-800-x-500.jpg", //GetLocalizedManifestResourcePath(resourceTemplate)!,
-      contentType: "IMAGE",
-      contentSources: [],
-    };
-
-    // try {
-    //     const response = await RestAdapter.get({
-    //         url: `${GetPrimeApiBasePath()}/announcements`,
-    //         params: { sort: "-liveDate" },
-    //     });
-    //     const parsedResponse = JsonApiParse(response, WidgetType.MASTHEAD);
-    //     const announcements = parsedResponse.adminAnnouncementList || [];
-    //     for (let i = 0; i < announcements.length; i++) {
-    //         let actionUrl = announcements[i].actionUrl;
-    //         if (actionUrl) {
-    //             if (!IsAnyUrl(actionUrl)) {
-    //                 actionUrl = "http://" + actionUrl;
-    //             }
-    //         }
-    //         const contentMetaData = GetPreferredLocalizedMetadata(announcements[i].contentMetaData);
-    //         const mastHead: MastHeadData = {
-    //             actionUrl: actionUrl,
-    //             contentUrl: contentMetaData.contentUrl,
-    //             contentType: contentMetaData.contentType,
-    //             contentSources: contentMetaData.contentSources,
-    //         };
-    //         mastHeads.push(mastHead);
-    //     }
-    //     mastHeads.forEach((mastHead, index) => {
-    //         const contentType = mastHead.contentType;
-    //         const value = `${contentType}-${index}`;
-    //         contentType === "VIDEO" ? this.videoMap.set(index, `${value}`) : this.imageMap.set(index, value);
-    //     });
-    //     if (mastHeads.length === 0) {
-    //         mastHeads.push(defaultMashHead);
-    //     }
-    //     mastHeadsArray = mastHeads;
-    //     if (this.videoMap.size > 0) {
-    //         const brightCoveAccountId = GetBrightCoveAccountId();
-    //         const brightCovePlayerId = GetBrightCovePlayerId();
-    //         await LoadScript(document.head || document.body, `//players.brightcove.net/${brightCoveAccountId}/${brightCovePlayerId}_default/index.min.js`, true);
-    //     }
-    // } catch (e) {
-    //     console.log(e);
-    //     mastHeads.push(defaultMashHead);
-    //     mastHeadsArray = mastHeads;
-    // }
-
-    mastHeads.push(defaultMashHead);
-    mastHeads.push(test2);
-
-    setMastHeadsArray(mastHeads);
+    const mastHeadDataArray: MastHeadData[] = [];
+    mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
+      let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;
+      let mastHeadContent: PrimeMastHeadContentData = getDataForLocale(
+        mastHead.contentMetaData
+      ) as PrimeMastHeadContentData;
+      mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;
+      mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
+      mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
+      mastHeadForCurrentLocale.contentType = "IMAGE";
+      mastHeadDataArray.push(mastHeadForCurrentLocale);
+    });
+    setMastHeadsArray(mastHeadDataArray);
     setMastHeadInitialized(true);
   };
 
@@ -202,7 +155,9 @@ const ALMMasthead = () => {
   };
 
   const hideElement = (element: HTMLElement) => {
-    element.style.visibility = "hidden";
+    if (element) {
+      element.style.visibility = "hidden";
+    }
   };
 
   const updateUI = (
@@ -224,7 +179,7 @@ const ALMMasthead = () => {
   };
 
   const getNumElements = () => {
-    return mastHeads.length;
+    return mastHeads?.length;
   };
 
   const continueButtonClickHandler = () => {
@@ -402,13 +357,13 @@ const ALMMasthead = () => {
     //   }
     // });
 
-    const excludedElements = [continueButton, primeDots];
+    // const excludedElements = [continueButton, primeDots];
 
-    swipeEvents(
-      slides as HTMLElement,
-      excludedElements as HTMLElement[],
-      swipe
-    );
+    // swipeEven(
+    //   slides as HTMLElement,
+    //   excludedElements as HTMLElement[],
+    //   swipe
+    // );
   };
 
   const getDot = (dotId: string, index: number) => {
@@ -560,7 +515,7 @@ const ALMMasthead = () => {
                     })}
                     onClick={() => swipe("right")}
                   >
-                    {<ChevronLeft/>}
+                    {<ChevronLeft />}
                   </button>
                   <button
                     id="rotateRight"
@@ -576,7 +531,7 @@ const ALMMasthead = () => {
                     })}
                     onClick={() => swipe("left")}
                   >
-                    {<ChevronRight/>}
+                    {<ChevronRight />}
                   </button>
                 </div>
               </div>

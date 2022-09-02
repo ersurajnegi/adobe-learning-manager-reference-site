@@ -14,80 +14,68 @@ import { DESCRIPTION, HEADLINE } from "../../utils/constants";
 import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMCategoryBrowser.module.css";
+import { PrimeCategoryData, PrimeHeadingConfig } from "../../models";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getDataForLocale } from "../../utils/nl-utils";
 
-const ALMCategoryBrowser = () => {
+const ALMCategoryBrowser = (props: any) => {
+  const navigate = useNavigate();
   const { formatMessage } = useIntl();
   const CATEGORY_LIST_ID = "category-id";
   const ELEMENTS_IN_VIEW = 3;
   const CATEGORY_MARGIN_RIGHT = 10;
+  const categoryBrowsers = props.categoryBrowsers;
 
-  const categories = [
-    {
-      img: "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/explore/Accountant.png",
-      headline: "Secur Financial For Accountants",
-      description:
-        "Take advantage of strong computational tools employing unique financial management strategies that keep your accounting worries at bay.",
-    },
-    {
-      img: "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/explore/Admin.png",
-      headline: "SecurFinancial for Admins",
-      description:
-        "Utilize state of the art administrative management tools providing unique solutions for your information management needs.",
-    },
-    {
-      img: "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/explore/Auditor.png",
-      headline: "SecurFinancial for Auditors",
-      description:
-        "Reap the benefits of award-winning auditing tools providing robust solutions for your compliance assessment and recordkeeping needs.",
-    },
-    {
-      img: "https://i.picsum.photos/id/237/536/354.jpg?hmac=i0yVXW1ORpyCZpQ-CknuyV-jbtU7_x9EBQVhvT5aRr0",
-      headline: "SecurFinancial for Others",
-      description:
-        "Utilize state of the art administrative management tools providing unique solutions for your information management needs.",
-    },
-    {
-      img: "https://i.picsum.photos/id/866/536/354.jpg?hmac=tGofDTV7tl2rprappPzKFiZ9vDh5MKj39oa2D--gqhA",
-      headline: "SecurFinancial for Some",
-      description:
-        "Reap the benefits of award-winning auditing tools providing robust solutions for your compliance assessment and recordkeeping needs.",
-    },
-    {
-      img: "https://i.picsum.photos/id/1084/536/354.jpg?grayscale&hmac=Ux7nzg19e1q35mlUVZjhCLxqkR30cC-CarVg-nlIf60",
-      headline: "Secur Financial For Amateurs",
-      description:
-        "Take advantage of strong computational tools employing unique financial management strategies that keep your accounting worries at bay.",
-    },
-    {
-      img: "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/explore/Admin.png",
-      headline: "SecurFinancial for SuperAdmins",
-      description:
-        "Utilize state of the art administrative management tools providing unique solutions for your information management needs.",
-    },
-    {
-      img: "https://publish-p57757-e499277.adobeaemcloud.com/content/dam/learning/site/explore/Auditor.png",
-      headline: "SecurFinancial for Auditors",
-      description:
-        "Reap the benefits of award-winning auditing tools providing robust solutions for your compliance assessment and recordkeeping needs.",
-    },
-    {
-      img: "https://image.shutterstock.com/image-vector/sample-stamp-rubber-style-red-260nw-1811246308.jpg",
-      headline: "Secur Financial For Accountants",
-      description:
-        "Take advantage of strong computational tools employing unique financial management strategies that keep your accounting worries at bay.",
-    },
-    {
-      img: "https://i.picsum.photos/id/1060/536/354.jpg?blur=2&hmac=0zJLs1ar00sBbW5Ahd_4zA6pgZqCVavwuHToO6VtcYY",
-      headline: "wSecur Financial For Accountants",
-      description:
-        "Take advantage of strong computational tools employing unique financial management strategies that keep your accounting worries at bay.",
-    },
-  ];
+  type categoryBrowserData = {
+    title: string;
+    description: string;
+    contentUrl?: string;
+    catalogFilters?: string[];
+    skillFilters?: string[];
+    tagFilters?: string[];
+  };
 
-  const info = {
-    headline: "Discover SecurFinancial",
-    description:
-      "Explore and learn from a diverse set of trainings on SecurFinancial products that empower excellence. Select among hundreds of courses that cater to your job role.",
+  const [categoryBrowsersInitialized, setCategoryBrowsersInitialized] =
+    useState(false);
+  const [categoryBrowserHeading, setCategoryBrowserHeading] =
+    useState<PrimeHeadingConfig>();
+  const [categoryBrowsersArray, setCategoryBrowsersArray] = useState<
+    categoryBrowserData[]
+  >([]);
+
+  const setCategoryBrowsers = () => {
+    let categoriesArray = categoryBrowsers.categories;
+    const categories: categoryBrowserData[] = [];
+    categoriesArray.forEach((category: PrimeCategoryData) => {
+      let currentCategory = {} as categoryBrowserData;
+      let currentCategoryDetails = {} as PrimeHeadingConfig;
+      currentCategory.contentUrl = category?.contentUrl;
+      currentCategory.catalogFilters = category.catalogFilters;
+      currentCategory.skillFilters = category.skillFilters;
+      currentCategory.tagFilters = category.tagFilters;
+      currentCategoryDetails = getDataForLocale(
+        category.localizedMetadata
+      ) as PrimeHeadingConfig;
+      currentCategory.title = currentCategoryDetails.title;
+      currentCategory.description = currentCategoryDetails.description;
+      categories.push(currentCategory);
+    });
+    setCategoryBrowsersArray(categories);
+    setCategoryBrowsersInitialized(true);
+  };
+
+  useEffect(() => {
+    if (!categoryBrowsersInitialized && categoryBrowsers) {
+      setCategoryBrowsersHeading();
+      setCategoryBrowsers();
+    }
+  }, [categoryBrowsers]);
+
+  const setCategoryBrowsersHeading = () => {
+    setCategoryBrowserHeading(
+      getDataForLocale(categoryBrowsers.heading) as PrimeHeadingConfig
+    );
   };
 
   const getHeadingElement = (element: string) => {
@@ -99,24 +87,62 @@ const ALMCategoryBrowser = () => {
             : styles.primeCategoriesDescription
         }
       >
-        {element === HEADLINE ? info.headline : info.description}
+        {element === HEADLINE
+          ? categoryBrowserHeading?.title
+          : categoryBrowserHeading?.description}
       </div>
     );
   };
 
-  const getCategoryLi = (category: any) => {
+  const getFormatedData = (data: any) => {
+    let formattedData = "";
+    for (let i = 0; i < data.length; i++) {
+      formattedData += data[i];
+      if (i !== data.length - 1) {
+        formattedData += ",";
+      }
+    }
+    return formattedData;
+  };
+
+  const navigateToCatalog = (category: categoryBrowserData) => {
+    const catalogFilter = getFormatedData(category.catalogFilters);
+    const skillFilter = getFormatedData(category.skillFilters);
+    const tagFilter = getFormatedData(category.tagFilters);
+    let searchParams = "?";
+    if (catalogFilter !== "") {
+      searchParams += "catalogs=" + catalogFilter;
+    }
+    if (skillFilter !== "") {
+      searchParams += searchParams !== "" ? "&" : "";
+      searchParams += "skillName=" + skillFilter;
+    }
+    if (tagFilter !== "") {
+      searchParams += searchParams !== "" ? "&" : "";
+      searchParams += "tagName=" + tagFilter;
+    }
+    navigate({
+      pathname: "/catalog.html",
+      search: searchParams,
+    });
+  };
+
+  const getCategoryLi = (category: categoryBrowserData) => {
     return (
-      <li key={category.description} className={styles.categoryList}>
+      <li key={category.title} className={styles.categoryList}>
         <img
           className={styles.categoryImage}
-          src={category.img}
+          src={category.contentUrl}
           alt={category.description}
         />
-        <span className={styles.categoryHeading}>{category.headline}</span>
+        <span className={styles.categoryHeading}>{category.title}</span>
         <span className={styles.categoryDescription}>
           {category.description}
         </span>
-        <button className={styles.exploreCategory}>
+        <button
+          className={styles.exploreCategory}
+          onClick={() => navigateToCatalog(category)}
+        >
           {formatMessage({ id: "alm.text.explore" })}
         </button>
       </li>
@@ -164,7 +190,7 @@ const ALMCategoryBrowser = () => {
           </button>
         </div>
         <ul id={CATEGORY_LIST_ID} className={styles.categoriesWrapper}>
-          {categories.map((category) => {
+          {categoryBrowsersArray.map((category) => {
             return getCategoryLi(category);
           })}
         </ul>

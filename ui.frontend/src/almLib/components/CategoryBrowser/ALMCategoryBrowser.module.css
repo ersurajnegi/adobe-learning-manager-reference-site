@@ -63,6 +63,8 @@
   letter-spacing: 0;
   color: #292929;
   padding-top: 26px;
+  height: 100px;
+  overflow: hidden;
 }
 
 .exploreCategory {

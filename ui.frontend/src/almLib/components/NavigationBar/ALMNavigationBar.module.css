@@ -85,4 +85,6 @@
 
 .signInButton {
   background: transparent;
+  color: #4283d0;
+  font-weight: 600;
 }

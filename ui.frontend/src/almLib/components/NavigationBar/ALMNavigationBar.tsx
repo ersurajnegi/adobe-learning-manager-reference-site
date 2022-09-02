@@ -19,12 +19,19 @@ const ALMNavigationBar = (props: any) => {
   const location = useLocation();
   const { formatMessage } = useIntl();
   const accountData = props.accountJson.accountData;
+  const accountConfig = props.accountJson.accountConfig;
+
   const accountAttributes = accountData
     ? JSON.parse(accountData).data.attributes
     : {};
 
-  const companyLogo = accountAttributes ? accountAttributes.logoUrl : "";
-  const companyName = accountAttributes ? accountAttributes.name : "";
+  const companyLogo = accountAttributes?.logoUrl || "";
+  const companyName = accountAttributes?.name || "";
+
+  const registrationProfile = accountConfig?.registrationProfile;
+
+  const signUpLink = registrationProfile?.signUpURL || "";
+  const signInLink = registrationProfile?.signInURL || "";
 
   const setActiveButtonCss = (buttonLabel: string) => {
     let homeButton = document.getElementById(HOME);
@@ -95,20 +102,12 @@ const ALMNavigationBar = (props: any) => {
             </li>
           </ul>
           <div className={styles.actionMenu}>
-            <Link
-              to={props.signUpLink}
-              id={CATALOG}
-              className={styles.signUpButton}
-            >
+            <a href={signUpLink} className={styles.signUpButton}>
               {formatMessage({ id: "alm.text.signUp" })}
-            </Link>
-            <Link
-              to={props.signInLink}
-              id={CATALOG}
-              className={styles.signInButton}
-            >
+            </a>
+            <a href={signInLink} className={styles.signInButton}>
               {formatMessage({ id: "alm.text.signIn" })}
-            </Link>
+            </a>
           </div>
         </div>
       </div>

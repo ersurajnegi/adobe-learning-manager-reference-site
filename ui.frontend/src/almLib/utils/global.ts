@@ -22,6 +22,7 @@ export interface PrimeConfig {
   accessToken: string;
   baseUrl: string;
   instancePath: string;
+  homePath: string;
   catalogPath: string;
   trainingOverviewPath: string;
   communityPath: string;

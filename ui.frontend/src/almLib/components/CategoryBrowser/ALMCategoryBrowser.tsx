@@ -122,7 +122,7 @@ const ALMCategoryBrowser = (props: any) => {
       searchParams += "tagName=" + tagFilter;
     }
     navigate({
-      pathname: "/catalog.html",
+      pathname: props.catalogRoute,
       search: searchParams,
     });
   };

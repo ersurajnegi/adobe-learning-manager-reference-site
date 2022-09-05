@@ -34,7 +34,9 @@ export const formatMap: any = {
 };
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
-}> = ({ training }) => {
+  guest?: boolean;
+  loginUrl?: string;
+}> = ({ training, guest, loginUrl }) => {
   const {
     format,
     type,
@@ -116,6 +118,10 @@ const PrimeTrainingCard: React.FC<{
     <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>
   );
 
+  const navigateToLogin = () => {
+    (window as any).location.href = loginUrl;
+  };
+
   return (
     <>
       <li className={styles.listItem}>
@@ -123,7 +129,7 @@ const PrimeTrainingCard: React.FC<{
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
           // href={"javascript:void(0)"}
-          onClick={cardClickHandler}
+          onClick={guest ? navigateToLogin : cardClickHandler}
           tabIndex={0}
           aria-label={name}
         >
@@ -132,8 +138,6 @@ const PrimeTrainingCard: React.FC<{
           {imageUrl ? <div className={styles.backdrop}></div> : ""}
 
           <div className={styles.detailsContainer}>
-            
-
             <div className={styles.bottomBar}>
               <div className={styles.title}>{name}</div>
               <div className={styles.trainingType}>{trainingTypeLabel}</div>

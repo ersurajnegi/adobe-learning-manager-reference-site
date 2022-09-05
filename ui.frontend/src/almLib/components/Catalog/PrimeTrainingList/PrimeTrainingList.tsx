@@ -33,7 +33,9 @@ export const formatMap: any = {
 };
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
-}> = ({ training }) => {
+  guest?: boolean;
+  loginUrl?: string;
+}> = ({ training, guest, loginUrl }) => {
   const {
     format,
     type,
@@ -117,9 +119,16 @@ const PrimeTrainingList: React.FC<{
     return false;
   };
 
+  const navigateToLogin = () => {
+    (window as any).location.href = loginUrl;
+  };
+
   const showStateButton = () => {
     return (
-      <button className={styles.exploreButton} onClick={cardClickHandler}>
+      <button
+        className={styles.exploreButton}
+        onClick={guest ? navigateToLogin : cardClickHandler}
+      >
         {enrollment
           ? formatMessage({
               id: "alm.text.visit",
@@ -140,7 +149,10 @@ const PrimeTrainingList: React.FC<{
             className={styles.loThumbnail}
           ></div>
           <div className={styles.loDetails}>
-            <div className={styles.loName} onClick={cardClickHandler}>
+            <div
+              className={styles.loName}
+              onClick={guest ? navigateToLogin : cardClickHandler}
+            >
               {name}
             </div>
             <div className={styles.loType}>

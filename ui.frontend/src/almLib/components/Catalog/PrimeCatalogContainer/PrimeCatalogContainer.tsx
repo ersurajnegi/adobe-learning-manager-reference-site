@@ -24,7 +24,7 @@ import PrimeCatalogSearch from "../PrimeCatalogSearch/PrimeCatalogSearch";
 import { PrimeTrainingsContainer } from "../PrimeTrainingsContainer";
 import styles from "./PrimeCatalogContainer.module.css";
 
-const PrimeCatalogContainer = () => {
+const PrimeCatalogContainer = (props: any) => {
   const {
     trainings,
     loadMoreTraining,
@@ -145,6 +145,8 @@ const PrimeCatalogContainer = () => {
                   trainings={trainings}
                   loadMoreTraining={loadMoreTraining}
                   hasMoreItems={hasMoreItems}
+                  guest={props.guest}
+                  loginUrl={props.loginUrl}
                 ></PrimeTrainingsContainer>
               )}
             </div>

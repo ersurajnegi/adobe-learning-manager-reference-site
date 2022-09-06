@@ -59,7 +59,7 @@ class ESCustomHooks implements ICustomHooks {
       searchText
     );
     //below if needed for alm-non-logged-in
-    if (this.esBaseUrl === undefined) {
+    if (!this.esBaseUrl) {
       this.almConfig = getALMConfig();
       this.primeCdnTrainingBaseEndpoint =
         this.almConfig.primeCdnTrainingBaseEndpoint;

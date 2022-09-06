@@ -125,12 +125,14 @@ const PrimeCatalogContainer = (props: any) => {
           <div className={styles.headerContainer}>
             <div className={styles.header}>
               <h1 className={styles.label}>
-                {GetTranslation("alm.catalog.header", true)}
+                {props.heading
+                  ? props.heading
+                  : GetTranslation("alm.catalog.header", true)}
               </h1>
-
               {searchContainerHTML}
             </div>
             {catalogAttributes?.showSearch === "true" && showingSearchHtml}
+            {props.description && <div>{props.description}</div>}
           </div>
           <div className={styles.filtersAndListConatiner}>
             {filtersHtml}

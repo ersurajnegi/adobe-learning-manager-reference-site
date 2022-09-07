@@ -39,7 +39,7 @@ const ALMMasthead = (props: any) => {
   const MIN_HEIGHT = 187;
   const MAX_HEIGHT = 360;
   let translate = 0;
-  const speed = 5000;
+  const speed = 50000000;
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
@@ -460,10 +460,9 @@ const ALMMasthead = (props: any) => {
                   if (mastHead.contentType === "IMAGE") {
                     const contentUrlSplitted = contentUrl?.split("/") || [];
                     if (contentUrlSplitted.length > 0) {
-                      imageName =
-                        contentUrlSplitted[contentUrlSplitted.length - 1].split(
-                          "?"
-                        )[0];
+                      imageName = contentUrlSplitted[
+                        contentUrlSplitted.length - 1
+                      ].split("?")[0];
                       console.log(imageName);
                     }
                   }

@@ -460,10 +460,9 @@ const ALMMasthead = (props: any) => {
                   if (mastHead.contentType === "IMAGE") {
                     const contentUrlSplitted = contentUrl?.split("/") || [];
                     if (contentUrlSplitted.length > 0) {
-                      imageName =
-                        contentUrlSplitted[contentUrlSplitted.length - 1].split(
-                          "?"
-                        )[0];
+                      imageName = contentUrlSplitted[
+                        contentUrlSplitted.length - 1
+                      ].split("?")[0];
                       console.log(imageName);
                     }
                   }

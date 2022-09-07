@@ -72,12 +72,12 @@
   height: 32px;
   border: none;
   border-radius: 16px;
-  background-color: var(--lxp-pc);
+  background-color: var(--prime-color-white);
   font-weight: bold;
   letter-spacing: normal;
   text-align: center;
   cursor: pointer;
-  color: var(--lxp-nc4);
+  color: var(--prime-color-nc4);
 }
 .primeMastheadContinue:hover {
   opacity: 0.8;
@@ -87,7 +87,7 @@
 .primeMastheadMedia img {
   padding: 0;
   width: 100%;
-  height: var(--lxp-mh-height);
+  height: 300px;
   vertical-align: bottom;
 }
 @media screen and (min-width: 768px) and (max-width: 979px) {
@@ -170,7 +170,7 @@
 .primeMasthead-carousel-tablist-highlight {
   display: none;
   position: absolute;
-  outline: 2px solid var(--lxp-pc);
+  outline: 2px solid var(--prime-color-primary);
   outline: -webkit-focus-ring-color auto 5px;
   background-color: transparent;
   box-shadow: 0px 0px 0px 1px transparent;

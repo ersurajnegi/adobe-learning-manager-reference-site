@@ -37,8 +37,11 @@ const setFiltersOptions = () => {
 };
 
 export const useCatalog = () => {
-  //To Do: need to check a better way of doping this
-  const [catalogAttributes] = useState(() => setFiltersOptions());
+  //To Do: need to check a better way of doing this
+  const [catalogAttributes, setCatalogAttributes] = useState(() =>
+    setFiltersOptions()
+  );
+  const updatedCatalogAttributed = setFiltersOptions();
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
@@ -48,8 +51,12 @@ export const useCatalog = () => {
     (state: State) => state.catalog
   );
   const { query, handleSearch, resetSearch } = useSearch();
-  const { filters, filterState, updateFilters, updatePriceFilter } =
-    useFilter();
+  const {
+    filters,
+    filterState,
+    updateFilters,
+    updatePriceFilter,
+  } = useFilter();
   const dispatch = useDispatch();
 
   const fetchTrainings = useCallback(async () => {
@@ -85,7 +92,8 @@ export const useCatalog = () => {
 
   useEffect(() => {
     fetchTrainings();
-  }, [fetchTrainings]);
+    setCatalogAttributes(updatedCatalogAttributed);
+  }, [fetchTrainings, catalogAttributes]);
 
   //for pagination
   const loadMoreTraining = useCallback(

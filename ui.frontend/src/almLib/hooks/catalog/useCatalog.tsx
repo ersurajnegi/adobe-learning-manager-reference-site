@@ -42,11 +42,6 @@ export const useCatalog = () => {
     setFiltersOptions()
   );
   const updatedCatalogAttributed = setFiltersOptions();
-
-  // useEffect
-  // if (catalogAttributes != updatedCatalogAttributed) {
-  //   setCatalogAttributes(catalogAttributes);
-  // }
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;

@@ -39,7 +39,7 @@ const ALMMasthead = (props: any) => {
   const MIN_HEIGHT = 187;
   const MAX_HEIGHT = 360;
   let translate = 0;
-  const speed = 50000000;
+  const speed = 5000;
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);

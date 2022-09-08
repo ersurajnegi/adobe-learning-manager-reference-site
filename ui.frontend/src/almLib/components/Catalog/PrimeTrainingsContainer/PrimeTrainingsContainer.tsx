@@ -25,8 +25,8 @@ const PrimeTrainingsContainer: React.FC<{
   loadMoreTraining: () => void;
   hasMoreItems: boolean;
   guest?: boolean;
-  loginUrl?: string;
-}> = ({ trainings, loadMoreTraining, hasMoreItems, guest, loginUrl }) => {
+  signUpURL?: string;
+}> = ({ trainings, loadMoreTraining, hasMoreItems, guest, signUpURL }) => {
   const { formatMessage } = useIntl();
 
   const setInitialView = () => {
@@ -51,14 +51,14 @@ const PrimeTrainingsContainer: React.FC<{
             training={training}
             key={training.id}
             guest={guest}
-            loginUrl={loginUrl}
+            signUpURL={signUpURL}
           ></PrimeTrainingList>
         ) : (
           <PrimeTrainingCard
             training={training}
             key={training.id}
             guest={guest}
-            loginUrl={loginUrl}
+            signUpURL={signUpURL}
           ></PrimeTrainingCard>
         )
       )}

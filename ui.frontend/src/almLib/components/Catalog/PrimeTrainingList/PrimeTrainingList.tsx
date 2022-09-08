@@ -34,8 +34,8 @@ export const formatMap: any = {
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;
-  loginUrl?: string;
-}> = ({ training, guest, loginUrl }) => {
+  signUpURL?: string;
+}> = ({ training, guest, signUpURL }) => {
   const {
     format,
     type,
@@ -120,7 +120,7 @@ const PrimeTrainingList: React.FC<{
   };
 
   const navigateToLogin = () => {
-    (window as any).location.href = loginUrl;
+    (window as any).location.href = signUpURL;
   };
 
   const showStateButton = () => {

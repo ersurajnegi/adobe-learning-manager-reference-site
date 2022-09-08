@@ -35,8 +35,8 @@ export const formatMap: any = {
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;
-  loginUrl?: string;
-}> = ({ training, guest, loginUrl }) => {
+  signUpURL?: string;
+}> = ({ training, guest, signUpURL }) => {
   const {
     format,
     type,
@@ -119,7 +119,7 @@ const PrimeTrainingCard: React.FC<{
   );
 
   const navigateToLogin = () => {
-    (window as any).location.href = loginUrl;
+    (window as any).location.href = signUpURL;
   };
 
   return (
@@ -128,7 +128,6 @@ const PrimeTrainingCard: React.FC<{
         <div
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
-          // href={"javascript:void(0)"}
           onClick={guest ? navigateToLogin : cardClickHandler}
           tabIndex={0}
           aria-label={name}

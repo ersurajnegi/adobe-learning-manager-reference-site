@@ -148,7 +148,7 @@ const PrimeCatalogContainer = (props: any) => {
                   loadMoreTraining={loadMoreTraining}
                   hasMoreItems={hasMoreItems}
                   guest={props.guest}
-                  loginUrl={props.loginUrl}
+                  signUpURL={props.signUpURL}
                 ></PrimeTrainingsContainer>
               )}
             </div>

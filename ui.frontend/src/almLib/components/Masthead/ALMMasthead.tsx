@@ -144,14 +144,16 @@ const ALMMasthead = (props: any) => {
     } else {
       buttonElement?.setAttribute("tabindex", "0");
       element?.setAttribute("aria-selected", "true");
-      if (highLight) {
+      if (highLight && buttonElement) {
         buttonElement?.focus();
       }
     }
   };
 
   const showElement = (element: HTMLElement) => {
-    element.style.visibility = "visible";
+    if (element) {
+      element.style.visibility = "visible";
+    }
   };
 
   const hideElement = (element: HTMLElement) => {

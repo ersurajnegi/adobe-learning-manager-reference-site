@@ -13,13 +13,17 @@ import { useIntl } from "react-intl";
 import styles from "./ALMNavigationBar.module.css";
 import { Link, useLocation } from "react-router-dom";
 import { CATALOG, HOME } from "../../utils/constants";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getQueryParamsFromUrl } from "../../utils/global";
 
 const ALMNavigationBar = (props: any) => {
   const location = useLocation();
   const { formatMessage } = useIntl();
-  const accountData = props.accountJson.accountData;
-  const accountConfig = props.accountJson.accountConfig;
+
+  const accountJson = props.accountJson;
+
+  const accountData = accountJson.accountData;
+  const accountConfig = accountJson.accountConfig;
 
   const accountAttributes = accountData
     ? JSON.parse(accountData).data.attributes
@@ -28,10 +32,36 @@ const ALMNavigationBar = (props: any) => {
   const companyLogo = accountAttributes?.logoUrl || "";
   const companyName = accountAttributes?.name || "";
 
-  const registrationProfile = accountConfig?.registrationProfile;
+  const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
+    const registrationProfile: {
+      [key: string]: string;
+    } = accountConfig?.registrationProfile;
+    const queryParams = getQueryParamsFromUrl();
+    const epId = queryParams["groupId"];
+    const ipId = queryParams["ipId"];
+    const accesskey = queryParams["accesskey"];
+    let domain = window.location.origin;
+    if (domain.indexOf("localhost") != -1) {
+      domain = almDomain;
+    }
+    let signUpURL = "";
+    let signInURL = "";
+    if (ipId) {
+      signUpURL = `${domain}/accountiplogin?ipId=${ipId}&accesskey=${accesskey}`;
+      signInURL = signUpURL;
+    } else if (epId) {
+      signUpURL = `${domain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;
+      signInURL = `${domain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;
+    } else {
+      signUpURL = registrationProfile.signUpURL;
+      signInURL = registrationProfile.signInURL;
+    }
+    return { signUpURL, signInURL };
+  };
 
-  const signUpLink = registrationProfile?.signUpURL || "";
-  const signInLink = registrationProfile?.signInURL || "";
+  const { signUpURL, signInURL } = useMemo(() => {
+    return getRegistrationsURLs(accountConfig, accountJson.almDomain);
+  }, [accountConfig]);
 
   const setActiveButtonCss = (buttonLabel: string) => {
     let homeButton = document.getElementById(HOME);
@@ -102,10 +132,10 @@ const ALMNavigationBar = (props: any) => {
             </li>
           </ul>
           <div className={styles.actionMenu}>
-            <a href={signUpLink} className={styles.signUpButton}>
+            <a href={signUpURL} className={styles.signUpButton}>
               {formatMessage({ id: "alm.text.signUp" })}
             </a>
-            <a href={signInLink} className={styles.signInButton}>
+            <a href={signInURL} className={styles.signInButton}>
               {formatMessage({ id: "alm.text.signIn" })}
             </a>
           </div>

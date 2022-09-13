@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-// import primeMessages from "../i18n/en_US.json";
+
 import { PrimeAccountTerminology } from "../models/PrimeModels";
 interface AccountTerminology {
   name_lxpv: string;
@@ -17,7 +17,6 @@ interface AccountTerminology {
 }
 
 let _translations: Record<string, string>;
-// let _translations: Record<string, string> = primeMessages;
 const pluralRegex = /\|\|\|\s*(.*?)\s*\|\|\|/g;
 const singularRegex = /\|\|\s*(.*?)\s*\|\|/g;
 const pluralPrefix = /\|\|\|/g;

@@ -9,13 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import primeMessages from "../i18n/en_US.json";
+
 import { PrimeAccountTerminology } from "../models/PrimeModels";
 interface AccountTerminology {
   name_lxpv: string;
   pluralName_lxpv: string;
 }
-let _translations: Record<string, string> = primeMessages;
+
+let _translations: Record<string, string>;
 const pluralRegex = /\|\|\|\s*(.*?)\s*\|\|\|/g;
 const singularRegex = /\|\|\s*(.*?)\s*\|\|/g;
 const pluralPrefix = /\|\|\|/g;
@@ -25,7 +26,7 @@ const ENGLISH_LOCALE = "en-US";
 //let _userLocale: string | undefined = undefined;
 let accountTerminologyMap: { [key: string]: AccountTerminology };
 
-const langMap: { [key: string]: string } = {
+export const langMap: { [key: string]: string } = {
   de: "de-DE",
   en: "en-US",
   es: "es-ES",
@@ -42,7 +43,7 @@ const langMap: { [key: string]: string } = {
   zh: "zh-CN",
   zz: "zz-ZZ",
 };
-const availableLanguages = [
+export const availableLanguages = [
   "de",
   "en",
   "es",
@@ -89,6 +90,10 @@ export function getPreferredLocalizedMetadata<T>(
     localizedMetadata.find((item: any) => item.locale === ENGLISH_LOCALE)! ||
     localizedMetadata[0]
   );
+}
+
+export function SetupTranslations(translations: string): void {
+  _translations = JSON.parse(translations);
 }
 
 export function GetTranslation(
@@ -158,6 +163,22 @@ export function ReplaceAccountTerminology(translation: string): string {
     });
   }
   return translation;
+}
+
+export function getBrowserLocale(): string | undefined {
+  let i = 0;
+  let language = undefined;
+  // support for other well known properties in browsers
+  console.log("Languages: " + window.navigator.languages);
+  for (i = 0; i < window.navigator.languages.length; i++) {
+    const navLocale = window.navigator.languages[i];
+    language = getLocale(navLocale);
+    if (language) {
+      break;
+    }
+  }
+  console.log("Selected lang " + language);
+  return language;
 }
 
 export function SetupAccountTerminologies(

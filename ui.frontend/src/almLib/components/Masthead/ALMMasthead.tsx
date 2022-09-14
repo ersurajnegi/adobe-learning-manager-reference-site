@@ -17,7 +17,7 @@ import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
 import { PrimeMastHeadContentData, PrimeMastHeadData } from "../../models";
-import { getDataForLocale } from "../../utils/nl-utils";
+import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 
 type MastHeadData = {
   actionUrl?: string;
@@ -33,7 +33,7 @@ type Dimensions = {
 const mastHeads: MastHeadData[] = [];
 
 const ALMMasthead = (props: any) => {
-  const { formatMessage } = useIntl();
+  const { formatMessage, locale, messages } = useIntl();
   let mastHeads = props.mastHeads;
   const MIN_WIDTH = 300;
   const MIN_HEIGHT = 187;
@@ -83,8 +83,9 @@ const ALMMasthead = (props: any) => {
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
       let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;
-      let mastHeadContent: PrimeMastHeadContentData = getDataForLocale(
-        mastHead.contentMetaData
+      let mastHeadContent: PrimeMastHeadContentData = getPreferredLocalizedMetadata(
+        mastHead.contentMetaData,
+        locale
       ) as PrimeMastHeadContentData;
       mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;

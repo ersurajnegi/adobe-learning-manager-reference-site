@@ -17,11 +17,12 @@ import styles from "./ALMCategoryBrowser.module.css";
 import { PrimeCategoryData, PrimeHeadingConfig } from "../../models";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getDataForLocale } from "../../utils/nl-utils";
+import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 
 const ALMCategoryBrowser = (props: any) => {
   const navigate = useNavigate();
-  const { formatMessage } = useIntl();
+  const { formatMessage, locale } = useIntl();
+
   const CATEGORY_LIST_ID = "category-id";
   const ELEMENTS_IN_VIEW = 3;
   const CATEGORY_MARGIN_RIGHT = 10;
@@ -36,10 +37,14 @@ const ALMCategoryBrowser = (props: any) => {
     tagFilters?: string[];
   };
 
-  const [categoryBrowsersInitialized, setCategoryBrowsersInitialized] =
-    useState(false);
-  const [categoryBrowserHeading, setCategoryBrowserHeading] =
-    useState<PrimeHeadingConfig>();
+  const [
+    categoryBrowsersInitialized,
+    setCategoryBrowsersInitialized,
+  ] = useState(false);
+  const [
+    categoryBrowserHeading,
+    setCategoryBrowserHeading,
+  ] = useState<PrimeHeadingConfig>();
   const [categoryBrowsersArray, setCategoryBrowsersArray] = useState<
     categoryBrowserData[]
   >([]);
@@ -54,8 +59,9 @@ const ALMCategoryBrowser = (props: any) => {
       currentCategory.catalogFilters = category.catalogFilters;
       currentCategory.skillFilters = category.skillFilters;
       currentCategory.tagFilters = category.tagFilters;
-      currentCategoryDetails = getDataForLocale(
-        category.localizedMetadata
+      currentCategoryDetails = getPreferredLocalizedMetadata(
+        category.localizedMetadata,
+        locale
       ) as PrimeHeadingConfig;
       currentCategory.title = currentCategoryDetails.title;
       currentCategory.description = currentCategoryDetails.description;
@@ -74,7 +80,10 @@ const ALMCategoryBrowser = (props: any) => {
 
   const setCategoryBrowsersHeading = () => {
     setCategoryBrowserHeading(
-      getDataForLocale(categoryBrowsers.heading) as PrimeHeadingConfig
+      getPreferredLocalizedMetadata(
+        categoryBrowsers.heading,
+        locale
+      ) as PrimeHeadingConfig
     );
   };
 

@@ -126,7 +126,10 @@ const PrimeCatalogFilters = (props: any) => {
   return (
     <>
       <div className={styles.primeFilterContainer}>
-        <h3 className={styles.filtersLabel}>Filters</h3>
+        <h3 className={styles.filtersLabel}>
+          {" "}
+          {GetTranslation("alm.catalog.filters")}
+        </h3>
         {/* catalog Filter start */}
         {renderFilterList(catalogs)}
         {/* catalog Filter ends */}
@@ -160,7 +163,10 @@ const PrimeCatalogFilters = (props: any) => {
         {/* learnerState Filter ends */}
 
         {/* Price Filter start */}
-        {isCommerceEnabled() && catalogAttributes["price"] === "true" && price && price.maxPrice ? (
+        {isCommerceEnabled() &&
+        catalogAttributes["price"] === "true" &&
+        price &&
+        price.maxPrice ? (
           <div key={"price"} className={styles.container}>
             <h3 className={`${styles.typeLabel} ${styles.price}`}>
               {GetTranslation("alm.catalog.filter.price.label", true)}

@@ -51,6 +51,7 @@
   "alm.catalog.card.progress.percent": "{0}% complete",
   "alm.catalog.card.due.date": "Due: {0}",
   "alm.catalog.filter": "Filter",
+  "alm.catalog.filters": "Filters",
   "alm.instance.header.course.label": "The Course {0}, has the following Course variations.Select one to see further details.",
   "alm.instance.header.learningProgram.label": "The Learning Path {0}, has the following Course variations.Select one to see further details.",
   "alm.instance.header.certification.label": "The Certification Path {0}, has the following Course variations.Select one to see further details.",

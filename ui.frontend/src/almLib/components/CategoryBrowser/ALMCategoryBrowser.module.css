@@ -29,7 +29,7 @@
 
 .categoriesWrapper {
   display: flex;
-  padding: 40px 0px 30px 0px;
+  padding: 40px 0px;
   max-width: 1074px;
   overflow: hidden;
 }

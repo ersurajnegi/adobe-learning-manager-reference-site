@@ -24,8 +24,8 @@ const ALMCategoryBrowser = (props: any) => {
   const { formatMessage, locale } = useIntl();
 
   const CATEGORY_LIST_ID = "category-id";
-  const ELEMENTS_IN_VIEW = 3;
-  const CATEGORY_MARGIN_RIGHT = 10;
+  const ELEMENTS_IN_VIEW = 1;
+  const CATEGORY_MARGIN_RIGHT = 15;
   const categoryBrowsers = props.categoryBrowsers;
 
   type categoryBrowserData = {
@@ -37,14 +37,10 @@ const ALMCategoryBrowser = (props: any) => {
     tagFilters?: string[];
   };
 
-  const [
-    categoryBrowsersInitialized,
-    setCategoryBrowsersInitialized,
-  ] = useState(false);
-  const [
-    categoryBrowserHeading,
-    setCategoryBrowserHeading,
-  ] = useState<PrimeHeadingConfig>();
+  const [categoryBrowsersInitialized, setCategoryBrowsersInitialized] =
+    useState(false);
+  const [categoryBrowserHeading, setCategoryBrowserHeading] =
+    useState<PrimeHeadingConfig>();
   const [categoryBrowsersArray, setCategoryBrowsersArray] = useState<
     categoryBrowserData[]
   >([]);
@@ -170,7 +166,6 @@ const ALMCategoryBrowser = (props: any) => {
     li.forEach((x) => {
       offset += x.offsetWidth + CATEGORY_MARGIN_RIGHT;
     });
-    console.log(offset);
     return offset;
   };
 

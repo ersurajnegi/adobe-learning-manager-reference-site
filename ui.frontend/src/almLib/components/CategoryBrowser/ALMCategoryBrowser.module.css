@@ -45,6 +45,10 @@
   text-align: center;
 }
 
+.categoryList:last-child {
+  margin-right: 0px;
+}
+
 .categoryImage {
   width: 234px;
   height: 234px;
@@ -107,4 +111,10 @@
 .categoriesLeftIcon:hover,
 .categoriesRightIcon:hover {
   cursor: pointer;
+}
+
+@media (max-width: 820px) {
+  .categoryList {
+    max-width: 100%;
+  }
 }

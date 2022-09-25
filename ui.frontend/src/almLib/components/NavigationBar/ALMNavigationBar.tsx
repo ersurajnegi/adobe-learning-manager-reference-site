@@ -13,12 +13,16 @@ import { useIntl } from "react-intl";
 import styles from "./ALMNavigationBar.module.css";
 import { Link, useLocation } from "react-router-dom";
 import { CATALOG, HOME } from "../../utils/constants";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getRegistrationsURLs } from "../../utils/global";
+import ShowMenu from "@spectrum-icons/workflow/ShowMenu";
+import Close from "@spectrum-icons/workflow/Close";
 
 const ALMNavigationBar = (props: any) => {
   const location = useLocation();
   const { formatMessage } = useIntl();
+
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const accountJson = props.accountJson;
 
@@ -68,14 +72,62 @@ const ALMNavigationBar = (props: any) => {
     }
   };
 
+  const getHomeButton = () => {
+    return (
+      <Link
+        to={props.homeLink}
+        id={HOME}
+        className={styles.homeButton}
+        onClick={goToHomePage}
+      >
+        {formatMessage({ id: "alm.text.home" })}
+      </Link>
+    );
+  };
+
+  const getCatalogButton = () => {
+    return (
+      <Link
+        to={props.catalogLink}
+        id={CATALOG}
+        className={styles.catalogButton}
+        onClick={goToCatalogPage}
+      >
+        {formatMessage({ id: "alm.text.catalog" })}
+      </Link>
+    );
+  };
+
+  const getSignUpButton = () => {
+    return (
+      <a href={signUpURL} className={styles.signUpButton}>
+        {formatMessage({ id: "alm.text.signUp" })}
+      </a>
+    );
+  };
+  const getSignInButton = () => {
+    return (
+      <a href={signInURL} className={styles.signInButton}>
+        {formatMessage({ id: "alm.text.signIn" })}
+      </a>
+    );
+  };
+
   useEffect(() => {
     setActiveTab();
   }, [location]);
+
+  const toggleMobileMenu = () => {
+    setShowMobileMenu(!showMobileMenu);
+  };
 
   return (
     <div className={styles.header}>
       <div className={styles.navbarFixed}>
         <div className={styles.navbar}>
+          <div className={styles.mobileMenuIcon} onClick={toggleMobileMenu}>
+            <ShowMenu />
+          </div>
           <img
             className={styles.companyLogo}
             src={companyLogo}
@@ -83,35 +135,58 @@ const ALMNavigationBar = (props: any) => {
           />
           <div className={styles.companyName}>{companyName}</div>
           <ul className={styles.headerMenu}>
-            <li>
-              <Link
-                to={props.homeLink}
-                id={HOME}
-                className={styles.homeButton}
-                onClick={goToHomePage}
-              >
-                {formatMessage({ id: "alm.text.home" })}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={props.catalogLink}
-                id={CATALOG}
-                className={styles.catalogButton}
-                onClick={goToCatalogPage}
-              >
-                {formatMessage({ id: "alm.text.catalog" })}
-              </Link>
-            </li>
+            <li>{getHomeButton()}</li>
+            <li>{getCatalogButton()}</li>
           </ul>
           <div className={styles.actionMenu}>
-            <a href={signUpURL} className={styles.signUpButton}>
-              {formatMessage({ id: "alm.text.signUp" })}
-            </a>
-            <a href={signInURL} className={styles.signInButton}>
-              {formatMessage({ id: "alm.text.signIn" })}
-            </a>
+            {getSignUpButton()}
+            {getSignInButton()}
           </div>
+          {showMobileMenu && (
+            <div className={styles.mobileMenu}>
+              <div className={styles.mobileMenuOptions}>
+                <div
+                  className={styles.closeMenuButton}
+                  onClick={toggleMobileMenu}
+                >
+                  <Close />
+                </div>
+                <hr className={styles.primeVerticalSeparator}></hr>
+
+                <div
+                  className={styles.mobileMenuOption}
+                  onClick={toggleMobileMenu}
+                >
+                  {getHomeButton()}
+                </div>
+                <hr className={styles.primeVerticalSeparator}></hr>
+
+                <div
+                  className={styles.mobileMenuOption}
+                  onClick={toggleMobileMenu}
+                >
+                  {getCatalogButton()}
+                </div>
+                <hr className={styles.primeVerticalSeparator}></hr>
+
+                <div
+                  className={styles.mobileMenuOption}
+                  onClick={toggleMobileMenu}
+                >
+                  {getSignUpButton()}
+                </div>
+                <hr className={styles.primeVerticalSeparator}></hr>
+
+                <div
+                  className={styles.mobileMenuOption}
+                  onClick={toggleMobileMenu}
+                >
+                  {getSignInButton()}
+                </div>
+                <hr className={styles.primeVerticalSeparator}></hr>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

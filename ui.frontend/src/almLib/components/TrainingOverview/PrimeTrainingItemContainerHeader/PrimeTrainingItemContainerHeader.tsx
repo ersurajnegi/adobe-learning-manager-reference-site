@@ -59,22 +59,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     ? training.authorNames.join(", ")
     : "";
 
-  const [cardProperties, setCardProperties] = useState({
-    cardIconUrl: "",
-    color: "",
-    bannerUrl: "",
-    cardBgStyle: {} as CardBgStyle,
-    listThumbnailBgStyle: {} as CardBgStyle,
-  });
-
-  const cardProps = useCardIcon(training);
-  setCardProperties({
-    cardIconUrl: cardProps.cardIconUrl,
-    color: cardProps.color,
-    bannerUrl: cardProps.bannerUrl,
-    cardBgStyle: cardProps.cardBgStyle,
-    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
-  });
+  const { cardBgStyle } = useCardIcon(training);
 
   let loType = training.loType;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
@@ -162,10 +147,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         {statusText && <div className={styles.status}>{statusText}</div>}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <div
-          className={styles.card}
-          style={{ ...cardProperties.cardBgStyle }}
-        ></div>
+        <div className={styles.card} style={{ ...cardBgStyle }}></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <a
@@ -175,11 +157,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           >
             {name}
           </a>
-          {/* <p
-            dangerouslySetInnerHTML={{
-              __html: richTextOverview || overview || description,
-            }}
-          ></p> */}
           <p className={styles.description}>{overview || description}</p>
         </div>
       </div>

@@ -90,22 +90,13 @@ export const useInstancePage = (
       : [];
   }, [training.instances]);
 
-  const [cardProperties, setCardProperties] = useState({
-    cardIconUrl: "",
-    color: "",
-    bannerUrl: "",
-    cardBgStyle: {} as CardBgStyle,
-    listThumbnailBgStyle: {} as CardBgStyle,
-  });
-
-  const cardProps = useCardIcon(training);
-  setCardProperties({
-    cardIconUrl: cardProps.cardIconUrl,
-    color: cardProps.color,
-    bannerUrl: cardProps.bannerUrl,
-    cardBgStyle: cardProps.cardBgStyle,
-    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
-  });
+  const {
+    cardIconUrl,
+    color,
+    bannerUrl,
+    cardBgStyle,
+    listThumbnailBgStyle,
+  } = useCardIcon(training);
 
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {
@@ -117,14 +108,14 @@ export const useInstancePage = (
   return {
     isLoading,
     training,
-    cardIconUrl: cardProperties.cardIconUrl,
-    color: cardProperties.color,
-    bannerUrl: cardProperties.bannerUrl,
+    cardIconUrl,
+    color,
+    bannerUrl,
     name,
     description,
     overview,
     richTextOverview,
-    cardBgStyle: cardProperties.cardBgStyle,
+    cardBgStyle,
     activeInstances,
     selectInstanceHandler,
     errorCode,

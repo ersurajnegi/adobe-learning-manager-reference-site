@@ -65,10 +65,9 @@ class ESCustomHooks implements ICustomHooks {
       this.esBaseUrl = this.almConfig.esBaseUrl;
       this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
     }
+
     let response: any = await RestAdapter.post({
-      url: `${this.esBaseUrl}/search?lang=${
-        getALMConfig().locale
-      }&size=${DEFAULT_PAGE_LIMIT}`,
+      url: `${this.esBaseUrl}/search?size=${DEFAULT_PAGE_LIMIT}`,
       method: "POST",
       headers,
       body: JSON.stringify(requestObject),

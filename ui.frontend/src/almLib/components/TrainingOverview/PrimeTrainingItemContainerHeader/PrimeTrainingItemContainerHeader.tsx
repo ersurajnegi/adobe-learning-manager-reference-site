@@ -67,16 +67,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     listThumbnailBgStyle: {} as CardBgStyle,
   });
 
-  useEffect(() => {
-    const cardProps = useCardIcon(training);
-    setCardProperties({
-      cardIconUrl: cardProps.cardIconUrl,
-      color: cardProps.color,
-      bannerUrl: cardProps.bannerUrl,
-      cardBgStyle: cardProps.cardBgStyle,
-      listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
-    });
-  }, []);
+  const cardProps = useCardIcon(training);
+  setCardProperties({
+    cardIconUrl: cardProps.cardIconUrl,
+    color: cardProps.color,
+    bannerUrl: cardProps.bannerUrl,
+    cardBgStyle: cardProps.cardBgStyle,
+    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
+  });
 
   let loType = training.loType;
   // const isEnrolled = checkIsEnrolled(training.enrollment);

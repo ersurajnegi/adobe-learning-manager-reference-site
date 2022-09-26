@@ -14,6 +14,17 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { SetupAccountTerminologies } from "./translationService";
 const _fontLoading = require("./fontLoading");
 
+export interface PrimeThemeData {
+  id: string;
+  name: string;
+  url: string;
+  className: string;
+  brandColor: string;
+  sidebarIconColor: string;
+  sidebarColor: string;
+  widgetPrimaryColor: string;
+}
+
 export interface PrimeConfig {
   almBaseURL: string;
   primeApiURL: string;
@@ -40,6 +51,7 @@ export interface PrimeConfig {
   mountingPoints: {
     [key: string]: string;
   };
+  themeData: PrimeThemeData;
 }
 
 export interface ALM {
@@ -62,6 +74,7 @@ export interface ALM {
   handleLogIn: Function;
   handleLogOut: Function;
   storage: any;
+  themeData: PrimeThemeData;
 }
 
 export function getWindowObject() {

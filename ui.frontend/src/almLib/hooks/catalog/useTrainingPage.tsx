@@ -14,6 +14,7 @@ import { useDispatch } from "react-redux";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
+import { CardBgStyle } from "../../models/custom";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -26,7 +27,6 @@ import {
   filterTrainingInstance,
   getLocale,
   useBadge,
-  useCardBackgroundStyle,
   useCardIcon,
   useLocalizedMetaData,
   useTrainingSkills,
@@ -53,7 +53,6 @@ export const useTrainingPage = (
     errorCode: "",
   });
 
-  //const [error, setError] = useState(null);
   const {
     trainingInstance,
     isPreviewEnabled,
@@ -160,8 +159,11 @@ export const useTrainingPage = (
           setRefreshTraining((prevState) => !prevState);
         }
       } catch (error) {
-        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
-        //TODO : handle error
+        almAlert(
+          true,
+          GetTranslation("alm.unenrollment.error"),
+          AlertType.error
+        );
       }
     },
     []
@@ -175,7 +177,6 @@ export const useTrainingPage = (
     try {
       return await APIServiceInstance.addProductToCart(trainingInstance.id);
     } catch (error) {
-      // throw error;
       return { items: [], totalQuantity: 0, error: error };
     }
   }, [trainingInstance]);
@@ -247,8 +248,23 @@ export const useTrainingPage = (
     richTextOverview = "",
   } = useLocalizedMetaData(training, locale);
 
-  const { cardIconUrl, color, bannerUrl } = useCardIcon(training);
-  const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
+  const [cardProperties, setCardProperties] = useState({
+    cardIconUrl: "",
+    color: "",
+    bannerUrl: "",
+    cardBgStyle: {} as CardBgStyle,
+    listThumbnailBgStyle: {} as CardBgStyle,
+  });
+
+  const cardProps = useCardIcon(training);
+  setCardProperties({
+    cardIconUrl: cardProps.cardIconUrl,
+    color: cardProps.color,
+    bannerUrl: cardProps.bannerUrl,
+    cardBgStyle: cardProps.cardBgStyle,
+    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
+  });
+
   const skills = useTrainingSkills(training);
   const instanceBadge = useBadge(trainingInstance);
 
@@ -346,10 +362,10 @@ export const useTrainingPage = (
     description,
     overview,
     richTextOverview,
-    cardIconUrl,
-    color,
-    bannerUrl,
-    cardBgStyle,
+    cardIconUrl: cardProperties.cardIconUrl,
+    color: cardProperties.color,
+    bannerUrl: cardProperties.bannerUrl,
+    cardBgStyle: cardProperties.cardBgStyle,
     skills,
     training,
     trainingInstance,

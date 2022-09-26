@@ -1,3 +1,4 @@
+@import "../../styles/variables.css";
 .header {
   height: 58px;
   width: 100%;
@@ -8,7 +9,7 @@
 .navbarFixed {
   position: fixed;
   width: inherit;
-  background-color: white;
+  background-color: var(--prime-brand-color);
 }
 .navbar {
   display: flex;
@@ -17,8 +18,6 @@
   width: 1280px;
   margin-left: auto;
   margin-right: auto;
-  /* padding-left: 80px;
-  padding-right: 80px; */
 }
 
 .companyLogo {
@@ -45,12 +44,8 @@
   margin-right: 35px;
   padding-bottom: 5px;
   text-decoration: none;
-  color: black;
+  color: var(--prime-color-black);
   cursor: pointer;
-}
-
-.activeTab {
-  border-bottom: 3px solid #fb704b !important;
 }
 
 .actionMenu {
@@ -68,23 +63,24 @@
 
 .signUpButton {
   margin-right: 35px;
-  background: #306eb5 0 0 no-repeat padding-box;
+  background: var(--prime-color-primary) 0 0 no-repeat padding-box;
   border-radius: 24px;
   padding: 8px 30px;
   text-align: center;
   font: normal normal 600 14px/17px source-sans-pro;
   letter-spacing: 0;
-  color: #fcfcfc;
+  color: var(--prime-color-nc5);
   border: 0;
 }
 
 .signUpButton:hover {
-  background: #4283d0;
-  color: #fff;
+  background: var(--prime-color-primary);
+  opacity: 0.8;
+  color: var(--prime-color-white);
 }
 
 .signInButton {
   background: transparent;
-  color: #4283d0;
+  color: var(--prime-color-primary);
   font-weight: 600;
 }

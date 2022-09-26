@@ -229,7 +229,7 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
     [key: string]: string;
   } = accountConfig?.registrationProfile;
   const queryParams = getQueryParamsFromUrl();
-  const epId = queryParams["groupId"];
+  const epId = queryParams["groupid"];
   const ipId = queryParams["ipId"];
   const accesskey = queryParams["accesskey"];
   let domain = window.location.origin;

@@ -236,3 +236,30 @@ export const setItemToStorage = (key: string, data: any, ttl = 10800) => {
 export const getCommerceStoreName = () => {
   return getALMConfig().commerceStoreName;
 };
+
+export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
+  const registrationProfile: {
+    [key: string]: string;
+  } = accountConfig?.registrationProfile;
+  const queryParams = getQueryParamsFromUrl();
+  const epId = queryParams["groupid"];
+  const ipId = queryParams["ipId"];
+  const accesskey = queryParams["accesskey"];
+  let domain = window.location.origin;
+  if (domain.indexOf("localhost") != -1) {
+    domain = almDomain;
+  }
+  let signUpURL = "";
+  let signInURL = "";
+  if (ipId) {
+    signUpURL = `${domain}/accountiplogin?ipId=${ipId}&accesskey=${accesskey}`;
+    signInURL = signUpURL;
+  } else if (epId) {
+    signUpURL = `${domain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;
+    signInURL = `${domain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;
+  } else {
+    signUpURL = registrationProfile.signUpURL;
+    signInURL = registrationProfile.signInURL;
+  }
+  return { signUpURL, signInURL };
+};

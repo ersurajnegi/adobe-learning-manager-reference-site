@@ -209,3 +209,9 @@ governing permissions and limitations under the License.
     padding: 0 20px;
   }
 }
+
+.catalogDescription {
+  color: var(--prime-color-nc1);
+  font: normal normal normal 18px/33px source-sans-pro;
+  letter-spacing: 0;
+}

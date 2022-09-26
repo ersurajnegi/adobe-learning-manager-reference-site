@@ -1,3 +1,4 @@
+@import "../../styles/variables.css";
 .categoryBrowserSection {
   width: 100%;
 }
@@ -12,14 +13,14 @@
   text-align: center;
   font: normal normal bold 27px/42px source-sans-pro;
   letter-spacing: 0;
-  color: #292929;
+  color: var(--prime-color-nc1);
 }
 
 .primeCategoriesDescription {
   text-align: center;
   font: normal normal normal 18px/33px source-sans-pro;
   letter-spacing: 0;
-  color: #292929;
+  color: var(--prime-color-nc1);
 }
 
 .carousel {
@@ -58,7 +59,7 @@
 .categoryHeading {
   font: normal normal bold 18px/23px source-sans-pro;
   letter-spacing: 0;
-  color: #292929;
+  color: var(--prime-color-nc1);
   padding-top: 32px;
   height: 50px;
   overflow: hidden;
@@ -67,7 +68,7 @@
 .categoryDescription {
   font: normal normal normal 16px/26px source-sans-pro;
   letter-spacing: 0;
-  color: #292929;
+  color: var(--prime-color-nc1);
   padding-top: 26px;
   height: 100px;
   overflow: hidden;
@@ -75,14 +76,14 @@
 
 .exploreCategory {
   margin-top: 32px;
-  background: #306eb5 0 0 no-repeat padding-box;
+  background: var(--prime-color-primary) 0 0 no-repeat padding-box;
   border-radius: 24px;
   width: 160px;
   height: 48px;
   text-align: center;
   font: normal normal 600 16px/22px source-sans-pro;
   letter-spacing: 0;
-  color: #fcfcfc;
+  color: var(--prime-color-nc5);
   cursor: pointer;
   border: 0;
 }

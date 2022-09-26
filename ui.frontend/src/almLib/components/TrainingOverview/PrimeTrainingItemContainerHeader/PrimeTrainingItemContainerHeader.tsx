@@ -19,11 +19,13 @@ import {
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
-import { useCardBackgroundStyle, useCardIcon } from "../../../utils/hooks";
+import { useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { checkIsEnrolled } from "../../../utils/overview";
+import { CardBgStyle } from "../../../models/custom";
+import { useEffect, useState } from "react";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -57,11 +59,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     ? training.authorNames.join(", ")
     : "";
 
-  const { cardIconUrl, color } = useCardIcon(training);
-  const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
+  const { cardBgStyle } = useCardIcon(training);
+
   let loType = training.loType;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
-  const isPreviewable = isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
+  const isPreviewable =
+    isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -154,11 +157,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           >
             {name}
           </a>
-          {/* <p
-            dangerouslySetInnerHTML={{
-              __html: richTextOverview || overview || description,
-            }}
-          ></p> */}
           <p className={styles.description}>{overview || description}</p>
         </div>
       </div>

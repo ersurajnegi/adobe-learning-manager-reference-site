@@ -11,13 +11,14 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import APIServiceInstance from "../../common/APIService";
+import { CardBgStyle } from "../../models/custom";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLocalizationMetadata,
 } from "../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../utils/global";
-import { useCardBackgroundStyle, useCardIcon } from "../../utils/hooks";
+import { useCardIcon } from "../../utils/hooks";
 import { checkIfEnrollmentDeadlineNotPassed } from "../../utils/instance";
 import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
@@ -89,8 +90,13 @@ export const useInstancePage = (
       : [];
   }, [training.instances]);
 
-  const { cardIconUrl, color, bannerUrl } = useCardIcon(training);
-  const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
+  const {
+    cardIconUrl,
+    color,
+    bannerUrl,
+    cardBgStyle,
+    listThumbnailBgStyle,
+  } = useCardIcon(training);
 
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {

@@ -43,7 +43,7 @@ const ALMNavigationBar = (props: any) => {
   const setActiveButtonCss = (buttonLabel: string) => {
     let homeButton = document.getElementById(HOME);
     let catalogButton = document.getElementById(CATALOG);
-    const activeMenuCss = "3px solid #306eb5";
+    const activeMenuCss = "3px solid var(--prime-color-primary)";
     const NONE = "none";
     if (homeButton && catalogButton) {
       if (buttonLabel.indexOf(HOME) > -1) {

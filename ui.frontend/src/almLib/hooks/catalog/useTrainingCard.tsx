@@ -9,10 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
+import { CardBgStyle } from "../../models";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -25,7 +26,7 @@ import {
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
 import { getALMConfig, getALMObject } from "../../utils/global";
-import { useCardBackgroundStyle, useCardIcon } from "../../utils/hooks";
+import { useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
 import {
@@ -51,15 +52,21 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     skillNames,
   } = training;
 
-  const { name, description, overview, richTextOverview } =
-    useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+  const {
+    name,
+    description,
+    overview,
+    richTextOverview,
+  } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+  }, [training.localizedMetadata, locale]);
 
   const {
-    cardIconUrl = "",
-    color = "",
-    bannerUrl = "",
+    cardIconUrl,
+    color,
+    bannerUrl,
+    cardBgStyle,
+    listThumbnailBgStyle,
   } = useCardIcon(training);
 
   const computedSkillsName = useMemo(() => {
@@ -71,15 +78,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       tempSkillNames.add(item.skillLevel?.skill?.name);
     });
     return Array.from(tempSkillNames).join(", ");
-    // return skills?.map((item) => item.skillLevel?.skill?.name)
   }, [skillNames, skills]);
-  const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
-  const listThumbnailBgStyle = useCardBackgroundStyle(
-    training,
-    cardIconUrl,
-    color,
-    true
-  );
 
   const cardClickHandler = useCallback(async () => {
     if (!training) return;

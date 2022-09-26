@@ -132,7 +132,7 @@ const PrimeCatalogContainer = (props: any) => {
               {searchContainerHTML}
             </div>
             {catalogAttributes?.showSearch === "true" && showingSearchHtml}
-            {props.description && <div>{props.description}</div>}
+            {props.description && <div className={styles.catalogDescription}>{props.description}</div>}
           </div>
           <div className={styles.filtersAndListConatiner}>
             {filtersHtml}

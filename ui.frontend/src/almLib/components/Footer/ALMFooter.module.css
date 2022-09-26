@@ -37,3 +37,10 @@
   margin-right: 5px;
   color: #fb704b;
 }
+
+@media (max-width: 820px) {
+  .footer {
+    max-width: 100%;
+    padding: 0px 10px;
+  }
+}

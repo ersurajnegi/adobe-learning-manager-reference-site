@@ -9,10 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
+import { CardBgStyle } from "../../models";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -25,7 +26,7 @@ import {
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
 import { getALMConfig, getALMObject } from "../../utils/global";
-import { useCardBackgroundStyle, useCardIcon } from "../../utils/hooks";
+import { useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
 import {
@@ -51,16 +52,31 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     skillNames,
   } = training;
 
-  const { name, description, overview, richTextOverview } =
-    useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
-
   const {
-    cardIconUrl = "",
-    color = "",
-    bannerUrl = "",
-  } = useCardIcon(training);
+    name,
+    description,
+    overview,
+    richTextOverview,
+  } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+  }, [training.localizedMetadata, locale]);
+
+  const [cardProperties, setCardProperties] = useState({
+    cardIconUrl: "",
+    color: "",
+    bannerUrl: "",
+    cardBgStyle: {} as CardBgStyle,
+    listThumbnailBgStyle: {} as CardBgStyle,
+  });
+
+  const cardProps = useCardIcon(training);
+  setCardProperties({
+    cardIconUrl: cardProps.cardIconUrl,
+    color: cardProps.color,
+    bannerUrl: cardProps.bannerUrl,
+    cardBgStyle: cardProps.cardBgStyle,
+    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
+  });
 
   const computedSkillsName = useMemo(() => {
     if (skillNames!?.length > 0) {
@@ -71,15 +87,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       tempSkillNames.add(item.skillLevel?.skill?.name);
     });
     return Array.from(tempSkillNames).join(", ");
-    // return skills?.map((item) => item.skillLevel?.skill?.name)
   }, [skillNames, skills]);
-  const cardBgStyle = useCardBackgroundStyle(training, cardIconUrl, color);
-  const listThumbnailBgStyle = useCardBackgroundStyle(
-    training,
-    cardIconUrl,
-    color,
-    true
-  );
 
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
@@ -151,14 +159,14 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     overview,
     richTextOverview,
     imageUrl,
-    cardIconUrl,
-    color,
-    cardBgStyle,
-    listThumbnailBgStyle,
+    cardIconUrl: cardProperties.cardIconUrl,
+    color: cardProperties.color,
+    cardBgStyle: cardProperties.cardBgStyle,
+    listThumbnailBgStyle: cardProperties.listThumbnailBgStyle,
     enrollment,
     cardClickHandler,
     training,
-    bannerUrl,
+    bannerUrl: cardProperties.bannerUrl,
   };
   //date create, published, duration
 };

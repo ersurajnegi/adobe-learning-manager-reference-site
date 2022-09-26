@@ -44,7 +44,7 @@ const useCardIcon = (training: PrimeLearningObject) => {
 
     const theme = getALMConfig().themeData;
 
-    const themeColors = themesMap[theme.name]; // cardColors["prime-default"];
+    const themeColors = themesMap[theme.name];
     const colorCode = training
       ? parseInt(training.id?.split(":")[1], 10) % 12
       : 0;
@@ -70,34 +70,12 @@ const useCardIcon = (training: PrimeLearningObject) => {
   };
 };
 
-// const getCardBackgroundStyle = useMemo(
-//   training: PrimeLearningObject,
-//   cardIconUrl: string,
-//   color: string,
-//   isListView?: boolean
-// ): CardBgStyle => {
-//   return training.imageUrl
-//     ? {
-//         backgroundImage: `url(${training.imageUrl})`,
-//         backgroundSize: "cover",
-//         backgroundRepeat: "no-repeat",
-//         backgroundPosition: "center",
-//       }
-//     : {
-//         background: `${color} url(
-//               ${cardIconUrl}
-//           ) center center no-repeat`,
-//         backgroundSize: isListView ? "40px" : "80px",
-//       };
-// };
-
 const getCardBackgroundStyle = (
   training: PrimeLearningObject,
   cardIconUrl: string,
   color: string,
   isListView?: boolean
 ): CardBgStyle => {
-  // return useMemo(() => {
   if (!training) {
     return {};
   }
@@ -114,7 +92,6 @@ const getCardBackgroundStyle = (
               ) center center no-repeat`,
         backgroundSize: isListView ? "40px" : "80px",
       };
-  // }, [cardIconUrl, color, training, isListView]);
 };
 
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {

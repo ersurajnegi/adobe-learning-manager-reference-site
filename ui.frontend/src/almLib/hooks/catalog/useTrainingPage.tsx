@@ -248,22 +248,7 @@ export const useTrainingPage = (
     richTextOverview = "",
   } = useLocalizedMetaData(training, locale);
 
-  const [cardProperties, setCardProperties] = useState({
-    cardIconUrl: "",
-    color: "",
-    bannerUrl: "",
-    cardBgStyle: {} as CardBgStyle,
-    listThumbnailBgStyle: {} as CardBgStyle,
-  });
-
-  const cardProps = useCardIcon(training);
-  setCardProperties({
-    cardIconUrl: cardProps.cardIconUrl,
-    color: cardProps.color,
-    bannerUrl: cardProps.bannerUrl,
-    cardBgStyle: cardProps.cardBgStyle,
-    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
-  });
+  const { cardIconUrl, color, bannerUrl, cardBgStyle } = useCardIcon(training);
 
   const skills = useTrainingSkills(training);
   const instanceBadge = useBadge(trainingInstance);
@@ -362,10 +347,10 @@ export const useTrainingPage = (
     description,
     overview,
     richTextOverview,
-    cardIconUrl: cardProperties.cardIconUrl,
-    color: cardProperties.color,
-    bannerUrl: cardProperties.bannerUrl,
-    cardBgStyle: cardProperties.cardBgStyle,
+    cardIconUrl,
+    color,
+    bannerUrl,
+    cardBgStyle,
     skills,
     training,
     trainingInstance,

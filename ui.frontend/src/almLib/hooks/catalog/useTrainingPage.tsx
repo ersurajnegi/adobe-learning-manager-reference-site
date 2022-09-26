@@ -256,16 +256,14 @@ export const useTrainingPage = (
     listThumbnailBgStyle: {} as CardBgStyle,
   });
 
-  useEffect(() => {
-    const cardProps = useCardIcon(training);
-    setCardProperties({
-      cardIconUrl: cardProps.cardIconUrl,
-      color: cardProps.color,
-      bannerUrl: cardProps.bannerUrl,
-      cardBgStyle: cardProps.cardBgStyle,
-      listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
-    });
-  }, []);
+  const cardProps = useCardIcon(training);
+  setCardProperties({
+    cardIconUrl: cardProps.cardIconUrl,
+    color: cardProps.color,
+    bannerUrl: cardProps.bannerUrl,
+    cardBgStyle: cardProps.cardBgStyle,
+    listThumbnailBgStyle: cardProps.listThumbnailBgStyle,
+  });
 
   const skills = useTrainingSkills(training);
   const instanceBadge = useBadge(trainingInstance);

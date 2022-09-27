@@ -103,7 +103,8 @@
 }
 
 .categoriesLeftIcon,
-.categoriesRightIcon {
+.categoriesRightIcon,
+.disabledButton {
   background: transparent;
   border: none;
   width: 40px;
@@ -112,6 +113,10 @@
 .categoriesLeftIcon:hover,
 .categoriesRightIcon:hover {
   cursor: pointer;
+}
+
+.disabledButton {
+  opacity: 0.2;
 }
 
 @media (max-width: 820px) {

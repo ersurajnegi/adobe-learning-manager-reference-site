@@ -24,9 +24,14 @@ const ALMCategoryBrowser = (props: any) => {
   const { formatMessage, locale } = useIntl();
 
   const CATEGORY_LIST_ID = "category-id";
-  const ELEMENTS_IN_VIEW = 1;
+  const ELEMENTS_IN_VIEW = 3;
+  const SCROLL_ELEMENT_COUNT = 1;
   const CATEGORY_MARGIN_RIGHT = 15;
   const categoryBrowsers = props.categoryBrowsers;
+  const [categoryLeftIndex, setCategoryLeftIndex] = useState(0);
+  const [categoryRightIndex, setCategoryRightIndex] = useState(0);
+  const [disableLeftScroll, setDisableLeftScroll] = useState(true);
+  const [disableRightScroll, setDisableRightScroll] = useState(true);
 
   type categoryBrowserData = {
     title: string;
@@ -65,6 +70,12 @@ const ALMCategoryBrowser = (props: any) => {
     });
     setCategoryBrowsersArray(categories);
     setCategoryBrowsersInitialized(true);
+    if (categories.length > ELEMENTS_IN_VIEW) {
+      setDisableRightScroll(false);
+      setCategoryRightIndex(2);
+    } else {
+      setCategoryRightIndex(categories.length - 1);
+    }
   };
 
   useEffect(() => {
@@ -161,7 +172,7 @@ const ALMCategoryBrowser = (props: any) => {
   const getScrollOffset = () => {
     let offset = 0;
     var li = document.querySelectorAll<HTMLElement>(
-      "#" + CATEGORY_LIST_ID + " li:nth-child(-n+" + ELEMENTS_IN_VIEW + ")"
+      "#" + CATEGORY_LIST_ID + " li:nth-child(-n+" + SCROLL_ELEMENT_COUNT + ")"
     );
     li.forEach((x) => {
       offset += x.offsetWidth + CATEGORY_MARGIN_RIGHT;
@@ -170,11 +181,35 @@ const ALMCategoryBrowser = (props: any) => {
   };
 
   const scroll = (direction: number) => {
+    if (
+      (direction === -1 && disableLeftScroll) ||
+      (direction === 1 && disableRightScroll)
+    ) {
+      return;
+    }
     const categoryList = getElement(CATEGORY_LIST_ID);
     if (categoryList) {
-      direction === 1
-        ? (categoryList.scrollLeft += getScrollOffset())
-        : (categoryList.scrollLeft -= getScrollOffset());
+      if (direction === 1) {
+        categoryList.scrollLeft += getScrollOffset();
+        if (categoryRightIndex + 1 <= categoryBrowsersArray.length - 1) {
+          if (categoryRightIndex + 1 === categoryBrowsersArray.length - 1) {
+            setDisableRightScroll(true);
+          }
+          setCategoryRightIndex(categoryRightIndex + 1);
+          setCategoryLeftIndex(categoryLeftIndex + 1);
+          setDisableLeftScroll(false);
+        }
+      } else {
+        categoryList.scrollLeft -= getScrollOffset();
+        if (categoryLeftIndex - 1 >= 0) {
+          if (categoryLeftIndex - 1 === 0) {
+            setDisableLeftScroll(true);
+          }
+          setCategoryLeftIndex(categoryLeftIndex - 1);
+          setCategoryRightIndex(categoryRightIndex - 1);
+          setDisableRightScroll(false);
+        }
+      }
     }
   };
 
@@ -187,7 +222,11 @@ const ALMCategoryBrowser = (props: any) => {
       <div className={styles.carousel}>
         <div className={styles.categoriesLeft}>
           <button
-            className={styles.categoriesLeftIcon}
+            className={
+              disableLeftScroll
+                ? styles.disabledButton
+                : styles.categoriesLeftIcon
+            }
             onClick={() => scroll(-1)}
           >
             {<ChevronLeft />}
@@ -200,7 +239,11 @@ const ALMCategoryBrowser = (props: any) => {
         </ul>
         <div className={styles.categoriesRight}>
           <button
-            className={styles.categoriesRightIcon}
+            className={
+              disableRightScroll
+                ? styles.disabledButton
+                : styles.categoriesRightIcon
+            }
             onClick={() => scroll(1)}
           >
             {<ChevronRight />}

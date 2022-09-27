@@ -73,7 +73,7 @@ governing permissions and limitations under the License.
 }
 
 .primeVerticalSeperator {
-  border-left: 1px solid #ccc;
+  border-left: 1px solid var(--prime-color-nc2);
   height: 2rem;
   margin-right: 10px;
 }

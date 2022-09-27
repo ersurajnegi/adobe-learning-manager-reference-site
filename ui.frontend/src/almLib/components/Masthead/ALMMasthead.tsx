@@ -229,9 +229,10 @@ const ALMMasthead = (props: any) => {
   let interval = setInterval(rotate, speed);
 
   useEffect(() => {
-    //run only on first render
-    clear();
-  }, []);
+    return () => {
+      clear();
+    };
+  }, [interval]);
 
   const clear = () => {
     clearInterval(interval);

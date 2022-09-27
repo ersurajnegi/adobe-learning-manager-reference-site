@@ -24,7 +24,10 @@ const ALMCategoryBrowser = (props: any) => {
   const { formatMessage, locale } = useIntl();
 
   const CATEGORY_LIST_ID = "category-id";
-  const ELEMENTS_IN_VIEW = 3;
+  let carouselWidth = document.getElementById("carousel")?.offsetWidth || 0;
+  const ELEMENTS_IN_VIEW =
+    carouselWidth < 500 ? 1 : carouselWidth < 900 ? 2 : 3;
+
   const SCROLL_ELEMENT_COUNT = 1;
   const CATEGORY_MARGIN_RIGHT = 15;
   const categoryBrowsers = props.categoryBrowsers;
@@ -50,6 +53,16 @@ const ALMCategoryBrowser = (props: any) => {
     categoryBrowserData[]
   >([]);
 
+  const initCategoryIndex = (categories: any) => {
+    if (categories.length > ELEMENTS_IN_VIEW) {
+      setDisableRightScroll(false);
+      setCategoryRightIndex(ELEMENTS_IN_VIEW - 1);
+    } else {
+      setDisableRightScroll(true);
+      setCategoryRightIndex(categories.length - 1);
+    }
+  };
+
   const setCategoryBrowsers = () => {
     let categoriesArray = categoryBrowsers.categories;
     const categories: categoryBrowserData[] = [];
@@ -70,12 +83,7 @@ const ALMCategoryBrowser = (props: any) => {
     });
     setCategoryBrowsersArray(categories);
     setCategoryBrowsersInitialized(true);
-    if (categories.length > ELEMENTS_IN_VIEW) {
-      setDisableRightScroll(false);
-      setCategoryRightIndex(2);
-    } else {
-      setCategoryRightIndex(categories.length - 1);
-    }
+    initCategoryIndex(categories);
   };
 
   useEffect(() => {
@@ -84,6 +92,10 @@ const ALMCategoryBrowser = (props: any) => {
       setCategoryBrowsers();
     }
   }, [categoryBrowsers]);
+
+  useEffect(() => {
+    initCategoryIndex(categoryBrowsersArray);
+  }, [ELEMENTS_IN_VIEW, categoryBrowsersInitialized]);
 
   const setCategoryBrowsersHeading = () => {
     setCategoryBrowserHeading(
@@ -219,7 +231,7 @@ const ALMCategoryBrowser = (props: any) => {
         {getHeadingElement(HEADLINE)}
         {getHeadingElement(DESCRIPTION)}
       </div>
-      <div className={styles.carousel}>
+      <div id="carousel" className={styles.carousel}>
         <div className={styles.categoriesLeft}>
           <button
             className={

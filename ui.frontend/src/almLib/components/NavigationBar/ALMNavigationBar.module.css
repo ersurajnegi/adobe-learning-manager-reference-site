@@ -102,7 +102,7 @@
   }
 
   .mobileMenu {
-    background: #232323;
+    background: var(--prime-color-nc1);
     position: fixed;
     display: block;
     top: 0px;
@@ -129,7 +129,7 @@
 
   .signUpButton {
     background: transparent;
-    color: #4283d0;
+    color: var(--prime-color-primary);
     font-weight: 600;
     padding: 0px;
     font-size: 16px;

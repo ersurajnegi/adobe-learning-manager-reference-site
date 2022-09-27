@@ -10,54 +10,52 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useIntl } from "react-intl";
+import { isUrl } from "../../utils/global";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 import styles from "./ALMFooter.module.css";
 
 const ALMFooter = (props: any) => {
-  const { formatMessage, locale } = useIntl();
-  const linkClickHandler = (link: string) => {
-    window.open(link, "__blank");
+  const { locale } = useIntl();
+  const linkClickHandler = (footerData: any) => {
+    let link = (getPreferredLocalizedMetadata(footerData, locale) as any).link;
+    link = isUrl(link) ? link : "mailto:" + link;
+    window.open(link, "_blank");
   };
 
   const accountData = props.accountJson.accountData;
-  const learnerHelpLinks = JSON.parse(accountData).data.attributes
-    .learnerHelpLinks;
+  const learnerHelpLinks =
+    JSON.parse(accountData).data.attributes.learnerHelpLinks;
 
-  const helpLink = learnerHelpLinks[0].localizedHelpLink;
-  const adminLink = learnerHelpLinks[1].localizedHelpLink;
-  const localizedHelpLink = accountData
-    ? (getPreferredLocalizedMetadata(helpLink, locale) as any).link
-    : "";
-
-  const contactAdminLink = accountData
-    ? "mailto:" + (getPreferredLocalizedMetadata(adminLink, locale) as any).link
-    : "";
+  let footerDataRows = [];
+  for (let i = 0; i < learnerHelpLinks.length; i++) {
+    footerDataRows.push(learnerHelpLinks[i].localizedHelpLink);
+  }
 
   const getSeparator = () => {
     return <span className={styles.footerSeparator}>|</span>;
+  };
+
+  const getFooterLabel = (footerData: any) => {
+    return (getPreferredLocalizedMetadata(footerData, locale) as any).name;
   };
 
   return (
     <div className={styles.header}>
       <div className={styles.footer}>
         <div className={styles.footerMenu}>
-          <button
-            className={styles.helpButton}
-            onClick={() => {
-              linkClickHandler(localizedHelpLink);
-            }}
-          >
-            {formatMessage({ id: "alm.text.help" })}
-          </button>
-          {getSeparator()}
-          <button
-            className={styles.contactAdminButton}
-            onClick={() => {
-              linkClickHandler(contactAdminLink);
-            }}
-          >
-            {formatMessage({ id: "alm.text.contactAdmin" })}
-          </button>
+          {footerDataRows?.map((footerData) => (
+            <>
+              <button
+                className={styles.helpButton}
+                onClick={() => {
+                  linkClickHandler(footerData);
+                }}
+              >
+                {getFooterLabel(footerData)}
+              </button>
+              {getSeparator()}
+            </>
+          ))}
         </div>
       </div>
     </div>

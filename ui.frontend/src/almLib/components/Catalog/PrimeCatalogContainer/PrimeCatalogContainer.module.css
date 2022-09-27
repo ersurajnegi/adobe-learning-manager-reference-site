@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 .headerContainer {
-  margin-bottom: 60px;
+  margin-bottom: 15px;
   padding-top: 20px;
 }
 .header {
@@ -214,4 +214,5 @@ governing permissions and limitations under the License.
   color: var(--prime-color-nc1);
   font: normal normal normal 18px/33px source-sans-pro;
   letter-spacing: 0;
+  margin-bottom: 10px;
 }

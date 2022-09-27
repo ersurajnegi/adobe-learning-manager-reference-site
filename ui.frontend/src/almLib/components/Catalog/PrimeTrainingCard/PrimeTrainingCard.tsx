@@ -18,7 +18,7 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
+import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
@@ -36,7 +36,8 @@ const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;
   signUpURL?: string;
-}> = ({ training, guest, signUpURL }) => {
+  almDomain?: string;
+}> = ({ training, guest, signUpURL, almDomain }) => {
   const {
     format,
     type,
@@ -118,17 +119,19 @@ const PrimeTrainingCard: React.FC<{
     <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>
   );
 
-  const navigateToLogin = () => {
-    (window as any).location.href = signUpURL;
-  };
-
   return (
     <>
       <li className={styles.listItem}>
         <div
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
-          onClick={guest ? navigateToLogin : cardClickHandler}
+          onClick={
+            guest
+              ? () => {
+                  navigateToLogin(signUpURL, training.id, almDomain);
+                }
+              : cardClickHandler
+          }
           tabIndex={0}
           aria-label={name}
         >

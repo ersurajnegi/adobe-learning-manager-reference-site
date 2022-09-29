@@ -18,7 +18,7 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
+import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingList.module.css";
@@ -35,7 +35,8 @@ const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;
   signUpURL?: string;
-}> = ({ training, guest, signUpURL }) => {
+  almDomain?: string;
+}> = ({ training, guest, signUpURL, almDomain }) => {
   const {
     format,
     type,
@@ -119,15 +120,17 @@ const PrimeTrainingList: React.FC<{
     return false;
   };
 
-  const navigateToLogin = () => {
-    (window as any).location.href = signUpURL;
-  };
-
   const showStateButton = () => {
     return (
       <button
         className={styles.exploreButton}
-        onClick={guest ? navigateToLogin : cardClickHandler}
+        onClick={
+          guest
+            ? () => {
+                navigateToLogin(signUpURL, training.id, almDomain);
+              }
+            : cardClickHandler
+        }
       >
         {enrollment
           ? formatMessage({
@@ -151,7 +154,13 @@ const PrimeTrainingList: React.FC<{
           <div className={styles.loDetails}>
             <div
               className={styles.loName}
-              onClick={guest ? navigateToLogin : cardClickHandler}
+              onClick={
+                guest
+                  ? () => {
+                      navigateToLogin(signUpURL, training.id, almDomain);
+                    }
+                  : cardClickHandler
+              }
             >
               {name}
             </div>

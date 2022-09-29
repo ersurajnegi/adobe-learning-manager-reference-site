@@ -30,12 +30,10 @@ type Dimensions = {
   height?: string;
 };
 
-const mastHeads: MastHeadData[] = [];
-
 const ALMMasthead = (props: any) => {
-  const { formatMessage, locale, messages } = useIntl();
+  const { formatMessage, locale } = useIntl();
   let mastHeads = props.mastHeads;
-  const MIN_WIDTH = 300;
+  // const MIN_WIDTH = 300;
   const MIN_HEIGHT = 187;
   const MAX_HEIGHT = 360;
   let translate = 0;
@@ -79,14 +77,15 @@ const ALMMasthead = (props: any) => {
 
   const getMastHeads = async () => {
     setMastHeadDimensions(getMastHeadDimensions("medium"));
-    const resourceTemplate = "banner_${locale}.png";
+    // const resourceTemplate = "banner_${locale}.png";
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
       let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;
-      let mastHeadContent: PrimeMastHeadContentData = getPreferredLocalizedMetadata(
-        mastHead.contentMetaData,
-        locale
-      ) as PrimeMastHeadContentData;
+      let mastHeadContent: PrimeMastHeadContentData =
+        getPreferredLocalizedMetadata(
+          mastHead.contentMetaData,
+          locale
+        ) as PrimeMastHeadContentData;
       mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
       mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
@@ -223,13 +222,17 @@ const ALMMasthead = (props: any) => {
 
   const swipe = (direction: string) => {
     clear();
-    console.log("ddd");
     rotate(undefined, direction, true);
     interval = setInterval(rotate, speed);
   };
 
   let interval = setInterval(rotate, speed);
-  const slides = getElement("#slides");
+
+  useEffect(() => {
+    return () => {
+      clear();
+    };
+  }, [interval]);
 
   const clear = () => {
     clearInterval(interval);
@@ -254,22 +257,15 @@ const ALMMasthead = (props: any) => {
 
   const primeDotsClickHandler = (e: Event) => {
     const eventTarget = e.target as HTMLElement;
-    console.log("mmm");
     displaySelectedDot(eventTarget);
   };
 
   const animateMastHead = () => {
     const firstDot = getElement("#index-0");
-
     if (!firstDot || !mastHeadInitialized) {
       return;
     }
-
-    // setMastHeadInitialized(true);
-
     const continueButton = getContinueButton();
-    // const rotateLeft = getElement("#rotateLeft");
-    // const rotateRight = getElement("#rotateRight");
     const primeDots = getElement("#prime-dots");
     const tabListHighLight = getElement("#tablist-highlight"); //self.root$("#tablist-highlight");
 
@@ -463,10 +459,10 @@ const ALMMasthead = (props: any) => {
                   if (mastHead.contentType === "IMAGE") {
                     const contentUrlSplitted = contentUrl?.split("/") || [];
                     if (contentUrlSplitted.length > 0) {
-                      imageName = contentUrlSplitted[
-                        contentUrlSplitted.length - 1
-                      ].split("?")[0];
-                      console.log(imageName);
+                      imageName =
+                        contentUrlSplitted[contentUrlSplitted.length - 1].split(
+                          "?"
+                        )[0];
                     }
                   }
                   return getMastHeadImage(imageName, contentUrl, id);
@@ -484,10 +480,10 @@ const ALMMasthead = (props: any) => {
                     })}
                   </button>
                 </div>
-                <div
+                {/* <div
                   id="tablist-highlight"
                   className="primeMasthead-carousel-tablist-highlight"
-                ></div>
+                ></div> */}
                 <ul
                   id="prime-dots"
                   role="tablist"

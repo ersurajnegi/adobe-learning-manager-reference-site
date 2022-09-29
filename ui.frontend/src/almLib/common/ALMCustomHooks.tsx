@@ -56,6 +56,7 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = DEFAULT_SEARCH_SNIPPETTYPE;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
+      params["lang"] = getALMConfig().locale;
     }
     const response = await RestAdapter.get({
       url,

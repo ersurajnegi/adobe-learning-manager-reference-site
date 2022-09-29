@@ -14,6 +14,17 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { SetupAccountTerminologies } from "./translationService";
 const _fontLoading = require("./fontLoading");
 
+export interface PrimeThemeData {
+  id: string;
+  name: string;
+  url: string;
+  className: string;
+  brandColor: string;
+  sidebarIconColor: string;
+  sidebarColor: string;
+  widgetPrimaryColor: string;
+}
+
 export interface PrimeConfig {
   almBaseURL: string;
   primeApiURL: string;
@@ -40,6 +51,7 @@ export interface PrimeConfig {
   mountingPoints: {
     [key: string]: string;
   };
+  themeData: PrimeThemeData;
 }
 
 export interface ALM {
@@ -62,6 +74,7 @@ export interface ALM {
   handleLogIn: Function;
   handleLogOut: Function;
   storage: any;
+  themeData: PrimeThemeData;
 }
 
 export function getWindowObject() {
@@ -222,4 +235,48 @@ export const setItemToStorage = (key: string, data: any, ttl = 10800) => {
 
 export const getCommerceStoreName = () => {
   return getALMConfig().commerceStoreName;
+};
+
+export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
+  const registrationProfile: {
+    [key: string]: string;
+  } = accountConfig?.registrationProfile;
+  const queryParams = getQueryParamsFromUrl();
+  const epId = queryParams["groupid"];
+  const ipId = queryParams["ipId"];
+  const accesskey = queryParams["accesskey"];
+  let domain = window.location.origin;
+  if (domain.indexOf("localhost") != -1) {
+    domain = almDomain;
+  }
+  let signUpURL = "";
+  let signInURL = "";
+  if (ipId) {
+    signUpURL = `${domain}/accountiplogin?ipId=${ipId}&accesskey=${accesskey}`;
+    signInURL = signUpURL;
+  } else if (epId) {
+    signUpURL = `${domain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;
+    signInURL = `${domain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;
+  } else {
+    signUpURL = registrationProfile.signUpURL;
+    signInURL = registrationProfile.signInURL;
+  }
+  return { signUpURL, signInURL };
+};
+
+export const isUrl = (link: string) => {
+  let url;
+  try {
+    url = new URL(link);
+  } catch (_) {
+    return false;
+  }
+  return url.protocol === "http:" || url.protocol === "https:";
+};
+
+export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
+  let returnPathUrl = encodeURIComponent(
+    almDomain + "/app/learner#/" + loId.split(":")[0] + "/" + loId.split(":")[1]
+  );
+  (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };

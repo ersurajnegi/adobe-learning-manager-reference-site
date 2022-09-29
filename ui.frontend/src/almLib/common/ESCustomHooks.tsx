@@ -61,13 +61,13 @@ class ESCustomHooks implements ICustomHooks {
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
       this.almConfig = getALMConfig();
-      this.primeCdnTrainingBaseEndpoint =
-        this.almConfig.primeCdnTrainingBaseEndpoint;
+      this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
       this.esBaseUrl = this.almConfig.esBaseUrl;
       this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
     }
+
     let response: any = await RestAdapter.post({
-      url: `${this.esBaseUrl}/search?&size=${DEFAULT_PAGE_LIMIT}`,
+      url: `${this.esBaseUrl}/search?size=${DEFAULT_PAGE_LIMIT}`,
       method: "POST",
       headers,
       body: JSON.stringify(requestObject),

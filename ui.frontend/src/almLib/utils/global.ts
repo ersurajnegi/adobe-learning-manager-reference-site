@@ -275,7 +275,7 @@ export const isUrl = (link: string) => {
 };
 
 export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
-  let returnPathUrl = encodeURI(
+  let returnPathUrl = encodeURIComponent(
     almDomain + "/app/learner#/" + loId.split(":")[0] + "/" + loId.split(":")[1]
   );
   (window as any).location.href = url + "&returnPath=" + returnPathUrl;

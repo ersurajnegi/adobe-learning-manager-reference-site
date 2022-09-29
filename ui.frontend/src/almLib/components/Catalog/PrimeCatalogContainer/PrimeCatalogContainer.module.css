@@ -24,6 +24,7 @@ governing permissions and limitations under the License.
   letter-spacing: 0px;
   color: var(--prime-color-black);
   margin: 0;
+  font-family: "source-sans-pro" !important;
 }
 .searchContainer {
   width: 265px;
@@ -212,7 +213,8 @@ governing permissions and limitations under the License.
 
 .catalogDescription {
   color: var(--prime-color-nc1);
-  font: normal normal normal 18px/33px source-sans-pro;
+  font-size: var(--prime-font-size-18);
   letter-spacing: 0;
   margin-bottom: 10px;
+  font-family: "source-sans-pro" !important;
 }

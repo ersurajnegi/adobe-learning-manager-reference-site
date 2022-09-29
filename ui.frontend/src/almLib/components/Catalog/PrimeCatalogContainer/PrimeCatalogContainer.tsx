@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import Close from "@spectrum-icons/workflow/Close";
 import Filter from "@spectrum-icons/workflow/Filter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
@@ -37,6 +37,7 @@ const PrimeCatalogContainer = (props: any) => {
     isLoading,
     hasMoreItems,
     updatePriceFilter,
+    resetFilters,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -54,6 +55,14 @@ const PrimeCatalogContainer = (props: any) => {
       </div>
     </div>
   );
+
+  useEffect(() => {
+    //run on component unmount
+    return () => {
+      resetSearch();
+      resetFilters();
+    };
+  }, []);
 
   const listContainerCss = `${styles.listContainer} ${
     catalogAttributes?.showFilters !== "true" && styles.full

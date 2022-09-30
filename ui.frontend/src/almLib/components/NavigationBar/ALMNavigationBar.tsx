@@ -121,6 +121,18 @@ const ALMNavigationBar = (props: any) => {
     setShowMobileMenu(!showMobileMenu);
   };
 
+  const showLogo = () => {
+    return accountData.logoStyling
+      ? accountData.logoStyling.indexOf("LOGO") > -1
+      : true;
+  };
+
+  const showOrgName = () => {
+    return accountData.logoStyling
+      ? accountData.logoStyling.indexOf("NAME") > -1
+      : true;
+  };
+
   return (
     <div className={styles.header}>
       <div className={styles.navbarFixed}>
@@ -128,12 +140,16 @@ const ALMNavigationBar = (props: any) => {
           <div className={styles.mobileMenuIcon} onClick={toggleMobileMenu}>
             <ShowMenu />
           </div>
-          <img
-            className={styles.companyLogo}
-            src={companyLogo}
-            alt={companyLogo}
-          />
-          <div className={styles.companyName}>{companyName}</div>
+          {showLogo() && (
+            <img
+              className={styles.companyLogo}
+              src={companyLogo}
+              alt={companyLogo}
+            />
+          )}
+          {showOrgName() && (
+            <div className={styles.companyName}>{companyName}</div>
+          )}
           <ul className={styles.headerMenu}>
             <li>{getHomeButton()}</li>
             <li>{getCatalogButton()}</li>

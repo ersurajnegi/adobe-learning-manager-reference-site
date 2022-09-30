@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getRequestObjectForESApi } from "../utils/catalog";
+import { JOBAID } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMConfig,
@@ -187,6 +188,9 @@ class ESCustomHooks implements ICustomHooks {
       }));
       catalogList = updateFilterList(catalogList, queryParams, "catalogs");
       const defaultFiltersState = getDefaultFiltersState();
+      defaultFiltersState["loTypes"].list = defaultFiltersState["loTypes"].list?.filter(
+        (item) => item.value !== JOBAID
+      );
 
       return {
         ...defaultFiltersState,

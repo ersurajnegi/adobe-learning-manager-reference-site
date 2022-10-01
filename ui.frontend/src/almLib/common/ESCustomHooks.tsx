@@ -62,7 +62,8 @@ class ESCustomHooks implements ICustomHooks {
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
       this.almConfig = getALMConfig();
-      this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
+      this.primeCdnTrainingBaseEndpoint =
+        this.almConfig.primeCdnTrainingBaseEndpoint;
       this.esBaseUrl = this.almConfig.esBaseUrl;
       this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
     }
@@ -187,10 +188,16 @@ class ESCustomHooks implements ICustomHooks {
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, "catalogs");
-      const defaultFiltersState = getDefaultFiltersState();
-      defaultFiltersState["loTypes"].list = defaultFiltersState["loTypes"].list?.filter(
-        (item) => item.value !== JOBAID
-      );
+      const defaultFiltersState: any = getDefaultFiltersState();
+      defaultFiltersState["loTypes"].list = defaultFiltersState[
+        "loTypes"
+      ].list?.filter((item: any) => item.value !== JOBAID);
+
+      Object.keys(defaultFiltersState).forEach((key) => {
+        defaultFiltersState[key].list?.map(
+          (item: any) => (item.checked = false)
+        );
+      });
 
       return {
         ...defaultFiltersState,

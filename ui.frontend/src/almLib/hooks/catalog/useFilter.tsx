@@ -13,7 +13,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
 import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
-import { CatalogFilterState } from "../../store/reducers/catalog";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -93,31 +92,12 @@ export const useFilter = () => {
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
 
-  const resetFilters = () => {
-    const queryParams = getQueryParamsFromUrl();
-    let defaultFiltersFromState = {
-      loTypes: "course,learningProgram,certification,jobAid",
-      skillName: "",
-      tagName: "",
-      catalogs: "",
-      duration: "",
-      learnerState: "",
-      loFormat: "",
-      price: "",
-      skillLevel: "",
-    } as CatalogFilterState;
-    const updatedFilters = { ...defaultFiltersFromState, ...queryParams };
-    setTimeout(() => {
-      dispatch(updateFiltersOnLoad(updatedFilters));
-    }, 500);
-  };
-
   return {
     filterState,
     updateFilters,
     isLoading,
     filters: computedFilters,
     updatePriceFilter,
-    resetFilters,
+    setFilterState,
   };
 };

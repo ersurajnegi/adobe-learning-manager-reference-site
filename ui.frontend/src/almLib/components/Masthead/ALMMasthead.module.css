@@ -46,7 +46,7 @@
   font-size: 0;
   background-image: linear-gradient(
     to bottom,
-    var(--prime-color-black),
+    #0000,
     var(--prime-color-black)
   );
 }

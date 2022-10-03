@@ -1,6 +1,6 @@
 @import "../../styles/variables.css";
 .header {
-  height: 58px;
+  height: 55px;
   width: 100%;
   position: relative;
   z-index: 10;

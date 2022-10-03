@@ -26,12 +26,10 @@ const ALMNavigationBar = (props: any) => {
 
   const accountJson = props.accountJson;
 
-  const accountData = accountJson.accountData;
+  const accountData = JSON.parse(accountJson.accountData);
   const accountConfig = accountJson.accountConfig;
 
-  const accountAttributes = accountData
-    ? JSON.parse(accountData).data.attributes
-    : {};
+  const accountAttributes = accountData ? accountData.data.attributes : {};
 
   const companyLogo = accountAttributes?.logoUrl || "";
   const companyName = accountAttributes?.name || "";
@@ -122,14 +120,14 @@ const ALMNavigationBar = (props: any) => {
   };
 
   const showLogo = () => {
-    return accountData.logoStyling
-      ? accountData.logoStyling.indexOf("LOGO") > -1
+    return accountData
+      ? accountData.data.attributes.logoStyling.indexOf("LOGO") > -1
       : true;
   };
 
   const showOrgName = () => {
-    return accountData.logoStyling
-      ? accountData.logoStyling.indexOf("NAME") > -1
+    return accountData
+      ? accountData.data.attributes.logoStyling.indexOf("NAME") > -1
       : true;
   };
 

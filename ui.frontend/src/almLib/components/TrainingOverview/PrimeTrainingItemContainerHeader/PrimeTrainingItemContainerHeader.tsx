@@ -126,8 +126,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             <>
               <span className={styles.mandatory}>
                 {formatMessage({
-                  id: "alm.overview.section.mandatory",
-                  defaultMessage: "Mandatory",
+                  id: "alm.overview.section.required",
+                  defaultMessage: "Required",
                 })}
               </span>
             </>

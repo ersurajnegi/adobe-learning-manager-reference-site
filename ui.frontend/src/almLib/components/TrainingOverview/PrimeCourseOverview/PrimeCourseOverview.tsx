@@ -58,8 +58,9 @@ const PrimeCourseOverview: React.FC<{
     let duration = 0;
     learningObjectResources.forEach((learningObjectResource) => {
       const resource = filteredResource(learningObjectResource, locale);
-      const resDuration = resource.authorDesiredDuration ?? resource.desiredDuration;
-      duration += isNaN(resDuration) ? 0 : resDuration;
+      const resDuration =
+        resource.authorDesiredDuration || resource.desiredDuration || 0;
+      duration += resDuration;
     });
     return duration;
   };

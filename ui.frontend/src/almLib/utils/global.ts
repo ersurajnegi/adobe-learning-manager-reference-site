@@ -191,9 +191,9 @@ export function updateURLParams(params: any) {
     "//" +
     window.location.host +
     window.location.pathname +
-    "?" +
-    encodeURI(existingQueryParams.toString()) +
-    window.location.hash;
+    (existingQueryParams.toString().length !== 0
+      ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
+      : "");
   window.history.replaceState({ path: newurl }, "", newurl);
 }
 

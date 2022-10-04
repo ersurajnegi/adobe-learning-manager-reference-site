@@ -22,7 +22,7 @@ governing permissions and limitations under the License.
 }
 
 .loName {
-  color: #4283d0;
+  color: var(--prime-color-primary);
   cursor: pointer;
   text-decoration: none;
   cursor: pointer;
@@ -51,15 +51,15 @@ governing permissions and limitations under the License.
 }
 
 .primeVerticalSeperator {
-  border-left: 1px solid #ccc;
+  border-left: 1px solid var(--prime-color-nc2);
   height: 2rem;
   margin-right: 10px;
 }
 
 .exploreButton {
-  color: #4283d0;
-  background: #fff;
-  border: 0.1rem solid #4283d0;
+  color: var(--prime-color-primary);
+  background: var(--prime-color-white);
+  border: 0.1rem solid var(--prime-color-primary);
   cursor: pointer;
   border-radius: 20px;
   padding: 5px 0px;
@@ -67,8 +67,7 @@ governing permissions and limitations under the License.
 }
 
 .exploreButton:hover {
-  background: #4283d0;
-  color: #fff;
+  opacity: 0.7;
 }
 
 .loEnrollmentData {

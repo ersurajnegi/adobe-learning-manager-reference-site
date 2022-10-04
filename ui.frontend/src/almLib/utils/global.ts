@@ -191,9 +191,9 @@ export function updateURLParams(params: any) {
     "//" +
     window.location.host +
     window.location.pathname +
-    "?" +
-    encodeURI(existingQueryParams.toString()) +
-    window.location.hash;
+    (existingQueryParams.toString().length !== 0
+      ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
+      : "");
   window.history.replaceState({ path: newurl }, "", newurl);
 }
 
@@ -262,4 +262,21 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
     signInURL = registrationProfile.signInURL;
   }
   return { signUpURL, signInURL };
+};
+
+export const isUrl = (link: string) => {
+  let url;
+  try {
+    url = new URL(link);
+  } catch (_) {
+    return false;
+  }
+  return url.protocol === "http:" || url.protocol === "https:";
+};
+
+export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
+  let returnPathUrl = encodeURIComponent(
+    almDomain + "/app/learner#/" + loId.split(":")[0] + "/" + loId.split(":")[1]
+  );
+  (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };

@@ -26,12 +26,10 @@ const ALMNavigationBar = (props: any) => {
 
   const accountJson = props.accountJson;
 
-  const accountData = accountJson.accountData;
+  const accountData = JSON.parse(accountJson.accountData);
   const accountConfig = accountJson.accountConfig;
 
-  const accountAttributes = accountData
-    ? JSON.parse(accountData).data.attributes
-    : {};
+  const accountAttributes = accountData ? accountData.data.attributes : {};
 
   const companyLogo = accountAttributes?.logoUrl || "";
   const companyName = accountAttributes?.name || "";
@@ -121,6 +119,18 @@ const ALMNavigationBar = (props: any) => {
     setShowMobileMenu(!showMobileMenu);
   };
 
+  const showLogo = () => {
+    return accountData
+      ? accountData.data.attributes.logoStyling.indexOf("LOGO") > -1
+      : true;
+  };
+
+  const showOrgName = () => {
+    return accountData
+      ? accountData.data.attributes.logoStyling.indexOf("NAME") > -1
+      : true;
+  };
+
   return (
     <div className={styles.header}>
       <div className={styles.navbarFixed}>
@@ -128,12 +138,16 @@ const ALMNavigationBar = (props: any) => {
           <div className={styles.mobileMenuIcon} onClick={toggleMobileMenu}>
             <ShowMenu />
           </div>
-          <img
-            className={styles.companyLogo}
-            src={companyLogo}
-            alt={companyLogo}
-          />
-          <div className={styles.companyName}>{companyName}</div>
+          {showLogo() && (
+            <img
+              className={styles.companyLogo}
+              src={companyLogo}
+              alt={companyLogo}
+            />
+          )}
+          {showOrgName() && (
+            <div className={styles.companyName}>{companyName}</div>
+          )}
           <ul className={styles.headerMenu}>
             <li>{getHomeButton()}</li>
             <li>{getCatalogButton()}</li>

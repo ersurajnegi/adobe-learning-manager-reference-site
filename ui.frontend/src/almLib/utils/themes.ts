@@ -29,7 +29,7 @@ export const themesMap: { [key: string]: Array<string> } = {
     "#57caf2",
     "#f9c94f",
   ],
-  Default: [
+  "Prime Default": [
     "#455d88",
     "#bdb4b4",
     "#4d728f",

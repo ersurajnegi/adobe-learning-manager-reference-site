@@ -51,12 +51,8 @@ export const useCatalog = () => {
     (state: State) => state.catalog
   );
   const { query, handleSearch, resetSearch } = useSearch();
-  const {
-    filters,
-    filterState,
-    updateFilters,
-    updatePriceFilter,
-  } = useFilter();
+  const { filters, filterState, updateFilters, updatePriceFilter } =
+    useFilter();
   const dispatch = useDispatch();
 
   const fetchTrainings = useCallback(async () => {

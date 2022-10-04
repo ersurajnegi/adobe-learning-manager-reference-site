@@ -98,5 +98,6 @@ export const useFilter = () => {
     isLoading,
     filters: computedFilters,
     updatePriceFilter,
+    setFilterState,
   };
 };

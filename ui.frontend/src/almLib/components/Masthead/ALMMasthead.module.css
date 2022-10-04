@@ -1,8 +1,10 @@
+@import "../../styles/variables.css";
+
 .primeCarousel {
   width: 100%;
   margin: 0 auto;
   overflow: hidden;
-  background: #000000;
+  background: var(--prime-color-black);
   text-align: center;
   z-index: 1;
   position: relative;
@@ -42,10 +44,14 @@
   white-space: nowrap;
   overflow-x: visible;
   font-size: 0;
-  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000000);
+  background-image: linear-gradient(
+    to bottom,
+    #0000,
+    var(--prime-color-black)
+  );
 }
 .primeMastheadDots li {
-  color: #fff;
+  color: var(--prime-color-white);
   cursor: pointer;
   text-indent: 0;
   display: inline-block;
@@ -55,7 +61,7 @@
   display: block;
   text-indent: -9999px;
   margin-right: 7px;
-  background-color: #fff;
+  background-color: var(--prime-color-white);
   background-color: hsla(0, 0%, 100%, 0.3);
   width: 13px;
   height: 13px;
@@ -136,7 +142,7 @@
 .primeMastheadIcon svg {
   display: block;
   margin: 8px;
-  fill: #ffffff;
+  fill: var(--prime-color-white);
   cursor: pointer;
   width: 16px;
   height: 16px;

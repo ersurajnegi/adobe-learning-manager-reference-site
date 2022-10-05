@@ -1,5 +1,20 @@
 import { getALMAccount, PrimeThemeData } from "./global";
 
+export const defaultTheme = [
+  "#455d88",
+  "#bdb4b4",
+  "#4d728f",
+  "#787c80",
+  "#859072",
+  "#84767e",
+  "#6aa0aa",
+  "#a2988f",
+  "#7390a5",
+  "#65747b",
+  "#487789",
+  "#bfa47a",
+];
+
 export const themesMap: { [key: string]: Array<string> } = {
   Autumn: [
     "#cc7a7a",
@@ -29,20 +44,8 @@ export const themesMap: { [key: string]: Array<string> } = {
     "#57caf2",
     "#f9c94f",
   ],
-  "Prime Default": [
-    "#455d88",
-    "#bdb4b4",
-    "#4d728f",
-    "#787c80",
-    "#859072",
-    "#84767e",
-    "#6aa0aa",
-    "#a2988f",
-    "#7390a5",
-    "#65747b",
-    "#487789",
-    "#bfa47a",
-  ],
+  "Prime Default": defaultTheme,
+  Default: defaultTheme,
   Pebbles: [
     "#626b99",
     "#7aabcc",

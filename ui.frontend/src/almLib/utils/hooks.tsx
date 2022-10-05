@@ -43,7 +43,6 @@ const useCardIcon = (training: PrimeLearningObject) => {
     }
 
     const theme = getALMConfig().themeData;
-
     const themeColors = themesMap[theme.name];
     const colorCode = training
       ? parseInt(training.id?.split(":")[1], 10) % 12

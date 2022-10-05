@@ -149,7 +149,6 @@ const PrimeModuleItem: React.FC<{
     }
   }, [almAlert, showCannotSkipDialog]);
 
-
   const config = getALMConfig();
   const locale = config.locale;
 
@@ -180,7 +179,7 @@ const PrimeModuleItem: React.FC<{
     resource.dateStart && resource.completionDeadline ? true : false;
 
   const durationText = convertSecondsToTimeText(
-    resource.authorDesiredDuration ?? resource.desiredDuration
+    resource.authorDesiredDuration || resource.desiredDuration || 0
   );
 
   const moduleIcon =

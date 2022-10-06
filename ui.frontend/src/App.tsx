@@ -24,12 +24,14 @@ import {
   PrimeInstancePage,
   PrimeNotificationContainer,
   PrimeTrainingPage,
+  ALMMasthead,
+  ALMCategoryBrowser,
+  ALMNavigationBar,
+  ALMFooter,
 } from "./almLib";
+
+import "./almLib/utils/global";
 import "./App.css";
-import { ALMMasthead } from "./almLib/components/Masthead";
-import { ALMCategoryBrowser } from "./almLib/components/CategoryBrowser";
-import { ALMNavigationBar } from "./almLib/components/NavigationBar";
-import { ALMFooter } from "./almLib/components/Footer";
 
 const App = (props: any) => {
   // const { mountingPoints } = config;

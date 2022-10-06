@@ -1,4 +1,4 @@
-import { getALMAccount, PrimeThemeData } from "./global";
+import { PrimeThemeData } from "./global";
 
 export const defaultTheme = [
   "#455d88",
@@ -92,15 +92,6 @@ export const themesMap: { [key: string]: Array<string> } = {
 
 const setColor = (attribute: string, color: string) => {
   document.documentElement.style.setProperty(attribute, color);
-};
-
-export const getThemeData = async (): Promise<PrimeThemeData> => {
-  const account = await getALMAccount();
-  if (account) {
-    const themesData: PrimeThemeData = JSON.parse(account.themeData);
-    return themesData;
-  }
-  return {} as Promise<PrimeThemeData>;
 };
 
 export const setThemeVariables = (themesData: PrimeThemeData) => {

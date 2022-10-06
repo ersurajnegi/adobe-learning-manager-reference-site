@@ -183,8 +183,9 @@ export function getBrowserLocale(): string | undefined {
       break;
     }
   }
+
   console.log("Selected lang " + language);
-  return language;
+  return language || ENGLISH_LOCALE;
 }
 
 export function SetupAccountTerminologies(

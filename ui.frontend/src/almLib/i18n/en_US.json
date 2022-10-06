@@ -37,6 +37,7 @@
   "alm.catalog.card.catalogs.label.plural": "|||CATALOG|||",
   "alm.training.course": "||COURSE||",
   "alm.training.jobAid": "||JOB_AID||",
+  "alm.training.modules": "||MODULE||",
   "alm.training.learningProgram": "||LEARNING_PATH||",
   "alm.training.certification": "||CERTIFICATION||",
   "alm.catalog.card.course.plural": "|||COURSE|||",
@@ -106,8 +107,8 @@
   "alm.overview.certification.type": "Type",
   "alm.overview.enrollment.deadline": "Enrollment Deadline",
   "alm.overview.completion.deadline": "Completion Deadline",
-  "alm.overview.mandatory.modules": "Mandatory Modules",
-  "alm.overview.mandatory.modules.tooltip": "Learners must complete all mandatory Modules (marked with a *) to achieve Course completion status",
+  "alm.overview.required.modules": "Mandatory |||MODULE|||",
+  "alm.overview.required.modules.tooltip": "Learners must complete all mandatory |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
   "alm.jobaid": "Job Aid",
   "alm.jobaid.added": "Job aid has been added to your list",
   "alm.text.activeFieldsSuccess": "Active Fields saved successfully",
@@ -230,5 +231,12 @@
   "alm.text.signUp": "Sign up",
   "alm.text.signIn": "Sign in",
   "alm.text.help": "Help",
-  "alm.text.contactAdmin": "Contact Admin"
+  "alm.text.contactAdmin": "Contact Admin",
+  "alm.overview.alternativesAvailable": "Alternatives Available",
+  "alm.overview.alternativesAvailable.toolTip": "You can change the language or the format of the content in the player.",
+  "alm.text.testout": "||TESTOUT||",
+  "alm.text.notes": "Notes",
+  "alm.text.prework": "||PREWORK||",
+  "alm.text.coreContent": "||CORE_CONTENT||",
+  "alm.text.noNotes": "You have no notes."
 }

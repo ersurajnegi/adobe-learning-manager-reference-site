@@ -91,11 +91,11 @@ const PrimeTrainingPage = () => {
     alternateLanguages,
     updateFileSubmissionUrl,
   } = useTrainingPage(trainingId, trainingInstanceId);
-  const locale = config.locale;
-  const { formatMessage } = useIntl();
-  const [{ showAuthorInfo, showDescription, showEnrollDeadline }] = useState(
-    () => getTrainingOverviewAttributes(config)
-  );
+
+  const { formatMessage, locale } = useIntl();
+  const [
+    { showAuthorInfo, showDescription, showEnrollDeadline },
+  ] = useState(() => getTrainingOverviewAttributes(config));
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
@@ -324,11 +324,15 @@ const PrimeTrainingPage = () => {
               ""
             )}
             {prerequisiteLOs?.map((prerequisiteLO) => {
-              const { name, description, overview, richTextOverview } =
-                getPreferredLocalizedMetadata(
-                  prerequisiteLO.localizedMetadata,
-                  locale
-                );
+              const {
+                name,
+                description,
+                overview,
+                richTextOverview,
+              } = getPreferredLocalizedMetadata(
+                prerequisiteLO.localizedMetadata,
+                locale
+              );
 
               let showMandatoryLabel = false;
               let instance = prerequisiteLO.instances[0];

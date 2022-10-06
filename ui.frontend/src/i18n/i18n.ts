@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import outputFileMap from "../.transient/outputFileMap.json";
+import { getALMConfig } from "../almLib/utils/global";
 import { RestAdapter } from "../almLib/utils/restAdapter";
 import {
   SetupTranslations,
@@ -30,17 +31,20 @@ export const GetManifestResourcePath = (key: string): string | undefined => {
     if (window.location.origin.indexOf("localhost") != -1) {
       return window.location.origin + "/" + val;
     }
-    return (window as any).almCDNBaseURL + "/" + val;
+    //TO-DO fix this in the build to make it generic
+    return "https://cpcontentsdev.adobe.com/public/alm-non-logged-in/" + val;
+    // return (window as any).almCDNBaseURL + "/" + val;
   }
   return undefined;
 };
 
 const computeUserLocale = (): string => {
-  const browserLocale = getBrowserLocale();
-  if (browserLocale) {
-    return browserLocale;
+  const almConfig = getALMConfig();
+  let locale = "";
+  if (almConfig) {
+    locale = almConfig.locale;
   }
-  return ENGLISH_LOCALE;
+  return locale || getBrowserLocale() || ENGLISH_LOCALE;
 };
 
 const LoadTranslationsPromise = (locale?: string): Promise<any> => {

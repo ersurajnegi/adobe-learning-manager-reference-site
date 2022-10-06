@@ -118,14 +118,13 @@ const PrimeModuleItem: React.FC<{
     trainingInstance,
     launchPlayerHandler,
     loResource,
-    isContent,
     isPreviewEnabled,
     canPlay,
     updateFileSubmissionUrl,
     isPartOfLP = false,
     isParentLOEnrolled = false,
   } = props;
-  const { formatMessage } = useIntl();
+  const { formatMessage, locale } = useIntl();
 
   const [almAlert] = useAlert();
 
@@ -148,9 +147,6 @@ const PrimeModuleItem: React.FC<{
       almAlert(true, messages, AlertType.error);
     }
   }, [almAlert, showCannotSkipDialog]);
-
-  const config = getALMConfig();
-  const locale = config.locale;
 
   let localizedMetadata = loResource.localizedMetadata;
   const { name, description, overview } = getPreferredLocalizedMetadata(

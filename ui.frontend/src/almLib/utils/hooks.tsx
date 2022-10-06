@@ -19,7 +19,7 @@ import {
   PrimeResource,
 } from "../models/PrimeModels";
 import { getALMConfig } from "./global";
-import { getThemeData, themesMap } from "./themes";
+import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
 
 interface CardIconDetials {
@@ -43,7 +43,9 @@ const useCardIcon = (training: PrimeLearningObject) => {
     }
 
     const theme = getALMConfig().themeData;
-    const themeColors = themesMap[theme.name];
+    const themeColors = theme
+      ? themesMap[theme.name]
+      : themesMap["Prime Default"];
     const colorCode = training
       ? parseInt(training.id?.split(":")[1], 10) % 12
       : 0;

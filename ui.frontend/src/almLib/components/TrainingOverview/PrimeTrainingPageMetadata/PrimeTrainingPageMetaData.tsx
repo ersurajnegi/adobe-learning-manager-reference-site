@@ -105,9 +105,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
-  const { formatMessage } = useIntl();
-  const config = getALMConfig();
-  const locale = config.locale;
+  const { formatMessage, locale } = useIntl();
   const enrollment = training.enrollment;
   const loType = training.loType;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
@@ -745,17 +743,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           </span>
           <div className={styles.innerContainer}>
             <label className={styles.minimumCriteriaLabel}>
-              {formatMessage({
-                id: "alm.overview.mandatory.modules",
-                defaultMessage: "Mandatory Modules",
-              })}
+              {GetTranslation("alm.overview.required.modules", true)}
             </label>
             <ALMTooltip
-              message={formatMessage({
-                id: "alm.overview.mandatory.modules.tooltip",
-                defaultMessage:
-                  "Learners must complete all mandatory Modules (marked with a *) to achieve Course completion status",
-              })}
+              message={GetTranslation(
+                "alm.overview.required.modules.tooltip",
+                true
+              )}
             ></ALMTooltip>
           </div>
         </div>

@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { PrimeAccount, PrimeAccountTerminology } from "../models/PrimeModels";
 import { JsonApiParse } from "./jsonAPIAdapter";
+import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 const _fontLoading = require("./fontLoading");
 
@@ -210,17 +211,22 @@ export const getALMAccount = async () => {
 };
 
 const init = async () => {
+  let account: PrimeAccount | undefined;
   if (!getALMObject().isPrimeUserLoggedIn()) {
-    const account = await getALMAccount();
+    account = await getALMAccount();
     const accountTerminologies = account.accountTerminologies;
-    SetupAccountTerminologies(
-      accountTerminologies as PrimeAccountTerminology[]
-    );
-    return;
+    SetupAccountTerminologies(accountTerminologies);
+  } else {
+    const response = await getALMUser();
+    account = response?.user?.account;
+    SetupAccountTerminologies(account?.accountTerminologies);
   }
-  const response = await getALMUser();
-  const account = response?.user?.account;
-  SetupAccountTerminologies(account?.accountTerminologies);
+  const themeData = account?.themeData;
+  if (themeData) {
+    const primeThemeData = JSON.parse(themeData) as PrimeThemeData;
+    getALMConfig().themeData = primeThemeData;
+    setThemeVariables(primeThemeData);
+  }
 };
 
 init();

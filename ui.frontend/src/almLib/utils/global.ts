@@ -210,7 +210,7 @@ export const getALMAccount = async () => {
   return account;
 };
 
-const init = async () => {
+export const init = async () => {
   let account: PrimeAccount | undefined;
   if (!getALMObject().isPrimeUserLoggedIn()) {
     account = await getALMAccount();

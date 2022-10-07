@@ -36,7 +36,6 @@ import {
   APPROVED,
   CHANGE,
   CLASSROOM,
-  COMPLETED,
   ELEARNING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
@@ -189,7 +188,8 @@ const PrimeModuleItem: React.FC<{
     durationText,
     isVC,
     isEnrolled,
-    formatMessage
+    formatMessage,
+    locale
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -583,7 +583,8 @@ const getSessionsTemplate = (
   durationText: string,
   isVC: boolean = false,
   isEnrolled: boolean,
-  formatMessage: Function
+  formatMessage: Function,
+  locale: string
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -595,7 +596,7 @@ const getSessionsTemplate = (
         { defaultMessage: "Not Available" }
       );
 
-  const timeInfo = getTimeInfo(resource, formatMessage);
+  const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
   return (
     <div className={styles.metaDataContainer}>
@@ -665,10 +666,10 @@ const getSessionsTemplate = (
 
 const getTimeInfo = (
   resource: PrimeResource,
-  formatMessage: Function
+  formatMessage: Function,
+  locale: string
 ): { dateText: string; timeText: string } => {
   const { dateStart, completionDeadline } = resource;
-  const { locale } = getALMConfig();
   let startDateObj = new Date(dateStart);
   let completionDateObj = new Date(completionDeadline);
   let dateText = "",

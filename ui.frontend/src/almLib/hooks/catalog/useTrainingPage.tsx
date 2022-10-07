@@ -10,11 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import { useDispatch } from "react-redux";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
-import { CardBgStyle } from "../../models/custom";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -43,7 +43,7 @@ export const useTrainingPage = (
   instanceId: string = "",
   params: QueryParams = {}
 ) => {
-  const { locale } = getALMConfig();
+  const { locale } = useIntl();
   const [almAlert] = useAlert();
 
   const [currentState, setCurrentState] = useState({

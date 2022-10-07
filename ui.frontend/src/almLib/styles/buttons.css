@@ -23,8 +23,7 @@
 }
 .primary:enabled:hover,
 .primary:enabled:focus {
-  background-color: var(--prime-color-primary-hover);
-  border-color: var(--prime-color-primary-hover);
+  opacity: 0.8;
 }
 
 .primary:disabled {

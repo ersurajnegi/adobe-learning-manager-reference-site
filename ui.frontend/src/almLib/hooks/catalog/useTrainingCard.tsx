@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useIntl } from "react-intl";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
-import { CardBgStyle } from "../../models";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -25,7 +25,7 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
-import { getALMConfig, getALMObject } from "../../utils/global";
+import { getALMObject } from "../../utils/global";
 import { useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
@@ -36,8 +36,7 @@ import {
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const { locale } = getALMConfig();
-
+  const { locale } = useIntl();
   let {
     loFormat: format,
     loType: type,

@@ -50,8 +50,7 @@ const PrimeTrainingCard: React.FC<{
     cardClickHandler,
   } = useTrainingCard(training);
   const [isHovered, setIsHovered] = useState(false);
-  const { formatMessage } = useIntl();
-  const { locale } = getALMConfig();
+  const { formatMessage, locale } = useIntl();
 
   const onMouseEnterHandler = () => {
     setIsHovered(true);

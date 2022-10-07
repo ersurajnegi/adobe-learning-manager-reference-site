@@ -13,6 +13,7 @@ import { Button } from "@adobe/react-spectrum";
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -43,14 +44,17 @@ const PrimeLPItemContainer: React.FC<{
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
-
-  const { locale } = getALMConfig();
+  const { locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
-  const { name, description, overview, richTextOverview } =
-    useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+  const {
+    name,
+    description,
+    overview,
+    richTextOverview,
+  } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+  }, [training.localizedMetadata, locale]);
 
   const clickHandler = () => {
     setIsCollapsed((prevState) => !prevState);
@@ -72,7 +76,6 @@ const PrimeLPItemContainer: React.FC<{
         showMandatoryLabel={showMandatoryLabel}
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
-
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>

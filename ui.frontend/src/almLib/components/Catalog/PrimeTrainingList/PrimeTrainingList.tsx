@@ -47,8 +47,7 @@ const PrimeTrainingList: React.FC<{
     enrollment,
     cardClickHandler,
   } = useTrainingCard(training);
-  const { formatMessage } = useIntl();
-  const { locale } = getALMConfig();
+  const { formatMessage, locale } = useIntl();
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (

@@ -743,11 +743,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           </span>
           <div className={styles.innerContainer}>
             <label className={styles.minimumCriteriaLabel}>
-              {GetTranslation("alm.overview.required.modules", true)}
+              {GetTranslation("alm.text.required.modules", true)}
             </label>
             <ALMTooltip
               message={GetTranslation(
-                "alm.overview.required.modules.tooltip",
+                "alm.text.required.modules.tooltip",
                 true
               )}
             ></ALMTooltip>

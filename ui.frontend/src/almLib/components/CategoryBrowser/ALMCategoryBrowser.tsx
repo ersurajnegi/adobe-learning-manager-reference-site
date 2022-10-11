@@ -162,6 +162,7 @@ const ALMCategoryBrowser = (props: any) => {
           className={styles.categoryImage}
           src={category.contentUrl}
           alt={category.description}
+          onClick={() => navigateToCatalog(category)}
         />
         <span className={styles.categoryHeading}>{category.title}</span>
         <span className={styles.categoryDescription}>

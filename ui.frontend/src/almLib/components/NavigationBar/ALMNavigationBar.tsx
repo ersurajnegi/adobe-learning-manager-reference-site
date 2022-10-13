@@ -120,14 +120,14 @@ const ALMNavigationBar = (props: any) => {
   };
 
   const showLogo = () => {
-    return accountData
-      ? accountData.data.attributes.logoStyling?.indexOf("LOGO") > -1
+    return accountData && accountData.data.attributes.logoStyling
+      ? accountData.data.attributes.logoStyling.indexOf("LOGO") > -1
       : true;
   };
 
   const showOrgName = () => {
-    return accountData
-      ? accountData.data.attributes.logoStyling?.indexOf("NAME") > -1
+    return accountData && accountData.data.attributes.logoStyling
+      ? accountData.data.attributes.logoStyling.indexOf("NAME") > -1
       : true;
   };
 

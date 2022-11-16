@@ -26,16 +26,13 @@ const GetManifestFile = (key: string) => {
 
 export const GetManifestResourcePath = (key: string): string | undefined => {
   const val = GetManifestFile(key);
-
-  if (val) {
-    if (window.location.origin.indexOf("localhost") != -1) {
-      return window.location.origin + "/" + val;
-    }
-    //TO-DO fix this in the build to make it generic
-    return "https://cpcontentsdev.adobe.com/public/alm-non-logged-in/" + val;
-    // return (window as any).almCDNBaseURL + "/" + val;
+  if (!val) {
+    return undefined;
   }
-  return undefined;
+  if ((window as any).isAlmLocalEnv) {
+    return window.location.origin + "/" + val;
+  }
+  return "/resources/" + val;
 };
 
 const computeUserLocale = (): string => {

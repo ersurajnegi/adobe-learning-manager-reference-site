@@ -755,7 +755,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
-      
+
       {/* Rating Container*/}
       {isEnrolled &&(
       <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
@@ -763,14 +763,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           <h2 className={styles.ratingHeading}> Rate this training</h2>
           <ALMRatingsComponent/>
         </div>
-          <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
+        <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
       </div>
       )}
 
       {/* CORE content completed container */}
       {isEnrolled && coreContentCompleted && (
         <div className={styles.commonContainer}>
-        <div>
             <span aria-hidden="true" className={styles.minimumCriteria}>
               {coreContentCompleted}
             </span>
@@ -782,7 +781,6 @@ const PrimeTrainingPageMetaData: React.FC<{
                 })}
               </label>
             </div>
-          </div>
         </div>
       )}
       {/* Enrollment Deadline container */}

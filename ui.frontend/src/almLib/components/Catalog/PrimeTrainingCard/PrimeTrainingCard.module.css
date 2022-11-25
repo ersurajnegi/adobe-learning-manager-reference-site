@@ -82,6 +82,7 @@ governing permissions and limitations under the License.
   opacity: 1;
   font-size: var(--prime-font-size-12);
   padding: 15px 15px 15px 10px;
+  display:flex;
 }
 .format {
   width: 50%;
@@ -299,6 +300,20 @@ governing permissions and limitations under the License.
   width: 24px;
   height: 24px;
   fill: rgba(0, 0, 0, 0.4);
+}
+
+.avgRating{
+  display: flex;
+  width: 140%;
+  background-color: #fff;
+  height: 25px;
+  border-radius: 1rem;
+  transform: scale(0.5);
+  padding-bottom: 3rem;
+  padding-left: 1rem;
+  margin-top: -0.8rem;
+  margin-right: -2rem;
+  margin-left:2rem;
 }
 
 @media screen and (max-width: 414px) {

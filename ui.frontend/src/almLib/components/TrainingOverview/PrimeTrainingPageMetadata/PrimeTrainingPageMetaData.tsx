@@ -64,6 +64,7 @@ import {
   GetTranslation,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
+import { ALMRatingsComponent } from "../../ALMRatings";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
@@ -754,19 +755,33 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
+      {/* Rating Container*/}
+      {isEnrolled &&(
+      <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
+        <div>
+          <h2 className={styles.ratingHeading}> Rate this training</h2>
+          <ALMRatingsComponent/>
+        </div>
+          <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
+      </div>
+      )}
+
       {/* CORE content completed container */}
       {isEnrolled && coreContentCompleted && (
         <div className={styles.commonContainer}>
-          <span aria-hidden="true" className={styles.minimumCriteria}>
-            {coreContentCompleted}
-          </span>
-          <div className={styles.innerContainer}>
-            <label className={styles.minimumCriteriaLabel}>
-              {formatMessage({
-                id: "alm.overview.course.core.completed",
-                defaultMessage: "Core Content Completed",
-              })}
-            </label>
+        <div>
+            <span aria-hidden="true" className={styles.minimumCriteria}>
+              {coreContentCompleted}
+            </span>
+            <div className={styles.innerContainer}>
+              <label className={styles.minimumCriteriaLabel}>
+                {formatMessage({
+                  id: "alm.overview.course.core.completed",
+                  defaultMessage: "Core Content Completed",
+                })}
+              </label>
+            </div>
           </div>
         </div>
       )}

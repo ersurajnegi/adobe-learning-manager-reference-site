@@ -210,6 +210,7 @@
   "alm.overview.rejected.label": "Submission Rejected",
   "alm.training.skill.credits": "({x} Credits)",
   "alm.overview.course.core.completed": "Core Content Completed",
+  "alm.overview.rating": "Rate this training",
   "alm.overview.certUploadNote": "Note: Only one document can be uploaded as a proof.",
   "alm.training.overview.enrollmentDeadline.passed": "Enrollment deadline has passed",
   "alm.community.board.confirmationRequired": "Confirmation Required",

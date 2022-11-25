@@ -19,9 +19,10 @@ import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { getALMConfig, navigateToLogin } from "../../../utils/global";
-import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
+import { FULL_STAR_SVG, HALF_STAR_SVG, SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
+import { ALMRatingsComponent } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 
 export const formatMap: any = {
@@ -137,9 +138,9 @@ const PrimeTrainingCard: React.FC<{
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>
 
           {imageUrl ? <div className={styles.backdrop}></div> : ""}
-
+          
           <div className={styles.detailsContainer}>
-            <div className={styles.bottomBar}>
+              <div className={styles.bottomBar}>
               <div className={styles.title}>{name}</div>
               <div className={styles.trainingType}>{trainingTypeLabel}</div>
               {priceLabel && <span className={styles.price}>{priceLabel}</span>}
@@ -148,6 +149,7 @@ const PrimeTrainingCard: React.FC<{
                 onMouseEnter={onMouseEnterHandler}
               >
                 <div className={styles.extra}>
+                
                   {hasCompletedTrainingHtml ||
                     (skillsAsString ? (
                       <div className={styles.extraWrapper}>
@@ -218,7 +220,7 @@ const PrimeTrainingCard: React.FC<{
                           },
                           { "0": enrollment?.progressPercent }
                         )}
-                      </div>
+                      </div>rime
                     </div>
                   ) : (
                     ""
@@ -228,7 +230,8 @@ const PrimeTrainingCard: React.FC<{
             </div>
 
             <div className={styles.topBar}>
-              <div className={styles.format}>{fomatLabel}</div>
+                <div className={styles.format}>{fomatLabel}</div>
+                <div className={styles.avgRating}><ALMRatingsComponent></ALMRatingsComponent></div>
             </div>
           </div>
         </div>

@@ -163,6 +163,21 @@ governing permissions and limitations under the License.
   vertical-align: top;
 }
 
+.submitRating{
+  justify-content: space-between;;
+}
+
+.ratingSubmitButton{
+  align-self:center;
+  border-width: thin !important;
+  font-weight: 400 !important;
+}
+
+.ratingHeading{
+  color: var(--prime-color-nc3);
+  margin-bottom: 0;
+}
+
 @media screen and (max-width: 414px) {
   .container .commonContainer {
     padding-bottom: 10px;

@@ -770,17 +770,17 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* CORE content completed container */}
       {isEnrolled && coreContentCompleted && (
         <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.minimumCriteria}>
-              {coreContentCompleted}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
-                {formatMessage({
-                  id: "alm.overview.course.core.completed",
-                  defaultMessage: "Core Content Completed",
-                })}
-              </label>
-            </div>
+          <span aria-hidden="true" className={styles.minimumCriteria}>
+            {coreContentCompleted}
+          </span>
+          <div className={styles.innerContainer}>
+            <label className={styles.minimumCriteriaLabel}>
+              {formatMessage({
+                id: "alm.overview.course.core.completed",
+                defaultMessage: "Core Content Completed",
+              })}
+            </label>
+          </div>
         </div>
       )}
       {/* Enrollment Deadline container */}

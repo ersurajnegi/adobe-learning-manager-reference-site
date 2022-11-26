@@ -10,11 +10,15 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { ProgressBar } from "@adobe/react-spectrum";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { GetTranslation } from "../../../utils/translationService";
+import { AlertType } from "../../../common/Alert/AlertDialog";
+import { useAlert } from "../../../common/Alert/useAlert";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
+
+
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -32,8 +36,30 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
   } = props;
+const[show,setShow] = useState(false);
+const[copied,setCopied] = useState(false);
+const [almAlert] = useAlert();
+useEffect(()=>{
+  if(copied){
+    almAlert(
+      true,
+      "URL Copied",
+      AlertType.success,
+    )
+  }
+},[copied])
+
+function copyURL(){
+  navigator.clipboard.writeText(window.location.href);
+  setCopied(true);
+  setShow(false);
+  setTimeout(()=>{
+    setCopied(false);
+  },2000)
+}
 
   return (
+   
     <div
       style={
         bannerUrl
@@ -45,7 +71,21 @@ const PrimeTrainingOverviewHeader: React.FC<{
       <div className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
+          <div className={styles.right}>
+          <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
+            Share
+          </button>
+          <div>
+            {show && 
+             <div>
+              <button className={styles.BoxButton} onClick={copyURL}>Share URL</button>                  
+              <div><button className={styles.BoxButton}>E-mail</button></div>
+              </div>
+            }
+          </div>
+      </div>
         </div>
+  
         <h1
           className={styles.title}
           id={title}
@@ -55,6 +95,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
         >
           {title}
         </h1>
+        
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
             <ProgressBar
@@ -67,6 +108,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
             </span>
           </div>
         )}
+        
       </div>
     </div>
   );

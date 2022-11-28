@@ -27,6 +27,35 @@ governing permissions and limitations under the License.
   float: left;
 }
 
+.icon,
+.shareIcon {
+  margin-right: 10px;
+}
+.icon svg,
+.shareIcon svg {
+  fill: white;
+  width: 15px;
+  height: 15px;
+  transform: scaleX(-1);
+
+}
+.shareIcon {
+  margin-top: 8px;
+}
+.icon,
+.urlIcon {
+  margin-right: 10px;
+}
+.icon svg,
+.urlIcon svg {
+  fill: #4283d0;
+  width: 15px;
+  height: 15px;
+  float: left;
+}
+.urlIcon {
+  margin-top: 8px;
+}
 .ShareButton{
   border: 0.1rem solid #ffffff;
   background-color: transparent;
@@ -38,21 +67,30 @@ governing permissions and limitations under the License.
   font-weight: 500;
   min-height: 32px;
   color: white;
-  margin-left: 800px;
+  margin-left: 830px;
 }
 .BoxButton{
   border: 0.1rem solid white;
   padding: 0 3rem 0 2.5rem;
-  background-color: transparent;
+  background-color: whitesmoke;
   align-items: center;
   box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
   min-width: 250px !important;
   font-size: var(--prime-font-size-14);
   font-weight: 500;
-  min-height: 20px;
-  color: white;
-  margin-left: 800px;
+  min-height: 25px;
+  color: grey;
+  margin-left: 830px;
+  border-bottom: 1px solid #ccc;
+  float: left;
+  text-align: left;
 }
+.BoxButton:hover,
+.BoxButton:focus,
+.BoxButton:focus-visible {
+    background: #ccc;
+  }
+
 .format {
   margin-top: 20px;
   height: 30px;

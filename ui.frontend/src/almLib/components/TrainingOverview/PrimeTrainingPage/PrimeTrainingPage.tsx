@@ -91,7 +91,7 @@ const PrimeTrainingPage = () => {
     alternateLanguages,
     updateFileSubmissionUrl,
   } = useTrainingPage(trainingId, trainingInstanceId);
-
+  
   const { formatMessage, locale } = useIntl();
   const [
     { showAuthorInfo, showDescription, showEnrollDeadline },

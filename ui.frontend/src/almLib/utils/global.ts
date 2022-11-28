@@ -49,6 +49,7 @@ export interface PrimeConfig {
   usageType: "aem-sites" | "aem-es" | "aem-commerce";
   accountData: string;
   commerceStoreName: string;
+  frontendResourcesPath: string;
   mountingPoints: {
     [key: string]: string;
   };

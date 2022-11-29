@@ -21,6 +21,12 @@ import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import { transform } from "@babel/core";
+import { getALMObject } from "../../../utils/global";
+import { getALMConfig } from "../../../utils/global";
+import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
+import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
+
+
 
 
 const PrimeTrainingOverviewHeader: React.FC<{
@@ -43,6 +49,10 @@ const[show,setShow] = useState(false);
 const[copied,setCopied] = useState(false);
 const [almAlert] = useAlert();
 let menuRef = useRef<HTMLInputElement>(null);
+const formatLabel =
+    format && formatMap[format]
+      ? GetTranslation(`${formatMap[format]}`, true)
+      : "";
 useEffect(()=>{
   if(copied){
     almAlert(
@@ -73,10 +83,14 @@ function copyURL(){
   setTimeout(()=>{
     setCopied(false);
   },2000)
-  
 }
 function sendEmail(){
-    
+    const learnerAppOrigin = getALMConfig().almBaseURL;
+    const prefixUrl = `${learnerAppOrigin}/app/learner?accountId=1#/course/3101385/`;
+    const url = "vsogathur@adobe.com";
+    window.open(url,"Training - "  + "&body=Training Link - " + prefixUrl , "_blank");
+
+
 }
   return (
    
@@ -91,9 +105,12 @@ function sendEmail(){
       <div  className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
+          <span className={styles.resourceType}>
+                {formatLabel}
+          </span>
           <div ref={menuRef} className={styles.right}>
-          <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
-          <span aria-hidden="true" className={styles.shareIcon}>
+          <button className={`almButton primary ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
+          <span  aria-hidden="true" className={styles.shareIcon}>
             <Reply />
           </span>
              Share

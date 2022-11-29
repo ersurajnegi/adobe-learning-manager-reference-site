@@ -251,6 +251,7 @@ const PrimeTrainingPage = () => {
           bannerUrl={bannerUrl}
           showProgressBar={true}
           enrollment={training.enrollment}
+          
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>

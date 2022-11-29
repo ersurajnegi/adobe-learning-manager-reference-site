@@ -20,6 +20,8 @@ governing permissions and limitations under the License.
   height: 150px;
   width: 100%;
   background-repeat: repeat-x;
+  background-image: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)) !important;
+
 }
 .right {
   width: 256px;
@@ -29,12 +31,12 @@ governing permissions and limitations under the License.
 
 .icon,
 .shareIcon {
-  margin-right: 10px;
+  margin-right: 5px;
 }
 .icon svg,
 .shareIcon svg {
   fill: white;
-  width: 15px;
+  width: 13px;
   height: 15px;
   transform: scaleX(-1);
 
@@ -44,14 +46,15 @@ governing permissions and limitations under the License.
 }
 .icon,
 .urlIcon {
-  margin-right: 10px;
+  margin-right: 8px;
 }
 .icon svg,
 .urlIcon svg {
   fill: #4283d0;
-  width: 15px;
+  width: 13px;
   height: 15px;
   float: left;
+
 }
 .urlIcon {
   margin-top: 8px;
@@ -61,13 +64,14 @@ governing permissions and limitations under the License.
   background-color: transparent;
   align-items: center;
   box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
-  min-width: 250px !important;
+  min-width: 280px !important;
   border-radius: 24px;
-  font-size: var(--prime-font-size-16);
-  font-weight: 500;
+  font-size: var(--prime-font-size-14);
+  font-weight: 200;
   min-height: 32px;
   color: white;
   margin-left: 830px;
+    
 }
 .BoxButton{
   border: 0.1rem solid white;
@@ -75,9 +79,9 @@ governing permissions and limitations under the License.
   background-color: whitesmoke;
   align-items: center;
   box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
-  min-width: 250px !important;
-  font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  min-width: 280px !important;
+  font-size: var(--prime-font-size-12);
+  font-weight: 200;
   min-height: 25px;
   color: grey;
   margin-left: 830px;

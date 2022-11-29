@@ -177,11 +177,10 @@ governing permissions and limitations under the License.
 }
 
 .borderContainer{
-  /* background-color: white; */
-  width: 250px;
+
   border: 1px solid #CACACA;
-  margin: 5px;
   border-radius: 4px;
-  padding: 7px;
+  padding: 5px;
   background: #FFF;
+  min-width: 280px !important;
 }

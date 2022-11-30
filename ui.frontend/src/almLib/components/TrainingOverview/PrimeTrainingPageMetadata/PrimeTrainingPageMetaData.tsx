@@ -43,6 +43,7 @@ import {
   PENDING_ACCEPTANCE,
   PENDING_APPROVAL,
   PREVIEW,
+  STARTED,
   WAITING,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
@@ -132,6 +133,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         return "pendingAcceptance";
       } else if (enrollment.state === WAITING) {
         return "waiting";
+      } else if (enrollment.state === STARTED) {
+        return "continue";
       } else if (enrollment.progressPercent === 0) {
         return "start";
       } else if (enrollment.progressPercent === 100) {

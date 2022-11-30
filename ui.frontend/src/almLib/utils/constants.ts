@@ -5,6 +5,8 @@ export const ELEARNING = "Elearning";
 export const PENDING_APPROVAL = "PENDING_APPROVAL";
 export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
+export const STARTED = "STARTED";
+
 export const COURSE = "course";
 export const CERTIFICATION = "certification";
 export const PREWORK = "Pre Work";

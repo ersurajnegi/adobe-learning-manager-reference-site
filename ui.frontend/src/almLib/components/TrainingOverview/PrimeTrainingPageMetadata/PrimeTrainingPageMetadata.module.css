@@ -182,5 +182,5 @@ governing permissions and limitations under the License.
   border-radius: 4px;
   padding: 5px;
   background: #FFF;
-  min-width: 280px !important;
+  /* min-width: 80px !important; */
 }

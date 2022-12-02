@@ -85,6 +85,7 @@ img {
   width: var(--prime-container-width);
   margin: 0 auto;
   margin-top: 15px;
+  background-color: #efefef;
 }
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -109,6 +110,7 @@ img {
     flex-direction: column;
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
+    background-color: #efefef;
   }
   .trainingOverviewContainer {
     border: none;

@@ -115,6 +115,7 @@ const PrimeInstancePage = () => {
           color={color}
           title={name}
           bannerUrl={bannerUrl}
+          training={training}
         />
         <section className={styles.pageContainer}>
           <h2 className={styles.courseInfoHeader}>{headerLabel}</h2>

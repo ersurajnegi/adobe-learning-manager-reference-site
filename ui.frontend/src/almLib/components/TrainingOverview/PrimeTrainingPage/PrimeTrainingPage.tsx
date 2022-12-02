@@ -251,7 +251,7 @@ const PrimeTrainingPage = () => {
           bannerUrl={bannerUrl}
           showProgressBar={true}
           enrollment={training.enrollment}
-          
+          training={training}
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>
@@ -345,7 +345,7 @@ const PrimeTrainingPage = () => {
                 }
               });
               return (
-                <section className={styles.trainingOverviewPrequisite}>
+                <section className={styles.trainingOverviewPrequisite} >
                   <PrimeTrainingItemContainerHeader
                     name={name}
                     description={description}

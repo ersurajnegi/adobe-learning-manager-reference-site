@@ -10,11 +10,18 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { ProgressBar } from "@adobe/react-spectrum";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { GetTranslation } from "../../../utils/translationService";
+import { AlertType } from "../../../common/Alert/AlertDialog";
+import { useAlert } from "../../../common/Alert/useAlert";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
+import Reply from "@spectrum-icons/workflow/Reply";
+import Link from "@spectrum-icons/workflow/Link";
+import Email from "@spectrum-icons/workflow/Email";
+import { transform } from "@babel/core";
+import {PrimeLearningObject } from "../../../models/PrimeModels";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -23,6 +30,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
   bannerUrl: string;
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
+  training: PrimeLearningObject;
+ 
 }> = (props) => {
   const {
     format,
@@ -31,10 +40,60 @@ const PrimeTrainingOverviewHeader: React.FC<{
     bannerUrl,
     showProgressBar = false,
     enrollment,
-  } = props;
+    training,
 
+  } = props;
+const[show,setShow] = useState(false);
+const[copied,setCopied] = useState(false);
+const [almAlert] = useAlert();
+let menuRef = useRef<HTMLInputElement>(null);
+
+useEffect(()=>{
+  if(copied){
+    almAlert(
+      true,
+      "URL Copied",
+      AlertType.success,
+    )
+  }
+},[copied])
+
+const handleClickOutside = (e: any) =>{
+  if(menuRef.current!=null){
+    if(!menuRef.current.contains(e.target)){
+      setShow(false);
+    }
+  }
+  }
+
+useEffect(()=>{
+  document.addEventListener("click",handleClickOutside,true)
+},[])
+
+
+function copyURL(){
+  navigator.clipboard.writeText(window.location.href);
+  setCopied(true);
+  setShow(false);
+  setTimeout(()=>{
+    setCopied(false);
+  },2000)
+  
+}
+
+function sendEmail(){
+    
+    const learnerAppOrigin = "https://learningmanagerstage1.adobe.com";
+    const trainingId = training.id;
+    const accountId = training.loType;
+    const link = `${learnerAppOrigin}/app/learner?accountId=${accountId}#/${trainingId}`
+    const subject = title;
+    window.location.href="mailto:?subject= Training - "+subject+"&body="+link;
+
+}
   return (
-    <div
+   
+    <div 
       style={
         bannerUrl
           ? { background: `url(${bannerUrl}) no-repeat center center / cover` }
@@ -42,10 +101,38 @@ const PrimeTrainingOverviewHeader: React.FC<{
       }
       className={styles.header}
     >
-      <div className={styles.headingContainer}>
+      <div  className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
+          <div ref={menuRef} className={styles.right}>
+          <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
+          <span  aria-hidden="true" className={styles.shareIcon}>
+            <Reply />
+          </span>
+             Share
+          </button>
+          <div >
+            {show && 
+             <div>
+              <button className={styles.BoxButton} onClick={copyURL}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                  <Link />
+                </span>
+                Share URL
+                </button>    
+                <>             
+              <button className={styles.BoxButton} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                    <Email />
+                  </span>
+                E-mail</button>
+                </> 
+              </div>
+            }
+          </div>
+      </div>
         </div>
+  
         <h1
           className={styles.title}
           id={title}
@@ -55,6 +142,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
         >
           {title}
         </h1>
+        
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
             <ProgressBar
@@ -67,6 +155,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
             </span>
           </div>
         )}
+        
       </div>
     </div>
   );

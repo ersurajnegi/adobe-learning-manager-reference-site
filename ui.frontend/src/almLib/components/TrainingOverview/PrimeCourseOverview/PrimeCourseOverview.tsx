@@ -148,9 +148,9 @@ const PrimeCourseOverview: React.FC<{
                 <div className={styles.loResourceType}>
                   {GetTranslation("alm.text.coreContent", true)}
                 </div>
-                <div className={styles.time}>
+                {/* <div className={styles.time}>
                   {convertSecondsToTimeText(contentModuleDuration)}
-                </div>
+                </div> */}
               </header>
             </div>
           )}

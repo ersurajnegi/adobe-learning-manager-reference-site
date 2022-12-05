@@ -14,6 +14,7 @@ import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
+import { account } from "../../../store/reducers";
 import {
   CERTIFICATION,
   COMPLETED,
@@ -91,7 +92,7 @@ const PrimeTrainingPage = () => {
     alternateLanguages,
     updateFileSubmissionUrl,
   } = useTrainingPage(trainingId, trainingInstanceId);
-
+  
   const { formatMessage, locale } = useIntl();
   const [
     { showAuthorInfo, showDescription, showEnrollDeadline },
@@ -251,6 +252,9 @@ const PrimeTrainingPage = () => {
           bannerUrl={bannerUrl}
           showProgressBar={true}
           enrollment={training.enrollment}
+          training={training}
+
+          
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>
@@ -344,7 +348,7 @@ const PrimeTrainingPage = () => {
                 }
               });
               return (
-                <section className={styles.trainingOverviewPrequisite}>
+                <section className={styles.trainingOverviewPrequisite} >
                   <PrimeTrainingItemContainerHeader
                     name={name}
                     description={description}

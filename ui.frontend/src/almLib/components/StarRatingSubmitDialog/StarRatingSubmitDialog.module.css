@@ -1,0 +1,29 @@
+.commonContainer {
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid var(--prime-color-nc5);
+  }
+
+  .ratingSubmitButton{
+    align-self:center;
+    border-width: thin !important;
+    font-weight: 400 !important;
+  }
+  
+  .ratingHeading{
+    color:var(--prime-color-nc3);
+    margin-bottom: 5px;
+  }
+
+  .submitRating{
+    justify-content: space-between;
+    margin-right: 24px;
+    margin-left: 12px;
+  }
+
+  .overviewStars{
+    transform: scale(2);
+  }
+  

@@ -64,7 +64,8 @@ import {
   GetTranslation,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
-import { ALMRatingsComponent } from "../../ALMRatings";
+// import { ALMStarRating } from "../../ALMRatings";
+import {StarRatingSubmitDialog} from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
@@ -78,6 +79,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   showAuthorInfo: string;
   showEnrollDeadline: string;
   enrollmentHandler: () => Promise<PrimeLearningObjectInstanceEnrollment>;
+  updateRating: (rating: number,  loInstanceId: any) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: () => void;
   addToCartHandler: () => Promise<{
@@ -103,6 +105,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler,
   isPreviewEnabled,
   alternateLanguages,
+  updateRating
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -758,13 +761,15 @@ const PrimeTrainingPageMetaData: React.FC<{
 
       {/* Rating Container*/}
       {isEnrolled &&(
-      <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
-        <div>
-          <h2 className={styles.ratingHeading}> Rate this training</h2>
-          <ALMRatingsComponent/>
-        </div>
-        <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
-      </div>
+    //   <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
+    //   <div>
+    //     <h2 className={styles.ratingHeading}> Rate this training</h2>
+    //     <ALMStarRating ratingGiven = {training.enrollment.rating} />
+    //   </div>
+    //   <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
+    // </div>
+    
+    <StarRatingSubmitDialog ratingGiven={training.enrollment.rating} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
       )}
 
       {/* CORE content completed container */}

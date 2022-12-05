@@ -22,7 +22,7 @@ import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
-import { ALMRatingsComponent } from "../../ALMRatings";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 
 export const formatMap: any = {
@@ -230,7 +230,8 @@ const PrimeTrainingCard: React.FC<{
 
             <div className={styles.topBar}>
               <div className={styles.format}>{fomatLabel}</div>
-              <div className={styles.avgRating}><ALMRatingsComponent></ALMRatingsComponent></div>
+              <div className={styles.avgRating}><ALMStarRating avgRating = {training?.rating?.averageRating} ratingsCount = {training?.rating?.ratingsCount} /></div>
+              {/* <div  className={styles.avgRating}><ALMStarRating ratingGiven = {training.enrollment.rating} /></div> */}
             </div>
           </div>
         </div>

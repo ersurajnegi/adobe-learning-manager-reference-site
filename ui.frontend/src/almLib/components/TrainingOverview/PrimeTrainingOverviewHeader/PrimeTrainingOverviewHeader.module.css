@@ -43,6 +43,11 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.titleBlock{
+  display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 .progressContainer {
   width: 65%;
   display: flex;
@@ -64,6 +69,23 @@ governing permissions and limitations under the License.
 
 .progressBar div[class^="spectrum-BarLoader-track"] {
   background: #9d9d9d;
+}
+
+.ratingText{
+  margin-top: 3px;
+  color: var(--prime-color-nc3);
+  font-weight: 600;
+}
+
+.avgRatingOverview{
+  min-width: 255px;
+  padding: 0 10px;
+  display: flex;
+  justify-content: center;
+  background: #fff;
+  align-items: center;
+  border-radius: 15px;
+  height: 30px;
 }
 
 .headingContainer {

@@ -49,6 +49,7 @@
   "alm.catalog.card.blended": "||BLENDED||",
   "alm.catalog.card.virtual.classroom": "||VIRTUAL_CLASSROOM||",
   "alm.catalog.card.classroom": "||CLASSROOM||",
+  "alm.catalog.card.noRating": "NR",
   "alm.catalog.card.progress.percent": "{0}% complete",
   "alm.catalog.card.due.date": "Due: {0}",
   "alm.catalog.filter": "Filter",
@@ -210,7 +211,7 @@
   "alm.overview.rejected.label": "Submission Rejected",
   "alm.training.skill.credits": "({x} Credits)",
   "alm.overview.course.core.completed": "Core Content Completed",
-  "alm.overview.rating": "Rate this training",
+  "alm.overview.starRating": "Rate this training",
   "alm.overview.certUploadNote": "Note: Only one document can be uploaded as a proof.",
   "alm.training.overview.enrollmentDeadline.passed": "Enrollment deadline has passed",
   "alm.community.board.confirmationRequired": "Confirmation Required",
@@ -239,5 +240,8 @@
   "alm.text.notes": "Notes",
   "alm.text.prework": "||PREWORK||",
   "alm.text.coreContent": "||CORE_CONTENT||",
-  "alm.text.noNotes": "You have no notes."
+  "alm.text.noNotes": "You have no notes.",
+  "alm.text.starRatingAverage": "Rating {{averageRating}} ",
+  "alm.text.starRatingOutOf": "out of 5 ",
+  "alm.text.starRatingCount": "from {{ratingsCount}} "
 }

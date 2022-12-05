@@ -10,10 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { ProgressBar } from "@adobe/react-spectrum";
-import React from "react";
-import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
+import React,  { useState,useEffect } from "react";
+import { PrimeLearningObjectInstanceEnrollment, PrimeLearningObject } from "../../../models/PrimeModels";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { GetTranslation } from "../../../utils/translationService";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
 
 const PrimeTrainingOverviewHeader: React.FC<{
@@ -23,6 +24,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   bannerUrl: string;
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
+  training?: PrimeLearningObject;
 }> = (props) => {
   const {
     format,
@@ -31,7 +33,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
     bannerUrl,
     showProgressBar = false,
     enrollment,
+    training,
   } = props;
+
+  const [avgRating,setAvgRating] = useState(training?.rating?.averageRating);
 
   return (
     <div
@@ -46,15 +51,25 @@ const PrimeTrainingOverviewHeader: React.FC<{
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
         </div>
-        <h1
-          className={styles.title}
-          id={title}
-          aria-label={title}
-          title={title}
-          data-automationid={title}
-        >
-          {title}
-        </h1>
+       <div className={styles.titleBlock}>
+          <h1
+            className={styles.title}
+            id={title}
+            aria-label={title}
+            title={title}
+            data-automationid={title}
+          >
+            {title}
+          </h1>
+          {(avgRating !== 0 && avgRating !== undefined ) && enrollment &&  checkIsEnrolled(enrollment) && (
+              <div className={styles.avgRatingOverview}>
+                <ALMStarRating avgRating={avgRating} ratingsCount ={training?.rating?.ratingsCount }/>
+                 <p className={styles.ratingText}>Rating(s)</p>
+                </div>
+             
+            ) 
+          }
+        </div>
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
             <ProgressBar
@@ -67,6 +82,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
             </span>
           </div>
         )}
+        
       </div>
     </div>
   );

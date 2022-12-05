@@ -90,6 +90,7 @@ const PrimeTrainingPage = () => {
     isPreviewEnabled,
     alternateLanguages,
     updateFileSubmissionUrl,
+    updateRating
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -251,6 +252,7 @@ const PrimeTrainingPage = () => {
           bannerUrl={bannerUrl}
           showProgressBar={true}
           enrollment={training.enrollment}
+          training={training}
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>
@@ -464,6 +466,7 @@ const PrimeTrainingPage = () => {
               jobAidClickHandler={jobAidClickHandler}
               isPreviewEnabled={isPreviewEnabled}
               alternateLanguages={alternateLanguages}
+              updateRating={updateRating}
             />
           </div>
         </div>

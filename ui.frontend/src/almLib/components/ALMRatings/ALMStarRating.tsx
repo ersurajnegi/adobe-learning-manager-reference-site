@@ -15,7 +15,7 @@ const ALMRatingsComponent = (props:ratingProps) => {
 
     const { formatMessage } = useIntl();
 
-    const {avgRating, ratingsCount, ratingGiven = 0, submitRating = ()=>{}} = props;
+    const {avgRating, ratingsCount, ratingGiven = -1, submitRating = ()=>{}} = props;
     const initialRating = (ratingGiven!==0  && ratingGiven !== undefined)? ratingGiven : 0;
     
     const [hover,setHover] = useState(initialRating);
@@ -35,7 +35,7 @@ const ALMRatingsComponent = (props:ratingProps) => {
     // },[rating])
    
     useEffect(() => {
-        if(ratingGiven !== undefined){
+        if(ratingGiven !== -1){
             submitRating(ratingGiven);
         }
                
@@ -125,7 +125,7 @@ const ALMRatingsComponent = (props:ratingProps) => {
     }
 
     const displayRating = () =>{    
-        if(avgRating === undefined && ratingGiven === undefined){ 
+        if(avgRating === undefined && ratingGiven === -1){ 
             return(<div></div>)
         } 
         if(editStars){

@@ -14,6 +14,7 @@ import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
+import { account } from "../../../store/reducers";
 import {
   CERTIFICATION,
   COMPLETED,
@@ -252,6 +253,8 @@ const PrimeTrainingPage = () => {
           showProgressBar={true}
           enrollment={training.enrollment}
           training={training}
+
+          
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>

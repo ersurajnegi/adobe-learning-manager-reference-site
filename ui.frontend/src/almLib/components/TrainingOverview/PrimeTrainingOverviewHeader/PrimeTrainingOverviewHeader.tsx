@@ -20,8 +20,8 @@ import styles from "./PrimeTrainingOverviewHeader.module.css";
 import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
-import { PrimeLearningObject} from "../../../models/PrimeModels";
-
+import { transform } from "@babel/core";
+import {PrimeLearningObject } from "../../../models/PrimeModels";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -41,6 +41,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
+
   } = props;
 const[show,setShow] = useState(false);
 const[copied,setCopied] = useState(false);
@@ -84,7 +85,7 @@ function sendEmail(){
     
     const learnerAppOrigin = "https://learningmanagerstage1.adobe.com";
     const trainingId = training.id;
-    const accountId = "";
+    const accountId = training.loType;
     const link = `${learnerAppOrigin}/app/learner?accountId=${accountId}#/${trainingId}`
     const subject = title;
     window.location.href="mailto:?subject= Training - "+subject+"&body="+link;

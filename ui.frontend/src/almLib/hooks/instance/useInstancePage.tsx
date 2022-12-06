@@ -33,10 +33,11 @@ export const useInstancePage = (
   const { locale } = useIntl();
   const [currentState, setCurrentState] = useState({
     training: {} as PrimeLearningObject,
+    trainingInstance: {} as PrimeLearningObjectInstance,
     isLoading: true,
     errorCode: "",
   });
-  const { isLoading, training, errorCode } = currentState;
+  const { isLoading, training, errorCode,trainingInstance } = currentState;
   useEffect(() => {
     const getTrainingInstance = async () => {
       try {
@@ -51,6 +52,7 @@ export const useInstancePage = (
         if (response) {
           setCurrentState({
             training: response,
+            trainingInstance: trainingInstance,
             isLoading: false,
             errorCode: "",
           });
@@ -58,6 +60,7 @@ export const useInstancePage = (
       } catch (error: any) {
         setCurrentState({
           training: {} as PrimeLearningObject,
+          trainingInstance: {} as PrimeLearningObjectInstance,
           isLoading: false,
           errorCode: error.status,
         });
@@ -112,5 +115,6 @@ export const useInstancePage = (
     activeInstances,
     selectInstanceHandler,
     errorCode,
+    trainingInstance,
   };
 };

@@ -22,6 +22,8 @@ import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import { transform } from "@babel/core";
 import {PrimeLearningObject } from "../../../models/PrimeModels";
+import { getALMConfig } from "../../../utils/global";
+import { account } from "../../../store/reducers";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -83,12 +85,12 @@ function copyURL(){
 
 function sendEmail(){
     
-    const learnerAppOrigin = "https://learningmanagerstage1.adobe.com";
+    const learnerAppOrigin = getALMConfig().almBaseURL;
+    const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
-    const accountId = training.loType;
-    const link = `${learnerAppOrigin}/app/learner?accountId=${accountId}#/${trainingId}`
+    const link = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`
     const subject = title;
-    window.location.href="mailto:?subject= Training - "+subject+"&body="+link;
+    window.location.href="mailto:?subject= Training - "+subject+"&body= Training Link- "+link;
 
 }
   return (

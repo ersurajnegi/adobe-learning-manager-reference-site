@@ -871,7 +871,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       
       {/* enrollment container */}
-      {showEnrollmentCount && (
+      {/* {showEnrollmentCount && (
         <div className={styles.commonContainer}>
           <span aria-hidden="true" className={styles.icon}>
             <UserGroup />
@@ -889,7 +889,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
           </div>
         </div>
-      )}
+      )} */}
       {/* Badge Container */}
       {showBadges && (
         <div className={styles.commonContainer}>

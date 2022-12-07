@@ -21,8 +21,7 @@ import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import { transform } from "@babel/core";
-import { useIntl } from "react-intl";
-import {PrimeLearningObject,PrimeLearningObjectInstance,PrimeLoInstanceSummary } from "../../../models/PrimeModels";
+import {PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 
@@ -34,8 +33,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
-  trainingInstance: PrimeLearningObjectInstance;
-  instanceSummary?: PrimeLoInstanceSummary;
  
 }> = (props) => {
   const {
@@ -46,19 +43,13 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-    trainingInstance,
-    instanceSummary,
+
   } = props;
 const[show,setShow] = useState(false);
 const[copied,setCopied] = useState(false);
 const [almAlert] = useAlert();
 let menuRef = useRef<HTMLInputElement>(null);
-const { formatMessage, locale } = useIntl();
-const enrollmentCount = instanceSummary?.enrollmentCount;
-const showEnrollmentCount =
-    !trainingInstance.learningObject.enrollment && enrollmentCount !== undefined
-      ? true
-      : false;
+
 useEffect(()=>{
   if(copied){
     almAlert(
@@ -118,20 +109,6 @@ function sendEmail(){
       <div  className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
-          <div  className={styles.headingContainer}>
-        <div className={styles.format}>
-          {showEnrollmentCount && (
-                      <label className={styles.label}>
-                        {formatMessage(
-                          {
-                            id: "alm.overview.enrollment.count",
-                          },
-                          {
-                            0: enrollmentCount,
-                          }
-                        )}
-                      </label>
-              )}
           <div ref={menuRef} className={styles.right}>
           <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
           <span  aria-hidden="true" className={styles.shareIcon}>
@@ -160,8 +137,7 @@ function sendEmail(){
           </div>
       </div>
         </div>
-        </div>
-        </div>
+  
         <h1
           className={styles.title}
           id={title}

@@ -50,7 +50,7 @@ governing permissions and limitations under the License.
 }
 .icon svg,
 .urlIcon svg {
-  fill: #4283d0;
+  fill: var(--prime-color-nc11);
   width: 13px;
   height: 15px;
   float: left;
@@ -60,7 +60,7 @@ governing permissions and limitations under the License.
   margin-top: 8px;
 }
 .ShareButton{
-  border: 0.1rem solid #ffffff;
+  border: 0.1rem solid var(--prime-color-nc12);
   background-color: transparent;
   align-items: center;
   box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
@@ -82,7 +82,7 @@ governing permissions and limitations under the License.
   min-width: 250px !important;
   font-size: var(--prime-font-size-12);
   font-weight: 200;
-  min-height: 25px;
+  min-height: 32px;
   color: grey;
   margin-left: 780px;
   border-bottom: 1px solid #ccc;

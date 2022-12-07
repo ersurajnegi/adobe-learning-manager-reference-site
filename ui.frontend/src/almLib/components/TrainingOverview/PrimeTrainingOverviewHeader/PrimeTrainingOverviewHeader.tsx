@@ -63,7 +63,10 @@ useEffect(()=>{
   if(copied){
     almAlert(
       true,
-      "URL Copied",
+      formatMessage({
+        id: "alm.community.board.copyUrlSuccess",
+        defaultMessage: "URL copied successfully",
+      }),
       AlertType.success,
     )
   }

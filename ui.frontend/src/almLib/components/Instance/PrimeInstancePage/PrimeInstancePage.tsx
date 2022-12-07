@@ -58,7 +58,6 @@ const PrimeInstancePage = () => {
     cardBgStyle,
     activeInstances,
     selectInstanceHandler,
-    trainingInstance,
   } = useInstancePage(trainingId);
 
   useEffect(() => {
@@ -117,7 +116,6 @@ const PrimeInstancePage = () => {
           title={name}
           bannerUrl={bannerUrl}
           training={training}
-          trainingInstance={trainingInstance}
         />
         <section className={styles.pageContainer}>
           <h2 className={styles.courseInfoHeader}>{headerLabel}</h2>

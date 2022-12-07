@@ -253,8 +253,7 @@ const PrimeTrainingPage = () => {
           showProgressBar={true}
           enrollment={training.enrollment}
           training={training}
-          trainingInstance={trainingInstance}
-          instanceSummary={instanceSummary}
+
           
         />
         <div className={styles.pageContainer}>

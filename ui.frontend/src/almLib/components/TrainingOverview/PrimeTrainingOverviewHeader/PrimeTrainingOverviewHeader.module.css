@@ -70,7 +70,7 @@ governing permissions and limitations under the License.
   font-weight: 200;
   min-height: 32px;
   color: white;
-  margin-left: 780px;
+  margin-left: 830px;
     
 }
 .BoxButton{
@@ -84,7 +84,7 @@ governing permissions and limitations under the License.
   font-weight: 200;
   min-height: 25px;
   color: grey;
-  margin-left: 780px;
+  margin-left: 830px;
   border-bottom: 1px solid #ccc;
   float: left;
   text-align: left;
@@ -99,7 +99,7 @@ governing permissions and limitations under the License.
   margin-top: 20px;
   height: 30px;
   letter-spacing: 1px;
-  /* text-shadow: var(--prime-text-shadow); */
+  text-shadow: var(--prime-text-shadow);
   font-size: var(--prime-font-size-16);
   color: var(--prime-color-white);
   line-height: 1.42857;
@@ -177,19 +177,4 @@ governing permissions and limitations under the License.
   .percent {
     bottom: 10px;
   }
-}
-.label {
-  border: 0.1rem solid #ffffff;
-  background-color: #ffffff;
-  align-items: center;
-  box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
-  min-width: 250px !important;
-  border-radius: 24px;
-  font-size: var(--prime-font-size-14);
-  font-weight: 200;
-  min-height: 32px;
-  color: #000;
-  margin-left: 780px;
-  display: flex;
-  justify-content: center;
 }

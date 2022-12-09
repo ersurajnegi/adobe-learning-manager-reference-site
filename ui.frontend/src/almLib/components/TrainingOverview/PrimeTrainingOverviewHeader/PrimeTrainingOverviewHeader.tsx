@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { ProgressBar } from "@adobe/react-spectrum";
 import React, { useEffect, useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { GetTranslation } from "../../../utils/translationService";
@@ -45,6 +46,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     training,
 
   } = props;
+const { formatMessage } = useIntl();
 const[show,setShow] = useState(false);
 const[copied,setCopied] = useState(false);
 const [almAlert] = useAlert();

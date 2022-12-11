@@ -20,7 +20,80 @@ governing permissions and limitations under the License.
   height: 150px;
   width: 100%;
   background-repeat: repeat-x;
+  background-image: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)) !important;
+
 }
+.right {
+  width: 256px;
+  padding: 20px 0;
+  float: left;
+}
+
+.icon,
+.shareIcon {
+  margin-right: 5px;
+}
+.icon svg,
+.shareIcon svg {
+  fill: white;
+  width: 13px;
+  height: 15px;
+  transform: scaleX(-1);
+
+}
+.shareIcon {
+  margin-top: 8px;
+}
+.icon,
+.urlIcon {
+  margin-right: 8px;
+}
+.icon svg,
+.urlIcon svg {
+  fill: var(--prime-color-nc11);
+  width: 13px;
+  height: 15px;
+  float: left;
+
+}
+.urlIcon {
+  margin-top: 8px;
+}
+.ShareButton{
+  border: 0.1rem solid var(--prime-color-nc12);
+  background-color: transparent;
+  align-items: center;
+  box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
+  min-width: 250px !important;
+  border-radius: 24px;
+  font-size: var(--prime-font-size-14);
+  font-weight: 200;
+  min-height: 32px;
+  color: white;
+  margin-left: 830px;
+    
+}
+.BoxButton{
+  border: 0.1rem solid white;
+  padding: 0 3rem 0 2.5rem;
+  background-color: whitesmoke;
+  align-items: center;
+  box-shadow: 0.1rem 0.1rem 0.3rem prime-white, inset 0.1rem 0.1rem 0.3rem prime-white;
+  min-width: 250px !important;
+  font-size: var(--prime-font-size-12);
+  font-weight: 200;
+  min-height: 32px;
+  color: grey;
+  margin-left: 830px;
+  border-bottom: 1px solid #ccc;
+  float: left;
+  text-align: left;
+}
+.BoxButton:hover,
+.BoxButton:focus,
+.BoxButton:focus-visible {
+    background: #ccc;
+  }
 
 .format {
   margin-top: 20px;

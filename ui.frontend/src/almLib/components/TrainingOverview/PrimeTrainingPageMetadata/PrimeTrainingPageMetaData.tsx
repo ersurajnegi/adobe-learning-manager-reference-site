@@ -43,6 +43,7 @@ import {
   PENDING_ACCEPTANCE,
   PENDING_APPROVAL,
   PREVIEW,
+  STARTED,
   WAITING,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
@@ -136,6 +137,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         return "pendingAcceptance";
       } else if (enrollment.state === WAITING) {
         return "waiting";
+      } else if (enrollment.state === STARTED) {
+        return "continue";
       } else if (enrollment.progressPercent === 0) {
         return "start";
       } else if (enrollment.progressPercent === 100) {
@@ -584,7 +587,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           action === "revisit") && (
           <>
             <button
-              className={`almButton secondary ${styles.commonButton}`}
+              className={`almButton primary ${styles.commonButton}`}
               onClick={launchPlayerHandler}
             >
               {actionText}
@@ -592,7 +595,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             {waitListText}
           </>
         )}
-
+        
         {action === "addToCart" && (
           <>
             <button
@@ -653,6 +656,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
+      <section className={styles.borderContainer}>
       {showPriceDetails && (
         <div className={styles.commonContainer}>
           <span aria-hidden="true" className={styles.icon}>
@@ -678,6 +682,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
       {/* Alternate Languages */}
       {alternativesLangAvailable.length > 0 && (
         <div className={styles.commonContainer}>
@@ -704,6 +709,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
       {/* Minimum Completion Criteria container */}
       {showMinimumCompletion && (
         <div className={styles.commonContainer}>
@@ -721,6 +727,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
 
       {/* Trainings Completed container */}
       {isEnrolled && trainingsCompleted && (
@@ -788,6 +795,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
       {/* Enrollment Deadline container */}
       {showEnrollmentDeadline && (
         <div className={styles.commonContainer}>
@@ -835,7 +843,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
-
+      
       {/* Certificate Type container */}
       {isCertification && (
         <div className={styles.commonContainer}>
@@ -882,6 +890,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
       {/* enrollment container */}
       {showEnrollmentCount && (
         <div className={styles.commonContainer}>
@@ -957,6 +966,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           })}
         </div>
       </div>
+      
       {/* Author */}
       {showAuthors && (
         <div className={styles.authorContainer}>
@@ -1054,6 +1064,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      
       {/* UnEnroll button container */}
       {showUnenrollButton && (
         <div className={styles.commonContainer}>
@@ -1079,6 +1090,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      </section>
+      
     </section>
   );
 };

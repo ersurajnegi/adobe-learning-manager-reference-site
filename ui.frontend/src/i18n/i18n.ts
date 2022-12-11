@@ -32,7 +32,7 @@ export const GetManifestResourcePath = (key: string): string | undefined => {
   if ((window as any).isAlmLocalEnv) {
     return window.location.origin + "/" + val;
   }
-  return "/resources/" + val;
+  return window.location.origin + getALMConfig().frontendResourcesPath + "/" + val;
 };
 
 const computeUserLocale = (): string => {

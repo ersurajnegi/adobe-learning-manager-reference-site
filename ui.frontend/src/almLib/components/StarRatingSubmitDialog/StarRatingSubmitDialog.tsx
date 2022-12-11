@@ -19,12 +19,12 @@ const StarRatingSubmitDialog = (props:rating) =>{
     const [rating, setRating] = useState(ratingGiven);
 
     useEffect(()=>{
-        if(submittedSuccessfully){
+        // if(submittedSuccessfully){
         setTimeout(function () {
             setShowElement(false);
-            setSubmittedSuccessfully(false);
+            // setSubmittedSuccessfully(false);
           }, 5000);
-        }
+        // }
     },[submittedSuccessfully])
     
     useEffect(()=>{
@@ -53,7 +53,12 @@ const StarRatingSubmitDialog = (props:rating) =>{
 return(
     (ratingGiven===undefined)?<div></div>
     :showElement?
-    <h1>{ADDED_TICK_SVG()} Thank you for your feedback</h1>
+    <div className={styles.ratingSubmittedSuccessfullyDialog}>
+        <div className={styles.ratingSuccessfullySubmittedSvg}>
+            {ADDED_TICK_SVG()} 
+        </div>
+        <h1>Thank you for your feedback</h1>
+    </div>
     :
     <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
         <div>

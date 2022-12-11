@@ -26,4 +26,13 @@
   .overviewStars{
     transform: scale(2);
   }
+
+  .ratingSuccessfullySubmittedSvg{
+    display: inline-flex;
+    align-content: center;
+    flex-wrap: wrap;
+  }
   
+  .ratingSubmittedSuccessfullyDialog{
+    display: flex;
+  }

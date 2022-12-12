@@ -243,5 +243,8 @@
   "alm.text.noNotes": "You have no notes.",
   "alm.text.starRatingAverage": "Rating {{averageRating}} ",
   "alm.text.starRatingOutOf": "out of 5 ",
-  "alm.text.starRatingCount": "from {{ratingsCount}} "
+  "alm.text.starRatingCount": "from {{ratingsCount}} ",
+  "alm.text.provideRating": "Rate this training",
+  "alm.text.submit": "Submit",
+  "alm.text.ratingSuccess": "Thank you for your feedback!"
 }

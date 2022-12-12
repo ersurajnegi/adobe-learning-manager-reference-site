@@ -2,6 +2,10 @@ import React, { useState,useEffect } from "react";
 import styles from "./StarRatingSubmitDialog.module.css";
 import {ALMStarRating} from "../ALMRatings";
 import {PrimeLearningObject,PrimeLearningObjectInstance} from "../../models/PrimeModels";
+import {
+    GetTranslation,
+    GetTranslationsReplaced,
+  } from "../../utils/translationService";
 import {ADDED_TICK_SVG}  from "../../utils/inline_svg";
 
 interface rating{
@@ -19,12 +23,12 @@ const StarRatingSubmitDialog = (props:rating) =>{
     const [rating, setRating] = useState(ratingGiven);
 
     useEffect(()=>{
-        // if(submittedSuccessfully){
+        if(submittedSuccessfully){
         setTimeout(function () {
             setShowElement(false);
-            // setSubmittedSuccessfully(false);
+            setSubmittedSuccessfully(false);
           }, 5000);
-        // }
+        }
     },[submittedSuccessfully])
     
     useEffect(()=>{
@@ -57,21 +61,18 @@ return(
         <div className={styles.ratingSuccessfullySubmittedSvg}>
             {ADDED_TICK_SVG()} 
         </div>
-        <h1>Thank you for your feedback</h1>
+        <h3>{GetTranslation("alm.text.ratingSuccess", true)}</h3>
     </div>
     :
     <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
-        <div>
-            <h2 className={styles.ratingHeading}> Rate this training</h2>
-            {/* <div className = {styles.overviewStars}> */}
+        <div >
+            <h2 className={styles.ratingHeading}>{GetTranslation("alm.text.provideRating", true)}</h2>
             <ALMStarRating ratingGiven = {rating} submitRating = {setRating} />
-            </div>
-            {console.log(rating, "parent rating2")}
-        {/* </div> */}
+        </div>
         <div className={styles.ratingSubmitButton}>
             <button className={`almButton secondary ${styles.ratingSubmitButton}`} 
             type="submit" 
-            onClick={handleSubmit}>Submit</button>
+            onClick={handleSubmit}>{GetTranslation("alm.text.submit", true)}</button>
         </div>   
 </div>
 )

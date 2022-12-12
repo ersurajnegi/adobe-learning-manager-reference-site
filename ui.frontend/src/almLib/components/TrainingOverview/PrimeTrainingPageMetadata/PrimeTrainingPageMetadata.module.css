@@ -166,8 +166,11 @@ governing permissions and limitations under the License.
   vertical-align: top;
 }
 
-.submitRating{
-  justify-content: space-between;;
+.submitRatingBox{
+  display: flex;
+  width: 100%;
+  border-bottom: 1px solid var(--prime-color-nc5);
+  margin-bottom:20px;
 }
 
 .ratingSubmitButton{

@@ -43,7 +43,7 @@ const ALMRatingsComponent = (props:ratingProps) => {
             setEditStars(false);
 
             if(avgRating !== 0){
-                var flagHalfStar = false;
+                let flagHalfStar = false;
 
                 submitRating(avgRating);
                 setNumFullStars(Math.floor(avgRating));
@@ -55,7 +55,7 @@ const ALMRatingsComponent = (props:ratingProps) => {
                     setNumHalfStars(1);
                     flagHalfStar = true;
                 }
-                var halfStar = flagHalfStar?1:0;
+                let halfStar = flagHalfStar?1:0;
                 setNumEmptyStars(numEmptyStars -(Math.floor(avgRating))  - halfStar);
             }
         }
@@ -63,9 +63,9 @@ const ALMRatingsComponent = (props:ratingProps) => {
 
     useEffect(()=>{
         const template = [];
-        var nFullStars = numFullStars;
-        var nHalfStars = numHalfStars;
-        var nEmptyStars = numEmptyStars;
+        let nFullStars = numFullStars;
+        let nHalfStars = numHalfStars;
+        let nEmptyStars = numEmptyStars;
 
         while (nFullStars > 0) {
             nFullStars--;
@@ -133,11 +133,13 @@ const ALMRatingsComponent = (props:ratingProps) => {
                 const index = i+1;
                 return (
                     <div
+                    role="radiogroup"
+                    tabIndex={0}
                     className={styles.givenRatingStars}
                     onClick={() => submitRating(index)}
                     onMouseEnter={() => setHover(index)}
                     onMouseLeave={() => setHover(ratingGiven)}>
-                        <span >{index <= ((ratingGiven && hover) || hover) ? FULL_STAR_SVG("#FFB900"):EMPTY_STAR_SVG("#FFB900")}</span>
+                        <span>{index <= (hover) ? FULL_STAR_SVG("#FFB900"):EMPTY_STAR_SVG("#FFB900")}</span>
                     </div>
                 );
             }))

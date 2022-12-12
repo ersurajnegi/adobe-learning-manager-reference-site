@@ -563,6 +563,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </>
       )}
+
       <div className={styles.actionContainer}>
         {action === "registerInterest" && (
           <button className={`almButton secondary ${styles.commonButton}`}>
@@ -656,7 +657,16 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
+        
+       {/* Rating Container*/}
+      {isEnrolled &&(
+        <div className={[styles.submitRatingBox, styles.borderContainer].join(' ')}>
+         <StarRatingSubmitDialog ratingGiven={training.enrollment.rating} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
+         </div>
+      )}
       <section className={styles.borderContainer}>
+       
+     
       {showPriceDetails && (
         <div className={styles.commonContainer}>
           <span aria-hidden="true" className={styles.icon}>
@@ -728,7 +738,6 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       
-
       {/* Trainings Completed container */}
       {isEnrolled && trainingsCompleted && (
         <div className={styles.commonContainer}>
@@ -764,19 +773,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             ></ALMTooltip>
           </div>
         </div>
-      )}
-
-      {/* Rating Container*/}
-      {isEnrolled &&(
-    //   <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
-    //   <div>
-    //     <h2 className={styles.ratingHeading}> Rate this training</h2>
-    //     <ALMStarRating ratingGiven = {training.enrollment.rating} />
-    //   </div>
-    //   <div className={styles.ratingSubmitButton}><button className={`almButton secondary ${styles.ratingSubmitButton}`} type="submit">Submit</button></div>
-    // </div>
-    
-    <StarRatingSubmitDialog ratingGiven={training.enrollment.rating} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
       )}
 
       {/* CORE content completed container */}

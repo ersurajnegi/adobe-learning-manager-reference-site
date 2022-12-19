@@ -17,6 +17,7 @@ import { checkIsEnrolled } from "../../../utils/overview";
 import { GetTranslation } from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
 import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
@@ -34,7 +35,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
- 
 }> = (props) => {
   const {
     format,
@@ -44,7 +44,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-
   } = props;
 const { formatMessage } = useIntl();
 const[show,setShow] = useState(false);
@@ -77,6 +76,7 @@ useEffect(()=>{
   document.addEventListener("click",handleClickOutside,true)
 },[])
 
+const [avgRating,setAvgRating] = useState(training?.rating?.averageRating);
 
 function copyURL(){
   navigator.clipboard.writeText(window.location.href);
@@ -139,17 +139,24 @@ function sendEmail(){
           </div>
       </div>
         </div>
-  
-        <h1
-          className={styles.title}
-          id={title}
-          aria-label={title}
-          title={title}
-          data-automationid={title}
-        >
-          {title}
-        </h1>
-        
+       <div className={styles.titleBlock}>
+          <h1
+            className={styles.title}
+            id={title}
+            aria-label={title}
+            title={title}
+            data-automationid={title}
+          >
+            {title}
+          </h1>
+          {(avgRating !== 0 && avgRating !== undefined ) && enrollment &&  checkIsEnrolled(enrollment) && (
+              <div className={styles.avgRatingOverview}>
+                <ALMStarRating avgRating={avgRating} ratingsCount ={training?.rating?.ratingsCount }/>
+                 <p className={styles.ratingText}>Rating(s)</p>
+              </div> 
+            ) 
+          }
+        </div>
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
             <ProgressBar

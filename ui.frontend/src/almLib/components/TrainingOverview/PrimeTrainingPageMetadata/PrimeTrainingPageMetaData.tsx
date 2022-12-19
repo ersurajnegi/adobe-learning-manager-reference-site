@@ -65,6 +65,8 @@ import {
   GetTranslation,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
+// import { ALMStarRating } from "../../ALMRatings";
+import {StarRatingSubmitDialog} from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
@@ -78,6 +80,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   showAuthorInfo: string;
   showEnrollDeadline: string;
   enrollmentHandler: () => Promise<PrimeLearningObjectInstanceEnrollment>;
+  updateRating: (rating: number,  loInstanceId: any) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: () => void;
   addToCartHandler: () => Promise<{
@@ -103,6 +106,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler,
   isPreviewEnabled,
   alternateLanguages,
+  updateRating
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -559,6 +563,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </>
       )}
+
       <div className={styles.actionContainer}>
         {action === "registerInterest" && (
           <button className={`almButton secondary ${styles.commonButton}`}>
@@ -652,7 +657,16 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
+        
+       {/* Rating Container*/}
+      {isEnrolled &&(
+        <div className={[styles.submitRatingBox, styles.borderContainer].join(' ')}>
+         <StarRatingSubmitDialog ratingGiven={training.enrollment.rating?training.enrollment.rating:0} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
+         </div>
+      )}
       <section className={styles.borderContainer}>
+       
+     
       {showPriceDetails && (
         <div className={styles.commonContainer}>
           <span aria-hidden="true" className={styles.icon}>
@@ -724,7 +738,6 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       
-
       {/* Trainings Completed container */}
       {isEnrolled && trainingsCompleted && (
         <div className={styles.commonContainer}>
@@ -761,6 +774,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+
       {/* CORE content completed container */}
       {isEnrolled && coreContentCompleted && (
         <div className={styles.commonContainer}>

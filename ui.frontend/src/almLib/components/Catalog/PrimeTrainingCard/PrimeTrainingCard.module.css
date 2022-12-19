@@ -82,6 +82,8 @@ governing permissions and limitations under the License.
   opacity: 1;
   font-size: var(--prime-font-size-12);
   padding: 15px 15px 15px 10px;
+  display:flex;
+  justify-content: space-between;
 }
 .format {
   width: 50%;

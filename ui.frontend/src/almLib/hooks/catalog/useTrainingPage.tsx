@@ -301,6 +301,29 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateRating = useCallback(
+    async(rating:number, loInstanceId: any) =>{
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const body = {
+        "rating" : rating
+      };
+      const headers = { "content-type": "application/json" };
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}/enrollments/${loInstanceId + "_" + userId + "/rate"}`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
@@ -364,6 +387,7 @@ export const useTrainingPage = (
     jobAidClickHandler,
     addToCartHandler,
     errorCode,
+    updateRating,
     updateFileSubmissionUrl,
     updateCertificationProofUrl,
     alternateLanguages,

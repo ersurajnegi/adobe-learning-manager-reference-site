@@ -661,7 +661,7 @@ const PrimeTrainingPageMetaData: React.FC<{
        {/* Rating Container*/}
       {isEnrolled &&(
         <div className={[styles.submitRatingBox, styles.borderContainer].join(' ')}>
-         <StarRatingSubmitDialog ratingGiven={training.enrollment.rating} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
+         <StarRatingSubmitDialog ratingGiven={training.enrollment.rating?training.enrollment.rating:0} updateRating={updateRating} training={training} trainingInstance={trainingInstance} />
          </div>
       )}
       <section className={styles.borderContainer}>

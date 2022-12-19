@@ -246,5 +246,6 @@
   "alm.text.starRatingCount": "from {{ratingsCount}} ",
   "alm.text.provideRating": "Rate this training",
   "alm.text.submit": "Submit",
-  "alm.text.ratingSuccess": "Thank you for your feedback!"
+  "alm.text.ratingSuccess": "Thank you for your feedback!",
+  "alm.text.badges.summary":"A badge is a symbol of achievement earned through completion of Learning Objects and/or acquisition of mSkills. Select the badge and click on update to download the latest badge as an image or in PDF format."
 }

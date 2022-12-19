@@ -111,7 +111,15 @@ function sendEmail(){
       <div  className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
-          <div ref={menuRef} className={styles.right}>
+          {/* <div className={styles.right}>
+          {(avgRating !== 0 && avgRating !== undefined ) && enrollment &&  checkIsEnrolled(enrollment) && (
+              <div className={styles.avgRatingOverview}>
+                <ALMStarRating avgRating={avgRating} ratingsCount ={training?.rating?.ratingsCount }/>
+                 <p className={styles.ratingText}>Rating(s)</p>
+              </div>
+            )
+          }
+          <div ref={menuRef} >
           <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
           <span  aria-hidden="true" className={styles.shareIcon}>
             <Reply />
@@ -136,10 +144,12 @@ function sendEmail(){
                 </> 
               </div>
             }
+            </div>
           </div>
-      </div>
+      </div> */}
         </div>
-       <div className={styles.titleBlock}>
+        <div className={styles.tbInfo}>
+        <div className={styles.titleBlock}>
           <h1
             className={styles.title}
             id={title}
@@ -149,13 +159,43 @@ function sendEmail(){
           >
             {title}
           </h1>
+        </div>
+        <div className={styles.right}>
           {(avgRating !== 0 && avgRating !== undefined ) && enrollment &&  checkIsEnrolled(enrollment) && (
               <div className={styles.avgRatingOverview}>
                 <ALMStarRating avgRating={avgRating} ratingsCount ={training?.rating?.ratingsCount }/>
                  <p className={styles.ratingText}>Rating(s)</p>
-              </div> 
-            ) 
+              </div>
+            )
           }
+          <div ref={menuRef} >
+          <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
+          <span  aria-hidden="true" className={styles.shareIcon}>
+            <Reply />
+          </span>
+             Share
+          </button>
+          <div >
+            {show && 
+             <div>
+              <button className={styles.BoxButton} onClick={copyURL}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                  <Link />
+                </span>
+                Share URL
+                </button>    
+                <>             
+              <button className={styles.BoxButton} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                    <Email />
+                  </span>
+                E-mail</button>
+                </> 
+              </div>
+            }
+            </div>
+          </div>
+      </div>
         </div>
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
@@ -169,8 +209,8 @@ function sendEmail(){
             </span>
           </div>
         )}
-        
       </div>
+      
     </div>
   );
 };

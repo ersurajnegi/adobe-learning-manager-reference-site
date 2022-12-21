@@ -238,5 +238,7 @@
   "alm.text.notes": "Notes",
   "alm.text.prework": "||PREWORK||",
   "alm.text.coreContent": "||CORE_CONTENT||",
-  "alm.text.noNotes": "You have no notes."
+  "alm.text.noNotes": "You have no notes.",
+  "alm.teams.logout": "Logout"
+
 }

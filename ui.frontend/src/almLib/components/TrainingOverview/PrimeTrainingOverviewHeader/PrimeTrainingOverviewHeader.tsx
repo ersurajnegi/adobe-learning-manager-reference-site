@@ -10,11 +10,17 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { ProgressBar } from "@adobe/react-spectrum";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useIntl } from "react-intl";
-import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
+import {
+  PrimeLearningObjectInstanceEnrollment,
+  PrimeLocalizationMetadata,
+} from "../../../models/PrimeModels";
 import { checkIsEnrolled } from "../../../utils/overview";
-import { GetTranslation } from "../../../utils/translationService";
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+} from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
@@ -22,7 +28,7 @@ import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import { transform } from "@babel/core";
-import {PrimeLearningObject } from "../../../models/PrimeModels";
+import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 
@@ -34,8 +40,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
- 
-}> = (props) => {
+  isTeamsApp: boolean;
+}> = (props: any) => {
   const {
     format,
     title,
@@ -44,63 +50,87 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-
+    isTeamsApp,
   } = props;
-const { formatMessage } = useIntl();
-const[show,setShow] = useState(false);
-const[copied,setCopied] = useState(false);
-const [almAlert] = useAlert();
-let menuRef = useRef<HTMLInputElement>(null);
+  const { formatMessage } = useIntl();
+  const [show, setShow] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [almAlert] = useAlert();
+  let menuRef = useRef<HTMLInputElement>(null);
 
-useEffect(()=>{
-  if(copied){
-    almAlert(
-      true,
-      formatMessage({
-        id: "alm.community.board.copyUrlSuccess",
-        defaultMessage: "URL copied successfully",
-      }),
-      AlertType.success,
-    )
-  }
-},[copied])
-
-const handleClickOutside = (e: any) =>{
-  if(menuRef.current!=null){
-    if(!menuRef.current.contains(e.target)){
-      setShow(false);
+  useEffect(() => {
+    if (copied) {
+      almAlert(
+        true,
+        formatMessage({
+          id: "alm.community.board.copyUrlSuccess",
+          defaultMessage: "URL copied successfully",
+        }),
+        AlertType.success
+      );
     }
+  }, [copied]);
+
+  const handleClickOutside = (e: any) => {
+    if (menuRef.current != null) {
+      if (!menuRef.current.contains(e.target)) {
+        setShow(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("click", handleClickOutside, true);
+  }, []);
+
+  function copyURL() {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setShow(false);
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
   }
-  }
 
-useEffect(()=>{
-  document.addEventListener("click",handleClickOutside,true)
-},[])
-
-
-function copyURL(){
-  navigator.clipboard.writeText(window.location.href);
-  setCopied(true);
-  setShow(false);
-  setTimeout(()=>{
-    setCopied(false);
-  },2000)
-  
-}
-
-function sendEmail(){
-    
+  function sendEmail() {
     const learnerAppOrigin = getALMConfig().almBaseURL;
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
-    const link = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`
+    const link = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
-    window.location.href="mailto:?subject= Training - "+subject+"&body= Training Link- "+link;
+    window.location.href =
+      "mailto:?subject= Training - " +
+      subject +
+      "&body= Training Link- " +
+      link;
+  }
 
-}
+  const { locale } = useIntl();
+
+  const { name } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+  }, [training.localizedMetadata, locale]);
+
+  const shareInTeams = () => {
+    const shareEvent = {
+      eventType: "share",
+      data: {
+        url: window.location.href,
+        name: name,
+      },
+    };
+    window.parent.postMessage(shareEvent, "*");
+  };
+
+  const shareHandler = () => {
+    if (props.isTeamsApp) {
+      return shareInTeams();
+    }
+    setShow(!show);
+  };
+
   return (
-   
-    <div 
+    <div
       style={
         bannerUrl
           ? { background: `url(${bannerUrl}) no-repeat center center / cover` }
@@ -108,38 +138,39 @@ function sendEmail(){
       }
       className={styles.header}
     >
-      <div  className={styles.headingContainer}>
+      <div className={styles.headingContainer}>
         <div className={styles.format}>
           {GetTranslation(`alm.catalog.card.${format}`, true)}
           <div ref={menuRef} className={styles.right}>
-          <button className={` ${styles.ShareButton}`} onClick={()=>setShow(!show)}>
-          <span  aria-hidden="true" className={styles.shareIcon}>
-            <Reply />
-          </span>
-             Share
-          </button>
-          <div >
-            {show && 
-             <div>
-              <button className={styles.BoxButton} onClick={copyURL}>
-              <span aria-hidden="true" className={styles.urlIcon}>
-                  <Link />
-                </span>
-                Share URL
-                </button>    
-                <>             
-              <button className={styles.BoxButton} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.urlIcon}>
-                    <Email />
-                  </span>
-                E-mail</button>
-                </> 
-              </div>
-            }
+            <button className={` ${styles.ShareButton}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.shareIcon}>
+                <Reply />
+              </span>
+              Share
+            </button>
+            <div>
+              {show && (
+                <div>
+                  <button className={styles.BoxButton} onClick={copyURL}>
+                    <span aria-hidden="true" className={styles.urlIcon}>
+                      <Link />
+                    </span>
+                    Share URL
+                  </button>
+                  <>
+                    <button className={styles.BoxButton} onClick={sendEmail}>
+                      <span aria-hidden="true" className={styles.urlIcon}>
+                        <Email />
+                      </span>
+                      E-mail
+                    </button>
+                  </>
+                </div>
+              )}
+            </div>
           </div>
-      </div>
         </div>
-  
+
         <h1
           className={styles.title}
           id={title}
@@ -149,7 +180,7 @@ function sendEmail(){
         >
           {title}
         </h1>
-        
+
         {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
           <div className={styles.progressContainer}>
             <ProgressBar
@@ -162,7 +193,6 @@ function sendEmail(){
             </span>
           </div>
         )}
-        
       </div>
     </div>
   );

@@ -129,7 +129,7 @@ const PrimeCatalogContainer = (props: any) => {
                   ? props.heading
                   : GetTranslation("alm.catalog.header", true)}
               </h1>
-              {searchContainerHTML}
+              {!props.hideCatalogSearch && searchContainerHTML}
             </div>
             {props.description && (
               <div className={styles.catalogDescription}>

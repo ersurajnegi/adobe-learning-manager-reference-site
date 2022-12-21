@@ -59,7 +59,7 @@ const getTrainingOverviewAttributes = (config: PrimeConfig) => {
   return trainingOverviewAttributes;
 };
 
-const PrimeTrainingPage = () => {
+const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   let trainingOverviewPath = config.trainingOverviewPath;
 
@@ -92,11 +92,11 @@ const PrimeTrainingPage = () => {
     alternateLanguages,
     updateFileSubmissionUrl,
   } = useTrainingPage(trainingId, trainingInstanceId);
-  
+
   const { formatMessage, locale } = useIntl();
-  const [
-    { showAuthorInfo, showDescription, showEnrollDeadline },
-  ] = useState(() => getTrainingOverviewAttributes(config));
+  const [{ showAuthorInfo, showDescription, showEnrollDeadline }] = useState(
+    () => getTrainingOverviewAttributes(config)
+  );
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
@@ -253,8 +253,7 @@ const PrimeTrainingPage = () => {
           showProgressBar={true}
           enrollment={training.enrollment}
           training={training}
-
-          
+          isTeamsApp={props.isTeamsApp}
         />
         <div className={styles.pageContainer}>
           <div className={styles.left}>
@@ -328,15 +327,11 @@ const PrimeTrainingPage = () => {
               ""
             )}
             {prerequisiteLOs?.map((prerequisiteLO) => {
-              const {
-                name,
-                description,
-                overview,
-                richTextOverview,
-              } = getPreferredLocalizedMetadata(
-                prerequisiteLO.localizedMetadata,
-                locale
-              );
+              const { name, description, overview, richTextOverview } =
+                getPreferredLocalizedMetadata(
+                  prerequisiteLO.localizedMetadata,
+                  locale
+                );
 
               let showMandatoryLabel = false;
               let instance = prerequisiteLO.instances[0];
@@ -348,7 +343,7 @@ const PrimeTrainingPage = () => {
                 }
               });
               return (
-                <section className={styles.trainingOverviewPrequisite} >
+                <section className={styles.trainingOverviewPrequisite}>
                   <PrimeTrainingItemContainerHeader
                     name={name}
                     description={description}

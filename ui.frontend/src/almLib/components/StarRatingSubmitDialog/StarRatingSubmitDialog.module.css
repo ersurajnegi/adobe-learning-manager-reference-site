@@ -32,4 +32,5 @@
   
   .ratingSubmittedSuccessfullyDialog{
     display: flex;
+    color: var(--prime-color-nc3);
   }

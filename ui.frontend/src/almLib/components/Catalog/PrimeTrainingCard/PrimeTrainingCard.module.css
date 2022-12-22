@@ -94,6 +94,7 @@ governing permissions and limitations under the License.
   letter-spacing: 0;
   background: none;
   cursor: pointer;
+  padding: 0.6rem 0;
 }
 
 .bottomBar {

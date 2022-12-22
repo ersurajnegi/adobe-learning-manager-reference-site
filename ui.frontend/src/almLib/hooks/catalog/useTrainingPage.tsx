@@ -53,12 +53,8 @@ export const useTrainingPage = (
     errorCode: "",
   });
 
-  const {
-    trainingInstance,
-    isPreviewEnabled,
-    isLoading,
-    errorCode,
-  } = currentState;
+  const { trainingInstance, isPreviewEnabled, isLoading, errorCode } =
+    currentState;
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
@@ -302,17 +298,19 @@ export const useTrainingPage = (
   );
 
   const updateRating = useCallback(
-    async(rating:number, loInstanceId: any) =>{
+    async (rating: number, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const body = {
-        "rating" : rating
+        rating: rating,
       };
       const headers = { "content-type": "application/json" };
       try {
         await RestAdapter.ajax({
-          url: `${baseApiUrl}/enrollments/${loInstanceId + "_" + userId + "/rate"}`,
+          url: `${baseApiUrl}/enrollments/${
+            loInstanceId}_${userId}/rate
+          }`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,

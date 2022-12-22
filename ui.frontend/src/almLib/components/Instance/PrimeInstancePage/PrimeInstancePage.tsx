@@ -38,7 +38,7 @@ const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
 const VIRTUAL_CLASSROOM = "Virtual Classroom";
 
-const PrimeInstancePage = () => {
+const PrimeInstancePage = (props: any) => {
   const [trainingId] = useState(() => {
     let { instancePath } = getALMConfig();
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);
@@ -116,6 +116,7 @@ const PrimeInstancePage = () => {
           title={name}
           bannerUrl={bannerUrl}
           training={training}
+          isTeamsApp={props.isTeamsApp}
         />
         <section className={styles.pageContainer}>
           <h2 className={styles.courseInfoHeader}>{headerLabel}</h2>

@@ -217,6 +217,7 @@ const PrimeInstancePage = (props: any) => {
                     selectInstanceHandler={selectInstanceHandler}
                     locale={locale}
                     price={training.price}
+                    isTeamsApp={props.isTeamsApp}
                   />
                 ))}
               </ul>

@@ -111,7 +111,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
-  const pathname = getWindowObject().location.pathname;
+  const pathname = getWindowObject().location.pathname.indexOf(pagePath) > -1 ? getWindowObject().location.pathname : getWindowObject().location.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];

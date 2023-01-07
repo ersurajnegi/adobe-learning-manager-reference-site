@@ -117,3 +117,22 @@ governing permissions and limitations under the License.
 .priceDiv {
   margin-left: auto;
 }
+
+@media screen and (max-width: 414px) {
+  .progressBar {
+    display: none;
+  }
+
+  .loSkillsData {
+    width: 25%;
+  }
+
+  .loEnrollmentData {
+    width: 75%;
+  }
+
+  .dueDateLabel {
+    display: flex;
+    margin-left: 15px;
+  }
+}

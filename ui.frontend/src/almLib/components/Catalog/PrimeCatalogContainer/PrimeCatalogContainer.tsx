@@ -40,6 +40,7 @@ const PrimeCatalogContainer = (props: any) => {
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
+  const isTeamsApp = props.isTeamsApp;
 
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>
@@ -61,7 +62,7 @@ const PrimeCatalogContainer = (props: any) => {
 
   const filtersCss = `${styles.filtersContainer} ${
     showFiltersOnMobile ? styles.onMobile : ""
-  }`;
+  } ${isTeamsApp ? styles.teamsExtraTopMargin : ""}`;
 
   const toggleFiltersonMobile = () => {
     setShowFiltersOnMobile((prevState) => !prevState);
@@ -113,10 +114,7 @@ const PrimeCatalogContainer = (props: any) => {
     );
 
   const searchContainerHTML = (
-    <div className={styles.searchContainer}>
-      {filtersButtonForMobileHTML}
-      {searchHtml}
-    </div>
+    <div className={styles.searchContainer}>{searchHtml}</div>
   );
   return (
     <ALMErrorBoundary>
@@ -129,7 +127,8 @@ const PrimeCatalogContainer = (props: any) => {
                   ? props.heading
                   : GetTranslation("alm.catalog.header", true)}
               </h1>
-              {!props.hideCatalogSearch && searchContainerHTML}
+              {filtersButtonForMobileHTML}
+              {!isTeamsApp && searchContainerHTML}
             </div>
             {props.description && (
               <div className={styles.catalogDescription}>

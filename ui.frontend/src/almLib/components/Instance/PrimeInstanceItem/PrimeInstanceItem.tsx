@@ -45,12 +45,25 @@ const PrimeInstanceItem = (props: any) => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
+  const getInstanceName = () => {
+    return (
+      <>
+        {props.isTeamsApp ? (
+          <a className={styles.instanceName} onClick={selectHandler}>
+            {name}
+          </a>
+        ) : (
+          <a className={styles.instanceName} onClick={selectHandler} href={"#"}>
+            {name}
+          </a>
+        )}
+      </>
+    );
+  };
   return (
     <li className={styles.instanceListItem}>
       <div className={styles.instanceNameWrapper}>
-        <a className={styles.instanceName} onClick={selectHandler} href={"#"}>
-          {name}
-        </a>
+        {getInstanceName()}
         <p className={styles.instanceLoFormat}>{fomatLabel}</p>
         {instructorsName && (
           <p className={styles.instructorsName}>

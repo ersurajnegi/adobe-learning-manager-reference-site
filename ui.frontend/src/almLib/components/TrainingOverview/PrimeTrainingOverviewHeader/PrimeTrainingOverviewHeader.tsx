@@ -111,7 +111,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   const shareInTeams = () => {
     const shareEvent = {
-      eventType: "share",
+      eventType: "shareLoInTeams",
       data: {
         url: window.location.href,
         name: name,

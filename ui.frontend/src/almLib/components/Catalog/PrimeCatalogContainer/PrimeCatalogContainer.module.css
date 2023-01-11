@@ -84,10 +84,10 @@ governing permissions and limitations under the License.
   height: 16px;
 }
 .button {
-  display: none;
+  display: none!important;
 }
 .closeIcon {
-  display: none;
+  display: none!important;
 }
 .loader {
   margin: 20px 0;
@@ -130,7 +130,7 @@ governing permissions and limitations under the License.
     font-weight: normal;
     padding: 5px 12px;
     min-width: 70px;
-    display: block;
+    display: block!important;
   }
   .button:hover,
   .button:focus,

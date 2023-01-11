@@ -714,7 +714,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               })}
             ></ALMTooltip>
             {alternativesLangAvailable?.map((language) => {
-              return <div key={language}>{language}</div>;
+              return <div className={styles.altLang} key={language}>{language}</div>;
             })}
           </div>
         </div>

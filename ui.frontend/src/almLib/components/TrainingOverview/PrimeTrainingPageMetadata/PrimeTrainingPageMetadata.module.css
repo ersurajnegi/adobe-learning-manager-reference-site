@@ -13,6 +13,7 @@ governing permissions and limitations under the License.
 
 .actionContainer {
   margin-bottom: 20px;
+  min-width: 280px;
 }
 .commonButton {
   width: 100%;
@@ -41,8 +42,8 @@ governing permissions and limitations under the License.
 .icon svg,
 .altLangIcon svg {
   fill: var(--prime-icon-color);
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
 }
 
 .altLangIcon {
@@ -87,9 +88,10 @@ governing permissions and limitations under the License.
 
 .minimumCriteriaLabel {
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc15);
   overflow: hidden;
   padding-bottom: 5px;
+  font-family: 'source-sans-pro'
 }
 .authorContainer {
   margin-bottom: 20px;
@@ -200,5 +202,10 @@ governing permissions and limitations under the License.
   border-radius: 4px;
   padding: 5px;
   background: #FFF;
-  /* min-width: 80px !important; */
+  min-width: 280px !important;
+}
+
+.altLang{
+  font-family:'source-sans-pro';
+  padding-top: 10px;
 }

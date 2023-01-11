@@ -39,14 +39,16 @@ governing permissions and limitations under the License.
 }
 .icon svg,
 .shareIcon svg {
-  fill: white;
+  stroke: var(--prime-color-white);
+  fill: transparent;
   width: 13px;
   height: 15px;
   transform: scaleX(-1);
+  stroke-width: 3
 
 }
 .shareIcon {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .icon,
 .urlIcon {
@@ -67,22 +69,23 @@ governing permissions and limitations under the License.
   border: 0.1rem solid var(--prime-color-nc12);
   background-color: transparent;
   align-items: center;
-  min-width: 255px !important;
+  min-width: 280px !important;
   border-radius: 24px;
   font-size: var(--prime-font-size-14);
-  font-weight: 200;
+  font-weight: 400;
   min-height: 30px;
   color: var(--prime-color-white);
   margin-left: 830px;
   cursor: pointer;
   padding: 0 10px;
+  font-family: 'source-sans-pro'
 }
 .boxButton{
-  border: 0.1rem solid var(--prime-color-white);
+  border: 0.1rem solid var(--prime-color-nc2);
   padding: 0 3rem 0 2.5rem;
-  background-color: var(--prime-color-nc13);
+  background-color: var( --prime-color-white);
   align-items: center;
-  min-width: 255px !important;
+  min-width: 280px !important;
   font-size: var(--prime-font-size-12);
   font-weight: 200;
   min-height: 30px;
@@ -95,7 +98,7 @@ governing permissions and limitations under the License.
 .boxButton:hover,
 .boxButton:focus,
 .boxButton:focus-visible {
-    background: var(--prime-color-nc14);
+    background: #efefef;
   }
 
 .format {
@@ -155,7 +158,7 @@ governing permissions and limitations under the License.
 }
 
 .avgRatingOverview{
-  min-width: 255px;
+  min-width: 280px;
   padding: 0 10px;
   display: flex;
   justify-content: center;

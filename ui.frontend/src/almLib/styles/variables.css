@@ -28,6 +28,8 @@ governing permissions and limitations under the License.
   --prime-color-nc11: #4283d0;
   --prime-color-nc12: #ffffff;
   --prime-color-nc13: #efefef;
+  --prime-color-nc14: rgba(0, 0, 0, .05);
+  --prime-color-nc15: #8f8f8f;
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
 

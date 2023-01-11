@@ -207,7 +207,7 @@ img {
   fill: currentColor;
   padding-left: 10px;
 }
-.backgroundPage{
+.backgroundPage {
   width: 100%;
-  background-color: #efefef;
+  background-color: var(--prime-color-nc13);
 }

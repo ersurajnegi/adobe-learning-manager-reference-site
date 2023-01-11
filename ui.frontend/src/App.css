@@ -24,3 +24,7 @@ html {
   scrollbar-color: var(--prime-color-nc8) var(--prime-color-nc5);
   scrollbar-width: thin;
 }
+
+.training__page__container{
+  background-color: #efefef;
+}

@@ -3,7 +3,6 @@ Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License. You may obtain a copy
 of the License at http://www.apache.org/licenses/LICENSE-2.0
-
 Unless required by applicable law or agreed to in writing, software distributed under
 the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
 OF ANY KIND, either express or implied. See the License for the specific language
@@ -28,10 +27,7 @@ governing permissions and limitations under the License.
   --prime-color-nc10: #c9c9c9;
   --prime-color-nc11: #4283d0;
   --prime-color-nc12: #ffffff;
-  --prime-color-nc13: #f5f5f5;
-  --prime-color-nc14: #ccc;
-  --prime-color-nc15: #808080;
-
+  --prime-color-nc13: #efefef;
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
 

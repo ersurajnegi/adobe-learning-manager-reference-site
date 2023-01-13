@@ -12,13 +12,13 @@ governing permissions and limitations under the License.
 @import "../../styles/variables.css";
 
 .summaryContainer {
-  background-color: var(--prime-color-nc6);
+  background-color: var(--prime-color-nc4);
   padding: 20px;
-  font-size: var(--prime-font-size-21);
+  font-size: var(--prime-font-size-20);
 }
 
 h2 {
-  font-size: var(--prime-font-size-21);
+  font-size: var(--prime-font-size-20);
   margin: 0;
 }
 .orderTotal {

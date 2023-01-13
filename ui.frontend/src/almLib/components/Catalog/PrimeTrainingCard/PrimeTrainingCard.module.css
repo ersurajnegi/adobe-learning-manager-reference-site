@@ -211,11 +211,13 @@ governing permissions and limitations under the License.
 .extraLabel span:first-child:after {
   content: ":";
 }
-
+.avgRating {
+  padding-top: 0.6rem;
+}
 .progressBarContainer {
   width: 100%;
   height: 6px;
-  background: var(--prime-color-nc5);
+  background: var(--prime-color-nc4);
   border-radius: 0.5rem;
 }
 .progressBar div[class^="spectrum-BarLoader-fill"] {

@@ -52,6 +52,8 @@ const PrimeTrainingCard: React.FC<{
   } = useTrainingCard(training);
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
+  const ratingsCount = training?.rating?.ratingsCount;
+  const avgRating = training?.rating?.averageRating;
 
   const onMouseEnterHandler = () => {
     setIsHovered(true);
@@ -230,8 +232,12 @@ const PrimeTrainingCard: React.FC<{
 
             <div className={styles.topBar}>
               <div className={styles.format}>{fomatLabel}</div>
-              <div className={styles.avgRating}><ALMStarRating avgRating = {training?.rating?.averageRating} ratingsCount = {training?.rating?.ratingsCount} /></div>
-              {/* <div  className={styles.avgRating}><ALMStarRating ratingGiven = {training.enrollment.rating} /></div> */}
+              <div className={ratingsCount ? styles.avgRating : " "}>
+                <ALMStarRating
+                  avgRating={avgRating}
+                  ratingsCount={ratingsCount}
+                />
+              </div>
             </div>
           </div>
         </div>

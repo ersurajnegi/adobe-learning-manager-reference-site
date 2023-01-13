@@ -308,9 +308,7 @@ export const useTrainingPage = (
       const headers = { "content-type": "application/json" };
       try {
         await RestAdapter.ajax({
-          url: `${baseApiUrl}/enrollments/${
-            loInstanceId}_${userId}/rate
-          }`,
+          url: `${baseApiUrl}enrollments/${loInstanceId}_${userId}/rate`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,

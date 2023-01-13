@@ -32,6 +32,9 @@ import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
+import { getALMAccount } from "../../../utils/global";
+import { PrimeAccount } from "../../../models/PrimeModels";
+import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -58,6 +61,15 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
+  var accPlaceholder: PrimeAccount | undefined;
+  const [account, setAccount] = useState(accPlaceholder);
+  const getAccount = async () => {
+    const accountInfo = await getALMAccount();
+    setAccount(accountInfo);
+  };
+  useEffect(() => {
+    getAccount();
+  }, []);
 
   useEffect(() => {
     if (showCopiedUrlMsg) {
@@ -78,7 +90,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     }
   };
 
-  const [avgRating, setAvgRating] = useState(training?.rating?.averageRating);
+  const avgRating = training?.rating?.averageRating;
 
   useEffect(() => {
     document.addEventListener("click", handleClickOutside, true);
@@ -137,10 +149,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
       className={styles.header}
     >
       <div className={styles.headingContainer}>
-        <div className={styles.format}>
-          {GetTranslation(`alm.catalog.card.${format}`, true)}
-        </div>
-        <div className={styles.tbInfo}>
+        
+        <div className={styles.left}>
           <div className={styles.titleBlock}>
             <h1
               className={styles.title}
@@ -152,8 +162,25 @@ const PrimeTrainingOverviewHeader: React.FC<{
               {title}
             </h1>
           </div>
+            {showProgressBar && checkIsEnrolled(enrollment) && (
+            <div className={styles.progressContainer}>
+              <ProgressBar
+                showValueLabel={false}
+                value={enrollment.progressPercent}
+                UNSAFE_className={styles.progressBar}
+              />
+              <span className={styles.percent}>
+                {enrollment.progressPercent}%
+              </span>
+            </div>
+          )}
+        </div>
           <div className={styles.right}>
-            {avgRating && checkIsEnrolled(enrollment) && (
+          {(training.loType === LEARNING_PROGRAM ||
+              training.loType === COURSE) &&
+              account?.showRating &&
+              avgRating !== 0 &&
+              checkIsEnrolled(enrollment) && (
               <div className={styles.avgRatingOverview}>
                 <ALMStarRating
                   avgRating={avgRating}
@@ -164,7 +191,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
                 </p>
               </div>
             )}
-            <div ref={menuRef}>
+            <div ref={menuRef} >
               <button
                 className={`${styles.shareButton}`}
                 onClick={shareHandler}
@@ -174,7 +201,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
                 </span>
                 {GetTranslation("alm.text.share")}
               </button>
-              <div>
                 {showShareMenu && (
                   <div>
                     <button className={styles.boxButton} onClick={copyURL}>
@@ -195,22 +221,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
               </div>
             </div>
           </div>
-        </div>
-        {showProgressBar && checkIsEnrolled(enrollment) && (
-          <div className={styles.progressContainer}>
-            <ProgressBar
-              showValueLabel={false}
-              value={enrollment.progressPercent}
-              UNSAFE_className={styles.progressBar}
-            />
-            <span className={styles.percent}>
-              {enrollment.progressPercent}%
-            </span>
           </div>
-        )}
-      </div>
-    </div>
   );
 };
-
 export default PrimeTrainingOverviewHeader;

@@ -232,7 +232,7 @@ const PrimeTrainingCard: React.FC<{
 
             <div className={styles.topBar}>
               <div className={styles.format}>{fomatLabel}</div>
-              <div className={ratingsCount ? styles.avgRating : " "}>
+              <div className={ratingsCount ? styles.avgRating : ""}>
                 <ALMStarRating
                   avgRating={avgRating}
                   ratingsCount={ratingsCount}

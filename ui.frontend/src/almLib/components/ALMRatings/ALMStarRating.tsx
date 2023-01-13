@@ -3,13 +3,9 @@ import {
   EMPTY_STAR_SVG,
   FULL_STAR_SVG,
   HALF_STAR_SVG,
-  SEND_SVG,
-  THREE_DOTS_MENU_SVG,
 } from "../../utils/inline_svg";
 import styles from "./ALMStarRating.module.css";
 import { useIntl } from "react-intl";
-import { getALMAccount } from "../../utils/global";
-import { PrimeAccount } from "../../models/PrimeModels";
 
 interface ratingProps {
   avgRating?: number;
@@ -37,14 +33,6 @@ const ALMRatingsComponent = (props: ratingProps) => {
   const [numEmptyStars, setNumEmptyStars] = useState(5);
 
   const [template, setTemplate] = useState<any[]>([]);
-
-  var accPlaceholder: PrimeAccount | undefined;
-  const [account, setAccount] = useState(accPlaceholder);
-
-  const getAccount = async () => {
-    const accountInfo = await getALMAccount();
-    setAccount(accountInfo);
-  };
 
   useEffect(() => {
     if (ratingGiven !== -1) {
@@ -148,8 +136,11 @@ const ALMRatingsComponent = (props: ratingProps) => {
     if (avgRating === 0) {
       return noRating();
     }
+    if (avgRating) {
+      return avgRatingRender();
+    }
     if (!avgRating && ratingGiven === -1) {
-      return <div></div>;
+      return <></>;
     }
     if (editStars) {
       return [...Array(5)].map((star, i) => {
@@ -168,9 +159,6 @@ const ALMRatingsComponent = (props: ratingProps) => {
           </div>
         );
       });
-    }
-    if (avgRating) {
-      return avgRatingRender();
     }
   };
 

@@ -140,7 +140,7 @@ const PrimeTrainingCard: React.FC<{
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>
 
           {imageUrl ? <div className={styles.backdrop}></div> : ""}
-  
+
           <div className={styles.detailsContainer}>
             <div className={styles.bottomBar}>
               <div className={styles.title}>{name}</div>

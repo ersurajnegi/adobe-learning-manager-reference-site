@@ -169,7 +169,6 @@ const ALMRatingsComponent = (props: ratingProps) => {
         );
       });
     }
-
     if (avgRating) {
       return avgRatingRender();
     }

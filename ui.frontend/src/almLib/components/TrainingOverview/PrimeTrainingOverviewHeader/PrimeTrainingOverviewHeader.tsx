@@ -111,8 +111,11 @@ const PrimeTrainingOverviewHeader: React.FC<{
     const trainingId = training.id;
     const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
-    window.location.href =
-      `mailto:?subject= ${GetTranslation("alm.text.training")}${subject}&body=${GetTranslation("alm.text.trainingLink")}${shareUrlLink}`;
+    window.location.href = `mailto:?subject= ${GetTranslation(
+      "alm.text.training"
+    )}${subject}&body=${GetTranslation(
+      "alm.text.trainingLink"
+    )}${shareUrlLink}`;
   }
 
   const { locale } = useIntl();
@@ -149,7 +152,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
       className={styles.header}
     >
       <div className={styles.headingContainer}>
-        
         <div className={styles.left}>
           <div className={styles.titleBlock}>
             <h1
@@ -162,7 +164,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
               {title}
             </h1>
           </div>
-            {showProgressBar && checkIsEnrolled(enrollment) && (
+          {showProgressBar && checkIsEnrolled(enrollment) && (
             <div className={styles.progressContainer}>
               <ProgressBar
                 showValueLabel={false}
@@ -175,12 +177,12 @@ const PrimeTrainingOverviewHeader: React.FC<{
             </div>
           )}
         </div>
-          <div className={styles.right}>
+        <div className={styles.right}>
           {(training.loType === LEARNING_PROGRAM ||
-              training.loType === COURSE) &&
-              account?.showRating &&
-              avgRating !== 0 &&
-              checkIsEnrolled(enrollment) && (
+            training.loType === COURSE) &&
+            account?.showRating &&
+            avgRating !== 0 &&
+            checkIsEnrolled(enrollment) && (
               <div className={styles.avgRatingOverview}>
                 <ALMStarRating
                   avgRating={avgRating}
@@ -191,37 +193,34 @@ const PrimeTrainingOverviewHeader: React.FC<{
                 </p>
               </div>
             )}
-            <div ref={menuRef} >
-              <button
-                className={`${styles.shareButton}`}
-                onClick={shareHandler}
-              >
-                <span aria-hidden="true" className={styles.shareIcon}>
-                  <Reply />
-                </span>
-                {GetTranslation("alm.text.share")}
-              </button>
-                {showShareMenu && (
-                  <div>
-                    <button className={styles.boxButton} onClick={copyURL}>
-                      <span aria-hidden="true" className={styles.urlIcon}>
-                        <Link />
-                      </span>
-                      {GetTranslation("alm.text.shareUrl")}
-                    </button>
+          <div ref={menuRef}>
+            <button className={`${styles.shareButton}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.shareIcon}>
+                <Reply />
+              </span>
+              {GetTranslation("alm.text.share")}
+            </button>
+            {showShareMenu && (
+              <div>
+                <button className={styles.boxButton} onClick={copyURL}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Link />
+                  </span>
+                  {GetTranslation("alm.text.shareUrl")}
+                </button>
 
-                    <button className={styles.boxButton} onClick={sendEmail}>
-                      <span aria-hidden="true" className={styles.urlIcon}>
-                        <Email />
-                      </span>
-                      {GetTranslation("alm.text.shareViaEmail")}
-                    </button>
-                  </div>
-                )}
+                <button className={styles.boxButton} onClick={sendEmail}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Email />
+                  </span>
+                  {GetTranslation("alm.text.shareViaEmail")}
+                </button>
               </div>
-            </div>
+            )}
           </div>
-          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 export default PrimeTrainingOverviewHeader;

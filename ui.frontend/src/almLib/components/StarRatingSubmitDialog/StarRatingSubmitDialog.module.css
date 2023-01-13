@@ -1,13 +1,20 @@
+@import "../../styles/variables.css";
 .commonContainer {
     display: flex;
     width: 100%;
-    border-bottom: 1px solid var(--prime-color-nc5);
   }
 
   .ratingSubmitButton{
     align-self:center;
     border-width: thin !important;
     font-weight: 400 !important;
+    min-width: 5rem;
+  }
+  .ratingSubmitButton:hover {
+    color: var(--prime-color-white);
+    background-color: var(--prime-color-primary);
+    border-color: var(--prime-color-primary);
+    border-radius: 3rem;
   }
   
   .ratingHeading{
@@ -18,6 +25,7 @@
 
   .submitRating{
     justify-content: space-between;
+    padding-right: 10px;
   }
 
   .overviewStars{
@@ -33,4 +41,7 @@
   .ratingSubmittedSuccessfullyDialog{
     display: flex;
     color: var(--prime-color-nc3);
+  }
+  .rateTheTrainingBlock {
+    padding-left: 5px;
   }

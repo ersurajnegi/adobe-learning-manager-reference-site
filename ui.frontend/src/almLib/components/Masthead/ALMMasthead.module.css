@@ -83,7 +83,7 @@
   letter-spacing: normal;
   text-align: center;
   cursor: pointer;
-  color: var(--prime-color-nc4);
+  color: var(--prime-color-nc3);
 }
 .primeMastheadContinue:hover {
   opacity: 0.8;

@@ -255,5 +255,6 @@
   "alm.text.shareViaEmail":"E-mail",
   "alm.text.ratings":"Rating(s)",
   "alm.text.training":"Training - ",
-  "alm.text.trainingLink": "Training Link - " 
+  "alm.text.trainingLink": "Training Link - " ,
+  "alm.text.author(s)":"Author(s)"
 }

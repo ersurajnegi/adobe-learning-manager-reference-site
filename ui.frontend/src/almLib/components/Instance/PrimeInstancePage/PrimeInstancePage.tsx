@@ -109,6 +109,7 @@ const PrimeInstancePage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
+      <div className={styles.backgroundPage}>
         <ALMBackButton />
         <PrimeTrainingOverviewHeader
           format={training.loType}
@@ -224,6 +225,7 @@ const PrimeInstancePage = (props: any) => {
             </>
           )}
         </section>
+        </div>
       </Provider>
     </ALMErrorBoundary>
   );

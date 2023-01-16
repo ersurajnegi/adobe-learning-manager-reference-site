@@ -254,7 +254,7 @@
   "alm.text.shareUrl":"Share URL",
   "alm.text.shareViaEmail":"E-mail",
   "alm.text.ratings":"Rating(s)",
-  "alm.text.training":"Training - ",
-  "alm.text.trainingLink": "Training Link - " ,
+  "alm.text.training":"Training - {subject}",
+  "alm.text.trainingLink": "Training Link - {shareUrlLink}" ,
   "alm.text.author(s)":"Author(s)"
 }

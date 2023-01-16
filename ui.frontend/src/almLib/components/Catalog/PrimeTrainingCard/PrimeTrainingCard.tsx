@@ -22,6 +22,7 @@ import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 
 export const formatMap: any = {
@@ -51,6 +52,8 @@ const PrimeTrainingCard: React.FC<{
   } = useTrainingCard(training);
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
+  const ratingsCount = training?.rating?.ratingsCount;
+  const avgRating = training?.rating?.averageRating;
 
   const onMouseEnterHandler = () => {
     setIsHovered(true);
@@ -229,6 +232,12 @@ const PrimeTrainingCard: React.FC<{
 
             <div className={styles.topBar}>
               <div className={styles.format}>{fomatLabel}</div>
+              <div className={ratingsCount ? styles.avgRating : ""}>
+                <ALMStarRating
+                  avgRating={avgRating}
+                  ratingsCount={ratingsCount}
+                />
+              </div>
             </div>
           </div>
         </div>

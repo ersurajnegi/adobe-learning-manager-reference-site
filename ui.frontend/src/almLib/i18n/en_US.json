@@ -50,6 +50,7 @@
   "alm.catalog.card.blended": "||BLENDED||",
   "alm.catalog.card.virtual.classroom": "||VIRTUAL_CLASSROOM||",
   "alm.catalog.card.classroom": "||CLASSROOM||",
+  "alm.catalog.card.noRating": "NR",
   "alm.catalog.card.progress.percent": "{0}% complete",
   "alm.catalog.card.due.date": "Due: {0}",
   "alm.catalog.filter": "Filter",
@@ -211,6 +212,7 @@
   "alm.overview.rejected.label": "Submission Rejected",
   "alm.training.skill.credits": "({x} Credits)",
   "alm.overview.course.core.completed": "Core Content Completed",
+  "alm.overview.starRating": "Rate this training",
   "alm.overview.certUploadNote": "Note: Only one document can be uploaded as a proof.",
   "alm.training.overview.enrollmentDeadline.passed": "Enrollment deadline has passed",
   "alm.community.board.confirmationRequired": "Confirmation Required",
@@ -240,6 +242,18 @@
   "alm.text.prework": "||PREWORK||",
   "alm.text.coreContent": "||CORE_CONTENT||",
   "alm.text.noNotes": "You have no notes.",
-  "alm.teams.logout": "Logout"
-
+  "alm.text.avgRatingLabel": "Rating {averageRating} out of 5 from {ratingsCount} user(s)",
+  "alm.text.provideRating": "Rate this training",
+  "alm.text.submit": "Submit",
+  "alm.text.ratingSuccess": "Thank you for your feedback!",
+  "alm.text.badges.summary": "A badge is a symbol of achievement earned through completion of Learning Objects and/or acquisition of mSkills. Select the badge and click on update to download the latest badge as an image or in PDF format.",
+  "alm.teams.logout": "Logout",
+  "alm.copyUrlSuccess":"URL copied successfully",
+  "alm.text.share":"Share",
+  "alm.text.shareUrl":"Share URL",
+  "alm.text.shareViaEmail":"E-mail",
+  "alm.text.ratings":"Rating(s)",
+  "alm.text.training":"Training - {subject}",
+  "alm.text.trainingLink": "Training Link - {shareUrlLink}" ,
+  "alm.text.author(s)":"Author(s)"
 }

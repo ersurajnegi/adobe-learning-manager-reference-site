@@ -23,6 +23,7 @@ import {
 } from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
 import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
@@ -31,6 +32,9 @@ import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
+import { getALMAccount } from "../../../utils/global";
+import { PrimeAccount } from "../../../models/PrimeModels";
+import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -53,31 +57,40 @@ const PrimeTrainingOverviewHeader: React.FC<{
     isTeamsApp,
   } = props;
   const { formatMessage } = useIntl();
-  const [show, setShow] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
+  var accPlaceholder: PrimeAccount | undefined;
+  const [account, setAccount] = useState(accPlaceholder);
+  const getAccount = async () => {
+    const accountInfo = await getALMAccount();
+    setAccount(accountInfo);
+  };
+  useEffect(() => {
+    getAccount();
+  }, []);
 
   useEffect(() => {
-    if (copied) {
+    if (showCopiedUrlMsg) {
       almAlert(
         true,
         formatMessage({
-          id: "alm.community.board.copyUrlSuccess",
+          id: "alm.copyUrlSuccess",
           defaultMessage: "URL copied successfully",
         }),
         AlertType.success
       );
     }
-  }, [copied]);
+  }, [showCopiedUrlMsg]);
 
   const handleClickOutside = (e: any) => {
-    if (menuRef.current != null) {
-      if (!menuRef.current.contains(e.target)) {
-        setShow(false);
-      }
+    if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
+      setShowShareMenu(false);
     }
   };
+
+  const avgRating = training?.rating?.averageRating;
 
   useEffect(() => {
     document.addEventListener("click", handleClickOutside, true);
@@ -85,10 +98,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   function copyURL() {
     navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setShow(false);
+    setShowCopiedUrlMsg(true);
+    setShowShareMenu(false);
     setTimeout(() => {
-      setCopied(false);
+      setShowCopiedUrlMsg(false);
     }, 2000);
   }
 
@@ -96,13 +109,22 @@ const PrimeTrainingOverviewHeader: React.FC<{
     const learnerAppOrigin = getALMConfig().almBaseURL;
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
-    const link = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
+    const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
     window.location.href =
-      "mailto:?subject= Training - " +
-      subject +
-      "&body= Training Link- " +
-      link;
+      `mailto:?subject= ${formatMessage(
+        {
+          id: "alm.text.training",
+          defaultMessage: "Training",
+        },
+        { subject: subject }
+      )}&body=${formatMessage(
+        {
+          id: "alm.text.trainingLink",
+          defaultMessage: "Training Link - ",
+        },
+        { shareUrlLink: shareUrlLink }
+      )}`;
   }
 
   const { locale } = useIntl();
@@ -126,7 +148,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     if (props.isTeamsApp) {
       return shareInTeams();
     }
-    setShow(!show);
+    setShowShareMenu(!showShareMenu);
   };
 
   return (
@@ -139,63 +161,75 @@ const PrimeTrainingOverviewHeader: React.FC<{
       className={styles.header}
     >
       <div className={styles.headingContainer}>
-        <div className={styles.format}>
-          {GetTranslation(`alm.catalog.card.${format}`, true)}
-          <div ref={menuRef} className={styles.right}>
-            <button className={` ${styles.ShareButton}`} onClick={shareHandler}>
+        <div className={styles.left}>
+          <div className={styles.titleBlock}>
+            <h1
+              className={styles.title}
+              id={title}
+              aria-label={title}
+              title={title}
+              data-automationid={title}
+            >
+              {title}
+            </h1>
+          </div>
+          {showProgressBar && checkIsEnrolled(enrollment) && (
+            <div className={styles.progressContainer}>
+              <ProgressBar
+                showValueLabel={false}
+                value={enrollment.progressPercent}
+                UNSAFE_className={styles.progressBar}
+              />
+              <span className={styles.percent}>
+                {enrollment.progressPercent}%
+              </span>
+            </div>
+          )}
+        </div>
+        <div className={styles.right}>
+          {(training.loType === LEARNING_PROGRAM ||
+            training.loType === COURSE) &&
+            account?.showRating &&
+            avgRating !== 0 &&
+            checkIsEnrolled(enrollment) && (
+              <div className={styles.avgRatingOverview}>
+                <ALMStarRating
+                  avgRating={avgRating}
+                  ratingsCount={training?.rating?.ratingsCount}
+                />
+                <p className={styles.ratingText}>
+                  {GetTranslation("alm.text.ratings")}
+                </p>
+              </div>
+            )}
+          <div ref={menuRef}>
+            <button className={`${styles.shareButton}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.shareIcon}>
                 <Reply />
               </span>
-              Share
+              {GetTranslation("alm.text.share")}
             </button>
-            <div>
-              {show && (
-                <div>
-                  <button className={styles.BoxButton} onClick={copyURL}>
-                    <span aria-hidden="true" className={styles.urlIcon}>
-                      <Link />
-                    </span>
-                    Share URL
-                  </button>
-                  <>
-                    <button className={styles.BoxButton} onClick={sendEmail}>
-                      <span aria-hidden="true" className={styles.urlIcon}>
-                        <Email />
-                      </span>
-                      E-mail
-                    </button>
-                  </>
-                </div>
-              )}
-            </div>
+            {showShareMenu && (
+              <div>
+                <button className={styles.boxButton} onClick={copyURL}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Link />
+                  </span>
+                  {GetTranslation("alm.text.shareUrl")}
+                </button>
+
+                <button className={styles.boxButton} onClick={sendEmail}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Email />
+                  </span>
+                  {GetTranslation("alm.text.shareViaEmail")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
-
-        <h1
-          className={styles.title}
-          id={title}
-          aria-label={title}
-          title={title}
-          data-automationid={title}
-        >
-          {title}
-        </h1>
-
-        {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
-          <div className={styles.progressContainer}>
-            <ProgressBar
-              showValueLabel={false}
-              value={enrollment.progressPercent}
-              UNSAFE_className={styles.progressBar}
-            />
-            <span className={styles.percent}>
-              {enrollment.progressPercent}%
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );
 };
-
 export default PrimeTrainingOverviewHeader;

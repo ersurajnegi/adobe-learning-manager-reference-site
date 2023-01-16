@@ -18,7 +18,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 .headerContainer:hover {
-  background-color: var(--prime-color-nc6);
+  background-color: var(--prime-color-nc4);
 }
 
 .metadata {
@@ -138,7 +138,7 @@ governing permissions and limitations under the License.
 
 /* override css for LP */
 /* .isPartOfLP.headerContainer {
-  border: 1px solid var(--prime-color-nc6);
+  border: 1px solid var(--prime-color-nc4);
   border-bottom: none;
 } */
 

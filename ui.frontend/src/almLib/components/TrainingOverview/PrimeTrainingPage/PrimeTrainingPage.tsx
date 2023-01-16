@@ -91,6 +91,7 @@ const PrimeTrainingPage = (props: any) => {
     isPreviewEnabled,
     alternateLanguages,
     updateFileSubmissionUrl,
+    updateRating,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -244,6 +245,7 @@ const PrimeTrainingPage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
+      <div className={styles.backgroundPage}>
         <ALMBackButton />
         <PrimeTrainingOverviewHeader
           format={training.loType}
@@ -255,215 +257,218 @@ const PrimeTrainingPage = (props: any) => {
           training={training}
           isTeamsApp={props.isTeamsApp}
         />
-        <div className={styles.pageContainer}>
-          <div className={styles.left}>
-            {showDescription === "true" && (
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: richTextOverview || overview || description,
-                }}
-                className={`${styles.overview} ql-editor`}
-              ></div>
-            )}
-            <span className={styles.duration}>
-              {formatMessage(
-                { id: "alm.overview.total.duration" },
-                { 0: convertSecondsToTimeText(training.duration) }
+        
+          <div className={styles.pageContainer}>
+            <div className={styles.left}>
+              {showDescription === "true" && (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: richTextOverview || overview || description,
+                  }}
+                  className={`${styles.overview} ql-editor`}
+                ></div>
               )}
-            </span>
+              <span className={styles.duration}>
+                {formatMessage(
+                  { id: "alm.overview.total.duration" },
+                  { 0: convertSecondsToTimeText(training.duration) }
+                )}
+              </span>
 
-            {showCertProof() && (
-              <>
-                <div className={styles.externalCertUploadInfo}>
-                  <span className={styles.externalCertUploadMessage}>
-                    {formatMessage({ id: "alm.overview.externalCertInfo" })}
-                  </span>
-                </div>
-                <hr className={styles.uploadUpperSeperator} />
-                {isUploading && (
-                  <div className={styles.progressArea}>
-                    <ProgressBar
-                      label={formatMessage({
-                        id: "alm.uploading.label",
-                        defaultMessage: "Uploading...",
-                      })}
-                      value={fileUploadProgress}
-                    />
-                    <button
-                      className={styles.primeStatusSvg}
-                      title={formatMessage({
-                        id: "alm.removeUpload.label",
-                        defaultMessage: "Remove upload",
-                      })}
-                      onClick={cancelClickHandler}
-                    >
-                      {SOCIAL_CANCEL_SVG()}
-                    </button>
+              {showCertProof() && (
+                <>
+                  <div className={styles.externalCertUploadInfo}>
+                    <span className={styles.externalCertUploadMessage}>
+                      {formatMessage({ id: "alm.overview.externalCertInfo" })}
+                    </span>
                   </div>
-                )}
-                {!isUploading && (
-                  <span className={styles.fileSubmissionContainer}>
-                    {getCertUploadSection(training.enrollment.state)}
-                  </span>
-                )}
-                <hr className={styles.uploadLowerSeperator} />
-                <div className={styles.fileUploadNote}>
+                  <hr className={styles.uploadUpperSeperator} />
+                  {isUploading && (
+                    <div className={styles.progressArea}>
+                      <ProgressBar
+                        label={formatMessage({
+                          id: "alm.uploading.label",
+                          defaultMessage: "Uploading...",
+                        })}
+                        value={fileUploadProgress}
+                      />
+                      <button
+                        className={styles.primeStatusSvg}
+                        title={formatMessage({
+                          id: "alm.removeUpload.label",
+                          defaultMessage: "Remove upload",
+                        })}
+                        onClick={cancelClickHandler}
+                      >
+                        {SOCIAL_CANCEL_SVG()}
+                      </button>
+                    </div>
+                  )}
+                  {!isUploading && (
+                    <span className={styles.fileSubmissionContainer}>
+                      {getCertUploadSection(training.enrollment.state)}
+                    </span>
+                  )}
+                  <hr className={styles.uploadLowerSeperator} />
+                  <div className={styles.fileUploadNote}>
+                    {formatMessage({
+                      id: "alm.overview.certUploadNote",
+                      defaultMessage:
+                        "Note: Only one document can be uploaded as a proof.",
+                    })}
+                  </div>
+                </>
+              )}
+
+              {prerequisiteLOs ? (
+                <div className={styles.trainingPrequisiteLabel}>
                   {formatMessage({
-                    id: "alm.overview.certUploadNote",
-                    defaultMessage:
-                      "Note: Only one document can be uploaded as a proof.",
+                    id: "alm.training.overviewPrequisite.label",
                   })}
                 </div>
-              </>
-            )}
+              ) : (
+                ""
+              )}
+              {prerequisiteLOs?.map((prerequisiteLO) => {
+                const { name, description, overview, richTextOverview } =
+                  getPreferredLocalizedMetadata(
+                    prerequisiteLO.localizedMetadata,
+                    locale
+                  );
 
-            {prerequisiteLOs ? (
-              <div className={styles.trainingPrequisiteLabel}>
-                {formatMessage({
-                  id: "alm.training.overviewPrequisite.label",
-                })}
-              </div>
-            ) : (
-              ""
-            )}
-            {prerequisiteLOs?.map((prerequisiteLO) => {
-              const { name, description, overview, richTextOverview } =
-                getPreferredLocalizedMetadata(
-                  prerequisiteLO.localizedMetadata,
-                  locale
-                );
-
-              let showMandatoryLabel = false;
-              let instance = prerequisiteLO.instances[0];
-              prequisiteConstraints?.forEach((prequisiteConstraints) => {
-                if (
-                  prequisiteConstraints.prerequisiteLOId === prerequisiteLO.id
-                ) {
-                  showMandatoryLabel = prequisiteConstraints.mandatory;
-                }
-              });
-              return (
-                <section className={styles.trainingOverviewPrequisite}>
-                  <PrimeTrainingItemContainerHeader
-                    name={name}
-                    description={description}
-                    training={prerequisiteLO}
-                    trainingInstance={instance}
-                    overview={overview}
-                    richTextOverview={richTextOverview}
-                    isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
-                    showMandatoryLabel={showMandatoryLabel}
-                    isprerequisiteLO={true}
-                    isPreviewEnabled={isPreviewEnabled}
-                    isParentLOEnrolled={isEnrolled}
-                  />
-                </section>
-              );
-            })}
-
-            {loType === COURSE && (
-              <PrimeCourseOverview
-                training={training}
-                launchPlayerHandler={launchPlayerHandler}
-                trainingInstance={trainingInstance}
-                isPreviewEnabled={isPreviewEnabled}
-                updateFileSubmissionUrl={updateFileSubmissionUrl}
-                isParentLOEnrolled={isEnrolled}
-              />
-            )}
-            {loType === CERTIFICATION && (
-              <PrimeTrainingOverview
-                trainings={training.subLOs}
-                launchPlayerHandler={launchPlayerHandler}
-                isPreviewEnabled={isPreviewEnabled}
-                updateFileSubmissionUrl={updateFileSubmissionUrl}
-                isParentLOEnrolled={isEnrolled}
-              />
-            )}
-            {loType === LEARNING_PROGRAM &&
-              sections.map((section, index) => {
-                const trainingIds = section.loIds;
-                const { name } = getPreferredLocalizedMetadata(
-                  section.localizedMetadata,
-                  locale
-                );
-                const subLOs = training.subLOs.filter(
-                  (subLO) => trainingIds.indexOf(subLO.id) !== -1
-                );
-                subLOs.sort(
-                  (trainingId1, trainingId2) =>
-                    trainingIds.indexOf(trainingId1.id) -
-                    trainingIds.indexOf(trainingId2.id)
-                );
-
+                let showMandatoryLabel = false;
+                let instance = prerequisiteLO.instances[0];
+                prequisiteConstraints?.forEach((prequisiteConstraints) => {
+                  if (
+                    prequisiteConstraints.prerequisiteLOId === prerequisiteLO.id
+                  ) {
+                    showMandatoryLabel = prequisiteConstraints.mandatory;
+                  }
+                });
                 return (
-                  <section
-                    className={styles.trainingOverviewContainer}
-                    key={index}
-                  >
-                    <h3 className={styles.sectionName}>{name}</h3>
-                    {!section.mandatory ? (
-                      <div>
-                        <span className={styles.sectionOptional}>
-                          {formatMessage({
-                            id: "alm.overview.section.optional",
-                            defaultMessage: "Optional",
-                          })}
-                        </span>
-                      </div>
-                    ) : (
-                      ""
-                    )}
-                    {section.mandatory &&
-                    section.mandatoryLOCount !== section.loIds?.length ? (
-                      <div>
-                        <span className={styles.sectionOptional}>
-                          {formatMessage(
-                            { id: "alm.overview.section.xOutOfy" },
-                            {
-                              0: section.mandatoryLOCount,
-                              1: section.loIds?.length,
-                            }
-                          )}
-                        </span>
-                      </div>
-                    ) : (
-                      ""
-                    )}
-
-                    <PrimeTrainingOverview
-                      trainings={subLOs}
-                      launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={loType === LEARNING_PROGRAM}
-                      showMandatoryLabel={
-                        section.mandatory &&
-                        section.mandatoryLOCount === section.loIds?.length
-                      }
+                  <section className={styles.trainingOverviewPrequisite}>
+                    <PrimeTrainingItemContainerHeader
+                      name={name}
+                      description={description}
+                      training={prerequisiteLO}
+                      trainingInstance={instance}
+                      overview={overview}
+                      richTextOverview={richTextOverview}
+                      isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
+                      showMandatoryLabel={showMandatoryLabel}
+                      isprerequisiteLO={true}
                       isPreviewEnabled={isPreviewEnabled}
-                      updateFileSubmissionUrl={updateFileSubmissionUrl}
                       isParentLOEnrolled={isEnrolled}
                     />
                   </section>
                 );
               })}
-          </div>
-          <div className={styles.right}>
-            <PrimeTrainingPageMetadata
-              skills={skills}
-              training={training}
-              trainingInstance={trainingInstance}
-              badge={instanceBadge}
-              instanceSummary={instanceSummary}
-              showAuthorInfo={showAuthorInfo}
-              showEnrollDeadline={showEnrollDeadline}
-              enrollmentHandler={enrollmentHandler}
-              launchPlayerHandler={launchPlayerHandler}
-              unEnrollmentHandler={unEnrollmentHandler}
-              addToCartHandler={addToCartHandler}
-              jobAidClickHandler={jobAidClickHandler}
-              isPreviewEnabled={isPreviewEnabled}
-              alternateLanguages={alternateLanguages}
-            />
+
+              {loType === COURSE && (
+                <PrimeCourseOverview
+                  training={training}
+                  launchPlayerHandler={launchPlayerHandler}
+                  trainingInstance={trainingInstance}
+                  isPreviewEnabled={isPreviewEnabled}
+                  updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  isParentLOEnrolled={isEnrolled}
+                />
+              )}
+              {loType === CERTIFICATION && (
+                <PrimeTrainingOverview
+                  trainings={training.subLOs}
+                  launchPlayerHandler={launchPlayerHandler}
+                  isPreviewEnabled={isPreviewEnabled}
+                  updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  isParentLOEnrolled={isEnrolled}
+                />
+              )}
+              {loType === LEARNING_PROGRAM &&
+                sections.map((section, index) => {
+                  const trainingIds = section.loIds;
+                  const { name } = getPreferredLocalizedMetadata(
+                    section.localizedMetadata,
+                    locale
+                  );
+                  const subLOs = training.subLOs.filter(
+                    (subLO) => trainingIds.indexOf(subLO.id) !== -1
+                  );
+                  subLOs.sort(
+                    (trainingId1, trainingId2) =>
+                      trainingIds.indexOf(trainingId1.id) -
+                      trainingIds.indexOf(trainingId2.id)
+                  );
+
+                  return (
+                    <section
+                      className={styles.trainingOverviewContainer}
+                      key={index}
+                    >
+                      <h3 className={styles.sectionName}>{name}</h3>
+                      {!section.mandatory ? (
+                        <div>
+                          <span className={styles.sectionOptional}>
+                            {formatMessage({
+                              id: "alm.overview.section.optional",
+                              defaultMessage: "Optional",
+                            })}
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
+                      {section.mandatory &&
+                      section.mandatoryLOCount !== section.loIds?.length ? (
+                        <div>
+                          <span className={styles.sectionOptional}>
+                            {formatMessage(
+                              { id: "alm.overview.section.xOutOfy" },
+                              {
+                                0: section.mandatoryLOCount,
+                                1: section.loIds?.length,
+                              }
+                            )}
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
+
+                      <PrimeTrainingOverview
+                        trainings={subLOs}
+                        launchPlayerHandler={launchPlayerHandler}
+                        isPartOfLP={loType === LEARNING_PROGRAM}
+                        showMandatoryLabel={
+                          section.mandatory &&
+                          section.mandatoryLOCount === section.loIds?.length
+                        }
+                        isPreviewEnabled={isPreviewEnabled}
+                        updateFileSubmissionUrl={updateFileSubmissionUrl}
+                        isParentLOEnrolled={isEnrolled}
+                      />
+                    </section>
+                  );
+                })}
+            </div>
+            <div className={styles.right}>
+              <PrimeTrainingPageMetadata
+                skills={skills}
+                training={training}
+                trainingInstance={trainingInstance}
+                badge={instanceBadge}
+                instanceSummary={instanceSummary}
+                showAuthorInfo={showAuthorInfo}
+                showEnrollDeadline={showEnrollDeadline}
+                enrollmentHandler={enrollmentHandler}
+                launchPlayerHandler={launchPlayerHandler}
+                unEnrollmentHandler={unEnrollmentHandler}
+                addToCartHandler={addToCartHandler}
+                jobAidClickHandler={jobAidClickHandler}
+                isPreviewEnabled={isPreviewEnabled}
+                alternateLanguages={alternateLanguages}
+                updateRating={updateRating}
+              />
+            </div>
           </div>
         </div>
       </Provider>

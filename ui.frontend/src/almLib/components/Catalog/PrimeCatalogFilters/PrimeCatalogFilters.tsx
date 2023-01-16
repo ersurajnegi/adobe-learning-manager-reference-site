@@ -28,6 +28,7 @@ const PrimeCatalogFilters = (props: any) => {
     loFormat,
     isLoading,
     tagName,
+    cities,
     skillLevel,
     duration,
     catalogs,
@@ -214,6 +215,9 @@ const PrimeCatalogFilters = (props: any) => {
         ) : (
           ""
         )}
+        {/* cities Filter start */}
+          {renderFilterList(cities)}
+        {/* cities Filter ends */}
       </div>
     </>
   );

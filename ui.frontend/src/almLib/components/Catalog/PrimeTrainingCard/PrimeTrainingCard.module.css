@@ -10,6 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
+
+.avgRating {
+  padding-top: 0.6rem;
+}
+
 .listItem {
   /* margin-bottom: 40px;
   padding-left: 20px; */
@@ -17,6 +22,7 @@ governing permissions and limitations under the License.
 .listItem * {
   box-sizing: border-box;
 }
+
 .card {
   height: 205px;
   width: 256px;
@@ -82,7 +88,7 @@ governing permissions and limitations under the License.
   opacity: 1;
   font-size: var(--prime-font-size-12);
   padding: 15px 15px 15px 10px;
-  display:flex;
+  display: flex;
   justify-content: space-between;
 }
 .format {
@@ -264,7 +270,8 @@ governing permissions and limitations under the License.
   -webkit-box-orient: vertical;
 }
 
-.skiillsLabel,.dueDateLabel {
+.skiillsLabel,
+.dueDateLabel {
   font-size: var(--prime-font-size-12);
   font-weight: bold;
   line-height: 11px;

@@ -148,6 +148,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
     skillLevel,
     skillName,
     tagName,
+    cities,
     catalogs,
   } = filterState;
   let filters: any = {
@@ -158,6 +159,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       loSkillNames: skillName ? filterState.skillName.split(",") : null,
       tags: tagName ? filterState.tagName.split(",") : null,
       catalogNames: catalogs ? catalogs.split(",") : null,
+      cities: cities ? cities.split(",") : null,
     },
     range: {},
   };

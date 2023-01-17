@@ -211,4 +211,5 @@ img {
 .backgroundPage {
   width: 100%;
   background-color: var(--prime-color-nc4);
+  min-height: 850px;
 }

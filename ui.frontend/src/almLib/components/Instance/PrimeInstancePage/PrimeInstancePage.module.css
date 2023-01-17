@@ -171,3 +171,7 @@ governing permissions and limitations under the License.
 .loader {
   height: 200px;
 }
+.backgroundPage {
+  width: 100%;
+  background-color: var(--prime-color-nc4);
+}

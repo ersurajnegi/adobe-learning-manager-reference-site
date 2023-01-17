@@ -112,11 +112,20 @@ const PrimeTrainingOverviewHeader: React.FC<{
     const trainingId = training.id;
     const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
-    window.location.href = `mailto:?subject= ${GetTranslation(
-      "alm.text.training"
-    )}${subject}&body=${GetTranslation(
-      "alm.text.trainingLink"
-    )}${shareUrlLink}`;
+    window.location.href =
+      `mailto:?subject= ${formatMessage(
+        {
+          id: "alm.text.training",
+          defaultMessage: "Training",
+        },
+        { subject: subject }
+      )}&body=${formatMessage(
+        {
+          id: "alm.text.trainingLink",
+          defaultMessage: "Training Link - ",
+        },
+        { shareUrlLink: shareUrlLink }
+      )}`;
   }
 
   const { locale } = useIntl();

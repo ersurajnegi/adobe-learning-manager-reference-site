@@ -285,3 +285,12 @@ a.details {
 .warningDialog hr {
   display: none;
 }
+
+.roomDetails {
+  padding-top: 15px;
+}
+
+.roomUrl {
+  text-decoration: none;
+  color: var(--prime-color-primary);
+}

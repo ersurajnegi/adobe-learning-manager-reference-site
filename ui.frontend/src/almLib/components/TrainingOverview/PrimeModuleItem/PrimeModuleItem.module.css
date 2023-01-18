@@ -29,7 +29,7 @@ governing permissions and limitations under the License.
 }
 
 .headerContainer {
-  background-color: var(--prime-color-nc4);
+  background-color: var(--prime-color-white);
   display: flex;
   margin-bottom: 1px;
 }

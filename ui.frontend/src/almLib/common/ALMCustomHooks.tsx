@@ -143,7 +143,7 @@ class ALMCustomHooks implements ICustomHooks {
       }
     }
 
-    const [skillsPromise, tagsPromise, catalogPromise] = await Promise.all([
+    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] = await Promise.all([
       RestAdapter.get({
         url: `${config.primeApiURL}data?filter.skillName=true`,
       }),
@@ -151,6 +151,9 @@ class ALMCustomHooks implements ICustomHooks {
         url: `${config.primeApiURL}data?filter.tagName=true`,
       }),
       getOrUpdateCatalogFilters(),
+      RestAdapter.get({
+        url: `${config.primeApiURL}data?filter.cityName=true`,
+      }),
     ]);
     const skills = JsonApiParse(skillsPromise)?.data?.names;
     let skillsList = skills?.map((item: string) => ({
@@ -167,6 +170,14 @@ class ALMCustomHooks implements ICustomHooks {
       checked: false,
     }));
     tagsList = updateFilterList(tagsList, queryParams, "tagName");
+
+    const cities = JsonApiParse(citiesPromise)?.data?.names;
+    let citiesList = cities?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    citiesList = updateFilterList(citiesList, queryParams, "cities");
 
     let catalogList = catalogPromise?.map((item: any) => ({
       value: item.name,
@@ -192,6 +203,10 @@ class ALMCustomHooks implements ICustomHooks {
       price: {
         ...defaultFiltersState.price,
         maxPrice: maxPrice,
+      },
+      cities: {
+        ...defaultFiltersState.cities,
+        list: citiesList,
       },
     };
     // return { skillsList, tagsList, catalogList };

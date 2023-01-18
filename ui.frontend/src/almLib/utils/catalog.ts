@@ -131,6 +131,9 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
     if (filterState.price && catalogAttributes?.price === "true") {
       params["filter.priceRange"] = filterState.price;
     }
+    if (filterState.cities && catalogAttributes?.cities === "true") {
+      params["filter.cityName"] = filterState.cities;
+    }
   }
   return params;
 }

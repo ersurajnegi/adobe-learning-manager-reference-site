@@ -89,7 +89,7 @@ a.details {
   height: 40px;
 }
 .spectrumIcon {
-  padding: 10px 15px;
+  padding: 0px 15px;
 }
 .spectrumIcon svg {
   fill: var(--prime-icon-color);
@@ -112,7 +112,8 @@ a.details {
 .metadata {
   width: 50%;
   display: flex;
-  align-items: center;
+  margin-bottom: 15px;
+  margin-top: 15px;
 }
 
 .resourceAndDuration {
@@ -284,10 +285,6 @@ a.details {
 
 .warningDialog hr {
   display: none;
-}
-
-.roomDetails {
-  padding-top: 15px;
 }
 
 .roomUrl {

@@ -229,7 +229,8 @@
                             skillsFilter="true"
                             skillsLevelFilter="true"
                             statusFilter="false"
-                            typeFilter="true"/>
+                            typeFilter="true"
+                            citiesFilter="false"/>
                     </container_2>
                 </container>
             </container>

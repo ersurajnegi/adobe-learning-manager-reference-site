@@ -94,6 +94,7 @@ class ALMCustomHooks implements ICustomHooks {
     return JsonApiParse(response);
   }
 
+  //used in alm-teams
   sendLoNotFoundEvent = () => {
     window.postMessage("almLoNotFound");
   }

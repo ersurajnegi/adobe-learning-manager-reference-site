@@ -609,6 +609,14 @@ const getSessionsTemplate = (
           <span>{timeInfo.timeText}</span>
         </div>
       </div>
+      <div className={styles.metadata}>
+        <div className={styles.spectrumIcon}>
+          <Clock aria-hidden="true" />
+        </div>
+        <div className={styles.details}>
+          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
+        </div>
+      </div>
       {showSeatLimit && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
@@ -622,7 +630,12 @@ const getSessionsTemplate = (
           </div>
         </div>
       )}
-
+      <div className={styles.metadata}>
+        <div className={styles.spectrumIcon}>
+          <User aria-hidden="true" />
+        </div>
+        <div className={styles.details}>{instructorNames}</div>
+      </div>
       {resource.location && !isVC && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
@@ -648,20 +661,6 @@ const getSessionsTemplate = (
           }
         </div>
       )}
-      <div className={styles.metadata}>
-        <div className={styles.spectrumIcon}>
-          <User aria-hidden="true" />
-        </div>
-        <div className={styles.details}>{instructorNames}</div>
-      </div>
-      <div className={styles.metadata}>
-        <div className={styles.spectrumIcon}>
-          <Clock aria-hidden="true" />
-        </div>
-        <div className={styles.details}>
-          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
-        </div>
-      </div>
       {isVC && isEnrolled && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>

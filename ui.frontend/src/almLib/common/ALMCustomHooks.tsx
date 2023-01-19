@@ -93,14 +93,30 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
+
+  sendLoNotFoundEvent = () => {
+    window.postMessage("almLoNotFound");
+  }
+
   async getTraining(
     id: string,
     params: QueryParams
   ): Promise<PrimeLearningObject> {
-    const response = await RestAdapter.get({
-      url: `${this.primeApiURL}learningObjects/${id}`,
-      params: params,
-    });
+    let response;
+    try {
+      response = await RestAdapter.get({
+        url: `${this.primeApiURL}learningObjects/${id}`,
+        params: params,
+      });
+      //to-do: remove below if after PAPI-14919 is fixed
+      if(!response || JSON.parse(response as any).data === null) {
+        this.sendLoNotFoundEvent();
+      }
+    } catch(e: any) {
+      if(e.status === 400) {
+       this.sendLoNotFoundEvent();
+      }
+    }
     return JsonApiParse(response).learningObject;
   }
 

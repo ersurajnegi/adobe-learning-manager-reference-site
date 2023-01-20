@@ -178,6 +178,12 @@ governing permissions and limitations under the License.
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
 }
+.share {
+  display: none;
+}
+.box {
+  display: none;
+}
 @media screen and (max-width: 1024px) {
   .headingContainer {
     max-width: var(--prime-container-max-width-tablet);
@@ -206,4 +212,60 @@ governing permissions and limitations under the License.
   .percent {
     bottom: 10px;
   }
+  .shareButton {
+    display: none;
+  }
+  .share {
+    display: inline;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 3rem;
+    background-color: transparent;
+    position: relative;
+    border: 0.1rem solid var(--prime-color-white);
+    float: right;
+  }
+  /* .avgRatingOverview {
+    display: none;
+  } */
+  .boxButton {
+    display: none;
+  }
+  .box {
+    display: inline;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 3rem;
+    margin-top: 0.5rem;
+    background-color: var(--prime-color-white);
+    border: 0.1rem solid var(--prime-color-primary);
+  }
+  .right{
+    display: none;
+  }
+  .xshare{
+    display: flex;
+    flex-direction: column;
+    width: 3rem;
+    position: absolute;
+    right: 0;
+    margin-top: 1rem;
+    margin-right: 1rem;
+  }
+
+.xshareIcon svg {
+  stroke: var(--prime-color-white);
+  fill: var(--prime-color-white);
+  width:20px;
+  height:20px;
+  transform: scaleX(-1);
+  stroke-width: 3;
+}
+
+.xurlIcon svg {
+  fill: var(--prime-color-primary);
+  width: 20px;
+  height: 20px;
+}
+
 }

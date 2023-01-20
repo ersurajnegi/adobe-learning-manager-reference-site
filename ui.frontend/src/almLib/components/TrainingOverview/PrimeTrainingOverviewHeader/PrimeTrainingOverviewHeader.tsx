@@ -28,6 +28,7 @@ import styles from "./PrimeTrainingOverviewHeader.module.css";
 import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
+import Close from "@spectrum-icons/workflow/Close";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
@@ -217,12 +218,41 @@ const PrimeTrainingOverviewHeader: React.FC<{
                   </span>
                   {GetTranslation("alm.text.shareUrl")}
                 </button>
-
                 <button className={styles.boxButton} onClick={sendEmail}>
                   <span aria-hidden="true" className={styles.urlIcon}>
                     <Email />
                   </span>
                   {GetTranslation("alm.text.shareViaEmail")}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div>
+        <div className={`${styles.xshare}`}ref={menuRef}>
+          {!showShareMenu &&(
+            <button className={`${styles.share}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.xshareIcon}>
+                <Reply />
+              </span>
+            </button>
+            )}
+            {showShareMenu && (
+              <div>
+                <button className={`${styles.share}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.xshareIcon}>
+                <Close />
+              </span>
+              </button>   
+                <button className={styles.box} onClick={copyURL}>
+                  <span aria-hidden="true" className={styles.xurlIcon}>
+                    <Link />
+                  </span>
+                </button>
+                <button className={styles.box} onClick={sendEmail}>
+                  <span aria-hidden="true" className={styles.xurlIcon}>
+                    <Email />
+                  </span>
                 </button>
               </div>
             )}

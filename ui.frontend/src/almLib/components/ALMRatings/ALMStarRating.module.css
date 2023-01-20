@@ -59,3 +59,10 @@ governing permissions and limitations under the License.
   border: 0px;
   text-align: center;
 }
+
+@media screen and (max-width: 414px) {
+  .overviewAvgRating {
+    font-size: var(--prime-font-size-14);
+    padding-bottom: 20px;
+  }
+}

@@ -113,20 +113,19 @@ const PrimeTrainingOverviewHeader: React.FC<{
     const trainingId = training.id;
     const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
-    window.location.href =
-      `mailto:?subject= ${formatMessage(
-        {
-          id: "alm.text.training",
-          defaultMessage: "Training",
-        },
-        { subject: subject }
-      )}&body=${formatMessage(
-        {
-          id: "alm.text.trainingLink",
-          defaultMessage: "Training Link - ",
-        },
-        { shareUrlLink: shareUrlLink }
-      )}`;
+    window.location.href = `mailto:?subject= ${formatMessage(
+      {
+        id: "alm.text.training",
+        defaultMessage: "Training",
+      },
+      { subject: subject }
+    )}&body=${formatMessage(
+      {
+        id: "alm.text.trainingLink",
+        defaultMessage: "Training Link - ",
+      },
+      { shareUrlLink: shareUrlLink }
+    )}`;
   }
 
   const { locale } = useIntl();
@@ -153,6 +152,17 @@ const PrimeTrainingOverviewHeader: React.FC<{
     setShowShareMenu(!showShareMenu);
   };
 
+  const displayAvgStarRating = () => {
+    if (canShowRating(account, training) && avgRating !== 0) {
+      return (
+        <ALMStarRating
+          avgRating={avgRating}
+          ratingsCount={training?.rating?.ratingsCount}
+        />
+      );
+    }
+  };
+
   return (
     <div
       style={
@@ -165,6 +175,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.titleBlock}>
+            <div className={styles.avgRatingOverviewMobile}>
+              {displayAvgStarRating()}
+            </div>
             <h1
               className={styles.title}
               id={title}
@@ -191,10 +204,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
         <div className={styles.right}>
           {canShowRating(account, training) && avgRating !== 0 && (
             <div className={styles.avgRatingOverview}>
-              <ALMStarRating
-                avgRating={avgRating}
-                ratingsCount={training?.rating?.ratingsCount}
-              />
+              {displayAvgStarRating()}
               <p className={styles.ratingText}>
                 {GetTranslation("alm.text.ratings")}
               </p>
@@ -226,21 +236,21 @@ const PrimeTrainingOverviewHeader: React.FC<{
           </div>
         </div>
         <div>
-        <div className={`${styles.xshare}`}ref={menuRef}>
-          {!showShareMenu &&(
-            <button className={`${styles.share}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.xshareIcon}>
-                <Reply />
-              </span>
-            </button>
+          <div className={`${styles.xshare}`} ref={menuRef}>
+            {!showShareMenu && (
+              <button className={`${styles.share}`} onClick={shareHandler}>
+                <span aria-hidden="true" className={styles.xshareIcon}>
+                  <Reply />
+                </span>
+              </button>
             )}
             {showShareMenu && (
               <div>
                 <button className={`${styles.share}`} onClick={shareHandler}>
-                <span aria-hidden="true" className={styles.xshareIcon}>
-                <Close />
-              </span>
-              </button>   
+                  <span aria-hidden="true" className={styles.xshareIcon}>
+                    <Close />
+                  </span>
+                </button>
                 <button className={styles.box} onClick={copyURL}>
                   <span aria-hidden="true" className={styles.xurlIcon}>
                     <Link />

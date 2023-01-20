@@ -57,6 +57,7 @@ import {
 import { filterLoReourcesBasedOnResourceType } from "../../../utils/hooks";
 import { DEFAULT_USER_SVG, LEARNER_BADGE_SVG } from "../../../utils/inline_svg";
 import {
+  canShowRating,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -157,12 +158,12 @@ const PrimeTrainingPageMetaData: React.FC<{
       return "enroll";
     }
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
-  var accPlaceholder: PrimeAccount | undefined;
-  const [account, setAccount] = useState(accPlaceholder);
+  const [account, setAccount] = useState({} as PrimeAccount);
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
     setAccount(accountInfo);
   };
+
   useEffect(() => {
     getAccount();
   }, []);
@@ -672,24 +673,20 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
 
       {/* Rating Container*/}
-      {(training.loType === LEARNING_PROGRAM || training.loType === COURSE) &&
-        account?.showRating &&
-        isEnrolled && (
-          <div
-            className={[styles.submitRatingBox, styles.borderContainer].join(
-              " "
-            )}
-          >
-            <StarRatingSubmitDialog
-              ratingGiven={
-                training.enrollment.rating ? training.enrollment.rating : 0
-              }
-              updateRating={updateRating}
-              training={training}
-              trainingInstance={trainingInstance}
-            />
-          </div>
-        )}
+      {canShowRating(account, training) && isEnrolled && (
+        <div
+          className={[styles.submitRatingBox, styles.borderContainer].join(" ")}
+        >
+          <StarRatingSubmitDialog
+            ratingGiven={
+              training.enrollment.rating ? training.enrollment.rating : 0
+            }
+            updateRating={updateRating}
+            training={training}
+            trainingInstance={trainingInstance}
+          />
+        </div>
+      )}
       <section className={styles.borderContainer}>
         {showPriceDetails && (
           <div className={styles.commonContainer}>

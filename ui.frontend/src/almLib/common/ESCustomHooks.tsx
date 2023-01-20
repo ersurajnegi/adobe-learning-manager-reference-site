@@ -182,6 +182,14 @@ class ESCustomHooks implements ICustomHooks {
         checked: false,
       }));
       tagsList = updateFilterList(tagsList, queryParams, "tagName");
+      
+      let citiesList = terms?.cities?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      citiesList = updateFilterList(citiesList, queryParams, "cities");
+
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
@@ -212,6 +220,10 @@ class ESCustomHooks implements ICustomHooks {
         catalogs: {
           ...defaultFiltersState.catalogs,
           list: catalogList,
+        },
+        cities: {
+          ...defaultFiltersState.cities,
+          list: citiesList,
         },
       };
     }

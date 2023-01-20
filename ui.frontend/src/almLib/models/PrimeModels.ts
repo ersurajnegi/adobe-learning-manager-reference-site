@@ -731,6 +731,7 @@ export interface PrimeRoom {
   roomName: string;
   seatLimit: number;
   url: string;
+  city: string;
 }
 
 export interface PrimeSearchResult {

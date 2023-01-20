@@ -78,6 +78,7 @@ export const useCatalog = () => {
     filters.loTypes,
     filters.skillName,
     filters.tagName,
+    filters.cities,
     filters.skillLevel,
     filters.duration,
     filters.catalogs,

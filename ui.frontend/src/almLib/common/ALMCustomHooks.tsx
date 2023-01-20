@@ -29,7 +29,7 @@ import ICustomHooks from "./ICustomHooks";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
-  "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill";
+  "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill,instances.loResources.resources.room";
 const DEFAULT_SEARCH_SNIPPETTYPE =
   "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
 const DEFAULT_SEARCH_INCLUDE =
@@ -93,14 +93,31 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
+
+  //used in alm-teams
+  sendLoNotFoundEvent = () => {
+    window.postMessage("almLoNotFound");
+  }
+
   async getTraining(
     id: string,
     params: QueryParams
   ): Promise<PrimeLearningObject> {
-    const response = await RestAdapter.get({
-      url: `${this.primeApiURL}learningObjects/${id}`,
-      params: params,
-    });
+    let response;
+    try {
+      response = await RestAdapter.get({
+        url: `${this.primeApiURL}learningObjects/${id}`,
+        params: params,
+      });
+      //to-do: remove below if after PAPI-14919 is fixed
+      if(!response || JSON.parse(response as any).data === null) {
+        this.sendLoNotFoundEvent();
+      }
+    } catch(e: any) {
+      if(e.status === 400) {
+       this.sendLoNotFoundEvent();
+      }
+    }
     return JsonApiParse(response).learningObject;
   }
 
@@ -143,7 +160,7 @@ class ALMCustomHooks implements ICustomHooks {
       }
     }
 
-    const [skillsPromise, tagsPromise, catalogPromise] = await Promise.all([
+    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] = await Promise.all([
       RestAdapter.get({
         url: `${config.primeApiURL}data?filter.skillName=true`,
       }),
@@ -151,6 +168,9 @@ class ALMCustomHooks implements ICustomHooks {
         url: `${config.primeApiURL}data?filter.tagName=true`,
       }),
       getOrUpdateCatalogFilters(),
+      RestAdapter.get({
+        url: `${config.primeApiURL}data?filter.cityName=true`,
+      }),
     ]);
     const skills = JsonApiParse(skillsPromise)?.data?.names;
     let skillsList = skills?.map((item: string) => ({
@@ -167,6 +187,14 @@ class ALMCustomHooks implements ICustomHooks {
       checked: false,
     }));
     tagsList = updateFilterList(tagsList, queryParams, "tagName");
+
+    const cities = JsonApiParse(citiesPromise)?.data?.names;
+    let citiesList = cities?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    citiesList = updateFilterList(citiesList, queryParams, "cities");
 
     let catalogList = catalogPromise?.map((item: any) => ({
       value: item.name,
@@ -192,6 +220,10 @@ class ALMCustomHooks implements ICustomHooks {
       price: {
         ...defaultFiltersState.price,
         maxPrice: maxPrice,
+      },
+      cities: {
+        ...defaultFiltersState.cities,
+        list: citiesList,
       },
     };
     // return { skillsList, tagsList, catalogList };

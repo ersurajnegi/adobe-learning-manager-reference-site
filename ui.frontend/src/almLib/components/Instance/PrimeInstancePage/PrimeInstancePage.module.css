@@ -126,6 +126,7 @@ governing permissions and limitations under the License.
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
   margin: 0 auto;
+  min-height: 650px;
 }
 
 @media screen and (max-width: 1024px) {

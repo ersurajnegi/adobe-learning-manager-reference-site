@@ -609,6 +609,14 @@ const getSessionsTemplate = (
           <span>{timeInfo.timeText}</span>
         </div>
       </div>
+      <div className={styles.metadata}>
+        <div className={styles.spectrumIcon}>
+          <Clock aria-hidden="true" />
+        </div>
+        <div className={styles.details}>
+          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
+        </div>
+      </div>
       {showSeatLimit && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
@@ -622,29 +630,37 @@ const getSessionsTemplate = (
           </div>
         </div>
       )}
-
-      {resource.location && !isVC && (
-        <div className={styles.metadata}>
-          <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
-          </div>
-          <div className={styles.details}>{resource.location}</div>
-        </div>
-      )}
       <div className={styles.metadata}>
         <div className={styles.spectrumIcon}>
           <User aria-hidden="true" />
         </div>
         <div className={styles.details}>{instructorNames}</div>
       </div>
-      <div className={styles.metadata}>
-        <div className={styles.spectrumIcon}>
-          <Clock aria-hidden="true" />
+      {resource.location && !isVC && (
+        <div className={styles.metadata}>
+          <div className={styles.spectrumIcon}>
+            <Location aria-hidden="true" />
+          </div>
+          {!resource.room && 
+            <div className={styles.details}>{resource.location}</div>
+          }
+          {resource.room && 
+            <div className={styles.roomDetails}>
+              <div className={styles.details}>{resource.room.roomName}</div>
+              <div className={styles.details}>{resource.room.roomInfo}</div>
+              <div className={styles.details}>{resource.room.city}</div>
+              <div className={styles.details}>
+                <a className={styles.roomUrl} href={resource.room.url} target="_blank">
+                  {formatMessage({
+                    id: "alm.overview.locationDetails",
+                    defaultMessage: "Location Details",
+                  })}
+                </a>
+              </div>
+            </div>
+          }
         </div>
-        <div className={styles.details}>
-          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
-        </div>
-      </div>
+      )}
       {isVC && isEnrolled && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>

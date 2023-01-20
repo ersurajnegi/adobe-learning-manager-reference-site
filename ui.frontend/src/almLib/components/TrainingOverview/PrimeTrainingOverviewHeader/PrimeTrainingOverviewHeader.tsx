@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { checkIsEnrolled } from "../../../utils/overview";
+import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -62,12 +62,13 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
-  var accPlaceholder: PrimeAccount | undefined;
-  const [account, setAccount] = useState(accPlaceholder);
+  const [account, setAccount] = useState({} as PrimeAccount);
+
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
     setAccount(accountInfo);
   };
+
   useEffect(() => {
     getAccount();
   }, []);
@@ -188,21 +189,17 @@ const PrimeTrainingOverviewHeader: React.FC<{
           )}
         </div>
         <div className={styles.right}>
-          {(training.loType === LEARNING_PROGRAM ||
-            training.loType === COURSE) &&
-            account?.showRating &&
-            avgRating !== 0 &&
-            checkIsEnrolled(enrollment) && (
-              <div className={styles.avgRatingOverview}>
-                <ALMStarRating
-                  avgRating={avgRating}
-                  ratingsCount={training?.rating?.ratingsCount}
-                />
-                <p className={styles.ratingText}>
-                  {GetTranslation("alm.text.ratings")}
-                </p>
-              </div>
-            )}
+          {canShowRating(account, training) && avgRating !== 0 && (
+            <div className={styles.avgRatingOverview}>
+              <ALMStarRating
+                avgRating={avgRating}
+                ratingsCount={training?.rating?.ratingsCount}
+              />
+              <p className={styles.ratingText}>
+                {GetTranslation("alm.text.ratings")}
+              </p>
+            </div>
+          )}
           <div ref={menuRef}>
             <button className={`${styles.shareButton}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.shareIcon}>

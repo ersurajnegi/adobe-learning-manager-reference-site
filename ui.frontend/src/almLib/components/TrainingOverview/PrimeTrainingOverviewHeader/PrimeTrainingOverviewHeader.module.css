@@ -104,17 +104,15 @@ governing permissions and limitations under the License.
 }
 
 .format {
-  margin-top: 20px;
-  height: 30px;
   letter-spacing: 1px;
-  text-shadow: var(--prime-text-shadow);
-  font-size: var(--prime-font-size-16);
   color: var(--prime-color-white);
   line-height: 1.42857;
+  font-size: var(--prime-font-size-14);
 }
 
 .title {
   margin-top: 35px;
+  margin-bottom: 0px;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
@@ -126,8 +124,7 @@ governing permissions and limitations under the License.
 }
 .titleBlock {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   position: relative;
 }
 .progressContainer {
@@ -187,6 +184,9 @@ governing permissions and limitations under the License.
 .avgRatingOverviewMobile {
   display: none;
 }
+.formatMobile {
+  display: none;
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -208,7 +208,6 @@ governing permissions and limitations under the License.
   } */
   .progressBar {
     width: 100%;
-    height: 5px;
     background-color: var(--prime-color-white);
     opacity: 0.2;
     border-radius: 2px;
@@ -300,7 +299,7 @@ governing permissions and limitations under the License.
   .titleBlock {
     flex-direction: column;
     align-items: flex-start;
-    margin: 3rem 0 1.5rem 0;
+    margin: 2rem 0 1rem 0;
   }
 
   .title {
@@ -310,5 +309,18 @@ governing permissions and limitations under the License.
   .progressContainer {
     padding-top: 0px;
     width: 100%;
+  }
+
+  .format {
+    display: none;
+  }
+
+  .formatMobile {
+    display: flex;
+    letter-spacing: 1px;
+    color: var(--prime-color-white);
+    line-height: 1.42857;
+    font-size: var(--prime-font-size-14);
+    margin-top: 10px;
   }
 }

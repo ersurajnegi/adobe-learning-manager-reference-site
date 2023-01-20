@@ -37,6 +37,15 @@ import { getALMAccount } from "../../../utils/global";
 import { PrimeAccount } from "../../../models/PrimeModels";
 import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 
+export const formatMap: any = {
+  Elearning: "alm.catalog.card.self.paced",
+  Activity: "alm.catalog.card.activity",
+  Blended: "alm.catalog.card.blended",
+  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
+  Classroom: "alm.catalog.card.classroom",
+  "Self Paced": "alm.catalog.card.self.paced",
+};
+
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
   title: string;
@@ -63,6 +72,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState({} as PrimeAccount);
+
+  const formatLabel = useMemo(() => {
+    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+  }, [format]);
 
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
@@ -174,6 +187,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
+          <div className={styles.formatMobile}>{format}</div>
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}
@@ -187,6 +201,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
             >
               {title}
             </h1>
+            <div className={styles.format}>
+              <p>{formatLabel}</p>
+            </div>
           </div>
           {showProgressBar && checkIsEnrolled(enrollment) && (
             <div className={styles.progressContainer}>

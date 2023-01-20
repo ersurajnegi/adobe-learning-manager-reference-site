@@ -237,7 +237,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
             {showShareMenu && (
               <div>
                 <button className={`${styles.share}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.xshareIcon}>
+                <span aria-hidden="true" className={styles.xshareIcon}>
                 <Close />
               </span>
               </button>   

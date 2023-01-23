@@ -63,3 +63,5 @@ export const LP_PAGE_LINK = "lpPageLink";
 export const CERT_PAGE_LINK = "certPageLink";
 export const COURSE_INSTANCE_PAGE_LINK = "ciPageLink";
 export const LP_INSTANCE_PAGE_LINK = "lpiPageLink";
+export const PREVIEW_PAGE_LINK = "PreviewPageLink";
+export const SEARCH_TEXT_PARAM = "searchText";

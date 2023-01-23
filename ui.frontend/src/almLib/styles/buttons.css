@@ -30,7 +30,7 @@
 .primary:disabled {
   background: var(--prime-color-nc4);
   border-color: var(--prime-color-nc4);
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc5);
   cursor: not-allowed;
 }
 
@@ -48,6 +48,6 @@
 .secondary:disabled {
   background: var(--prime-color-white);
   border-color: var(--prime-color-nc4);
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc5);
   cursor: not-allowed;
 }

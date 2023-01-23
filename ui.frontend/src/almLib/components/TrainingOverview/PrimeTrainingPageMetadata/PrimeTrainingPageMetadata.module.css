@@ -89,7 +89,7 @@ governing permissions and limitations under the License.
 }
 .label {
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc5);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -107,7 +107,7 @@ governing permissions and limitations under the License.
 
 .minimumCriteriaLabel {
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc5);
   overflow: hidden;
   padding-bottom: 5px;
   font-family: 'source-sans-pro'
@@ -115,6 +115,7 @@ governing permissions and limitations under the License.
 .authorContainer {
   display: flex;
   flex-direction: column;
+  margin-left: 10px;
 }
 .authors {
   display: flex;
@@ -224,10 +225,10 @@ governing permissions and limitations under the License.
 .altLang{
   font-family:'source-sans-pro';
   padding-top: 10px;
-  color: var(--prime-color-nc1);
+  color: var(--prime-color-nc3);
 }
 .skillsText{
-  color: var(--prime-color-nc1);
+  color: var(--prime-color-nc3);
   font-family:'source-sans-pro';
 }
 

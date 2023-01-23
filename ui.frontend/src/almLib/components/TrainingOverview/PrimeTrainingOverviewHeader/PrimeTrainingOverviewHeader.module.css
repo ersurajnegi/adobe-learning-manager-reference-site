@@ -104,17 +104,15 @@ governing permissions and limitations under the License.
 }
 
 .format {
-  margin-top: 20px;
-  height: 30px;
   letter-spacing: 1px;
-  text-shadow: var(--prime-text-shadow);
-  font-size: var(--prime-font-size-16);
   color: var(--prime-color-white);
   line-height: 1.42857;
+  font-size: var(--prime-font-size-14);
 }
 
 .title {
   margin-top: 35px;
+  margin-bottom: 0px;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
@@ -126,8 +124,7 @@ governing permissions and limitations under the License.
 }
 .titleBlock {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   position: relative;
 }
 .progressContainer {
@@ -178,6 +175,19 @@ governing permissions and limitations under the License.
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
 }
+.share {
+  display: none;
+}
+.box {
+  display: none;
+}
+.avgRatingOverviewMobile {
+  display: none;
+}
+.formatMobile {
+  display: none;
+}
+
 @media screen and (max-width: 1024px) {
   .headingContainer {
     max-width: var(--prime-container-max-width-tablet);
@@ -193,11 +203,14 @@ governing permissions and limitations under the License.
   .header {
     padding: 0 20px;
   }
-  .progressContainer {
+  /* .progressContainer {
     width: 100%;
-  }
+  } */
   .progressBar {
-    width: 85%;
+    width: 100%;
+    background-color: var(--prime-color-white);
+    opacity: 0.2;
+    border-radius: 2px;
   }
   .headingContainer {
     width: 100%;
@@ -205,5 +218,109 @@ governing permissions and limitations under the License.
   }
   .percent {
     bottom: 10px;
+    font-size: var(--prime-font-size-14);
+  }
+  .shareButton {
+    display: none;
+  }
+  .share {
+    display: inline;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 3rem;
+    background-color: transparent;
+    position: relative;
+    border: 0.1rem solid var(--prime-color-white);
+    float: right;
+  }
+
+  .boxButton {
+    display: none;
+  }
+  .box {
+    display: inline;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 3rem;
+    margin-top: 0.5rem;
+    background-color: var(--prime-color-white);
+    border: 0.1rem solid var(--prime-color-primary);
+  }
+
+  .xshare {
+    display: flex;
+    flex-direction: column;
+    width: 3rem;
+    position: absolute;
+    right: 0;
+    margin-top: 1rem;
+    margin-right: 1rem;
+  }
+
+  .xshareIcon svg {
+    stroke: var(--prime-color-white);
+    fill: var(--prime-color-white);
+    width: 20px;
+    height: 20px;
+    transform: scaleX(-1);
+    stroke-width: 3;
+  }
+
+  .xurlIcon svg {
+    fill: var(--prime-color-primary);
+    width: 20px;
+    height: 20px;
+  }
+
+  .ratingText {
+    display: none;
+  }
+  .avgRatingOverviewMobile {
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .avgRatingOverview {
+    display: none;
+  }
+
+  .shareButton {
+    display: none;
+  }
+
+  .right {
+    display: none;
+  }
+
+  .left {
+    width: 100%;
+  }
+
+  .titleBlock {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 2rem 0 1rem 0;
+  }
+
+  .title {
+    margin-top: 0px;
+  }
+
+  .progressContainer {
+    padding-top: 0px;
+    width: 100%;
+  }
+
+  .format {
+    display: none;
+  }
+
+  .formatMobile {
+    display: flex;
+    letter-spacing: 1px;
+    color: var(--prime-color-white);
+    line-height: 1.42857;
+    font-size: var(--prime-font-size-14);
+    margin-top: 10px;
   }
 }

@@ -61,8 +61,8 @@ const PrimeCatalogFilters = (props: any) => {
     return <ALMLoader />;
   }
 
-  const renderFilterList = (filter: any) => {
-    if (!filter || !filter.list || filter.list?.length <= 1) {
+  const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 2) => {
+    if (!filter || !filter.list || filter.list?.length < minimumValuesToDisplayFilter) {
       return "";
     }
     return catalogAttributes[filter.type] === "true" ? (
@@ -156,7 +156,7 @@ const PrimeCatalogFilters = (props: any) => {
         {/* skillLevel Filter ends */}
 
         {/* tagName Filter start */}
-        {renderFilterList(tagName)}
+        {renderFilterList(tagName, 1)}
         {/* tagName Filter ends */}
 
         {/* learnerState Filter start */}
@@ -216,7 +216,7 @@ const PrimeCatalogFilters = (props: any) => {
           ""
         )}
         {/* cities Filter start */}
-          {renderFilterList(cities)}
+          {renderFilterList(cities, 1)}
         {/* cities Filter ends */}
       </div>
     </>

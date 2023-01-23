@@ -37,7 +37,6 @@ governing permissions and limitations under the License.
 }
 .primeChechbox span[class^="spectrum-Checkbox-label"] {
   margin-top: 3px;
-  text-transform: capitalize;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

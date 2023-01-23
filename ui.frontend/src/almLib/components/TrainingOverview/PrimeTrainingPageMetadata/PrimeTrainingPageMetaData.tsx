@@ -984,7 +984,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {filteredSkills?.map((skill) => {
               return (
-                <div key={skill.name}>
+                <div className={styles.skillsText} key={skill.name}>
                   {skill.name} - {skill.levelName}{" "}
                   {formatMessage(
                     { id: "alm.training.skill.credits" },
@@ -995,7 +995,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             })}
           </div>
         </div>
-        <div className={styles.divideLine}></div>
         {/* Author */}
         {showAuthors && (
           <div className={styles.authorContainer}>
@@ -1028,7 +1027,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       <p className={styles.authorName}>{author.name}</p>
                     </div>
                   </div>
-                  <p className={styles.authorName}>{author.bio}</p>
+                  {/* <p className={styles.authorName}>{author.bio}</p> */}
                 </div>
               );
             })}

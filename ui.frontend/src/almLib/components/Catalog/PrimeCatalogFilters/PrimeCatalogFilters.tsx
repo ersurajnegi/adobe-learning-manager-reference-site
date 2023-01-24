@@ -163,6 +163,10 @@ const PrimeCatalogFilters = (props: any) => {
         {isLoggedIn && renderFilterList(learnerState)}
         {/* learnerState Filter ends */}
 
+        {/* cities Filter start */}
+        {renderFilterList(cities)}
+        {/* cities Filter ends */}
+
         {/* Price Filter start */}
         {isCommerceEnabled() &&
         catalogAttributes["price"] === "true" &&
@@ -215,9 +219,6 @@ const PrimeCatalogFilters = (props: any) => {
         ) : (
           ""
         )}
-        {/* cities Filter start */}
-          {renderFilterList(cities)}
-        {/* cities Filter ends */}
       </div>
     </>
   );

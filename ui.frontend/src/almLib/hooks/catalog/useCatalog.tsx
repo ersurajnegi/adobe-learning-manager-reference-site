@@ -125,6 +125,7 @@ export const useCatalog = () => {
       filters.skillLevel,
       filters.duration,
       filters.catalogs,
+      filters.cities,
       query,
       sort,
     ]

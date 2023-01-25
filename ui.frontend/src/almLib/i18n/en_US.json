@@ -256,5 +256,7 @@
   "alm.text.ratings":"Rating(s)",
   "alm.text.training":"Training - {subject}",
   "alm.text.trainingLink": "Training Link - {shareUrlLink}" ,
-  "alm.text.author(s)":"Author(s)"
+  "alm.text.author(s)":"Author(s)",
+  "alm.text.save":"Save",
+  "alm.text.saved":"Saved"
 }

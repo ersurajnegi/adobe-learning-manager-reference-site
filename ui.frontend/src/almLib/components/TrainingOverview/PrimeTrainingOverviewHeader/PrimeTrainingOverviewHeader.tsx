@@ -29,6 +29,8 @@ import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import Close from "@spectrum-icons/workflow/Close";
+import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
@@ -55,6 +57,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   isTeamsApp: boolean;
+  updateBookMark: (
+    isBookmarked: boolean,
+    loId: any
+  ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     format,
@@ -65,17 +71,28 @@ const PrimeTrainingOverviewHeader: React.FC<{
     enrollment,
     training,
     isTeamsApp,
+    updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
+  const [isBookMarked,setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
-  let menuRef = useRef<HTMLInputElement>(null);
+  // let menuRef = useRef<HTMLInputElement>(null);
+  // let menuRef1 = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState({} as PrimeAccount);
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
+
+  const toggle = () =>{
+    setIsBookMarked((prevState: any) => !prevState);
+    updateBookMark(!isBookMarked,training.id);
+  }
+  const iconOfBookMark = (
+    (isBookMarked ? <span className={styles.bookMarkIcon}><BookmarkSingle/></span> : <span  className={styles.bookMarkIcon}><BookmarkSingleOutline/></span> )
+  );
 
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
@@ -99,17 +116,20 @@ const PrimeTrainingOverviewHeader: React.FC<{
     }
   }, [showCopiedUrlMsg]);
 
-  const handleClickOutside = (e: any) => {
-    if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
-      setShowShareMenu(false);
-    }
-  };
+  // const handleClickOutside = (e: any) => {
+  //   if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
+  //     setShowShareMenu(false);
+  //   }
+  //   else if (menuRef1 && menuRef1.current && !menuRef1.current.contains(e.target)) {
+  //     setShowShareMenu(false);
+  //   }
+  // };
 
   const avgRating = training?.rating?.averageRating;
 
-  useEffect(() => {
-    document.addEventListener("click", handleClickOutside, true);
-  }, []);
+  // useEffect(() => {
+  //   document.addEventListener("click", handleClickOutside, true);
+  // }, []);
 
   function copyURL() {
     navigator.clipboard.writeText(window.location.href);
@@ -121,10 +141,11 @@ const PrimeTrainingOverviewHeader: React.FC<{
   }
 
   function sendEmail() {
-    const learnerAppOrigin = getALMConfig().almBaseURL;
+    // const learnerAppOrigin = getALMConfig().almBaseURL;
+    const shareUrlLink = window.location.href
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
-    const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
+    //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
     window.location.href = `mailto:?subject= ${formatMessage(
       {
@@ -139,6 +160,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
       },
       { shareUrlLink: shareUrlLink }
     )}`;
+    setShowShareMenu(false);
   }
 
   const { locale } = useIntl();
@@ -162,7 +184,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     if (props.isTeamsApp) {
       return shareInTeams();
     }
-    setShowShareMenu(!showShareMenu);
+    setShowShareMenu((prevState) => !prevState);
   };
 
   const displayAvgStarRating = () => {
@@ -188,6 +210,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{format}</div>
+          <button className={styles.bookMark}  onClick={toggle}>
+                {iconOfBookMark}
+            </button> 
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}
@@ -227,7 +252,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
               </p>
             </div>
           )}
-          <div ref={menuRef}>
+          <div>
             <button className={`${styles.shareButton}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.shareIcon}>
                 <Reply />
@@ -253,7 +278,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
           </div>
         </div>
         <div>
-          <div className={`${styles.xshare}`} ref={menuRef}>
+          <div className={`${styles.xshare}`}>
             {!showShareMenu && (
               <button className={`${styles.share}`} onClick={shareHandler}>
                 <span aria-hidden="true" className={styles.xshareIcon}>

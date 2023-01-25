@@ -60,14 +60,15 @@ governing permissions and limitations under the License.
 }
 
 .overview {
-  font-size: var(--prime-font-size-16);
-  color: var(--prime-color-nc1);
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-nc3);
   overflow: hidden;
   display: inline-block;
   width: 100%;
   padding: 10px 0 0 0;
   white-space: normal !important;
   height: auto;
+  font-family: 'source-sans-pro';
 }
 
 img {

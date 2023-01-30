@@ -37,16 +37,8 @@ import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 import { getALMAccount } from "../../../utils/global";
 import { PrimeAccount } from "../../../models/PrimeModels";
+import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
-
-export const formatMap: any = {
-  Elearning: "alm.catalog.card.self.paced",
-  Activity: "alm.catalog.card.activity",
-  Blended: "alm.catalog.card.blended",
-  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
-  Classroom: "alm.catalog.card.classroom",
-  "Self Paced": "alm.catalog.card.self.paced",
-};
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -76,7 +68,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
-  const [isBookMarked,setIsBookMarked] = useState(training.isBookmarked);
+  const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
   // let menuRef = useRef<HTMLInputElement>(null);
   // let menuRef1 = useRef<HTMLInputElement>(null);
@@ -86,12 +78,18 @@ const PrimeTrainingOverviewHeader: React.FC<{
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
-  const toggle = () =>{
+  const toggle = () => {
     setIsBookMarked((prevState: any) => !prevState);
-    updateBookMark(!isBookMarked,training.id);
-  }
-  const iconOfBookMark = (
-    (isBookMarked ? <span className={styles.bookMarkIcon}><BookmarkSingle/></span> : <span  className={styles.bookMarkIcon}><BookmarkSingleOutline/></span> )
+    updateBookMark(!isBookMarked, training.id);
+  };
+  const iconOfBookMark = isBookMarked ? (
+    <span className={styles.bookMarkIcon}>
+      <BookmarkSingle />
+    </span>
+  ) : (
+    <span className={styles.bookMarkIcon}>
+      <BookmarkSingleOutline />
+    </span>
   );
 
   const getAccount = async () => {
@@ -142,7 +140,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
-    const shareUrlLink = window.location.href
+    const shareUrlLink = window.location.href;
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
@@ -210,9 +208,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{format}</div>
-          <button className={styles.bookMark}  onClick={toggle}>
-                {iconOfBookMark}
-            </button> 
+          <button className={styles.bookMark} onClick={toggle}>
+            {iconOfBookMark}
+          </button>
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}

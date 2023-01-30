@@ -52,7 +52,6 @@ export const useTrainingPage = (
     isLoading: true,
     errorCode: "",
   });
-
   const { trainingInstance, isPreviewEnabled, isLoading, errorCode } =
     currentState;
   const [instanceSummary, setInstanceSummary] = useState(
@@ -361,6 +360,21 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateBookMark = useCallback(
+    async (isBookMarked: boolean, loId: string) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}/learningObjects/${loId}/bookmark`,
+          method: isBookMarked ? "POST" : "DELETE",
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   return {
     name,
     description,
@@ -387,6 +401,7 @@ export const useTrainingPage = (
     updateFileSubmissionUrl,
     updateCertificationProofUrl,
     alternateLanguages,
+    updateBookMark,
   };
   //date create, published, duration
 };

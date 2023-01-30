@@ -92,6 +92,7 @@ const PrimeTrainingPage = (props: any) => {
     alternateLanguages,
     updateFileSubmissionUrl,
     updateRating,
+    updateBookMark,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -256,6 +257,7 @@ const PrimeTrainingPage = (props: any) => {
             enrollment={training.enrollment}
             training={training}
             isTeamsApp={props.isTeamsApp}
+            updateBookMark={updateBookMark}
           />
 
           <div className={styles.pageContainer}>
@@ -467,6 +469,7 @@ const PrimeTrainingPage = (props: any) => {
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}
                 updateRating={updateRating}
+                updateBookMark={updateBookMark}
               />
             </div>
           </div>

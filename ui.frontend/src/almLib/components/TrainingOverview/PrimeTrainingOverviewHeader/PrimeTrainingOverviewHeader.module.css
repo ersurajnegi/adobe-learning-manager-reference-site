@@ -187,6 +187,11 @@ governing permissions and limitations under the License.
 .formatMobile {
   display: none;
 }
+.bookMark{
+  display: none;
+}
+
+
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -203,9 +208,7 @@ governing permissions and limitations under the License.
   .header {
     padding: 0 20px;
   }
-  /* .progressContainer {
-    width: 100%;
-  } */
+
   .progressBar {
     width: 100%;
     background-color: var(--prime-color-white);
@@ -224,7 +227,7 @@ governing permissions and limitations under the License.
     display: none;
   }
   .share {
-    display: inline;
+    display: block;
     height: 3rem;
     width: 3rem;
     border-radius: 3rem;
@@ -232,13 +235,14 @@ governing permissions and limitations under the License.
     position: relative;
     border: 0.1rem solid var(--prime-color-white);
     float: right;
+    margin-bottom: 0.5rem;
   }
 
   .boxButton {
     display: none;
   }
   .box {
-    display: inline;
+    display: block;
     height: 3rem;
     width: 3rem;
     border-radius: 3rem;
@@ -253,7 +257,6 @@ governing permissions and limitations under the License.
     width: 3rem;
     position: absolute;
     right: 0;
-    margin-top: 1rem;
     margin-right: 1rem;
   }
 
@@ -288,9 +291,7 @@ governing permissions and limitations under the License.
     display: none;
   }
 
-  .right {
-    display: none;
-  }
+
 
   .left {
     width: 100%;
@@ -322,5 +323,25 @@ governing permissions and limitations under the License.
     line-height: 1.42857;
     font-size: var(--prime-font-size-14);
     margin-top: 10px;
+  }
+  .bookMark {
+    display: inline-block;
+    width: 3rem;
+    height: 3rem;
+    position: absolute;
+    top: 3rem;
+    right: 5rem;
+    margin-top: 20px;
+    background: transparent;
+    border: 0.1rem solid var(--prime-color-white);
+    border-radius: 3rem;
+    background-color: transparent;
+  }
+  .bookMark svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--prime-color-white);
+    stroke: var(--prime-color-white);
+
   }
 }

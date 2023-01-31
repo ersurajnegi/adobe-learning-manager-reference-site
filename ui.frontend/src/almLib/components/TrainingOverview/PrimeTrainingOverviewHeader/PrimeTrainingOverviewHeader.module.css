@@ -190,9 +190,7 @@ governing permissions and limitations under the License.
 .bookMark{
   display: none;
 }
-.xshare{
-  display: none;
-}
+
 
 
 @media screen and (max-width: 1024px) {
@@ -210,9 +208,7 @@ governing permissions and limitations under the License.
   .header {
     padding: 0 20px;
   }
-  /* .progressContainer {
-    width: 100%;
-  } */
+
   .progressBar {
     width: 100%;
     background-color: var(--prime-color-white);
@@ -231,7 +227,7 @@ governing permissions and limitations under the License.
     display: none;
   }
   .share {
-    display: inline;
+    display: block;
     height: 3rem;
     width: 3rem;
     border-radius: 3rem;
@@ -239,13 +235,14 @@ governing permissions and limitations under the License.
     position: relative;
     border: 0.1rem solid var(--prime-color-white);
     float: right;
+    margin-bottom: 0.5rem;
   }
 
   .boxButton {
     display: none;
   }
   .box {
-    display: inline;
+    display: block;
     height: 3rem;
     width: 3rem;
     border-radius: 3rem;
@@ -260,7 +257,6 @@ governing permissions and limitations under the License.
     width: 3rem;
     position: absolute;
     right: 0;
-    margin-top: 1rem;
     margin-right: 1rem;
   }
 
@@ -295,9 +291,7 @@ governing permissions and limitations under the License.
     display: none;
   }
 
-  .right {
-    display: none;
-  }
+
 
   .left {
     width: 100%;
@@ -337,7 +331,7 @@ governing permissions and limitations under the License.
     position: absolute;
     top: 3rem;
     right: 5rem;
-    margin-top: 1rem;
+    margin-top: 20px;
     background: transparent;
     border: 0.1rem solid var(--prime-color-white);
     border-radius: 3rem;

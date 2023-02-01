@@ -20,6 +20,8 @@ import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
+import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
@@ -86,6 +88,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     rating: number,
     loInstanceId: any
   ) => Promise<void | undefined>;
+  updateBookMark: (
+    isBookmarked: boolean,
+    loId: any
+  ) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: () => void;
   addToCartHandler: () => Promise<{
@@ -112,6 +118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isPreviewEnabled,
   alternateLanguages,
   updateRating,
+  updateBookMark,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -123,12 +130,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
+  const [isBookMarked,setIsBookMarked] = useState(training.isBookmarked);
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
+  
+  const toggle = () =>{
+    setIsBookMarked((prevState) => !prevState);
+    updateBookMark(!isBookMarked,training.id);
+  }
+  const iconOfBookMark = (
+    (isBookMarked ? <span className={styles.bookMarkIcon}><BookmarkSingle/></span> : <span  className={styles.bookMarkIcon}><BookmarkSingleOutline/></span> )
+  );
+  const statusOfBookMark = (
+    (isBookMarked ? <span className={styles.bookMarkText}> {GetTranslation("alm.text.saved")}</span> : <span className={styles.bookMarkText}> {GetTranslation("alm.text.save")}</span>)
+  );
+  
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
@@ -304,6 +324,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     !trainingInstance.learningObject.enrollment && enrollmentCount !== undefined
       ? true
       : false;
+
 
   const showBadges =
     !trainingInstance.learningObject.enrollment && badge?.badgeUrl;
@@ -671,6 +692,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
+      <div className={styles.actionContainer}>
+            <button className={styles.bookMark}  onClick={toggle}>
+              {iconOfBookMark}
+              {statusOfBookMark}
+            </button> 
+          </div>
 
       {/* Rating Container*/}
       {canShowRating(account, training) && isEnrolled && (

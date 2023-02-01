@@ -33,6 +33,7 @@ import styles from "./PrimeInstancePage.module.css";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
+import { useTrainingPage } from "../../../hooks";
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
@@ -59,6 +60,9 @@ const PrimeInstancePage = (props: any) => {
     activeInstances,
     selectInstanceHandler,
   } = useInstancePage(trainingId);
+  const {
+    updateBookMark,
+  } = useTrainingPage(trainingId);
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -118,6 +122,7 @@ const PrimeInstancePage = (props: any) => {
             bannerUrl={bannerUrl}
             training={training}
             isTeamsApp={props.isTeamsApp}
+            updateBookMark={updateBookMark}
           />
           <section className={styles.pageContainer}>
             <h2 className={styles.courseInfoHeader}>{headerLabel}</h2>

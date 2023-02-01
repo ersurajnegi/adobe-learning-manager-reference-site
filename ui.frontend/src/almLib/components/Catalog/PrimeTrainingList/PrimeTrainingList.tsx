@@ -21,16 +21,9 @@ import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
+import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import styles from "./PrimeTrainingList.module.css";
 
-export const formatMap: any = {
-  Elearning: "alm.catalog.card.self.paced",
-  Activity: "alm.catalog.card.activity",
-  Blended: "alm.catalog.card.blended",
-  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
-  Classroom: "alm.catalog.card.classroom",
-  "Self Paced": "alm.catalog.card.self.paced",
-};
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;

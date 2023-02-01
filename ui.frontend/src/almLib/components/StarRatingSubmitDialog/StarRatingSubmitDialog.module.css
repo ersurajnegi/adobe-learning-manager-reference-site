@@ -53,4 +53,8 @@
   .ratingHeading {
     font-size: var(--prime-font-size-16);
   }
+
+  .ratingSubmittedSuccessfullyDialog {
+    font-size: var(--prime-font-size-14);
+  }
 }

@@ -256,9 +256,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{format}</div>
-          <button className={styles.bookMark} onClick={toggle}>
-            {iconOfBookMark}
-          </button>
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}
@@ -298,6 +295,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
               </p>
             </div>
           )}
+          <button className={styles.bookMark} onClick={toggle}>
+            {iconOfBookMark}
+          </button>
           <div ref={menuRef} className={`${styles.xshare}`}>
           {shareButtonDisplay()}
         </div>

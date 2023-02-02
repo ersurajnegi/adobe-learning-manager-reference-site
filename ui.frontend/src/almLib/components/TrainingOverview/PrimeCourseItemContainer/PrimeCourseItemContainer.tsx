@@ -101,8 +101,8 @@ const PrimeCourseItemContainer: React.FC<{
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
           {isCollapsed ? <ChevronDown /> : <ChevronUp />}
         </Button>
-        {noOfModules > 0 && (
-          <span className={styles.count}>{noOfModules} module(s)</span>
+        {noOfModules > 0 && isCollapsed && (
+          <span className={styles.count}>{noOfModules} Module</span>
         )}
       </div>
     </li>

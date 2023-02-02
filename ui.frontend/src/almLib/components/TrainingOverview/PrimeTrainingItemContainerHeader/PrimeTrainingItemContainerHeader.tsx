@@ -62,6 +62,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const { cardBgStyle } = useCardIcon(training);
 
   let loType = training.loType;
+  let loFormat = training.loFormat;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
@@ -101,7 +102,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>
-          <div>{GetTranslation(`alm.training.${loType}`, true)}</div>
+          <div className={styles.authorNames}>{loFormat}</div>
           {isprerequisiteLO && !loType ? (
             ""
           ) : authorNames.length ? (

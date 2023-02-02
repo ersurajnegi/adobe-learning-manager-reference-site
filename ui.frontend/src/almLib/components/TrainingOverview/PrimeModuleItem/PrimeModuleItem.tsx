@@ -641,15 +641,15 @@ const getSessionsTemplate = (
           <div className={styles.spectrumIcon}>
             <Location aria-hidden="true" />
           </div>
-          {!resource.room && 
-            <div className={styles.details}>{resource.location}</div>
+          {!resource.room &&
+            <div className={styles.details} aria-label={resource.location}>{resource.location}</div>
           }
-          {resource.room && 
+          {resource.room &&
             <div className={styles.roomDetails}>
-              <div className={styles.details}>{resource.room.roomName}</div>
-              <div className={styles.details}>{resource.room.roomInfo}</div>
-              <div className={styles.details}>{resource.room.city}</div>
-              <div className={styles.details}>
+              <div className={styles.details} aria-label={resource.room.roomName}>{resource.room.roomName}</div>
+              <div className={styles.details} aria-label={resource.room.roomInfo}>{resource.room.roomInfo}</div>
+              <div className={styles.details} aria-label={resource.room.city}>{resource.room.city}</div>
+              <div className={styles.details} aria-label={resource.room.url}>
                 <a className={styles.roomUrl} href={resource.room.url} target="_blank">
                   {formatMessage({
                     id: "alm.overview.locationDetails",

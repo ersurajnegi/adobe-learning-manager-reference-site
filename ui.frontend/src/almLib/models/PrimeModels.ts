@@ -375,6 +375,7 @@ export interface PrimeLearningObject {
   hasPreview: boolean;
   price: number;
   loResourceCompletionCount: number;
+  isBookmarked: boolean;
   // price?: {
   //   currency: string;
   //   value: number;
@@ -722,6 +723,7 @@ export interface PrimeResource {
   seatLimit: number;
   type: string;
   room: PrimeRoom;
+  vcLocation: string;
 }
 
 export interface PrimeRoom {

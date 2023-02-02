@@ -20,6 +20,8 @@ import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
+import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
@@ -57,6 +59,7 @@ import {
 import { filterLoReourcesBasedOnResourceType } from "../../../utils/hooks";
 import { DEFAULT_USER_SVG, LEARNER_BADGE_SVG } from "../../../utils/inline_svg";
 import {
+  canShowRating,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -85,6 +88,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     rating: number,
     loInstanceId: any
   ) => Promise<void | undefined>;
+  updateBookMark: (
+    isBookmarked: boolean,
+    loId: any
+  ) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: () => void;
   addToCartHandler: () => Promise<{
@@ -111,6 +118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isPreviewEnabled,
   alternateLanguages,
   updateRating,
+  updateBookMark,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -122,12 +130,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
+  const [isBookMarked,setIsBookMarked] = useState(training.isBookmarked);
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
+  
+  const toggle = () =>{
+    setIsBookMarked((prevState) => !prevState);
+    updateBookMark(!isBookMarked,training.id);
+  }
+  const iconOfBookMark = (
+    (isBookMarked ? <span className={styles.bookMarkIcon}><BookmarkSingle/></span> : <span  className={styles.bookMarkIcon}><BookmarkSingleOutline/></span> )
+  );
+  const statusOfBookMark = (
+    (isBookMarked ? <span className={styles.bookMarkText}> {GetTranslation("alm.text.saved")}</span> : <span className={styles.bookMarkText}> {GetTranslation("alm.text.save")}</span>)
+  );
+  
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
@@ -157,12 +178,12 @@ const PrimeTrainingPageMetaData: React.FC<{
       return "enroll";
     }
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
-  var accPlaceholder: PrimeAccount | undefined;
-  const [account, setAccount] = useState(accPlaceholder);
+  const [account, setAccount] = useState({} as PrimeAccount);
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
     setAccount(accountInfo);
   };
+
   useEffect(() => {
     getAccount();
   }, []);
@@ -303,6 +324,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     !trainingInstance.learningObject.enrollment && enrollmentCount !== undefined
       ? true
       : false;
+
 
   const showBadges =
     !trainingInstance.learningObject.enrollment && badge?.badgeUrl;
@@ -670,26 +692,28 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
+      <div className={styles.actionContainer}>
+            <button className={styles.bookMark}  onClick={toggle}>
+              {iconOfBookMark}
+              {statusOfBookMark}
+            </button> 
+          </div>
 
       {/* Rating Container*/}
-      {(training.loType === LEARNING_PROGRAM || training.loType === COURSE) &&
-        account?.showRating &&
-        isEnrolled && (
-          <div
-            className={[styles.submitRatingBox, styles.borderContainer].join(
-              " "
-            )}
-          >
-            <StarRatingSubmitDialog
-              ratingGiven={
-                training.enrollment.rating ? training.enrollment.rating : 0
-              }
-              updateRating={updateRating}
-              training={training}
-              trainingInstance={trainingInstance}
-            />
-          </div>
-        )}
+      {canShowRating(account, training) && isEnrolled && (
+        <div
+          className={[styles.submitRatingBox, styles.borderContainer].join(" ")}
+        >
+          <StarRatingSubmitDialog
+            ratingGiven={
+              training.enrollment.rating ? training.enrollment.rating : 0
+            }
+            updateRating={updateRating}
+            training={training}
+            trainingInstance={trainingInstance}
+          />
+        </div>
+      )}
       <section className={styles.borderContainer}>
         {showPriceDetails && (
           <div className={styles.commonContainer}>
@@ -987,7 +1011,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {filteredSkills?.map((skill) => {
               return (
-                <div key={skill.name}>
+                <div className={styles.skillsText} key={skill.name}>
                   {skill.name} - {skill.levelName}{" "}
                   {formatMessage(
                     { id: "alm.training.skill.credits" },
@@ -998,7 +1022,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             })}
           </div>
         </div>
-        <div className={styles.divideLine}></div>
         {/* Author */}
         {showAuthors && (
           <div className={styles.authorContainer}>
@@ -1031,7 +1054,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       <p className={styles.authorName}>{author.name}</p>
                     </div>
                   </div>
-                  <p className={styles.authorName}>{author.bio}</p>
+                  {/* <p className={styles.authorName}>{author.bio}</p> */}
                 </div>
               );
             })}

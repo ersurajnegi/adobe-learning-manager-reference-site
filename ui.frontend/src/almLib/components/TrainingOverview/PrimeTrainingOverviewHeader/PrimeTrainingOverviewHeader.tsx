@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { checkIsEnrolled } from "../../../utils/overview";
+import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -28,12 +28,16 @@ import styles from "./PrimeTrainingOverviewHeader.module.css";
 import Reply from "@spectrum-icons/workflow/Reply";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
+import Close from "@spectrum-icons/workflow/Close";
+import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 import { getALMAccount } from "../../../utils/global";
 import { PrimeAccount } from "../../../models/PrimeModels";
+import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 
 const PrimeTrainingOverviewHeader: React.FC<{
@@ -45,6 +49,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   isTeamsApp: boolean;
+  updateBookMark: (
+    isBookmarked: boolean,
+    loId: any
+  ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     format,
@@ -55,18 +63,41 @@ const PrimeTrainingOverviewHeader: React.FC<{
     enrollment,
     training,
     isTeamsApp,
+    updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
+  const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
-  let menuRef = useRef<HTMLInputElement>(null);
-  var accPlaceholder: PrimeAccount | undefined;
-  const [account, setAccount] = useState(accPlaceholder);
+   let menuRef = useRef<HTMLInputElement>(null);
+  const [account, setAccount] = useState({} as PrimeAccount);
+
+  const formatLabel = useMemo(() => {
+    if(training.loType=="course"){
+      return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    }
+  }, [format]);
+
+  const toggle = () => {
+    setIsBookMarked((prevState: any) => !prevState);
+    updateBookMark(!isBookMarked, training.id);
+  };
+  const iconOfBookMark = isBookMarked ? (
+    <span className={styles.bookMarkIcon}>
+      <BookmarkSingle />
+    </span>
+  ) : (
+    <span className={styles.bookMarkIcon}>
+      <BookmarkSingleOutline />
+    </span>
+  );
+
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
     setAccount(accountInfo);
   };
+
   useEffect(() => {
     getAccount();
   }, []);
@@ -106,25 +137,26 @@ const PrimeTrainingOverviewHeader: React.FC<{
   }
 
   function sendEmail() {
-    const learnerAppOrigin = getALMConfig().almBaseURL;
+    // const learnerAppOrigin = getALMConfig().almBaseURL;
+    const shareUrlLink = window.location.href;
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
-    const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
+    //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
-    window.location.href =
-      `mailto:?subject= ${formatMessage(
-        {
-          id: "alm.text.training",
-          defaultMessage: "Training",
-        },
-        { subject: subject }
-      )}&body=${formatMessage(
-        {
-          id: "alm.text.trainingLink",
-          defaultMessage: "Training Link - ",
-        },
-        { shareUrlLink: shareUrlLink }
-      )}`;
+    window.location.href = `mailto:?subject= ${formatMessage(
+      {
+        id: "alm.text.training",
+        defaultMessage: "Training",
+      },
+      { subject: subject }
+    )}&body=${formatMessage(
+      {
+        id: "alm.text.trainingLink",
+        defaultMessage: "Training Link - ",
+      },
+      { shareUrlLink: shareUrlLink }
+    )}`;
+    setShowShareMenu(false);
   }
 
   const { locale } = useIntl();
@@ -148,8 +180,71 @@ const PrimeTrainingOverviewHeader: React.FC<{
     if (props.isTeamsApp) {
       return shareInTeams();
     }
-    setShowShareMenu(!showShareMenu);
+    setShowShareMenu((prevState) => !prevState);
   };
+
+  const displayAvgStarRating = () => {
+    if (canShowRating(account, training) && avgRating !== 0) {
+      return (
+        <ALMStarRating
+          avgRating={avgRating}
+          ratingsCount={training?.rating?.ratingsCount}
+        />
+      );
+    }
+  };
+  const shareButtonDisplay=()=>{
+    return(
+      <div>
+         <button className={`${styles.shareButton}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.shareIcon}>
+                <Reply />
+              </span>
+              {GetTranslation("alm.text.share")}
+          </button>
+            {!showShareMenu && (
+              <button className={`${styles.share}`} onClick={shareHandler}>
+                <span aria-hidden="true" className={styles.xshareIcon}>
+                  <Reply />
+                </span>
+              </button>
+            )}
+            {showShareMenu && (
+              <div>
+                <button className={styles.boxButton} onClick={copyURL}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Link />
+                  </span>
+                  {GetTranslation("alm.text.shareUrl")}
+                </button>
+                <button className={styles.boxButton} onClick={sendEmail}>
+                  <span aria-hidden="true" className={styles.urlIcon}>
+                    <Email />
+                  </span>
+                  {GetTranslation("alm.text.shareViaEmail")}
+                </button>
+                <button className={`${styles.share}`} onClick={shareHandler}>
+                  <span aria-hidden="true" className={styles.xshareIcon}>
+                    <Close />
+                  </span>
+                </button>
+                <button className={styles.box} onClick={copyURL}>
+                  <span aria-hidden="true" className={styles.xurlIcon}>
+                    <Link />
+                  </span>
+                </button>
+                <button className={styles.box} onClick={sendEmail}>
+                  <span aria-hidden="true" className={styles.xurlIcon}>
+                    <Email />
+                  </span>
+                </button>
+              </div>
+              
+            )}
+      </div>
+     
+    )
+  }
 
   return (
     <div
@@ -162,7 +257,11 @@ const PrimeTrainingOverviewHeader: React.FC<{
     >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
+          <div className={styles.formatMobile}>{format}</div>
           <div className={styles.titleBlock}>
+            <div className={styles.avgRatingOverviewMobile}>
+              {displayAvgStarRating()}
+            </div>
             <h1
               className={styles.title}
               id={title}
@@ -172,6 +271,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
             >
               {title}
             </h1>
+            <div className={styles.format}>
+              <p>{formatLabel}</p>
+            </div>
           </div>
           {showProgressBar && checkIsEnrolled(enrollment) && (
             <div className={styles.progressContainer}>
@@ -187,48 +289,22 @@ const PrimeTrainingOverviewHeader: React.FC<{
           )}
         </div>
         <div className={styles.right}>
-          {(training.loType === LEARNING_PROGRAM ||
-            training.loType === COURSE) &&
-            account?.showRating &&
-            avgRating !== 0 &&
-            checkIsEnrolled(enrollment) && (
-              <div className={styles.avgRatingOverview}>
-                <ALMStarRating
-                  avgRating={avgRating}
-                  ratingsCount={training?.rating?.ratingsCount}
-                />
-                <p className={styles.ratingText}>
-                  {GetTranslation("alm.text.ratings")}
-                </p>
-              </div>
-            )}
-          <div ref={menuRef}>
-            <button className={`${styles.shareButton}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.shareIcon}>
-                <Reply />
-              </span>
-              {GetTranslation("alm.text.share")}
-            </button>
-            {showShareMenu && (
-              <div>
-                <button className={styles.boxButton} onClick={copyURL}>
-                  <span aria-hidden="true" className={styles.urlIcon}>
-                    <Link />
-                  </span>
-                  {GetTranslation("alm.text.shareUrl")}
-                </button>
-
-                <button className={styles.boxButton} onClick={sendEmail}>
-                  <span aria-hidden="true" className={styles.urlIcon}>
-                    <Email />
-                  </span>
-                  {GetTranslation("alm.text.shareViaEmail")}
-                </button>
-              </div>
-            )}
-          </div>
+          {canShowRating(account, training) && avgRating !== 0 && (
+            <div className={styles.avgRatingOverview}>
+              {displayAvgStarRating()}
+              <p className={styles.ratingText}>
+                {GetTranslation("alm.text.ratings")}
+              </p>
+            </div>
+          )}
+          <button className={styles.bookMark} onClick={toggle}>
+            {iconOfBookMark}
+          </button>
+          <div ref={menuRef} className={`${styles.xshare}`}>
+          {shareButtonDisplay()}
         </div>
       </div>
+    </div>
     </div>
   );
 };

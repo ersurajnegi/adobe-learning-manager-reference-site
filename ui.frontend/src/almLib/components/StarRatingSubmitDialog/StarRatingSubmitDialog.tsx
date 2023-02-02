@@ -61,9 +61,9 @@ const StarRatingSubmitDialog = (props: rating) => {
   ) : (
     <div className={[styles.commonContainer, styles.submitRating].join(" ")}>
       <div className={styles.rateTheTrainingBlock}>
-        <h2 className={styles.ratingHeading}>
+        <h3 className={styles.ratingHeading}>
           {GetTranslation("alm.text.provideRating")}
-        </h2>
+        </h3>
         <ALMStarRating ratingGiven={rating} submitRating={setRating} />
       </div>
       <div className={styles.ratingSubmitButton}>

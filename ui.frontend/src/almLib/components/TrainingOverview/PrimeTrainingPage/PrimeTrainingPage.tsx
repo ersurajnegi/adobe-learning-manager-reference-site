@@ -92,6 +92,7 @@ const PrimeTrainingPage = (props: any) => {
     alternateLanguages,
     updateFileSubmissionUrl,
     updateRating,
+    updateBookMark,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -245,19 +246,20 @@ const PrimeTrainingPage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
-      <div className={styles.backgroundPage}>
-        <ALMBackButton />
-        <PrimeTrainingOverviewHeader
-          format={training.loType}
-          color={color}
-          title={name}
-          bannerUrl={bannerUrl}
-          showProgressBar={true}
-          enrollment={training.enrollment}
-          training={training}
-          isTeamsApp={props.isTeamsApp}
-        />
-        
+        <div className={styles.backgroundPage}>
+          <ALMBackButton />
+          <PrimeTrainingOverviewHeader
+            format={training.loFormat}
+            color={color}
+            title={name}
+            bannerUrl={bannerUrl}
+            showProgressBar={true}
+            enrollment={training.enrollment}
+            training={training}
+            isTeamsApp={props.isTeamsApp}
+            updateBookMark={updateBookMark}
+          />
+
           <div className={styles.pageContainer}>
             <div className={styles.left}>
               {showDescription === "true" && (
@@ -467,6 +469,7 @@ const PrimeTrainingPage = (props: any) => {
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}
                 updateRating={updateRating}
+                updateBookMark={updateBookMark}
               />
             </div>
           </div>

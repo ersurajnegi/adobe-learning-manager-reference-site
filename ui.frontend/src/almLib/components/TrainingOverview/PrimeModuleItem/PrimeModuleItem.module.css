@@ -291,3 +291,7 @@ a.details {
   text-decoration: none;
   color: var(--prime-color-primary);
 }
+
+.sessionRecordingInfo {
+  display: grid;
+}

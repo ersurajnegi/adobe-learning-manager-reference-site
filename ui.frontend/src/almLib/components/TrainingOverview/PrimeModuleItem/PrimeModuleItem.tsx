@@ -183,6 +183,7 @@ const PrimeModuleItem: React.FC<{
   const sessionsTemplate = getSessionsTemplate(
     styles,
     resource,
+    loResource,
     isClassroomOrVC,
     hasSessionDetails,
     durationText,
@@ -330,7 +331,7 @@ const PrimeModuleItem: React.FC<{
   const showFileSubmission = () => {
     return isEnrolled && loResource.submissionEnabled;
   };
-
+  
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
     switch (state) {
@@ -578,6 +579,7 @@ const getSessionsTemplate = (
     readonly [key: string]: string;
   },
   resource: PrimeResource,
+  loResource: PrimeLearningObjectResource,
   isClassroomOrVC: boolean,
   hasSessionDetails: boolean,
   durationText: string,
@@ -674,19 +676,53 @@ const getSessionsTemplate = (
         </div>
       )}
       {isVC && isEnrolled && (
-        <div className={styles.metadata}>
-          <div className={styles.spectrumIcon}>
-            <Link aria-hidden="true" />
+        <>
+          {loResource.sessionRecordingInfo?.length > 0 && 
+            <div className={styles.metadata}>
+              <div className={styles.spectrumIcon}>
+                <Link aria-hidden="true" />
+              </div>
+              <div className={styles.sessionRecordingInfo}>
+                <span>
+                  {formatMessage({
+                    id: "alm.overview.vc.sessionRecordingInfo",
+                    defaultMessage: "Session Recordings",
+                  })}
+                </span>
+                <span>
+                  <a
+                    className={styles.details}
+                    href={loResource.sessionRecordingInfo[0].url}
+                    target="_blank"
+                    rel="noreferrer"
+                    >
+                      {loResource.sessionRecordingInfo[0].name}
+                  </a>
+                </span>
+
+                  <span>
+                    {formatMessage({
+                        id: "alm.overview.vc.sessionRecordingPasscode",
+                        defaultMessage: "Passcode",
+                    })}: {loResource.sessionRecordingInfo[0].passcode}
+                  </span>
+              </div>
+            </div>
+          }
+          <div className={styles.metadata}>
+            <div className={styles.spectrumIcon}>
+              <Link aria-hidden="true" />
+            </div>
+            <a
+              className={styles.details}
+              href={resource.location}
+              target="_blank"
+              rel="noreferrer"
+              >
+              {GetTranslation("alm.overview.vc.url", true)}
+            </a>
           </div>
-          <a
-            className={styles.details}
-            href={resource.location}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {GetTranslation("alm.overview.vc.url", true)}
-          </a>
-        </div>
+        </>
       )}
     </div>
   );

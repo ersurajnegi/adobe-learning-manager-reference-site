@@ -448,6 +448,16 @@ export interface PrimeLearningObjectResource {
   loInstance: PrimeLearningObjectInstance;
   resources: PrimeResource[];
   previewEnabled: boolean;
+  sessionRecordingInfo: PrimeSessionRecordingInfo[]
+}
+
+export interface PrimeSessionRecordingInfo {
+  duration: string;
+  endtime: string;
+  name: string;
+  passcode: string;
+  startTime: string;
+  url: string;
 }
 
 export interface PrimeLearningObjectResourceGrade {

@@ -142,11 +142,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     setIsBookMarked((prevState) => !prevState);
     updateBookMark(!isBookMarked,training.id);
   }
-  const iconOfBookMark = (
-    (isBookMarked ? <span className={styles.bookMarkIcon}><BookmarkSingle/></span> : <span  className={styles.bookMarkIcon}><BookmarkSingleOutline/></span> )
+  const getBookMarkIcon=(
+    (<span className={styles.bookMarkIcon}>
+      {isBookMarked?<BookmarkSingle/>:<BookmarkSingleOutline/>}
+    </span>
+    )
   );
-  const statusOfBookMark = (
-    (isBookMarked ? <span className={styles.bookMarkText}> {GetTranslation("alm.text.saved")}</span> : <span className={styles.bookMarkText}> {GetTranslation("alm.text.save")}</span>)
+  const getBookMarkStatusText =(
+    (<span className={styles.bookMarkText}>
+      {isBookMarked?GetTranslation("alm.text.saved"):GetTranslation("alm.text.save")}
+    </span>)
   );
   
 
@@ -694,8 +699,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
       <div className={styles.actionContainer}>
             <button className={styles.bookMark}  onClick={toggle}>
-              {iconOfBookMark}
-              {statusOfBookMark}
+              {getBookMarkIcon}
+              {getBookMarkStatusText}
             </button> 
           </div>
 

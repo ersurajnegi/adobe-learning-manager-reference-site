@@ -83,15 +83,12 @@ const PrimeTrainingOverviewHeader: React.FC<{
     setIsBookMarked((prevState: any) => !prevState);
     updateBookMark(!isBookMarked, training.id);
   };
-  const iconOfBookMark = isBookMarked ? (
-    <span className={styles.bookMarkIcon}>
-      <BookmarkSingle />
-    </span>
-  ) : (
-    <span className={styles.bookMarkIcon}>
-      <BookmarkSingleOutline />
-    </span>
-  );
+
+  const getBookMarkIcon = (
+    (<span className={styles.bookMarkIcon}>
+      {isBookMarked?<BookmarkSingle />:<BookmarkSingleOutline />}
+    </span>)
+  )
 
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
@@ -298,7 +295,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
             </div>
           )}
           <button className={styles.bookMark} onClick={toggle}>
-            {iconOfBookMark}
+            {getBookMarkIcon}
           </button>
           <div ref={menuRef} className={`${styles.xshare}`}>
           {shareButtonDisplay()}

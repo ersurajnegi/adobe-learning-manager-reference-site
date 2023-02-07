@@ -27,6 +27,38 @@ governing permissions and limitations under the License.
   margin-bottom: 20px;
 }
 
+.crsStsButtonPreBookSection{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+.backgroundButton{
+  flex: 1 1 auto;
+}
+.previewButton{
+  display: flex;
+  box-sizing: border-box;
+  border-radius: 24px;
+  font-size: var(--prime-font-size-14);
+  font-weight: 400;
+  min-height: 28px;
+  min-width: 50px;
+  padding: 0 15px;
+  border: 1.5px solid var(--prime-color-white);
+  color: var(--prime-color-primary);
+  border-color: var(--prime-color-primary);
+  width: 100%;
+  color:var(--prime-color-black);
+  justify-content: center;
+  align-items: center;
+  font-family: "source-sans-pro";
+}
+
+.preBmSeperator{
+  width: 10px;
+}
+
 
 .commonContainer {
   padding-bottom: 20px;
@@ -133,6 +165,8 @@ governing permissions and limitations under the License.
 .resourceName {
   display: flex;
   flex-direction: column;
+  color: var(--prime-color-nc3);
+  word-break: break-all;
 }
 
 .badge svg {
@@ -212,7 +246,6 @@ governing permissions and limitations under the License.
     padding-bottom: 0;
   }
 }
-
 .borderContainer{
 
   border: 1px solid #CACACA;
@@ -262,8 +295,8 @@ governing permissions and limitations under the License.
 
 .bookMarkIcon svg {
   fill: var(--prime-color-primary);
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   margin-top: 3px;
 }
 
@@ -276,6 +309,12 @@ governing permissions and limitations under the License.
     display: none;
   }
   .bookMarkIcon{
+    display: none;
+  }
+  .crsStsButtonPreBookSection{
+    display: none;
+  }
+  .previewButton{
     display: none;
   }
 }

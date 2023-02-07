@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
 .container {
   max-width: 100%;
   /* margin: 0 auto; */
-  border: 1px solid var(--prime-color-nc4);
+  border: 1px solid var(--prime-color-nc2);
   clear: both;
   text-align: left !important;
   list-style: none;
@@ -142,6 +142,7 @@ ul > li {
   width: 100%;
   padding: 0;
   min-height: 19px;
+  border:transparent;
 }
 
 .collapsibleContainer > button > svg {

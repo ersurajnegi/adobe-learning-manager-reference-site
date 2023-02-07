@@ -27,9 +27,10 @@ governing permissions and limitations under the License.
 }
 .trainingOverviewContainer,
 .trainingOverviewPrequisite {
-  border: 1px solid var(--prime-color-nc4);
+  border: 1px solid var(--prime-color-nc2);
   border-radius: 6px;
   margin-bottom: 20px;
+  background-color: var(--prime-color-white);
 }
 
 .trainingOverviewContainer {
@@ -39,6 +40,7 @@ governing permissions and limitations under the License.
 .trainingPrequisiteLabel {
   margin-bottom: 10px;
   margin-top: 10px;
+  color: var(--prime-color-nc3)
 }
 
 .sectionName {

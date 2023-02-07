@@ -585,25 +585,6 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   return (
     <section className={styles.container}>
-      {showPreviewButton && (
-        <>
-          <button
-            className={`almButton secondary ${styles.commonButton}`}
-            onClick={previewHandler}
-          >
-            {formatMessage({
-              id: `alm.overview.button.preview`,
-            })}
-          </button>
-
-          <div className={styles.textOr}>
-            {formatMessage({
-              id: `alm.overview.text.or`,
-            })}
-          </div>
-        </>
-      )}
-
       <div className={styles.actionContainer}>
         {action === "registerInterest" && (
           <button className={`almButton secondary ${styles.commonButton}`}>
@@ -697,12 +678,35 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
-      <div className={styles.actionContainer}>
-            <button className={styles.bookMark}  onClick={toggle}>
+      {showPreviewButton &&(
+        <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
+          <div className={styles.backgroundButton}>
+          <button
+            className={`${styles.previewButton}`}
+            onClick={previewHandler}
+          >
+            {formatMessage({
+              id: `alm.overview.button.preview`,
+            })}
+          </button>
+          </div>
+          <div className={styles.preBmSeperator}></div>
+          <div className={styles.backgroundButton}>
+          <button className={` ${styles.previewButton}`}  onClick={toggle}>
               {getBookMarkIcon}
               {getBookMarkStatusText}
             </button> 
           </div>
+        </div>
+      )}
+      {!showPreviewButton && (
+         <div className={styles.actionContainer} >
+         <button className={styles.bookMark}  onClick={toggle}>
+             {getBookMarkIcon}
+               {getBookMarkStatusText}
+             </button>
+       </div>
+      )}
 
       {/* Rating Container*/}
       {canShowRating(account, training) && isEnrolled && (

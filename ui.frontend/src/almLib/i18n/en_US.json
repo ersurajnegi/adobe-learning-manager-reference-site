@@ -261,5 +261,6 @@
   "alm.text.author(s)": "Author(s)",
   "alm.text.save": "Save",
   "alm.text.saved": "Saved",
-  "alm.text.noRating.listView": "Rating : NR"
+  "alm.text.noRating.listView": "Rating : NR",
+  "alm.text.resources": "Resources"
 }

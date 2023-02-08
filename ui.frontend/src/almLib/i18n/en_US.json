@@ -59,6 +59,7 @@
   "alm.instance.header.learningProgram.label": "The Learning Path {0}, has the following Course variations.Select one to see further details.",
   "alm.instance.header.certification.label": "The Certification Path {0}, has the following Course variations.Select one to see further details.",
   "alm.instance.name": "Instance Name",
+  "alm.instance.price": "Price",
   "alm.instance.start.date": "Start Date",
   "alm.instance.location": "Location",
   "alm.instance.see.details": "See details",

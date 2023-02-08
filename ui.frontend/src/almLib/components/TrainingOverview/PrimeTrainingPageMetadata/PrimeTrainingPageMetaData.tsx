@@ -155,6 +155,13 @@ const PrimeTrainingPageMetaData: React.FC<{
     </span>
   );
 
+  const typeOfUnEnrollButton =
+    loType === "certification"
+      ? GetTranslation("alm.text.unenroll.certification")
+      : loType === "learningProgram"
+      ? GetTranslation("alm.text.unenroll.learningProgram")
+      : GetTranslation("alm.text.unenroll.course");
+
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
@@ -1133,33 +1140,28 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
-
-        {/* UnEnroll button container */}
-        {showUnenrollButton && (
-          <div className={styles.commonContainer}>
-            <span
-              aria-hidden="true"
-              className={styles.icon}
-              style={{ visibility: "hidden" }}
-            >
-              <Download />
-            </span>
-            <div className={styles.innerContainer}>
-              <a
-                href="javascript:void(0)"
-                className={styles.supplymentaryLoName}
-                onClick={unEnrollConfirmationClickHandler}
-              >
-                {loType === "certification"
-                  ? "Unenroll from certification"
-                  : loType === "learningProgram"
-                  ? "Unenroll from learning Program"
-                  : "Unenroll from course"}
-              </a>
-            </div>
-          </div>
-        )}
       </section>
+
+      {/* UnEnroll button container */}
+      {showUnenrollButton && (
+        <div className={styles.commonContainer}>
+          <span
+            aria-hidden="true"
+            className={styles.icon}
+            style={{ visibility: "hidden" }}
+          >
+            <Download />
+          </span>
+          <div className={styles.bottomContainer}>
+            <button
+              className={`almButton ${styles.unenrollButton}`}
+              onClick={unEnrollConfirmationClickHandler}
+            >
+              {typeOfUnEnrollButton}
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

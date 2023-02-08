@@ -25,9 +25,8 @@ import {
 } from "../../../utils/global";
 import { canShowRating } from "../../../utils/overview";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, formatMap } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import styles from "./PrimeTrainingList.module.css";
 
 const PrimeTrainingList: React.FC<{

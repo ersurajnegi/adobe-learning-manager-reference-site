@@ -19,8 +19,7 @@ import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { getFormattedPrice } from "../../../utils/price";
-import { GetTranslation } from "../../../utils/translationService";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
+import { GetTranslation, formatMap } from "../../../utils/translationService";
 import styles from "./PrimeInstanceItem.module.css";
 
 const PrimeInstanceItem = (props: any) => {

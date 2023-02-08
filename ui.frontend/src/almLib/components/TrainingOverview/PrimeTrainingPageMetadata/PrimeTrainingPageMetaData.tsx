@@ -153,7 +153,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       {isBookMarked?GetTranslation("alm.text.saved"):GetTranslation("alm.text.save")}
     </span>)
   );
-  
+
+  const typeOfUnEnrollButton = (
+    loType === "certification" ? GetTranslation("alm.text.unenroll.certification") : loType==="learningProgram" ? GetTranslation("alm.text.unenroll.learningProgram") : GetTranslation("alm.text.unenroll.course")
+  )
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
@@ -1133,6 +1136,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
+      </section>
+      
         {/* UnEnroll button container */}
         {showUnenrollButton && (
           <div className={styles.commonContainer}>
@@ -1143,22 +1148,15 @@ const PrimeTrainingPageMetaData: React.FC<{
             >
               <Download />
             </span>
-            <div className={styles.innerContainer}>
-              <a
-                href="javascript:void(0)"
-                className={styles.supplymentaryLoName}
+            <div className={styles.bottomContainer}>
+              <button className={`almButton ${styles.unenrollButton}`}
                 onClick={unEnrollConfirmationClickHandler}
               >
-                {loType === "certification"
-                  ? "Unenroll from certification"
-                  : loType === "learningProgram"
-                  ? "Unenroll from learning Program"
-                  : "Unenroll from course"}
-              </a>
+              {typeOfUnEnrollButton}
+              </button>
             </div>
           </div>
         )}
-      </section>
     </section>
   );
 };

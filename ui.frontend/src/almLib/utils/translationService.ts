@@ -376,3 +376,12 @@ const defaultAccountTerminologies = [
     pluralName: "Social",
   },
 ] as PrimeAccountTerminology[];
+
+export const formatMap: any = {
+  Elearning: "alm.catalog.card.self.paced",
+  Activity: "alm.catalog.card.activity",
+  Blended: "alm.catalog.card.blended",
+  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
+  Classroom: "alm.catalog.card.classroom",
+  "Self Paced": "alm.catalog.card.self.paced",
+};

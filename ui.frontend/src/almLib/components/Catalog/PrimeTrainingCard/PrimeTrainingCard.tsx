@@ -21,18 +21,10 @@ import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { getALMConfig, navigateToLogin } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
-import { GetTranslation } from "../../../utils/translationService";
+import { formatMap, GetTranslation } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 
-export const formatMap: any = {
-  Elearning: "alm.catalog.card.self.paced",
-  Activity: "alm.catalog.card.activity",
-  Blended: "alm.catalog.card.blended",
-  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
-  Classroom: "alm.catalog.card.classroom",
-  "Self Paced": "alm.catalog.card.self.paced",
-};
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;

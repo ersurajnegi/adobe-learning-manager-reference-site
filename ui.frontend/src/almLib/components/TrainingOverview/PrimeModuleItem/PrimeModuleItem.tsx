@@ -73,13 +73,13 @@ import {
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  formatMap,
 } from "../../../utils/translationService";
 import {
   cancelUploadFile,
   getUploadInfo,
   uploadFile,
 } from "../../../utils/uploadUtils";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import styles from "./PrimeModuleItem.module.css";
 
 interface ActionMap {
@@ -331,7 +331,7 @@ const PrimeModuleItem: React.FC<{
   const showFileSubmission = () => {
     return isEnrolled && loResource.submissionEnabled;
   };
-  
+
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
     switch (state) {
@@ -677,7 +677,7 @@ const getSessionsTemplate = (
       )}
       {isVC && isEnrolled && (
         <>
-          {loResource.sessionRecordingInfo?.length > 0 && 
+          {loResource.sessionRecordingInfo?.length > 0 && (
             <div className={styles.metadata}>
               <div className={styles.spectrumIcon}>
                 <Link aria-hidden="true" />
@@ -695,20 +695,21 @@ const getSessionsTemplate = (
                     href={loResource.sessionRecordingInfo[0].url}
                     target="_blank"
                     rel="noreferrer"
-                    >
-                      {loResource.sessionRecordingInfo[0].name}
+                  >
+                    {loResource.sessionRecordingInfo[0].name}
                   </a>
                 </span>
 
-                  <span>
-                    {formatMessage({
-                        id: "alm.overview.vc.sessionRecordingPasscode",
-                        defaultMessage: "Passcode",
-                    })}: {loResource.sessionRecordingInfo[0].passcode}
-                  </span>
+                <span>
+                  {formatMessage({
+                    id: "alm.overview.vc.sessionRecordingPasscode",
+                    defaultMessage: "Passcode",
+                  })}
+                  : {loResource.sessionRecordingInfo[0].passcode}
+                </span>
               </div>
             </div>
-          }
+          )}
           <div className={styles.metadata}>
             <div className={styles.spectrumIcon}>
               <Link aria-hidden="true" />
@@ -718,7 +719,7 @@ const getSessionsTemplate = (
               href={resource.location}
               target="_blank"
               rel="noreferrer"
-              >
+            >
               {GetTranslation("alm.overview.vc.url", true)}
             </a>
           </div>

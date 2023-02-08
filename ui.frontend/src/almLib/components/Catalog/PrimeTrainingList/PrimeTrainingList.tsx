@@ -12,16 +12,21 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
 import { ProgressBar } from "@adobe/react-spectrum";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { PrimeAccount, PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMConfig, navigateToLogin } from "../../../utils/global";
+import {
+  getALMAccount,
+  getALMConfig,
+  navigateToLogin,
+} from "../../../utils/global";
+import { canShowRating } from "../../../utils/overview";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
-import { GetTranslation } from "../../../utils/translationService";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
+import { GetTranslation, formatMap } from "../../../utils/translationService";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";
 
 const PrimeTrainingList: React.FC<{
@@ -41,6 +46,19 @@ const PrimeTrainingList: React.FC<{
     cardClickHandler,
   } = useTrainingCard(training);
   const { formatMessage, locale } = useIntl();
+
+  const [account, setAccount] = useState({} as PrimeAccount);
+  const avgRating = training?.rating?.averageRating;
+  const ratingsCount = training?.rating?.ratingsCount;
+
+  const getAccount = async () => {
+    const accountInfo = await getALMAccount();
+    setAccount(accountInfo);
+  };
+
+  useEffect(() => {
+    getAccount();
+  }, []);
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
@@ -182,6 +200,20 @@ const PrimeTrainingList: React.FC<{
           </div>
           <div className={styles.loEnrollmentData}>
             <div className={styles.loEnrollData}>
+              <div className={styles.starRating}>
+                {canShowRating(account, training) ? (
+                  avgRating !== 0 ? (
+                    <ALMStarRating
+                      avgRating={avgRating}
+                      ratingsCount={ratingsCount}
+                    />
+                  ) : (
+                    <p>{GetTranslation("alm.text.noRating.listView")}</p>
+                  )
+                ) : (
+                  ""
+                )}
+              </div>
               {enrollment && type !== JOBAID ? (
                 <>
                   {enrollmentHtml}

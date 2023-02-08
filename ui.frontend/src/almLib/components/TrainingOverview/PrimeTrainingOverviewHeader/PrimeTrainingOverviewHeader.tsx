@@ -20,6 +20,7 @@ import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  formatMap,
 } from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -37,7 +38,6 @@ import { getALMConfig } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 import { getALMAccount } from "../../../utils/global";
 import { PrimeAccount } from "../../../models/PrimeModels";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 
 const PrimeTrainingOverviewHeader: React.FC<{
@@ -70,11 +70,11 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
-   let menuRef = useRef<HTMLInputElement>(null);
+  let menuRef = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState({} as PrimeAccount);
 
   const formatLabel = useMemo(() => {
-    if(training.loType=="course"){
+    if (training.loType == "course") {
       return format ? GetTranslation(`${formatMap[format]}`, true) : "";
     }
   }, [format]);
@@ -85,10 +85,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const getBookMarkIcon = (
-    (<span className={styles.bookMarkIcon}>
-      {isBookMarked?<BookmarkSingle />:<BookmarkSingleOutline />}
-    </span>)
-  )
+    <span className={styles.bookMarkIcon}>
+      {isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />}
+    </span>
+  );
 
   const getAccount = async () => {
     const accountInfo = await getALMAccount();
@@ -190,58 +190,56 @@ const PrimeTrainingOverviewHeader: React.FC<{
       );
     }
   };
-  const shareButtonDisplay=()=>{
-    return(
+  const shareButtonDisplay = () => {
+    return (
       <div>
-         <button className={`${styles.shareButton}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.shareIcon}>
-                <Reply />
-              </span>
-              {GetTranslation("alm.text.share")}
+        <button className={`${styles.shareButton}`} onClick={shareHandler}>
+          <span aria-hidden="true" className={styles.shareIcon}>
+            <Reply />
+          </span>
+          {GetTranslation("alm.text.share")}
+        </button>
+        {!showShareMenu && (
+          <button className={`${styles.share}`} onClick={shareHandler}>
+            <span aria-hidden="true" className={styles.xshareIcon}>
+              <Reply />
+            </span>
           </button>
-            {!showShareMenu && (
-              <button className={`${styles.share}`} onClick={shareHandler}>
-                <span aria-hidden="true" className={styles.xshareIcon}>
-                  <Reply />
-                </span>
-              </button>
-            )}
-            {showShareMenu && (
-              <div>
-                <button className={styles.boxButton} onClick={copyURL}>
-                  <span aria-hidden="true" className={styles.urlIcon}>
-                    <Link />
-                  </span>
-                  {GetTranslation("alm.text.shareUrl")}
-                </button>
-                <button className={styles.boxButton} onClick={sendEmail}>
-                  <span aria-hidden="true" className={styles.urlIcon}>
-                    <Email />
-                  </span>
-                  {GetTranslation("alm.text.shareViaEmail")}
-                </button>
-                <button className={`${styles.share}`} onClick={shareHandler}>
-                  <span aria-hidden="true" className={styles.xshareIcon}>
-                    <Close />
-                  </span>
-                </button>
-                <button className={styles.box} onClick={copyURL}>
-                  <span aria-hidden="true" className={styles.xurlIcon}>
-                    <Link />
-                  </span>
-                </button>
-                <button className={styles.box} onClick={sendEmail}>
-                  <span aria-hidden="true" className={styles.xurlIcon}>
-                    <Email />
-                  </span>
-                </button>
-              </div>
-              
-            )}
+        )}
+        {showShareMenu && (
+          <div>
+            <button className={styles.boxButton} onClick={copyURL}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                <Link />
+              </span>
+              {GetTranslation("alm.text.shareUrl")}
+            </button>
+            <button className={styles.boxButton} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                <Email />
+              </span>
+              {GetTranslation("alm.text.shareViaEmail")}
+            </button>
+            <button className={`${styles.share}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.xshareIcon}>
+                <Close />
+              </span>
+            </button>
+            <button className={styles.box} onClick={copyURL}>
+              <span aria-hidden="true" className={styles.xurlIcon}>
+                <Link />
+              </span>
+            </button>
+            <button className={styles.box} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.xurlIcon}>
+                <Email />
+              </span>
+            </button>
+          </div>
+        )}
       </div>
-     
-    )
-  }
+    );
+  };
 
   return (
     <div
@@ -298,10 +296,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
             {getBookMarkIcon}
           </button>
           <div ref={menuRef} className={`${styles.xshare}`}>
-          {shareButtonDisplay()}
+            {shareButtonDisplay()}
+          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 };

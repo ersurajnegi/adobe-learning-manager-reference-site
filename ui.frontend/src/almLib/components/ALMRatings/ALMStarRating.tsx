@@ -86,8 +86,9 @@ const ALMRatingsComponent = (props: ratingProps) => {
 
   const avgRatingStars = () => {
     return template.map((star) => {
+      let i = 0;
       return (
-        <div className={styles.starRating}>
+        <div className={styles.starRating} key={i++}>
           <span>{star}</span>
         </div>
       );

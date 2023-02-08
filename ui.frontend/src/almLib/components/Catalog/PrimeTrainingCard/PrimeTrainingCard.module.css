@@ -11,10 +11,6 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.avgRating {
-  padding-top: 0.6rem;
-}
-
 .listItem {
   /* margin-bottom: 40px;
   padding-left: 20px; */
@@ -100,7 +96,7 @@ governing permissions and limitations under the License.
   letter-spacing: 0;
   background: none;
   cursor: pointer;
-  padding: 0.6rem 0;
+  padding: 4px 0px;
 }
 
 .bottomBar {
@@ -216,9 +212,6 @@ governing permissions and limitations under the License.
 }
 .extraLabel span:first-child:after {
   content: ":";
-}
-.avgRating {
-  padding-top: 0.6rem;
 }
 .progressBarContainer {
   width: 100%;

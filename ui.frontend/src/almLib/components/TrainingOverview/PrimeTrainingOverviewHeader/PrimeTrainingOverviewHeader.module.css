@@ -17,14 +17,9 @@ governing permissions and limitations under the License.
   -moz-transition: height 0.2s;
   -o-transition: height 0.2s;
   transition: height 0.2s;
-  height: 150px;
+  height: 140px;
   width: 100%;
-  background-repeat: repeat-x;
-  background-image: linear-gradient(
-    to right,
-    #000000,
-    rgba(0, 0, 0, 0)
-  ) !important;
+  background-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0));
 }
 .left {
   width: calc(100% - 256px);

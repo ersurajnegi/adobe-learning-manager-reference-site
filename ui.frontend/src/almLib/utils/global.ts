@@ -111,7 +111,10 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
-  const pathname = getWindowObject().location.pathname.indexOf(pagePath) > -1 ? getWindowObject().location.pathname : getWindowObject().location.hash;
+  const pathname =
+    getWindowObject().location.pathname.indexOf(pagePath) > -1
+      ? getWindowObject().location.pathname
+      : getWindowObject().location.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
@@ -287,3 +290,16 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
   );
   (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };
+
+export function getPageAttributes(
+  container: string,
+  pageAttributeName: string
+) {
+  const config = getALMConfig();
+  if (config) {
+    let cssSelector = config.mountingPoints[container];
+    let attributes = getConfigurableAttributes(cssSelector) || {};
+    setALMAttribute(pageAttributeName, attributes);
+    return attributes;
+  }
+}

@@ -74,7 +74,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [account, setAccount] = useState({} as PrimeAccount);
 
   const formatLabel = useMemo(() => {
-    if (training.loType == "course") {
+    if (training.loType === COURSE) {
       return format ? GetTranslation(`${formatMap[format]}`, true) : "";
     }
   }, [format]);

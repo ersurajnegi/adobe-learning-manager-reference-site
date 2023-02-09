@@ -52,13 +52,6 @@ import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
 import styles from "./PrimeTrainingPage.module.css";
 
-const getTrainingOverviewAttributes = (config: PrimeConfig) => {
-  let cssSelector = config.mountingPoints.trainingOverviewPage;
-  let trainingOverviewAttributes = getConfigurableAttributes(cssSelector) || {};
-  setALMAttribute("trainingOverviewAttributes", trainingOverviewAttributes);
-  return trainingOverviewAttributes;
-};
-
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   let trainingOverviewPath = config.trainingOverviewPath;
@@ -93,12 +86,10 @@ const PrimeTrainingPage = (props: any) => {
     updateFileSubmissionUrl,
     updateRating,
     updateBookMark,
+    trainingOverviewAttributes,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
-  const [{ showAuthorInfo, showDescription, showEnrollDeadline }] = useState(
-    () => getTrainingOverviewAttributes(config)
-  );
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
@@ -262,7 +253,7 @@ const PrimeTrainingPage = (props: any) => {
 
           <div className={styles.pageContainer}>
             <div className={styles.left}>
-              {showDescription === "true" && (
+              {trainingOverviewAttributes.showDescription === "true" && (
                 <div
                   dangerouslySetInnerHTML={{
                     __html: richTextOverview || overview || description,
@@ -459,8 +450,10 @@ const PrimeTrainingPage = (props: any) => {
                 trainingInstance={trainingInstance}
                 badge={instanceBadge}
                 instanceSummary={instanceSummary}
-                showAuthorInfo={showAuthorInfo}
-                showEnrollDeadline={showEnrollDeadline}
+                showAuthorInfo={trainingOverviewAttributes.showAuthorInfo}
+                showEnrollDeadline={
+                  trainingOverviewAttributes.showEnrollDeadline
+                }
                 enrollmentHandler={enrollmentHandler}
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}

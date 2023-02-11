@@ -171,7 +171,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
         description: description
       },
     };
-    console.log("sharing to teams:");
     console.log(shareEvent);
     window.parent.postMessage(shareEvent, "*");
   };

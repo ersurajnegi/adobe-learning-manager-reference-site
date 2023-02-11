@@ -158,7 +158,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   const { locale } = useIntl();
 
-  const { name } = useMemo((): PrimeLocalizationMetadata => {
+  const { name, description } = useMemo((): PrimeLocalizationMetadata => {
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
   }, [training.localizedMetadata, locale]);
 
@@ -168,8 +168,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
       data: {
         url: window.location.href,
         name: name,
+        description: description
       },
     };
+    console.log(shareEvent);
     window.parent.postMessage(shareEvent, "*");
   };
 

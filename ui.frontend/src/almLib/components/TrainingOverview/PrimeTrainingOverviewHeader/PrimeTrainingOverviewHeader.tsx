@@ -158,7 +158,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   const { locale } = useIntl();
 
-  const { name } = useMemo((): PrimeLocalizationMetadata => {
+  const { name, description } = useMemo((): PrimeLocalizationMetadata => {
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
   }, [training.localizedMetadata, locale]);
 
@@ -168,8 +168,10 @@ const PrimeTrainingOverviewHeader: React.FC<{
       data: {
         url: window.location.href,
         name: name,
+        description: description
       },
     };
+    console.log(shareEvent);
     window.parent.postMessage(shareEvent, "*");
   };
 
@@ -242,13 +244,12 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   return (
-    <div
+    <div className={styles.header}
       style={
         bannerUrl
-          ? { background: `url(${bannerUrl}) no-repeat center center / cover` }
+          ? { background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat center center / cover` }
           : { backgroundColor: color }
       }
-      className={styles.header}
     >
       <div className={styles.headingContainer}>
         <div className={styles.left}>

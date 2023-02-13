@@ -265,5 +265,6 @@
   "alm.text.resources": "Resources",
   "alm.text.unenroll.certification": "Unenroll from Certification",
   "alm.text.unenroll.learningProgram": "Unenroll from Learning Program",
-  "alm.text.unenroll.course": "Unenroll from Course"
+  "alm.text.unenroll.course": "Unenroll from Course",
+  "alm.text.searchResults": "Showing results for"
 }

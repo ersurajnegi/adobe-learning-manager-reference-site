@@ -23,6 +23,7 @@ governing permissions and limitations under the License.
 }
 .time {
   padding-right: 10px;
+  color:var(--prime-color-nc3);
 }
 
 .loResourceType {

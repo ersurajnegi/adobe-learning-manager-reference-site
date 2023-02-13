@@ -26,6 +26,7 @@ governing permissions and limitations under the License.
   margin-bottom: 10px;
   justify-content: space-between;
   font-size: var(--prime-font-size-14);
+  color: var(--prime-color-nc3);
 }
 
 .metadataContents {

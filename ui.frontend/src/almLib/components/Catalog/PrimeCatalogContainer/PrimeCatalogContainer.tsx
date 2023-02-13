@@ -45,7 +45,7 @@ const PrimeCatalogContainer = (props: any) => {
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>
       <div className={styles.searchAppliedLabel}>
-        Showing results for
+        {GetTranslation("alm.text.searchResults")}
         <div className={styles.searchTextContainer}>
           <span className={styles.searchText}>{query}</span>
           <span className={styles.searchReset} onClick={resetSearch}>

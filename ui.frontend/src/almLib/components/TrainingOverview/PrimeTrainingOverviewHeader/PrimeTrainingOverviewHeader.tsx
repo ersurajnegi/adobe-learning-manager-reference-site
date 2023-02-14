@@ -168,7 +168,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
       data: {
         url: window.location.href,
         name: name,
-        description: description
+        description: description,
       },
     };
     console.log(shareEvent);
@@ -244,16 +244,19 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   return (
-    <div className={styles.header}
+    <div
+      className={styles.header}
       style={
         bannerUrl
-          ? { background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat center center / cover` }
+          ? {
+              background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat center center / cover`,
+            }
           : { backgroundColor: color }
       }
     >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
-          <div className={styles.formatMobile}>{format}</div>
+          <div className={styles.formatMobile}>{formatLabel}</div>
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}

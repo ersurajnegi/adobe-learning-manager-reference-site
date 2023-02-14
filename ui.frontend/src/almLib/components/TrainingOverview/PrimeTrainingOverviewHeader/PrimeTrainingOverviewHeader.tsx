@@ -74,7 +74,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [account, setAccount] = useState({} as PrimeAccount);
 
   const formatLabel = useMemo(() => {
-    if (training.loType == "course") {
+    if (training.loType === COURSE) {
       return format ? GetTranslation(`${formatMap[format]}`, true) : "";
     }
   }, [format]);
@@ -168,7 +168,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
       data: {
         url: window.location.href,
         name: name,
-        description: description
+        description: description,
       },
     };
     console.log(shareEvent);
@@ -244,7 +244,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   return (
-    <div className={styles.header}
+    <div
+      className={styles.header}
       style={
         bannerUrl
           ? { background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat ` }
@@ -253,7 +254,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
-          <div className={styles.formatMobile}>{format}</div>
+          <div className={styles.formatMobile}>{formatLabel}</div>
           <div className={styles.titleBlock}>
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}

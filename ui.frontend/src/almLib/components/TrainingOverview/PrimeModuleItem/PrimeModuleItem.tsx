@@ -667,12 +667,12 @@ const getSessionsTemplate = (
           )}
         </div>
       )}
-      {isVC && resource.vcLocation && (
+      {isVC && resource.roomLocation && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
             <Location aria-hidden="true" />
           </div>
-          <div className={styles.details}>{resource.vcLocation}</div>
+          <div className={styles.details}>{resource.roomLocation}</div>
         </div>
       )}
       {isVC && isEnrolled && (

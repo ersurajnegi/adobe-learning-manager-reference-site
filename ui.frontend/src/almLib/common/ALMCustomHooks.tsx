@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { MaxPrice, PrimeLearningObject } from "..";
+import { MaxPrice, PrimeLearningObject, PrimeUser } from "..";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
   getOrUpdateCatalogFilters,
@@ -19,6 +19,7 @@ import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
   getALMConfig,
+  getALMUser,
   getQueryParamsFromUrl,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
@@ -42,6 +43,9 @@ class ALMCustomHooks implements ICustomHooks {
     sort: string,
     searchText: string
   ) {
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
+
     const catalogAttributes = getALMAttribute("catalogAttributes");
     const params: QueryParams = await getParamsForCatalogApi(filterState);
     params["sort"] = sort;
@@ -56,7 +60,7 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = DEFAULT_SEARCH_SNIPPETTYPE;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["lang"] = getALMConfig().locale;
+      params["lang"] = user.contentLocale || getALMConfig().locale;
     }
     const response = await RestAdapter.get({
       url,
@@ -97,7 +101,7 @@ class ALMCustomHooks implements ICustomHooks {
   //used in alm-teams
   sendLoNotFoundEvent = () => {
     window.postMessage("almLoNotFound");
-  }
+  };
 
   async getTraining(
     id: string,
@@ -110,12 +114,12 @@ class ALMCustomHooks implements ICustomHooks {
         params: params,
       });
       //to-do: remove below if after PAPI-14919 is fixed
-      if(!response || JSON.parse(response as any).data === null) {
+      if (!response || JSON.parse(response as any).data === null) {
         this.sendLoNotFoundEvent();
       }
-    } catch(e: any) {
-      if(e.status === 400) {
-       this.sendLoNotFoundEvent();
+    } catch (e: any) {
+      if (e.status === 400) {
+        this.sendLoNotFoundEvent();
       }
     }
     return JsonApiParse(response).learningObject;
@@ -160,18 +164,19 @@ class ALMCustomHooks implements ICustomHooks {
       }
     }
 
-    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] = await Promise.all([
-      RestAdapter.get({
-        url: `${config.primeApiURL}data?filter.skillName=true`,
-      }),
-      RestAdapter.get({
-        url: `${config.primeApiURL}data?filter.tagName=true`,
-      }),
-      getOrUpdateCatalogFilters(),
-      RestAdapter.get({
-        url: `${config.primeApiURL}data?filter.cityName=true`,
-      }),
-    ]);
+    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] =
+      await Promise.all([
+        RestAdapter.get({
+          url: `${config.primeApiURL}data?filter.skillName=true`,
+        }),
+        RestAdapter.get({
+          url: `${config.primeApiURL}data?filter.tagName=true`,
+        }),
+        getOrUpdateCatalogFilters(),
+        RestAdapter.get({
+          url: `${config.primeApiURL}data?filter.cityName=true`,
+        }),
+      ]);
     const skills = JsonApiParse(skillsPromise)?.data?.names;
     let skillsList = skills?.map((item: string) => ({
       value: item,

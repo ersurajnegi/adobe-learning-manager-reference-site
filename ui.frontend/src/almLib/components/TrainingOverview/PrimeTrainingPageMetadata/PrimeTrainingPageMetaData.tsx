@@ -130,33 +130,37 @@ const PrimeTrainingPageMetaData: React.FC<{
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
-  const [isBookMarked,setIsBookMarked] = useState(training.isBookmarked);
+  const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
-  
-  const toggle = () =>{
+
+  const toggle = () => {
     setIsBookMarked((prevState) => !prevState);
-    updateBookMark(!isBookMarked,training.id);
-  }
-  const getBookMarkIcon=(
-    (<span className={styles.bookMarkIcon}>
-      {isBookMarked?<BookmarkSingle/>:<BookmarkSingleOutline/>}
+    updateBookMark(!isBookMarked, training.id);
+  };
+  const getBookMarkIcon = (
+    <span className={styles.bookMarkIcon}>
+      {isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />}
     </span>
-    )
   );
-  const getBookMarkStatusText =(
-    (<span className={styles.bookMarkText}>
-      {isBookMarked?GetTranslation("alm.text.saved"):GetTranslation("alm.text.save")}
-    </span>)
+  const getBookMarkStatusText = (
+    <span className={styles.bookMarkText}>
+      {isBookMarked
+        ? GetTranslation("alm.text.saved")
+        : GetTranslation("alm.text.save")}
+    </span>
   );
 
-  const typeOfUnEnrollButton = (
-    loType === "certification" ? GetTranslation("alm.text.unenroll.certification") : loType==="learningProgram" ? GetTranslation("alm.text.unenroll.learningProgram") : GetTranslation("alm.text.unenroll.course")
-  )
+  const typeOfUnEnrollButton =
+    loType === "certification"
+      ? GetTranslation("alm.text.unenroll.certification")
+      : loType === "learningProgram"
+      ? GetTranslation("alm.text.unenroll.learningProgram")
+      : GetTranslation("alm.text.unenroll.course");
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
@@ -332,7 +336,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     !trainingInstance.learningObject.enrollment && enrollmentCount !== undefined
       ? true
       : false;
-
 
   const showBadges =
     !trainingInstance.learningObject.enrollment && badge?.badgeUrl;
@@ -681,34 +684,36 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
       </div>
-      {showPreviewButton &&(
-        <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
+      {showPreviewButton && (
+        <div
+          className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}
+        >
           <div className={styles.backgroundButton}>
-          <button
-            className={`${styles.previewButton}`}
-            onClick={previewHandler}
-          >
-            {formatMessage({
-              id: `alm.overview.button.preview`,
-            })}
-          </button>
+            <button
+              className={`${styles.previewButton}`}
+              onClick={previewHandler}
+            >
+              {formatMessage({
+                id: `alm.overview.button.preview`,
+              })}
+            </button>
           </div>
           <div className={styles.preBmSeperator}></div>
           <div className={styles.backgroundButton}>
-          <button className={` ${styles.previewButton}`}  onClick={toggle}>
+            <button className={` ${styles.previewButton}`} onClick={toggle}>
               {getBookMarkIcon}
               {getBookMarkStatusText}
-            </button> 
+            </button>
           </div>
         </div>
       )}
       {!showPreviewButton && (
-         <div className={styles.actionContainer} >
-         <button className={styles.bookMark}  onClick={toggle}>
-             {getBookMarkIcon}
-               {getBookMarkStatusText}
-             </button>
-       </div>
+        <div className={styles.actionContainer}>
+          <button className={styles.bookMark} onClick={toggle}>
+            {getBookMarkIcon}
+            {getBookMarkStatusText}
+          </button>
+        </div>
       )}
 
       {/* Rating Container*/}
@@ -1110,7 +1115,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.innerContainer}>
               <label className={styles.label}>
                 {formatMessage({
-                  id: "sfdsfs",
+                  id: "alm.text.resources",
                   defaultMessage: "Resources",
                 })}
               </label>
@@ -1135,28 +1140,28 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
-
       </section>
-      
-        {/* UnEnroll button container */}
-        {showUnenrollButton && (
-          <div className={styles.commonContainer}>
-            <span
-              aria-hidden="true"
-              className={styles.icon}
-              style={{ visibility: "hidden" }}
+
+      {/* UnEnroll button container */}
+      {showUnenrollButton && (
+        <div className={styles.commonContainer}>
+          <span
+            aria-hidden="true"
+            className={styles.icon}
+            style={{ visibility: "hidden" }}
+          >
+            <Download />
+          </span>
+          <div className={styles.bottomContainer}>
+            <button
+              className={`almButton ${styles.unenrollButton}`}
+              onClick={unEnrollConfirmationClickHandler}
             >
-              <Download />
-            </span>
-            <div className={styles.bottomContainer}>
-              <button className={`almButton ${styles.unenrollButton}`}
-                onClick={unEnrollConfirmationClickHandler}
-              >
               {typeOfUnEnrollButton}
-              </button>
-            </div>
+            </button>
           </div>
-        )}
+        </div>
+      )}
     </section>
   );
 };

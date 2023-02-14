@@ -528,7 +528,7 @@ const PrimeModuleItem: React.FC<{
                   showFileSubmission() &&
                   getFileUploadSection(isClassroomOrVC, submissionState)}
               </span>
-              {/* <span>{durationText}</span> */}
+              <span>{durationText}</span>
             </div>
           </div>
         </div>

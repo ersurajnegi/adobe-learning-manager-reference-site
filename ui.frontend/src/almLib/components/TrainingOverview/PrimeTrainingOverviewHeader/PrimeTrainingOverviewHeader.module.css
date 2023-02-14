@@ -20,6 +20,7 @@ governing permissions and limitations under the License.
   height: 140px;
   width: 100%;
   background-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0));
+  background-size: cover !important;
 }
 .left {
   width: calc(100% - 256px);

@@ -27,9 +27,9 @@ export const convertSecondsToTimeText = (time: number) => {
     return (time % 60)==0 ? GetTranslationReplaced("alm.text.mins",`${Math.floor(time / 60)}`) : GetTranslationReplaced("alm.text.mins",`${Math.floor(time / 60)}`)+" "+GetTranslationReplaced("alm.text.secs",`${(time % 60)}`);
   }
   const hours = Math.floor(time / 3600);
-  const hoursText = hours === 1 ? GetTranslation("alm.text.1hr") : GetTranslationReplaced("alm.text.hrs",`${hours} hrs`);
+  const hoursText = hours === 1 ? GetTranslation("alm.text.1hr") : GetTranslationReplaced("alm.text.hrs",`${hours}`);
   const mins = Math.round((time % 3600) / 60);
-  const minsText = mins === 0 ? "" : mins === 1 ? GetTranslation("alm.text.1min") : GetTranslationReplaced("alm.text.mins",`${mins} mins`);
+  const minsText = mins === 0 ? "" : mins === 1 ? GetTranslation("alm.text.1min") : GetTranslationReplaced("alm.text.mins",`${mins}`);
 
   return `${hoursText} ${minsText}`;
 };

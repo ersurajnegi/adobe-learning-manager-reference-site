@@ -733,7 +733,7 @@ export interface PrimeResource {
   seatLimit: number;
   type: string;
   room: PrimeRoom;
-  vcLocation: string;
+  roomLocation: string;
 }
 
 export interface PrimeRoom {

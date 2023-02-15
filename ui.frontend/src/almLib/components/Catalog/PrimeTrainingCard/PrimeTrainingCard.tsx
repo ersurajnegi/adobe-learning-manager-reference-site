@@ -90,20 +90,24 @@ const PrimeTrainingCard: React.FC<{
     training.loType === JOBAID ? (
       <div>
         <a href="#" role="button" onClick={nameClickHandler}>
-          <div>View job aid</div>
+          <div className={styles.jobAidAction}>
+            {GetTranslation("alm.jobaid.view")}
+          </div>
         </a>
         {isEnrolled ? (
           <a href="#" role="button" onClick={enroll}>
-            <div>{jobAidAddToListMsg}</div>
+            <div className={styles.jobAidAction}>{jobAidAddToListMsg}</div>
           </a>
         ) : (
           <a href="#" role="button" onClick={unenroll}>
-            <div>{jobAidRemoveToListMsg}</div>
+            <div className={styles.jobAidAction}>{jobAidRemoveToListMsg}</div>
           </a>
         )}
         {isEnrolled ? (
           <a href="#" role="button" download>
-            <div>{GetTranslation("alm.text.download")}</div>
+            <div className={styles.jobAidAction}>
+              {GetTranslation("alm.text.download")}
+            </div>
           </a>
         ) : (
           ""

@@ -13,10 +13,13 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isJobaidContentTypeUrl } from "../../../utils/catalog";
 import { useTrainingPage } from "../../../hooks";
 import { useIntl } from "react-intl";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { GetTranslation } from "../../../utils/translationService";
+import { AlertType } from "../../../common/Alert/AlertDialog";
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -30,6 +33,11 @@ export const useJobAids = (
     return training.enrollment ? true : false;
   });
   const [showAlert, setShowAlert] = useState(false);
+  const [almAlert] = useAlert();
+
+  useEffect(() => {
+    setIsEnrolled((prevState) => !prevState);
+  }, [isEnrolled]);
 
   const unenroll = () => {
     unEnrollmentHandler({

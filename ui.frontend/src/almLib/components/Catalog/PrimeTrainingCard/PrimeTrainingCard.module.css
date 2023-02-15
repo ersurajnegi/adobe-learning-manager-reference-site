@@ -23,6 +23,10 @@ a {
   text-decoration: inherit;
 }
 
+.jobAidAction:hover {
+  background-color: blue;
+}
+
 .card {
   height: 205px;
   width: 256px;

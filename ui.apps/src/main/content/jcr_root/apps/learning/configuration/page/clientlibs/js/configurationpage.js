@@ -232,10 +232,26 @@ governing permissions and limitations under the License.
   }
 
   function openRdaTokenPage() {
-    const rdaFetchTokenURL = $("input[name='./configRdaTokenURL']").val();
-    if (rdaFetchTokenURL) {
-      const newWindow = window.open(rdaFetchTokenURL, "_blank");
-      window.focus();
+    const rdaFetchTokenURLConfig = $("input[name='./configRdaTokenURL']").val();
+    if (rdaFetchTokenURLConfig)
+    {
+      let rdaFetchTokenURL = new URL(rdaFetchTokenURLConfig);
+      if (rdaFetchTokenURL) {
+        const almBaseURLConfig = $("input[name='./almBaseURL']").val();
+        if (almBaseURLConfig)
+        {
+          const almBaseURl = new URL(almBaseURLConfig);
+          rdaFetchTokenURL.hostname = almBaseURl.hostname;
+        }
+      
+        const clientId = $("input[name='./clientId']").val();
+        if (clientId)
+        {
+          rdaFetchTokenURL.searchParams.set('client_id', clientId);
+        }
+        const newWindow = window.open(rdaFetchTokenURL, "_blank");
+        window.focus();
+      }
     }
   }
 

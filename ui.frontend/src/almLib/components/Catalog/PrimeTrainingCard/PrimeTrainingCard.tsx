@@ -24,6 +24,8 @@ import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { formatMap, GetTranslation } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
+import { useTrainingPage } from "../../../hooks";
+import { useJobAids } from "../../TrainingOverview/PrimeTrainingPageExtraDetailsJobAids/useJobAids";
 
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
@@ -42,6 +44,24 @@ const PrimeTrainingCard: React.FC<{
     enrollment,
     cardClickHandler,
   } = useTrainingCard(training);
+
+  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
+    useTrainingPage(training.id);
+  const {
+    enroll,
+    unenroll,
+    jobAidAddToListMsg,
+    jobAidRemoveToListMsg,
+    nameClickHandler,
+    isEnrolled,
+    showAlert,
+  } = useJobAids(
+    training,
+    enrollmentHandler,
+    unEnrollmentHandler,
+    jobAidClickHandler
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
   const ratingsCount = training?.rating?.ratingsCount;
@@ -61,6 +81,37 @@ const PrimeTrainingCard: React.FC<{
   ) : (
     ""
   );
+
+  const someApiCall = () => {
+    alert("hii");
+  };
+
+  const jobAidOptions =
+    training.loType === JOBAID ? (
+      <div>
+        <a href="#" role="button" onClick={nameClickHandler}>
+          <div>View job aid</div>
+        </a>
+        {isEnrolled ? (
+          <a href="#" role="button" onClick={enroll}>
+            <div>{jobAidAddToListMsg}</div>
+          </a>
+        ) : (
+          <a href="#" role="button" onClick={unenroll}>
+            <div>{jobAidRemoveToListMsg}</div>
+          </a>
+        )}
+        {isEnrolled ? (
+          <a href="#" role="button" download>
+            <div>{GetTranslation("alm.text.download")}</div>
+          </a>
+        ) : (
+          ""
+        )}
+      </div>
+    ) : (
+      ""
+    );
   const enrollmentHtml = enrollment ? (
     <ProgressBar
       showValueLabel={false}
@@ -163,6 +214,7 @@ const PrimeTrainingCard: React.FC<{
                     ))}
                 </div>
                 <div className={styles.showOnHover}>
+                  {jobAidOptions}
                   {descriptionHtml}
                   {completionDeadline ? (
                     <div className={styles.skillsContainer}>

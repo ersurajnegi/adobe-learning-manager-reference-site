@@ -18,6 +18,10 @@ governing permissions and limitations under the License.
 .listItem * {
   box-sizing: border-box;
 }
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
 
 .card {
   height: 205px;

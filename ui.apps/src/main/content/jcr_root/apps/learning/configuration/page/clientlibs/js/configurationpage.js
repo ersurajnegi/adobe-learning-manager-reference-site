@@ -270,9 +270,9 @@ governing permissions and limitations under the License.
     $(CONFIG_FORM_DONE_ACT_SEL).off("click", handleSubmit).on("click", handleSubmit);
     $(CONFIG_FORM_SAVE_ACT_SEL).off("click", handleSubmit).on("click", handleSubmit);
     $(CONFIG_FORM_CREATE_SEL).filter("button[type='submit']").off("click", handleSubmit).on("click", handleSubmit);
-    $(NOMENCLATURE_BUTTON_SEL).on("click", () => fetchNomenclatureData());
-    $(CONFIG_HELP_BTN_SEL).on("click", () => openHelpxPage());
-    $(CONFIG_RDA_TOKEN_BTN_SEL).on("click", () => openRdaTokenPage());
+    $(NOMENCLATURE_BUTTON_SEL).off("click").on("click", () => fetchNomenclatureData());
+    $(CONFIG_HELP_BTN_SEL).off("click").on("click", () => openHelpxPage());
+    $(CONFIG_RDA_TOKEN_BTN_SEL).off("click").on("click", () => openRdaTokenPage());
   });
 
 })(window, document, jQuery);

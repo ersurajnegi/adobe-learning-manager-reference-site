@@ -66,6 +66,8 @@ const PrimeTrainingCard: React.FC<{
   const { formatMessage, locale } = useIntl();
   const ratingsCount = training?.rating?.ratingsCount;
   const avgRating = training?.rating?.averageRating;
+  const resource = training?.instances[0]?.loResources[0]?.resources[0];
+
 
   const onMouseEnterHandler = () => {
     setIsHovered(true);
@@ -86,15 +88,14 @@ const PrimeTrainingCard: React.FC<{
     alert("hii");
   };
 
-  const jobAidOptions =
-    training.loType === JOBAID ? (
+  const jobAidOptions =  training.loType === JOBAID ? (
       <div>
         <a href="#" role="button" onClick={nameClickHandler}>
           <div className={styles.jobAidAction}>
             {GetTranslation("alm.jobaid.view")}
           </div>
         </a>
-        {isEnrolled ? (
+        {!isEnrolled ? (
           <a href="#" role="button" onClick={enroll}>
             <div className={styles.jobAidAction}>{jobAidAddToListMsg}</div>
           </a>
@@ -103,14 +104,12 @@ const PrimeTrainingCard: React.FC<{
             <div className={styles.jobAidAction}>{jobAidRemoveToListMsg}</div>
           </a>
         )}
-        {isEnrolled ? (
-          <a href="#" role="button" download>
+        {isEnrolled && resource.contentType !== "OTHER" && resource.downloadUrl && (
+          <a href={resource.downloadUrl} role="button" download target="_blank">
             <div className={styles.jobAidAction}>
               {GetTranslation("alm.text.download")}
             </div>
           </a>
-        ) : (
-          ""
         )}
       </div>
     ) : (

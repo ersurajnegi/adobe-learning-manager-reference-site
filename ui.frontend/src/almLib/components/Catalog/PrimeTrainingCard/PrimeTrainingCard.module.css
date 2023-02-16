@@ -21,10 +21,11 @@ governing permissions and limitations under the License.
 a {
   color: inherit;
   text-decoration: inherit;
+  display:block;
 }
 
 .jobAidAction:hover {
-  background-color: blue;
+  background-color:   var(--prime-color-nc2);
 }
 
 .card {

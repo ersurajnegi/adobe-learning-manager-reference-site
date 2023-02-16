@@ -638,13 +638,13 @@ const getSessionsTemplate = (
         </div>
         <div className={styles.details}>{instructorNames}</div>
       </div>
-      {resource.location && !isVC && (
+      {(resource.location || resource.room) && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
             <Location aria-hidden="true" />
           </div>
-          {!resource.room && (
-            <div className={styles.details}>{resource.location}</div>
+          {resource.location && !isVC &&  
+            (<div className={styles.details}> {resource.location}</div>
           )}
           {resource.room && (
             <div className={styles.roomDetails}>

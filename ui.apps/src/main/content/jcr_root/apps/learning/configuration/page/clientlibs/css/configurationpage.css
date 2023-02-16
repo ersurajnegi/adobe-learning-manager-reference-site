@@ -50,7 +50,7 @@ governing permissions and limitations under the License.
     font: normal normal 600 14px/20px Source Sans Pro;
     display: inline-block;
     width: 90%;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 }
 
 #admin-configs-cont .coral-Form-fieldwrapper.config-rda-token-heading,
@@ -62,7 +62,6 @@ governing permissions and limitations under the License.
 .coral-Form-fieldwrapper.config-rda-token-btn {
     display: inline-block;
     float: right;
-    margin-bottom: 25px;
 }
 
 .config-help-btn .coral-Form-fieldlabel,

@@ -62,7 +62,7 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = DEFAULT_SEARCH_SNIPPETTYPE;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["lang"] =  this.isTeamsApp ? getBrowserLocale()  : (user.contentLocale || getALMConfig().locale);
+      params["lang"] = this.isTeamsApp ? getBrowserLocale() : (user.contentLocale || getALMConfig().locale);
     }
     const response = await RestAdapter.get({
       url,

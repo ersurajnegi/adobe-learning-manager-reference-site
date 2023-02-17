@@ -171,7 +171,7 @@ export function ReplaceAccountTerminology(translation: string): string {
   return translation;
 }
 
-export function getBrowserLocale(): string | undefined {
+export function getBrowserLocale(): string {
   let i = 0;
   let language = undefined;
   // support for other well known properties in browsers

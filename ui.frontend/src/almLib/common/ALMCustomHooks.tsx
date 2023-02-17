@@ -25,6 +25,7 @@ import {
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
 import { isCommerceEnabled } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
+import { getBrowserLocale } from "../utils/translationService";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 
@@ -38,6 +39,7 @@ const DEFAULT_SEARCH_INCLUDE =
 
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
+  isTeamsApp = getALMConfig().isTeamsApp;
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -60,7 +62,7 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = DEFAULT_SEARCH_SNIPPETTYPE;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["lang"] = user.contentLocale || getALMConfig().locale;
+      params["lang"] =  this.isTeamsApp ? (getBrowserLocale() || "en_US")  : (user.contentLocale || getALMConfig().locale);
     }
     const response = await RestAdapter.get({
       url,

@@ -406,7 +406,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const showJobAids = training.enrollment && training.supplementaryLOs?.length;
+  const showJobAids = training.supplementaryLOs?.length;
   const showResource = training.supplementaryResources?.length;
   const showUnenrollButton =
     training.enrollment &&
@@ -414,7 +414,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     !(enrollment.progressPercent === 100);
   const showCertificationDeadline =
     training.enrollment && training.enrollment.completionDeadline;
-  const isCertification = loType === "certification";
+  const isCertification = loType === CERTIFICATION;
 
   useEffect(() => {
     const computeIsSynced = async () => {

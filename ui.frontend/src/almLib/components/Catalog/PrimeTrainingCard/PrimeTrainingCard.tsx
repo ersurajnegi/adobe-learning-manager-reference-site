@@ -66,8 +66,6 @@ const PrimeTrainingCard: React.FC<{
   const { formatMessage, locale } = useIntl();
   const ratingsCount = training?.rating?.ratingsCount;
   const avgRating = training?.rating?.averageRating;
-  const resource = training?.instances[0]?.loResources[0]?.resources[0];
-
 
   const onMouseEnterHandler = () => {
     setIsHovered(true);
@@ -77,6 +75,16 @@ const PrimeTrainingCard: React.FC<{
     setIsHovered(false);
   };
 
+  const addJobAid = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    e.stopPropagation();
+    enroll();
+  };
+
+  const removeJobAid = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    e.stopPropagation();
+    unenroll();
+  };
+
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
     <p className={styles.description}>{description}</p>
@@ -84,11 +92,8 @@ const PrimeTrainingCard: React.FC<{
     ""
   );
 
-  const someApiCall = () => {
-    alert("hii");
-  };
-
-  const jobAidOptions =  training.loType === JOBAID ? (
+  const jobAidOptions =
+    training.loType === JOBAID ? (
       <div>
         <a href="#" role="button" onClick={nameClickHandler}>
           <div className={styles.jobAidAction}>
@@ -96,21 +101,49 @@ const PrimeTrainingCard: React.FC<{
           </div>
         </a>
         {!isEnrolled ? (
-          <a href="#" role="button" onClick={enroll}>
+          <a
+            href="#"
+            role="button"
+            onClick={(e) => {
+              addJobAid(e);
+            }}
+          >
             <div className={styles.jobAidAction}>{jobAidAddToListMsg}</div>
           </a>
         ) : (
-          <a href="#" role="button" onClick={unenroll}>
+          <a
+            href="#"
+            role="button"
+            onClick={(e) => {
+              removeJobAid(e);
+            }}
+          >
             <div className={styles.jobAidAction}>{jobAidRemoveToListMsg}</div>
           </a>
         )}
-        {isEnrolled && resource.contentType !== "OTHER" && resource.downloadUrl && (
-          <a href={resource.downloadUrl} role="button" download target="_blank">
-            <div className={styles.jobAidAction}>
-              {GetTranslation("alm.text.download")}
-            </div>
-          </a>
-        )}
+        {isEnrolled &&
+          training.instances![0] !== undefined &&
+          training.instances![0].loResources !== undefined &&
+          training.instances![0].loResources![0].resources !== undefined &&
+          training.instances![0].loResources![0].resources![0].contentType !==
+            "OTHER" &&
+          training.instances![0].loResources![0].resources![0].downloadUrl && (
+            <a
+              href={
+                training.instances![0].loResources![0].resources![0].downloadUrl
+              }
+              role="button"
+              download
+              target="_blank"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <div className={styles.jobAidAction}>
+                {GetTranslation("alm.text.download")}
+              </div>
+            </a>
+          )}
       </div>
     ) : (
       ""
@@ -236,7 +269,7 @@ const PrimeTrainingCard: React.FC<{
                     ""
                   )}
 
-                  {skillsAsString ? (
+                  {type !== JOBAID && skillsAsString ? (
                     <>
                       <div className={styles.skillsContainer}>
                         <span className={styles.skiillsLabel}>

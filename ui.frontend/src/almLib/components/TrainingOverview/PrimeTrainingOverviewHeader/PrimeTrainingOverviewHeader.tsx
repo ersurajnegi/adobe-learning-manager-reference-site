@@ -34,11 +34,15 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { getALMConfig } from "../../../utils/global";
+import { getALMConfig, getALMObject } from "../../../utils/global";
 import { account } from "../../../store/reducers";
 import { getALMAccount } from "../../../utils/global";
 import { PrimeAccount } from "../../../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import {
+  COURSE,
+  LEARNING_PROGRAM,
+  PARENT_PATH_QUERY_PARAM,
+} from "../../../utils/constants";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -243,15 +247,66 @@ const PrimeTrainingOverviewHeader: React.FC<{
     );
   };
 
+  const isParentPathQueryParam = () => {
+    return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
+  };
+
+  const getLoDetails = () => {
+    return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
+  };
+
+  const getLoId = (loDetails: string) => {
+    return loDetails.split("::")[0];
+  };
+
+  const getLoName = (loDetails: string) => {
+    return loDetails.split("::")[1];
+  };
+
+  const navigateToLo = (trainingId: string, index: number) => {
+    let rootParent = index === 0;
+    let parentLoDetails = "";
+    if (!rootParent && isParentPathQueryParam()) {
+      parentLoDetails = getLoDetails()[0];
+    }
+    getALMObject().navigateToTrainingOverviewPage(
+      trainingId,
+      "",
+      parentLoDetails,
+      true
+    );
+  };
+
+  const showParentBreadCrumbs = () => {
+    if (isParentPathQueryParam()) {
+      let loDetailsArray = getLoDetails();
+      return (
+        <div className={styles.breadcrumbParent}>
+          {loDetailsArray.map((loDetails, index) => {
+            return (
+              <a
+                className={styles.breadcrumbLink}
+                onClick={() => navigateToLo(getLoId(loDetails), index)}>
+                {decodeURI(getLoName(loDetails))}
+                {index < loDetailsArray.length - 1 && <span> &gt; </span>}
+              </a>
+            );
+          })}
+        </div>
+      );
+    }
+  };
+
   return (
     <div
       className={styles.header}
       style={
         bannerUrl
-          ? { background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat ` }
+          ? {
+              background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
+            }
           : { backgroundColor: color }
-      }
-    >
+      }>
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{formatLabel}</div>
@@ -259,13 +314,13 @@ const PrimeTrainingOverviewHeader: React.FC<{
             <div className={styles.avgRatingOverviewMobile}>
               {displayAvgStarRating()}
             </div>
+            {showParentBreadCrumbs()}
             <h1
               className={styles.title}
               id={title}
               aria-label={title}
               title={title}
-              data-automationid={title}
-            >
+              data-automationid={title}>
               {title}
             </h1>
             <div className={styles.format}>

@@ -61,7 +61,7 @@ const PrimeTrainingPage = (props: any) => {
     TRAINING_INSTANCE_ID_STR,
   ]);
   let trainingId = pathParams[TRAINING_ID_STR];
-  let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR];
+  let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
 
   const {
     name,
@@ -90,7 +90,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
-
+  const loName = name;
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
@@ -223,8 +223,7 @@ const PrimeTrainingPage = (props: any) => {
         className={styles.submissionLink}
         href={url}
         target="_blank"
-        rel="noreferrer"
-      >
+        rel="noreferrer">
         {getSubmissionFileName(url)}
       </a>
     );
@@ -258,8 +257,7 @@ const PrimeTrainingPage = (props: any) => {
                   dangerouslySetInnerHTML={{
                     __html: richTextOverview || overview || description,
                   }}
-                  className={`${styles.overview} ql-editor`}
-                ></div>
+                  className={`${styles.overview} ql-editor`}></div>
               )}
               {/* <span className={styles.duration}>
                 {formatMessage(
@@ -291,8 +289,7 @@ const PrimeTrainingPage = (props: any) => {
                           id: "alm.removeUpload.label",
                           defaultMessage: "Remove upload",
                         })}
-                        onClick={cancelClickHandler}
-                      >
+                        onClick={cancelClickHandler}>
                         {SOCIAL_CANCEL_SVG()}
                       </button>
                     </div>
@@ -374,6 +371,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  parentLoName={loName}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -395,8 +393,7 @@ const PrimeTrainingPage = (props: any) => {
                   return (
                     <section
                       className={styles.trainingOverviewContainer}
-                      key={index}
-                    >
+                      key={index}>
                       <h3 className={styles.sectionName}>{name}</h3>
                       {!section.mandatory ? (
                         <div>
@@ -438,6 +435,7 @@ const PrimeTrainingPage = (props: any) => {
                         isPreviewEnabled={isPreviewEnabled}
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
+                        parentLoName={loName}
                       />
                     </section>
                   );

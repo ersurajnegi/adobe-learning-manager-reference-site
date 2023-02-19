@@ -40,6 +40,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isprerequisiteLO?: boolean;
   isPreviewEnabled?: boolean;
   isParentLOEnrolled?: boolean;
+  parentLoName?: string;
 }> = (props) => {
   const {
     name,
@@ -53,6 +54,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isprerequisiteLO = false,
     isPreviewEnabled = false,
     isParentLOEnrolled = false,
+    parentLoName,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -76,9 +78,23 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         launchPlayerHandler({ id: training.id });
       }
     } else {
+      let url = window.location.href;
+      let parentLoId = url.split("trainingId/")[1];
+      parentLoId = parentLoId.substring(
+        0,
+        parentLoId.indexOf("/") > -1
+          ? parentLoId.indexOf("/")
+          : parentLoId.indexOf("?") > -1
+          ? parentLoId.indexOf("?")
+          : parentLoId.length
+      );
+      let parentLoDetails = parentLoName
+        ? parentLoId + "::" + parentLoName
+        : "";
       getALMObject().navigateToTrainingOverviewPage(
         training.id,
-        trainingInstance.id
+        trainingInstance.id,
+        parentLoDetails
       );
     }
   };
@@ -97,8 +113,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-      onClick={onClickHandler}
-    >
+      onClick={onClickHandler}>
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>
@@ -154,8 +169,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           <a
             aria-label={name}
             className={styles.title}
-            href={"javascript:void(0)"}
-          >
+            href={"javascript:void(0)"}>
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

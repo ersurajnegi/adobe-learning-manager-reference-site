@@ -191,6 +191,7 @@ governing permissions and limitations under the License.
   display: none;
 }
 .breadcrumbParent {
+  display: flex;
   position: absolute;
   margin-top: 5px;
 }

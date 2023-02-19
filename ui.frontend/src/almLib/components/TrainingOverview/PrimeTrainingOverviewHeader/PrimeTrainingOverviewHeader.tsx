@@ -288,7 +288,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
                 className={styles.breadcrumbLink}
                 onClick={() => navigateToLo(getLoId(loDetails), index)}>
                 {decodeURI(getLoName(loDetails))}
-                {index < loDetailsArray.length - 1 && <span> &gt; </span>}
+                {index < loDetailsArray.length - 1 && <span>&gt;</span>}
               </a>
             );
           })}

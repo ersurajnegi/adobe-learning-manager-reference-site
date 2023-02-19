@@ -261,12 +261,12 @@ const PrimeTrainingPage = (props: any) => {
                   className={`${styles.overview} ql-editor`}
                 ></div>
               )}
-              <span className={styles.duration}>
+              {/* <span className={styles.duration}>
                 {formatMessage(
                   { id: "alm.overview.total.duration" },
                   { 0: convertSecondsToTimeText(training.duration) }
                 )}
-              </span>
+              </span> */}
 
               {showCertProof() && (
                 <>

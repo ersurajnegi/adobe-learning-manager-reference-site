@@ -54,6 +54,7 @@ export interface PrimeConfig {
     [key: string]: string;
   };
   themeData: PrimeThemeData;
+  isTeamsApp: boolean;
 }
 
 export interface ALM {

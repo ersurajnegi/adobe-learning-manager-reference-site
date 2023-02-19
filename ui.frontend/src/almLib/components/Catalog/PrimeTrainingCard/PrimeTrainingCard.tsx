@@ -25,7 +25,7 @@ import { formatMap, GetTranslation } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 import { useTrainingPage } from "../../../hooks";
-import { useJobAids } from "../../TrainingOverview/PrimeTrainingPageExtraDetailsJobAids/useJobAids";
+import { useJobAids } from "../../../hooks/useJobAids";
 
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;

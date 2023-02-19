@@ -35,6 +35,7 @@ const PrimeCourseItemContainer: React.FC<{
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  parentLoName: string;
 }> = (props) => {
   const {
     training,
@@ -44,6 +45,7 @@ const PrimeCourseItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
+    parentLoName,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -54,14 +56,10 @@ const PrimeCourseItemContainer: React.FC<{
   const { locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
-  const {
-    name,
-    description,
-    overview,
-    richTextOverview,
-  } = useMemo((): PrimeLocalizationMetadata => {
-    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-  }, [training.localizedMetadata, locale]);
+  const { name, description, overview, richTextOverview } =
+    useMemo((): PrimeLocalizationMetadata => {
+      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+    }, [training.localizedMetadata, locale]);
 
   const noOfModules = filterLoReourcesBasedOnResourceType(
     trainingInstance,
@@ -82,6 +80,7 @@ const PrimeCourseItemContainer: React.FC<{
         showMandatoryLabel={showMandatoryLabel}
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
+        parentLoName={parentLoName}
       />
       {!isCollapsed && (
         <PrimeCourseOverview

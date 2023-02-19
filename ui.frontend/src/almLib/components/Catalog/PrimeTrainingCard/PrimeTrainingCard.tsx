@@ -24,6 +24,8 @@ import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { formatMap, GetTranslation } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
+import { useTrainingPage } from "../../../hooks";
+import { useJobAids } from "../../../hooks/useJobAids";
 
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
@@ -42,6 +44,24 @@ const PrimeTrainingCard: React.FC<{
     enrollment,
     cardClickHandler,
   } = useTrainingCard(training);
+
+  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
+    useTrainingPage(training.id);
+  const {
+    enroll,
+    unenroll,
+    jobAidAddToListMsg,
+    jobAidRemoveToListMsg,
+    nameClickHandler,
+    isEnrolled,
+    showAlert,
+  } = useJobAids(
+    training,
+    enrollmentHandler,
+    unEnrollmentHandler,
+    jobAidClickHandler
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
   const ratingsCount = training?.rating?.ratingsCount;
@@ -55,12 +75,79 @@ const PrimeTrainingCard: React.FC<{
     setIsHovered(false);
   };
 
+  const addJobAid = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    e.stopPropagation();
+    enroll();
+  };
+
+  const removeJobAid = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+    e.stopPropagation();
+    unenroll();
+  };
+
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
     <p className={styles.description}>{description}</p>
   ) : (
     ""
   );
+
+  const jobAidOptions =
+    training.loType === JOBAID ? (
+      <div>
+        <a href="#" role="button" onClick={nameClickHandler}>
+          <div className={styles.jobAidAction}>
+            {GetTranslation("alm.jobaid.view")}
+          </div>
+        </a>
+        {!isEnrolled ? (
+          <a
+            href="#"
+            role="button"
+            onClick={(e) => {
+              addJobAid(e);
+            }}
+          >
+            <div className={styles.jobAidAction}>{jobAidAddToListMsg}</div>
+          </a>
+        ) : (
+          <a
+            href="#"
+            role="button"
+            onClick={(e) => {
+              removeJobAid(e);
+            }}
+          >
+            <div className={styles.jobAidAction}>{jobAidRemoveToListMsg}</div>
+          </a>
+        )}
+        {isEnrolled &&
+          training.instances![0] !== undefined &&
+          training.instances![0].loResources !== undefined &&
+          training.instances![0].loResources![0].resources !== undefined &&
+          training.instances![0].loResources![0].resources![0].contentType !==
+            "OTHER" &&
+          training.instances![0].loResources![0].resources![0].downloadUrl && (
+            <a
+              href={
+                training.instances![0].loResources![0].resources![0].downloadUrl
+              }
+              role="button"
+              download
+              target="_blank"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <div className={styles.jobAidAction}>
+                {GetTranslation("alm.text.download")}
+              </div>
+            </a>
+          )}
+      </div>
+    ) : (
+      ""
+    );
   const enrollmentHtml = enrollment ? (
     <ProgressBar
       showValueLabel={false}
@@ -163,6 +250,7 @@ const PrimeTrainingCard: React.FC<{
                     ))}
                 </div>
                 <div className={styles.showOnHover}>
+                  {jobAidOptions}
                   {descriptionHtml}
                   {completionDeadline ? (
                     <div className={styles.skillsContainer}>
@@ -181,7 +269,7 @@ const PrimeTrainingCard: React.FC<{
                     ""
                   )}
 
-                  {skillsAsString ? (
+                  {type !== JOBAID && skillsAsString ? (
                     <>
                       <div className={styles.skillsContainer}>
                         <span className={styles.skiillsLabel}>

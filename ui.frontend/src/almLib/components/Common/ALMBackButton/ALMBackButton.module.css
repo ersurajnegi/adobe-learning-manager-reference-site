@@ -51,6 +51,6 @@ governing permissions and limitations under the License.
     right: 2px;
     margin-right: 10px;
     width: 22px;
-    max-height: 22px;
+    max-height: 22px !important;
   }
 }

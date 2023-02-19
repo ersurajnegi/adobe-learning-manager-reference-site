@@ -19,7 +19,11 @@ governing permissions and limitations under the License.
   transition: height 0.2s;
   height: 140px;
   width: 100%;
-  background-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0));
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1),
+    rgba(0, 0, 0, 0)
+  );
   background-size: cover !important;
 }
 .left {
@@ -183,11 +187,17 @@ governing permissions and limitations under the License.
 .formatMobile {
   display: none;
 }
-.bookMark{
+.bookMark {
   display: none;
 }
-
-
+.breadcrumbParent {
+  position: absolute;
+  margin-top: 5px;
+}
+.breadcrumbLink {
+  color: var(--prime-color-white);
+  cursor: pointer;
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -287,8 +297,6 @@ governing permissions and limitations under the License.
     display: none;
   }
 
-
-
   .left {
     width: 100%;
   }
@@ -336,6 +344,8 @@ governing permissions and limitations under the License.
     height: 20px;
     fill: var(--prime-color-white);
     stroke: var(--prime-color-white);
-
+  }
+  .breadcrumbParent {
+    display: none;
   }
 }

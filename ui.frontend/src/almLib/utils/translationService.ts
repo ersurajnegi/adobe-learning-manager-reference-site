@@ -102,6 +102,10 @@ export function SetupTranslations(translations: string): void {
   _translations = JSON.parse(translations);
 }
 
+export function isTranslated(val: string): boolean {
+  return !pluralPrefix.test(val) && !singularPrefix.test(val);
+}
+
 export function GetTranslation(
   key: string,
   replaceAccountTerminology = false

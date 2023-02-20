@@ -72,6 +72,10 @@ a.details {
   text-decoration: none;
 }
 
+.roomDetails {
+  overflow: hidden;
+}
+
 .icon {
   display: flex;
   padding: 10px;
@@ -210,7 +214,6 @@ a.details {
     width: 100%;
     display: flex;
   }
-
 
   .progressArea {
     width: 175px;

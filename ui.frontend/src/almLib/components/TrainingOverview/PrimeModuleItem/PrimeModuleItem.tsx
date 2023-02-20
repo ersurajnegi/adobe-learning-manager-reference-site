@@ -433,7 +433,8 @@ const PrimeModuleItem: React.FC<{
           href={submissionUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}>
+          onClick={(event: any) => stopClickPropagation(event)}
+        >
           {getSubmissionFileName(submissionUrl)}
         </a>
         {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
@@ -456,7 +457,8 @@ const PrimeModuleItem: React.FC<{
           data-test={loResource.id}
           onClick={itemClickHandler}
           onKeyDown={keyDownHandler}
-          role="button">
+          role="button"
+        >
           <div className={styles.icon} aria-hidden="true">
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
@@ -516,7 +518,8 @@ const PrimeModuleItem: React.FC<{
                         id: "alm.removeUpload.label",
                         defaultMessage: "Remove upload",
                       })}
-                      onClick={cancelClickHandler}>
+                      onClick={cancelClickHandler}
+                    >
                       {SOCIAL_CANCEL_SVG()}
                     </button>
                   </div>
@@ -635,51 +638,6 @@ const getSessionsTemplate = (
         </div>
         <div className={styles.details}>{instructorNames}</div>
       </div>
-      {resource.room && (
-        <div className={styles.metadata}>
-          <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
-          </div>
-          <div className={styles.roomDetails}>
-            <div className={styles.details}>{resource.room.roomName}</div>
-            <div className={styles.details}>{resource.room.roomInfo}</div>
-            <div className={styles.details}>{resource.room.city}</div>
-            {resource.room.url && (
-              <div className={styles.details}>
-                <a
-                  className={styles.roomUrl}
-                  href={resource.room.url}
-                  target="_blank">
-                  {formatMessage({
-                    id: "alm.overview.locationDetails",
-                    defaultMessage: "Location Details",
-                  })}
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      {!resource.room && (
-        <div className={styles.metadata}>
-          <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
-          </div>
-          <div className={styles.details}>
-            {" "}
-            {resource.roomLocation ||
-              (resource.location && (
-                <>{isVC ? resource.roomLocation : resource.location}</>
-              ))}
-            {!resource.roomLocation &&
-              !resource.location &&
-              formatMessage(
-                { id: "alm.module.instructorName.NotAvailable" },
-                { defaultMessage: "Not Available" }
-              )}
-          </div>
-        </div>
-      )}
       {isVC && isEnrolled && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
@@ -699,7 +657,8 @@ const getSessionsTemplate = (
                     className={styles.details}
                     href={loResource.sessionRecordingInfo[0].url}
                     target="_blank"
-                    rel="noreferrer">
+                    rel="noreferrer"
+                  >
                     {loResource.sessionRecordingInfo[0].name}
                   </a>
                 </span>
@@ -722,11 +681,51 @@ const getSessionsTemplate = (
               className={styles.details}
               href={resource.location}
               target="_blank"
-              rel="noreferrer">
+              rel="noreferrer"
+            >
               {GetTranslation("alm.overview.vc.url", true)}
             </a>
           </div>
         </>
+      )}
+      {(resource.location || resource.room) && (
+        <div className={styles.metadata}>
+          <div className={styles.spectrumIcon}>
+            <Location aria-hidden="true" />
+          </div>
+          {resource.location && !isVC && (
+            <div className={styles.details}> {resource.location}</div>
+          )}
+          {resource.room && (
+            <div className={styles.roomDetails}>
+              <div className={styles.details}>{resource.room.roomName}</div>
+              <div title={resource.room.roomInfo} className={styles.details}>
+                {resource.room.roomInfo}
+              </div>
+              <div className={styles.details}>{resource.room.city}</div>
+              <div className={styles.details}>
+                <a
+                  className={styles.roomUrl}
+                  href={resource.room.url}
+                  target="_blank"
+                >
+                  {formatMessage({
+                    id: "alm.overview.locationDetails",
+                    defaultMessage: "Location Details",
+                  })}
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {isVC && resource.roomLocation && (
+        <div className={styles.metadata}>
+          <div className={styles.spectrumIcon}>
+            <Location aria-hidden="true" />
+          </div>
+          <div className={styles.details}>{resource.roomLocation}</div>
+        </div>
       )}
     </div>
   );

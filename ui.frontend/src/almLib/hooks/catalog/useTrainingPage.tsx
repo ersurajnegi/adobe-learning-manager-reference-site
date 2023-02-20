@@ -77,7 +77,7 @@ export const useTrainingPage = (
 
   useEffect(() => {
     setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
-  }, [trainingOverviewAttributes]);
+  }, [training]);
 
   useEffect(() => {
     if (!trainingId) return;

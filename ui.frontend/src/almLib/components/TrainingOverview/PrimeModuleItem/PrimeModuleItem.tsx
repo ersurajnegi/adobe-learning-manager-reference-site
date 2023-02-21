@@ -688,21 +688,18 @@ const getSessionsTemplate = (
           </div>
         </>
       )}
-      {(resource.location || resource.room) && (
+      {resource.room && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
             <Location aria-hidden="true" />
           </div>
-          {resource.location && !isVC && (
-            <div className={styles.details}> {resource.location}</div>
-          )}
-          {resource.room && (
-            <div className={styles.roomDetails}>
-              <div className={styles.details}>{resource.room.roomName}</div>
-              <div title={resource.room.roomInfo} className={styles.details}>
-                {resource.room.roomInfo}
-              </div>
-              <div className={styles.details}>{resource.room.city}</div>
+          <div className={styles.roomDetails}>
+            <div className={styles.details}>{resource.room.roomName}</div>
+            <div title={resource.room.roomInfo} className={styles.details}>
+              {resource.room.roomInfo}
+            </div>
+            <div className={styles.details}>{resource.room.city}</div>
+            {resource.room.url && (
               <div className={styles.details}>
                 <a
                   className={styles.roomUrl}
@@ -715,16 +712,28 @@ const getSessionsTemplate = (
                   })}
                 </a>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
-      {isVC && resource.roomLocation && (
+      {!resource.room && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
             <Location aria-hidden="true" />
           </div>
-          <div className={styles.details}>{resource.roomLocation}</div>
+          <div className={styles.details}>
+            {" "}
+            {resource.roomLocation ||
+              (resource.location && (
+                <>{isVC ? resource.roomLocation : resource.location}</>
+              ))}
+            {!resource.roomLocation &&
+              !resource.location &&
+              formatMessage(
+                { id: "alm.module.instructorName.NotAvailable" },
+                { defaultMessage: "Not Available" }
+              )}
+          </div>
         </div>
       )}
     </div>

@@ -602,8 +602,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton primary ${styles.commonButton}`}
               onClick={handleEnrollment}
-              disabled={!isSeatAvailable || hasEnrollmentDeadlinePassed}
-            >
+              disabled={!isSeatAvailable || hasEnrollmentDeadlinePassed}>
               {actionText}
             </button>
             {enrollmentDeadlinePassedText}
@@ -616,8 +615,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <>
             <button
               className={`almButton primary ${styles.commonButton}`}
-              onClick={launchPlayerHandler}
-            >
+              onClick={launchPlayerHandler}>
               {actionText}
             </button>
             {waitListText}
@@ -633,8 +631,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 !isTrainingSynced ||
                 !isSeatAvailable ||
                 hasEnrollmentDeadlinePassed
-              }
-            >
+              }>
               {actionText}
             </button>
             {trainingNotAvailableForPurchaseText}
@@ -646,8 +643,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <>
             <button
               className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
+              disabled={true}>
               {actionText}
             </button>
             <div className={styles.mangerPendingApprovalText}>
@@ -663,8 +659,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <>
             <button
               className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
+              disabled={true}>
               {actionText}
             </button>
 
@@ -675,8 +670,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <>
             <button
               className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
+              disabled={true}>
               {actionText}
             </button>
 
@@ -686,13 +680,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
       {showPreviewButton && (
         <div
-          className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}
-        >
+          className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           <div className={styles.backgroundButton}>
             <button
               className={`${styles.previewButton}`}
-              onClick={previewHandler}
-            >
+              onClick={previewHandler}>
               {formatMessage({
                 id: `alm.overview.button.preview`,
               })}
@@ -719,8 +711,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Rating Container*/}
       {canShowRating(account, training) && isEnrolled && (
         <div
-          className={[styles.submitRatingBox, styles.borderContainer].join(" ")}
-        >
+          className={[styles.submitRatingBox, styles.borderContainer].join(
+            " "
+          )}>
           <StarRatingSubmitDialog
             ratingGiven={
               training.enrollment.rating ? training.enrollment.rating : 0
@@ -776,8 +769,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   id: "alm.overview.alternativesAvailable.toolTip",
                   defaultMessage:
                     "You can change the language or the format of the content in the player.",
-                })}
-              ></ALMTooltip>
+                })}></ALMTooltip>
               {alternativesLangAvailable?.map((language) => {
                 return (
                   <div className={styles.altLang} key={language}>
@@ -838,8 +830,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 message={GetTranslation(
                   "alm.text.required.modules.tooltip",
                   true
-                )}
-              ></ALMTooltip>
+                )}></ALMTooltip>
             </div>
           </div>
         )}
@@ -986,8 +977,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.commonContainer}>
             <span
               aria-hidden="true"
-              className={`${styles.icon} ${styles.badge}`}
-            >
+              className={`${styles.icon} ${styles.badge}`}>
               {LEARNER_BADGE_SVG()}
             </span>
             <div className={styles.innerContainer}>
@@ -1128,8 +1118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       className={styles.supplymentaryLoName}
                       target="_blank"
                       rel="noreferrer"
-                      key={item.id}
-                    >
+                      key={item.id}>
                       <span className={styles.resourceName}>{item.name}</span>
                     </a>
                   ) : (
@@ -1148,15 +1137,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           <span
             aria-hidden="true"
             className={styles.icon}
-            style={{ visibility: "hidden" }}
-          >
+            style={{ visibility: "hidden" }}>
             <Download />
           </span>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton ${styles.unenrollButton}`}
-              onClick={unEnrollConfirmationClickHandler}
-            >
+              onClick={unEnrollConfirmationClickHandler}>
               {typeOfUnEnrollButton}
             </button>
           </div>

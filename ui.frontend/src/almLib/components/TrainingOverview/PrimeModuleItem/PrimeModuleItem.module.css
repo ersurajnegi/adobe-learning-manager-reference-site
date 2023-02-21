@@ -196,6 +196,10 @@ a.details {
   padding-left: 10px;
 }
 
+.roomDetails {
+  overflow: hidden;
+}
+
 @media screen and (max-width: 414px) {
   .metaDataContainer {
     display: flex;
@@ -210,7 +214,6 @@ a.details {
     width: 100%;
     display: flex;
   }
-
 
   .progressArea {
     width: 175px;

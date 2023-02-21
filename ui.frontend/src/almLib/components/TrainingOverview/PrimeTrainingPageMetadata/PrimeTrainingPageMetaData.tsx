@@ -210,7 +210,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     : true;
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
-    seatsAvailable > 0 ? (
+    seatLimit && seatsAvailable > 0 ? (
       <p style={{ textAlign: "center" }} className={styles.label}>
         {formatMessage(
           {
@@ -220,6 +220,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </p>
     ) : (
+      seatLimit &&
       seatsAvailable <= 0 && (
         <p style={{ textAlign: "center" }} className={styles.errorText}>
           {formatMessage({

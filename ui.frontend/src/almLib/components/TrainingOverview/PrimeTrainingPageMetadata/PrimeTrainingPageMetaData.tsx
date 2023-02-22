@@ -413,13 +413,62 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showJobAids = training.supplementaryLOs?.length;
   const showResource = training.supplementaryResources?.length;
-  const showUnenrollButton =
+  const canUnenroll =
     training.enrollment &&
     training.unenrollmentAllowed &&
     !(enrollment.progressPercent === 100);
   const showCertificationDeadline =
     training.enrollment && training.enrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
+
+  const enrollmentDeadlineContainer =
+    enrollmentDeadline && showEnrollmentDeadline ? (
+      <>
+        <div className={styles.subtleText}>
+          {GetTranslation(`alm.overview.enrollment.deadline`)}
+          {modifyTime(trainingInstance.enrollmentDeadline, locale)}
+        </div>
+      </>
+    ) : (
+      ""
+    );
+
+  const completionDeadlineContainer = completionDeadline ? (
+    <div className={styles.subtleText}>
+      {GetTranslation(`alm.overview.completion.deadline`)}
+      {/* <div className={styles.label}> */}
+      {loType === CERTIFICATION
+        ? !showCertificationDeadline
+          ? formatMessage(
+              {
+                id: "alm.overview.certification.deadline",
+              },
+              {
+                0: trainingInstance?.completionDeadline?.slice(0, -1),
+              }
+            )
+          : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
+        : modifyTime(trainingInstance.completionDeadline, locale)}
+      {/* </div> */}
+    </div>
+  ) : (
+    ""
+  );
+
+  const unenrollmentDeadlineContainer =
+    unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll ? (
+      <>
+        <div className={styles.subtleText}>
+          {formatMessage({
+            id: "alm.overview.unenrollment.deadline",
+            defaultMessage: "Unenrollment - ",
+          })}
+          {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
+        </div>
+      </>
+    ) : (
+      ""
+    );
 
   useEffect(() => {
     const computeIsSynced = async () => {
@@ -858,7 +907,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
 
         {/*Deadline container */}
-        {(showEnrollmentDeadline || showAfterEnrollmentDeadlines) && (
+        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
           <div className={styles.commonContainer}>
             <span aria-hidden="true" className={styles.icon}>
               <Calendar />
@@ -870,70 +919,9 @@ const PrimeTrainingPageMetaData: React.FC<{
                   defaultMessage: "Deadline(s)",
                 })}
               </label>
-              {showEnrollmentDeadline ? (
-                <>
-                  <div className={styles.subtleText}>
-                    {formatMessage({
-                      id: "alm.overview.enrollment.deadline",
-                      defaultMessage: "Enrollment - ",
-                    })}
-                  </div>
-                  <div className={styles.subtleText}>
-                    {modifyTime(trainingInstance.enrollmentDeadline, locale)}
-                  </div>
-                </>
-              ) : (
-                <div className={styles.deadlines}>
-                  {completionDeadline ? (
-                    <div className={styles.subtleText}>
-                      {formatMessage({
-                        id: "alm.overview.completion.deadline",
-                        defaultMessage: "Completion - ",
-                      })}
-
-                      {/* <div className={styles.label}> */}
-                      {loType === CERTIFICATION
-                        ? !showCertificationDeadline
-                          ? formatMessage(
-                              {
-                                id: "alm.overview.certification.deadline",
-                              },
-                              {
-                                0: trainingInstance?.completionDeadline?.slice(
-                                  0,
-                                  -1
-                                ),
-                              }
-                            )
-                          : modifyTime(
-                              showCertificationDeadline,
-                              locale
-                            )?.slice(0, -10)
-                        : modifyTime(
-                            trainingInstance.completionDeadline,
-                            locale
-                          )}
-                      {/* </div> */}
-                    </div>
-                  ) : (
-                    ""
-                  )}
-                  {unenrollmentDeadline ? (
-                    <div className={styles.subtleText}>
-                      {formatMessage({
-                        id: "alm.overview.unenrollment.deadline",
-                        defaultMessage: "Unenrollment - ",
-                      })}
-                      {modifyTime(
-                        trainingInstance.unenrollmentDeadline,
-                        locale
-                      )}
-                    </div>
-                  ) : (
-                    ""
-                  )}
-                </div>
-              )}
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
             </div>
           </div>
         )}
@@ -1051,7 +1039,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {filteredSkills?.map((skill) => {
               return (
-                <div className={styles.skillText} key={skill.name}>
+                <div className={styles.subtleText} key={skill.name}>
                   {skill.name} - {skill.levelName}{" "}
                   {formatMessage(
                     { id: "alm.training.skill.credits" },
@@ -1091,7 +1079,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       <img src={author.avatarUrl} aria-hidden="true" alt="" />
                     </span>
                     <div className={styles.innerContainer}>
-                      <p className={styles.authorName}>{author.name}</p>
+                      <p className={styles.subtleText}>{author.name}</p>
                     </div>
                   </div>
                   {/* <p className={styles.authorName}>{author.bio}</p> */}
@@ -1165,7 +1153,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </section>
 
       {/* UnEnroll button container */}
-      {showUnenrollButton && (
+      {canUnenroll && (
         <div className={styles.commonContainer}>
           <span
             aria-hidden="true"

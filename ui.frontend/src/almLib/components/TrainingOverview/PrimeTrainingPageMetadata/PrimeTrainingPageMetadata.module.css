@@ -25,7 +25,9 @@ governing permissions and limitations under the License.
   padding: 20px;
   margin-bottom: 20px;
 }
-
+.skillsCoveredText{
+  color:var(--prime-color-nc3);
+}
 .crsStsButtonPreBookSection {
   display: flex;
   justify-content: space-between;

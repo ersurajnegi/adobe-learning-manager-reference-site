@@ -36,6 +36,7 @@ governing permissions and limitations under the License.
   padding: 0 7px;
   color: var(--prime-color-nc3);
   font-weight: 600;
+  line-height: 124%;
 }
 
 .tbInfoBox {

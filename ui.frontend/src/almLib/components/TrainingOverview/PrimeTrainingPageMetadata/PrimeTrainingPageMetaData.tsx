@@ -1052,7 +1052,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {filteredSkills?.map((skill) => {
               return (
-                <div className={styles.skillText} key={skill.name}>
+                <div className={`${styles.skillText } ${styles.skillsCoveredText}`} key={skill.name}>
                   {skill.name} - {skill.levelName}{" "}
                   {formatMessage(
                     { id: "alm.training.skill.credits" },
@@ -1066,6 +1066,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Author */}
         {showAuthors && (
           <div className={styles.authorContainer}>
+              <label className={styles.label}>
+                  {GetTranslation("alm.text.author(s)")}
+                </label>
             {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
               return (
                 <div className={styles.authors}>
@@ -1073,9 +1076,6 @@ const PrimeTrainingPageMetaData: React.FC<{
                     {DEFAULT_USER_SVG()}
                   </span>
                   <div className={styles.innerContainer}>
-                    <label className={styles.label}>
-                      {GetTranslation("alm.text.author(s)")}
-                    </label>
                     <p className={styles.authorName}>{legacyAuthorName}</p>
                   </div>
                 </div>
@@ -1084,9 +1084,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             {training.authors?.map((author) => {
               return (
                 <div key={author.id}>
-                  <label className={styles.label}>
-                    {GetTranslation("alm.text.author(s)")}
-                  </label>
                   <div className={styles.authors}>
                     <span aria-hidden="true">
                       <img src={author.avatarUrl} aria-hidden="true" alt="" />

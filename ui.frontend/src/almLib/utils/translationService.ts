@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import { PrimeAccountTerminology } from "../models/PrimeModels";
+import { ENGLISH_LOCALE } from "./constants";
 interface AccountTerminology {
   name_lxpv: string;
   pluralName_lxpv: string;
@@ -22,7 +23,6 @@ const singularRegex = /\|\|\s*(.*?)\s*\|\|/g;
 const pluralPrefix = /\|\|\|/g;
 const singularPrefix = /\|\|/g;
 
-const ENGLISH_LOCALE = "en-US";
 //let _userLocale: string | undefined = undefined;
 let accountTerminologyMap: { [key: string]: AccountTerminology };
 
@@ -100,6 +100,10 @@ export function getPreferredLocalizedMetadata<T>(
 
 export function SetupTranslations(translations: string): void {
   _translations = JSON.parse(translations);
+}
+
+export function isTranslated(val: string): boolean {
+  return !pluralPrefix.test(val) && !singularPrefix.test(val);
 }
 
 export function GetTranslation(

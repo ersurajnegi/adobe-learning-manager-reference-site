@@ -15,6 +15,7 @@ import {
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
+import { ENGLISH_LOCALE } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
@@ -58,11 +59,14 @@ class ALMCustomHooks implements ICustomHooks {
     let url = `${this.primeApiURL}/learningObjects`;
     if (searchText && catalogAttributes?.showSearch === "true") {
       url = `${this.primeApiURL}/search`;
+      params["sort"] = "relevance";
       params["query"] = searchText;
       //TO DO check the include if needed
       params["snippetType"] = DEFAULT_SEARCH_SNIPPETTYPE;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["language"] = this.isTeamsApp ? getBrowserLocale() : (user.contentLocale || getALMConfig().locale);
+      params["language"] = this.isTeamsApp
+        ? getBrowserLocale()
+        : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
     }
     const response = await RestAdapter.get({
       url,

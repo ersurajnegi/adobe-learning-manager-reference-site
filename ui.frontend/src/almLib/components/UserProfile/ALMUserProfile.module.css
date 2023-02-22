@@ -99,15 +99,20 @@ governing permissions and limitations under the License.
   opacity: 1;
   margin: 0 0 10px 0;
 }
-.image .button {
+.image .profileActionButton {
   cursor: pointer;
   color: var(--prime-color-primary);
   font-size: var(--prime-font-size-14);
   font-weight: normal;
 }
-.image .button:hover,
-.image .button:focus,
-.image .button:focus-visible {
+
+.profileActionButton {
+  border: none;
+}
+
+.image .profileActionButton:hover,
+.image .profileActionButton:focus,
+.image .profileActionButton:focus-visible {
   color: var(--prime-color-primary);
   outline: none;
 }
@@ -188,7 +193,7 @@ governing permissions and limitations under the License.
     padding-left: 20px;
   }
 
-  .button .activeFieldsSaveOption {
+  .profileActionButton .activeFieldsSaveOption {
     display: none;
   }
   .userProfileContainer {

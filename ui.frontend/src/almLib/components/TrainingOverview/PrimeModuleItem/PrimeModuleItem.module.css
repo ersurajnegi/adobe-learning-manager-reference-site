@@ -72,10 +72,6 @@ a.details {
   text-decoration: none;
 }
 
-.roomDetails {
-  overflow: hidden;
-}
-
 .icon {
   display: flex;
   padding: 10px;
@@ -198,6 +194,10 @@ a.details {
   width: 35px;
   fill: currentColor;
   padding-left: 10px;
+}
+
+.roomDetails {
+  overflow: hidden;
 }
 
 @media screen and (max-width: 414px) {

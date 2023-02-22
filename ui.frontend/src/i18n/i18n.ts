@@ -11,13 +11,13 @@ governing permissions and limitations under the License.
 */
 
 import outputFileMap from "../.transient/outputFileMap.json";
+import { ENGLISH_LOCALE } from "../almLib/utils/constants";
 import { getALMConfig } from "../almLib/utils/global";
 import { RestAdapter } from "../almLib/utils/restAdapter";
 import {
   SetupTranslations,
   getBrowserLocale,
 } from "../almLib/utils/translationService";
-const ENGLISH_LOCALE = "en-US";
 
 let MANIFEST: Record<string, string> = <any>outputFileMap;
 const GetManifestFile = (key: string) => {

@@ -57,3 +57,4 @@ export const LIST_VIEW = "LIST_VIEW";
 export const HOME = "home";
 export const CATALOG = "catalog";
 export const PARENT_PATH_QUERY_PARAM = "parentPath=";
+export const ENGLISH_LOCALE = "en-US";

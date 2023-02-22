@@ -349,10 +349,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   training.authors?.forEach((author) => {
     legacyAuthorNames.delete(author.name);
   });
-  const showCompletionDeadline =
-    showEnrollDeadline === "true" && trainingInstance.completionDeadline;
 
+  const completionDeadline = trainingInstance.completionDeadline;
+  const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
   const enrollmentDeadline = trainingInstance.enrollmentDeadline;
+
+  const showAfterEnrollmentDeadlines =
+    training.enrollment &&
+    showEnrollDeadline === "true" &&
+    (completionDeadline || unenrollmentDeadline);
   const showEnrollmentDeadline =
     !training.enrollment && trainingInstance.enrollmentDeadline;
 
@@ -759,7 +764,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               <GlobeGrid />
             </span>
             <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
+              <label className={styles.subtleText}>
                 {formatMessage({
                   id: "alm.overview.alternativesAvailable",
                   defaultMessage: "Alternatives Available",
@@ -789,7 +794,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {minimumCriteria.value}
             </span>
             <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
+              <label className={styles.subtleText}>
                 {formatMessage({
                   id: "alm.overview.minimum.completion.criteria",
                   defaultMessage: "Minimum Completion Criteria",
@@ -807,7 +812,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {trainingsCompleted}
             </span>
             <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
+              <label className={styles.subtleText}>
                 {formatMessage({
                   id: "alm.overview.qminimum.completion.criteria",
                   defaultMessage: "Trainings Completed",
@@ -824,7 +829,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {mandatoryModulesCount}
             </span>
             <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
+              <label className={styles.subtleText}>
                 {GetTranslation("alm.text.required.modules", true)}
               </label>
               <ALMTooltip
@@ -843,7 +848,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {coreContentCompleted}
             </span>
             <div className={styles.innerContainer}>
-              <label className={styles.minimumCriteriaLabel}>
+              <label className={styles.subtleText}>
                 {formatMessage({
                   id: "alm.overview.course.core.completed",
                   defaultMessage: "Core Content Completed",
@@ -853,8 +858,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* Enrollment Deadline container */}
-        {showEnrollmentDeadline && (
+        {/*Deadline container */}
+        {(showEnrollmentDeadline || showAfterEnrollmentDeadlines) && (
           <div className={styles.commonContainer}>
             <span aria-hidden="true" className={styles.icon}>
               <Calendar />
@@ -862,46 +867,74 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.innerContainer}>
               <label className={styles.label}>
                 {formatMessage({
-                  id: "alm.overview.enrollment.deadline",
-                  defaultMessage: "Enrollment Deadline",
+                  id: "alm.overview.deadline",
+                  defaultMessage: "Deadline(s)",
                 })}
               </label>
-              <div>
-                {modifyTime(trainingInstance.enrollmentDeadline, locale)}
-              </div>
-            </div>
-          </div>
-        )}
-        {/* Completion Deadline container */}
-        {showCompletionDeadline && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <Calendar />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.overview.completion.deadline",
-                  defaultMessage: "Completion Deadline",
-                })}
-              </label>
-              <div>
-                {loType === CERTIFICATION
-                  ? !showCertificationDeadline
-                    ? formatMessage(
-                        {
-                          id: "alm.overview.certification.deadline",
-                        },
-                        {
-                          0: trainingInstance?.completionDeadline?.slice(0, -1),
-                        }
-                      )
-                    : modifyTime(showCertificationDeadline, locale)?.slice(
-                        0,
-                        -10
-                      )
-                  : modifyTime(trainingInstance.completionDeadline, locale)}
-              </div>
+              {showEnrollmentDeadline ? (
+                <>
+                  <div className={styles.subtleText}>
+                    {formatMessage({
+                      id: "alm.overview.enrollment.deadline",
+                      defaultMessage: "Enrollment - ",
+                    })}
+                  </div>
+                  <div className={styles.subtleText}>
+                    {modifyTime(trainingInstance.enrollmentDeadline, locale)}
+                  </div>
+                </>
+              ) : (
+                <div className={styles.deadlines}>
+                  {completionDeadline ? (
+                    <div className={styles.subtleText}>
+                      {formatMessage({
+                        id: "alm.overview.completion.deadline",
+                        defaultMessage: "Completion - ",
+                      })}
+
+                      {/* <div className={styles.label}> */}
+                      {loType === CERTIFICATION
+                        ? !showCertificationDeadline
+                          ? formatMessage(
+                              {
+                                id: "alm.overview.certification.deadline",
+                              },
+                              {
+                                0: trainingInstance?.completionDeadline?.slice(
+                                  0,
+                                  -1
+                                ),
+                              }
+                            )
+                          : modifyTime(
+                              showCertificationDeadline,
+                              locale
+                            )?.slice(0, -10)
+                        : modifyTime(
+                            trainingInstance.completionDeadline,
+                            locale
+                          )}
+                      {/* </div> */}
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                  {unenrollmentDeadline ? (
+                    <div className={styles.subtleText}>
+                      {formatMessage({
+                        id: "alm.overview.unenrollment.deadline",
+                        defaultMessage: "Unenrollment - ",
+                      })}
+                      {modifyTime(
+                        trainingInstance.unenrollmentDeadline,
+                        locale
+                      )}
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1019,7 +1052,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {filteredSkills?.map((skill) => {
               return (
-                <div className={styles.skillsText} key={skill.name}>
+                <div className={styles.skillText} key={skill.name}>
                   {skill.name} - {skill.levelName}{" "}
                   {formatMessage(
                     { id: "alm.training.skill.credits" },

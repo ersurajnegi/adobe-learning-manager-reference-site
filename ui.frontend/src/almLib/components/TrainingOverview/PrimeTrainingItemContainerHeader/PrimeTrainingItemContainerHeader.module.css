@@ -86,6 +86,11 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-600);
   line-height: 20px;
 }
+
+.disabled {
+  pointer-events: none;
+}
+
 .type {
   font-size: var(--prime-font-size-14);
   line-height: 26px;
@@ -114,7 +119,7 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   max-width: 150px;
   color: var(--prime-color-nc3);
-  font-family: 'source-sans-pro';
+  font-family: "source-sans-pro";
 }
 .authorNames:first-letter {
   text-transform: uppercase;

@@ -89,10 +89,10 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-white);
   align-items: center;
   min-width: 280px !important;
-  font-size: var(--prime-font-size-12);
+  font-size: var(--prime-font-size-14);
   font-weight: 200;
   min-height: 30px;
-  color: var(--prime-color-black);
+  color: var(--prime-color-nc3);
   border-bottom: 0.05rem solid var(--prime-color-nc2);
   float: left;
   text-align: left;

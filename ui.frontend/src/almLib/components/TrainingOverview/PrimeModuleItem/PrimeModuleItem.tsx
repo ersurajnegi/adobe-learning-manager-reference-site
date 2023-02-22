@@ -433,8 +433,7 @@ const PrimeModuleItem: React.FC<{
           href={submissionUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}
-        >
+          onClick={(event: any) => stopClickPropagation(event)}>
           {getSubmissionFileName(submissionUrl)}
         </a>
         {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
@@ -457,8 +456,7 @@ const PrimeModuleItem: React.FC<{
           data-test={loResource.id}
           onClick={itemClickHandler}
           onKeyDown={keyDownHandler}
-          role="button"
-        >
+          role="button">
           <div className={styles.icon} aria-hidden="true">
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
@@ -518,8 +516,7 @@ const PrimeModuleItem: React.FC<{
                         id: "alm.removeUpload.label",
                         defaultMessage: "Remove upload",
                       })}
-                      onClick={cancelClickHandler}
-                    >
+                      onClick={cancelClickHandler}>
                       {SOCIAL_CANCEL_SVG()}
                     </button>
                   </div>
@@ -657,8 +654,7 @@ const getSessionsTemplate = (
                     className={styles.details}
                     href={loResource.sessionRecordingInfo[0].url}
                     target="_blank"
-                    rel="noreferrer"
-                  >
+                    rel="noreferrer">
                     {loResource.sessionRecordingInfo[0].name}
                   </a>
                 </span>
@@ -681,8 +677,7 @@ const getSessionsTemplate = (
               className={styles.details}
               href={resource.location}
               target="_blank"
-              rel="noreferrer"
-            >
+              rel="noreferrer">
               {GetTranslation("alm.overview.vc.url", true)}
             </a>
           </div>
@@ -704,8 +699,7 @@ const getSessionsTemplate = (
                 <a
                   className={styles.roomUrl}
                   href={resource.room.url}
-                  target="_blank"
-                >
+                  target="_blank">
                   {formatMessage({
                     id: "alm.overview.locationDetails",
                     defaultMessage: "Location Details",
@@ -723,16 +717,20 @@ const getSessionsTemplate = (
           </div>
           <div className={styles.details}>
             {" "}
-            {resource.roomLocation ||
-              (resource.location && (
-                <>{isVC ? resource.roomLocation : resource.location}</>
-              ))}
-            {!resource.roomLocation &&
-              !resource.location &&
-              formatMessage(
-                { id: "alm.module.instructorName.NotAvailable" },
-                { defaultMessage: "Not Available" }
-              )}
+            {isVC &&
+              (resource.roomLocation
+                ? resource.roomLocation
+                : formatMessage(
+                    { id: "alm.module.instructorName.NotAvailable" },
+                    { defaultMessage: "Not Available" }
+                  ))}
+            {!isVC &&
+              (resource.location
+                ? resource.location
+                : formatMessage(
+                    { id: "alm.module.instructorName.NotAvailable" },
+                    { defaultMessage: "Not Available" }
+                  ))}
           </div>
         </div>
       )}

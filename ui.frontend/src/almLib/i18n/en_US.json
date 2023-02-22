@@ -242,6 +242,8 @@
   "alm.text.contactAdmin": "Contact Admin",
   "alm.overview.alternativesAvailable": "Alternatives Available",
   "alm.overview.alternativesAvailable.toolTip": "You can change the language or the format of the content in the player.",
+  "alm.overview.label.inProgress": "In Progress",
+  "alm.overview.label.completed": "Completed",
   "alm.text.testout": "||TESTOUT||",
   "alm.text.notes": "Notes",
   "alm.text.prework": "||PREWORK||",

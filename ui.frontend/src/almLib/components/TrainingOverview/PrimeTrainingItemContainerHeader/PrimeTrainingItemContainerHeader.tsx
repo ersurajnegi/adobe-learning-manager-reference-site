@@ -107,9 +107,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
     if (state === "STARTED") {
-      statusText = "In Progress";
+      statusText = formatMessage({
+        id: "alm.overview.label.inProgress",
+        defaultMessage: "In Progress",
+      });
     } else if (state === COMPLETED) {
-      statusText = "Completed";
+      statusText = formatMessage({
+        id: "alm.overview.label.completed",
+        defaultMessage: "Completed",
+      });
     }
   }
   return (

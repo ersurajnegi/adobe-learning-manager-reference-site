@@ -177,6 +177,7 @@ governing permissions and limitations under the License.
 
 .badge svg {
   transform: scale(1.5);
+  fill: var(--prime-icon-color);
 }
 .moduleCompleted {
   font-size: var(--prime-font-size-20);

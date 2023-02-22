@@ -26,6 +26,7 @@ import Visibility from "@spectrum-icons/workflow/Visibility";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { CardBgStyle } from "../../../models/custom";
 import { useEffect, useState } from "react";
+import { debounce } from "../../../utils/catalog";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -78,6 +79,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         launchPlayerHandler({ id: training.id });
       }
     } else {
+      event.target?.classList.add(styles.disabled);
       let url = window.location.href;
       let parentLoId = url.split("trainingId/")[1];
       parentLoId = parentLoId.substring(
@@ -99,6 +101,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     }
   };
 
+  const loClickHandler = debounce(onClickHandler);
+
   let statusText = "";
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
@@ -113,7 +117,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-      onClick={onClickHandler}>
+      onClick={loClickHandler}>
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>

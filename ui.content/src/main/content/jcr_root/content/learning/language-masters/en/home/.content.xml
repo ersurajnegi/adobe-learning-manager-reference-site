@@ -165,7 +165,7 @@
                                 sling:resourceType="learning/components/teaser"
                                 actionsEnabled="true"
                                 descriptionFromPage="false"
-                                fileReference="/content/dam/learning/site/templates/Welcome-1.png"
+                                fileReference="/content/dam/learning/site/news/News-1.png"
                                 textIsRich="true"
                                 titleFromPage="false">
                                 <actions jcr:primaryType="nt:unstructured">
@@ -185,7 +185,7 @@
                                 sling:resourceType="learning/components/teaser"
                                 actionsEnabled="true"
                                 descriptionFromPage="false"
-                                fileReference="/content/dam/learning/site/templates/Welcome-1.png"
+                                fileReference="/content/dam/learning/site/news/News-2.png"
                                 textIsRich="true"
                                 titleFromPage="false">
                                 <actions jcr:primaryType="nt:unstructured">

@@ -75,8 +75,16 @@ export const useTrainingPage = (
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
 
+  const [
+    renderTrainingOverviewAttributes,
+    setRenderTrainingOverviewAttributes,
+  ] = useState(false);
+
   useEffect(() => {
-    setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
+    if (training && !renderTrainingOverviewAttributes) {
+      setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
+      setRenderTrainingOverviewAttributes(true);
+    }
   }, [training]);
 
   useEffect(() => {

@@ -386,6 +386,14 @@ export function parseESResponse(
   return loResponse;
 }
 
+const getIntRating = (rating: string) => {
+  let numRating = 0;
+  if (rating) {
+    numRating = parseInt(rating);
+  }
+  return numRating;
+};
+
 export function parseCommerceResponse(
   response: CommercePrimeLearningObject[],
   filtersFromStorage: any = []
@@ -425,8 +433,8 @@ export function parseCommerceResponse(
     lo.localizedMetadata = [localizedData];
 
     rating = {
-      averageRating: item.almavgrating,
-      ratingsCount: item.almratingscount,
+      averageRating: getIntRating(item.almavgrating),
+      ratingsCount: getIntRating(item.almratingscount),
       id: "",
       _transient: "",
     };

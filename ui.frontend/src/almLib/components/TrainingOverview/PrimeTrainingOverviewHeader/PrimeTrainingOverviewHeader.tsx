@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
+import { checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -35,14 +35,12 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
-import { account } from "../../../store/reducers";
-import { getALMAccount } from "../../../utils/global";
-import { PrimeAccount } from "../../../models/PrimeModels";
 import {
   COURSE,
   LEARNING_PROGRAM,
   PARENT_PATH_QUERY_PARAM,
 } from "../../../utils/constants";
+import { useCanShowRating } from "../../../utils/hooks";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -75,7 +73,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
-  const [account, setAccount] = useState({} as PrimeAccount);
+  const showRating = useCanShowRating(training);
 
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
@@ -93,15 +91,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
       {isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />}
     </span>
   );
-
-  const getAccount = async () => {
-    const accountInfo = await getALMAccount();
-    setAccount(accountInfo);
-  };
-
-  useEffect(() => {
-    getAccount();
-  }, []);
 
   useEffect(() => {
     if (showCopiedUrlMsg) {
@@ -187,7 +176,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const displayAvgStarRating = () => {
-    if (canShowRating(account, training) && avgRating !== 0) {
+    if (showRating && avgRating !== 0) {
       return (
         <ALMStarRating
           avgRating={avgRating}
@@ -286,7 +275,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
             return (
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => navigateToLo(getLoId(loDetails), index)}>
+                onClick={() => navigateToLo(getLoId(loDetails), index)}
+              >
                 {decodeURI(getLoName(loDetails))}
                 {index < loDetailsArray.length - 1 && <span>&gt;</span>}
               </a>
@@ -306,7 +296,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
               background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
             }
           : { backgroundColor: color }
-      }>
+      }
+    >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{formatLabel}</div>
@@ -320,7 +311,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
               id={title}
               aria-label={title}
               title={title}
-              data-automationid={title}>
+              data-automationid={title}
+            >
               {title}
             </h1>
             <div className={styles.format}>
@@ -341,7 +333,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
           )}
         </div>
         <div className={styles.right}>
-          {canShowRating(account, training) && avgRating !== 0 && (
+          {useCanShowRating(training) && avgRating !== 0 && (
             <div className={styles.avgRatingOverview}>
               {displayAvgStarRating()}
               <p className={styles.ratingText}>

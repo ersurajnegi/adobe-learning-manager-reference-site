@@ -315,7 +315,7 @@ a {
   fill: rgba(0, 0, 0, 0.4);
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .listItem {
     width: 100%;
     padding: 0;

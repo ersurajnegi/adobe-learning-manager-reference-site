@@ -18,7 +18,7 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMConfig, navigateToLogin } from "../../../utils/global";
+import { navigateToLogin } from "../../../utils/global";
 import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { formatMap, GetTranslation } from "../../../utils/translationService";
@@ -26,6 +26,7 @@ import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCard.module.css";
 import { useTrainingPage } from "../../../hooks";
 import { useJobAids } from "../../../hooks/useJobAids";
+import { useCanShowRating } from "../../../utils/hooks";
 
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
@@ -312,10 +313,14 @@ const PrimeTrainingCard: React.FC<{
 
             <div className={styles.topBar}>
               <div className={styles.format}>{fomatLabel}</div>
-              <ALMStarRating
-                avgRating={avgRating}
-                ratingsCount={ratingsCount}
-              />
+              {useCanShowRating(training) ? (
+                <ALMStarRating
+                  avgRating={avgRating}
+                  ratingsCount={ratingsCount}
+                />
+              ) : (
+                ""
+              )}
             </div>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import {
-  PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstanceEnrollment,
 } from "../models";
@@ -11,6 +10,7 @@ import {
 } from "./constants";
 import { getALMObject, updateURLParams } from "./global";
 import { COURSE, LEARNING_PROGRAM } from "../utils/constants";
+import { useAccount } from "../hooks/account/useAccount";
 
 export function checkIsEnrolled(
   enrollment: PrimeLearningObjectInstanceEnrollment
@@ -22,16 +22,6 @@ export function checkIsEnrolled(
     enrollment?.state !== WAITING
   );
 }
-
-export const canShowRating = (
-  account: PrimeAccount,
-  training: PrimeLearningObject
-) => {
-  return (
-    (training.loType === LEARNING_PROGRAM || training.loType === COURSE) &&
-    account?.showRating
-  );
-};
 
 export const storeActionInNonLoggedMode = (actionType: string) => {
   if (!getALMObject().isPrimeUserLoggedIn()) {

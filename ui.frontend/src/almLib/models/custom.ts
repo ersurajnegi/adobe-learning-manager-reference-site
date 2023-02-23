@@ -73,12 +73,12 @@ export interface ESPrimeLearningObject {
 
 export interface CommercePrimeLearningObject {
   almauthor: string[];
-  almavgrating: number;
+  almavgrating: string;
   almdeliverytype: string;
   almduration: number;
   almlotype: string;
   almpublishdate: string;
-  almratingscount: number;
+  almratingscount: string;
   almskill: string;
   almstatus: string;
   almtags: string[];

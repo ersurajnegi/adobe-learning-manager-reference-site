@@ -149,7 +149,7 @@ governing permissions and limitations under the License.
   border-bottom: none;
 } */
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .title {
     display: -webkit-box;
     -webkit-line-clamp: 1;

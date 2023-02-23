@@ -28,7 +28,7 @@ governing permissions and limitations under the License.
     width: 1084px;
   }
 }
-@media (max-width: 414px) {
+@media (max-width: 450px) {
   .skillsArea,
   .skillsContainer {
     padding-left: 20px;

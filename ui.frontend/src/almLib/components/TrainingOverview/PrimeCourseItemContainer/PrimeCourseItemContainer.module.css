@@ -91,7 +91,7 @@ governing permissions and limitations under the License.
   justify-content: space-between;
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
     flex-direction: columns;

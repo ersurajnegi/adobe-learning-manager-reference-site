@@ -75,7 +75,7 @@ governing permissions and limitations under the License.
     height: 110px;
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .news-section .news-section-newsItem {
     width: 100%;
     margin: 5px 0;

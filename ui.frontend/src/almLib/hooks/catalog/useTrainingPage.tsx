@@ -79,6 +79,7 @@ export const useTrainingPage = (
     renderTrainingOverviewAttributes,
     setRenderTrainingOverviewAttributes,
   ] = useState(false);
+
   useEffect(() => {
     if (training && !renderTrainingOverviewAttributes) {
       setTrainingOverviewAttributes(updateTrainingOverviewAttributes);

@@ -25,12 +25,7 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
-import {
-  getALMConfig,
-  getALMObject,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
-} from "../../utils/global";
+import { getALMObject } from "../../utils/global";
 import { useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
@@ -56,13 +51,22 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     skillNames,
   } = training;
 
-  const { name, description, overview, richTextOverview } =
-    useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+  const {
+    name,
+    description,
+    overview,
+    richTextOverview,
+  } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+  }, [training.localizedMetadata, locale]);
 
-  const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
-    useCardIcon(training);
+  const {
+    cardIconUrl,
+    color,
+    bannerUrl,
+    cardBgStyle,
+    listThumbnailBgStyle,
+  } = useCardIcon(training);
 
   const computedSkillsName = useMemo(() => {
     if (skillNames!?.length > 0) {
@@ -82,17 +86,9 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);
       if (!activeInstances || activeInstances?.length === 1) {
-        if (getALMConfig().isTeamsApp) {
-          navigateToLoInTeamsApp(training.id);
-        } else {
-          alm.navigateToTrainingOverviewPage(training.id);
-        }
+        alm.navigateToTrainingOverviewPage(training.id);
       } else {
-        if (getALMConfig().isTeamsApp) {
-          navigateToLoInstanceInTeamsApp(training.id);
-        } else {
-          alm.navigateToInstancePage(training.id);
-        }
+        alm.navigateToInstancePage(training.id);
       }
       return;
     }
@@ -120,39 +116,23 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     }
 
     if (training.enrollment) {
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, training.enrollment.loInstance.id);
-      } else {
-        alm.navigateToTrainingOverviewPage(
-          training.id,
-          training.enrollment.loInstance.id
-        );
-      }
+      alm.navigateToTrainingOverviewPage(
+        training.id,
+        training.enrollment.loInstance.id
+      );
       return;
     }
     const activeInstances = getActiveInstances(training);
     if (activeInstances?.length === 1) {
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, activeInstances[0].id);
-      } else {
-        alm.navigateToTrainingOverviewPage(training.id, activeInstances[0].id);
-      }
+      alm.navigateToTrainingOverviewPage(training.id, activeInstances[0].id);
       return;
     }
     if (activeInstances?.length === 0) {
       const defaultInstance = getDefaultIntsance(training);
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, defaultInstance[0]?.id);
-      } else {
-        alm.navigateToTrainingOverviewPage(training.id, defaultInstance[0]?.id);
-      }
+      alm.navigateToTrainingOverviewPage(training.id, defaultInstance[0]?.id);
       return;
     }
-    if (getALMConfig().isTeamsApp) {
-      navigateToLoInstanceInTeamsApp(training.id);
-    } else {
-      alm.navigateToInstancePage(training.id);
-    }
+    alm.navigateToInstancePage(training.id);
   }, [training]);
 
   return {

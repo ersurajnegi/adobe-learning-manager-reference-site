@@ -18,7 +18,6 @@ import User from "@spectrum-icons/workflow/User";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { GetFormattedDate } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
 import { getFormattedPrice } from "../../../utils/price";
 import { GetTranslation, formatMap } from "../../../utils/translationService";
 import styles from "./PrimeInstanceItem.module.css";
@@ -48,7 +47,7 @@ const PrimeInstanceItem = (props: any) => {
   const getInstanceName = () => {
     return (
       <>
-        {getALMConfig().isTeamsApp ? (
+        {props.isTeamsApp ? (
           <a className={styles.instanceName} onClick={selectHandler}>
             {name}
           </a>
@@ -76,7 +75,8 @@ const PrimeInstanceItem = (props: any) => {
             </span>
             <span
               className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <User />
             </span>
             {instructorsName}
@@ -88,7 +88,8 @@ const PrimeInstanceItem = (props: any) => {
           <p className={styles.startDate}>
             <span
               className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <Calendar />
             </span>
             {dateValue}
@@ -101,7 +102,8 @@ const PrimeInstanceItem = (props: any) => {
           <p className={styles.startDate}>
             <span
               className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <Location />
             </span>
             {location}
@@ -113,7 +115,8 @@ const PrimeInstanceItem = (props: any) => {
           <p className={styles.startDate}>
             <span
               className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <Money />
             </span>
             {getFormattedPrice(price)}
@@ -123,7 +126,8 @@ const PrimeInstanceItem = (props: any) => {
       <div className={styles.actionWrapper}>
         <button
           onClick={selectHandler}
-          className={`almButton secondary ${styles.button}`}>
+          className={`almButton secondary ${styles.button}`}
+        >
           {formatMessage({
             id: "alm.instance.see.details",
             defaultMessage: "See details",

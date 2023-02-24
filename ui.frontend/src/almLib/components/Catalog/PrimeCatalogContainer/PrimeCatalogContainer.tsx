@@ -15,7 +15,6 @@ import Filter from "@spectrum-icons/workflow/Filter";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
@@ -44,7 +43,7 @@ const PrimeCatalogContainer = (props: any) => {
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
-  const isTeamsApp = getALMConfig().isTeamsApp;
+  const isTeamsApp = props.isTeamsApp;
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
   )

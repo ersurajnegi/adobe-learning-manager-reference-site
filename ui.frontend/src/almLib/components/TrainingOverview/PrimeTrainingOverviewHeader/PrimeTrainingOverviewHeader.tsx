@@ -34,11 +34,7 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import {
-  getALMConfig,
-  getALMObject,
-  navigateToLoInTeamsApp,
-} from "../../../utils/global";
+import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
   COURSE,
   LEARNING_PROGRAM,
@@ -54,6 +50,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
+  isTeamsApp: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -67,6 +64,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
+    isTeamsApp,
     updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
@@ -171,7 +169,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const shareHandler = () => {
-    if (getALMConfig().isTeamsApp) {
+    if (props.isTeamsApp) {
       return shareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
@@ -260,16 +258,12 @@ const PrimeTrainingOverviewHeader: React.FC<{
     if (!rootParent && isParentPathQueryParam()) {
       parentLoDetails = getLoDetails()[0];
     }
-    if (getALMConfig().isTeamsApp) {
-      navigateToLoInTeamsApp(training.id, "", parentLoDetails, true);
-    } else {
-      getALMObject().navigateToTrainingOverviewPage(
-        trainingId,
-        "",
-        parentLoDetails,
-        true
-      );
-    }
+    getALMObject().navigateToTrainingOverviewPage(
+      trainingId,
+      "",
+      parentLoDetails,
+      true
+    );
   };
 
   const showParentBreadCrumbs = () => {
@@ -281,7 +275,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
             return (
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => navigateToLo(getLoId(loDetails), index)}>
+                onClick={() => navigateToLo(getLoId(loDetails), index)}
+              >
                 {decodeURI(getLoName(loDetails))}
                 {index < loDetailsArray.length - 1 && <span>&gt;</span>}
               </a>
@@ -301,7 +296,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
               background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
             }
           : { backgroundColor: color }
-      }>
+      }
+    >
       <div className={styles.headingContainer}>
         <div className={styles.left}>
           <div className={styles.formatMobile}>{formatLabel}</div>
@@ -315,7 +311,8 @@ const PrimeTrainingOverviewHeader: React.FC<{
               id={title}
               aria-label={title}
               title={title}
-              data-automationid={title}>
+              data-automationid={title}
+            >
               {title}
             </h1>
             <div className={styles.format}>

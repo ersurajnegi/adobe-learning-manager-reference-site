@@ -324,5 +324,5 @@ export function navigateToLoInTeamsApp(
   if (clearParentLoDetails) {
     eventDetails.clearParentLoDetails = clearParentLoDetails;
   }
-  window.parent.postMessage(eventDetails, "*");
+  window.postMessage(eventDetails, "*");
 }

@@ -304,25 +304,3 @@ export function getPageAttributes(
     return attributes;
   }
 }
-
-export function navigateToLoInTeamsApp(
-  trainingId: string,
-  trainingInstanceId?: string,
-  parentLoDetails?: string,
-  clearParentLoDetails?: boolean
-) {
-  let eventDetails: any = {
-    type: "almNavigateToLoInTeamsApp",
-    trainingId: trainingId,
-  };
-  if (trainingInstanceId) {
-    eventDetails.trainingInstanceId = trainingInstanceId;
-  }
-  if (parentLoDetails) {
-    eventDetails.parentLoDetails = parentLoDetails;
-  }
-  if (clearParentLoDetails) {
-    eventDetails.clearParentLoDetails = clearParentLoDetails;
-  }
-  window.postMessage(eventDetails, "*");
-}

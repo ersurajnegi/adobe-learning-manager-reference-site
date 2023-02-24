@@ -104,7 +104,7 @@ governing permissions and limitations under the License.
     padding: 0;
   }
 }
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .headerContainer {
     margin-bottom: 10px;
   }

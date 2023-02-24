@@ -54,7 +54,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
-  isTeamsApp: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -68,7 +67,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-    isTeamsApp,
     updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
@@ -173,7 +171,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const shareHandler = () => {
-    if (props.isTeamsApp) {
+    if (getALMConfig().isTeamsApp) {
       return shareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);

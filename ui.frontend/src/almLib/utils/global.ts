@@ -326,3 +326,11 @@ export function navigateToLoInTeamsApp(
   }
   window.postMessage(eventDetails, "*");
 }
+
+export function navigateToLoInstanceInTeamsApp(trainingId: string) {
+  let eventDetails: any = {
+    type: "almNavigateToLoInstanceInTeamsApp",
+    trainingId: trainingId,
+  };
+  window.postMessage(eventDetails, "*");
+}

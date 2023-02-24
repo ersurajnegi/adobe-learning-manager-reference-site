@@ -28,6 +28,7 @@ import {
 import {
   getALMConfig,
   getALMObject,
+  navigateToLoInstanceInTeamsApp,
   navigateToLoInTeamsApp,
 } from "../../utils/global";
 import { useCardIcon } from "../../utils/hooks";
@@ -87,7 +88,11 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
           alm.navigateToTrainingOverviewPage(training.id);
         }
       } else {
-        alm.navigateToInstancePage(training.id);
+        if (getALMConfig().isTeamsApp) {
+          navigateToLoInstanceInTeamsApp(training.id);
+        } else {
+          alm.navigateToInstancePage(training.id);
+        }
       }
       return;
     }
@@ -143,7 +148,11 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       }
       return;
     }
-    alm.navigateToInstancePage(training.id);
+    if (getALMConfig().isTeamsApp) {
+      navigateToLoInstanceInTeamsApp(training.id);
+    } else {
+      alm.navigateToInstancePage(training.id);
+    }
   }, [training]);
 
   return {

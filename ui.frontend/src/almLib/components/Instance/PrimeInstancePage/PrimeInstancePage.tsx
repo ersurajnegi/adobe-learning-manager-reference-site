@@ -34,6 +34,7 @@ import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
 import { useTrainingPage } from "../../../hooks";
+import { ENGLISH_LOCALE } from "../../../utils/constants";
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
@@ -49,7 +50,7 @@ const PrimeInstancePage = (props: any) => {
   const { formatMessage } = useIntl();
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
-  const locale = getALMObject().getALMConfig().locale;
+  const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
   const {
     isLoading,
     training,

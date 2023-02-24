@@ -9,8 +9,6 @@ import {
   WAITING,
 } from "./constants";
 import { getALMObject, updateURLParams } from "./global";
-import { COURSE, LEARNING_PROGRAM } from "../utils/constants";
-import { useAccount } from "../hooks/account/useAccount";
 
 export function checkIsEnrolled(
   enrollment: PrimeLearningObjectInstanceEnrollment

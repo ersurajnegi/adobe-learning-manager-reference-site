@@ -347,6 +347,9 @@ governing permissions and limitations under the License.
     stroke: var(--prime-color-white);
   }
   .breadcrumbParent {
-    display: none;
+    margin-top: -35px;
+    display: block;
+    position: relative;
+    height: 55px;
   }
 }

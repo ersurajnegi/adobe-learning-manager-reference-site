@@ -246,7 +246,6 @@ const PrimeTrainingPage = (props: any) => {
             showProgressBar={true}
             enrollment={training.enrollment}
             training={training}
-            isTeamsApp={props.isTeamsApp}
             updateBookMark={updateBookMark}
           />
 

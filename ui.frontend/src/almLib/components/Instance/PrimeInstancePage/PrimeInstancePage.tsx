@@ -61,9 +61,7 @@ const PrimeInstancePage = (props: any) => {
     activeInstances,
     selectInstanceHandler,
   } = useInstancePage(trainingId);
-  const {
-    updateBookMark,
-  } = useTrainingPage(trainingId);
+  const { updateBookMark } = useTrainingPage(trainingId);
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -122,7 +120,6 @@ const PrimeInstancePage = (props: any) => {
             title={name}
             bannerUrl={bannerUrl}
             training={training}
-            isTeamsApp={props.isTeamsApp}
             updateBookMark={updateBookMark}
           />
           <section className={styles.pageContainer}>
@@ -155,22 +152,19 @@ const PrimeInstancePage = (props: any) => {
                 <div className={styles.instancesContainer}>
                   <div className={styles.instancesHeaderSection}>
                     <div
-                      className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
-                    >
+                      className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}>
                       {formatMessage({
                         id: "alm.instance.name",
                         defaultMessage: "Instance Name",
                       })}
                       <span
                         onClick={() => applySort("name")}
-                        className={styles.sortIcon}
-                      >
+                        className={styles.sortIcon}>
                         {SORT_ORDER_SVG()}
                       </span>
                     </div>
                     <div
-                      className={`${styles.dateWrapper} ${styles.commonHeader} `}
-                    >
+                      className={`${styles.dateWrapper} ${styles.commonHeader} `}>
                       {formatMessage({
                         id: "alm.instance.start.date",
                         defaultMessage: "Start Date",
@@ -178,14 +172,12 @@ const PrimeInstancePage = (props: any) => {
 
                       <span
                         onClick={() => applySort("date")}
-                        className={styles.sortIcon}
-                      >
+                        className={styles.sortIcon}>
                         {SORT_ORDER_SVG()}
                       </span>
                     </div>
                     <div
-                      className={`${styles.locationWrapper} ${styles.commonHeader}`}
-                    >
+                      className={`${styles.locationWrapper} ${styles.commonHeader}`}>
                       {formatMessage({
                         id: "alm.instance.location",
                         defaultMessage: "Location",
@@ -193,22 +185,19 @@ const PrimeInstancePage = (props: any) => {
 
                       <span
                         onClick={() => applySort("location")}
-                        className={styles.sortIcon}
-                      >
+                        className={styles.sortIcon}>
                         {SORT_ORDER_SVG()}
                       </span>
                     </div>
                     <div
-                      className={`${styles.priceWrapper} ${styles.commonHeader}`}
-                    >
+                      className={`${styles.priceWrapper} ${styles.commonHeader}`}>
                       {formatMessage({
                         id: "alm.instance.price",
                         defaultMessage: "Price",
                       })}
                     </div>
                     <div
-                      className={`${styles.action} ${styles.commonHeader}`}
-                    ></div>
+                      className={`${styles.action} ${styles.commonHeader}`}></div>
                   </div>
                 </div>
                 <ul className={styles.instanceList}>
@@ -224,7 +213,6 @@ const PrimeInstancePage = (props: any) => {
                       selectInstanceHandler={selectInstanceHandler}
                       locale={locale}
                       price={training.price}
-                      isTeamsApp={props.isTeamsApp}
                     />
                   ))}
                 </ul>

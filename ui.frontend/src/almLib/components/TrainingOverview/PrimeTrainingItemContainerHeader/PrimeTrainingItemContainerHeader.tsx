@@ -18,7 +18,11 @@ import {
 } from "../../../models/PrimeModels";
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMObject } from "../../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  navigateToLoInTeamsApp,
+} from "../../../utils/global";
 import { useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
@@ -93,11 +97,19 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       let parentLoDetails = parentLoName
         ? parentLoId + "::" + parentLoName
         : "";
-      getALMObject().navigateToTrainingOverviewPage(
-        training.id,
-        trainingInstance.id,
-        parentLoDetails
-      );
+      if (getALMConfig().isTeamsApp) {
+        navigateToLoInTeamsApp(
+          training.id,
+          trainingInstance.id,
+          parentLoDetails
+        );
+      } else {
+        getALMObject().navigateToTrainingOverviewPage(
+          training.id,
+          trainingInstance.id,
+          parentLoDetails
+        );
+      }
     }
   };
 

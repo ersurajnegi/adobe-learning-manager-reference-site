@@ -14,14 +14,7 @@ import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
 import { Button } from "@adobe/react-spectrum";
 
 import styles from "./ALMBackButton.module.css";
-import { getALMConfig, navigateBackInTeamsApp } from "../../../utils/global";
 
-const backHandler = () => {
-  if (getALMConfig().isTeamsApp) {
-    return navigateBackInTeamsApp();
-  }
-  window.history.back();
-};
 const ALMBackButton = () => {
   const { formatMessage } = useIntl();
   return (
@@ -30,7 +23,7 @@ const ALMBackButton = () => {
         variant="primary"
         isQuiet
         UNSAFE_className={styles.backButton}
-        onPress={backHandler}>
+        onPress={() => window.history.back()}>
         <ChevronLeft></ChevronLeft>
         <span className={styles.buttonLabel}>
           {formatMessage({

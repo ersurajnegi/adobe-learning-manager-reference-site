@@ -340,8 +340,3 @@ export function navigateToLoInstanceInTeamsApp(trainingId: string) {
   eventDetails.trainingId = trainingId;
   sendEvent(eventDetails);
 }
-
-export function navigateBackInTeamsApp() {
-  let eventDetails: any = getEventForTeams("almNavigateBackInTeamsApp");
-  sendEvent(eventDetails);
-}

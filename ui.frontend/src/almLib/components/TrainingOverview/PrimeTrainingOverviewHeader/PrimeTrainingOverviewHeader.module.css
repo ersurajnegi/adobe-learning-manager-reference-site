@@ -199,6 +199,12 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   cursor: pointer;
 }
+.breadcrumbDesktop {
+  display: flex;
+}
+.breadcrumbMobile {
+  display: none;
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -346,10 +352,18 @@ governing permissions and limitations under the License.
     fill: var(--prime-color-white);
     stroke: var(--prime-color-white);
   }
+  .breadcrumbMobile {
+    display: block;
+  }
+  .breadcrumbDesktop {
+    display: none;
+  }
   .breadcrumbParent {
-    margin-top: -35px;
     display: block;
     position: relative;
-    height: 55px;
+    margin-left: 20px;
+  }
+  .breadcrumbLink {
+    color: var(--prime-color-black);
   }
 }

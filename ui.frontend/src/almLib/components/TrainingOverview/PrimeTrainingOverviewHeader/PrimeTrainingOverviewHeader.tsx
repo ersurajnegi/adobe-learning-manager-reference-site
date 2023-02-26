@@ -293,66 +293,71 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   return (
-    <div
-      className={styles.header}
-      style={
-        bannerUrl
-          ? {
-              background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
-            }
-          : { backgroundColor: color }
-      }>
-      <div className={styles.headingContainer}>
-        <div className={styles.left}>
-          <div className={styles.formatMobile}>{formatLabel}</div>
-          <div className={styles.titleBlock}>
-            <div className={styles.avgRatingOverviewMobile}>
-              {displayAvgStarRating()}
+    <>
+      <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
+      <div
+        className={styles.header}
+        style={
+          bannerUrl
+            ? {
+                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
+              }
+            : { backgroundColor: color }
+        }>
+        <div className={styles.headingContainer}>
+          <div className={styles.left}>
+            <div className={styles.formatMobile}>{formatLabel}</div>
+            <div className={styles.titleBlock}>
+              <div className={styles.avgRatingOverviewMobile}>
+                {displayAvgStarRating()}
+              </div>
+              <div className={styles.breadcrumbDesktop}>
+                {showParentBreadCrumbs()}
+              </div>
+              <h1
+                className={styles.title}
+                id={title}
+                aria-label={title}
+                title={title}
+                data-automationid={title}>
+                {title}
+              </h1>
+              <div className={styles.format}>
+                <p>{formatLabel}</p>
+              </div>
             </div>
-            {showParentBreadCrumbs()}
-            <h1
-              className={styles.title}
-              id={title}
-              aria-label={title}
-              title={title}
-              data-automationid={title}>
-              {title}
-            </h1>
-            <div className={styles.format}>
-              <p>{formatLabel}</p>
-            </div>
+            {showProgressBar && checkIsEnrolled(enrollment) && (
+              <div className={styles.progressContainer}>
+                <ProgressBar
+                  showValueLabel={false}
+                  value={enrollment.progressPercent}
+                  UNSAFE_className={styles.progressBar}
+                />
+                <span className={styles.percent}>
+                  {enrollment.progressPercent}%
+                </span>
+              </div>
+            )}
           </div>
-          {showProgressBar && checkIsEnrolled(enrollment) && (
-            <div className={styles.progressContainer}>
-              <ProgressBar
-                showValueLabel={false}
-                value={enrollment.progressPercent}
-                UNSAFE_className={styles.progressBar}
-              />
-              <span className={styles.percent}>
-                {enrollment.progressPercent}%
-              </span>
+          <div className={styles.right}>
+            {useCanShowRating(training) && avgRating !== 0 && (
+              <div className={styles.avgRatingOverview}>
+                {displayAvgStarRating()}
+                <p className={styles.ratingText}>
+                  {GetTranslation("alm.text.ratings")}
+                </p>
+              </div>
+            )}
+            <button className={styles.bookMark} onClick={toggle}>
+              {getBookMarkIcon}
+            </button>
+            <div ref={menuRef} className={`${styles.xshare}`}>
+              {shareButtonDisplay()}
             </div>
-          )}
-        </div>
-        <div className={styles.right}>
-          {useCanShowRating(training) && avgRating !== 0 && (
-            <div className={styles.avgRatingOverview}>
-              {displayAvgStarRating()}
-              <p className={styles.ratingText}>
-                {GetTranslation("alm.text.ratings")}
-              </p>
-            </div>
-          )}
-          <button className={styles.bookMark} onClick={toggle}>
-            {getBookMarkIcon}
-          </button>
-          <div ref={menuRef} className={`${styles.xshare}`}>
-            {shareButtonDisplay()}
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 export default PrimeTrainingOverviewHeader;

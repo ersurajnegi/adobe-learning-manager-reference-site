@@ -130,6 +130,7 @@ const PrimeModuleItem: React.FC<{
   const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
+  const isPreworkModule = loResource.loResourceType === PREWORK;
 
   useEffect(() => {
     if (showCannotSkipDialog) {
@@ -470,7 +471,7 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
               </span>
-            ) : !canPlay ? (
+            ) : (!canPlay && !isPreworkModule) ? (
               <span className={styles.moduleLocked}>
                 <LockClosed aria-hidden="true" />
               </span>

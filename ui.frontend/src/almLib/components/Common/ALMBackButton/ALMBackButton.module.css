@@ -16,7 +16,7 @@ governing permissions and limitations under the License.
   display: none;
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .backContainer {
     display: flex;
     align-items: center;

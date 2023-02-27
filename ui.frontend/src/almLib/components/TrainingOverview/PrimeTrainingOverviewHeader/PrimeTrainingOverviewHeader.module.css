@@ -199,6 +199,12 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   cursor: pointer;
 }
+.breadcrumbDesktop {
+  display: flex;
+}
+.breadcrumbMobile {
+  display: none;
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -211,7 +217,7 @@ governing permissions and limitations under the License.
   }
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .header {
     padding: 0 20px;
   }
@@ -346,7 +352,18 @@ governing permissions and limitations under the License.
     fill: var(--prime-color-white);
     stroke: var(--prime-color-white);
   }
-  .breadcrumbParent {
+  .breadcrumbMobile {
+    display: block;
+  }
+  .breadcrumbDesktop {
     display: none;
+  }
+  .breadcrumbParent {
+    display: block;
+    position: relative;
+    margin-left: 20px;
+  }
+  .breadcrumbLink {
+    color: var(--prime-color-black);
   }
 }

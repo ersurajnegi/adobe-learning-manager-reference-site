@@ -18,7 +18,11 @@ import {
 } from "../../../models/PrimeModels";
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMObject } from "../../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  navigateToLoInTeamsApp,
+} from "../../../utils/global";
 import { useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
@@ -26,6 +30,7 @@ import Visibility from "@spectrum-icons/workflow/Visibility";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { CardBgStyle } from "../../../models/custom";
 import { useEffect, useState } from "react";
+import { debounce } from "../../../utils/catalog";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -78,6 +83,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         launchPlayerHandler({ id: training.id });
       }
     } else {
+      event.target?.classList.add(styles.disabled);
       let url = window.location.href;
       let parentLoId = url.split("trainingId/")[1];
       parentLoId = parentLoId.substring(
@@ -91,21 +97,37 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       let parentLoDetails = parentLoName
         ? parentLoId + "::" + parentLoName
         : "";
-      getALMObject().navigateToTrainingOverviewPage(
-        training.id,
-        trainingInstance.id,
-        parentLoDetails
-      );
+      if (getALMConfig().isTeamsApp) {
+        navigateToLoInTeamsApp(
+          training.id,
+          trainingInstance.id,
+          parentLoDetails
+        );
+      } else {
+        getALMObject().navigateToTrainingOverviewPage(
+          training.id,
+          trainingInstance.id,
+          parentLoDetails
+        );
+      }
     }
   };
+
+  const loClickHandler = debounce(onClickHandler);
 
   let statusText = "";
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
     if (state === "STARTED") {
-      statusText = "In Progress";
+      statusText = formatMessage({
+        id: "alm.overview.label.inProgress",
+        defaultMessage: "In Progress",
+      });
     } else if (state === COMPLETED) {
-      statusText = "Completed";
+      statusText = formatMessage({
+        id: "alm.overview.label.completed",
+        defaultMessage: "Completed",
+      });
     }
   }
   return (
@@ -113,7 +135,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-      onClick={onClickHandler}>
+      onClick={loClickHandler}>
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>

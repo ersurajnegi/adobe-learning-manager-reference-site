@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
+import { checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -34,15 +34,17 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { getALMConfig, getALMObject } from "../../../utils/global";
-import { account } from "../../../store/reducers";
-import { getALMAccount } from "../../../utils/global";
-import { PrimeAccount } from "../../../models/PrimeModels";
+import {
+  getALMConfig,
+  getALMObject,
+  navigateToLoInTeamsApp,
+} from "../../../utils/global";
 import {
   COURSE,
   LEARNING_PROGRAM,
   PARENT_PATH_QUERY_PARAM,
 } from "../../../utils/constants";
+import { useCanShowRating } from "../../../utils/hooks";
 
 const PrimeTrainingOverviewHeader: React.FC<{
   format: string;
@@ -52,7 +54,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
-  isTeamsApp: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -66,7 +67,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-    isTeamsApp,
     updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
@@ -75,7 +75,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
-  const [account, setAccount] = useState({} as PrimeAccount);
+  const showRating = useCanShowRating(training);
 
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
@@ -93,15 +93,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
       {isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />}
     </span>
   );
-
-  const getAccount = async () => {
-    const accountInfo = await getALMAccount();
-    setAccount(accountInfo);
-  };
-
-  useEffect(() => {
-    getAccount();
-  }, []);
 
   useEffect(() => {
     if (showCopiedUrlMsg) {
@@ -180,14 +171,14 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const shareHandler = () => {
-    if (props.isTeamsApp) {
+    if (getALMConfig().isTeamsApp) {
       return shareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
   };
 
   const displayAvgStarRating = () => {
-    if (canShowRating(account, training) && avgRating !== 0) {
+    if (showRating && avgRating !== 0) {
       return (
         <ALMStarRating
           avgRating={avgRating}
@@ -269,12 +260,16 @@ const PrimeTrainingOverviewHeader: React.FC<{
     if (!rootParent && isParentPathQueryParam()) {
       parentLoDetails = getLoDetails()[0];
     }
-    getALMObject().navigateToTrainingOverviewPage(
-      trainingId,
-      "",
-      parentLoDetails,
-      true
-    );
+    if (getALMConfig().isTeamsApp) {
+      navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
+    } else {
+      getALMObject().navigateToTrainingOverviewPage(
+        trainingId,
+        "",
+        parentLoDetails,
+        true
+      );
+    }
   };
 
   const showParentBreadCrumbs = () => {
@@ -298,66 +293,71 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   return (
-    <div
-      className={styles.header}
-      style={
-        bannerUrl
-          ? {
-              background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
-            }
-          : { backgroundColor: color }
-      }>
-      <div className={styles.headingContainer}>
-        <div className={styles.left}>
-          <div className={styles.formatMobile}>{formatLabel}</div>
-          <div className={styles.titleBlock}>
-            <div className={styles.avgRatingOverviewMobile}>
-              {displayAvgStarRating()}
+    <>
+      <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
+      <div
+        className={styles.header}
+        style={
+          bannerUrl
+            ? {
+                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
+              }
+            : { backgroundColor: color }
+        }>
+        <div className={styles.headingContainer}>
+          <div className={styles.left}>
+            <div className={styles.formatMobile}>{formatLabel}</div>
+            <div className={styles.titleBlock}>
+              <div className={styles.avgRatingOverviewMobile}>
+                {displayAvgStarRating()}
+              </div>
+              <div className={styles.breadcrumbDesktop}>
+                {showParentBreadCrumbs()}
+              </div>
+              <h1
+                className={styles.title}
+                id={title}
+                aria-label={title}
+                title={title}
+                data-automationid={title}>
+                {title}
+              </h1>
+              <div className={styles.format}>
+                <p>{formatLabel}</p>
+              </div>
             </div>
-            {showParentBreadCrumbs()}
-            <h1
-              className={styles.title}
-              id={title}
-              aria-label={title}
-              title={title}
-              data-automationid={title}>
-              {title}
-            </h1>
-            <div className={styles.format}>
-              <p>{formatLabel}</p>
-            </div>
+            {showProgressBar && checkIsEnrolled(enrollment) && (
+              <div className={styles.progressContainer}>
+                <ProgressBar
+                  showValueLabel={false}
+                  value={enrollment.progressPercent}
+                  UNSAFE_className={styles.progressBar}
+                />
+                <span className={styles.percent}>
+                  {enrollment.progressPercent}%
+                </span>
+              </div>
+            )}
           </div>
-          {showProgressBar && checkIsEnrolled(enrollment) && (
-            <div className={styles.progressContainer}>
-              <ProgressBar
-                showValueLabel={false}
-                value={enrollment.progressPercent}
-                UNSAFE_className={styles.progressBar}
-              />
-              <span className={styles.percent}>
-                {enrollment.progressPercent}%
-              </span>
+          <div className={styles.right}>
+            {useCanShowRating(training) && avgRating !== 0 && (
+              <div className={styles.avgRatingOverview}>
+                {displayAvgStarRating()}
+                <p className={styles.ratingText}>
+                  {GetTranslation("alm.text.ratings")}
+                </p>
+              </div>
+            )}
+            <button className={styles.bookMark} onClick={toggle}>
+              {getBookMarkIcon}
+            </button>
+            <div ref={menuRef} className={`${styles.xshare}`}>
+              {shareButtonDisplay()}
             </div>
-          )}
-        </div>
-        <div className={styles.right}>
-          {canShowRating(account, training) && avgRating !== 0 && (
-            <div className={styles.avgRatingOverview}>
-              {displayAvgStarRating()}
-              <p className={styles.ratingText}>
-                {GetTranslation("alm.text.ratings")}
-              </p>
-            </div>
-          )}
-          <button className={styles.bookMark} onClick={toggle}>
-            {getBookMarkIcon}
-          </button>
-          <div ref={menuRef} className={`${styles.xshare}`}>
-            {shareButtonDisplay()}
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 export default PrimeTrainingOverviewHeader;

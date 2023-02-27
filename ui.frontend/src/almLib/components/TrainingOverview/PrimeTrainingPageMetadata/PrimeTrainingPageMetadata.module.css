@@ -142,7 +142,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   color: var(--prime-error-color);
   font-weight: var(--prime-font-weight-600);
-  padding-bottom: 5px;
+  padding-top: 5px;
 }
 .subtleText {
   font-size: var(--prime-font-size-14);
@@ -171,7 +171,7 @@ governing permissions and limitations under the License.
 .resourceName {
   display: flex;
   flex-direction: column;
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-nc5);
   word-break: break-all;
 }
 
@@ -244,15 +244,6 @@ governing permissions and limitations under the License.
   margin-bottom: 0;
 }
 
-@media screen and (max-width: 414px) {
-  .container .commonContainer {
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-  }
-  .container .commonContainer:last-child {
-    padding-bottom: 0;
-  }
-}
 .borderContainer {
   border: 1px solid #cacaca;
   border-radius: 4px;
@@ -309,7 +300,14 @@ governing permissions and limitations under the License.
   width: inherit;
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
+  .container .commonContainer {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .container .commonContainer:last-child {
+    padding-bottom: 0;
+  }
   .bookMark {
     display: none;
   }

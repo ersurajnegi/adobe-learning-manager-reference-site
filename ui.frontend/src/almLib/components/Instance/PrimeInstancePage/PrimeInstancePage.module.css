@@ -136,7 +136,7 @@ governing permissions and limitations under the License.
     padding: 0;
   }
 }
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .courseInfoHeader {
     margin: 30px 20px 20px 20px;
     line-height: 20px;

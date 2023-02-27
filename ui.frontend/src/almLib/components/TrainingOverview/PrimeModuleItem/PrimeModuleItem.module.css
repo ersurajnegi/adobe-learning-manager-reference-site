@@ -60,7 +60,6 @@ governing permissions and limitations under the License.
 .details {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--prime-color-nc3);
   font-size: var(--prime-font-size-12);
 }
@@ -194,10 +193,6 @@ a.details {
   width: 35px;
   fill: currentColor;
   padding-left: 10px;
-}
-
-.roomDetails {
-  overflow: hidden;
 }
 
 @media screen and (max-width: 414px) {

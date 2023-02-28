@@ -268,13 +268,22 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const handleEnrollment = async () => {
-    storeActionInNonLoggedMode(ENROLL);
-    try {
-      const enrollment = await enrollmentHandler();
-      if (checkIsEnrolled(enrollment)) {
-        launchPlayerHandler();
-      }
-    } catch (e) {}
+    if (trainingInstance.isFlexible) {
+      const flexLpLink = `${
+        getALMConfig().almBaseURL
+      }/app/learner#/learningProgram/${training.id.split(":")[1]}/instance/${
+        trainingInstance.id.split("_")[1]
+      }`;
+      window.open(flexLpLink, "_blank");
+    } else {
+      storeActionInNonLoggedMode(ENROLL);
+      try {
+        const enrollment = await enrollmentHandler();
+        if (checkIsEnrolled(enrollment)) {
+          launchPlayerHandler();
+        }
+      } catch (e) {}
+    }
   };
 
   const previewHandler = async () => {

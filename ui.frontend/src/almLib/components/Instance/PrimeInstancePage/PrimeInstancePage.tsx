@@ -40,7 +40,7 @@ const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
 const VIRTUAL_CLASSROOM = "Virtual Classroom";
 
-const PrimeInstancePage = (props: any) => {
+const PrimeInstancePage = () => {
   const [trainingId] = useState(() => {
     let { instancePath } = getALMConfig();
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);

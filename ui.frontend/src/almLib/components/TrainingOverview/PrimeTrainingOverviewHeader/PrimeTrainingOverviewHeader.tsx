@@ -46,7 +46,7 @@ import {
 } from "../../../utils/constants";
 import { useCanShowRating } from "../../../utils/hooks";
 
-const PrimeTrainingOverviewHeader: React.FC<{
+interface trainingOverviewProps {
   format: string;
   title: string;
   color: string;
@@ -58,7 +58,9 @@ const PrimeTrainingOverviewHeader: React.FC<{
     isBookmarked: boolean,
     loId: any
   ) => Promise<void | undefined>;
-}> = (props: any) => {
+}
+
+const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const {
     format,
     title,
@@ -157,7 +159,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
   }, [training.localizedMetadata, locale]);
 
-  const shareInTeams = () => {
+  const almTrainingShareInTeams = () => {
     const shareEvent = {
       eventType: "shareLoInTeams",
       data: {
@@ -172,7 +174,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
 
   const shareHandler = () => {
     if (getALMConfig().isTeamsApp) {
-      return shareInTeams();
+      return almTrainingShareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
   };
@@ -326,7 +328,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
                 <p>{formatLabel}</p>
               </div>
             </div>
-            {showProgressBar && checkIsEnrolled(enrollment) && (
+            {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
               <div className={styles.progressContainer}>
                 <ProgressBar
                   showValueLabel={false}

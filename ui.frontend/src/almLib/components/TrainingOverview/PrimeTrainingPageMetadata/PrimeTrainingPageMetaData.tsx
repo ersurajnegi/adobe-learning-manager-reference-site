@@ -1143,7 +1143,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       <span className={styles.resourceName}>{item.name}</span>
                     </a>
                   ) : (
-                    <span className={styles.resourceName}>{item.name}</span>
+                    <span className={styles.subtleText}>{item.name}</span>
                   );
                 })}
               </div>

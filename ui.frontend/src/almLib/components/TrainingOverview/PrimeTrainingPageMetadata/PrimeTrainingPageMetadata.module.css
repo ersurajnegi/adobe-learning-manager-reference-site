@@ -171,7 +171,7 @@ governing permissions and limitations under the License.
 .resourceName {
   display: flex;
   flex-direction: column;
-  color: var(--prime-color-nc5);
+  color: var(--prime-color-primary);
   word-break: break-all;
 }
 

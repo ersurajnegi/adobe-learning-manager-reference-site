@@ -103,7 +103,7 @@ const PrimeTrainingCard: React.FC<{
         </a>
         {!isEnrolled ? (
           <a
-            href="#"
+            href="javascript:void(0)"
             role="button"
             onClick={(e) => {
               addJobAid(e);
@@ -113,7 +113,7 @@ const PrimeTrainingCard: React.FC<{
           </a>
         ) : (
           <a
-            href="#"
+            href="javascript:void(0)"
             role="button"
             onClick={(e) => {
               removeJobAid(e);

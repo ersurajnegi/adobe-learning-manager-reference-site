@@ -159,10 +159,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const typeOfUnEnrollButton =
     loType === "certification"
-      ? GetTranslation("alm.text.unenroll.certification")
+      ? GetTranslation("alm.text.unenroll.certification",true)
       : loType === "learningProgram"
-      ? GetTranslation("alm.text.unenroll.learningProgram")
-      : GetTranslation("alm.text.unenroll.course");
+      ? GetTranslation("alm.text.unenroll.learningProgram",true)
+      : GetTranslation("alm.text.unenroll.course",true);
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;

@@ -14,6 +14,7 @@ import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
+import { useTrainingPage } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -47,7 +48,7 @@ const PrimeCourseItemContainer: React.FC<{
     isParentLOEnrolled = false,
     parentLoName,
   } = props;
-
+  const { getNotes } = useTrainingPage(training.id);
   const [isCollapsed, setIsCollapsed] = useState(true);
 
   const clickHandler = () => {
@@ -87,12 +88,13 @@ const PrimeCourseItemContainer: React.FC<{
           training={training}
           trainingInstance={trainingInstance}
           showDuration={false}
-          showNotes={false}
+          showNotes={true}
           launchPlayerHandler={launchPlayerHandler}
           isPartOfLP={isPartOfLP}
           isPreviewEnabled={isPreviewEnabled}
           updateFileSubmissionUrl={updateFileSubmissionUrl}
           isParentLOEnrolled={isParentLOEnrolled}
+          getNotes={getNotes}
         />
       )}
 

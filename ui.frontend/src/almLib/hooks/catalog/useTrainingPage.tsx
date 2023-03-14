@@ -344,6 +344,24 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
+  const getNotes = useCallback(
+    async (loId: any) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const headers = { "content-type": "application/json" };
+      try {
+        let response = await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/note`,
+          method: "GET",
+          headers: headers,
+        });
+        const parsedResponse = JsonApiParse(response); 
+        return parsedResponse.noteList;
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
 
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
@@ -429,6 +447,7 @@ export const useTrainingPage = (
     alternateLanguages,
     updateBookMark,
     trainingOverviewAttributes,
+    getNotes,
   };
   //date create, published, duration
 };

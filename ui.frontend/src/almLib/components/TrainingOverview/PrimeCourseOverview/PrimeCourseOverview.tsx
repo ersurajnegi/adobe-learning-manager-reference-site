@@ -26,6 +26,7 @@ import {
 } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
+import { PrimeNoteModule } from "../PrimeNoteModule";
 import styles from "./PrimeCourseOverview.module.css";
 
 const PrimeCourseOverview: React.FC<{
@@ -38,17 +39,19 @@ const PrimeCourseOverview: React.FC<{
   showNotes?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  getNotes: Function;
 }> = (props: any) => {
   const {
     training,
     trainingInstance,
     showDuration = true,
-    showNotes = false,
+    showNotes = true,
     launchPlayerHandler,
     isPartOfLP = false,
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
+    getNotes,
   } = props;
 
   const { locale } = useIntl();
@@ -180,7 +183,12 @@ const PrimeCourseOverview: React.FC<{
           </Item>
         )}
         {showNotes && (
-          <Item key="Notes">{GetTranslation("alm.text.noNotes")}</Item>
+          <Item key="Notes">
+            <PrimeNoteModule
+              training={training}
+              notes={getNotes}
+            />  
+          </Item>
         )}
       </TabPanels>
     </Tabs>

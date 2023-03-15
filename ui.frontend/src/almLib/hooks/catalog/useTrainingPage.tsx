@@ -144,17 +144,6 @@ export const useTrainingPage = (
     }
   }, [trainingInstance]);
 
-  useEffect(()=>{
-    const getNotes = async () =>{
-      const response = await APIServiceInstance.getAllNotes(
-        training.id
-      );
-      if(response){
-        setNotes(response.noteList);
-      }
-    }
-    getNotes();
-  },[training])
 
   const enrollmentHandler = useCallback(
     async ({
@@ -358,7 +347,15 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
-  // const getNotes = useCallback(async () => {
+  useEffect(()=>{
+    const getNotes = async () =>{
+      const response = await APIServiceInstance.getAllNotes(
+        trainingId
+      );
+    }
+    getNotes();
+  },[training])
+  //   const getNotes = useCallback(async () => {
   //   const baseApiUrl = getALMConfig().primeApiURL;
   //   const headers = { "content-type": "application/json" };
   //   try {
@@ -368,12 +365,11 @@ export const useTrainingPage = (
   //       headers: headers,
   //     });
   //     const parsedResponse = JsonApiParse(response);
-  //     setNotes(parsedResponse.noteList);
+  //     return parsedResponse.noteList;
   //   } catch (e) {
   //     console.log(e);
   //   }
   // }, [dispatch]);
-
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;

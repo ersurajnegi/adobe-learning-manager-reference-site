@@ -17,7 +17,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
-  PrimeNote
+  PrimeNote,
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
@@ -28,7 +28,7 @@ import {
 } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
-import { PrimeNoteModule } from "../PrimeNoteModule";
+import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
 
 const PrimeCourseOverview: React.FC<{
@@ -41,7 +41,7 @@ const PrimeCourseOverview: React.FC<{
   showNotes?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
-  notes: PrimeNote[];
+  notes?: PrimeNote[];
 }> = (props: any) => {
   const {
     training,
@@ -101,7 +101,15 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-
+  let resourceNotes: PrimeNote[];
+  const getNotesResources = (notes: PrimeNote[], loResourceId: string) => {
+    notes.forEach((note: PrimeNote) => {
+      if (note?.loResource?.id == loResourceId) {
+        resourceNotes?.push(note);
+      }
+    });
+    return resourceNotes;
+  };
   return (
     <Tabs
       aria-label="Module list"
@@ -186,10 +194,19 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            <PrimeNoteModule
-              training={training}
-              notes={notes}
-            />  
+            {notes == undefined ? (
+              <div className={styles.notesNotPresent}>
+                {GetTranslation("alm.text.noNotes")}
+              </div>
+            ) : (
+              
+              notes.map((item: PrimeNote) => {
+                <><div>ModuleName:{item?.loResource?.id} </div>
+                <PrimeNoteList
+                  training={training}
+                  notes={getNotesResources(notes, item?.loResource?.id)} /></>;
+              })
+            )}
           </Item>
         )}
       </TabPanels>

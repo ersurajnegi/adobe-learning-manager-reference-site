@@ -16,6 +16,7 @@ import {
 } from "../commerce";
 import { GET_MAX_PRICE } from "../commerce/commerce.gql";
 import { apolloClient } from "../contextProviders";
+import { JsonApiResponse } from "../models";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getIndividualFiltersForCommerce, sortList } from "../utils/catalog";
 import {
@@ -341,7 +342,12 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
-
+  async getAllNotes(trainingId: string) {
+    if(isUserLoggedIn()){
+      return ALMCustomHooksInstance.getAllNotes(trainingId);
+    }
+    return null;
+  }
   async enrollToTraining(params: QueryParams = {}) {
     if (redirectToLoginAndAbort()) {
       return;

@@ -28,7 +28,7 @@
 }
 .noteMarkerContainer{
     font-size: var(--prime-font-size-14);
-    color: var(--prime-color-primary);
+    color: var(--prime-color-nc3);
     width: 100%;
     margin-top: 12px;
 }
@@ -81,4 +81,34 @@
 }
 .markerText{
     color: var(--prime-color-primary);
+}
+.actionIcons{
+    float: right;
+}
+.ldSaveNotes{
+    line-height: 30px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--prime-color-nc3);
+    font-size: var(--prime-font-size-14);
+}
+.ldDownloadNotesIcon{
+    width: 20px;
+    height: 24px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.ldEmailNotes{
+    font-size: var(--prime-font-size-14);
+    line-height: 30px;
+    text-align: center;
+    text-decoration: none;
+    padding-left: 15px;
+    color: var(--prime-color-nc3);
+}
+.ldEmailNotesIcon{
+    width: 21px;
+    height: 24px;
+    display: inline-block;
+    vertical-align: middle;
 }

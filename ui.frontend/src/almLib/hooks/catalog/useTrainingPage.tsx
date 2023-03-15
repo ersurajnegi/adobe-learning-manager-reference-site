@@ -20,6 +20,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLoInstanceSummary,
+  PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
@@ -71,6 +72,7 @@ export const useTrainingPage = (
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
+  const [notes,setNotes] = useState([{} as PrimeNote]);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -141,6 +143,18 @@ export const useTrainingPage = (
       getSummary();
     }
   }, [trainingInstance]);
+
+  useEffect(()=>{
+    const getNotes = async () =>{
+      const response = await APIServiceInstance.getAllNotes(
+        training.id
+      );
+      if(response){
+        setNotes(response.noteList);
+      }
+    }
+    getNotes();
+  },[training])
 
   const enrollmentHandler = useCallback(
     async ({
@@ -344,24 +358,21 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
-  const getNotes = useCallback(
-    async (loId: any) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
-      const headers = { "content-type": "application/json" };
-      try {
-        let response = await RestAdapter.ajax({
-          url: `${baseApiUrl}learningObjects/${loId}/note`,
-          method: "GET",
-          headers: headers,
-        });
-        const parsedResponse = JsonApiParse(response); 
-        return parsedResponse.noteList;
-      } catch (e) {
-        console.log(e);
-      }
-    },
-    [dispatch]
-  );
+  // const getNotes = useCallback(async () => {
+  //   const baseApiUrl = getALMConfig().primeApiURL;
+  //   const headers = { "content-type": "application/json" };
+  //   try {
+  //     let response = await RestAdapter.ajax({
+  //       url: `${baseApiUrl}learningObjects/${trainingId}/note`,
+  //       method: "GET",
+  //       headers: headers,
+  //     });
+  //     const parsedResponse = JsonApiParse(response);
+  //     setNotes(parsedResponse.noteList);
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [dispatch]);
 
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
@@ -447,7 +458,7 @@ export const useTrainingPage = (
     alternateLanguages,
     updateBookMark,
     trainingOverviewAttributes,
-    getNotes,
+    notes,
   };
   //date create, published, duration
 };

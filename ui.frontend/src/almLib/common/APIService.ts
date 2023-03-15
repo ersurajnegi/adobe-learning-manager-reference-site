@@ -64,6 +64,11 @@ class APIService {
   ) {
     return this.customHooks?.getTrainingInstanceSummary(trainingId, instanceId);
   }
+  public async getAllNotes(
+    trainingId:string
+  ){
+    return this.customHooks?.getAllNotes(trainingId);
+  }
   public async enrollToTraining(params: QueryParams = {}) {
     return this.customHooks?.enrollToTraining(params);
   }

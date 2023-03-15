@@ -12,10 +12,12 @@ governing permissions and limitations under the License.
 import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
+import { resourceLimits } from "worker_threads";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
+  PrimeNote
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
@@ -39,7 +41,7 @@ const PrimeCourseOverview: React.FC<{
   showNotes?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
-  getNotes: Function;
+  notes: PrimeNote[];
 }> = (props: any) => {
   const {
     training,
@@ -51,7 +53,7 @@ const PrimeCourseOverview: React.FC<{
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
-    getNotes,
+    notes,
   } = props;
 
   const { locale } = useIntl();
@@ -186,7 +188,7 @@ const PrimeCourseOverview: React.FC<{
           <Item key="Notes">
             <PrimeNoteModule
               training={training}
-              notes={getNotes}
+              notes={notes}
             />  
           </Item>
         )}

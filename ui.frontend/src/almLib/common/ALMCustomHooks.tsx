@@ -137,6 +137,12 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
+  async getAllNotes(trainingId:string){
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}learningObjects/${trainingId}/note`,
+    });
+    return JsonApiParse(response);
+  }
   async enrollToTraining(params: QueryParams = {}) {
     const response = await RestAdapter.post({
       url: `${this.primeApiURL}enrollments`,

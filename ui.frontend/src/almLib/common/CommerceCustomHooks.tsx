@@ -342,12 +342,7 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
-  async getAllNotes(trainingId: string) {
-    if(isUserLoggedIn()){
-      return ALMCustomHooksInstance.getAllNotes(trainingId);
-    }
-    return null;
-  }
+
   async enrollToTraining(params: QueryParams = {}) {
     if (redirectToLoginAndAbort()) {
       return;

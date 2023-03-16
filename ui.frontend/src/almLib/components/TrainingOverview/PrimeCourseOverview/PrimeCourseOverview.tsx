@@ -42,6 +42,7 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
+  notesPresent:boolean,
 }> = (props: any) => {
   const {
     training,
@@ -54,6 +55,7 @@ const PrimeCourseOverview: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     notes,
+    notesPresent,
   } = props;
 
   const { locale } = useIntl();
@@ -194,7 +196,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {notes == undefined ? (
+            {/* {notes == undefined ? (
               <div className={styles.notesNotPresent}>
                 {GetTranslation("alm.text.noNotes")}
               </div>
@@ -206,7 +208,13 @@ const PrimeCourseOverview: React.FC<{
                   training={training}
                   notes={getNotesResources(notes, item?.loResource?.id)} /></>;
               })
-            )}
+            )} */}
+            {(notesPresent)? <PrimeNoteList
+                  training={training}
+                  notes={notes} /> :<div className={styles.notesNotPresent}>
+                  {GetTranslation("alm.text.noNotes")}
+                </div> }
+            
           </Item>
         )}
       </TabPanels>

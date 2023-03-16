@@ -73,6 +73,7 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes,setNotes] = useState([{} as PrimeNote]);
+  const [notesPresent,setNotesPresent] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -348,28 +349,32 @@ export const useTrainingPage = (
     [dispatch]
   );
   useEffect(()=>{
-    const getNotes = async () =>{
-      const response = await APIServiceInstance.getAllNotes(
-        trainingId
-      );
+        const getNotes =async () => {
+          const response = await getAllNotes();
+          if(response){
+            setNotes(response)
+            setNotesPresent(true)
+          }
+          try {
+          } catch (error) {}
+        }
+        getNotes();
+  },[training]);
+    const getAllNotes = useCallback(async () => {
+    const baseApiUrl = getALMConfig().primeApiURL;
+    const headers = { "content-type": "application/json" };
+    try {
+      let response = await RestAdapter.ajax({
+        url: `${baseApiUrl}learningObjects/${trainingId}/note`,
+        method: "GET",
+        headers: headers,
+      });
+      const parsedResponse = JsonApiParse(response);
+      return parsedResponse.noteList;
+    } catch (e) {
+      console.log(e);
     }
-    getNotes();
-  },[training])
-  //   const getNotes = useCallback(async () => {
-  //   const baseApiUrl = getALMConfig().primeApiURL;
-  //   const headers = { "content-type": "application/json" };
-  //   try {
-  //     let response = await RestAdapter.ajax({
-  //       url: `${baseApiUrl}learningObjects/${trainingId}/note`,
-  //       method: "GET",
-  //       headers: headers,
-  //     });
-  //     const parsedResponse = JsonApiParse(response);
-  //     return parsedResponse.noteList;
-  //   } catch (e) {
-  //     console.log(e);
-  //   }
-  // }, [dispatch]);
+  }, [dispatch]);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
@@ -455,6 +460,7 @@ export const useTrainingPage = (
     updateBookMark,
     trainingOverviewAttributes,
     notes,
+    notesPresent,
   };
   //date create, published, duration
 };

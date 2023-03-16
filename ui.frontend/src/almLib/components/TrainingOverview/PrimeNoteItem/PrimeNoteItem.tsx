@@ -20,7 +20,7 @@ const PrimeNoteItem: React.FC<{
   const { formatMessage, locale } = useIntl();
   const isMarkerIndexPresent = note.marker ? true: false;
   const className = isMarkerIndexPresent ? styles.noteMarkerContainer : styles.noteContentWithoutMarker;
-  let localizedMetadata = note.loResource.localizedMetadata;
+  let localizedMetadata = note?.loResource?.localizedMetadata;
   const { name} = getPreferredLocalizedMetadata(
     localizedMetadata,
     locale

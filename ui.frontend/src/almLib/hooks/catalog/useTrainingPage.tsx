@@ -348,6 +348,59 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
+  const updateNotes = useCallback(
+    async (note: any, noteText: any, loId:any ,loResourceId:any) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const body = {
+        data: {
+          id: note.id,
+          type: "note",
+          attributes: {
+            marker: note.marker,
+            text: noteText
+          },
+          relationships: {
+            loResource: {
+              data: {
+                id: note.loResource.id,
+                type: "learningObjectResource"
+              }
+            }
+          }
+        },
+      };
+      const headers = { "content-type": "application/json" };
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note/${note.id}`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+  const deleteNote = useCallback(
+    async (noteId: any, loId:any ,loResourceId:any) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const headers = { "content-type": "application/json" };
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note/${noteId}`,
+          method: "DELETE",
+          headers: headers,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
   useEffect(()=>{
         const getNotes =async () => {
           const response = await getAllNotes();
@@ -461,6 +514,8 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     notes,
     notesPresent,
+    updateNotes,
+    deleteNote,
   };
   //date create, published, duration
 };

@@ -43,6 +43,17 @@ const PrimeCourseOverview: React.FC<{
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
   notesPresent:boolean,
+  updateNotes: (
+    noteId: any,
+    noteText : any,
+    loId: any,
+    loResourceId:any
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: any,
+    loId: any,
+    loResourceId:any
+  ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     training,
@@ -56,6 +67,8 @@ const PrimeCourseOverview: React.FC<{
     updateFileSubmissionUrl,
     notes,
     notesPresent,
+    updateNotes,
+    deleteNote,
   } = props;
 
   const { locale } = useIntl();
@@ -105,12 +118,14 @@ const PrimeCourseOverview: React.FC<{
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
   let resourceNotes: PrimeNote[];
   const getNotesResources = (notes: PrimeNote[], loResourceId: string) => {
-    notes.forEach((note: PrimeNote) => {
-      if (note?.loResource?.id == loResourceId) {
-        resourceNotes?.push(note);
-      }
-    });
-    return resourceNotes;
+    // notes.forEach((note: PrimeNote) => {
+    //   if (note?.loResource?.id == loResourceId) {
+    //     resourceNotes?.push(note);
+    //   }
+    // });
+    // return resourceNotes;
+    notes.filter(note => note?.loResource?.id == loResourceId);
+    return notes;
   };
   return (
     <Tabs
@@ -196,25 +211,27 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {/* {notes == undefined ? (
+            {/* {!notesPresent ? (
               <div className={styles.notesNotPresent}>
                 {GetTranslation("alm.text.noNotes")}
               </div>
-            ) : (
-              
+            ) : ( 
               notes.map((item: PrimeNote) => {
                 <><div>ModuleName:{item?.loResource?.id} </div>
                 <PrimeNoteList
                   training={training}
-                  notes={getNotesResources(notes, item?.loResource?.id)} /></>;
+                  notes={getNotesResources(notes,item?.loResource?.id)} />
+                </>;
               })
             )} */}
             {(notesPresent)? <PrimeNoteList
                   training={training}
-                  notes={notes} /> :<div className={styles.notesNotPresent}>
+                  notes={notes}
+                  updateNotes={updateNotes}
+                  deleteNote={deleteNote}
+                  /> :<div className={styles.notesNotPresent}>
                   {GetTranslation("alm.text.noNotes")}
                 </div> }
-            
           </Item>
         )}
       </TabPanels>

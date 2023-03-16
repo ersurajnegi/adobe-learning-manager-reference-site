@@ -88,6 +88,8 @@ const PrimeTrainingPage = (props: any) => {
     updateBookMark,
     notes,
     notesPresent,
+    updateNotes,
+    deleteNote,
     trainingOverviewAttributes,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
@@ -365,6 +367,8 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   notes={notes}
                   notesPresent={notesPresent}
+                  updateNotes={updateNotes}
+                  deleteNote={deleteNote}
                 />
               )}
               {loType === CERTIFICATION && (

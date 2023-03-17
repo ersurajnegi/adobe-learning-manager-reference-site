@@ -39,6 +39,7 @@ import {
   ADD_TO_CART,
   ADOBE_COMMERCE,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
   ENROLL,
   LEARNING_PROGRAM,
@@ -60,7 +61,11 @@ import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
 } from "../../../utils/hooks";
-import { DEFAULT_USER_SVG, LEARNER_BADGE_SVG } from "../../../utils/inline_svg";
+import {
+  DEFAULT_USER_SVG,
+  INSTANCE_ICON,
+  LEARNER_BADGE_SVG,
+} from "../../../utils/inline_svg";
 import {
   checkIsEnrolled,
   storeActionInNonLoggedMode,
@@ -75,7 +80,6 @@ import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
-import { PrimeAccount } from "../../../models/PrimeModels";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -101,6 +105,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     totalQuantity: Number;
     error: any;
   }>;
+  instanceSwitchHandler: Function;
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
@@ -115,6 +120,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler,
   launchPlayerHandler,
   addToCartHandler,
+  instanceSwitchHandler,
   unEnrollmentHandler,
   jobAidClickHandler,
   isPreviewEnabled,
@@ -168,8 +174,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
 
+  const nonEnrolledInstanceOpened = enrollment?.loInstance.id !== trainingInstance.id;
+
   const action: string = useMemo(() => {
-    if (enrollment) {
+    if (enrollment && !nonEnrolledInstanceOpened) {
       if (enrollment.state === PENDING_APPROVAL) {
         return "pendingApproval";
       } else if (enrollment.state === PENDING_ACCEPTANCE) {
@@ -267,22 +275,89 @@ const PrimeTrainingPageMetaData: React.FC<{
     unEnrollmentHandler({ enrollmentId: training.enrollment.id });
   };
 
-  const handleEnrollment = async () => {
-    if (trainingInstance.isFlexible) {
-      const flexLpLink = `${
-        getALMConfig().almBaseURL
-      }/app/learner#/learningProgram/${training.id.split(":")[1]}/instance/${
-        trainingInstance.id.split("_")[1]
-      }`;
-      window.open(flexLpLink, "_blank");
-    } else {
-      storeActionInNonLoggedMode(ENROLL);
-      try {
-        const enrollment = await enrollmentHandler();
-        if (checkIsEnrolled(enrollment)) {
-          launchPlayerHandler();
+  const haveMultipleInstances = training.instances.length > 1;
+
+  const instanceSwitchClickHandler = () => {
+    instanceSwitchHandler({
+      enrollmentId: enrollment.id,
+      loInstanceId: trainingInstance.id,
+      loId: training.id,
+    });
+  };
+
+  const instanceUnenrollmentHandler = () => {
+    unEnrollmentHandler({
+      enrollmentId: training.enrollment.id,
+    }).then((result: string) => {
+      if (haveMultipleInstances) {
+        viewAllInstanceHandler();
+      }
+    });
+  };
+
+  const instanceSwitchConfirmationClickHandler = () => {
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.community.board.confirmationRequired",
+        defaultMessage: "Confirmation Required",
+      }),
+      formatMessage(
+        { id: "alm.instance.switch.confirmation" },
+        {
+          0: enrollment?.loInstance.localizedMetadata[0].name,
+          1: trainingInstance.localizedMetadata[0].name,
         }
-      } catch (e) {}
+      ),
+      "Confirm",
+      "Cancel",
+      instanceSwitchClickHandler
+    );
+  };
+
+  const instanceUnenrollConfirmationClickHandler = () => {
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.community.board.confirmationRequired",
+        defaultMessage: "Confirmation Required",
+      }),
+      formatMessage({ id: "alm.overview.instance.unenroll.confirmation" }),
+      "Unenroll",
+      "Cancel",
+      instanceUnenrollmentHandler
+    );
+  };
+
+  const viewAllInstanceHandler = () => {
+    alm.navigateToInstancePage(training.id);
+  };
+  const viewEnrolledInstance = () => {
+    alm.navigateToTrainingOverviewPage(training.id, enrollment.loInstance.id);
+  };
+  //Need to update once enableInstanceSwitch flag available from public api
+  const enableInstanceSwitch = true && enrollment?.state !== COMPLETED;
+
+  let alm = getALMObject();
+
+  const handleEnrollment = async () => {
+    if (haveMultipleInstances && enrollment && enableInstanceSwitch) {
+      instanceSwitchConfirmationClickHandler();
+    } else {
+      if (trainingInstance.isFlexible) {
+        const flexLpLink = `${
+          getALMConfig().almBaseURL
+        }/app/learner#/learningProgram/${training.id.split(":")[1]}/instance/${
+          trainingInstance.id.split("_")[1]
+        }`;
+        window.open(flexLpLink, "_blank");
+      } else {
+        storeActionInNonLoggedMode(ENROLL);
+        try {
+          const enrollment = await enrollmentHandler();
+          if (checkIsEnrolled(enrollment)) {
+            launchPlayerHandler();
+          }
+        } catch (e) {}
+      }
     }
   };
 
@@ -419,7 +494,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const canUnenroll =
     training.enrollment &&
     training.unenrollmentAllowed &&
-    !(enrollment.progressPercent === 100);
+    !(enrollment.progressPercent === 100) &&
+    !nonEnrolledInstanceOpened;
   const showCertificationDeadline =
     training.enrollment && training.enrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
@@ -654,18 +730,45 @@ const PrimeTrainingPageMetaData: React.FC<{
             {actionText}
           </button>
         )}
-        {action === "enroll" && (
-          <>
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={handleEnrollment}
-              disabled={hasEnrollmentDeadlinePassed}>
-              {actionText}
-            </button>
-            {enrollmentDeadlinePassedText}
-            {seatsAvailableText}
-          </>
-        )}
+        {action === "enroll" &&
+          (nonEnrolledInstanceOpened && !enableInstanceSwitch ? (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={handleEnrollment}
+                disabled
+              >
+                {actionText}
+              </button>
+              <p style={{ textAlign: "center" }} className={styles.label}>
+                {formatMessage({
+                  id:
+                    enrollment?.state === COMPLETED
+                      ? "alm.instance.completed"
+                      : "alm.instance.enrolled",
+                })}
+              </p>
+              <a
+                className={styles.allInstances}
+                style={{ textAlign: "center" }}
+                onClick={viewEnrolledInstance}
+              >
+                {GetTranslation(`alm.visit.enrolled.instance`, true)}
+              </a>
+            </>
+          ) : (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={handleEnrollment}
+                disabled={hasEnrollmentDeadlinePassed}
+              >
+                {actionText}
+              </button>
+              {enrollmentDeadlinePassedText}
+              {seatsAvailableText}
+            </>
+          ))}
         {(action === "start" ||
           action === "continue" ||
           action === "revisit") && (
@@ -732,6 +835,13 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
 
             {waitListText}
+            (haveMultipleInstances && (<a
+              className={styles.allInstances}
+              onClick={viewAllInstanceHandler}
+              style={{ textAlign: "center" }}
+            >
+              {GetTranslation(`alm.overview.waitlist.change.instance`, true)}
+            </a>))
           </>
         )}
       </div>
@@ -887,7 +997,35 @@ const PrimeTrainingPageMetaData: React.FC<{
                 message={GetTranslation(
                   "alm.text.required.modules.tooltip",
                   true
-                )}></ALMTooltip>
+                )}
+              ></ALMTooltip>
+            </div>
+          </div>
+        )}
+
+        {/* Instance Switch Container */}
+        {haveMultipleInstances && (
+          <div className={styles.commonContainer}>
+            <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
+            <div className={styles.innerContainer}>
+              <label className={styles.label}>
+                {GetTranslation(`alm.instance.details`, true)}
+              </label>
+              <label className={styles.instanceName}>
+                {trainingInstance.localizedMetadata[0].name}
+              </label>
+              <a
+                className={styles.allInstances}
+                onClick={viewAllInstanceHandler}
+              >
+                {GetTranslation(`alm.instances`, true)}
+              </a>
+              <label className={styles.label}>
+                {enableInstanceSwitch
+                  ? GetTranslation(`alm.instance.switch.detail`, true)
+                  : ``}
+                {/* <Info /> */}
+              </label>
             </div>
           </div>
         )}
@@ -1053,41 +1191,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             })}
           </div>
         </div>
-        {/* Author */}
-        {showAuthors && (
-          <div className={styles.authorContainer}>
-            <label className={styles.label}>
-              {GetTranslation("alm.text.author(s)")}
-            </label>
-            {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
-              return (
-                <div className={styles.authors}>
-                  <span className={styles.cpauthorcircle}>
-                    {DEFAULT_USER_SVG()}
-                  </span>
-                  <div className={styles.innerContainer}>
-                    <p className={styles.authorName}>{legacyAuthorName}</p>
-                  </div>
-                </div>
-              );
-            })}
-            {training.authors?.map((author) => {
-              return (
-                <div key={author.id}>
-                  <div className={styles.authors}>
-                    <span aria-hidden="true">
-                      <img src={author.avatarUrl} aria-hidden="true" alt="" />
-                    </span>
-                    <div className={styles.innerContainer}>
-                      <p className={styles.subtleText}>{author.name}</p>
-                    </div>
-                  </div>
-                  {/* <p className={styles.authorName}>{author.bio}</p> */}
-                </div>
-              );
-            })}
-          </div>
-        )}
         {/* JOB Aid container */}
         {showJobAids && (
           <div className={styles.commonContainer}>
@@ -1150,6 +1253,41 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
+        {/* Author */}
+        {showAuthors && (
+          <div className={styles.authorContainer}>
+            <label className={styles.label}>
+              {GetTranslation("alm.text.author(s)")}
+            </label>
+            {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
+              return (
+                <div className={styles.authors}>
+                  <span className={styles.cpauthorcircle}>
+                    {DEFAULT_USER_SVG()}
+                  </span>
+                  <div className={styles.innerContainer}>
+                    <p className={styles.authorName}>{legacyAuthorName}</p>
+                  </div>
+                </div>
+              );
+            })}
+            {training.authors?.map((author) => {
+              return (
+                <div key={author.id}>
+                  <div className={styles.authors}>
+                    <span aria-hidden="true">
+                      <img src={author.avatarUrl} aria-hidden="true" alt="" />
+                    </span>
+                    <div className={styles.innerContainer}>
+                      <p className={styles.subtleText}>{author.name}</p>
+                    </div>
+                  </div>
+                  {/* <p className={styles.authorName}>{author.bio}</p> */}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* UnEnroll button container */}
@@ -1164,7 +1302,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.bottomContainer}>
             <button
               className={`almButton ${styles.unenrollButton}`}
-              onClick={unEnrollConfirmationClickHandler}>
+              onClick={
+                enableInstanceSwitch
+                  ? instanceUnenrollConfirmationClickHandler
+                  : unEnrollConfirmationClickHandler
+              }
+            >
               {typeOfUnEnrollButton}
             </button>
           </div>

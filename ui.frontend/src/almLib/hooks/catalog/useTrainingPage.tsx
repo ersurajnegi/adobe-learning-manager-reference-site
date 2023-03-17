@@ -190,6 +190,36 @@ export const useTrainingPage = (
     []
   );
 
+  const instanceSwitchHandler = useCallback(
+    async ({ enrollmentId, loInstanceId, loId, isSupplementaryLO = false }) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const headers = { "content-type": "application/json" };
+      const trainingId = loId?.split(":")[1];
+      const trainingInstanceId = loInstanceId?.split(":")[1];
+      const body = {
+        enroll: {
+          [`course:${trainingId}`]: `course:${trainingInstanceId}`,
+        },
+      };
+
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}enrollments?enrollmentId=${enrollmentId}`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
+
+        if (!isSupplementaryLO) {
+          setRefreshTraining((prevState) => !prevState);
+        }
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    },
+    [dispatch]
+  );
+
   const addToCartHandler = useCallback(async (): Promise<{
     items: any;
     totalQuantity: Number;
@@ -419,6 +449,7 @@ export const useTrainingPage = (
     isPreviewEnabled,
     enrollmentHandler,
     launchPlayerHandler,
+    instanceSwitchHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,

@@ -78,6 +78,7 @@ const PrimeTrainingPage = (props: any) => {
     instanceSummary,
     enrollmentHandler,
     launchPlayerHandler,
+    instanceSwitchHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
@@ -118,6 +119,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const inputElementId = training.id + "-uploadFileSubmission";
+  const enrolledInstanceOpened = training.enrollment?.loInstance.id === trainingInstance.id; 
 
   const fileSelected = async (event: any) => {
     const inputElement = document.getElementById(
@@ -243,7 +245,7 @@ const PrimeTrainingPage = (props: any) => {
             color={color}
             title={name}
             bannerUrl={bannerUrl}
-            showProgressBar={true}
+            showProgressBar={enrolledInstanceOpened}
             enrollment={training.enrollment}
             training={training}
             updateBookMark={updateBookMark}
@@ -455,6 +457,7 @@ const PrimeTrainingPage = (props: any) => {
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
                 addToCartHandler={addToCartHandler}
+                instanceSwitchHandler={instanceSwitchHandler}
                 jobAidClickHandler={jobAidClickHandler}
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}

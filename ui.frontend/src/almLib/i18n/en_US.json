@@ -289,5 +289,7 @@
   "alm.text.1month": "1 month",
   "alm.text.months": "{{x}} months",
   "alm.text.1year": "1 Year",
-  "alm.text.years": "{{x}} years"
+  "alm.text.years": "{{x}} years",
+  "alm.text.done":"Done",
+  "alm.text.page":"Page"
 }

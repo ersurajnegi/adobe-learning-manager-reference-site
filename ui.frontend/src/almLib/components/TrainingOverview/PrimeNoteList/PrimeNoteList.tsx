@@ -31,16 +31,17 @@ const PrimeNoteList: React.FC<{
     loId: any,
     loResourceId:any
   ) => Promise<void | undefined>;
+  launchPlayerHandler:Function
 }> = (props) => {
-  const { training, notes,updateNotes,deleteNote } = props;
+  const { training, notes,updateNotes,deleteNote,launchPlayerHandler } = props;
 
   return (
     <div>
         <>
           <div className={styles.moduleNotesContainer}>
             <div className={styles.noteItemList}>
-              {notes.map((note,id) => (
-                <PrimeNoteItem training = {training} note={note} key={note.id} updateNotes={updateNotes} deleteNote={deleteNote}></PrimeNoteItem>
+              {notes.slice(0).reverse().map((note,id) => (
+                <PrimeNoteItem training = {training} note={note} key={note.id} updateNotes={updateNotes} deleteNote={deleteNote} launchPlayerHandler={launchPlayerHandler}></PrimeNoteItem>
               ))}
             </div>
           </div>

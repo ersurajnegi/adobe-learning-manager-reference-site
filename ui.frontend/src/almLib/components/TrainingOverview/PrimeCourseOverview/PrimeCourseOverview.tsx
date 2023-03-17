@@ -116,7 +116,7 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-  let resourceNotes: PrimeNote[];
+
   const getNotesResources = (notes: PrimeNote[], loResourceId: string) => {
     // notes.forEach((note: PrimeNote) => {
     //   if (note?.loResource?.id == loResourceId) {
@@ -220,7 +220,9 @@ const PrimeCourseOverview: React.FC<{
                 <><div>ModuleName:{item?.loResource?.id} </div>
                 <PrimeNoteList
                   training={training}
-                  notes={getNotesResources(notes,item?.loResource?.id)} />
+                  notes={getNotesResources(notes,item?.loResource?.id)}
+                  updateNotes={updateNotes}
+                  deleteNote={deleteNote} />
                 </>;
               })
             )} */}
@@ -229,6 +231,7 @@ const PrimeCourseOverview: React.FC<{
                   notes={notes}
                   updateNotes={updateNotes}
                   deleteNote={deleteNote}
+                  launchPlayerHandler={launchPlayerHandler}
                   /> :<div className={styles.notesNotPresent}>
                   {GetTranslation("alm.text.noNotes")}
                 </div> }

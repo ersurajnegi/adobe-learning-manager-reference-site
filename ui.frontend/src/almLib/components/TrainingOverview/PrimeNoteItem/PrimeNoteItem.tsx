@@ -1,18 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
-import { useTrainingPage } from "../../../hooks";
-import { filteredResource } from "../../../utils/hooks";
 import {
   PrimeLearningObject,
-  PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
-import Download from "@spectrum-icons/workflow/Download";
 import Note from "@spectrum-icons/workflow/Note";
-import Email from "@spectrum-icons/workflow/Email";
-import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
-import { text } from "stream/consumers";
+import { getPreferredLocalizedMetadata ,GetTranslation} from "../../../utils/translationService";
 
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
@@ -28,11 +22,16 @@ const PrimeNoteItem: React.FC<{
     loId: any,
     loResourceId:any
   ) => Promise<void | undefined>;
+  launchPlayerHandler:Function
 }> = (props) => {
-  const { training,note,updateNotes,deleteNote } = props;
-  const { formatMessage, locale } = useIntl();
+  const { training,note,updateNotes,deleteNote ,launchPlayerHandler} = props;
+  const { locale } = useIntl();
   const isMarkerIndexPresent = note.marker ? true: false;
   const className = isMarkerIndexPresent ? styles.noteMarkerContainer : styles.noteContentWithoutMarker;
+  const noteTextClass = isMarkerIndexPresent ? styles.noteContent : styles.noteTextWithoutMarker;
+  const editContent = isMarkerIndexPresent ? styles.noteEditContent : styles.noteEditContentWithoutMarker;
+  const controlActions = isMarkerIndexPresent ? styles.noteControlActions : styles.noteControlActionsWithoutMarker;
+  const container = isMarkerIndexPresent ? "" : styles.noteContainerWithoutMarker;
   let localizedMetadata = note?.loResource?.localizedMetadata;
   const { name} = getPreferredLocalizedMetadata(
     localizedMetadata,
@@ -42,7 +41,6 @@ const PrimeNoteItem: React.FC<{
   const [textOfNotes,setTextOfNotes] = useState(note.text)
   const editNotes = () =>{
     setIsEditMode((prevState: any) => !prevState)
-    console.log("Entered into edit notes")
   }
   const updateNoteValue = (event:any) =>{
     setIsEditMode(false)
@@ -54,25 +52,28 @@ const PrimeNoteItem: React.FC<{
   }
   const editView = () =>{
     return (
-      <div>
+      <div className={container}>
       <input 
-      className={styles.noteEditContent}
+      className={editContent}
       type="text"
       value={textOfNotes}
       onChange={(e) => setTextOfNotes(e.target.value)}
       >
       </input>
-      <div className={styles.noteControlActions}>
-      <button className={` ${styles.doneButton}`} onClick={updateNoteValue} >Done</button>
-        <button className={`  ${styles.deleteButton} `} onClick={deleteNoteSelected}>Delete</button>
+      <div className={controlActions}>
+      <button className={styles.doneButton} onClick={updateNoteValue} >{GetTranslation("alm.text.done")}</button>
+        <button className={styles.deleteButton} onClick={deleteNoteSelected}>{GetTranslation("alm.community.board.delete")}</button>
       </div>
     </div>
     )
   }
   const defaultView = () =>{
     return (
-      <div className={styles.noteContent} onClick={editNotes}>{textOfNotes}</div>
+      <div title ="click to edit" className={noteTextClass} onClick={editNotes}>{textOfNotes}</div>
     )
+  }
+  const playerHandler = () =>{
+    launchPlayerHandler({ id: training.id, moduleId: note.loResource.id });
   }
   return (
       <>
@@ -84,11 +85,12 @@ const PrimeNoteItem: React.FC<{
                </span>
                {isMarkerIndexPresent ? (
                 <>
-                <span className={styles.markerText}>Page {note.marker}</span>
+                <span className={styles.markerText} onClick={playerHandler}>{GetTranslation("alm.text.page")} {note.marker}</span>
                 {isEditMode ? 
                   editView() : defaultView()}
                 </>
-              ) : isEditMode ? editView() : defaultView()}
+              ) : isEditMode ? editView() : defaultView()
+            }
             </div>
         
           <div className={styles.noteSeperatorDiv}>

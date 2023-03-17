@@ -326,7 +326,7 @@ export const useTrainingPage = (
     [dispatch]
   );
 
-  const updateRating = useCallback(
+  const updateRating = useCallback( 
     async (rating: number, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const userResponse = await getALMUser();
@@ -356,15 +356,12 @@ export const useTrainingPage = (
           id: note.id,
           type: "note",
           attributes: {
-            marker: note.marker,
             text: noteText
           },
-          relationships: {
-            loResource: {
-              data: {
-                id: note.loResource.id,
-                type: "learningObjectResource"
-              }
+          relationships:{
+            loResource :{
+              id:note.loResource.id,
+              type:"learningObjectResource"
             }
           }
         },
@@ -372,7 +369,7 @@ export const useTrainingPage = (
       const headers = { "content-type": "application/json" };
       try {
         await RestAdapter.ajax({
-          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note/${note.id}`,
+          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,
@@ -386,8 +383,6 @@ export const useTrainingPage = (
   const deleteNote = useCallback(
     async (noteId: any, loId:any ,loResourceId:any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
       const headers = { "content-type": "application/json" };
       try {
         await RestAdapter.ajax({
@@ -401,18 +396,18 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
+  const getNotes =async () => {
+    const response = await getAllNotes();
+    if(response){
+      setNotes(response)
+      setNotesPresent(true)
+    }
+    try {
+    } catch (error) {}
+  }
   useEffect(()=>{
-        const getNotes =async () => {
-          const response = await getAllNotes();
-          if(response){
-            setNotes(response)
-            setNotesPresent(true)
-          }
-          try {
-          } catch (error) {}
-        }
-        getNotes();
-  },[training]);
+    getNotes();
+  },[]);
     const getAllNotes = useCallback(async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     const headers = { "content-type": "application/json" };

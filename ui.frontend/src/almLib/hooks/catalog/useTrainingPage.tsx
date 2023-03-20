@@ -410,7 +410,7 @@ export const useTrainingPage = (
   useEffect(()=>{
     getNotes();
   },[]);
-    const getAllNotes = useCallback(async () => {
+  const getAllNotes = useCallback(async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     const headers = { "content-type": "application/json" };
     try {

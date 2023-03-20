@@ -91,6 +91,7 @@ const PrimeTrainingPage = (props: any) => {
     updateNotes,
     deleteNote,
     trainingOverviewAttributes,
+    updateCertificationProofUrl,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -102,7 +103,7 @@ const PrimeTrainingPage = (props: any) => {
   const [fileUploadProgress, setFileUploadProgress] = useState(
     state.fileUpload.uploadProgress
   );
-  const { updateCertificationProofUrl } = useTrainingPage("", "");
+  // const { updateCertificationProofUrl } = useTrainingPage("", "");
 
   if (isLoading || !training) {
     return <ALMLoader classes={styles.loader} />;
@@ -227,7 +228,8 @@ const PrimeTrainingPage = (props: any) => {
         className={styles.submissionLink}
         href={url}
         target="_blank"
-        rel="noreferrer">
+        rel="noreferrer"
+      >
         {getSubmissionFileName(url)}
       </a>
     );
@@ -260,7 +262,8 @@ const PrimeTrainingPage = (props: any) => {
                   dangerouslySetInnerHTML={{
                     __html: richTextOverview || overview || description,
                   }}
-                  className={`${styles.overview} ql-editor`}></div>
+                  className={`${styles.overview} ql-editor`}
+                ></div>
               )}
               {/* <span className={styles.duration}>
                 {formatMessage(
@@ -292,7 +295,8 @@ const PrimeTrainingPage = (props: any) => {
                           id: "alm.removeUpload.label",
                           defaultMessage: "Remove upload",
                         })}
-                        onClick={cancelClickHandler}>
+                        onClick={cancelClickHandler}
+                      >
                         {SOCIAL_CANCEL_SVG()}
                       </button>
                     </div>
@@ -400,7 +404,8 @@ const PrimeTrainingPage = (props: any) => {
                   return (
                     <section
                       className={styles.trainingOverviewContainer}
-                      key={index}>
+                      key={index}
+                    >
                       <h3 className={styles.sectionName}>{name}</h3>
                       {!section.mandatory ? (
                         <div>

@@ -117,16 +117,23 @@ const PrimeCourseOverview: React.FC<{
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
 
-  const getNotesResources = (notes: PrimeNote[], loResourceId: string) => {
-    // notes.forEach((note: PrimeNote) => {
-    //   if (note?.loResource?.id == loResourceId) {
-    //     resourceNotes?.push(note);
-    //   }
-    // });
-    // return resourceNotes;
-    notes.filter(note => note?.loResource?.id == loResourceId);
-    return notes;
+  const getNotesByModules = (notesList:any) => {
+    const notesbyModuleId = notesList.reduce(function(acc:any,note:any){
+      let key = note?.loResource?.id;
+      if(!acc[key]){
+        acc[key] = []
+      }
+      acc[key].push(note);
+      return acc;
+    },{})
+    return Object.keys(notesbyModuleId).map((moduleId:any)=>{
+      return {
+        moduleId,
+        notes: notesbyModuleId[moduleId]
+      }
+    })
   };
+  let notesByModules = getNotesByModules(notes)
   return (
     <Tabs
       aria-label="Module list"
@@ -211,23 +218,24 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {/* {!notesPresent ? (
+            {!notesPresent ? (
               <div className={styles.notesNotPresent}>
                 {GetTranslation("alm.text.noNotes")}
               </div>
             ) : ( 
-              notes.map((item: PrimeNote) => {
-                <><div>ModuleName:{item?.loResource?.id} </div>
+              notesByModules.map((item: any) => {
+                return <>
+                Module Name: {item.moduleId}
                 <PrimeNoteList
                   training={training}
-                  notes={getNotesResources(notes,item?.loResource?.id)}
+                  notes={item.notes}
                   updateNotes={updateNotes}
                   deleteNote={deleteNote}
-                  launchPlayerHandler={launchPlayerHandler} />
+                  launchPlayerHandler={launchPlayerHandler}/>
                 </>;
               })
-            )} */}
-            {(notesPresent)? <PrimeNoteList
+            )}
+            {/* {(notesPresent)? <PrimeNoteList
                   training={training}
                   notes={notes}
                   updateNotes={updateNotes}
@@ -235,7 +243,7 @@ const PrimeCourseOverview: React.FC<{
                   launchPlayerHandler={launchPlayerHandler}
                   /> :<div className={styles.notesNotPresent}>
                   {GetTranslation("alm.text.noNotes")}
-                </div> }
+                </div> } */}
           </Item>
         )}
       </TabPanels>

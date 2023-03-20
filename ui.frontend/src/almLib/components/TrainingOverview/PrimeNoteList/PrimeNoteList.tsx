@@ -40,7 +40,7 @@ const PrimeNoteList: React.FC<{
         <>
           <div className={styles.moduleNotesContainer}>
             <div className={styles.noteItemList}>
-              {notes.slice(0).reverse().map((note,id) => (
+              {notes.map((note,id) => (
                 <PrimeNoteItem training = {training} note={note} key={note.id} updateNotes={updateNotes} deleteNote={deleteNote} launchPlayerHandler={launchPlayerHandler}></PrimeNoteItem>
               ))}
             </div>

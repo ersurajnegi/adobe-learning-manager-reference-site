@@ -360,8 +360,10 @@ export const useTrainingPage = (
           },
           relationships:{
             loResource :{
-              id:note.loResource.id,
-              type:"learningObjectResource"
+              data:{
+                type:"learningObjectResource",
+                id:note.loResource.id,
+              }
             }
           }
         },
@@ -369,7 +371,7 @@ export const useTrainingPage = (
       const headers = { "content-type": "application/json" };
       try {
         await RestAdapter.ajax({
-          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note`,
+          url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,

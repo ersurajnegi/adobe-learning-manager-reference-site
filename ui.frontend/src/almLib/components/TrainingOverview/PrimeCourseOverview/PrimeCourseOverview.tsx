@@ -222,7 +222,8 @@ const PrimeCourseOverview: React.FC<{
                   training={training}
                   notes={getNotesResources(notes,item?.loResource?.id)}
                   updateNotes={updateNotes}
-                  deleteNote={deleteNote} />
+                  deleteNote={deleteNote}
+                  launchPlayerHandler={launchPlayerHandler} />
                 </>;
               })
             )} */}

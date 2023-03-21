@@ -1,34 +1,16 @@
-.noteModuleDetails{
-    color: var(--prime-color-nc3);
-    display: inline-block;
-    position: relative;
-    margin-bottom: 10px;
-    text-overflow: ellipsis;
-    width: 50%;
-    line-height: 16px;
-    height: 16px;
-    overflow: hidden;
-    vertical-align: top;
-}
-.moduleNotesContainer{
-    border: 1px solid var(--prime-color-nc5);
-    margin-bottom: 15px;
-}
-.noteItemList{
-    box-sizing: border-box;
-}
 .noteMarkerContainer{
     font-size: var(--prime-font-size-14);
     color: var(--prime-color-nc3);
     width: 100%;
     margin-top: 12px;
+    font-family: 'source-sans-pro';
 }
 .noteContentWithoutMarker{
     color: var(--prime-color-nc3);
     font-size: var(--prime-font-size-14);
-    /* margin-top: 12px; */
     padding-bottom: 10px;
     display: flex;
+    font-family: 'source-sans-pro';
 }
 .icon,
 .noteIcon {
@@ -51,6 +33,7 @@
 }
 .markerText{
     color: var(--prime-color-primary);
+    font-family: 'source-sans-pro';
 }
 .noteContent{
     color: var(--prime-color-nc3);
@@ -62,8 +45,6 @@
     color: var(--prime-color-nc3);
     font-size: var(--prime-font-size-14);
     margin-top:10px;
-    /* margin-left: 38px;
-    padding-bottom: 10px; */
 }
 .noteSeperatorDiv{
     width: 100%;
@@ -106,7 +87,6 @@
 .noteControlActionsWithoutMarker{
     position: relative;
 }
-
 .doneButton{
     line-height: 30px;
     text-align: center;

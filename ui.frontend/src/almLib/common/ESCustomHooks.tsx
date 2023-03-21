@@ -9,7 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { JsonApiResponse } from "../models";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getRequestObjectForESApi } from "../utils/catalog";
 import { JOBAID } from "../utils/constants";
@@ -139,7 +138,6 @@ class ESCustomHooks implements ICustomHooks {
     }
     return null;
   }
-
   async enrollToTraining(params: QueryParams = {}) {
     if (redirectToLoginAndAbort()) {
       return;

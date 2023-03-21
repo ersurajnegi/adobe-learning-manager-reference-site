@@ -37,7 +37,6 @@ export default interface ICustomHooks {
     trainingId: string,
     instanceId: string
   ): Promise<JsonApiResponse | null>;
-
   getFilters(): void;
   enrollToTraining(params: QueryParams): Promise<JsonApiResponse | undefined>;
   unenrollFromTraining(enrollmentId: string): Promise<unknown | null>;

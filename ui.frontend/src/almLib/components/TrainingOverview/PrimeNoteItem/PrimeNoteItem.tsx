@@ -1,12 +1,8 @@
 import React, { useState } from "react";
-import { useIntl } from "react-intl";
 import { PrimeLearningObject, PrimeNote } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
 import Note from "@spectrum-icons/workflow/Note";
-import {
-  getPreferredLocalizedMetadata,
-  GetTranslation,
-} from "../../../utils/translationService";
+import { GetTranslation } from "../../../utils/translationService";
 
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
@@ -26,7 +22,6 @@ const PrimeNoteItem: React.FC<{
 }> = (props) => {
   const { training, note, updateNotes, deleteNote, launchPlayerHandler } =
     props;
-  const { locale } = useIntl();
   const isMarkerIndexPresent = note.marker ? true : false;
   const className = isMarkerIndexPresent
     ? styles.noteMarkerContainer

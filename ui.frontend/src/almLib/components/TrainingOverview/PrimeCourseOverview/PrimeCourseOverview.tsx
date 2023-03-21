@@ -12,7 +12,6 @@ governing permissions and limitations under the License.
 import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
-import { resourceLimits } from "worker_threads";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -26,7 +25,10 @@ import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
 } from "../../../utils/hooks";
-import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+} from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
@@ -42,17 +44,17 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
-  notesPresent:boolean,
+  notesPresent: boolean;
   updateNotes: (
     noteId: any,
-    noteText : any,
+    noteText: any,
     loId: any,
-    loResourceId:any
+    loResourceId: any
   ) => Promise<void | undefined>;
   deleteNote: (
     noteId: any,
     loId: any,
-    loResourceId:any
+    loResourceId: any
   ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
@@ -116,29 +118,31 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-  // let localizedMetadata = loResource.localizedMetadata;
-  //     const { name } = getPreferredLocalizedMetadata(
-  //       localizedMetadata,
-  //       locale
-  //     );
-  const getNotesByModules = (notesList:PrimeNote[]) => {
-    const notesbyModuleId = notesList.reduce(function(acc:any,note:PrimeNote){
-      let metaData = getPreferredLocalizedMetadata(note?.loResource?.localizedMetadata,locale)
+  const getNotesByModules = (notesList: PrimeNote[]) => {
+    const notesbyModuleId = notesList.reduce(function (
+      acc: any,
+      note: PrimeNote
+    ) {
+      let metaData = getPreferredLocalizedMetadata(
+        note?.loResource?.localizedMetadata,
+        locale
+      );
       let key = metaData.name;
-      if(!acc[key]){
-        acc[key] = []
+      if (!acc[key]) {
+        acc[key] = [];
       }
       acc[key].push(note);
       return acc;
-    },{})
-    return Object.keys(notesbyModuleId).map((name:any)=>{
+    },
+    {});
+    return Object.keys(notesbyModuleId).map((name: any) => {
       return {
         name,
-        notes: notesbyModuleId[name]
-      }
-    })
+        notes: notesbyModuleId[name],
+      };
+    });
   };
-  let notesByModules = getNotesByModules(notes)
+  let notesByModules = getNotesByModules(notes);
   return (
     <Tabs
       aria-label="Module list"
@@ -227,17 +231,23 @@ const PrimeCourseOverview: React.FC<{
               <div className={styles.notesNotPresent}>
                 {GetTranslation("alm.text.noNotes")}
               </div>
-            ) : ( 
+            ) : (
               notesByModules.map((item: any) => {
-                return <>
-                <div className={styles.moduleContainer}>{GetTranslation("alm.text.moduleName")}{item.name}</div>
-                <PrimeNoteList
-                  training={training}
-                  notes={item.notes}
-                  updateNotes={updateNotes}
-                  deleteNote={deleteNote}
-                  launchPlayerHandler={launchPlayerHandler}/>
-                </>
+                return (
+                  <>
+                    <div className={styles.moduleContainer}>
+                      {GetTranslation("alm.text.moduleName")}
+                      {item.name}
+                    </div>
+                    <PrimeNoteList
+                      training={training}
+                      notes={item.notes}
+                      updateNotes={updateNotes}
+                      deleteNote={deleteNote}
+                      launchPlayerHandler={launchPlayerHandler}
+                    />
+                  </>
+                );
               })
             )}
           </Item>

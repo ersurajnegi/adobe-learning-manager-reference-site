@@ -444,7 +444,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
-  const isEnrollButtonDisabled = hasEnrollmentDeadlinePassed || isEnrollingToWaitlisted;
+  const isEnrollButtonDisabled = hasEnrollmentDeadlinePassed || (enrollment && isEnrollingToWaitlisted);
 
   const getUnenrollmentConfirmationString = () => {
     if (isPricingEnabled) {

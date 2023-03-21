@@ -26,7 +26,7 @@ import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
 } from "../../../utils/hooks";
-import { GetTranslation } from "../../../utils/translationService";
+import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
@@ -116,20 +116,25 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-
-  const getNotesByModules = (notesList:any) => {
-    const notesbyModuleId = notesList.reduce(function(acc:any,note:any){
-      let key = note?.loResource?.id;
+  // let localizedMetadata = loResource.localizedMetadata;
+  //     const { name } = getPreferredLocalizedMetadata(
+  //       localizedMetadata,
+  //       locale
+  //     );
+  const getNotesByModules = (notesList:PrimeNote[]) => {
+    const notesbyModuleId = notesList.reduce(function(acc:any,note:PrimeNote){
+      let metaData = getPreferredLocalizedMetadata(note?.loResource?.localizedMetadata,locale)
+      let key = metaData.name;
       if(!acc[key]){
         acc[key] = []
       }
       acc[key].push(note);
       return acc;
     },{})
-    return Object.keys(notesbyModuleId).map((moduleId:any)=>{
+    return Object.keys(notesbyModuleId).map((name:any)=>{
       return {
-        moduleId,
-        notes: notesbyModuleId[moduleId]
+        name,
+        notes: notesbyModuleId[name]
       }
     })
   };
@@ -225,25 +230,16 @@ const PrimeCourseOverview: React.FC<{
             ) : ( 
               notesByModules.map((item: any) => {
                 return <>
-                Module Name: {item.moduleId}
+                <div className={styles.moduleContainer}>{GetTranslation("alm.text.moduleName")}{item.name}</div>
                 <PrimeNoteList
                   training={training}
                   notes={item.notes}
                   updateNotes={updateNotes}
                   deleteNote={deleteNote}
                   launchPlayerHandler={launchPlayerHandler}/>
-                </>;
+                </>
               })
             )}
-            {/* {(notesPresent)? <PrimeNoteList
-                  training={training}
-                  notes={notes}
-                  updateNotes={updateNotes}
-                  deleteNote={deleteNote}
-                  launchPlayerHandler={launchPlayerHandler}
-                  /> :<div className={styles.notesNotPresent}>
-                  {GetTranslation("alm.text.noNotes")}
-                </div> } */}
           </Item>
         )}
       </TabPanels>

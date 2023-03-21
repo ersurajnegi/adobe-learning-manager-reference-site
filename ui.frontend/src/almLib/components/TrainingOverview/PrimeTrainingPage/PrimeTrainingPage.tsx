@@ -119,7 +119,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const inputElementId = training.id + "-uploadFileSubmission";
-  const enrolledInstanceOpened = training.enrollment?.loInstance.id === trainingInstance.id; 
+  const isEnrolledInstance = training.enrollment?.loInstance.id === trainingInstance.id; 
 
   const fileSelected = async (event: any) => {
     const inputElement = document.getElementById(
@@ -245,7 +245,7 @@ const PrimeTrainingPage = (props: any) => {
             color={color}
             title={name}
             bannerUrl={bannerUrl}
-            showProgressBar={enrolledInstanceOpened}
+            showProgressBar={isEnrolledInstance}
             enrollment={training.enrollment}
             training={training}
             updateBookMark={updateBookMark}

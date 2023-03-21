@@ -194,11 +194,9 @@ export const useTrainingPage = (
     async ({ enrollmentId, loInstanceId, loId, isSupplementaryLO = false }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
-      const trainingId = loId?.split(":")[1];
-      const trainingInstanceId = loInstanceId?.split(":")[1];
       const body = {
         enroll: {
-          [`course:${trainingId}`]: `course:${trainingInstanceId}`,
+          [loId]: loInstanceId,
         },
       };
 
@@ -210,9 +208,8 @@ export const useTrainingPage = (
           headers: headers,
         });
 
-        if (!isSupplementaryLO) {
-          setRefreshTraining((prevState) => !prevState);
-        }
+        setRefreshTraining((prevState) => !prevState);
+        
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }

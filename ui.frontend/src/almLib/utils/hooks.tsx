@@ -163,7 +163,6 @@ const filterTrainingInstance = (
   instanceId: string = ""
 ) => {
   const enrollment = training.enrollment;
-  instanceId = enrollment?.loInstance.id || instanceId;
 
   let instances = training.instances;
   if (enrollment) {
@@ -173,6 +172,8 @@ const filterTrainingInstance = (
   const trainingInstances = instances.filter((instance) => {
     if (instanceId) {
       return instance.id === instanceId;
+    } else if (enrollment) {
+      return instance.id === enrollment.loInstance.id;
     } else {
       return instance.isDefault; //&& instance.state == "Active";
     }

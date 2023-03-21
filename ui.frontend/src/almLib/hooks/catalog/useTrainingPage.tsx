@@ -19,6 +19,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResource,
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
@@ -348,8 +349,8 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
-  const updateNotes = useCallback(
-    async (note: any, noteText: any, loId:any ,loResourceId:any) => {
+  const updateNote = useCallback(
+    async (note: PrimeNote, noteText: string, loId:string ,loResourceId:PrimeLearningObjectResource) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const body = {
         data: {
@@ -383,7 +384,7 @@ export const useTrainingPage = (
     [dispatch]
   );
   const deleteNote = useCallback(
-    async (noteId: any, loId:any ,loResourceId:any) => {
+    async (noteId: string, loId:string ,loResourceId:PrimeLearningObjectResource) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
       try {
@@ -511,7 +512,7 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     notes,
     notesPresent,
-    updateNotes,
+    updateNote,
     deleteNote,
   };
   //date create, published, duration

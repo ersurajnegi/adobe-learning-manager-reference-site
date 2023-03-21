@@ -7,7 +7,7 @@ import { GetTranslation } from "../../../utils/translationService";
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
   note: PrimeNote;
-  updateNotes: (
+  updateNote: (
     noteId: any,
     noteText: any,
     loId: any,
@@ -20,7 +20,7 @@ const PrimeNoteItem: React.FC<{
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
-  const { training, note, updateNotes, deleteNote, launchPlayerHandler } =
+  const { training, note, updateNote, deleteNote, launchPlayerHandler } =
     props;
   const isMarkerIndexPresent = note.marker ? true : false;
   const className = isMarkerIndexPresent
@@ -45,7 +45,7 @@ const PrimeNoteItem: React.FC<{
   };
   const updateNoteValue = (event: any) => {
     setIsEditMode(false);
-    updateNotes(note, textOfNotes, training.id, note.loResource);
+    updateNote(note, textOfNotes, training.id, note.loResource);
   };
   const deleteNoteSelected = () => {
     setIsEditMode(false);

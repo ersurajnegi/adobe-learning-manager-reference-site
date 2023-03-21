@@ -45,16 +45,16 @@ const PrimeCourseOverview: React.FC<{
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
   notesPresent: boolean;
-  updateNotes: (
-    noteId: any,
-    noteText: any,
-    loId: any,
-    loResourceId: any
+  updateNote: (
+    note: PrimeNote,
+    noteText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (
-    noteId: any,
-    loId: any,
-    loResourceId: any
+    noteId: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
@@ -69,7 +69,7 @@ const PrimeCourseOverview: React.FC<{
     updateFileSubmissionUrl,
     notes,
     notesPresent,
-    updateNotes,
+    updateNote,
     deleteNote,
   } = props;
 
@@ -123,7 +123,7 @@ const PrimeCourseOverview: React.FC<{
       acc: any,
       note: PrimeNote
     ) {
-      let metaData = getPreferredLocalizedMetadata(
+      const metaData = getPreferredLocalizedMetadata(
         note?.loResource?.localizedMetadata,
         locale
       );
@@ -142,10 +142,10 @@ const PrimeCourseOverview: React.FC<{
       };
     });
   };
-  let notesByModules = getNotesByModules(notes);
+  const notesByModules = getNotesByModules(notes);
   return (
     <Tabs
-      aria-label="Module list"
+      aria-label={GetTranslation("alm.training.alm.text.moduleList", true)}
       UNSAFE_className={isPartOfLP ? styles.isPartOfLP : ""}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
@@ -236,13 +236,13 @@ const PrimeCourseOverview: React.FC<{
                 return (
                   <>
                     <div className={styles.moduleContainer}>
-                      {GetTranslation("alm.text.moduleName")}
+                      {GetTranslation("alm.text.moduleName",true)}
                       {item.name}
                     </div>
                     <PrimeNoteList
                       training={training}
                       notes={item.notes}
-                      updateNotes={updateNotes}
+                      updateNote={updateNote}
                       deleteNote={deleteNote}
                       launchPlayerHandler={launchPlayerHandler}
                     />

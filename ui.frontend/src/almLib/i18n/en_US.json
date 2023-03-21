@@ -292,5 +292,6 @@
   "alm.text.years": "{{x}} years",
   "alm.text.done":"Done",
   "alm.text.page":"Page",
-  "alm.text.moduleName":"Module Name: "
+  "alm.text.moduleName":"||MODULE|| Name: ",
+  "alm.text.moduleList":"||MODULE|| list"
 }

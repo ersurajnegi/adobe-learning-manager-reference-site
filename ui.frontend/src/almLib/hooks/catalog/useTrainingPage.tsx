@@ -42,7 +42,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,enrollment.loResourceGrades,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room";
+  "enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,enrollment.loResourceGrades,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -75,9 +75,17 @@ export const useTrainingPage = (
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
 
+  const [
+    renderTrainingOverviewAttributes,
+    setRenderTrainingOverviewAttributes,
+  ] = useState(false);
+
   useEffect(() => {
-    setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
-  }, [trainingOverviewAttributes]);
+    if (training && !renderTrainingOverviewAttributes) {
+      setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
+      setRenderTrainingOverviewAttributes(true);
+    }
+  }, [training]);
 
   useEffect(() => {
     if (!trainingId) return;
@@ -180,6 +188,33 @@ export const useTrainingPage = (
       }
     },
     []
+  );
+
+  const instanceSwitchHandler = useCallback(
+    async ({ enrollmentId, loInstanceId, loId, isSupplementaryLO = false }) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const headers = { "content-type": "application/json" };
+      const body = {
+        enroll: {
+          [loId]: loInstanceId,
+        },
+      };
+
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}enrollments?enrollmentId=${enrollmentId}`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
+
+        setRefreshTraining((prevState) => !prevState);
+        
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    },
+    [dispatch]
   );
 
   const addToCartHandler = useCallback(async (): Promise<{
@@ -411,6 +446,7 @@ export const useTrainingPage = (
     isPreviewEnabled,
     enrollmentHandler,
     launchPlayerHandler,
+    instanceSwitchHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,

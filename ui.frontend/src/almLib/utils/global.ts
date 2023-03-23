@@ -54,6 +54,7 @@ export interface PrimeConfig {
     [key: string]: string;
   };
   themeData: PrimeThemeData;
+  isTeamsApp: boolean;
 }
 
 export interface ALM {
@@ -111,10 +112,10 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
-  const pathname =
-    getWindowObject().location.pathname.indexOf(pagePath) > -1
-      ? getWindowObject().location.pathname
-      : getWindowObject().location.hash;
+  const currentUrl = getWindowObject().location;
+  const pathname = currentUrl.pathname.indexOf(pagePath) > -1
+      ? currentUrl.pathname
+      : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
@@ -302,4 +303,40 @@ export function getPageAttributes(
     setALMAttribute(pageAttributeName, attributes);
     return attributes;
   }
+}
+
+function getEventForTeams(type: string) {
+  return {
+    type: type,
+  };
+}
+
+function sendEvent(eventDetails: any) {
+  window.postMessage(eventDetails, "*");
+}
+
+export function navigateToLoInTeamsApp(
+  trainingId: string,
+  trainingInstanceId?: string,
+  parentLoDetails?: string,
+  clearParentLoDetails?: boolean
+) {
+  let eventDetails: any = getEventForTeams("almNavigateToLoInTeamsApp");
+  eventDetails.trainingId = trainingId;
+  if (trainingInstanceId) {
+    eventDetails.trainingInstanceId = trainingInstanceId;
+  }
+  if (parentLoDetails) {
+    eventDetails.parentLoDetails = parentLoDetails;
+  }
+  if (clearParentLoDetails) {
+    eventDetails.clearParentLoDetails = clearParentLoDetails;
+  }
+  sendEvent(eventDetails);
+}
+
+export function navigateToLoInstanceInTeamsApp(trainingId: string) {
+  let eventDetails: any = getEventForTeams("almNavigateToLoInstanceInTeamsApp");
+  eventDetails.trainingId = trainingId;
+  sendEvent(eventDetails);
 }

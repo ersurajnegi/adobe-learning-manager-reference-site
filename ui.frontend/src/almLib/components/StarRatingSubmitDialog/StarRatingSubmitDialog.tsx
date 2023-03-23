@@ -16,7 +16,7 @@ interface rating {
 }
 
 const StarRatingSubmitDialog = (props: rating) => {
-  const { ratingGiven, updateRating, training, trainingInstance } = props;
+  const { ratingGiven, updateRating, trainingInstance } = props;
   const [submittedSuccessfully, setSubmittedSuccessfully] = useState(false);
   const [showElement, setShowElement] = useState(false);
   const [errorOnSubmit, setErrorOnSubmit] = useState(false);
@@ -36,9 +36,11 @@ const StarRatingSubmitDialog = (props: rating) => {
   }, [ratingGiven]);
 
   const handleSubmitHelper = async () => {
-    await updateRating(rating, trainingInstance.id);
-    setSubmittedSuccessfully(true);
-    setShowElement(true);
+    if (rating) {
+      await updateRating(rating, trainingInstance.id);
+      setSubmittedSuccessfully(true);
+      setShowElement(true);
+    }
   };
 
   const handleSubmit = async () => {

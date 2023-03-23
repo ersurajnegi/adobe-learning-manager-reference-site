@@ -59,3 +59,6 @@ export const CATALOG = "catalog";
 
 export const USERS_SUGGESTIONS = "USERSSUGGESTIONS";
 export const POPULAR_SUGGESTIONS = "POPULARSSUGGESTIONS";
+
+export const PARENT_PATH_QUERY_PARAM = "parentPath=";
+export const ENGLISH_LOCALE = "en-US";

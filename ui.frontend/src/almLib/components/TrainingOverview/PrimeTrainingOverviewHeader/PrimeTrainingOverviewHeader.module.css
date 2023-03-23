@@ -19,7 +19,11 @@ governing permissions and limitations under the License.
   transition: height 0.2s;
   height: 140px;
   width: 100%;
-  background-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0));
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1),
+    rgba(0, 0, 0, 0)
+  );
   background-size: cover !important;
 }
 .left {
@@ -85,10 +89,10 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-white);
   align-items: center;
   min-width: 280px !important;
-  font-size: var(--prime-font-size-12);
+  font-size: var(--prime-font-size-14);
   font-weight: 200;
   min-height: 30px;
-  color: var(--prime-color-black);
+  color: var(--prime-color-nc3);
   border-bottom: 0.05rem solid var(--prime-color-nc2);
   float: left;
   text-align: left;
@@ -117,6 +121,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  width: 100%;
 }
 .titleBlock {
   display: flex;
@@ -183,11 +188,24 @@ governing permissions and limitations under the License.
 .formatMobile {
   display: none;
 }
-.bookMark{
+.bookMark {
   display: none;
 }
-
-
+.breadcrumbParent {
+  display: flex;
+  position: absolute;
+  margin-top: 5px;
+}
+.breadcrumbLink {
+  color: var(--prime-color-white);
+  cursor: pointer;
+}
+.breadcrumbDesktop {
+  display: flex;
+}
+.breadcrumbMobile {
+  display: none;
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -200,7 +218,7 @@ governing permissions and limitations under the License.
   }
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .header {
     padding: 0 20px;
   }
@@ -287,8 +305,6 @@ governing permissions and limitations under the License.
     display: none;
   }
 
-
-
   .left {
     width: 100%;
   }
@@ -336,6 +352,19 @@ governing permissions and limitations under the License.
     height: 20px;
     fill: var(--prime-color-white);
     stroke: var(--prime-color-white);
-
+  }
+  .breadcrumbMobile {
+    display: block;
+  }
+  .breadcrumbDesktop {
+    display: none;
+  }
+  .breadcrumbParent {
+    display: block;
+    position: relative;
+    margin-left: 20px;
+  }
+  .breadcrumbLink {
+    color: var(--prime-color-black);
   }
 }

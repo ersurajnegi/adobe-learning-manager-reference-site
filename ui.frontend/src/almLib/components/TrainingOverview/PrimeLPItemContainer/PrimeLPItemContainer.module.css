@@ -102,7 +102,7 @@ governing permissions and limitations under the License.
   border: 1px solid var(--prime-color-nc4);
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
     flex-direction: columns;

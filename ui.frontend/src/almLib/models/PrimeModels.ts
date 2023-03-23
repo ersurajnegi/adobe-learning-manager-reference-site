@@ -389,6 +389,7 @@ export interface PrimeLearningObjectInstance {
   dateCreated: string;
   enabledL1FeedbackForEachCourse: boolean;
   enrollmentDeadline: string;
+  unenrollmentDeadline: string;
   isDefault: boolean;
   isFlexible: boolean;
   seatLimit: number;
@@ -448,7 +449,7 @@ export interface PrimeLearningObjectResource {
   loInstance: PrimeLearningObjectInstance;
   resources: PrimeResource[];
   previewEnabled: boolean;
-  sessionRecordingInfo: PrimeSessionRecordingInfo[]
+  sessionRecordingInfo: PrimeSessionRecordingInfo[];
 }
 
 export interface PrimeSessionRecordingInfo {

@@ -36,7 +36,6 @@ governing permissions and limitations under the License.
   padding: 0 7px;
   color: var(--prime-color-nc3);
   font-weight: 600;
-  line-height: 124%;
 }
 
 .tbInfoBox {
@@ -61,7 +60,7 @@ governing permissions and limitations under the License.
   text-align: center;
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .overviewAvgRating {
     font-size: var(--prime-font-size-14);
     padding-bottom: 20px;

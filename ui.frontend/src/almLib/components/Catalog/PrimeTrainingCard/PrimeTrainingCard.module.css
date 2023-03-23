@@ -18,6 +18,15 @@ governing permissions and limitations under the License.
 .listItem * {
   box-sizing: border-box;
 }
+a {
+  color: inherit;
+  text-decoration: inherit;
+  display:block;
+}
+
+.jobAidAction:hover {
+  background-color:   var(--prime-color-nc2);
+}
 
 .card {
   height: 205px;
@@ -306,7 +315,7 @@ governing permissions and limitations under the License.
   fill: rgba(0, 0, 0, 0.4);
 }
 
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .listItem {
     width: 100%;
     padding: 0;

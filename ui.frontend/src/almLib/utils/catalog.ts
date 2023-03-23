@@ -15,6 +15,7 @@ import {
   PrimeLearningObjectInstance,
 } from "../models/PrimeModels";
 import { CatalogFilterState } from "../store/reducers/catalog";
+import { ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -193,7 +194,7 @@ export function getRequestObjectForESApi(
       name: sort,
       order: "desc",
     },
-    lang: [getALMConfig().locale],
+    lang: [getALMConfig().locale || ENGLISH_LOCALE],
     filters: getFiltersObjectForESApi(filterState),
   };
   return requestObject;

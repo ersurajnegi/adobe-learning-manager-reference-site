@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useMemo } from "react";
+import { useAccount } from "../hooks/account/useAccount";
 import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
 import {
   PrimeLearningObject,
@@ -18,6 +19,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
+import { COURSE, LEARNING_PROGRAM } from "./constants";
 import { getALMConfig } from "./global";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
@@ -161,7 +163,6 @@ const filterTrainingInstance = (
   instanceId: string = ""
 ) => {
   const enrollment = training.enrollment;
-  instanceId = enrollment?.loInstance.id || instanceId;
 
   let instances = training.instances;
   if (enrollment) {
@@ -171,6 +172,8 @@ const filterTrainingInstance = (
   const trainingInstances = instances.filter((instance) => {
     if (instanceId) {
       return instance.id === instanceId;
+    } else if (enrollment) {
+      return instance.id === enrollment.loInstance.id;
     } else {
       return instance.isDefault; //&& instance.state == "Active";
     }
@@ -186,6 +189,14 @@ const filterLoReourcesBasedOnResourceType = (
   return trainingInstance?.loResources?.filter(
     (loResource: PrimeLearningObjectResource) =>
       loResource.loResourceType === loResourceType
+  );
+};
+
+const useCanShowRating = (training: PrimeLearningObject) => {
+  const { account } = useAccount();
+  return (
+    (training.loType === LEARNING_PROGRAM || training.loType === COURSE) &&
+    account?.showRating
   );
 };
 
@@ -218,4 +229,5 @@ export {
   useResource,
   filteredResource,
   getLocale,
+  useCanShowRating,
 };

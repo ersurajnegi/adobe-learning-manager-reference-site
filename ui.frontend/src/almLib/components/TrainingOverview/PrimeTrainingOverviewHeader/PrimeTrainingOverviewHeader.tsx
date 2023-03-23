@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { canShowRating, checkIsEnrolled } from "../../../utils/overview";
+import { checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -34,13 +34,19 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { getALMConfig } from "../../../utils/global";
-import { account } from "../../../store/reducers";
-import { getALMAccount } from "../../../utils/global";
-import { PrimeAccount } from "../../../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import {
+  getALMConfig,
+  getALMObject,
+  navigateToLoInTeamsApp,
+} from "../../../utils/global";
+import {
+  COURSE,
+  LEARNING_PROGRAM,
+  PARENT_PATH_QUERY_PARAM,
+} from "../../../utils/constants";
+import { useCanShowRating } from "../../../utils/hooks";
 
-const PrimeTrainingOverviewHeader: React.FC<{
+interface trainingOverviewProps {
   format: string;
   title: string;
   color: string;
@@ -48,12 +54,13 @@ const PrimeTrainingOverviewHeader: React.FC<{
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
-  isTeamsApp: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
   ) => Promise<void | undefined>;
-}> = (props: any) => {
+}
+
+const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const {
     format,
     title,
@@ -62,7 +69,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
     showProgressBar = false,
     enrollment,
     training,
-    isTeamsApp,
     updateBookMark,
   } = props;
   const { formatMessage } = useIntl();
@@ -71,7 +77,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
-  const [account, setAccount] = useState({} as PrimeAccount);
+  const showRating = useCanShowRating(training);
 
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
@@ -89,15 +95,6 @@ const PrimeTrainingOverviewHeader: React.FC<{
       {isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />}
     </span>
   );
-
-  const getAccount = async () => {
-    const accountInfo = await getALMAccount();
-    setAccount(accountInfo);
-  };
-
-  useEffect(() => {
-    getAccount();
-  }, []);
 
   useEffect(() => {
     if (showCopiedUrlMsg) {
@@ -162,7 +159,7 @@ const PrimeTrainingOverviewHeader: React.FC<{
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
   }, [training.localizedMetadata, locale]);
 
-  const shareInTeams = () => {
+  const almTrainingShareInTeams = () => {
     const shareEvent = {
       eventType: "shareLoInTeams",
       data: {
@@ -176,14 +173,14 @@ const PrimeTrainingOverviewHeader: React.FC<{
   };
 
   const shareHandler = () => {
-    if (props.isTeamsApp) {
-      return shareInTeams();
+    if (getALMConfig().isTeamsApp) {
+      return almTrainingShareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
   };
 
   const displayAvgStarRating = () => {
-    if (canShowRating(account, training) && avgRating !== 0) {
+    if (showRating && avgRating !== 0) {
       return (
         <ALMStarRating
           avgRating={avgRating}
@@ -243,66 +240,128 @@ const PrimeTrainingOverviewHeader: React.FC<{
     );
   };
 
-  return (
-    <div
-      className={styles.header}
-      style={
-        bannerUrl
-          ? { background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat ` }
-          : { backgroundColor: color }
-      }
-    >
-      <div className={styles.headingContainer}>
-        <div className={styles.left}>
-          <div className={styles.formatMobile}>{formatLabel}</div>
-          <div className={styles.titleBlock}>
-            <div className={styles.avgRatingOverviewMobile}>
-              {displayAvgStarRating()}
-            </div>
-            <h1
-              className={styles.title}
-              id={title}
-              aria-label={title}
-              title={title}
-              data-automationid={title}
-            >
-              {title}
-            </h1>
-            <div className={styles.format}>
-              <p>{formatLabel}</p>
-            </div>
-          </div>
-          {showProgressBar && checkIsEnrolled(enrollment) && (
-            <div className={styles.progressContainer}>
-              <ProgressBar
-                showValueLabel={false}
-                value={enrollment.progressPercent}
-                UNSAFE_className={styles.progressBar}
-              />
-              <span className={styles.percent}>
-                {enrollment.progressPercent}%
-              </span>
-            </div>
-          )}
+  const isParentPathQueryParam = () => {
+    return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
+  };
+
+  const getLoDetails = () => {
+    return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
+  };
+
+  const getLoId = (loDetails: string) => {
+    return loDetails.split("::")[0];
+  };
+
+  const getLoName = (loDetails: string) => {
+    return loDetails.split("::")[1];
+  };
+
+  const navigateToLo = (trainingId: string, index: number) => {
+    let rootParent = index === 0;
+    let parentLoDetails = "";
+    if (!rootParent && isParentPathQueryParam()) {
+      parentLoDetails = getLoDetails()[0];
+    }
+    if (getALMConfig().isTeamsApp) {
+      navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
+    } else {
+      getALMObject().navigateToTrainingOverviewPage(
+        trainingId,
+        "",
+        parentLoDetails,
+        true
+      );
+    }
+  };
+
+  const showParentBreadCrumbs = () => {
+    if (isParentPathQueryParam()) {
+      let loDetailsArray = getLoDetails();
+      return (
+        <div className={styles.breadcrumbParent}>
+          {loDetailsArray.map((loDetails, index) => {
+            return (
+              <a
+                className={styles.breadcrumbLink}
+                onClick={() => navigateToLo(getLoId(loDetails), index)}>
+                {decodeURI(getLoName(loDetails))}
+                {index <= loDetailsArray.length - 1 && (
+                  <b>&nbsp; &gt; &nbsp;</b>
+                )}
+              </a>
+            );
+          })}
         </div>
-        <div className={styles.right}>
-          {canShowRating(account, training) && avgRating !== 0 && (
-            <div className={styles.avgRatingOverview}>
-              {displayAvgStarRating()}
-              <p className={styles.ratingText}>
-                {GetTranslation("alm.text.ratings")}
-              </p>
+      );
+    }
+  };
+
+  return (
+    <>
+      <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
+      <div
+        className={styles.header}
+        style={
+          bannerUrl
+            ? {
+                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
+              }
+            : { backgroundColor: color }
+        }>
+        <div className={styles.headingContainer}>
+          <div className={styles.left}>
+            <div className={styles.formatMobile}>{formatLabel}</div>
+            <div className={styles.titleBlock}>
+              <div className={styles.avgRatingOverviewMobile}>
+                {displayAvgStarRating()}
+              </div>
+              <div className={styles.breadcrumbDesktop}>
+                {showParentBreadCrumbs()}
+              </div>
+              <h1
+                className={styles.title}
+                id={title}
+                aria-label={title}
+                title={title}
+                data-automationid={title}>
+                {title}
+              </h1>
+              <div className={styles.format}>
+                <p>{formatLabel}</p>
+              </div>
             </div>
-          )}
-          <button className={styles.bookMark} onClick={toggle}>
-            {getBookMarkIcon}
-          </button>
-          <div ref={menuRef} className={`${styles.xshare}`}>
-            {shareButtonDisplay()}
+            {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
+              <div className={styles.progressContainer}>
+                <ProgressBar
+                  showValueLabel={false}
+                  value={enrollment.progressPercent}
+                  UNSAFE_className={styles.progressBar}
+                />
+                <span className={styles.percent}>
+                  {enrollment.progressPercent}%
+                </span>
+              </div>
+            )}
+          </div>
+          <div className={styles.right}>
+            {useCanShowRating(training) && avgRating !== 0 && (
+              <div className={styles.avgRatingOverview}>
+                {displayAvgStarRating()}
+                <p className={styles.ratingText}>
+                  {GetTranslation("alm.text.ratings")}
+                </p>
+              </div>
+            )}
+            <button className={styles.bookMark} onClick={toggle}>
+              {getBookMarkIcon}
+            </button>
+            <div ref={menuRef} className={`${styles.xshare}`}>
+              {shareButtonDisplay()}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 export default PrimeTrainingOverviewHeader;

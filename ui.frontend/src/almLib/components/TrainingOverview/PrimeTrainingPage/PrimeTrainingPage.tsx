@@ -369,6 +369,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  showNotes={isEnrolled}
                   notes={notes}
                   notesPresent={notesPresent}
                   updateNote={updateNote}

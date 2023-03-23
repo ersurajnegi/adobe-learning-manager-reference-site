@@ -24,6 +24,7 @@ import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
 } from "../../../utils/hooks";
+import { checkIsEnrolled } from "../../../utils/overview";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseOverview } from "../PrimeCourseOverview";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -66,6 +67,7 @@ const PrimeCourseItemContainer: React.FC<{
     trainingInstance,
     "Content"
   ).length;
+  const isEnrolled = checkIsEnrolled(training?.enrollment);
 
   return (
     <li className={styles.container}>
@@ -88,7 +90,7 @@ const PrimeCourseItemContainer: React.FC<{
           training={training}
           trainingInstance={trainingInstance}
           showDuration={false}
-          showNotes={true}
+          showNotes={isEnrolled}
           launchPlayerHandler={launchPlayerHandler}
           isPartOfLP={isPartOfLP}
           isPreviewEnabled={isPreviewEnabled}

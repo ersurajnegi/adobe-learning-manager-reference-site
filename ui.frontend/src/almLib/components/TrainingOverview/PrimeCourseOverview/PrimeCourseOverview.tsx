@@ -40,7 +40,7 @@ const PrimeCourseOverview: React.FC<{
   isParentLOEnrolled?: boolean;
   isPartOfLP?: boolean;
   showDuration?: boolean;
-  showNotes?: boolean;
+  showNotes: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
@@ -61,7 +61,7 @@ const PrimeCourseOverview: React.FC<{
     training,
     trainingInstance,
     showDuration = true,
-    showNotes = true,
+    showNotes,
     launchPlayerHandler,
     isPartOfLP = false,
     isParentLOEnrolled = false,

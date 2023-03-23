@@ -40,7 +40,8 @@ export const useCatalog = () => {
   const { trainings, sort, next } = useSelector(
     (state: State) => state.catalog
   );
-  const { query, handleSearch, resetSearch } = useSearch();
+  const { query, handleSearch, resetSearch, getSearchSuggestions } =
+    useSearch();
   const { filters, filterState, updateFilters, updatePriceFilter } =
     useFilter();
   const dispatch = useDispatch();
@@ -127,6 +128,7 @@ export const useCatalog = () => {
     query,
     handleSearch,
     resetSearch,
+    getSearchSuggestions,
     filters,
     filterState,
     updateFilters,

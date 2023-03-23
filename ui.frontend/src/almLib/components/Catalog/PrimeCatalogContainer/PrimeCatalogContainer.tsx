@@ -31,6 +31,7 @@ const PrimeCatalogContainer = (props: any) => {
     query,
     handleSearch,
     resetSearch,
+    getSearchSuggestions,
     filterState,
     updateFilters,
     catalogAttributes,
@@ -108,7 +109,11 @@ const PrimeCatalogContainer = (props: any) => {
     );
   const searchHtml =
     catalogAttributes?.showSearch === "true" ? (
-      <PrimeCatalogSearch query={query} handleSearch={handleSearch} />
+      <PrimeCatalogSearch
+        query={query}
+        handleSearch={handleSearch}
+        getSearchSuggestions={getSearchSuggestions}
+      />
     ) : (
       ""
     );

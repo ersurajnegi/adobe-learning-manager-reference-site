@@ -41,6 +41,48 @@ governing permissions and limitations under the License.
   border-color: var(--prime-color-nc3) !important;
 }
 
+.searchSuggestionIcons {
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.searchDropdown {
+  border-radius: 0 5px 5px;
+  background: #fff;
+  box-sizing: border-box;
+  position: absolute;
+  border: 1px solid #ccc;
+  z-index: 1;
+  box-shadow: 0 0 5px rgb(0 0 0 / 20%);
+  top: 32px;
+  width: 100%;
+}
+
+.searchSeparator {
+  height: 2px;
+  margin: 0 10px 10px;
+}
+
+.userSearchHistoryListHeadingContainer a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.userSearchHistoryListHeadingContainer h4 {
+  padding-left: 10px;
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+.userSearchHistoryListHeadingContainer ul {
+  margin-bottom: 5px;
+  list-style-type: none;
+  color: #565656;
+  cursor: pointer;
+}
+
 @media screen and (max-width: 414px) {
   .container {
     margin-left: auto;

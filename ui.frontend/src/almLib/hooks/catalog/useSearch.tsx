@@ -11,19 +11,32 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { PrimeUser } from "../../models";
 import {
   resetSearchText,
   updateSearchText,
 } from "../../store/actions/catalog/action";
+import { user } from "../../store/reducers/user";
 import { State } from "../../store/state";
 import { debounce } from "../../utils/catalog";
-import { getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
+import {
+  getALMConfig,
+  getALMUser,
+  getQueryParamsFromUrl,
+  getWindowObject,
+  updateURLParams,
+} from "../../utils/global";
+import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 
 const DEFAULT_MIN_LENGTH = 1;
 
 export const useSearch = () => {
   const query = useSelector((state: State) => state.catalog.query);
   const dispatch = useDispatch();
+  const primeApiURL = getALMConfig().primeApiURL;
+
+  const maxSuggestions = 10;
+  const maxUserSuggestions = 7;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleSearch = useCallback(
@@ -47,6 +60,157 @@ export const useSearch = () => {
     dispatch(resetSearchText());
   }, [dispatch]);
 
+  const getSearchSuggestions = async (searchTerm = "") => {
+    const userSearchHistory = await getUsersSearchHistory(searchTerm);
+    const popularSearches = await getpopularSearchesSuggestions(searchTerm);
+
+    return processResults(userSearchHistory, popularSearches);
+  };
+
+  const getUsersSearchHistory = async (searchTerm = "") => {
+    let suggestions: string[] = [];
+    const userSearchHistory = getWindowObject().userSearchHistory;
+    if (userSearchHistory?.length) {
+      suggestions.push(...userSearchHistory);
+    } else {
+      suggestions = await getSearchSuggestionsFromApi();
+      getWindowObject().userSearchHistory = suggestions;
+    }
+    if (searchTerm) {
+      suggestions = suggestions.filter((item) =>
+        item.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    return suggestions;
+  };
+
+  const getpopularSearchesSuggestions = async (searchTerm = "") => {
+    const result = await getSearchSuggestionsFromApi(
+      10,
+      "accountHistory",
+      searchTerm
+    );
+    return result;
+  };
+
+  const getSearchSuggestionsFromApi = useCallback(
+    async (limit = 200, value?: string, query?: string) => {
+      const userResponse = await getALMUser();
+      const user = userResponse?.user || ({} as PrimeUser);
+      try {
+        const params: QueryParams = {
+          limit: limit,
+          lang: user.contentLocale || getALMConfig().locale,
+        };
+        if (value) {
+          params.suggestionType = value;
+        }
+        if (query) {
+          params.query = encodeURIComponent(query);
+        }
+        let response: any = await RestAdapter.get({
+          url: `${primeApiURL}search/suggestions`,
+          params: params,
+        });
+        const returnData: Array<string> = [];
+        response = response ? JSON.parse(response) : {};
+        if (response?.data?.length) {
+          response.data.forEach((element: { attributes: { text: string } }) => {
+            if (element?.attributes?.text) {
+              returnData.push(element?.attributes?.text);
+            }
+          });
+        }
+        return returnData;
+      } catch (error) {
+        console.log(error);
+        return [];
+      }
+    },
+    [dispatch, debounce]
+  );
+
+  const removeDuplicates = (arr: any[]) => {
+    return arr.filter((item, index) => arr.indexOf(item) === index);
+  };
+
+  const fillPopularSuggestions = (
+    suggestions: any,
+    popularHistoryresults: any
+  ) => {
+    let beginIndex = 0;
+    do {
+      const endIndex = beginIndex + maxSuggestions - suggestions.results.length;
+      suggestions.results = suggestions.results.concat(
+        [...popularHistoryresults].slice(beginIndex, endIndex)
+      );
+      suggestions.results = removeDuplicates(suggestions.results);
+      if (
+        suggestions.results.length === maxSuggestions ||
+        endIndex > popularHistoryresults.length
+      ) {
+        return;
+      }
+      beginIndex = endIndex;
+      // eslint-disable-next-line no-constant-condition
+    } while (true);
+  };
+
+  const fillUserSuggestions = (suggestions: any, userHistoryResults: any) => {
+    const popularHistoryresultsArray = [...suggestions.results].slice(
+      suggestions.userHistoryIndex,
+      suggestions.results.length
+    );
+    let currentUserHistoryResult = [...suggestions.results].slice(
+      0,
+      suggestions.userHistoryIndex
+    );
+    let beginIndex = suggestions.userHistoryIndex;
+    do {
+      const endIndex = beginIndex + maxSuggestions - suggestions.results.length;
+      currentUserHistoryResult = currentUserHistoryResult.concat(
+        [...userHistoryResults].slice(beginIndex, endIndex)
+      );
+      suggestions.userHistoryIndex = currentUserHistoryResult.length;
+
+      let mergedResults = currentUserHistoryResult.concat(
+        popularHistoryresultsArray
+      );
+      mergedResults = removeDuplicates(mergedResults);
+      if (
+        mergedResults.length === maxSuggestions ||
+        endIndex > userHistoryResults.length
+      ) {
+        suggestions.results = mergedResults;
+        return;
+      }
+      beginIndex = endIndex;
+      // eslint-disable-next-line no-constant-condition
+    } while (true);
+  };
+
+  const processResults = (
+    userSearchHistory: string[],
+    popularHistoryresults: string[]
+  ) => {
+    const suggestions: any = {};
+    suggestions.results = userSearchHistory.slice(0, maxUserSuggestions);
+    suggestions.userHistoryIndex = suggestions.results.length;
+    fillPopularSuggestions(suggestions, popularHistoryresults);
+
+    if (suggestions.results.length < maxSuggestions) {
+      fillUserSuggestions(suggestions, userSearchHistory);
+    }
+    return {
+      userSearchHistory: [...suggestions.results].splice(
+        0,
+        suggestions.userHistoryIndex
+      ),
+      popularSearches: suggestions.results.splice(suggestions.userHistoryIndex),
+    };
+  };
+
   const computedQuery = useMemo(() => {
     const queryParams = getQueryParamsFromUrl();
     return queryParams.searchText || query;
@@ -63,5 +227,6 @@ export const useSearch = () => {
     query: computedQuery,
     handleSearch,
     resetSearch,
+    getSearchSuggestions,
   };
 };

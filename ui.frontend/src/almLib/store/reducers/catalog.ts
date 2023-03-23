@@ -27,7 +27,7 @@ import {
   UPDATE_SKILLLEVEL_FILTERS,
   UPDATE_SKILLNAME_FILTERS,
   UPDATE_TAGS_FILTERS,
-  UPDATE_CITIES_FILTERS
+  UPDATE_CITIES_FILTERS,
 } from "../actions/catalog/actionTypes";
 
 export const DEFUALT_FILTERS_VALUE = {
@@ -50,14 +50,14 @@ export interface CatalogState {
   trainings: PrimeLearningObject[] | null;
   filterState: CatalogFilterState;
   sort:
-  | "name"
-  | "date"
-  | "-name"
-  | "-date"
-  | "effectiveness"
-  | "rating"
-  | "-rating"
-  | "dueDate";
+    | "name"
+    | "date"
+    | "-name"
+    | "-date"
+    | "effectiveness"
+    | "rating"
+    | "-rating"
+    | "dueDate";
   next: string;
   query: string;
   // paginating: boolean;
@@ -100,11 +100,11 @@ const sort: Reducer<
     | undefined,
   action: AnyAction
 ) => {
-    switch (action.type) {
-      default:
-        return state || "-date";
-    }
-  };
+  switch (action.type) {
+    default:
+      return state || "-date";
+  }
+};
 
 const skillName: Reducer<string, AnyAction> = (
   state: string | undefined,
@@ -303,7 +303,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   sort,
   filterState,
   next,
-  query
+  query,
 });
 
 export default catalog;

@@ -44,7 +44,6 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes?: PrimeNote[];
-  notesPresent: boolean;
   updateNote: (
     note: PrimeNote,
     noteText: string,
@@ -68,7 +67,6 @@ const PrimeCourseOverview: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     notes,
-    notesPresent,
     updateNote,
     deleteNote,
   } = props;
@@ -118,8 +116,8 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-  const getNotesByModules = (notesList: PrimeNote[]) => {
-    const notesbyModuleId = notesList.reduce(function (
+  const filterNotesByModuleName = (notesList: PrimeNote[]) => {
+    const notesbyModuleName = notesList.reduce(function (
       acc: any,
       note: PrimeNote
     ) {
@@ -127,25 +125,25 @@ const PrimeCourseOverview: React.FC<{
         note?.loResource?.localizedMetadata,
         locale
       );
-      let key = metaData.name;
+      const key = metaData.name;
+      acc[key].push(note);
       if (!acc[key]) {
         acc[key] = [];
       }
-      acc[key].push(note);
       return acc;
     },
     {});
-    return Object.keys(notesbyModuleId).map((name: any) => {
+    return Object.keys(notesbyModuleName).map((name: any) => {
       return {
         name,
-        notes: notesbyModuleId[name],
+        notes: notesbyModuleName[name],
       };
     });
   };
-  const notesByModules = getNotesByModules(notes);
+  const listOfNotesByModuleNames = filterNotesByModuleName(notes);
   return (
     <Tabs
-      aria-label={GetTranslation("alm.training.alm.text.moduleList", true)}
+      aria-label={GetTranslation("alm.text.moduleList", true)}
       UNSAFE_className={isPartOfLP ? styles.isPartOfLP : ""}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
@@ -227,12 +225,8 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {!notesPresent ? (
-              <div className={styles.notesNotPresent}>
-                {GetTranslation("alm.text.noNotes")}
-              </div>
-            ) : (
-              notesByModules.map((item: any) => {
+            {Object.keys(notes[0]).length ? (
+              listOfNotesByModuleNames.map((item: any) => {
                 return (
                   <>
                     <div className={styles.moduleContainer}>
@@ -247,9 +241,13 @@ const PrimeCourseOverview: React.FC<{
                       launchPlayerHandler={launchPlayerHandler}
                     />
                   </>
-                );
-              })
-            )}
+                )
+                })) : (
+                <div className={styles.notesNotPresent}>
+                  {GetTranslation("alm.text.noNotes")}
+                </div>
+              )
+            }
           </Item>
         )}
       </TabPanels>

@@ -4,7 +4,7 @@ import { PrimeNoteItem } from "../PrimeNoteItem";
 
 const PrimeNoteList: React.FC<{
   training: PrimeLearningObject;
-  notes: PrimeNote[];
+  listofAllNotes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
     noteText: string,
@@ -18,14 +18,14 @@ const PrimeNoteList: React.FC<{
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
-  const { training, notes, updateNote, deleteNote, launchPlayerHandler } =
+  const { training, listofAllNotes, updateNote, deleteNote, launchPlayerHandler } =
     props;
 
   return (
     <div>
         <div className={styles.moduleNotesContainer}>
           <div className={styles.noteItemList}>
-            {notes.map((note, id) => (
+            {listofAllNotes.map((note, id) => (
               <PrimeNoteItem
                 training={training}
                 note={note}

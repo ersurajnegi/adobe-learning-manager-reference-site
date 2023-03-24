@@ -43,7 +43,7 @@ const PrimeCourseOverview: React.FC<{
   showNotes: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
-  notes?: PrimeNote[];
+  listofAllNotes?: PrimeNote[];
   updateNote: (
     note: PrimeNote,
     noteText: string,
@@ -66,7 +66,7 @@ const PrimeCourseOverview: React.FC<{
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
-    notes,
+    listofAllNotes,
     updateNote,
     deleteNote,
   } = props;
@@ -140,7 +140,7 @@ const PrimeCourseOverview: React.FC<{
       };
     });
   };
-  const listOfNotesByModuleNames = filterNotesByModuleName(notes);
+  const listOfNotesByModuleNames = filterNotesByModuleName(listofAllNotes);
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -225,7 +225,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {Object.keys(notes[0]).length ? (
+            {Object.keys(listofAllNotes[0]).length ? (
               listOfNotesByModuleNames.map((item: any) => {
                 return (
                   <>
@@ -235,7 +235,7 @@ const PrimeCourseOverview: React.FC<{
                     </div>
                     <PrimeNoteList
                       training={training}
-                      notes={item.notes}
+                      listofAllNotes={item.notes}
                       updateNote={updateNote}
                       deleteNote={deleteNote}
                       launchPlayerHandler={launchPlayerHandler}

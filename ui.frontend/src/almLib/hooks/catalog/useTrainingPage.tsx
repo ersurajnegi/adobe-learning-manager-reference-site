@@ -75,7 +75,7 @@ export const useTrainingPage = (
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
-  const [notes, setNotes] = useState([{} as PrimeNote]);
+  const [listofAllNotes, setListOfAllNotes] = useState([] as PrimeNote[]);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -405,7 +405,7 @@ export const useTrainingPage = (
   const getNotes = async () => {
     const response = await getAllNotes();
     if (response) {
-      setNotes(response);
+      setListOfAllNotes(response);
     }
     try {
     } catch (error) {}
@@ -507,7 +507,7 @@ export const useTrainingPage = (
     alternateLanguages,
     updateBookMark,
     trainingOverviewAttributes,
-    notes,
+    listofAllNotes,
     updateNote,
     deleteNote,
   };

@@ -55,6 +55,8 @@ export const useTrainingPage = (
     () =>
       getPageAttributes("trainingOverviewPage", "trainingOverviewAttributes")
   );
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const headers = { "content-type": "application/json" };
   const updateTrainingOverviewAttributes = getPageAttributes(
     "trainingOverviewPage",
     "trainingOverviewAttributes"
@@ -73,7 +75,7 @@ export const useTrainingPage = (
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
-  const [notes,setNotes] = useState([{} as PrimeNote]);
+  const [notes, setNotes] = useState([{} as PrimeNote]);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -144,7 +146,6 @@ export const useTrainingPage = (
       getSummary();
     }
   }, [trainingInstance]);
-
 
   const enrollmentHandler = useCallback(
     async ({
@@ -280,7 +281,6 @@ export const useTrainingPage = (
 
   const updateFileSubmissionUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any, loResourceId: any) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
       const body = {
         data: {
           id: loResourceId,
@@ -290,7 +290,6 @@ export const useTrainingPage = (
           },
         },
       };
-      const headers = { "content-type": "application/json" };
 
       try {
         await RestAdapter.ajax({
@@ -326,15 +325,14 @@ export const useTrainingPage = (
     [dispatch]
   );
 
-  const updateRating = useCallback( 
+  const updateRating = useCallback(
     async (rating: number, loInstanceId: any) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const body = {
         rating: rating,
       };
-      const headers = { "content-type": "application/json" };
+
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}enrollments/${loInstanceId}_${userId}/rate`,
@@ -349,26 +347,30 @@ export const useTrainingPage = (
     [dispatch]
   );
   const updateNote = useCallback(
-    async (note: PrimeNote, noteText: string, loId:string ,loResourceId:PrimeLearningObjectResource) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
+    async (
+      note: PrimeNote,
+      noteText: string,
+      loId: string,
+      loResourceId: PrimeLearningObjectResource
+    ) => {
       const body = {
         data: {
           id: note.id,
           type: "note",
           attributes: {
-            text: noteText
+            text: noteText,
           },
-          relationships:{
-            loResource :{
-              data:{
-                type:"learningObjectResource",
-                id:note.loResource.id,
-              }
-            }
-          }
+          relationships: {
+            loResource: {
+              data: {
+                type: "learningObjectResource",
+                id: note.loResource.id,
+              },
+            },
+          },
         },
       };
-      const headers = { "content-type": "application/json" };
+
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
@@ -383,9 +385,11 @@ export const useTrainingPage = (
     [dispatch]
   );
   const deleteNote = useCallback(
-    async (noteId: string, loId:string ,loResourceId:PrimeLearningObjectResource) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
-      const headers = { "content-type": "application/json" };
+    async (
+      noteId: string,
+      loId: string,
+      loResourceId: PrimeLearningObjectResource
+    ) => {
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note/${noteId}`,
@@ -398,20 +402,18 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
-  const getNotes =async () => {
+  const getNotes = async () => {
     const response = await getAllNotes();
-    if(response){
-      setNotes(response)
+    if (response) {
+      setNotes(response);
     }
     try {
     } catch (error) {}
-  }
-  useEffect(()=>{
+  };
+  useEffect(() => {
     getNotes();
-  },[]);
+  }, []);
   const getAllNotes = useCallback(async () => {
-    const baseApiUrl = getALMConfig().primeApiURL;
-    const headers = { "content-type": "application/json" };
     try {
       let response = await RestAdapter.ajax({
         url: `${baseApiUrl}learningObjects/${trainingId}/note`,
@@ -426,7 +428,6 @@ export const useTrainingPage = (
   }, [dispatch]);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const body = {
@@ -438,7 +439,6 @@ export const useTrainingPage = (
           },
         },
       };
-      const headers = { "content-type": "application/json" };
 
       try {
         await RestAdapter.ajax({
@@ -467,7 +467,6 @@ export const useTrainingPage = (
 
   const updateBookMark = useCallback(
     async (isBookMarked: boolean, loId: string) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}/learningObjects/${loId}/bookmark`,

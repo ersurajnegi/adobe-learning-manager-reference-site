@@ -1,29 +1,35 @@
 import React, { useState } from "react";
-import { PrimeLearningObject, PrimeNote } from "../../../models/PrimeModels";
+import {
+  PrimeLearningObject,
+  PrimeLearningObjectResource,
+  PrimeNote,
+} from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
 import Note from "@spectrum-icons/workflow/Note";
-import { GetTranslation } from "../../../utils/translationService";
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+} from "../../../utils/translationService";
 
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
   note: PrimeNote;
   updateNote: (
-    noteId: any,
-    noteText: any,
-    loId: any,
-    loResourceId: any
+    note: PrimeNote,
+    noteText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (
-    noteId: any,
-    loId: any,
-    loResourceId: any
+    noteId: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
-  const { training, note, updateNote, deleteNote, launchPlayerHandler } =
-    props;
+  const { training, note, updateNote, deleteNote, launchPlayerHandler } = props;
   const isMarkerIndexPresent = note.marker ? true : false;
-  const className = isMarkerIndexPresent
+  const noteContainer = isMarkerIndexPresent
     ? styles.noteMarkerContainer
     : styles.noteContentWithoutMarker;
   const noteTextClass = isMarkerIndexPresent
@@ -35,37 +41,37 @@ const PrimeNoteItem: React.FC<{
   const controlActions = isMarkerIndexPresent
     ? styles.noteControlActions
     : styles.noteControlActionsWithoutMarker;
-  const container = isMarkerIndexPresent
+  const noteWithoutMarker = isMarkerIndexPresent
     ? ""
     : styles.noteContainerWithoutMarker;
   const [isEditMode, setIsEditMode] = useState(false);
-  const [textOfNotes, setTextOfNotes] = useState(note.text);
-  const editNotes = () => {
-    setIsEditMode((prevState: any) => !prevState);
+  const [valueOfNotes, setValueOfNotes] = useState(note.text);
+  const editNotesHandler = () => {
+    setIsEditMode((prevState: boolean) => !prevState);
   };
-  const updateNoteValue = (event: any) => {
+  const updateNoteHandler = () => {
     setIsEditMode(false);
-    updateNote(note, textOfNotes, training.id, note.loResource);
+    updateNote(note, valueOfNotes, training.id, note.loResource);
   };
-  const deleteNoteSelected = () => {
+  const deleteNoteHandler = () => {
     setIsEditMode(false);
-    deleteNote(note.id, training.id, note.loResource.id);
+    deleteNote(note.id, training.id, note.loResource);
   };
   const editView = () => {
     return (
-      <div className={container}>
+      <div className={noteWithoutMarker}>
         <input
           className={editContent}
           type="text"
-          value={textOfNotes}
-          onChange={(e) => setTextOfNotes(e.target.value)}
+          value={valueOfNotes}
+          onChange={(e) => setValueOfNotes(e.target.value)}
         ></input>
         <div className={controlActions}>
-          <button className={styles.doneButton} onClick={updateNoteValue}>
+          <button className={styles.doneButton} onClick={updateNoteHandler}>
             {GetTranslation("alm.text.done")}
           </button>
-          <button className={styles.deleteButton} onClick={deleteNoteSelected}>
-            {GetTranslation("alm.community.board.delete")}
+          <button className={styles.deleteButton} onClick={deleteNoteHandler}>
+            {GetTranslation("alm.text.delete")}
           </button>
         </div>
       </div>
@@ -73,40 +79,45 @@ const PrimeNoteItem: React.FC<{
   };
   const defaultView = () => {
     return (
-      <div title="click to edit" className={noteTextClass} onClick={editNotes}>
-        {textOfNotes}
+      <div
+        title={GetTranslation("alm.text.clickToEdit")}
+        className={noteTextClass}
+        onClick={editNotesHandler}
+      >
+        {valueOfNotes}
       </div>
     );
   };
-  const playerHandler = () => {
-    launchPlayerHandler({ id: training.id, moduleId: note.loResource.id });
-  };
   return (
-    <>
-      <React.Fragment key={`note-${note.id}`}>
-        <div className={className}>
-          <span aria-hidden="true" className={styles.noteIcon}>
-            <Note />
-          </span>
-          {isMarkerIndexPresent ? (
-            <>
-              <span className={styles.markerText} onClick={playerHandler}>
-                {GetTranslation("alm.text.page")} {note.marker}
-              </span>
-              {isEditMode ? editView() : defaultView()}
-            </>
-          ) : isEditMode ? (
-            editView()
-          ) : (
-            defaultView()
-          )}
-        </div>
+    <React.Fragment key={`note-${note.id}`}>
+      <div className={noteContainer}>
+        <span aria-hidden="true" className={styles.noteIcon}>
+          <Note />
+        </span>
+        {isMarkerIndexPresent ? (
+          <>
+            <span
+              className={styles.markerText}
+              onClick={() =>
+                launchPlayerHandler({
+                  id: training.id,
+                  moduleId: note.loResource.id,
+                })
+              }
+            >
+              {GetTranslationReplaced("alm.text.page", `${note.marker}`)}
+            </span>
+          </>
+        ) : (
+          <></>
+        )}
+        {isEditMode ? editView() : defaultView()}
+      </div>
 
-        <div className={styles.noteSeperatorDiv}>
-          <div className={styles.noteSeperatorLine}></div>
-        </div>
-      </React.Fragment>
-    </>
+      <div className={styles.noteSeperatorDiv}>
+        <div className={styles.noteSeperatorLine}></div>
+      </div>
+    </React.Fragment>
   );
 };
 export default PrimeNoteItem;

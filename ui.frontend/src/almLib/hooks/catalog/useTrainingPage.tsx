@@ -349,7 +349,7 @@ export const useTrainingPage = (
   const updateNote = useCallback(
     async (
       note: PrimeNote,
-      noteText: string,
+      updatedText: string,
       loId: string,
       loResourceId: PrimeLearningObjectResource
     ) => {
@@ -358,7 +358,7 @@ export const useTrainingPage = (
           id: note.id,
           type: "note",
           attributes: {
-            text: noteText,
+            text: updatedText,
           },
           relationships: {
             loResource: {

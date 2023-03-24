@@ -16,7 +16,7 @@ const PrimeNoteItem: React.FC<{
   note: PrimeNote;
   updateNote: (
     note: PrimeNote,
-    noteText: string,
+    updatedText: string,
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;

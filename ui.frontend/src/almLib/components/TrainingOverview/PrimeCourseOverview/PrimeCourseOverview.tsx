@@ -43,10 +43,10 @@ const PrimeCourseOverview: React.FC<{
   showNotes: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
-  listofAllNotes?: PrimeNote[];
+  listofAllNotes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
-    noteText: string,
+    updatedText: string,
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
@@ -225,7 +225,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {Object.keys(listofAllNotes[0]).length ? (
+            {Object.keys(listofAllNotes[0]||{}).length ? (
               listOfNotesByModuleNames.map((item: any) => {
                 return (
                   <>

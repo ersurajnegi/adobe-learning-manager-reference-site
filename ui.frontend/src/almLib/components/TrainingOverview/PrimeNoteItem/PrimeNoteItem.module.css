@@ -2,7 +2,7 @@
     font-size: var(--prime-font-size-14);
     color: var(--prime-color-nc3);
     width: 100%;
-    margin-top: 12px;
+    margin-top: 10px;
     font-family: var(--prime-font-family);
 }
 .noteContentWithoutMarker{
@@ -23,8 +23,8 @@
     display: inline-block;
     width: 20px;
     height: 20px;
-    margin-right: 12px;
-    margin-left: 12px;
+    margin-right: 10px;
+    margin-left: 10px;
     vertical-align: middle;
     fill: var(--prime-icon-color);
 }
@@ -38,7 +38,7 @@
 .noteContent{
     color: var(--prime-color-nc3);
     font-size: var(--prime-font-size-14);
-    margin-left: 48px;
+    margin-left: 45px;
     padding-bottom: 10px;
 }
 .noteTextWithoutMarker{
@@ -61,12 +61,12 @@
 .noteEditContent{
     word-wrap: break-word;
     display: inline-block;
-    left: 46px;
+    left: 45px;
     position: relative;
-    margin-top: 3px;
-    margin-bottom: 12px;
+    margin-top: 5px;
+    margin-bottom: 10px;
     width: calc(100% - 60px);
-    padding: 6px;
+    padding: 5px;
     resize: none;
 }
 .noteEditContentWithoutMarker{
@@ -74,15 +74,15 @@
     display: inline-block;
     position: relative;
     margin-top: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     width: 96%;
-    padding: 6px;
+    padding: 5px;
     resize: none;
 }
 .noteControlActions{
     position: relative;
-    height: 42px;
-    padding-bottom: 12px;
+    height: 40px;
+    padding-bottom: 10px;
 }
 .noteControlActionsWithoutMarker{
     position: relative;
@@ -95,12 +95,12 @@
     margin-right: 30px;
     cursor: pointer;
     box-sizing: border-box;
-    border-radius: 3rem;
+    border-radius: 5rem;
     cursor: pointer;
     display: block;
     font-size: var(--prime-font-size-14);
     font-weight: var(--prime-font-weight-400);
-    min-height: 32px;
+    min-height: 30px;
     border: 0.1rem solid var(--prime-color-nc4);
     background-color: transparent;
 }
@@ -117,12 +117,12 @@
     margin-right: 30px;
     cursor: pointer;
     box-sizing: border-box;
-    border-radius: 3rem;
+    border-radius: 5rem;
     cursor: pointer;
     display: block;
     font-size: var(--prime-font-size-14);
     font-weight: var(--prime-font-weight-400);
-    min-height: 32px;
+    min-height: 30px;
     border: 0.1rem solid var(--prime-color-nc4);
     background-color: transparent;
 }

@@ -126,14 +126,14 @@ const PrimeCourseOverview: React.FC<{
         locale
       );
       const key = metaData.name;
-      acc[key].push(note);
       if (!acc[key]) {
         acc[key] = [];
       }
+      acc[key].push(note);
       return acc;
     },
     {});
-    return Object.keys(notesbyModuleName).map((name: any) => {
+    return Object.keys(notesbyModuleName).map((name: string) => {
       return {
         name,
         notes: notesbyModuleName[name],

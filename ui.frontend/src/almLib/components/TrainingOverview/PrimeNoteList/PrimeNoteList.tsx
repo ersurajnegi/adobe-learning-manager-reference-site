@@ -1,4 +1,4 @@
-import { PrimeLearningObject, PrimeNote } from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeLearningObjectResource, PrimeNote } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteList.module.css";
 import { PrimeNoteItem } from "../PrimeNoteItem";
 
@@ -6,15 +6,15 @@ const PrimeNoteList: React.FC<{
   training: PrimeLearningObject;
   notes: PrimeNote[];
   updateNote: (
-    noteId: any,
-    noteText: any,
-    loId: any,
-    loResourceId: any
+    note: PrimeNote,
+    noteText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (
-    noteId: any,
-    loId: any,
-    loResourceId: any
+    noteId: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {

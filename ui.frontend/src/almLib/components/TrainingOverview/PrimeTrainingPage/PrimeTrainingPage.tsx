@@ -102,7 +102,7 @@ const PrimeTrainingPage = (props: any) => {
   const [fileUploadProgress, setFileUploadProgress] = useState(
     state.fileUpload.uploadProgress
   );
-  // const { updateCertificationProofUrl } = useTrainingPage("", "");
+
 
   if (isLoading || !training) {
     return <ALMLoader classes={styles.loader} />;

@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
 
 .tablist > div[role="tablist"] {
   border-bottom-color: var(--prime-color-nc2);
-  margin-bottom: 34px;
+  margin-bottom: 30px;
 }
 
 .tablist div[role="presentation"] {

@@ -388,7 +388,7 @@ export const useTrainingPage = (
     async (
       noteId: string,
       loId: string,
-      loResourceId: PrimeLearningObjectResource
+      loResourceId: string
     ) => {
       try {
         await RestAdapter.ajax({

@@ -23,7 +23,7 @@ const PrimeNoteItem: React.FC<{
   deleteNote: (
     noteId: string,
     loId: string,
-    loResourceId: PrimeLearningObjectResource
+    loResourceId: string
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
@@ -55,7 +55,7 @@ const PrimeNoteItem: React.FC<{
   };
   const deleteNoteHandler = () => {
     setIsEditMode(false);
-    deleteNote(note.id, training.id, note.loResource);
+    deleteNote(note.id, training.id, note.loResource.id);
   };
   const editView = () => {
     return (

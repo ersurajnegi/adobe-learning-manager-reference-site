@@ -53,7 +53,7 @@ const PrimeCourseOverview: React.FC<{
   deleteNote: (
     noteId: string,
     loId: string,
-    loResourceId: PrimeLearningObjectResource
+    loResourceId: string
   ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {

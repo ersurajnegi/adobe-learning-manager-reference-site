@@ -11,13 +11,13 @@ governing permissions and limitations under the License.
 */
 
 import outputFileMap from "../.transient/outputFileMap.json";
+import { ENGLISH_LOCALE } from "../almLib/utils/constants";
 import { getALMConfig } from "../almLib/utils/global";
 import { RestAdapter } from "../almLib/utils/restAdapter";
 import {
   SetupTranslations,
   getBrowserLocale,
 } from "../almLib/utils/translationService";
-const ENGLISH_LOCALE = "en-US";
 
 let MANIFEST: Record<string, string> = <any>outputFileMap;
 const GetManifestFile = (key: string) => {
@@ -26,16 +26,13 @@ const GetManifestFile = (key: string) => {
 
 export const GetManifestResourcePath = (key: string): string | undefined => {
   const val = GetManifestFile(key);
-
-  if (val) {
-    if (window.location.origin.indexOf("localhost") != -1) {
-      return window.location.origin + "/" + val;
-    }
-    //TO-DO fix this in the build to make it generic
-    return "https://cpcontentsdev.adobe.com/public/alm-non-logged-in/" + val;
-    // return (window as any).almCDNBaseURL + "/" + val;
+  if (!val) {
+    return undefined;
   }
-  return undefined;
+  if ((window as any).isAlmLocalEnv) {
+    return window.location.origin + "/" + val;
+  }
+  return window.location.origin + getALMConfig().frontendResourcesPath + "/" + val;
 };
 
 const computeUserLocale = (): string => {

@@ -22,7 +22,12 @@ import {
   PrimeLoInstanceSummary,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { getALMAccount, getALMConfig, getALMUser } from "../../utils/global";
+import {
+  getALMAccount,
+  getALMConfig,
+  getALMUser,
+  getPageAttributes,
+} from "../../utils/global";
 import {
   filterTrainingInstance,
   getLocale,
@@ -37,12 +42,21 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,enrollment.loResourceGrades,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge, skills.skillLevel.badge,skills.skillLevel.skill";
+  "enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,enrollment.loResourceGrades,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources";
+
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
   params: QueryParams = {}
 ) => {
+  const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(
+    () =>
+      getPageAttributes("trainingOverviewPage", "trainingOverviewAttributes")
+  );
+  const updateTrainingOverviewAttributes = getPageAttributes(
+    "trainingOverviewPage",
+    "trainingOverviewAttributes"
+  );
   const { locale } = useIntl();
   const [almAlert] = useAlert();
 
@@ -52,19 +66,26 @@ export const useTrainingPage = (
     isLoading: true,
     errorCode: "",
   });
-
-  const {
-    trainingInstance,
-    isPreviewEnabled,
-    isLoading,
-    errorCode,
-  } = currentState;
+  const { trainingInstance, isPreviewEnabled, isLoading, errorCode } =
+    currentState;
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
+
+  const [
+    renderTrainingOverviewAttributes,
+    setRenderTrainingOverviewAttributes,
+  ] = useState(false);
+
+  useEffect(() => {
+    if (training && !renderTrainingOverviewAttributes) {
+      setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
+      setRenderTrainingOverviewAttributes(true);
+    }
+  }, [training]);
 
   useEffect(() => {
     if (!trainingId) return;
@@ -301,6 +322,29 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateRating = useCallback(
+    async (rating: number, loInstanceId: any) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const body = {
+        rating: rating,
+      };
+      const headers = { "content-type": "application/json" };
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}enrollments/${loInstanceId}_${userId}/rate`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: any, loId: any, loInstanceId: any) => {
       const baseApiUrl = getALMConfig().primeApiURL;
@@ -342,6 +386,21 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateBookMark = useCallback(
+    async (isBookMarked: boolean, loId: string) => {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      try {
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}/learningObjects/${loId}/bookmark`,
+          method: isBookMarked ? "POST" : "DELETE",
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   return {
     name,
     description,
@@ -364,9 +423,12 @@ export const useTrainingPage = (
     jobAidClickHandler,
     addToCartHandler,
     errorCode,
+    updateRating,
     updateFileSubmissionUrl,
     updateCertificationProofUrl,
     alternateLanguages,
+    updateBookMark,
+    trainingOverviewAttributes,
   };
   //date create, published, duration
 };

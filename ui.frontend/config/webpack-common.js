@@ -5,7 +5,7 @@ const WebpackCommon = {};
 
 console.log("__dirname", __dirname);
 const rootFolderPath = path.resolve(__dirname, "..");
-const distFolder = path.resolve(rootFolderPath, "dist");
+const distFolder = path.resolve(rootFolderPath, "build");
 const srcFolderPath = path.resolve(rootFolderPath, "src");
 const assetsManifiestPath = path.resolve(
   srcFolderPath,

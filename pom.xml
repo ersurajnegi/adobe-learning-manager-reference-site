@@ -51,6 +51,19 @@
         <componentGroupName>Learning Site</componentGroupName>
     </properties>
 
+    <distributionManagement>
+        <snapshotRepository>
+            <id>snapshots</id>
+            <name>maven-cp-dev-snapshot</name>
+            <url>https://artifactory.corp.adobe.com/artifactory/maven-cp-dev-snapshot-local</url>
+        </snapshotRepository>
+        <repository>
+            <id>central</id>
+            <name>maven-cp-dev-release</name>
+            <url>https://artifactory.corp.adobe.com/artifactory/maven-cp-dev-release-local</url>
+        </repository>
+    </distributionManagement>
+
     <build>
         <plugins>
             <!-- Maven Release Plugin -->

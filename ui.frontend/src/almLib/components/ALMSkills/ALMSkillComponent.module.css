@@ -28,7 +28,7 @@ governing permissions and limitations under the License.
     width: 1084px;
   }
 }
-@media (max-width: 414px) {
+@media (max-width: 450px) {
   .skillsArea,
   .skillsContainer {
     padding-left: 20px;
@@ -60,7 +60,7 @@ governing permissions and limitations under the License.
   line-height: 90px;
   border-radius: 4px;
   border: solid 1px var(--prime-color-nc2);
-  background-color: var(--prime-color-nc6);
+  background-color: var(--prime-color-nc4);
   margin-right: 20px;
   display: inline-block;
   margin-bottom: 20px;

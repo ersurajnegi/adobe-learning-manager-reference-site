@@ -27,15 +27,15 @@ governing permissions and limitations under the License.
 }
 .dialogButton button[class*="spectrum-Button--secondary"]:hover,
 .dialogButton button[class*="spectrum-Button--secondary"]:focus {
-  background-color: var(--prime-color-nc9);
+  background-color: var(--prime-color-nc4);
   border-color: var(--prime-color-primary);
   color: var(--prime-color-primary);
 }
 
 .dialogButton button[class*="spectrum-Button--secondary"]:disabled {
   background: var(--prime-color-white);
-  border-color: var(--prime-color-nc7);
-  color: var(--prime-color-nc8);
+  border-color: var(--prime-color-nc4);
+  color: var(--prime-color-nc5);
   cursor: not-allowed;
 }
 
@@ -50,8 +50,8 @@ governing permissions and limitations under the License.
   border-color: var(--prime-color-primary);
 }
 .dialogButton button[class*="spectrum-Button--cta"]:disabled {
-  background: var(--prime-color-nc7);
-  border-color: var(--prime-color-nc7);
-  color: var(--prime-color-nc8);
+  background: var(--prime-color-nc4);
+  border-color: var(--prime-color-nc4);
+  color: var(--prime-color-nc5);
   cursor: not-allowed;
 }

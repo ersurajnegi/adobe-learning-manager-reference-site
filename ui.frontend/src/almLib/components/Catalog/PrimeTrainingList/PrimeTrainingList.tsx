@@ -18,19 +18,13 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMConfig, navigateToLogin } from "../../../utils/global";
+import { navigateToLogin } from "../../../utils/global";
+import { useCanShowRating } from "../../../utils/hooks";
 import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, formatMap } from "../../../utils/translationService";
+import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";
 
-export const formatMap: any = {
-  Elearning: "alm.catalog.card.self.paced",
-  Activity: "alm.catalog.card.activity",
-  Blended: "alm.catalog.card.blended",
-  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
-  Classroom: "alm.catalog.card.classroom",
-  "Self Paced": "alm.catalog.card.self.paced",
-};
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
   guest?: boolean;
@@ -48,6 +42,9 @@ const PrimeTrainingList: React.FC<{
     cardClickHandler,
   } = useTrainingCard(training);
   const { formatMessage, locale } = useIntl();
+
+  const avgRating = training?.rating?.averageRating;
+  const ratingsCount = training?.rating?.ratingsCount;
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
@@ -189,6 +186,20 @@ const PrimeTrainingList: React.FC<{
           </div>
           <div className={styles.loEnrollmentData}>
             <div className={styles.loEnrollData}>
+              <div className={styles.starRating}>
+                {useCanShowRating(training) ? (
+                  avgRating !== 0 ? (
+                    <ALMStarRating
+                      avgRating={avgRating}
+                      ratingsCount={ratingsCount}
+                    />
+                  ) : (
+                    <p>{GetTranslation("alm.text.noRating.listView")}</p>
+                  )
+                ) : (
+                  ""
+                )}
+              </div>
               {enrollment && type !== JOBAID ? (
                 <>
                   {enrollmentHtml}

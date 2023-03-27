@@ -84,10 +84,10 @@ governing permissions and limitations under the License.
   height: 16px;
 }
 .button {
-  display: none !important;
+  display: none!important;
 }
 .closeIcon {
-  display: none !important;
+  display: none!important;
 }
 .loader {
   margin: 20px 0;
@@ -104,7 +104,7 @@ governing permissions and limitations under the License.
     padding: 0;
   }
 }
-@media screen and (max-width: 414px) {
+@media screen and (max-width: 450px) {
   .headerContainer {
     margin-bottom: 10px;
   }
@@ -130,7 +130,7 @@ governing permissions and limitations under the License.
     font-weight: normal;
     padding: 5px 12px;
     min-width: 70px;
-    display: block;
+    display: block!important;
   }
   .button:hover,
   .button:focus,
@@ -193,16 +193,15 @@ governing permissions and limitations under the License.
     -o-transition: transform 250ms ease-in 0ms;
     transition: transform 250ms ease-in 0ms;
   }
-  .closeIcon {
-    display: flex;
-    margin-left: auto;
-    min-width: auto;
-    padding: 0;
-    min-height: 24px;
+  .teamsExtraTopMargin {
+    margin-top: 30px;
   }
-  .closeIcon svg {
-    width: 20px;
-    height: 20px;
+  .closeIcon {
+    display: flex!important;
+    margin-left: auto!important;
+    min-width: auto!important;
+    padding: 0!important;
+    min-height: 24px!important;
   }
   .pageContainer {
     width: 100%;

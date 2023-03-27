@@ -5,6 +5,8 @@ export const ELEARNING = "Elearning";
 export const PENDING_APPROVAL = "PENDING_APPROVAL";
 export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
+export const STARTED = "STARTED";
+
 export const COURSE = "course";
 export const CERTIFICATION = "certification";
 export const PREWORK = "Pre Work";
@@ -54,3 +56,5 @@ export const TILE_VIEW = "TILE_VIEW";
 export const LIST_VIEW = "LIST_VIEW";
 export const HOME = "home";
 export const CATALOG = "catalog";
+export const PARENT_PATH_QUERY_PARAM = "parentPath=";
+export const ENGLISH_LOCALE = "en-US";

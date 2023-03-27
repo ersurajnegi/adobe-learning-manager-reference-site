@@ -32,6 +32,7 @@ const PrimeLPItemContainer: React.FC<{
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  parentLoName: string;
 }> = (props) => {
   const {
     training,
@@ -41,6 +42,7 @@ const PrimeLPItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
+    parentLoName
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -76,6 +78,7 @@ const PrimeLPItemContainer: React.FC<{
         showMandatoryLabel={showMandatoryLabel}
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
+        parentLoName={parentLoName}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -95,6 +98,7 @@ const PrimeLPItemContainer: React.FC<{
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
+                  parentLoName={parentLoName}
                 ></PrimeCourseItemContainer>
               </div>
             );

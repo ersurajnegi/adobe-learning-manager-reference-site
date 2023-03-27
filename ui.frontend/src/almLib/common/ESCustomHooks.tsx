@@ -182,6 +182,14 @@ class ESCustomHooks implements ICustomHooks {
         checked: false,
       }));
       tagsList = updateFilterList(tagsList, queryParams, "tagName");
+
+      let citiesList = terms?.cities?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      citiesList = updateFilterList(citiesList, queryParams, "cities");
+
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
@@ -192,12 +200,6 @@ class ESCustomHooks implements ICustomHooks {
       defaultFiltersState["loTypes"].list = defaultFiltersState[
         "loTypes"
       ].list?.filter((item: any) => item.value !== JOBAID);
-
-      Object.keys(defaultFiltersState).forEach((key) => {
-        defaultFiltersState[key].list?.map(
-          (item: any) => (item.checked = false)
-        );
-      });
 
       return {
         ...defaultFiltersState,
@@ -212,6 +214,10 @@ class ESCustomHooks implements ICustomHooks {
         catalogs: {
           ...defaultFiltersState.catalogs,
           list: catalogList,
+        },
+        cities: {
+          ...defaultFiltersState.cities,
+          list: citiesList,
         },
       };
     }

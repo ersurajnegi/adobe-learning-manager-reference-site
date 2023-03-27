@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import { PrimeAccountTerminology } from "../models/PrimeModels";
+import { ENGLISH_LOCALE } from "./constants";
 interface AccountTerminology {
   name_lxpv: string;
   pluralName_lxpv: string;
@@ -22,7 +23,6 @@ const singularRegex = /\|\|\s*(.*?)\s*\|\|/g;
 const pluralPrefix = /\|\|\|/g;
 const singularPrefix = /\|\|/g;
 
-const ENGLISH_LOCALE = "en-US";
 //let _userLocale: string | undefined = undefined;
 let accountTerminologyMap: { [key: string]: AccountTerminology };
 
@@ -31,6 +31,7 @@ export const langMap: { [key: string]: string } = {
   en: "en-US",
   es: "es-ES",
   fr: "fr-FR",
+  id: "id-ID",
   it: "it-IT",
   ja: "ja-JP",
   ko: "ko-KR",
@@ -39,6 +40,7 @@ export const langMap: { [key: string]: string } = {
   pl: "pl-PL",
   pt: "pt-BR",
   ru: "ru-RU",
+  sv: "sv-SE",
   tr: "tr-TR",
   zh: "zh-CN",
   zz: "zz-ZZ",
@@ -48,6 +50,7 @@ export const availableLanguages = [
   "en",
   "es",
   "fr",
+  "id",
   "it",
   "ja",
   "ko",
@@ -56,6 +59,7 @@ export const availableLanguages = [
   "pl",
   "pt",
   "ru",
+  "sv",
   "tr",
   "zh",
   "zz",
@@ -100,6 +104,10 @@ export function getPreferredLocalizedMetadata<T>(
 
 export function SetupTranslations(translations: string): void {
   _translations = JSON.parse(translations);
+}
+
+export function isTranslated(val: string): boolean {
+  return !pluralPrefix.test(val) && !singularPrefix.test(val);
 }
 
 export function GetTranslation(
@@ -171,7 +179,7 @@ export function ReplaceAccountTerminology(translation: string): string {
   return translation;
 }
 
-export function getBrowserLocale(): string | undefined {
+export function getBrowserLocale(): string {
   let i = 0;
   let language = undefined;
   // support for other well known properties in browsers
@@ -376,3 +384,12 @@ const defaultAccountTerminologies = [
     pluralName: "Social",
   },
 ] as PrimeAccountTerminology[];
+
+export const formatMap: any = {
+  Elearning: "alm.catalog.card.self.paced",
+  Activity: "alm.catalog.card.activity",
+  Blended: "alm.catalog.card.blended",
+  "Virtual Classroom": "alm.catalog.card.virtual.classroom",
+  Classroom: "alm.catalog.card.classroom",
+  "Self Paced": "alm.catalog.card.self.paced",
+};

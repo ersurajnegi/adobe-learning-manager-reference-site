@@ -73,13 +73,13 @@ import {
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  formatMap,
 } from "../../../utils/translationService";
 import {
   cancelUploadFile,
   getUploadInfo,
   uploadFile,
 } from "../../../utils/uploadUtils";
-import { formatMap } from "../../Catalog/PrimeTrainingCard/PrimeTrainingCard";
 import styles from "./PrimeModuleItem.module.css";
 
 interface ActionMap {
@@ -130,6 +130,7 @@ const PrimeModuleItem: React.FC<{
   const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
+  const isPreworkModule = loResource.loResourceType === PREWORK;
 
   useEffect(() => {
     if (showCannotSkipDialog) {
@@ -183,6 +184,7 @@ const PrimeModuleItem: React.FC<{
   const sessionsTemplate = getSessionsTemplate(
     styles,
     resource,
+    loResource,
     isClassroomOrVC,
     hasSessionDetails,
     durationText,
@@ -432,8 +434,7 @@ const PrimeModuleItem: React.FC<{
           href={submissionUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}
-        >
+          onClick={(event: any) => stopClickPropagation(event)}>
           {getSubmissionFileName(submissionUrl)}
         </a>
         {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
@@ -456,8 +457,7 @@ const PrimeModuleItem: React.FC<{
           data-test={loResource.id}
           onClick={itemClickHandler}
           onKeyDown={keyDownHandler}
-          role="button"
-        >
+          role="button">
           <div className={styles.icon} aria-hidden="true">
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
@@ -471,7 +471,7 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
               </span>
-            ) : !canPlay ? (
+            ) : (!canPlay && !isPreworkModule) ? (
               <span className={styles.moduleLocked}>
                 <LockClosed aria-hidden="true" />
               </span>
@@ -517,8 +517,7 @@ const PrimeModuleItem: React.FC<{
                         id: "alm.removeUpload.label",
                         defaultMessage: "Remove upload",
                       })}
-                      onClick={cancelClickHandler}
-                    >
+                      onClick={cancelClickHandler}>
                       {SOCIAL_CANCEL_SVG()}
                     </button>
                   </div>
@@ -578,6 +577,7 @@ const getSessionsTemplate = (
     readonly [key: string]: string;
   },
   resource: PrimeResource,
+  loResource: PrimeLearningObjectResource,
   isClassroomOrVC: boolean,
   hasSessionDetails: boolean,
   durationText: string,
@@ -609,6 +609,14 @@ const getSessionsTemplate = (
           <span>{timeInfo.timeText}</span>
         </div>
       </div>
+      <div className={styles.metadata}>
+        <div className={styles.spectrumIcon}>
+          <Clock aria-hidden="true" />
+        </div>
+        <div className={styles.details}>
+          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
+        </div>
+      </div>
       {showSeatLimit && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
@@ -622,42 +630,109 @@ const getSessionsTemplate = (
           </div>
         </div>
       )}
-
-      {resource.location && !isVC && (
-        <div className={styles.metadata}>
-          <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
-          </div>
-          <div className={styles.details}>{resource.location}</div>
-        </div>
-      )}
       <div className={styles.metadata}>
         <div className={styles.spectrumIcon}>
           <User aria-hidden="true" />
         </div>
         <div className={styles.details}>{instructorNames}</div>
       </div>
-      <div className={styles.metadata}>
-        <div className={styles.spectrumIcon}>
-          <Clock aria-hidden="true" />
-        </div>
-        <div className={styles.details}>
-          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
-        </div>
-      </div>
       {isVC && isEnrolled && (
+        <>
+          {loResource.sessionRecordingInfo?.length > 0 && (
+            <div className={styles.metadata}>
+              <div className={styles.spectrumIcon}>
+                <Link aria-hidden="true" />
+              </div>
+              <div className={styles.sessionRecordingInfo}>
+                <span>
+                  {formatMessage({
+                    id: "alm.overview.vc.sessionRecordingInfo",
+                    defaultMessage: "Session Recordings",
+                  })}
+                </span>
+                <span>
+                  <a
+                    className={styles.details}
+                    href={loResource.sessionRecordingInfo[0].url}
+                    target="_blank"
+                    rel="noreferrer">
+                    {loResource.sessionRecordingInfo[0].name}
+                  </a>
+                </span>
+
+                <span>
+                  {formatMessage({
+                    id: "alm.overview.vc.sessionRecordingPasscode",
+                    defaultMessage: "Passcode",
+                  })}
+                  : {loResource.sessionRecordingInfo[0].passcode}
+                </span>
+              </div>
+            </div>
+          )}
+          <div className={styles.metadata}>
+            <div className={styles.spectrumIcon}>
+              <Link aria-hidden="true" />
+            </div>
+            <a
+              className={styles.details}
+              href={resource.location}
+              target="_blank"
+              rel="noreferrer">
+              {GetTranslation("alm.overview.vc.url", true)}
+            </a>
+          </div>
+        </>
+      )}
+      {resource.room && (
         <div className={styles.metadata}>
           <div className={styles.spectrumIcon}>
-            <Link aria-hidden="true" />
+            <Location aria-hidden="true" />
           </div>
-          <a
-            className={styles.details}
-            href={resource.location}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {GetTranslation("alm.overview.vc.url", true)}
-          </a>
+          <div className={styles.roomDetails}>
+            <div className={styles.details}>{resource.room.roomName}</div>
+            <div title={resource.room.roomInfo} className={styles.details}>
+              {resource.room.roomInfo}
+            </div>
+            <div className={styles.details}>{resource.room.city}</div>
+            {resource.room.url && (
+              <div className={styles.details}>
+                <a
+                  className={styles.roomUrl}
+                  href={resource.room.url}
+                  target="_blank">
+                  {formatMessage({
+                    id: "alm.overview.locationDetails",
+                    defaultMessage: "Location Details",
+                  })}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {!resource.room && (
+        <div className={styles.metadata}>
+          <div className={styles.spectrumIcon}>
+            <Location aria-hidden="true" />
+          </div>
+          <div className={styles.details}>
+            {" "}
+            {isVC &&
+              (resource.roomLocation
+                ? resource.roomLocation
+                : formatMessage(
+                    { id: "alm.module.instructorName.NotAvailable" },
+                    { defaultMessage: "Not Available" }
+                  ))}
+            {!isVC &&
+              (resource.location
+                ? resource.location
+                : formatMessage(
+                    { id: "alm.module.instructorName.NotAvailable" },
+                    { defaultMessage: "Not Available" }
+                  ))}
+          </div>
         </div>
       )}
     </div>

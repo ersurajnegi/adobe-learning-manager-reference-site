@@ -37,7 +37,7 @@ governing permissions and limitations under the License.
   height: 5px;
   margin: 1px 5px;
   border-radius: 50%;
-  background-color: var(--prime-color-nc4);
+  background-color: var(--prime-color-nc3);
   display: inline-block;
 }
 
@@ -78,6 +78,7 @@ governing permissions and limitations under the License.
 .loEnrollData {
   width: 80%;
   display: flex;
+  justify-content: flex-start;
 }
 
 .dueDateLabel {
@@ -116,4 +117,49 @@ governing permissions and limitations under the License.
 
 .priceDiv {
   margin-left: auto;
+}
+
+.starRating {
+  margin-right: 20px;
+}
+
+@media screen and (max-width: 450px) {
+  .progressBar {
+    display: none;
+  }
+
+  .loSkillsData {
+    width: 25%;
+  }
+
+  .loEnrollmentData {
+    width: 75%;
+  }
+
+  .dueDateLabel {
+    display: flex;
+    margin-left: 15px;
+  }
+}
+
+@media screen and (max-width: 780px) {
+  .loAdditionalData,
+  .loEnrollmentData,
+  .loEnrollData {
+    display: inline;
+  }
+  .loSkillsData,
+  .loEnrollData {
+    width: 100%;
+    margin: 5px 0px;
+  }
+  .actionButton {
+    margin: 10px 0px;
+  }
+  .dueDateLabel {
+    margin: 5px 0px;
+  }
+  .progressBar {
+    margin: 11px 0px;
+  }
 }

@@ -26,6 +26,7 @@ import { getResourceBasedOnLocale } from "../../../utils/instance";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  GetTranslationsReplaced,
 } from "../../../utils/translationService";
 import { PrimeInstanceItem } from "../PrimeInstanceItem";
 import { PrimeTrainingOverviewHeader } from "../../TrainingOverview/PrimeTrainingOverviewHeader";
@@ -100,13 +101,12 @@ const PrimeInstancePage = () => {
     return <ALMLoader classes={styles.loader} />;
   }
 
-  const headerLabel = formatMessage(
+  const headerLabel =   GetTranslationsReplaced(
+    `alm.instance.header.${training.loType}.label`,
     {
-      id: `alm.instance.header.${training.loType}.label`,
+      x: name,
     },
-    {
-      0: name,
-    }
+    true
   );
 
   return (

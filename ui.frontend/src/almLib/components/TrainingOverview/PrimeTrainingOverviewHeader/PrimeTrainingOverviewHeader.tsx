@@ -281,14 +281,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         <div className={styles.breadcrumbParent}>
           {loDetailsArray.map((loDetails, index) => {
             return (
-              <a
-                className={styles.breadcrumbLink}
+              <>
+              <a className={styles.breadcrumbLink}
                 onClick={() => navigateToLo(getLoId(loDetails), index)}>
                 {decodeURI(getLoName(loDetails))}
-                {index <= loDetailsArray.length - 1 && (
-                  <b>&nbsp; &gt; &nbsp;</b>
-                )}
               </a>
+              {index <= loDetailsArray.length - 1 && (
+                <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
+              )}
+            </>
+
             );
           })}
         </div>

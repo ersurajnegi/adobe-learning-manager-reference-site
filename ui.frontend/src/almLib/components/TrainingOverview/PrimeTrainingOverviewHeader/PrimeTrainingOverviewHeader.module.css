@@ -196,7 +196,7 @@ governing permissions and limitations under the License.
   position: absolute;
   margin-top: 5px;
 }
-.breadcrumbParent a {
+.breadcrumbLink {
   color: var(--prime-color-white);
   cursor: pointer;
   max-width: 165px;
@@ -205,10 +205,10 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   text-decoration: none;
 }
-.breadcrumbParent a:hover  {
+.breadcrumbLink:hover  {
   text-decoration: underline;
 }
-.breadcrumbParent b {
+.breadcrumbArrow {
   color: var(--prime-color-white);
   cursor: pointer;
 }

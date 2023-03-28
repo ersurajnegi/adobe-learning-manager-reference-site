@@ -43,7 +43,7 @@ const PrimeCourseOverview: React.FC<{
   showNotes: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
-  listofAllNotes: PrimeNote[];
+  notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -66,12 +66,19 @@ const PrimeCourseOverview: React.FC<{
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
-    listofAllNotes,
+    notes,
     updateNote,
     deleteNote,
   } = props;
 
   const { locale } = useIntl();
+  interface INotesbyModuleName{
+    moduleName: string;
+    notes: PrimeNote[]
+  }
+  interface INotesByNamesAndId{
+    [key : string] : INotesbyModuleName
+  }
   const getDuration = (
     learningObjectResources: PrimeLearningObjectResource[]
   ) => {
@@ -117,30 +124,28 @@ const PrimeCourseOverview: React.FC<{
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
   const filterNotesByModuleName = (notesList: PrimeNote[]) => {
-    const notesbyModuleName = notesList.reduce(function (
-      acc: any,
-      note: PrimeNote
+    const notesbyModuleId = notesList.reduce(function (
+      accumulator: INotesByNamesAndId,
+      note: PrimeNote,
     ) {
       const metaData = getPreferredLocalizedMetadata(
         note?.loResource?.localizedMetadata,
         locale
       );
-      const key = metaData.name;
-      if (!acc[key]) {
-        acc[key] = [];
+      const moduleId = note?.loResource?.id;
+      if (!accumulator[moduleId]) {
+        accumulator[moduleId] = {
+          notes: [],
+          moduleName: metaData.name
+        };
       }
-      acc[key].push(note);
-      return acc;
+      accumulator[moduleId].notes.push(note);
+      return accumulator;
     },
     {});
-    return Object.keys(notesbyModuleName).map((name: string) => {
-      return {
-        name,
-        notes: notesbyModuleName[name],
-      };
-    });
+    return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
   };
-  const listOfNotesByModuleNames = filterNotesByModuleName(listofAllNotes);
+  const listOfNotesByModuleId = filterNotesByModuleName(notes);
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -225,17 +230,17 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotes && (
           <Item key="Notes">
-            {Object.keys(listofAllNotes[0]||{}).length ? (
-              listOfNotesByModuleNames.map((item: any) => {
+            {Object.keys(notes[0]||{}).length ? (
+              listOfNotesByModuleId.map((item: INotesbyModuleName) => {
                 return (
                   <>
                     <div className={styles.moduleContainer}>
                       {GetTranslation("alm.text.moduleName",true)}
-                      {item.name}
+                      {item.moduleName}
                     </div>
                     <PrimeNoteList
                       training={training}
-                      listofAllNotes={item.notes}
+                      notes={item.notes}
                       updateNote={updateNote}
                       deleteNote={deleteNote}
                       launchPlayerHandler={launchPlayerHandler}

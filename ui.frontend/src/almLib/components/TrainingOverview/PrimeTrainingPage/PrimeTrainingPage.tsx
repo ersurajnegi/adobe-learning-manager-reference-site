@@ -86,7 +86,7 @@ const PrimeTrainingPage = (props: any) => {
     updateFileSubmissionUrl,
     updateRating,
     updateBookMark,
-    listofAllNotes,
+    notes,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -369,7 +369,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
                   showNotes={isEnrolled}
-                  listofAllNotes={listofAllNotes}
+                  notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
                 />

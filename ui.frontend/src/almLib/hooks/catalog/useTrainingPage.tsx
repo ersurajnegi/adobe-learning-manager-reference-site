@@ -75,7 +75,7 @@ export const useTrainingPage = (
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
-  const [listofAllNotes, setListOfAllNotes] = useState([] as PrimeNote[]);
+  const [notes, setNotes] = useState([] as PrimeNote[]);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -280,7 +280,7 @@ export const useTrainingPage = (
   const instanceBadge = useBadge(trainingInstance);
 
   const updateFileSubmissionUrl = useCallback(
-    async (fileUrl: any, loId: any, loInstanceId: any, loResourceId: any) => {
+    async (fileUrl: string, loId: string, loInstanceId: string, loResourceId: string) => {
       const body = {
         data: {
           id: loResourceId,
@@ -326,7 +326,7 @@ export const useTrainingPage = (
   );
 
   const updateRating = useCallback(
-    async (rating: number, loInstanceId: any) => {
+    async (rating: number, loInstanceId: string) => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const body = {
@@ -405,7 +405,7 @@ export const useTrainingPage = (
   const getNotes = async () => {
     const response = await getAllNotes();
     if (response) {
-      setListOfAllNotes(response);
+      setNotes(response);
     }
     try {
     } catch (error) {}
@@ -427,7 +427,7 @@ export const useTrainingPage = (
     }
   }, [dispatch]);
   const updateCertificationProofUrl = useCallback(
-    async (fileUrl: any, loId: any, loInstanceId: any) => {
+    async (fileUrl: string, loId: string, loInstanceId: string) => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const body = {
@@ -507,7 +507,7 @@ export const useTrainingPage = (
     alternateLanguages,
     updateBookMark,
     trainingOverviewAttributes,
-    listofAllNotes,
+    notes,
     updateNote,
     deleteNote,
   };

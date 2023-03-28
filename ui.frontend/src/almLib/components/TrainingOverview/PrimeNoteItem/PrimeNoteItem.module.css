@@ -53,8 +53,6 @@
     position: relative;
     left: 0;
     width: 100%;
-    border-color: var(--prime-color-nc2);
-    border-width: 1px;
     margin: 0;
     border-top: 1px solid var(--prime-color-nc2);
 }
@@ -87,30 +85,7 @@
 .noteControlActionsWithoutMarker{
     position: relative;
 }
-.doneButton{
-    line-height: 30px;
-    text-align: center;
-    color:var(--prime-color-nc3);
-    float: right;
-    margin-right: 30px;
-    cursor: pointer;
-    box-sizing: border-box;
-    border-radius: 5rem;
-    cursor: pointer;
-    display: block;
-    font-size: var(--prime-font-size-14);
-    font-weight: var(--prime-font-weight-400);
-    min-height: 30px;
-    border: 0.1rem solid var(--prime-color-nc4);
-    background-color: transparent;
-}
-.doneButton:hover,
-.doneButton:focus,
-.doneButton:focus-visible {
-    background: var(--prime-color-nc2);
-}
-.deleteButton{
-    line-height: 30px;
+.actionButton{
     text-align: center;
     color: var(--prime-color-nc3);
     float: right;
@@ -118,7 +93,6 @@
     cursor: pointer;
     box-sizing: border-box;
     border-radius: 5rem;
-    cursor: pointer;
     display: block;
     font-size: var(--prime-font-size-14);
     font-weight: var(--prime-font-weight-400);
@@ -126,9 +100,9 @@
     border: 0.1rem solid var(--prime-color-nc4);
     background-color: transparent;
 }
-.deleteButton:hover,
-.deleteButton:focus,
-.deleteButton:focus-visible {
+.actionButton:hover,
+.actionButton:focus,
+.actionButton:focus-visible {
     background: var(--prime-color-nc2);
 }
 .noteContainerWithoutMarker{

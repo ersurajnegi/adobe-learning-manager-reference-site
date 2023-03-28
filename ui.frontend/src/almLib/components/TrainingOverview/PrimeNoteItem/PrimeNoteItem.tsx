@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   PrimeLearningObject,
   PrimeLearningObjectResource,
@@ -29,21 +29,18 @@ const PrimeNoteItem: React.FC<{
 }> = (props) => {
   const { training, note, updateNote, deleteNote, launchPlayerHandler } = props;
   const isMarkerIndexPresent = note.marker ? true : false;
-  const noteContainer = isMarkerIndexPresent
-    ? styles.noteMarkerContainer
-    : styles.noteContentWithoutMarker;
-  const noteTextClass = isMarkerIndexPresent
-    ? styles.noteContent
-    : styles.noteTextWithoutMarker;
-  const editContent = isMarkerIndexPresent
-    ? styles.noteEditContent
-    : styles.noteEditContentWithoutMarker;
-  const controlActions = isMarkerIndexPresent
-    ? styles.noteControlActions
-    : styles.noteControlActionsWithoutMarker;
-  const noteWithoutMarker = isMarkerIndexPresent
-    ? ""
-    : styles.noteContainerWithoutMarker;
+  let noteContainer = styles.noteContentWithoutMarker;
+  let noteTextClass = styles.noteTextWithoutMarker;
+  let editContent = styles.noteEditContentWithoutMarker;
+  let controlActions = styles.noteControlActionsWithoutMarker;
+  let noteWithoutMarker = styles.noteContainerWithoutMarker;
+    if(isMarkerIndexPresent){
+      noteContainer = styles.noteMarkerContainer;
+      noteTextClass = styles.noteContent;
+      editContent = styles.noteEditContent;
+      controlActions = styles.noteControlActions;
+      noteWithoutMarker = "";
+    }
   const [isEditMode, setIsEditMode] = useState(false);
   const [valueOfNotes, setValueOfNotes] = useState(note.text);
   const editNotesHandler = () => {
@@ -67,10 +64,10 @@ const PrimeNoteItem: React.FC<{
           onChange={(e) => setValueOfNotes(e.target.value)}
         ></input>
         <div className={controlActions}>
-          <button className={styles.doneButton} onClick={updateNoteHandler}>
+          <button className={styles.actionButton} onClick={updateNoteHandler}>
             {GetTranslation("alm.text.done")}
           </button>
-          <button className={styles.deleteButton} onClick={deleteNoteHandler}>
+          <button className={styles.actionButton} onClick={deleteNoteHandler}>
             {GetTranslation("alm.text.delete")}
           </button>
         </div>

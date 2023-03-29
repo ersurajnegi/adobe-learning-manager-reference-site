@@ -42,6 +42,7 @@ const PrimeCatalogContainer = (props: any) => {
     isLoading,
     hasMoreItems,
     updatePriceFilter,
+    updateSnippet,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -85,14 +86,16 @@ const PrimeCatalogContainer = (props: any) => {
           UNSAFE_className={styles.closeIcon}
           variant="primary"
           isQuiet
-          onPress={toggleFiltersonMobile}>
+          onPress={toggleFiltersonMobile}
+        >
           <Close aria-label="Close" />
         </Button>
         <PrimeCatalogFilters
           filterState={filterState}
           updateFilters={updateFilters}
           catalogAttributes={catalogAttributes}
-          updatePriceFilter={updatePriceFilter}></PrimeCatalogFilters>
+          updatePriceFilter={updatePriceFilter}
+        ></PrimeCatalogFilters>
       </div>
     ) : (
       ""
@@ -103,7 +106,8 @@ const PrimeCatalogContainer = (props: any) => {
       <Button
         variant="primary"
         UNSAFE_className={styles.button}
-        onPress={toggleFiltersonMobile}>
+        onPress={toggleFiltersonMobile}
+      >
         {formatMessage({
           id: "alm.catalog.filter",
           defaultMessage: "Filters",
@@ -119,6 +123,7 @@ const PrimeCatalogContainer = (props: any) => {
         query={query}
         handleSearch={handleSearch}
         getSearchSuggestions={getSearchSuggestions}
+        updateSnippet={updateSnippet}
       />
     ) : (
       ""
@@ -150,7 +155,8 @@ const PrimeCatalogContainer = (props: any) => {
             {filtersHtml}
             <div
               className={listContainerCss}
-              aria-hidden={showFiltersOnMobile ? "true" : "false"}>
+              aria-hidden={showFiltersOnMobile ? "true" : "false"}
+            >
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />
               ) : (
@@ -160,7 +166,8 @@ const PrimeCatalogContainer = (props: any) => {
                   hasMoreItems={hasMoreItems}
                   guest={props.guest}
                   signUpURL={props.signUpURL}
-                  almDomain={props.almDomain}></PrimeTrainingsContainer>
+                  almDomain={props.almDomain}
+                ></PrimeTrainingsContainer>
               )}
             </div>
           </div>

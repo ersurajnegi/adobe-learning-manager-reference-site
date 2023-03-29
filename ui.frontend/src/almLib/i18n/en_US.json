@@ -22,6 +22,7 @@
   "alm.notification.icon": "User Notifications",
   "alm.catalog.header": "Repository of |||COURSE|||, |||CERTIFICATION||| and |||LEARNING_PATH|||",
   "alm.catalog.search.placeholder": "Search",
+  "alm.catalog.searchIn": "Search In",
   "active.filed.placeholder": "Use comma to seperate multiple values",
   "alm.catalog.filter.loType.label": "Type",
   "alm.catalog.filter.status.label": "Status",
@@ -303,5 +304,6 @@
   "alm.text.1month": "1 month",
   "alm.text.months": "{{x}} months",
   "alm.text.1year": "1 Year",
-  "alm.text.years": "{{x}} years"
+  "alm.text.years": "{{x}} years",
+  "alm.text.courseMetadata": "|||COURSE||| Metadata"
 }

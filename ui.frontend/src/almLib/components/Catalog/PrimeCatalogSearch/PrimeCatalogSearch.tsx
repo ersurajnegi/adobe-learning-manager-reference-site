@@ -9,20 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { SEARCH_ICON_SVG } from "../../../utils/inline_svg";
 import styles from "./PrimeCatalogSearch.module.css";
-import { TextField } from "@adobe/react-spectrum";
+import { Checkbox, TextField } from "@adobe/react-spectrum";
 import TrendInspect from "@spectrum-icons/workflow/TrendInspect";
 import History from "@spectrum-icons/workflow/History";
+import Properties from "@spectrum-icons/workflow/Properties";
 import {
   POPULAR_SUGGESTIONS,
   USERS_SUGGESTIONS,
 } from "../../../utils/constants";
 import { GetTranslation } from "../../../utils/translationService";
 import { getALMObject } from "../../../utils/global";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   closeSuggestionsList,
   searchInput,
@@ -30,18 +31,38 @@ import {
 } from "../../../store/actions/search/actions";
 import { debounce } from "../../../utils/catalog";
 import store from "../../../../store/APIStore";
+import { State } from "../../../store/state";
+import { defaultSearchDropdownFilterList } from "../../../store/reducers/catalog";
+import {
+  onCloseSearchInList,
+  onOpenSearchInList,
+} from "../../../store/actions/catalog/action";
 
 const PrimeCatalogSearch: React.FC<{
   query: string;
   handleSearch: (text: string) => void;
   getSearchSuggestions: (searhTerm: string) => any;
-}> = ({ query, handleSearch, getSearchSuggestions }) => {
+  updateSnippet: (checked: boolean, data: any) => void;
+}> = ({ query, handleSearch, getSearchSuggestions, updateSnippet }) => {
   const dispatch = useDispatch();
 
   const storeState = store.getState();
+  const catalogState = storeState.catalog;
+  const openSearchInDropdown = useSelector(
+    (state: State) => state.catalog.openSearchInDialog
+  );
   const searchState = storeState.search;
+  const canAutocomplete = useSelector(
+    (state: State) => state.search.autocomplete
+  );
 
   const [state, setState] = useState(query);
+
+  const [showSearchDropdownFilter, setShowSearchDropdownFilter] =
+    useState(false);
+
+  const searchFilterDropdownRef = useRef<HTMLInputElement>(null);
+  const searchAutocompleteDropdownRef = useRef<HTMLInputElement>(null);
 
   const maxSearchTextCount = 200;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
@@ -92,7 +113,7 @@ const PrimeCatalogSearch: React.FC<{
       return "";
     }
     return (
-      <div className={styles.userSearchHistoryListHeadingContainer}>
+      <div className={styles.searchDropdownContainer}>
         {type === POPULAR_SUGGESTIONS ? (
           <h4>
             <TrendInspect UNSAFE_className={styles.searchSuggestionIcons} />
@@ -113,7 +134,7 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li>
+      <li key={item}>
         <a
           href="javascript:void(0)"
           title={item}
@@ -157,13 +178,45 @@ const PrimeCatalogSearch: React.FC<{
   };
 
   const autoCompleteTemplate = () => {
-    if (searchState.autocomplete && isPrimeUserLoggedIn) {
+    if (canAutocomplete && isPrimeUserLoggedIn) {
       return (
-        <div>
+        <div ref={searchAutocompleteDropdownRef}>
           {autocomplete(
             searchState.userSearchHistory || [],
             searchState.popularSearches || []
           )}
+        </div>
+      );
+    }
+  };
+
+  const searchInDropdownTemplate = () => {
+    if (showSearchDropdownFilter && isPrimeUserLoggedIn) {
+      return (
+        <div
+          ref={searchFilterDropdownRef}
+          className={[
+            styles.searchDropdown,
+            styles.searchDropdownContainer,
+            styles.searchDropdownFilterContainer,
+          ].join(" ")}
+        >
+          <h4>{GetTranslation("alm.catalog.searchIn")}</h4>
+          {defaultSearchDropdownFilterList.map((item, index) => {
+            return (
+              <ul>
+                <li key={item.label}>
+                  <Checkbox
+                    onChange={(checked) => updateSnippet(checked, item)}
+                    isSelected={item.checked}
+                    UNSAFE_className={styles.primeChechbox}
+                  >
+                    {GetTranslation(item.label, true)}
+                  </Checkbox>
+                </li>
+              </ul>
+            );
+          })}
         </div>
       );
     }
@@ -176,6 +229,29 @@ const PrimeCatalogSearch: React.FC<{
     [dispatch, debounce]
   );
 
+  const handleClickOutside = (e: any) => {
+    if (
+      searchAutocompleteDropdownRef &&
+      searchAutocompleteDropdownRef.current &&
+      !searchAutocompleteDropdownRef.current.contains(e.target)
+    ) {
+      e.stopPropagation();
+    }
+    if (
+      searchFilterDropdownRef &&
+      searchFilterDropdownRef.current &&
+      !searchFilterDropdownRef.current.contains(e.target)
+    ) {
+      e.stopPropagation();
+      setShowSearchDropdownFilter(false);
+      // dispatch(onCloseSearchInList);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("click", handleClickOutside, true);
+  }, []);
+
   useEffect(() => {
     setState(query);
   }, [query]);
@@ -183,32 +259,45 @@ const PrimeCatalogSearch: React.FC<{
   const { formatMessage } = useIntl();
 
   return (
-    <div className={styles.container}>
-      <TextField
-        placeholder={formatMessage({
-          id: "alm.catalog.search.placeholder",
-          defaultMessage: "Enter text and press enter",
-        })}
-        onKeyDown={searchChangedHandler}
-        onChange={(value) => setState(value)}
-        value={state}
-        width={"100%"}
-        height={"38px"}
-        UNSAFE_className={styles.customInput}
-        {...(isPrimeUserLoggedIn
-          ? {
-              onInput: (e) => handleInput(e),
-              onFocus: (e) => openSuggestionList(e),
-              onBlur: (e) => {
-                dispatch(closeSuggestionsList());
-              },
-            }
-          : {})}
-      />
-      <span className={styles.searchIcon} onClick={beginSearchHandler}>
-        {SEARCH_ICON_SVG()}
-      </span>
-      {autoCompleteTemplate()}
+    <div className={styles.searchContainer}>
+      <button
+        className={styles.searchDropdownFilterIcon}
+        onClick={(e) => {
+          e.stopPropagation();
+          setShowSearchDropdownFilter((prevState) => !prevState);
+          dispatch(onOpenSearchInList(true));
+        }}
+      >
+        <Properties size="S" />
+      </button>
+      <div className={styles.container}>
+        <TextField
+          placeholder={formatMessage({
+            id: "alm.catalog.search.placeholder",
+            defaultMessage: "Enter text and press enter",
+          })}
+          onKeyDown={searchChangedHandler}
+          onChange={(value) => setState(value)}
+          value={state}
+          width={"100%"}
+          height={"38px"}
+          UNSAFE_className={styles.customInput}
+          {...(isPrimeUserLoggedIn
+            ? {
+                onInput: (e) => handleInput(e),
+                onFocus: (e) => openSuggestionList(e),
+                onBlur: (e) => {
+                  dispatch(closeSuggestionsList());
+                },
+              }
+            : {})}
+        />
+        <span className={styles.searchIcon} onClick={beginSearchHandler}>
+          {SEARCH_ICON_SVG()}
+        </span>
+        {autoCompleteTemplate()}
+        {searchInDropdownTemplate()}
+      </div>
     </div>
   );
 };

@@ -16,6 +16,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
+  PrimeNote,
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
@@ -24,8 +25,12 @@ import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
 } from "../../../utils/hooks";
-import { GetTranslation } from "../../../utils/translationService";
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+} from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
+import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
 
 const PrimeCourseOverview: React.FC<{
@@ -35,23 +40,45 @@ const PrimeCourseOverview: React.FC<{
   isParentLOEnrolled?: boolean;
   isPartOfLP?: boolean;
   showDuration?: boolean;
-  showNotes?: boolean;
+  showNotes: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  notes: PrimeNote[];
+  updateNote: (
+    note: PrimeNote,
+    updatedText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: string,
+    loId: string,
+    loResourceId: string
+  ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     training,
     trainingInstance,
     showDuration = true,
-    showNotes = false,
+    showNotes,
     launchPlayerHandler,
     isPartOfLP = false,
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
+    notes,
+    updateNote,
+    deleteNote,
   } = props;
 
   const { locale } = useIntl();
+  interface INotesbyModuleName{
+    moduleName: string;
+    notes: PrimeNote[]
+  }
+  interface INotesByNamesAndId{
+    [key : string] : INotesbyModuleName
+  }
   const getDuration = (
     learningObjectResources: PrimeLearningObjectResource[]
   ) => {
@@ -96,10 +123,32 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
-
+  const filterNotesByModuleName = (notesList: PrimeNote[]) => {
+    const notesbyModuleId = notesList.reduce(function (
+      accumulator: INotesByNamesAndId,
+      note: PrimeNote,
+    ) {
+      const metaData = getPreferredLocalizedMetadata(
+        note?.loResource?.localizedMetadata,
+        locale
+      );
+      const moduleId = note?.loResource?.id;
+      if (!accumulator[moduleId]) {
+        accumulator[moduleId] = {
+          notes: [],
+          moduleName: metaData.name
+        };
+      }
+      accumulator[moduleId].notes.push(note);
+      return accumulator;
+    },
+    {});
+    return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
+  };
+  const notesByModuleName = filterNotesByModuleName(notes);
   return (
     <Tabs
-      aria-label="Module list"
+      aria-label={GetTranslation("alm.text.moduleList", true)}
       UNSAFE_className={isPartOfLP ? styles.isPartOfLP : ""}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
@@ -180,7 +229,31 @@ const PrimeCourseOverview: React.FC<{
           </Item>
         )}
         {showNotes && (
-          <Item key="Notes">{GetTranslation("alm.text.noNotes")}</Item>
+          <Item key="Notes">
+            {Object.keys(notes[0]||{}).length ? (
+              notesByModuleName.map((item: INotesbyModuleName) => {
+                return (
+                  <>
+                    <div className={styles.moduleContainer}>
+                      {GetTranslation("alm.text.moduleName",true)}
+                      {item.moduleName}
+                    </div>
+                    <PrimeNoteList
+                      training={training}
+                      notes={item.notes}
+                      updateNote={updateNote}
+                      deleteNote={deleteNote}
+                      launchPlayerHandler={launchPlayerHandler}
+                    />
+                  </>
+                )
+                })) : (
+                <div className={styles.notesNotPresent}>
+                  {GetTranslation("alm.text.noNotes")}
+                </div>
+              )
+            }
+          </Item>
         )}
       </TabPanels>
     </Tabs>

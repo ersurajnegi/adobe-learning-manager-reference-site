@@ -136,7 +136,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
-
+  const isAutoEnrolled = enrollment.enrollmentSource == "AUTO_ENROLL";
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
 
@@ -592,7 +592,23 @@ const PrimeTrainingPageMetaData: React.FC<{
   ) : (
     ""
   );
-
+  
+  const showInstanceSwitchMsg = () => {
+    if (isAutoEnrolled) {
+      return "";
+    }
+    return (
+      <>
+        <a className={styles.allInstances} onClick={viewAllInstanceHandler}>
+          {GetTranslation(`alm.instances`, true)}
+        </a>
+        <label className={styles.label}>
+          {isInstanceSwitchEnabled &&
+            GetTranslation(`alm.instance.switch.detail`, true)}
+        </label>
+      </>
+    );
+  };
   const mandatoryModulesCount = useMemo(() => {
     let count = 0;
     trainingInstance?.loResources?.forEach((resource) => {
@@ -1008,7 +1024,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
 
         {/* Instance Switch Container */}
-        {hasMultipleInstances && (
+        {(hasMultipleInstances || isAutoEnrolled) && (
           <div className={styles.commonContainer}>
             <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
             <div className={styles.innerContainer}>
@@ -1016,20 +1032,11 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {GetTranslation(`alm.instance.details`, true)}
               </label>
               <label className={styles.instanceName}>
-                {trainingInstance.localizedMetadata[0].name}
+                {isAutoEnrolled
+                  ? GetTranslation("alm.text.autoInstance")
+                  : trainingInstance.localizedMetadata[0].name}
               </label>
-              <a
-                className={styles.allInstances}
-                onClick={viewAllInstanceHandler}
-              >
-                {GetTranslation(`alm.instances`, true)}
-              </a>
-              <label className={styles.label}>
-                {isInstanceSwitchEnabled
-                  ? GetTranslation(`alm.instance.switch.detail`, true)
-                  : ``}
-                {/* <Info /> */}
-              </label>
+              {showInstanceSwitchMsg()}
             </div>
           </div>
         )}

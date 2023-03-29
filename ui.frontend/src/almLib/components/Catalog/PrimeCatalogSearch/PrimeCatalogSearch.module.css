@@ -75,6 +75,10 @@ governing permissions and limitations under the License.
   border-right-style: none;
 }
 
+.hide {
+  display: none;
+}
+
 .searchSuggestionIcons {
   width: 18px;
   height: 18px;

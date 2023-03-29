@@ -261,7 +261,9 @@ const PrimeCatalogSearch: React.FC<{
   return (
     <div className={styles.searchContainer}>
       <button
-        className={styles.searchDropdownFilterIcon}
+        className={
+          isPrimeUserLoggedIn ? styles.searchDropdownFilterIcon : styles.hide
+        }
         onClick={(e) => {
           e.stopPropagation();
           setShowSearchDropdownFilter((prevState) => !prevState);

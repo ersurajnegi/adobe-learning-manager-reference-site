@@ -145,7 +145,7 @@ const PrimeCourseOverview: React.FC<{
     {});
     return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
   };
-  const listOfNotesByModuleId = filterNotesByModuleName(notes);
+  const notesByModuleName = filterNotesByModuleName(notes);
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -231,7 +231,7 @@ const PrimeCourseOverview: React.FC<{
         {showNotes && (
           <Item key="Notes">
             {Object.keys(notes[0]||{}).length ? (
-              listOfNotesByModuleId.map((item: INotesbyModuleName) => {
+              notesByModuleName.map((item: INotesbyModuleName) => {
                 return (
                   <>
                     <div className={styles.moduleContainer}>

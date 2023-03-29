@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { PrimeUser } from "../../models";
 import {
@@ -35,8 +35,21 @@ export const useSearch = () => {
   const dispatch = useDispatch();
   const primeApiURL = getALMConfig().primeApiURL;
 
-  const maxSuggestions = 10;
-  const maxUserSuggestions = 7;
+  const [isMobileScreen, setIsMobileScreen] = useState(false);
+
+  useEffect(() => {
+    setIsMobileScreen(window.innerWidth <= 414);
+    const handleResize = () => {
+      setIsMobileScreen(window.innerWidth <= 414);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const maxSuggestions = isMobileScreen ? 8 : 10;
+  const maxUserSuggestions = isMobileScreen ? 5 : 7;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleSearch = useCallback(

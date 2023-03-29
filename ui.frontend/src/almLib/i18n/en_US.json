@@ -15,7 +15,7 @@
   "alm.community.board.anonymous.label": "Anonymous",
   "alm.community.board.removeFromFavourites": "Remove from Favourites",
   "alm.community.board.addToFavourites": "Add to Favourites",
-  "alm.community.board.delete": "Delete",
+  "alm.text.delete": "Delete",
   "alm.community.board.report": "Report",
   "alm.community.board.sortBy": "Sort by",
   "alm.community.board.copyUrlSuccess": "URL copied successfully",
@@ -305,5 +305,10 @@
   "alm.text.months": "{{x}} months",
   "alm.text.1year": "1 Year",
   "alm.text.years": "{{x}} years",
-  "alm.text.courseMetadata": "|||COURSE||| Metadata"
+  "alm.text.courseMetadata": "|||COURSE||| Metadata",
+  "alm.text.done": "Done",
+  "alm.text.page": "Page {{x}}",
+  "alm.text.moduleName": "||MODULE|| Name: ",
+  "alm.text.moduleList": "||MODULE|| list",
+  "alm.text.clickToEdit": "click to edit"
 }

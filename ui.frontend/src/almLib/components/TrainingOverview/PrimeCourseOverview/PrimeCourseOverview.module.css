@@ -15,7 +15,13 @@ governing permissions and limitations under the License.
   width: 100%;
   padding: 10px 0;
 }
-
+.moduleContainer{
+  padding-bottom: 10px;
+  color:var(--prime-color-nc3);
+}
+.notesNotPresent{
+  color: var(--prime-color-nc3);
+}
 .header {
   display: flex;
   width: 100%;
@@ -39,7 +45,8 @@ governing permissions and limitations under the License.
 }
 
 .tablist > div[role="tablist"] {
-  border-bottom-color: transparent;
+  border-bottom-color: var(--prime-color-nc2);
+  margin-bottom: 30px;
 }
 
 .tablist div[role="presentation"] {

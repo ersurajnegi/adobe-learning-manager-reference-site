@@ -199,6 +199,18 @@ governing permissions and limitations under the License.
 .breadcrumbLink {
   color: var(--prime-color-white);
   cursor: pointer;
+  max-width: 165px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+.breadcrumbLink:hover  {
+  text-decoration: underline;
+}
+.breadcrumbArrow {
+  color: var(--prime-color-white);
+  cursor: pointer;
 }
 .breadcrumbDesktop {
   display: flex;

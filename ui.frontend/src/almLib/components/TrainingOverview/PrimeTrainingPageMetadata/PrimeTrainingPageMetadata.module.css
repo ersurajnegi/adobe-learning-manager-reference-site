@@ -155,6 +155,9 @@ governing permissions and limitations under the License.
   width: 100%;
   font-family: "source-sans-pro";
 }
+.instanceName{
+  color:var(--prime-color-nc3);
+}
 .errorText {
   font-size: var(--prime-font-size-12);
   color: var(--prime-error-color);

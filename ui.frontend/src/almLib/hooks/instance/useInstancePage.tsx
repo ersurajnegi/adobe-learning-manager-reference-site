@@ -100,7 +100,7 @@ export const useInstancePage = (
       if (getALMConfig().isTeamsApp) {
         navigateToLoInTeamsApp(training.id, instanceId);
       } else {
-        getALMObject().navigateToTrainingOverviewPage(training.id, instanceId);
+        getALMObject().navigateToTrainingOverviewPage(training.id, instanceId, "", false);
       }
     },
     [training.id]

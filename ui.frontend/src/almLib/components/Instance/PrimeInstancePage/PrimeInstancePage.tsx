@@ -36,6 +36,13 @@ import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
 import { useTrainingPage } from "../../../hooks";
 import { ENGLISH_LOCALE } from "../../../utils/constants";
+import {
+  getLoDetails,
+  getLoId,
+  getLoName,
+  isParentPathQueryParam,
+  navigateToLo,
+} from "../../../utils/hooks";
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
@@ -109,20 +116,41 @@ const PrimeInstancePage = () => {
     true
   );
 
+  const showParentBreadCrumbs = () => {
+    if (isParentPathQueryParam()) {
+      let loDetailsArray = getLoDetails();
+      return (
+        <div className={styles.breadcrumbParent}>
+          {loDetailsArray.map((loDetails, index) => {
+            return (
+              <>
+                <a
+                  className={styles.breadcrumbLink}
+                  onClick={() => navigateToLo(getLoId(loDetails), index)}
+                >
+                  {decodeURI(getLoName(loDetails))}
+                </a>
+                {index <= loDetailsArray.length - 1 && (
+                  <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
+                )}
+              </>
+            );
+          })}
+          <b>{GetTranslation("alm.breadcrumb.all.instances", true)}</b>
+        </div>
+      );
+    }
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
         <div className={styles.backgroundPage}>
           {!getALMConfig().isTeamsApp && <ALMBackButton />}
-          <PrimeTrainingOverviewHeader
-            format={training.loFormat}
-            color={color}
-            title={name}
-            bannerUrl={bannerUrl}
-            training={training}
-            updateBookMark={updateBookMark}
-          />
           <section className={styles.pageContainer}>
+            <div className={styles.breadcrumbMobile}>
+              {showParentBreadCrumbs()}
+            </div>
             <h2 className={styles.courseInfoHeader}>{headerLabel}</h2>
             {/* Hidden in mobile */}
             <div className={styles.courseDetailsContainer}>

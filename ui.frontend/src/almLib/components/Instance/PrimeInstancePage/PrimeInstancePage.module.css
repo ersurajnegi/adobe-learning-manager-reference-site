@@ -166,6 +166,20 @@ governing permissions and limitations under the License.
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
   }
+  .breadcrumbMobile {
+    display: block;
+  }
+  .breadcrumbDesktop {
+    display: none;
+  }
+  .breadcrumbParent {
+    display: block;
+    position: relative;
+    margin-left: 20px;
+  }
+  .breadcrumbLink {
+    color: var(--prime-color-black);
+  }
 }
 
 .loader {
@@ -174,4 +188,28 @@ governing permissions and limitations under the License.
 .backgroundPage {
   width: 100%;
   background-color: var(--prime-color-nc4);
+}
+
+.breadcrumbParent {
+  display: flex;
+  padding-top: 25px;
+}
+.breadcrumbLink {
+  color: var(--prime-color-black);
+  cursor: pointer;
+  max-width: 165px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+.breadcrumbLink:hover {
+  text-decoration: underline;
+}
+.breadcrumbArrow {
+  color: var(--prime-color-black);
+  cursor: pointer;
+}
+.breadcrumbDesktop {
+  display: flex;
 }

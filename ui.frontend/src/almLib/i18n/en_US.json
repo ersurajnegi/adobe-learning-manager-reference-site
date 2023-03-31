@@ -67,6 +67,7 @@
   "alm.instance.select.instance": "Select An Instance",
   "alm.instance.details": "Instance details",
   "alm.instances": "View All Instances",
+  "alm.breadcrumb.all.instances": "All Instances",
   "alm.instance.switch.detail": "You can switch to an alternate instance from the instances available",
   "alm.instance.switch.confirmation": "Your enrollment and progress of completed |||MODULE||| will be transferred from ${x} instance to ${y} instance.",
   "alm.instance.completed": "You have already completed another instance.",

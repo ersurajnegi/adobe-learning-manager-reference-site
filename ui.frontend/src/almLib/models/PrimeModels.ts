@@ -402,6 +402,7 @@ export interface PrimeLearningObjectInstance {
   learningObject: PrimeLearningObject;
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
+  enrollment: PrimeLearningObjectInstanceEnrollment;
 }
 
 export interface PrimeLearningObjectInstanceEnrollment {

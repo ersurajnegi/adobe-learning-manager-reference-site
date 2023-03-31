@@ -19,8 +19,8 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "./constants";
-import { getALMConfig } from "./global";
+import { COURSE, LEARNING_PROGRAM, PARENT_PATH_QUERY_PARAM } from "./constants";
+import { getALMConfig, getALMObject, navigateToLoInTeamsApp } from "./global";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
 
@@ -219,6 +219,59 @@ const useResource = (
   }, [loResource, locale]);
 };
 
+const isParentPathQueryParam = () => {
+  return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
+};
+
+const getLoDetails = () => {
+  return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
+};
+
+const getLoId = (loDetails: string) => {
+  return loDetails.split("::")[0];
+};
+
+const getLoName = (loDetails: string) => {
+  return loDetails.split("::")[1];
+};
+
+const navigateToLo = (trainingId: string, index: number) => {
+  let rootParent = index === 0;
+  let parentLoDetails = "";
+  if (!rootParent && isParentPathQueryParam()) {
+    parentLoDetails = getLoDetails()[0];
+  }
+  if (getALMConfig().isTeamsApp) {
+    navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
+  } else {
+    getALMObject().navigateToTrainingOverviewPage(
+      trainingId,
+      "",
+      parentLoDetails,
+      true
+    );
+  }
+};
+
+const getParentLODetails = (parentLoName: string| undefined) => {
+  let url = window.location.href;
+  let parentLoId = url.split("trainingId/")[1];
+  parentLoId = parentLoId.substring(
+    0,
+    parentLoId.indexOf("/") > -1
+      ? parentLoId.indexOf("/")
+      : parentLoId.indexOf("?") > -1
+      ? parentLoId.indexOf("?")
+      : parentLoId.length
+  );
+
+  let parentLoDetails = parentLoName
+    ? parentLoId + "::" + parentLoName
+    : "";
+
+  return parentLoDetails;
+}
+
 export {
   useCardIcon,
   useTrainingSkills,
@@ -230,4 +283,10 @@ export {
   filteredResource,
   getLocale,
   useCanShowRating,
+  isParentPathQueryParam,
+  getLoDetails,
+  navigateToLo,
+  getLoName,
+  getLoId,
+  getParentLODetails
 };

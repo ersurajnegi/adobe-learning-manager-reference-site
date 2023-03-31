@@ -137,7 +137,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
-  const isAutoEnrolled = enrollment.enrollmentSource == "AUTO_ENROLL";
+  const isAutoEnrolled = enrollment?.enrollmentSource == "AUTO_ENROLL";
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
 
@@ -340,7 +340,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const viewAllInstanceHandler = () => {
-    alm.navigateToInstancePage(training.id);
+    alm.navigateToInstancePage(training.id, "", false);
   };
   const viewEnrolledInstance = () => {
     alm.navigateToTrainingOverviewPage(training.id, enrollment.loInstance.id);
@@ -777,6 +777,51 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   }, []);
 
+  const showEnrollButton = () => {
+    if (!isEnrolledInstance && !isInstanceSwitchEnabled) {
+      return (
+        <>
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={handleEnrollment}
+            disabled
+          >
+            {actionText}
+          </button>
+          <p style={{ textAlign: "center" }} className={styles.label}>
+            {formatMessage({
+              id:
+                enrollment?.state === COMPLETED
+                  ? "alm.instance.completed"
+                  : "alm.instance.enrolled",
+            })}
+          </p>
+          <a
+            className={styles.allInstances}
+            style={{ textAlign: "center" }}
+            onClick={viewEnrolledInstance}
+          >
+            {GetTranslation(`alm.visit.enrolled.instance`, true)}
+          </a>
+        </>
+      );
+    } else {
+      return (
+        <>
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={handleEnrollment}
+            disabled={isEnrollButtonDisabled}
+          >
+            {actionText}
+          </button>
+          {enrollmentDeadlinePassedText}
+          {seatsAvailableText}
+        </>
+      );
+    }
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.actionContainer}>
@@ -785,45 +830,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             {actionText}
           </button>
         )}
-        {action === "enroll" &&
-          (!isEnrolledInstance && !isInstanceSwitchEnabled ? (
-            <>
-              <button
-                className={`almButton primary ${styles.commonButton}`}
-                onClick={handleEnrollment}
-                disabled
-              >
-                {actionText}
-              </button>
-              <p style={{ textAlign: "center" }} className={styles.label}>
-                {formatMessage({
-                  id:
-                    enrollment?.state === COMPLETED
-                      ? "alm.instance.completed"
-                      : "alm.instance.enrolled",
-                })}
-              </p>
-              <a
-                className={styles.allInstances}
-                style={{ textAlign: "center" }}
-                onClick={viewEnrolledInstance}
-              >
-                {GetTranslation(`alm.visit.enrolled.instance`, true)}
-              </a>
-            </>
-          ) : (
-            <>
-              <button
-                className={`almButton primary ${styles.commonButton}`}
-                onClick={handleEnrollment}
-                disabled={isEnrollButtonDisabled}
-              >
-                {actionText}
-              </button>
-              {enrollmentDeadlinePassedText}
-              {seatsAvailableText}
-            </>
-          ))}
+        {action === "enroll" && showEnrollButton()}
         {(action === "start" ||
           action === "continue" ||
           action === "revisit") && (

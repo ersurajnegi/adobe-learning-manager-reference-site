@@ -44,7 +44,14 @@ import {
   LEARNING_PROGRAM,
   PARENT_PATH_QUERY_PARAM,
 } from "../../../utils/constants";
-import { useCanShowRating } from "../../../utils/hooks";
+import {
+  getLoDetails,
+  getLoId,
+  getLoName,
+  isParentPathQueryParam,
+  navigateToLo,
+  useCanShowRating,
+} from "../../../utils/hooks";
 
 interface trainingOverviewProps {
   format: string;
@@ -238,40 +245,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         )}
       </div>
     );
-  };
-
-  const isParentPathQueryParam = () => {
-    return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
-  };
-
-  const getLoDetails = () => {
-    return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
-  };
-
-  const getLoId = (loDetails: string) => {
-    return loDetails.split("::")[0];
-  };
-
-  const getLoName = (loDetails: string) => {
-    return loDetails.split("::")[1];
-  };
-
-  const navigateToLo = (trainingId: string, index: number) => {
-    let rootParent = index === 0;
-    let parentLoDetails = "";
-    if (!rootParent && isParentPathQueryParam()) {
-      parentLoDetails = getLoDetails()[0];
-    }
-    if (getALMConfig().isTeamsApp) {
-      navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
-    } else {
-      getALMObject().navigateToTrainingOverviewPage(
-        trainingId,
-        "",
-        parentLoDetails,
-        true
-      );
-    }
   };
 
   const showParentBreadCrumbs = () => {

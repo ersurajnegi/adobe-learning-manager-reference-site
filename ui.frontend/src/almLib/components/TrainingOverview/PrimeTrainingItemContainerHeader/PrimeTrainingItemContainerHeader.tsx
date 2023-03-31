@@ -23,7 +23,7 @@ import {
   getALMObject,
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
-import { useCardIcon } from "../../../utils/hooks";
+import { getParentLODetails, useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
@@ -84,19 +84,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       }
     } else {
       event.target?.classList.add(styles.disabled);
-      let url = window.location.href;
-      let parentLoId = url.split("trainingId/")[1];
-      parentLoId = parentLoId.substring(
-        0,
-        parentLoId.indexOf("/") > -1
-          ? parentLoId.indexOf("/")
-          : parentLoId.indexOf("?") > -1
-          ? parentLoId.indexOf("?")
-          : parentLoId.length
-      );
-      let parentLoDetails = parentLoName
-        ? parentLoId + "::" + parentLoName
-        : "";
+      let parentLoDetails = getParentLODetails(parentLoName);
+      
       if (getALMConfig().isTeamsApp) {
         navigateToLoInTeamsApp(
           training.id,
@@ -104,11 +93,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           parentLoDetails
         );
       } else {
-        getALMObject().navigateToTrainingOverviewPage(
-          training.id,
-          trainingInstance.id,
-          parentLoDetails
-        );
+        const hasMultipleInstances = training.instances.length > 1;
+        if (!training.enrollment && hasMultipleInstances) {
+          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
+        } else {
+          getALMObject().navigateToTrainingOverviewPage(
+            training.id,
+            trainingInstance.id,
+            parentLoDetails,
+            true
+          );
+        }
       }
     }
   };

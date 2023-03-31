@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
+import { ProgressBar } from "@adobe/react-spectrum";
 import Calendar from "@spectrum-icons/workflow/Calendar";
 import Location from "@spectrum-icons/workflow/Location";
 import Money from "@spectrum-icons/workflow/Money";
@@ -19,6 +20,7 @@ import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { getALMConfig } from "../../../utils/global";
+import { checkIsEnrolled } from "../../../utils/overview";
 import { getFormattedPrice } from "../../../utils/price";
 import { GetTranslation, formatMap } from "../../../utils/translationService";
 import styles from "./PrimeInstanceItem.module.css";
@@ -34,6 +36,8 @@ const PrimeInstanceItem = (props: any) => {
     selectInstanceHandler,
     locale,
     price,
+    enrollment,
+    showProgressBar
   } = props;
   const { formatMessage } = useIntl();
 
@@ -82,6 +86,20 @@ const PrimeInstanceItem = (props: any) => {
             {instructorsName}
           </p>
         )}
+        <p>
+        {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
+              <div className={styles.progressContainer}>
+                <ProgressBar
+                  showValueLabel={false}
+                  value={enrollment.progressPercent}
+                  UNSAFE_className={styles.progressBar}
+                />
+                <span className={styles.percent}>
+                  {enrollment.progressPercent}%
+                </span>
+              </div>
+            )}
+        </p>
       </div>
       <div className={styles.dateWrapper}>
         {dateValue && (

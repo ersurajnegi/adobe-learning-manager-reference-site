@@ -213,6 +213,8 @@ const PrimeInstancePage = () => {
                       selectInstanceHandler={selectInstanceHandler}
                       locale={locale}
                       price={training.price}
+                      enrollment={training.enrollment}
+                      showProgressBar={training.enrollment?.loInstance.id === item.id}
                     />
                   ))}
                 </ul>

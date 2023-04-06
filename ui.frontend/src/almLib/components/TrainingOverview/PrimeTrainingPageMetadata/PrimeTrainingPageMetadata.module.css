@@ -66,7 +66,7 @@ governing permissions and limitations under the License.
 .icon,
 .altLangIcon {
   margin-right: 10px;
-  margin-left: 10px;
+  margin-left: 5px;
 }
 .icon svg,
 .altLangIcon svg {
@@ -82,7 +82,7 @@ governing permissions and limitations under the License.
 .icon,
 .sendIcon {
   margin-right: 10px;
-  margin-left: 10px;
+  margin-left: 5px;
 }
 .icon svg,
 .sendIcon svg {
@@ -100,7 +100,7 @@ governing permissions and limitations under the License.
 .icon,
 .instanceIcon {
   margin-right: 10px;
-  margin-left: 10px;
+  margin-left: 5px;
 }
 .icon svg,
 .instanceIcon svg {
@@ -117,7 +117,7 @@ governing permissions and limitations under the License.
 .minimumCriteria {
   font-size: 20px;
   margin-right: 10px;
-  margin-left: 10px;
+  margin-left: 5px;
   color: var(--prime-icon-color);
 }
 .mandatory {
@@ -130,7 +130,6 @@ governing permissions and limitations under the License.
 }
 .innerContainer {
   margin-top: 3px;
-  margin-left: 10px;
   font-size: var(--prime-font-size-14);
 }
 .label {
@@ -174,7 +173,7 @@ governing permissions and limitations under the License.
 .authorContainer {
   display: flex;
   flex-direction: column;
-  margin-left: 10px;
+  margin-left: 5px;
 }
 .authors {
   display: flex;

@@ -322,13 +322,32 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  let instancePageLink = window.location.href.split(getALMConfig().trainingOverviewPath)[0] + getALMConfig().instancePath + "/trainingId/"+ training.id;
+
+  const getInstanceUnenrollmentConfirmationString = () => {
+    return (
+      <p
+        dangerouslySetInnerHTML={{
+          __html: GetTranslationsReplaced(
+            "alm.overview.instance.unenroll.confirmation",
+            {
+              url: instancePageLink,
+            },
+            true
+          )
+        }}
+      />
+    );
+  }
+
   const instanceUnenrollConfirmationClickHandler = () => {
+    const confirmationMessage: any = getInstanceUnenrollmentConfirmationString();
     almConfirmationAlert(
       formatMessage({
         id: "alm.community.board.confirmationRequired",
         defaultMessage: "Confirmation Required",
       }),
-      formatMessage({ id: "alm.overview.instance.unenroll.confirmation" }),
+      confirmationMessage,
       formatMessage({
         id: "alm.overview.confirm.unenrollment",
       }),
@@ -608,6 +627,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
   
   const showInstanceSwitchMsg = () => {
+
+    const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`,true);
+
     if (isAutoEnrolled) {
       return "";
     }
@@ -616,10 +638,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         <a className={styles.allInstances} onClick={viewAllInstanceHandler}>
           {GetTranslation(`alm.instances`, true)}
         </a>
-        <label className={styles.label}>
-          {isInstanceSwitchEnabled &&
-            GetTranslation(`alm.instance.switch.detail`, true)}
-        </label>
+          {isInstanceSwitchEnabled && (
+            <div>
+              <label className={styles.subtleText}>{GetTranslation(`alm.instance.switch.detail`, true)}</label>
+              <ALMTooltip message={progressMessage}></ALMTooltip>
+            </div>
+          )
+            }
+
+        
       </>
     );
   };

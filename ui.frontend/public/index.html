@@ -162,7 +162,7 @@
 
       ) => {
         let parentPath="";
-        if(!clearParentLoDetails && isParentPathQueryParam){
+        if(!clearParentLoDetails && isParentPathQueryParam()){
             parentPath = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1];
             parentPath += isEmpty(parentLoDetails) ? "" : "," + parentLoDetails;
           }

@@ -101,7 +101,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             training.id,
             trainingInstance.id,
             parentLoDetails,
-            true
+            false
           );
         }
       }

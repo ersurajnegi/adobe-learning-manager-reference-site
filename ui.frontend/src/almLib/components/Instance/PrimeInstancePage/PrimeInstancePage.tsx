@@ -122,13 +122,15 @@ const PrimeInstancePage = () => {
       return (
         <div className={styles.breadcrumbParent}>
           {loDetailsArray.map((loDetails, index) => {
+            const loName = decodeURI(getLoName(loDetails));
             return (
               <>
                 <a
                   className={styles.breadcrumbLink}
                   onClick={() => navigateToLo(getLoId(loDetails), index)}
+                  title={loName}
                 >
-                  {decodeURI(getLoName(loDetails))}
+                  {loName}
                 </a>
                 {index <= loDetailsArray.length - 1 && (
                   <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>

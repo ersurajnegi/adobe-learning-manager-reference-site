@@ -199,7 +199,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           {GetTranslation("alm.text.share")}
         </button>
         {!showShareMenu && (
-          <button className={`${styles.share}`} onClick={shareHandler}>
+          <button className={getALMConfig().isTeamsApp ? `${styles.disableShareInTeamsMobile}` : `${styles.share}`} onClick={shareHandler}>
             <span aria-hidden="true" className={styles.xshareIcon}>
               <Reply />
             </span>

@@ -176,7 +176,7 @@ governing permissions and limitations under the License.
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
 }
-.share {
+.share, .disableShareInTeamsMobile  {
   display: none;
 }
 .box {
@@ -240,7 +240,7 @@ governing permissions and limitations under the License.
   .shareButton {
     display: none;
   }
-  .share {
+  .share, .disableShareInTeamsMobile {
     display: block;
     height: 3rem;
     width: 3rem;
@@ -250,6 +250,11 @@ governing permissions and limitations under the License.
     border: 0.1rem solid var(--prime-color-white);
     float: right;
     margin-bottom: 0.5rem;
+  }
+  /*CPRIME-64683*/
+  .disableShareInTeamsMobile {
+    pointer-events: none;
+    opacity: 0.5;
   }
 
   .boxButton {

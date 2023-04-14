@@ -23,7 +23,7 @@ import {
   navigateToLoInTeamsApp,
 } from "../../utils/global";
 import { useCardIcon } from "../../utils/hooks";
-import { checkIfEnrollmentDeadlineNotPassed } from "../../utils/instance";
+import { checkIfCompletionDeadlineNotPassed } from "../../utils/instance";
 import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 
@@ -88,7 +88,7 @@ export const useInstancePage = (
       ? instances?.filter(
           (instance) =>
             instance.state === "Active" &&
-            checkIfEnrollmentDeadlineNotPassed(instance)
+            checkIfCompletionDeadlineNotPassed(instance)
         )
       : [];
   }, [training.instances]);

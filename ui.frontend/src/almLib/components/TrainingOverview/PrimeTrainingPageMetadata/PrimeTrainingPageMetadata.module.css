@@ -158,7 +158,7 @@ governing permissions and limitations under the License.
   color:var(--prime-color-nc3);
 }
 .errorText {
-  font-size: var(--prime-font-size-12);
+  font-size: var(--prime-font-size-14);
   color: var(--prime-error-color);
   font-weight: var(--prime-font-weight-600);
   padding-top: 5px;

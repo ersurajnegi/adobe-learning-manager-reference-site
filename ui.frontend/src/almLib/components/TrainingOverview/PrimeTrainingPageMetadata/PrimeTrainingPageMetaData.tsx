@@ -164,6 +164,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     </span>
   );
 
+  const isPendingApproval = enrollment?.state === PENDING_APPROVAL;
+
   const typeOfUnEnrollButton =
     loType === "certification"
       ? GetTranslation("alm.text.unenroll.certification", true)
@@ -532,7 +534,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     training.enrollment &&
     training.unenrollmentAllowed &&
     !(enrollment.progressPercent === 100) &&
-    isEnrolledInstance;
+    isEnrolledInstance || isPendingApproval;
   const showCertificationDeadline =
     training.enrollment && training.enrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;

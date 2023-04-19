@@ -186,6 +186,7 @@ export const useNotifications = () => {
   const redirectOverviewPage = useCallback((notif) => {
     let alm = getALMObject();
     let trainingId = notif.modelIds[0];
+    let trainingInstanceId = notif.metadata[0].id;
     let isJobAid = false;
     if (notif.modelTypes[0] === "learningObject") {
       notif.modelIds!.forEach((item: string) => {
@@ -196,7 +197,7 @@ export const useNotifications = () => {
       });
     }
     if (isJobAid) return;
-    alm.navigateToTrainingOverviewPage(trainingId);
+    alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
     return;
   }, []);
 

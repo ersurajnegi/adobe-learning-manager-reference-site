@@ -197,7 +197,14 @@ export const useNotifications = () => {
       });
     }
     if (isJobAid) return;
-    alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
+
+    if(trainingInstanceId){
+      alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
+    }
+    else{
+      alm.navigateToTrainingOverviewPage(trainingId);
+    }
+    
     return;
   }, []);
 

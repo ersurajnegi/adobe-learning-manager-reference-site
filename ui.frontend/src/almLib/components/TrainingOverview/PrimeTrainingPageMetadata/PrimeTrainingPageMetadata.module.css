@@ -334,6 +334,10 @@ governing permissions and limitations under the License.
   width: inherit;
 }
 
+.centerAlign {
+  text-align: center;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

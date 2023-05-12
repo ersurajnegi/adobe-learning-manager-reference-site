@@ -31,7 +31,7 @@ import {
   navigateToLoInstanceInTeamsApp,
   navigateToLoInTeamsApp,
 } from "../../utils/global";
-import { useCardIcon } from "../../utils/hooks";
+import { getEnrolledInstancesCount, useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
 import {
@@ -123,10 +123,16 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       if (getALMConfig().isTeamsApp) {
         navigateToLoInTeamsApp(training.id, training.enrollment.loInstance.id);
       } else {
-        alm.navigateToTrainingOverviewPage(
-          training.id,
-          training.enrollment.loInstance.id
-        );
+        const enrollmentCount = getEnrolledInstancesCount(training);
+        if(enrollmentCount !== 1){
+          alm.navigateToInstancePage(training.id);
+        }
+        else{
+          alm.navigateToTrainingOverviewPage(
+            training.id,
+            training.enrollment.loInstance.id
+          );
+        }
       }
       return;
     }

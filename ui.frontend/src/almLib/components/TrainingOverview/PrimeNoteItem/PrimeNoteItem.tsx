@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   PrimeLearningObject,
+  PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
@@ -10,9 +11,11 @@ import {
   GetTranslation,
   GetTranslationReplaced,
 } from "../../../utils/translationService";
+import { getEnrolledInstancesCount } from "../../../utils/hooks";
 
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   note: PrimeNote;
   updateNote: (
     note: PrimeNote,
@@ -27,7 +30,7 @@ const PrimeNoteItem: React.FC<{
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
-  const { training, note, updateNote, deleteNote, launchPlayerHandler } = props;
+  const { training, trainingInstance, note, updateNote, deleteNote, launchPlayerHandler } = props;
   const isMarkerIndexPresent = note.marker ? true : false;
   let noteContainer = styles.noteContentWithoutMarker;
   let noteTextClass = styles.noteTextWithoutMarker;
@@ -85,6 +88,7 @@ const PrimeNoteItem: React.FC<{
       </div>
     );
   };
+  const isMultienrolled = getEnrolledInstancesCount(training)>1;
   return (
     <React.Fragment key={`note-${note.id}`}>
       <div className={noteContainer}>
@@ -99,6 +103,8 @@ const PrimeNoteItem: React.FC<{
                 launchPlayerHandler({
                   id: training.id,
                   moduleId: note.loResource.id,
+                  trainingInstanceId: trainingInstance.id, 
+                  isMultienrolled: isMultienrolled
                 })
               }
             >

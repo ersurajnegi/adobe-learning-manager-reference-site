@@ -32,7 +32,7 @@ export function LaunchPlayer(props: any) {
     }
   };
   getWindowObject().addEventListener("message", ClosePlayer, false);
-  const playeURL: string = GetPlayerURl(props.trainingId, props.moduleId);
+  const playeURL: string = GetPlayerURl(props.trainingId, props.moduleId, props.instanceId, props.isMultienrolled);
   cleanUp();
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
@@ -86,7 +86,7 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
-export function GetPlayerURl(trainingId = "", moduleId = ""): string {
+export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", isMultienrolled: boolean): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
@@ -101,6 +101,9 @@ export function GetPlayerURl(trainingId = "", moduleId = ""): string {
   const locale = getLocale(primeConfig.pageLocale);
   if (locale) {
     url = `${url}&locale=${locale}`;
+  }
+  if(instanceId && isMultienrolled){
+    url = `${url}&is_multienrolled=true&instance_id=${instanceId}`
   }
   return url;
 }

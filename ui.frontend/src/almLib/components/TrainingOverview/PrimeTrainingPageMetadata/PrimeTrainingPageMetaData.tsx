@@ -43,9 +43,11 @@ import {
   COURSE,
   ENROLL,
   LEARNING_PROGRAM,
+  MANAGER_APPROVAL,
   PENDING_ACCEPTANCE,
   PENDING_APPROVAL,
   PREVIEW,
+  RETIRED,
   STARTED,
   WAITING,
 } from "../../../utils/constants";
@@ -60,6 +62,9 @@ import {
 import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
+  hasSingleActiveInstance,
+  getEnrolledInstancesCount,
+  getEnrollment,
 } from "../../../utils/hooks";
 import {
   DEFAULT_USER_SVG,
@@ -80,6 +85,8 @@ import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
+import React from "react";
+import { checkIfEnrollmentDeadlineNotPassed } from "../../../utils/instance";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -89,7 +96,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   instanceSummary: PrimeLoInstanceSummary;
   showAuthorInfo: string;
   showEnrollDeadline: string;
-  enrollmentHandler: () => Promise<PrimeLearningObjectInstanceEnrollment>;
+  enrollmentHandler: Function;
   updateRating: (
     rating: number,
     loInstanceId: any
@@ -99,7 +106,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     loId: any
   ) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
-  launchPlayerHandler: () => void;
+  launchPlayerHandler: Function;
   addToCartHandler: () => Promise<{
     items: any;
     totalQuantity: Number;
@@ -131,13 +138,17 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
-  const enrollment = training.enrollment;
+
+  const primaryEnrollment = training.enrollment;
+  const enrollment = getEnrollment(training, trainingInstance);
+  const enrolledInstancesCount = getEnrolledInstancesCount(training);
+
   const loType = training.loType;
   const subLOs = training.subLOs;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
-  const isAutoEnrolled = enrollment?.enrollmentSource == "AUTO_ENROLL";
+  const isAutoEnrolled = primaryEnrollment?.enrollmentSource === "AUTO_ENROLL";
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
 
@@ -164,23 +175,32 @@ const PrimeTrainingPageMetaData: React.FC<{
     </span>
   );
 
-  const isPendingApproval = enrollment?.state === PENDING_APPROVAL;
+  const isInstanceSwitchEnabled =
+    training.instanceSwitchEnabled && primaryEnrollment?.state !== COMPLETED;
+  const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
+  const hasMultipleInstances = !hasSingleActiveInstance(training);
+
+  const isPendingApproval = primaryEnrollment?.state === PENDING_APPROVAL;
+  const requireManagerApproval = training.enrollmentType === MANAGER_APPROVAL;
+  const isPrimaryEnrollmentWaitlisted = primaryEnrollment?.state === WAITING;
 
   const typeOfUnEnrollButton =
-    loType === "certification"
+    loType === CERTIFICATION
       ? GetTranslation("alm.text.unenroll.certification", true)
-      : loType === "learningProgram"
+      : loType === LEARNING_PROGRAM
       ? GetTranslation("alm.text.unenroll.learningProgram", true)
+      : hasMultipleInstances &&
+        isMultiEnrollmentEnabled &&
+        enrolledInstancesCount > 1
+      ? GetTranslation("alm.text.unenroll.instance", true)
       : GetTranslation("alm.text.unenroll.course", true);
 
   let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
 
-  const isEnrolledInstance = enrollment?.loInstance.id === trainingInstance.id;
-
   const action: string = useMemo(() => {
-    if (enrollment && isEnrolledInstance) {
+    if (enrollment) {
       if (enrollment.state === PENDING_APPROVAL) {
         return "pendingApproval";
       } else if (enrollment.state === PENDING_ACCEPTANCE) {
@@ -195,14 +215,20 @@ const PrimeTrainingPageMetaData: React.FC<{
         return "revisit";
       }
       return "continue";
-    } else if (trainingInstance.state === "Retired") {
+    } else if (trainingInstance.state === RETIRED) {
       return "registerInterest";
     } else if (isPricingEnabled) {
       return "addToCart";
+    } else if (isPrimaryEnrollmentWaitlisted) {
+      return "updateEnrollment";
     } else {
       return "enroll";
     }
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
+
+  const completionDeadline = trainingInstance.completionDeadline;
+  const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
+  const enrollmentDeadline = trainingInstance.enrollmentDeadline;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;
@@ -213,11 +239,27 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? trainingInstance.seatLimit > 0 && seatsAvailable > 0
     : true;
 
-  const isEnrollingToWaitlisted = seatLimit != undefined && seatsAvailable <= 0;
+  const isEnrollingToWaitlisted =
+    !enrollment && seatLimit !== undefined && !isSeatAvailable;
+
+  const hasEnrollmentDeadlinePassed = enrollmentDeadline
+    ? new Date(enrollmentDeadline) < new Date()
+    : false;
+
+  const isEnrollButtonDisabled =
+    hasEnrollmentDeadlinePassed ||
+    (primaryEnrollment &&
+      !isPrimaryEnrollmentWaitlisted &&
+      isEnrollingToWaitlisted) ||
+    (!isInstanceSwitchEnabled &&
+      !isMultiEnrollmentEnabled &&
+      primaryEnrollment &&
+      primaryEnrollment?.loInstance.id !== trainingInstance.id) ||
+    isPendingApproval;
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
-      <p style={{ textAlign: "center" }} className={styles.label}>
+      <p className={`${styles.label} ${styles.centerAlign}`}>
         {formatMessage(
           {
             id: `alm.overview.seatsAvailable`,
@@ -228,11 +270,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     ) : (
       seatLimit &&
       seatsAvailable <= 0 && (
-        <p style={{ textAlign: "center" }} className={styles.errorText}>
-          {formatMessage({
-            id: `alm.overview.no.seats.available`,
-          })}
-        </p>
+        <>
+          <p className={`${styles.errorText} ${styles.centerAlign}`}>
+            {formatMessage({
+              id: `alm.overview.no.seats.available`,
+            })}
+          </p>
+          {!isEnrollButtonDisabled && (
+            <p className={styles.centerAlign}>
+              {formatMessage({
+                id: `alm.overview.to.be.waitlisted`,
+              })}
+            </p>
+          )}
+        </>
       )
     )
   ) : (
@@ -241,7 +292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const waitListText =
     enrollment && enrollment.state === WAITING ? (
-      <p style={{ textAlign: "center" }} className={styles.label}>
+      <p className={`${styles.label} ${styles.centerAlign}`}>
         {formatMessage({
           id: `alm.overview.waitlist`,
         })}
@@ -276,28 +327,34 @@ const PrimeTrainingPageMetaData: React.FC<{
     return filteredSkills;
   }, [skills]);
 
-  const unEnrollClickHandler = () => {
-    unEnrollmentHandler({ enrollmentId: training.enrollment.id });
+  const unEnrollmentClickHandler = async () => {
+    try {
+      await unEnrollmentHandler({
+        enrollmentId: enrollment.id,
+      });
+      if(hasMultipleInstances){
+        viewAllInstanceHandler();
+      }
+    } catch (e) {}
   };
-
-  const hasMultipleInstances = training.instances.length > 1;
 
   const instanceSwitchClickHandler = () => {
     instanceSwitchHandler({
-      enrollmentId: enrollment.id,
+      enrollmentId: primaryEnrollment.id,
       loInstanceId: trainingInstance.id,
       loId: training.id,
     });
   };
 
-  const instanceUnenrollmentHandler = () => {
-    unEnrollmentHandler({
-      enrollmentId: training.enrollment.id,
-    }).then((result: string) => {
-      if (hasMultipleInstances) {
-        viewAllInstanceHandler();
+  const enrollmentClickHandler = async () => {
+    try {
+      const newEnrollment = await enrollmentHandler({
+        allowMultiEnrollment: isMultiEnrollmentEnabled,
+      });
+      if (checkIsEnrolled(newEnrollment)) {
+        playerHandler(newEnrollment);
       }
-    });
+    } catch (e) {}
   };
 
   const instanceSwitchConfirmationClickHandler = () => {
@@ -309,13 +366,13 @@ const PrimeTrainingPageMetaData: React.FC<{
       GetTranslationsReplaced(
         "alm.instance.switch.confirmation",
         {
-          x: enrollment?.loInstance.localizedMetadata[0].name,
+          x: primaryEnrollment?.loInstance.localizedMetadata[0].name,
           y: trainingInstance.localizedMetadata[0].name,
         },
         true
       ),
       formatMessage({
-        id: "alm.overview.confirm.instance.switch",
+        id: "alm.overview.confirm",
       }),
       formatMessage({
         id: "alm.overview.cancel",
@@ -324,26 +381,68 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  let instancePageLink = window.location.href.split(getALMConfig().trainingOverviewPath)[0] + getALMConfig().instancePath + "/trainingId/"+ training.id;
+  const multiEnrollmentConfirmationClickHandler = () => {
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.community.board.confirmationRequired",
+        defaultMessage: "Confirmation Required",
+      }),
+      formatMessage({
+        id: "alm.multi.enrollment.confirmation",
+      }),
+      formatMessage({
+        id: "alm.overview.confirm",
+      }),
+      formatMessage({
+        id: "alm.overview.cancel",
+      }),
+      enrollmentClickHandler
+    );
+  };
+
+  const updateEnrollmentConfirmationClickHandler = () => {
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.update.enrollment.confirmationRequired",
+      }),
+      formatMessage({
+        id: "alm.update.enrollment.confirmationInfo",
+      }),
+      formatMessage({
+        id: "alm.overview.confirm",
+      }),
+      formatMessage({
+        id: "alm.overview.cancel",
+      }),
+      enrollmentClickHandler
+    );
+  };
+
+  let instancePageLink =
+    window.location.href.split(getALMConfig().trainingOverviewPath)[0] +
+    getALMConfig().instancePath +
+    "/trainingId/" +
+    training.id;
 
   const getInstanceUnenrollmentConfirmationString = () => {
     return (
       <p
         dangerouslySetInnerHTML={{
           __html: GetTranslationsReplaced(
-            "alm.overview.instance.unenroll.confirmation",
+            "alm.overview.instance.switch.unenroll.confirmation",
             {
               url: instancePageLink,
             },
             true
-          )
+          ),
         }}
       />
     );
-  }
+  };
 
   const instanceUnenrollConfirmationClickHandler = () => {
-    const confirmationMessage: any = getInstanceUnenrollmentConfirmationString();
+    const confirmationMessage: any =
+      getInstanceUnenrollmentConfirmationString();
     almConfirmationAlert(
       formatMessage({
         id: "alm.community.board.confirmationRequired",
@@ -356,38 +455,58 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      instanceUnenrollmentHandler
+      unEnrollmentClickHandler
     );
   };
 
   const viewAllInstanceHandler = () => {
     alm.navigateToInstancePage(training.id, "", false);
   };
-  const viewEnrolledInstance = () => {
-    alm.navigateToTrainingOverviewPage(training.id, enrollment.loInstance.id);
+  const viewPrimaryEnrollment = () => {
+    alm.navigateToTrainingOverviewPage(
+      training.id,
+      primaryEnrollment.loInstance.id
+    );
   };
-  //Need to update once isInstanceSwitchEnabled flag available from public api
-  const isInstanceSwitchEnabled = true && enrollment?.state !== COMPLETED;
 
   const alm = getALMObject();
 
   const handleEnrollment = async () => {
-    if (hasMultipleInstances && enrollment && isInstanceSwitchEnabled) {
-      instanceSwitchConfirmationClickHandler();
+    if (hasMultipleInstances && primaryEnrollment) {
+      if (primaryEnrollment.state === WAITING) {
+        updateEnrollmentConfirmationClickHandler();
+      } else if (isInstanceSwitchEnabled) {
+        instanceSwitchConfirmationClickHandler();
+      } else if (isMultiEnrollmentEnabled) {
+        multiEnrollmentConfirmationClickHandler();
+      }
     } else {
       storeActionInNonLoggedMode(ENROLL);
-      try {
-        const enrollment = await enrollmentHandler();
-        if (checkIsEnrolled(enrollment)) {
-          launchPlayerHandler();
-        }
-      } catch (e) {}
+      enrollmentClickHandler();
     }
   };
 
   const previewHandler = async () => {
     storeActionInNonLoggedMode(PREVIEW);
-    launchPlayerHandler();
+    playerHandler();
+  };
+
+  const playerHandler = (
+    newEnrollment?: PrimeLearningObjectInstanceEnrollment
+  ) => {
+    if (isMultiEnrollmentEnabled) {
+      const isMultienrolled =
+        getEnrolledInstancesCount(training) > 1 ||
+        (newEnrollment && primaryEnrollment !== newEnrollment);
+      launchPlayerHandler({
+        id: training.id,
+        moduleId: "",
+        trainingInstanceId: trainingInstance.id,
+        isMultienrolled: isMultienrolled,
+      });
+    } else {
+      launchPlayerHandler();
+    }
   };
 
   useEffect(() => {
@@ -435,41 +554,41 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   //show only if not enrolled
   const showEnrollmentCount =
-    !trainingInstance.learningObject.enrollment && enrollmentCount !== undefined
-      ? true
-      : false;
+    !enrollment && enrollmentCount !== undefined ? true : false;
 
-  const showBadges =
-    !trainingInstance.learningObject.enrollment && badge?.badgeUrl;
+  const showBadges = !enrollment && badge?.badgeUrl;
 
   const showAuthors =
     showAuthorInfo === "true" &&
-    training.authors?.length > 0 &&
+    training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
   var legacyAuthorNames = new Set(training.authorNames);
   training.authors?.forEach((author) => {
     legacyAuthorNames.delete(author.name);
   });
 
-  const completionDeadline = trainingInstance.completionDeadline;
-  const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
-  const enrollmentDeadline = trainingInstance.enrollmentDeadline;
-
-  const showAfterEnrollmentDeadlines =
-    training.enrollment &&
-    showEnrollDeadline === "true" &&
-    (completionDeadline || unenrollmentDeadline);
+  // const showAfterEnrollmentDeadlines =
+  //   training.enrollment &&
+  //   showEnrollDeadline === "true" &&
+  //   (completionDeadline || unenrollmentDeadline);
   const showEnrollmentDeadline =
-    !training.enrollment && trainingInstance.enrollmentDeadline;
-
-  const hasEnrollmentDeadlinePassed = enrollmentDeadline
-    ? new Date(enrollmentDeadline) < new Date()
-    : false;
-
-  const isEnrollButtonDisabled =
-    hasEnrollmentDeadlinePassed || (enrollment && isEnrollingToWaitlisted);
+    (!primaryEnrollment ||
+      isInstanceSwitchEnabled ||
+      isMultiEnrollmentEnabled) &&
+    trainingInstance.enrollmentDeadline;
 
   const getUnenrollmentConfirmationString = () => {
+    if (isMultiEnrollmentEnabled && hasMultipleInstances) {
+      return (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: formatMessage({
+              id: "alm.overview.instance.multi.unenroll.confirmation",
+            }),
+          }}
+        />
+      );
+    }
     if (isPricingEnabled) {
       return (
         <div
@@ -512,7 +631,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         id: "alm.overview.unenrollment.confirmationNo",
         defaultMessage: "No",
       }),
-      unEnrollClickHandler
+      unEnrollmentClickHandler
     );
   };
 
@@ -531,12 +650,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showJobAids = training.supplementaryLOs?.length;
   const showResource = training.supplementaryResources?.length || hasResource();
   const canUnenroll =
-    training.enrollment &&
-    training.unenrollmentAllowed &&
-    !(enrollment.progressPercent === 100) &&
-    isEnrolledInstance || isPendingApproval;
+    (enrollment &&
+      training.unenrollmentAllowed &&
+      !(enrollment?.progressPercent === 100)) ||
+    isPendingApproval;
   const showCertificationDeadline =
-    training.enrollment && training.enrollment.completionDeadline;
+    primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
 
   const enrollmentDeadlineContainer =
@@ -606,7 +725,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [training.dateCreated, training.price]);
 
   const trainingNotAvailableForPurchaseText = !isTrainingSynced ? (
-    <p style={{ textAlign: "center" }} className={styles.label}>
+    <p className={`${styles.label} ${styles.centerAlign}`}>
       {formatMessage(
         {
           id: "alm.training.overview.not.available",
@@ -619,7 +738,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const enrollmentDeadlinePassedText = hasEnrollmentDeadlinePassed ? (
-    <p style={{ textAlign: "center" }} className={styles.errorText}>
+    <p className={`${styles.errorText} ${styles.centerAlign}`}>
       {formatMessage({
         id: "alm.training.overview.enrollmentDeadline.passed",
       })}
@@ -627,28 +746,43 @@ const PrimeTrainingPageMetaData: React.FC<{
   ) : (
     ""
   );
-  
-  const showInstanceSwitchMsg = () => {
 
-    const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`,true);
+  const showInstanceContainerDetail = () => {
+    const progressMessage = GetTranslation(
+      `alm.overview.instanceSwitch.tooltip`,
+      true
+    );
 
     if (isAutoEnrolled) {
       return "";
     }
     return (
       <>
-        <a className={styles.allInstances} onClick={viewAllInstanceHandler}>
-          {GetTranslation(`alm.instances`, true)}
-        </a>
-          {isInstanceSwitchEnabled && (
+        {primaryEnrollment && isInstanceSwitchEnabled && (
+          <div>
+            <label className={styles.subtleText}>
+              {GetTranslation(`alm.instance.switch.detail`, true)}
+            </label>
+            <ALMTooltip message={progressMessage}></ALMTooltip>
+          </div>
+        )}
+        {primaryEnrollment &&
+          isMultiEnrollmentEnabled &&
+          !isEnrollButtonDisabled && (
             <div>
-              <label className={styles.subtleText}>{GetTranslation(`alm.instance.switch.detail`, true)}</label>
-              <ALMTooltip message={progressMessage}></ALMTooltip>
+              <label className={styles.subtleText}>
+                {enrollment
+                  ? GetTranslation(
+                      `alm.multi.enrollment.enrolled.instance.detail`,
+                      true
+                    )
+                  : GetTranslation(
+                      `alm.multi.enrollment.unenrolled.instance.detail`,
+                      true
+                    )}
+              </label>
             </div>
-          )
-            }
-
-        
+          )}
       </>
     );
   };
@@ -720,7 +854,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (training.loType === COURSE) {
       const totalCount = coreContentModules.length;
       let completionCount = 0;
-      training.enrollment?.loResourceGrades.forEach(
+      enrollment?.loResourceGrades.forEach(
         (item: PrimeLearningObjectResourceGrade) => {
           if (item.hasPassed) {
             completionCount += 1;
@@ -734,7 +868,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [
     coreContentModules?.length,
     isEnrolled,
-    training.enrollment?.loResourceGrades,
+    enrollment?.loResourceGrades,
     training.loType,
   ]);
   const trainingsCompleted = useMemo(() => {
@@ -764,7 +898,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const renderResources = (training: PrimeLearningObject) => {
     return training?.supplementaryResources?.map((item) => {
-      if (training.enrollment) {
+      if (enrollment) {
         return (
           <a
             href={item.location}
@@ -794,7 +928,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       const action = queryParams.action;
       switch (action) {
         case PREVIEW:
-          launchPlayerHandler();
+          playerHandler();
           break;
         case ADD_TO_CART:
           addToCart();
@@ -806,48 +940,95 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   }, []);
 
-  const showEnrollButton = () => {
-    if (!isEnrolledInstance && !isInstanceSwitchEnabled) {
+  const changeInstanceText = hasMultipleInstances && (
+    <a
+      className={`${styles.allInstances} ${styles.centerAlign}`}
+      onClick={viewAllInstanceHandler}
+    >
+      {GetTranslation(`alm.overview.waitlist.change.instance`, true)}
+    </a>
+  );
+
+  const enrollmentDisabledInfoText = (
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      {formatMessage({
+        id:
+          primaryEnrollment?.state === COMPLETED
+            ? "alm.instance.completed"
+            : "alm.instance.enrolled",
+      })}
+    </p>
+  );
+
+  const navigateToEnrolledInstance = (
+    <a
+      className={`${styles.allInstances} ${styles.centerAlign}`}
+      onClick={viewPrimaryEnrollment}
+    >
+      {GetTranslation(`alm.visit.enrolled.instance`, true)}
+    </a>
+  );
+
+  const requireManagerApprovalText = (
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      {formatMessage({
+        id: "alm.overview.request.manager.approval",
+      })}
+    </p>
+  );
+
+  const showEnrollmentInfoText = () => {
+    if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
       return (
         <>
-          <button
-            className={`almButton primary ${styles.commonButton}`}
-            onClick={handleEnrollment}
-            disabled
-          >
-            {actionText}
-          </button>
-          <p style={{ textAlign: "center" }} className={styles.label}>
-            {formatMessage({
-              id:
-                enrollment?.state === COMPLETED
-                  ? "alm.instance.completed"
-                  : "alm.instance.enrolled",
-            })}
-          </p>
-          <a
-            className={styles.allInstances}
-            style={{ textAlign: "center" }}
-            onClick={viewEnrolledInstance}
-          >
-            {GetTranslation(`alm.visit.enrolled.instance`, true)}
-          </a>
+          {enrollmentDisabledInfoText}
+          {navigateToEnrolledInstance}
         </>
       );
-    } else {
+    } else if (primaryEnrollment?.state === WAITING) {
+      return enrollment?.state === WAITING ? (
+        <div>
+          {waitListText}
+          {changeInstanceText}
+        </div>
+      ) : (
+        <div>
+          {enrollmentDisabledInfoText}
+          {changeInstanceText}
+        </div>
+      );
+    } else if (!primaryEnrollment && requireManagerApproval) {
+      return <div>{requireManagerApprovalText}</div>;
+    } else if (
+      !primaryEnrollment ||
+      (primaryEnrollment &&
+        (isInstanceSwitchEnabled || isMultiEnrollmentEnabled) &&
+        enrollment === undefined)
+    ) {
       return (
-        <>
-          <button
-            className={`almButton primary ${styles.commonButton}`}
-            onClick={handleEnrollment}
-            disabled={isEnrollButtonDisabled}
-          >
-            {actionText}
-          </button>
+        <div>
           {enrollmentDeadlinePassedText}
           {seatsAvailableText}
+        </div>
+      );
+    } else if (primaryEnrollment && enrollment === undefined) {
+      return (
+        <>
+          {enrollmentDisabledInfoText}
+          {navigateToEnrolledInstance}
         </>
       );
+    }
+    return;
+  };
+
+  const pendingApprovalMssgId = () => {
+    if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
+      return "alm.overview.manager.approval.pending.deadline.passed";
+    } else if (trainingInstance.state === RETIRED) {
+      return "alm.overview.manager.approval.pending.instance.retired";
+    } else {
+      return "alm.overview.manager.approval.pending";
     }
   };
 
@@ -859,14 +1040,22 @@ const PrimeTrainingPageMetaData: React.FC<{
             {actionText}
           </button>
         )}
-        {action === "enroll" && showEnrollButton()}
+        {(action === "enroll" || action === "updateEnrollment") && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={handleEnrollment}
+            disabled={isEnrollButtonDisabled || false}
+          >
+            {actionText}
+          </button>
+        )}
         {(action === "start" ||
           action === "continue" ||
           action === "revisit") && (
           <>
             <button
               className={`almButton primary ${styles.commonButton}`}
-              onClick={launchPlayerHandler}
+              onClick={() => playerHandler()}
             >
               {actionText}
             </button>
@@ -902,7 +1091,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
             <div className={styles.mangerPendingApprovalText}>
               {formatMessage({
-                id: "alm.overview.manager.approval.pending",
+                id: pendingApprovalMssgId(),
               })}
             </div>
             {seatsAvailableText}
@@ -922,25 +1111,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
         {action === "waiting" && (
-          <>
-            <button
-              className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
-              {actionText}
-            </button>
-
-            {waitListText}
-            {hasMultipleInstances && (
-              <a
-                className={styles.allInstances}
-                onClick={viewAllInstanceHandler}
-                style={{ textAlign: "center" }}
-              >
-                {GetTranslation(`alm.overview.waitlist.change.instance`, true)}
-              </a>
-            )}
-          </>
+          <button
+            className={`almButton secondary ${styles.commonButton}`}
+            disabled={true}
+          >
+            {actionText}
+          </button>
         )}
       </div>
       {showPreviewButton && (
@@ -975,6 +1151,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
 
+      {/* Enrollment information */}
+      {training.loType === COURSE && (
+        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
+      )}
+
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && (
         <div
@@ -982,7 +1163,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         >
           <StarRatingSubmitDialog
             ratingGiven={
-              training.enrollment.rating ? training.enrollment.rating : 0
+              primaryEnrollment.rating ? primaryEnrollment.rating : 0
             }
             updateRating={updateRating}
             training={training}
@@ -1016,6 +1197,56 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
+
+        {/*Deadline container */}
+        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
+          <div className={styles.commonContainer}>
+            <span aria-hidden="true" className={styles.icon}>
+              <Calendar />
+            </span>
+            <div className={styles.innerContainer}>
+              <label className={styles.label}>
+                {formatMessage({
+                  id: "alm.overview.deadline",
+                  defaultMessage: "Deadline(s)",
+                })}
+              </label>
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
+            </div>
+          </div>
+        )}
+
+        {/* Instance Switch Container */}
+        {(hasMultipleInstances || isAutoEnrolled) &&
+          training.loType === COURSE && (
+            <div className={styles.commonContainer}>
+              <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
+              <div className={styles.innerContainer}>
+                <label className={styles.label}>
+                  {GetTranslation(`alm.instance.details`, true)}
+                </label>
+                <label className={styles.instanceName}>
+                  {isAutoEnrolled ? (
+                    GetTranslation("alm.text.autoInstance")
+                  ) : (
+                    <>
+                      {trainingInstance.localizedMetadata[0].name}
+                      <a
+                        className={styles.allInstances}
+                        onClick={viewAllInstanceHandler}
+                      >
+                        {GetTranslation(`alm.instances`, true)}
+                      </a>
+                    </>
+                  )}
+                </label>
+                {!isPrimaryEnrollmentWaitlisted &&
+                  showInstanceContainerDetail()}
+              </div>
+            </div>
+          )}
 
         {/* Alternate Languages */}
         {alternativesLangAvailable.length > 0 && (
@@ -1103,24 +1334,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* Instance Switch Container */}
-        {(hasMultipleInstances || isAutoEnrolled) && (
-          <div className={styles.commonContainer}>
-            <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {GetTranslation(`alm.instance.details`, true)}
-              </label>
-              <label className={styles.instanceName}>
-                {isAutoEnrolled
-                  ? GetTranslation("alm.text.autoInstance")
-                  : trainingInstance.localizedMetadata[0].name}
-              </label>
-              {showInstanceSwitchMsg()}
-            </div>
-          </div>
-        )}
-
         {/* CORE content completed container */}
         {isEnrolled && coreContentCompleted && (
           <div className={styles.commonContainer}>
@@ -1134,26 +1347,6 @@ const PrimeTrainingPageMetaData: React.FC<{
                   defaultMessage: "Core Content Completed",
                 })}
               </label>
-            </div>
-          </div>
-        )}
-
-        {/*Deadline container */}
-        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <Calendar />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.overview.deadline",
-                  defaultMessage: "Deadline(s)",
-                })}
-              </label>
-              {enrollmentDeadlineContainer}
-              {unenrollmentDeadlineContainer}
-              {completionDeadlineContainer}
             </div>
           </div>
         )}
@@ -1340,7 +1533,10 @@ const PrimeTrainingPageMetaData: React.FC<{
             </label>
             {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
               return (
-                <div className={styles.authors}>
+                <div
+                  className={styles.authors}
+                  key={`authors-${legacyAuthorName}`}
+                >
                   <span className={styles.cpauthorcircle}>
                     {DEFAULT_USER_SVG()}
                   </span>
@@ -1383,7 +1579,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton ${styles.unenrollButton}`}
               onClick={
-                isInstanceSwitchEnabled
+                hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler
                   : unEnrollConfirmationClickHandler
               }

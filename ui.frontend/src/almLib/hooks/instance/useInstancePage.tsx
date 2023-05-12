@@ -28,7 +28,7 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "enrollment,instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge";
+  "enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room";
 
 export const useInstancePage = (
   trainingId: string,
@@ -87,8 +87,8 @@ export const useInstancePage = (
     return instances?.length
       ? instances?.filter(
           (instance) =>
-            instance.state === "Active" &&
-            checkIfCompletionDeadlineNotPassed(instance)
+            ((instance.state === "Active" &&
+            checkIfCompletionDeadlineNotPassed(instance)) || (instance.enrollment ))
         )
       : [];
   }, [training.instances]);
@@ -106,6 +106,15 @@ export const useInstancePage = (
     [training.id]
   );
 
+  const getSummary = async (trainingInstance: PrimeLearningObjectInstance) => {
+
+    return await APIServiceInstance.getTrainingInstanceSummary(
+      trainingInstance.learningObject.id,
+      trainingInstance.id
+    ).then(response => response?.loInstanceSummary)
+    .catch(error => console.log(error));
+  };
+
   return {
     isLoading,
     training,
@@ -120,5 +129,6 @@ export const useInstancePage = (
     activeInstances,
     selectInstanceHandler,
     errorCode,
+    getSummary
   };
 };

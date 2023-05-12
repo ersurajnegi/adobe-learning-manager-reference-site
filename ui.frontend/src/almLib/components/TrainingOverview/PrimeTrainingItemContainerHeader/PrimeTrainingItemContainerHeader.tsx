@@ -23,7 +23,7 @@ import {
   getALMObject,
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
-import { getParentLODetails, useCardIcon } from "../../../utils/hooks";
+import { getEnrolledInstancesCount, getParentLODetails, hasSingleActiveInstance, useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
@@ -84,7 +84,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       }
     } else {
       event.target?.classList.add(styles.disabled);
-      let parentLoDetails = getParentLODetails(parentLoName);
+      const parentLoDetails = getParentLODetails(parentLoName);
       
       if (getALMConfig().isTeamsApp) {
         navigateToLoInTeamsApp(
@@ -93,8 +93,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           parentLoDetails
         );
       } else {
-        const hasMultipleInstances = training.instances.length > 1;
-        if (!training.enrollment && hasMultipleInstances) {
+        const hasMultipleInstances = !hasSingleActiveInstance(training);
+        if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
           getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
         } else {
           getALMObject().navigateToTrainingOverviewPage(

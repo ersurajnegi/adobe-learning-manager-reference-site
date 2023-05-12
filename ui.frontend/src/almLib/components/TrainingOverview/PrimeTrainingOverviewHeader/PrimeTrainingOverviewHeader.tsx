@@ -40,14 +40,13 @@ import {
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
 import {
-  COURSE,
-  LEARNING_PROGRAM,
-  PARENT_PATH_QUERY_PARAM,
+  COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
   getLoDetails,
   getLoId,
   getLoName,
+  hasSingleActiveInstance,
   isParentPathQueryParam,
   navigateToLo,
   useCanShowRating,
@@ -90,6 +89,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (training.loType === COURSE) {
       return format ? GetTranslation(`${formatMap[format]}`, true) : "";
     }
+    else if (training.loType === LEARNING_PROGRAM){
+      return GetTranslation(`alm.training.learningProgram`, true)
+    }
   }, [format]);
 
   const toggle = () => {
@@ -129,7 +131,11 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    navigator.clipboard.writeText(window.location.href);
+    let url = window.location.href;
+    if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
+      url = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
+    }
+    navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
     setTimeout(() => {
@@ -139,7 +145,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
-    const shareUrlLink = window.location.href;
+    let shareUrlLink = window.location.href;
+    if(shareUrlLink.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
+      shareUrlLink = shareUrlLink.substring(0,shareUrlLink.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
+    }
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
@@ -149,13 +158,15 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         id: "alm.text.training",
         defaultMessage: "Training",
       },
-      { subject: subject }
+      { training: GetTranslation(`alm.training.${training.loType}`, true),
+       subject: subject }
     )}&body=${formatMessage(
       {
         id: "alm.text.trainingLink",
         defaultMessage: "Training Link - ",
       },
-      { shareUrlLink: shareUrlLink }
+      { training: GetTranslation(`alm.training.${training.loType}`, true),
+      shareUrlLink: shareUrlLink }
     )}`;
     setShowShareMenu(false);
   }
@@ -246,31 +257,39 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       </div>
     );
   };
+  
+  const primaryEnrollment = training.enrollment;
+  const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    if (isParentPathQueryParam()) {
-      let loDetailsArray = getLoDetails();
-      return (
-        <div className={styles.breadcrumbParent}>
-          {loDetailsArray.map((loDetails, index) => {
-            const loName = decodeURI(getLoName(loDetails));
-            return (
-              <>
-              <a className={styles.breadcrumbLink}
-                onClick={() => navigateToLo(getLoId(loDetails), index)}
-                title={loName}>
-                {loName}
-              </a>
-              {index <= loDetailsArray.length - 1 && (
-                <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
-              )}
-            </>
-
-            );
-          })}
-        </div>
-      );
+    if (!isParentPathQueryParam()) {
+      return;
     }
+    const loDetailsArray = getLoDetails();
+    return (
+      <div className={styles.breadcrumbParent}>
+        {loDetailsArray.map((loDetails, index) => {
+          const loName = decodeURI(getLoName(loDetails));
+          return (
+            <React.Fragment key={`breadcrumb-${index}`}>
+            <a className={styles.breadcrumbLink}
+              onClick={() => navigateToLo(getLoId(loDetails), index)}
+              title={loName}>
+              {loName}
+            </a>
+            {index <= loDetailsArray.length - 1 && (
+              <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
+            )}
+          </React.Fragment>
+
+          );
+        })}
+        {primaryEnrollment || !hasMultipleInstances ? ""
+          :(<a href="javascript:void(0)" className={styles.breadcrumbLink} 
+          onClick={() =>  getALMObject().navigateToInstancePage(training.id, "",false)}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
+      </div>
+    );
+    
   };
 
   return (

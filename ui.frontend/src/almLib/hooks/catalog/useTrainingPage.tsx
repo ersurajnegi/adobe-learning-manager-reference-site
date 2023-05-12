@@ -44,7 +44,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,enrollment.loResourceGrades,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -76,6 +76,7 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const dispatch = useDispatch();
@@ -152,10 +153,12 @@ export const useTrainingPage = (
       id,
       instanceId,
       isSupplementaryLO = false,
+      allowMultiEnrollment = false,
     } = {}): Promise<PrimeLearningObjectInstanceEnrollment> => {
       let queryParam: QueryParams = {
         loId: id || trainingId,
         loInstanceId: instanceId || trainingInstance.id,
+        allowMultiEnrollment: allowMultiEnrollment,
       };
       const emptyResponse = {} as PrimeLearningObjectInstanceEnrollment;
       try {
@@ -214,6 +217,7 @@ export const useTrainingPage = (
         });
 
         setRefreshTraining((prevState) => !prevState);
+        setRefreshNotes((prevState) => !prevState);
         
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
@@ -252,12 +256,15 @@ export const useTrainingPage = (
   );
 
   const launchPlayerHandler = useCallback(
-    async ({ id, moduleId } = {}) => {
-      const refreshTraining = () => {
+    async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
+      const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
+        setRefreshNotes((prevState) => !prevState);
       };
       const loId = id || trainingId;
-      LaunchPlayer({ trainingId: loId, callBackFn: refreshTraining, moduleId });
+      let loInstanceId = instanceId || trainingInstance.id || trainingInstanceId ;
+
+      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled});
     },
     [trainingId]
   );
@@ -326,7 +333,7 @@ export const useTrainingPage = (
           headers: headers,
         });
         const params: QueryParams = {};
-        params["include"] = "enrollment.loInstance.loResources.resources";
+        params["include"] = "instances.loResources.resources";
 
         let response = await RestAdapter.ajax({
           url: `${baseApiUrl}/learningObjects/${loId}`,
@@ -405,6 +412,7 @@ export const useTrainingPage = (
           body: JSON.stringify(body),
           headers: headers,
         });
+        setRefreshNotes((prevState) => !prevState);
       } catch (e) {
         console.log(e);
       }
@@ -423,6 +431,7 @@ export const useTrainingPage = (
           method: "DELETE",
           headers: headers,
         });
+        setRefreshNotes((prevState) => !prevState);
       } catch (e) {
         console.log(e);
       }
@@ -439,11 +448,19 @@ export const useTrainingPage = (
   };
   useEffect(() => {
     getNotes();
-  }, []);
+  }, [refreshNotes]);
   const getAllNotes = useCallback(async () => {
     try {
+      let url="";
+      let loInstanceId = instanceId || training?.enrollment?.loInstance?.id;
+      if(loInstanceId){
+        url = `${baseApiUrl}learningObjects/${trainingId}/instances/${loInstanceId}/note`;
+      }
+      else{
+        url = `${baseApiUrl}learningObjects/${trainingId}/note`;
+      }
       let response = await RestAdapter.ajax({
-        url: `${baseApiUrl}learningObjects/${trainingId}/note`,
+        url: url,
         method: "GET",
         headers: headers,
       });

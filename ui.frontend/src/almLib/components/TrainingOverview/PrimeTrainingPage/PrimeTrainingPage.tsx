@@ -34,6 +34,7 @@ import {
   PrimeConfig,
   setALMAttribute,
 } from "../../../utils/global";
+import { getEnrollment } from "../../../utils/hooks";
 import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
@@ -112,7 +113,8 @@ const PrimeTrainingPage = (props: any) => {
   const sections = training.sections;
   const prerequisiteLOs = training.prerequisiteLOs;
   const prequisiteConstraints = training.prequisiteConstraints;
-  const isEnrolled = checkIsEnrolled(training?.enrollment);
+  const enrollment = getEnrollment(training, trainingInstance);
+  const isEnrolled = checkIsEnrolled(enrollment);
 
   const startFileUpload = () => {
     (inputRef?.current as HTMLInputElement)?.click();
@@ -123,7 +125,6 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const inputElementId = training.id + "-uploadFileSubmission";
-  const isEnrolledInstance = training.enrollment?.loInstance.id === trainingInstance.id; 
 
   const fileSelected = async (event: any) => {
     const inputElement = document.getElementById(
@@ -223,7 +224,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getUploadedFileSection = () => {
-    const url = submissionUrl || training.enrollment.url;
+    const url = submissionUrl || enrollment.url;
     return (
       <a
         className={styles.submissionLink}
@@ -237,7 +238,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const showCertProof = () => {
-    return training.loType && training.isExternal && training.enrollment;
+    return training.loType && training.isExternal && enrollment;
   };
 
   return (
@@ -250,8 +251,8 @@ const PrimeTrainingPage = (props: any) => {
             color={color}
             title={name}
             bannerUrl={bannerUrl}
-            showProgressBar={isEnrolledInstance}
-            enrollment={training.enrollment}
+            showProgressBar={isEnrolled}
+            enrollment={enrollment}
             training={training}
             updateBookMark={updateBookMark}
           />
@@ -304,7 +305,7 @@ const PrimeTrainingPage = (props: any) => {
                   )}
                   {!isUploading && (
                     <span className={styles.fileSubmissionContainer}>
-                      {getCertUploadSection(training.enrollment.state)}
+                      {getCertUploadSection(enrollment.state)}
                     </span>
                   )}
                   <hr className={styles.uploadLowerSeperator} />
@@ -357,6 +358,8 @@ const PrimeTrainingPage = (props: any) => {
                       isprerequisiteLO={true}
                       isPreviewEnabled={false}
                       isParentLOEnrolled={isEnrolled}
+                      parentLoName={loName}
+                      key={name}
                     />
                   </section>
                 );

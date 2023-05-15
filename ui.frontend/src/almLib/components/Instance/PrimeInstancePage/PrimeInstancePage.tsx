@@ -34,7 +34,7 @@ import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
 import { useTrainingPage } from "../../../hooks";
-import { ENGLISH_LOCALE } from "../../../utils/constants";
+import { COURSE, ENGLISH_LOCALE } from "../../../utils/constants";
 import {
   getEnrollment,
   getLoDetails,
@@ -78,7 +78,7 @@ const PrimeInstancePage = () => {
   };
 
   const isCrVcCourse =
-    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources));
+    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (training.loType===COURSE && activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources));
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {

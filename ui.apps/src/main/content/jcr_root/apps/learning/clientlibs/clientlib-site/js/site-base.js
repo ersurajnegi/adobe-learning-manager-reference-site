@@ -12,7 +12,6 @@ governing permissions and limitations under the License.
 
 window.ALM = window.ALM || {};
 window.ALM.ALMConfig = window.ALM.ALMConfig || {};
-let trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainingOverviewPath: trainingOverviewPath);
 
 (function (window, document, Granite, $) {
   "use strict";
@@ -31,18 +30,12 @@ let trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainin
       window.ALM.ALMConfig["primeApiURL"] = primeApiURL;
     }
     window.ALM.ALMConfig["frontendResourcesPath"] = "/etc.clientlibs/learning/clientlibs/clientlib-alm/resources";
-    trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainingOverviewPath: trainingOverviewPath);
   };
 
   const init = () => {
     setALMConfig();
   };
 
-  const PRIME_TRAINING_WITHOUT_INSTANCE =
-  `${trainingOverviewPath}/trainingId/:trainingId`;
-  const PRIME_TRAINING = `${PRIME_TRAINING_WITHOUT_INSTANCE}/trainingInstanceId/:trainingInstanceId`;
-  const TRAINING_ID_STR = "trainingId";
-  const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";
   const PARENT_PATH_QUERY_PARAM = "parentPath=";
 
   const isEmpty = (value) => {
@@ -55,14 +48,6 @@ let trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainin
 
   const isParentPathQueryParam = () => {
     return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
-  };
-
-  const getTrainingUrl = (trainingId, trainingInstanceId) => {
-    let url = PRIME_TRAINING.replace(`:${TRAINING_ID_STR}`, trainingId);
-    url = isEmpty(trainingInstanceId)
-      ? url.split(`/${TRAINING_INSTANCE_ID_STR}`)[0]
-      : url.replace(`:${TRAINING_INSTANCE_ID_STR}`, trainingInstanceId);
-    return url;
   };
 
   const getUrlWithParentPath = (
@@ -90,13 +75,17 @@ let trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainin
     parentLoDetails,
     clearParentLoDetails
   ) => {
-    let url = getTrainingUrl(trainingId, trainingInstanceId);
     let { trainingOverviewPath } = getALMConfig();
     trainingOverviewPath = getUrl(trainingOverviewPath, {
       trainingId: trainingId,
     });
+    trainingOverviewPath = trainingInstanceId
+      ? getUrl(trainingOverviewPath, {
+          trainingInstanceId: trainingInstanceId,
+        })
+      : trainingOverviewPath;
 
-    window.location = getUrlWithParentPath(url, clearParentLoDetails, parentLoDetails);
+    window.location = getUrlWithParentPath(trainingOverviewPath, clearParentLoDetails, parentLoDetails);
   };
 
   const navigateToInstancePage = (

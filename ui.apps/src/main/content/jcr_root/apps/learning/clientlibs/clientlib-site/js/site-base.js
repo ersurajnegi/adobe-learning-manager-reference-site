@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 window.ALM = window.ALM || {};
 window.ALM.ALMConfig = window.ALM.ALMConfig || {};
+let trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainingOverviewPath: trainingOverviewPath);
 
 (function (window, document, Granite, $) {
   "use strict";
@@ -30,7 +31,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
       window.ALM.ALMConfig["primeApiURL"] = primeApiURL;
     }
     window.ALM.ALMConfig["frontendResourcesPath"] = "/etc.clientlibs/learning/clientlibs/clientlib-alm/resources";
-    
+    trainingOverviewPath = (!trainingOverviewPath ? window.ALM.ALMConfig.trainingOverviewPath: trainingOverviewPath);
   };
 
   const init = () => {
@@ -38,7 +39,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   };
 
   const PRIME_TRAINING_WITHOUT_INSTANCE =
-  `${window.ALM.ALMConfig.trainingOverviewPath}/trainingId/:trainingId`;
+  `${trainingOverviewPath}/trainingId/:trainingId`;
   const PRIME_TRAINING = `${PRIME_TRAINING_WITHOUT_INSTANCE}/trainingInstanceId/:trainingInstanceId`;
   const TRAINING_ID_STR = "trainingId";
   const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";

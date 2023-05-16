@@ -38,7 +38,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   };
 
   const PRIME_TRAINING_WITHOUT_INSTANCE =
-  "/trainingOverview.html/trainingId/:trainingId";
+  `${window.ALM.ALMConfig.trainingOverviewPath}/trainingId/:trainingId`;
   const PRIME_TRAINING = `${PRIME_TRAINING_WITHOUT_INSTANCE}/trainingInstanceId/:trainingInstanceId`;
   const TRAINING_ID_STR = "trainingId";
   const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";

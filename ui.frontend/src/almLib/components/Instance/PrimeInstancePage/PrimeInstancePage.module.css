@@ -65,13 +65,12 @@ governing permissions and limitations under the License.
 }
 
 .instancesContainer {
-  border: 2px solid #ababab;
+  border: 2px solid #dbdbdb;
   opacity: 1;
-  padding: 0 10px 0 10px;
 }
 .instancesHeaderSection {
   display: flex;
-  padding: 10px;
+  padding: 10px 20px;
   height: 60px;
   align-items: center;
   /* border-bottom: 2px solid rgba(0, 0, 0, 0.1); */
@@ -85,10 +84,11 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 .instanceNameWrapper {
-  width: 35%;
+  width: 45%;
 }
 .dateWrapper {
-  width: 20%;
+  width: 25%;
+
 }
 .completionDateWrapper {
   width: 40%;
@@ -97,22 +97,25 @@ governing permissions and limitations under the License.
   width: 15%;
 }
 .locationWrapper {
-  width: 20%;
+  width: 25%;
+
 }
 .actionWrapper {
-  width: 10%;
+  width: 15%;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
   display: flex;
-  margin-left: 10px;
+  padding-left: 40px;
 }
 
 .instanceList {
   list-style-type: none;
   margin: 0;
   padding: 0;
-  border: 2px solid #ababab;
+  border-left: 2px solid #dbdbdb;
+  border-right: 2px solid #dbdbdb;
   border-top: none;
+  border-bottom: 1px solid #dbdbdb;;
   background-color: var(--prime-color-white);
 }
 
@@ -133,7 +136,7 @@ governing permissions and limitations under the License.
 
 .pageContainer {
   max-width: var(--prime-container-max-width-desktop);
-  width: var(--prime-container-width);
+  width: 950px;
   margin: 0 auto;
   min-height: 750px;
 }

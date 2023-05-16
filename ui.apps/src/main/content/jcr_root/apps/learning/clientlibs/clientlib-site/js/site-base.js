@@ -44,6 +44,10 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";
   const PARENT_PATH_QUERY_PARAM = "parentPath=";
 
+  const isEmpty = (value) => {
+    return !value || value === "";
+  };
+
   const getALMConfig = () => {
     return window.ALM.ALMConfig;
   };

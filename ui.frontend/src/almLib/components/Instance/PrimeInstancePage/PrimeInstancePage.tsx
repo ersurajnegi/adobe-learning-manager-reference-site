@@ -34,7 +34,7 @@ import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
 import { useTrainingPage } from "../../../hooks";
-import { ENGLISH_LOCALE } from "../../../utils/constants";
+import { COURSE, ENGLISH_LOCALE } from "../../../utils/constants";
 import {
   getEnrollment,
   getLoDetails,
@@ -73,8 +73,12 @@ const PrimeInstancePage = () => {
   } = useInstancePage(trainingId);
   // const { updateBookMark } = useTrainingPage(trainingId);
 
+  const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
+    return loResources.every((loResource) => isClassroomOrVC(loResource));
+  };
+
   const isCrVcCourse =
-    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM;
+    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (training.loType===COURSE && activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources));
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -252,7 +256,7 @@ const PrimeInstancePage = () => {
                           })}
 
                           <span
-                            onClick={() => applySort("date")}
+                            onClick={() => applySort("startDate")}
                             className={styles.sortIcon}
                           >
                             {SORT_ORDER_SVG()}
@@ -288,7 +292,7 @@ const PrimeInstancePage = () => {
                         })}
 
                         <span
-                          onClick={() => applySort("date")}
+                          onClick={() => applySort("completionDate")}
                           className={styles.sortIcon}
                         >
                           {SORT_ORDER_SVG()}
@@ -431,9 +435,18 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
         );
   }
 
-  if (sortParam === "date") {
+  if (sortParam === "completionDate" || sortParam ==="startDate") {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => a.date - b.date)
-      : listCopy.sort((a: any, b: any) => b.date - a.date);
+      ? listCopy.sort((a, b) => {
+        const dateA = new Date(a[sortParam]);
+        const dateB = new Date(b[sortParam]);
+        return dateA.getTime() - dateB.getTime();
+      })
+      : listCopy.sort((a, b) => {
+        const dateA = new Date(a[sortParam]);
+        const dateB = new Date(b[sortParam]);
+        return dateB.getTime() - dateA.getTime();
+      })
   }
+
 };

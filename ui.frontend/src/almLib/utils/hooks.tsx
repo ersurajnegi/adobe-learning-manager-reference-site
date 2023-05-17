@@ -248,7 +248,7 @@ const navigateToLo = (trainingId: string, index: number) => {
   let rootParent = index === 0;
   let parentLoDetails = "";
   if (!rootParent && isParentPathQueryParam()) {
-    parentLoDetails = getLoDetails()[0];
+    parentLoDetails = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(`,${trainingId}`)[0];
   }
   if (getALMConfig().isTeamsApp) {
     navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);

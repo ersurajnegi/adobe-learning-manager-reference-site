@@ -120,20 +120,25 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     }
 
     if (training.enrollment) {
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, training.enrollment.loInstance.id);
-      } else {
-        const enrollmentCount = getEnrolledInstancesCount(training);
-        if(enrollmentCount !== 1){
+      const enrollmentCount = getEnrolledInstancesCount(training);
+      if(enrollmentCount !== 1){
+        if (getALMConfig().isTeamsApp) {
+          navigateToLoInstanceInTeamsApp(training.id);
+        } else {
           alm.navigateToInstancePage(training.id);
         }
-        else{
+      }
+      else{
+        if (getALMConfig().isTeamsApp) {
+          navigateToLoInTeamsApp(training.id, training.enrollment.loInstance.id);
+        } 
+        else {
           alm.navigateToTrainingOverviewPage(
             training.id,
             training.enrollment.loInstance.id
           );
+          }
         }
-      }
       return;
     }
     const activeInstances = getActiveInstances(training);

@@ -98,7 +98,7 @@ export const useInstancePage = (
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {
       if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, instanceId);
+        navigateToLoInTeamsApp(training.id, instanceId, "", false);
       } else {
         getALMObject().navigateToTrainingOverviewPage(training.id, instanceId, "", false);
       }

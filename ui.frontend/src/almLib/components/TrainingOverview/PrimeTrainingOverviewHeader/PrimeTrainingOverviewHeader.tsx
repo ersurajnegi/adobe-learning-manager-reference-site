@@ -37,6 +37,7 @@ import { PrimeLearningObject } from "../../../models/PrimeModels";
 import {
   getALMConfig,
   getALMObject,
+  navigateToLoInstanceInTeamsApp,
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
 import {
@@ -286,7 +287,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         })}
         {primaryEnrollment || !hasMultipleInstances ? ""
           :(<a href="javascript:void(0)" className={styles.breadcrumbLink} 
-          onClick={() =>  getALMObject().navigateToInstancePage(training.id, "",false)}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
+          onClick={() =>  {
+            if (getALMConfig().isTeamsApp) {
+              navigateToLoInstanceInTeamsApp(training.id);
+            } else {
+              getALMObject().navigateToInstancePage(training.id, "",false)
+            }
+          }}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
       </div>
     );
     

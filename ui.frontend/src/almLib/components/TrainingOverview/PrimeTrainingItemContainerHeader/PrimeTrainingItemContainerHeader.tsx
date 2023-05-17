@@ -21,6 +21,7 @@ import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import {
   getALMConfig,
   getALMObject,
+  navigateToLoInstanceInTeamsApp,
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
 import { getEnrolledInstancesCount, getParentLODetails, hasSingleActiveInstance, useCardIcon } from "../../../utils/hooks";
@@ -85,27 +86,32 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     } else {
       event.target?.classList.add(styles.disabled);
       const parentLoDetails = getParentLODetails(parentLoName);
-      
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(
-          training.id,
-          trainingInstance.id,
-          parentLoDetails
-        );
-      } else {
-        const hasMultipleInstances = !hasSingleActiveInstance(training);
-        if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
-          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
+      const hasMultipleInstances = !hasSingleActiveInstance(training);
+        
+      if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
+        if (getALMConfig().isTeamsApp) {
+          navigateToLoInstanceInTeamsApp(training.id);
         } else {
-          getALMObject().navigateToTrainingOverviewPage(
-            training.id,
-            trainingInstance.id,
-            parentLoDetails,
-            false
-          );
+          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
         }
       }
-    }
+      else if(getALMConfig().isTeamsApp){
+            navigateToLoInTeamsApp(
+              training.id,
+              trainingInstance.id,
+              parentLoDetails,
+              false
+            );
+      }
+      else{
+        getALMObject().navigateToTrainingOverviewPage(
+          training.id,
+          trainingInstance.id,
+          parentLoDetails,
+          false
+        );
+      }
+      }
   };
 
   const loClickHandler = debounce(onClickHandler);

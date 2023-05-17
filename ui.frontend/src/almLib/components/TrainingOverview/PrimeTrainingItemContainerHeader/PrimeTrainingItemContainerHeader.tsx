@@ -21,9 +21,10 @@ import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import {
   getALMConfig,
   getALMObject,
+  navigateToLoInstanceInTeamsApp,
   navigateToLoInTeamsApp,
 } from "../../../utils/global";
-import { useCardIcon } from "../../../utils/hooks";
+import { getEnrolledInstancesCount, getParentLODetails, hasSingleActiveInstance, useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
@@ -84,33 +85,33 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       }
     } else {
       event.target?.classList.add(styles.disabled);
-      let url = window.location.href;
-      let parentLoId = url.split("trainingId/")[1];
-      parentLoId = parentLoId.substring(
-        0,
-        parentLoId.indexOf("/") > -1
-          ? parentLoId.indexOf("/")
-          : parentLoId.indexOf("?") > -1
-          ? parentLoId.indexOf("?")
-          : parentLoId.length
-      );
-      let parentLoDetails = parentLoName
-        ? parentLoId + "::" + parentLoName
-        : "";
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(
-          training.id,
-          trainingInstance.id,
-          parentLoDetails
-        );
-      } else {
+      const parentLoDetails = getParentLODetails(parentLoName);
+      const hasMultipleInstances = !hasSingleActiveInstance(training);
+        
+      if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
+        if (getALMConfig().isTeamsApp) {
+          navigateToLoInstanceInTeamsApp(training.id);
+        } else {
+          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
+        }
+      }
+      else if(getALMConfig().isTeamsApp){
+            navigateToLoInTeamsApp(
+              training.id,
+              trainingInstance.id,
+              parentLoDetails,
+              false
+            );
+      }
+      else{
         getALMObject().navigateToTrainingOverviewPage(
           training.id,
           trainingInstance.id,
-          parentLoDetails
+          parentLoDetails,
+          false
         );
       }
-    }
+      }
   };
 
   const loClickHandler = debounce(onClickHandler);

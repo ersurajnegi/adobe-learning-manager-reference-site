@@ -19,8 +19,9 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "./constants";
-import { getALMConfig } from "./global";
+import { COURSE, LEARNING_PROGRAM, PARENT_PATH_QUERY_PARAM } from "./constants";
+import { getALMConfig, getALMObject, navigateToLoInTeamsApp } from "./global";
+import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
 
@@ -158,22 +159,30 @@ const getLocale = (
   }
 };
 
+const getEnrollment = (
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+) => {
+
+  return ((training.loType === COURSE && trainingInstance) ? trainingInstance.enrollment : training.enrollment);
+};
+
 const filterTrainingInstance = (
   training: PrimeLearningObject,
   instanceId: string = ""
 ) => {
-  const enrollment = training.enrollment;
+  const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
-  if (enrollment) {
-    instances = [...instances, enrollment.loInstance];
+  if (primaryEnrollment) {
+    instances = [...instances, primaryEnrollment.loInstance];
   }
 
   const trainingInstances = instances.filter((instance) => {
     if (instanceId) {
       return instance.id === instanceId;
-    } else if (enrollment) {
-      return instance.id === enrollment.loInstance.id;
+    } else if (primaryEnrollment) {
+      return instance.id === primaryEnrollment.loInstance.id;
     } else {
       return instance.isDefault; //&& instance.state == "Active";
     }
@@ -219,6 +228,91 @@ const useResource = (
   }, [loResource, locale]);
 };
 
+const isParentPathQueryParam = () => {
+  return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
+};
+
+const getLoDetails = () => {
+  return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
+};
+
+const getLoId = (loDetails: string) => {
+  return loDetails.split("::")[0];
+};
+
+const getLoName = (loDetails: string) => {
+  return loDetails.split("::")[1];
+};
+
+const navigateToLo = (trainingId: string, index: number) => {
+  let rootParent = index === 0;
+  let parentLoDetails = "";
+  if (!rootParent && isParentPathQueryParam()) {
+    parentLoDetails = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(`,${trainingId}`)[0];
+  }
+  if (getALMConfig().isTeamsApp) {
+    navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
+  } else {
+    getALMObject().navigateToTrainingOverviewPage(
+      trainingId,
+      "",
+      parentLoDetails,
+      true
+    );
+  }
+};
+
+const getParentLODetails = (parentLoName: string| undefined) => {
+  let url = window.location.href;
+  let parentLoId = url.split("trainingId/")[1];
+  parentLoId = parentLoId.substring(
+    0,
+    parentLoId.indexOf("/") > -1
+      ? parentLoId.indexOf("/")
+      : parentLoId.indexOf("?") > -1
+      ? parentLoId.indexOf("?")
+      : parentLoId.length
+  );
+
+  let parentLoDetails = parentLoName
+    ? parentLoId + "::" + parentLoName
+    : "";
+
+  return parentLoDetails;
+}
+
+const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
+  const instances = learningObject.instances;
+  if(instances.length === 1){
+    return true;
+  }
+  let count = 0;
+  for (let i = 0; i < instances.length; i++) {
+      const instance = instances[i];
+      if ((instance.state === "Active" && checkIfCompletionDeadlineNotPassed(instance)) || instance.enrollment ) {
+          count++;
+      }
+      if (count > 1) {
+          return false;
+      }
+  }
+  return count === 0 ? false : true;
+}
+
+const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
+
+  const instances = learningObject.instances;
+  let count = 0;
+  for (let i = 0; i < instances.length; i++) {
+      const instance = instances[i];
+      if (instance.enrollment) {
+          count++;
+      }
+  }
+  return count;
+
+}
+
 export {
   useCardIcon,
   useTrainingSkills,
@@ -230,4 +324,13 @@ export {
   filteredResource,
   getLocale,
   useCanShowRating,
+  isParentPathQueryParam,
+  getLoDetails,
+  navigateToLo,
+  getLoName,
+  getLoId,
+  getParentLODetails,
+  hasSingleActiveInstance,
+  getEnrolledInstancesCount,
+  getEnrollment,
 };

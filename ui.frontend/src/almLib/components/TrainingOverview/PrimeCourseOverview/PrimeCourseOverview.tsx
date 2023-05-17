@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
+import React from "react";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import {
@@ -233,19 +234,20 @@ const PrimeCourseOverview: React.FC<{
             {Object.keys(notes[0]||{}).length ? (
               notesByModuleName.map((item: INotesbyModuleName) => {
                 return (
-                  <>
+                  <React.Fragment key={`notes-${item.moduleName}`}>
                     <div className={styles.moduleContainer}>
                       {GetTranslation("alm.text.moduleName",true)}
                       {item.moduleName}
                     </div>
                     <PrimeNoteList
                       training={training}
+                      trainingInstance={trainingInstance}
                       notes={item.notes}
                       updateNote={updateNote}
                       deleteNote={deleteNote}
                       launchPlayerHandler={launchPlayerHandler}
                     />
-                  </>
+                  </React.Fragment>
                 )
                 })) : (
                 <div className={styles.notesNotPresent}>

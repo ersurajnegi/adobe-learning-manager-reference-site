@@ -15,6 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
+import { getEnrollment } from "../../../utils/hooks";
 import { arePrerequisiteEnforcedAndCompleted } from "../../../utils/overview";
 import { PrimeModuleItem } from "../PrimeModuleItem";
 import styles from "./PrimeModuleList.module.css";
@@ -56,7 +57,9 @@ const PrimeModuleList: React.FC<{
       return true;
     }
 
-    const loResourceGrades = training.enrollment.loResourceGrades;
+    const enrollment = getEnrollment(training, trainingInstance);
+    const loResourceGrades = enrollment.loResourceGrades;
+    
     if (index === 0) {
       return false;
     }

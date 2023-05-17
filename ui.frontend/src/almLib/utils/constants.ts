@@ -62,3 +62,5 @@ export const POPULAR_SUGGESTIONS = "POPULARSSUGGESTIONS";
 
 export const PARENT_PATH_QUERY_PARAM = "parentPath=";
 export const ENGLISH_LOCALE = "en-US";
+export const MANAGER_APPROVAL = "Manager Approval";
+export const RETIRED = "Retired";

@@ -9,7 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  SyntheticEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useIntl } from "react-intl";
 import { SEARCH_ICON_SVG } from "../../../utils/inline_svg";
 import styles from "./PrimeCatalogSearch.module.css";
@@ -141,6 +147,7 @@ const PrimeCatalogSearch: React.FC<{
           onClick={(e) => {
             e.stopPropagation();
             handleSearch(item);
+            dispatch(closeSuggestionsList());
           }}
         >
           <p aria-hidden="true">{item}</p>
@@ -149,7 +156,9 @@ const PrimeCatalogSearch: React.FC<{
     );
   };
 
-  const openSuggestionList = async (e: React.FocusEvent<Element, Element>) => {
+  const openSuggestionList = async (
+    e: SyntheticEvent<HTMLInputElement, Event>
+  ) => {
     const target = e?.target as HTMLInputElement;
     let value = target.value || "";
     const fetchedSuggestions = await getSearchSuggestions(value);
@@ -236,6 +245,7 @@ const PrimeCatalogSearch: React.FC<{
       !searchAutocompleteDropdownRef.current.contains(e.target)
     ) {
       e.stopPropagation();
+      dispatch(closeSuggestionsList());
     }
     if (
       searchFilterDropdownRef &&
@@ -287,10 +297,7 @@ const PrimeCatalogSearch: React.FC<{
           {...(isPrimeUserLoggedIn
             ? {
                 onInput: (e) => handleInput(e),
-                onFocus: (e) => openSuggestionList(e),
-                onBlur: (e) => {
-                  dispatch(closeSuggestionsList());
-                },
+                onSelect: (e) => openSuggestionList(e),
               }
             : {})}
         />

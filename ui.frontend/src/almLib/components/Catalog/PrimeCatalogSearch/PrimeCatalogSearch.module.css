@@ -109,9 +109,29 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 
+.searchInDropdownList {
+  list-style-type: none;
+  color: var(--prime-color-nc3);
+}
+.primeCheckbox {
+  margin-bottom: 5px;
+  list-style-type: none;
+  color: var(--prime-color-nc3);
+}
 @media screen and (max-width: 450px) {
   .container {
     margin-left: auto;
     width: 70%;
+  }
+
+  .searchDropdownContainer ul {
+    font-size: 14px;
+  }
+
+  .searchInListItem {
+    font-size: 14px;
+  }
+  .searchDropdownContainer h4 {
+    font-size: 18px;
   }
 }

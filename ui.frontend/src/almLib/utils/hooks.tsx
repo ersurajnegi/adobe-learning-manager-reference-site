@@ -20,7 +20,7 @@ import {
   PrimeResource,
 } from "../models/PrimeModels";
 import { COURSE, LEARNING_PROGRAM, PARENT_PATH_QUERY_PARAM } from "./constants";
-import { getALMConfig, getALMObject, navigateToLoInTeamsApp } from "./global";
+import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
@@ -250,16 +250,12 @@ const navigateToLo = (trainingId: string, index: number) => {
   if (!rootParent && isParentPathQueryParam()) {
     parentLoDetails = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(`,${trainingId}`)[0];
   }
-  if (getALMConfig().isTeamsApp) {
-    navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
-  } else {
-    getALMObject().navigateToTrainingOverviewPage(
-      trainingId,
-      "",
-      parentLoDetails,
-      true
-    );
-  }
+  getALMObject().navigateToTrainingOverviewPage(
+    trainingId,
+    "",
+    parentLoDetails,
+    true
+  );
 };
 
 const getParentLODetails = (parentLoName: string| undefined) => {

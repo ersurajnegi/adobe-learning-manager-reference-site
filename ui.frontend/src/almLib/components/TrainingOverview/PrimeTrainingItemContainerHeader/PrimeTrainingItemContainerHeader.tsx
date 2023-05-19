@@ -18,12 +18,7 @@ import {
 } from "../../../models/PrimeModels";
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import {
-  getALMConfig,
-  getALMObject,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
-} from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getParentLODetails, hasSingleActiveInstance, useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
@@ -87,21 +82,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       event.target?.classList.add(styles.disabled);
       const parentLoDetails = getParentLODetails(parentLoName);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-        
+
       if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
-        if (getALMConfig().isTeamsApp) {
-          navigateToLoInstanceInTeamsApp(training.id);
-        } else {
-          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
-        }
-      }
-      else if(getALMConfig().isTeamsApp){
-            navigateToLoInTeamsApp(
-              training.id,
-              trainingInstance.id,
-              parentLoDetails,
-              false
-            );
+        getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
       }
       else{
         getALMObject().navigateToTrainingOverviewPage(
@@ -111,7 +94,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           false
         );
       }
-      }
+    }
   };
 
   const loClickHandler = debounce(onClickHandler);

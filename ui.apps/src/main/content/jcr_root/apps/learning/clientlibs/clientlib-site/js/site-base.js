@@ -72,8 +72,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   const navigateToTrainingOverviewPage = (
     trainingId,
     trainingInstanceId = "",
-    parentLoDetails,
-    clearParentLoDetails,
+    parentLoDetails = "",
+    clearParentLoDetails = true,
     queryParams = ""
   ) => {
     let { trainingOverviewPath } = getALMConfig();
@@ -92,8 +92,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
 
   const navigateToInstancePage = (
     trainingId,
-    parentLoDetails,
-    clearParentLoDetails
+    parentLoDetails = "",
+    clearParentLoDetails = true
   ) => {
     let { instancePath } = getALMConfig();
     let url = getUrl(instancePath, { trainingId: trainingId });

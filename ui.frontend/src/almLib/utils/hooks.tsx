@@ -295,9 +295,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   return count === 0 ? false : true;
 }
 
-const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
+const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
 
-  const instances = learningObject.instances;
+  const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {
       const instance = instances[i];
@@ -307,6 +307,11 @@ const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
   }
   return count;
 
+}
+
+const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
+  return training.enrollment?.enrollmentSource === "AUTO_ENROLL" && 
+  (training.instances!.findIndex((item) => item.id === training.enrollment.loInstance.id) === -1 ? true:false);
 }
 
 export {
@@ -329,4 +334,5 @@ export {
   hasSingleActiveInstance,
   getEnrolledInstancesCount,
   getEnrollment,
+  isEnrolledInAutoInstance
 };

@@ -65,6 +65,7 @@ import {
   hasSingleActiveInstance,
   getEnrolledInstancesCount,
   getEnrollment,
+  isEnrolledInAutoInstance,
 } from "../../../utils/hooks";
 import {
   DEFAULT_USER_SVG,
@@ -148,7 +149,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
-  const isAutoEnrolled = primaryEnrollment?.enrollmentSource === "AUTO_ENROLL";
+  const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
 
@@ -753,7 +755,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       true
     );
 
-    if (isAutoEnrolled) {
+    if (isAutoInstanceEnrolled) {
       return "";
     }
     return (
@@ -1168,6 +1170,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             updateRating={updateRating}
             training={training}
             trainingInstance={trainingInstance}
+            loType = {training.loType}
           />
         </div>
       )}
@@ -1219,7 +1222,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
 
         {/* Instance Switch Container */}
-        {(hasMultipleInstances || isAutoEnrolled) &&
+        {(hasMultipleInstances || isAutoInstanceEnrolled) &&
           training.loType === COURSE && (
             <div className={styles.commonContainer}>
               <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
@@ -1228,7 +1231,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   {GetTranslation(`alm.instance.details`, true)}
                 </label>
                 <label className={styles.instanceName}>
-                  {isAutoEnrolled ? (
+                  {isAutoInstanceEnrolled ? (
                     GetTranslation("alm.text.autoInstance")
                   ) : (
                     <>

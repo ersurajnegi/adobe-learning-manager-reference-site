@@ -57,8 +57,6 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
   updateURLParams,
 } from "../../../utils/global";
 import {
@@ -462,21 +460,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const viewAllInstanceHandler = () => {
-    if (getALMConfig().isTeamsApp) {
-      navigateToLoInstanceInTeamsApp(training.id);
-    } else {
-      alm.navigateToInstancePage(training.id, "", false);
-    }
+    alm.navigateToInstancePage(training.id, "", false);
   };
   const viewPrimaryEnrollment = () => {
-    if (getALMConfig().isTeamsApp) {
-      navigateToLoInTeamsApp(training.id, primaryEnrollment.loInstance.id);
-    } else {
-      alm.navigateToTrainingOverviewPage(
-        training.id,
-        primaryEnrollment.loInstance.id
-      );
-    }
+    alm.navigateToTrainingOverviewPage(
+      training.id,
+      primaryEnrollment.loInstance.id
+    );
   };
 
   const alm = getALMObject();

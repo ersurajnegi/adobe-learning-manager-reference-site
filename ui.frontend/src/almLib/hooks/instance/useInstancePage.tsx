@@ -17,11 +17,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLocalizationMetadata,
 } from "../../models/PrimeModels";
-import {
-  getALMConfig,
-  getALMObject,
-  navigateToLoInTeamsApp,
-} from "../../utils/global";
+import { getALMObject } from "../../utils/global";
 import { useCardIcon } from "../../utils/hooks";
 import { checkIfCompletionDeadlineNotPassed } from "../../utils/instance";
 import { QueryParams } from "../../utils/restAdapter";
@@ -97,17 +93,13 @@ export const useInstancePage = (
 
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {
-      if (getALMConfig().isTeamsApp) {
-        navigateToLoInTeamsApp(training.id, instanceId, "", false);
-      } else {
-        getALMObject().navigateToTrainingOverviewPage(training.id, instanceId, "", false);
-      }
+      getALMObject().navigateToTrainingOverviewPage(training.id, instanceId, "", false);
     },
     [training.id]
   );
 
   const getSummary = async (trainingInstance: PrimeLearningObjectInstance) => {
-
+    
     return await APIServiceInstance.getTrainingInstanceSummary(
       trainingInstance.learningObject.id,
       trainingInstance.id

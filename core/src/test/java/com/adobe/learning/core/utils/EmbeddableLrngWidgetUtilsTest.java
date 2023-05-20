@@ -5,9 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.adobe.learning.core.entity.EmbeddableLrngWidgetConfig;
 import com.google.gson.JsonObject;
+import io.wcm.testing.mock.aem.junit5.AemContext;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
+import org.apache.sling.testing.mock.sling.ResourceResolverType;
+import org.junit.Rule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +19,10 @@ public class EmbeddableLrngWidgetUtilsTest {
 
   private String hostName;
   private Map<String, Object> widgetObject;
+
+  @Rule private final AemContext ctx = new AemContext(ResourceResolverType.JCR_MOCK);
+
+  private static HttpClientBuilderFactory clientBuilderFactory;
 
   @BeforeEach
   public void setUp() {
@@ -25,6 +33,7 @@ public class EmbeddableLrngWidgetUtilsTest {
     widgetObject.put("commonConfig.disableLinks", true);
     widgetObject.put("theme.primaryColor", "rgb(38,118,255)");
     widgetObject.put("theme.background", "transparent");
+    clientBuilderFactory = new HttpClientBuilderFactoryMock();
   }
 
   @Test
@@ -49,7 +58,7 @@ public class EmbeddableLrngWidgetUtilsTest {
   @Test
   public void testGetEmbeddableWidgetsConfig() {
     List<EmbeddableLrngWidgetConfig> widgetsConfig =
-        EmbeddableLrngWidgetUtils.getEmbeddableWidgetsConfig(hostName);
+        EmbeddableLrngWidgetUtils.getEmbeddableWidgetsConfig(hostName, clientBuilderFactory);
     assertNotNull(widgetsConfig);
     assertTrue(widgetsConfig.size() > 0);
   }

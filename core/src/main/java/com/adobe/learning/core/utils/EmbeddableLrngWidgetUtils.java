@@ -103,11 +103,7 @@ public final class EmbeddableLrngWidgetUtils {
     if (currentTime > lastUpdated) {
       HttpGet getCall = new HttpGet(url);
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
           String configResponse = EntityUtils.toString(response.getEntity());

@@ -236,11 +236,7 @@ public class TrainingsSitemapGeneratorImpl implements SitemapGenerator {
       String getURL = commerceGraphqlURL + "?query=" + query;
       HttpGet getCall = new HttpGet(getURL);
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         String responseStr = EntityUtils.toString(response.getEntity());
         Gson gson = new Gson();
@@ -281,11 +277,7 @@ public class TrainingsSitemapGeneratorImpl implements SitemapGenerator {
 
       HttpGet getCall = new HttpGet(esBaseURL);
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
           String configResponse = EntityUtils.toString(response.getEntity());

@@ -138,11 +138,7 @@ public class CPTokenServiceImpl implements CPTokenService {
       post.setEntity(
           new StringEntity(new Gson().toJson(requestBodyMap), ContentType.APPLICATION_JSON));
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(post)) {
         return EntityUtils.toString(response.getEntity());
       } catch (ParseException | IOException e) {
@@ -162,11 +158,7 @@ public class CPTokenServiceImpl implements CPTokenService {
   private String doCPPost(String url, List<NameValuePair> params) {
     HttpPost post = new HttpPost(url);
     post.setEntity(new UrlEncodedFormEntity(params, StandardCharsets.UTF_8));
-    try (CloseableHttpClient httpClient =
-            clientBuilderFactory
-                .newBuilder()
-                .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                .build();
+    try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
         CloseableHttpResponse response = httpClient.execute(post)) {
       return EntityUtils.toString(response.getEntity());
     } catch (ParseException | IOException e) {

@@ -79,7 +79,7 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
 
   @Reference private transient CPTokenService tokenService;
 
-  @Reference private HttpClientBuilderFactory clientBuilderFactory;
+  @Reference private transient HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -201,11 +201,7 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
               .replace("{name}", firstName + " " + lastName);
       post.setEntity(new StringEntity(requestBody, ContentType.APPLICATION_JSON));
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(post)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) return true;
 
@@ -250,11 +246,7 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
       httpPost.setHeader("Content-type", "application/json");
       httpPost.setHeader("Authorization", "Bearer " + token);
 
-      try (CloseableHttpClient httpClient =
-              clientBuilderFactory
-                  .newBuilder()
-                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
-                  .build();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(httpPost)) {
         String responseStr = EntityUtils.toString(response.getEntity());
         if (StringUtils.isNotBlank(responseStr)

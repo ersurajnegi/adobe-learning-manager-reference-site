@@ -16,6 +16,7 @@ import com.adobe.learning.core.entity.CustomerCommerceEntity;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -34,7 +35,7 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
@@ -77,6 +78,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
   @Reference private transient GlobalConfigurationService configService;
 
   @Reference private transient CPTokenService tokenService;
+
+  @Reference private HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -198,7 +201,11 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
               .replace("{name}", firstName + " " + lastName);
       post.setEntity(new StringEntity(requestBody, ContentType.APPLICATION_JSON));
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(post)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) return true;
 
@@ -243,7 +250,11 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
       httpPost.setHeader("Content-type", "application/json");
       httpPost.setHeader("Authorization", "Bearer " + token);
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(httpPost)) {
         String responseStr = EntityUtils.toString(response.getEntity());
         if (StringUtils.isNotBlank(responseStr)

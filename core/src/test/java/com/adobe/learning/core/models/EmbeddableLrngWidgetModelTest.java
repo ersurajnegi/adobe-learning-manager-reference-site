@@ -5,12 +5,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.scripting.WCMBindingsConstants;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.sling.api.scripting.SlingBindings;
 import org.apache.sling.testing.mock.sling.ResourceResolverType;
 import org.junit.Rule;
@@ -31,7 +33,7 @@ public class EmbeddableLrngWidgetModelTest {
   @Mock private GlobalConfigurationService configService;
 
   @BeforeEach
-  public void setUp() {
+  public void setUp() throws Exception {
     ctx.addModelsForClasses(EmbeddableLrngWidgetModel.class);
     lenient().when(configService.getAdminConfigs(any(Page.class))).thenReturn(getConfigs());
     ctx.registerService(
@@ -44,6 +46,9 @@ public class EmbeddableLrngWidgetModelTest {
         (SlingBindings) ctx.request().getAttribute(SlingBindings.class.getName());
     slingBindings.put(WCMBindingsConstants.NAME_CURRENT_PAGE, currentPage);
     ctx.request().setAttribute(SlingBindings.class.getName(), slingBindings);
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.load().json("/files/widgetModelTest.json", "/content/prime");
     ctx.currentResource("/content/prime/widgetModel");

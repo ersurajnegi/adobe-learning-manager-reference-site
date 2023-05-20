@@ -14,6 +14,7 @@ package com.adobe.learning.core.sitemap;
 
 import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -31,7 +32,7 @@ import org.apache.http.HttpStatus;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
@@ -55,6 +56,8 @@ public class TrainingsSitemapGeneratorImpl implements SitemapGenerator {
   @Reference private transient GlobalConfigurationService configService;
 
   @Reference private SitemapLinkExternalizer externalizerService;
+
+  @Reference private HttpClientBuilderFactory clientBuilderFactory;
 
   private static final String TRAINING_URL_FORMAT =
       "{trainingPage}.html/trainingId/{loType}:{loId}";
@@ -233,7 +236,11 @@ public class TrainingsSitemapGeneratorImpl implements SitemapGenerator {
       String getURL = commerceGraphqlURL + "?query=" + query;
       HttpGet getCall = new HttpGet(getURL);
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         String responseStr = EntityUtils.toString(response.getEntity());
         Gson gson = new Gson();
@@ -274,7 +281,11 @@ public class TrainingsSitemapGeneratorImpl implements SitemapGenerator {
 
       HttpGet getCall = new HttpGet(esBaseURL);
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
           String configResponse = EntityUtils.toString(response.getEntity());

@@ -13,6 +13,7 @@ governing permissions and limitations under the License.
 package com.adobe.learning.core.services;
 
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.io.IOException;
@@ -34,10 +35,11 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,6 +47,8 @@ import org.slf4j.LoggerFactory;
 public class CPTokenServiceImpl implements CPTokenService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CPTokenServiceImpl.class);
+
+  @Reference private HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   public Pair<String, Integer> getAccessTokenFromCode(
@@ -134,7 +138,11 @@ public class CPTokenServiceImpl implements CPTokenService {
       post.setEntity(
           new StringEntity(new Gson().toJson(requestBodyMap), ContentType.APPLICATION_JSON));
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(post)) {
         return EntityUtils.toString(response.getEntity());
       } catch (ParseException | IOException e) {
@@ -154,7 +162,11 @@ public class CPTokenServiceImpl implements CPTokenService {
   private String doCPPost(String url, List<NameValuePair> params) {
     HttpPost post = new HttpPost(url);
     post.setEntity(new UrlEncodedFormEntity(params, StandardCharsets.UTF_8));
-    try (CloseableHttpClient httpClient = HttpClients.createDefault();
+    try (CloseableHttpClient httpClient =
+            clientBuilderFactory
+                .newBuilder()
+                .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                .build();
         CloseableHttpResponse response = httpClient.execute(post)) {
       return EntityUtils.toString(response.getEntity());
     } catch (ParseException | IOException e) {

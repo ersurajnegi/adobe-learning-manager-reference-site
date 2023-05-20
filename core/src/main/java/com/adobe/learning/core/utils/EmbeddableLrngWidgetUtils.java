@@ -28,7 +28,7 @@ import org.apache.http.ParseException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,9 +41,10 @@ public final class EmbeddableLrngWidgetUtils {
   private static long lastUpdated = 0;
   private static String widgetsConfigResponse = "";
 
-  public static List<EmbeddableLrngWidgetConfig> getEmbeddableWidgetsConfig(String hostName) {
+  public static List<EmbeddableLrngWidgetConfig> getEmbeddableWidgetsConfig(
+      String hostName, HttpClientBuilderFactory clientBuilderFactory) {
     String url = hostName + Constants.CPUrl.CONFIG_URL;
-    String configs = getWidgetsConfig(url);
+    String configs = getWidgetsConfig(url, clientBuilderFactory);
     LOGGER.trace(
         "EmbeddableWidgetConfigUtils getEmbeddableWidgetsConfig:: Configs from CP {}", configs);
     if (configs != null && configs.length() > 0) {
@@ -92,7 +93,8 @@ public final class EmbeddableLrngWidgetUtils {
     return widgetConfigObject;
   }
 
-  private static String getWidgetsConfig(String url) {
+  private static String getWidgetsConfig(
+      String url, HttpClientBuilderFactory clientBuilderFactory) {
     long currentTime = currentTimeMillis();
     LOGGER.trace(
         "EmbeddableWidgetConfigUtils getWidgetsConfig:: lastUpdated {} currentTime {} ",
@@ -101,7 +103,11 @@ public final class EmbeddableLrngWidgetUtils {
     if (currentTime > lastUpdated) {
       HttpGet getCall = new HttpGet(url);
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient =
+              clientBuilderFactory
+                  .newBuilder()
+                  .setDefaultRequestConfig(RequestUtils.getRequestConfig())
+                  .build();
           CloseableHttpResponse response = httpClient.execute(getCall)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
           String configResponse = EntityUtils.toString(response.getEntity());

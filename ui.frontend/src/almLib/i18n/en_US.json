@@ -330,5 +330,6 @@
   "alm.text.moduleName": "||MODULE|| Name: ",
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
-  "alm.text.autoInstance": "Auto Instance"
+  "alm.text.autoInstance": "Auto Instance",
+  "alm.text.progress": "Progress"
 }

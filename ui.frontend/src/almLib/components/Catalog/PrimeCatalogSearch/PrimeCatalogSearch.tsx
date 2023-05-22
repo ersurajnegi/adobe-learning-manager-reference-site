@@ -9,13 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  SyntheticEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { SEARCH_ICON_SVG } from "../../../utils/inline_svg";
 import styles from "./PrimeCatalogSearch.module.css";
@@ -89,7 +83,7 @@ const PrimeCatalogSearch: React.FC<{
           ].join(" ")}
         >
           <h4>{GetTranslation("alm.catalog.searchIn")}</h4>
-          {defaultSearchInDropdownList.map((item, index) => {
+          {defaultSearchInDropdownList.map((item) => {
             return (
               <ul>
                 <li key={item.label}>
@@ -194,16 +188,7 @@ const PrimeCatalogSearch: React.FC<{
     );
   };
 
-  const openSuggestionList = async (
-    e: SyntheticEvent<HTMLInputElement, Event>
-  ) => {
-    const target = e?.target as HTMLInputElement;
-    let value = target.value || "";
-    const fetchedSuggestions = await getSearchSuggestions(value);
-    dispatch(showSuggestionsList(fetchedSuggestions));
-  };
-
-  const onSearchInput = async (e: any) => {
+  const openSuggestionList = async (e: any) => {
     const target = e?.target as HTMLInputElement;
     let value = target.value || "";
     value = value.trim();
@@ -217,17 +202,15 @@ const PrimeCatalogSearch: React.FC<{
       target.value = value;
     }
     dispatch(searchInput(value));
-    const { userSearchHistory, popularSearches } = await getSearchSuggestions(
-      value
-    );
-    dispatch(showSuggestionsList({ userSearchHistory, popularSearches }));
+    const fetchedSuggestions = await getSearchSuggestions(value);
+    dispatch(showSuggestionsList(fetchedSuggestions));
   };
 
   const handleInput = useCallback(
     debounce((e: any) => {
-      onSearchInput(e);
+      openSuggestionList(e);
     }),
-    []
+    [dispatch, debounce]
   );
 
   const handleClickOutside = (e: any) => {
@@ -284,7 +267,7 @@ const PrimeCatalogSearch: React.FC<{
           {...(isPrimeUserLoggedIn
             ? {
                 onInput: (e) => handleInput(e),
-                onSelect: (e) => openSuggestionList(e),
+                onFocus: (e) => openSuggestionList(e),
               }
             : {})}
         />

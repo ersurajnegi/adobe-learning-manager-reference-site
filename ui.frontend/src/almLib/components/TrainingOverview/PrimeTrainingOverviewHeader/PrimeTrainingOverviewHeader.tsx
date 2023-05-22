@@ -328,6 +328,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </div>
             {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
               <div className={styles.progressContainer}>
+                <div className={styles.progressLabel}>
+                  {formatMessage({
+                    id: "alm.text.progress",
+                    defaultMessage: "Progress",
+                  })}
+                  :
+                </div>
                 <ProgressBar
                   showValueLabel={false}
                   value={enrollment.progressPercent}

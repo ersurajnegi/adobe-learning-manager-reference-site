@@ -218,6 +218,10 @@ governing permissions and limitations under the License.
 .breadcrumbMobile {
   display: none;
 }
+.progressLabel {
+  margin: -10px 10px 0px 0px;
+  color: var(--prime-color-white);
+}
 
 @media screen and (max-width: 1024px) {
   .headingContainer {

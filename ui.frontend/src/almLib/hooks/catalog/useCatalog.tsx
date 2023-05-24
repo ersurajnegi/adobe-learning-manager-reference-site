@@ -106,7 +106,7 @@ export const useCatalog = () => {
 
   useEffect(() => {
     fetchTrainings();
-    // setCatalogAttributes(updatedCatalogAttributed);
+    setCatalogAttributes(updatedCatalogAttributed);
   }, [fetchTrainings, catalogAttributes]);
 
   //for pagination

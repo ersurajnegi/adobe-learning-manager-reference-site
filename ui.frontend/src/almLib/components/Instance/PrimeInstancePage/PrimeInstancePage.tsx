@@ -410,9 +410,12 @@ const getInstanceLocationAndInstructorsName = (
     }
     const resource = getResourceBasedOnLocale(loResource, locale);
 
-    if (resource.room) {
+    if (resource.room?.city) {
       location.add(resource.room.city);
-    } else if (resource.location) {
+    } else if (resource.room?.roomName) {
+      location.add(resource.room.roomName);
+    }
+    else if (resource.location) {
       location.add(resource.location);
     }
 

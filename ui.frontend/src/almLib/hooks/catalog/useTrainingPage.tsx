@@ -61,7 +61,7 @@ export const useTrainingPage = (
     "trainingOverviewPage",
     "trainingOverviewAttributes"
   );
-  const { locale } = useIntl();
+  const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
 
   const [currentState, setCurrentState] = useState({
@@ -353,6 +353,7 @@ export const useTrainingPage = (
         });
         return loResource[0].submissionUrl;
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -375,6 +376,7 @@ export const useTrainingPage = (
           headers: headers,
         });
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -414,6 +416,7 @@ export const useTrainingPage = (
         });
         setRefreshNotes((prevState) => !prevState);
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -433,11 +436,42 @@ export const useTrainingPage = (
         });
         setRefreshNotes((prevState) => !prevState);
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
     [dispatch]
   );
+
+  const sendNotesOnMail = useCallback(
+    async (
+      loId: string,
+      loInstanceId: string
+    ) => {
+      try {
+        const response = await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
+          method: "POST",
+          headers: headers,
+        });
+
+        almAlert(
+          true,
+          formatMessage({
+            id: "alm.text.notesSentMessage",
+            defaultMessage: "Notes have been mailed to your email account",
+          }),
+          AlertType.success
+        );
+        
+      } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   const getNotes = async () => {
     const response = await getAllNotes();
     if (response) {
@@ -503,6 +537,7 @@ export const useTrainingPage = (
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -555,6 +590,7 @@ export const useTrainingPage = (
     notes,
     updateNote,
     deleteNote,
+    sendNotesOnMail
   };
   //date create, published, duration
 };

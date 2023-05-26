@@ -53,11 +53,11 @@ const PrimeModuleList: React.FC<{
     if (!training.isSubLoOrderEnforced) {
       return false;
     }
-    if (!training.enrollment) {
+    const enrollment = getEnrollment(training, trainingInstance);
+    
+    if (!enrollment) {
       return true;
     }
-
-    const enrollment = getEnrollment(training, trainingInstance);
     const loResourceGrades = enrollment.loResourceGrades;
     
     if (index === 0) {

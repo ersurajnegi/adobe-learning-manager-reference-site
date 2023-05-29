@@ -25,6 +25,7 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
+import { COURSE } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import { getEnrolledInstancesCount, hasSingleActiveInstance, isEnrolledInAutoInstance, useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
@@ -113,7 +114,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       // AUTO INSTANCE CASE
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
 
-      if(enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled){
+      if(enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled && training.loType === COURSE){
         alm.navigateToInstancePage(training.id);
       }
       else {

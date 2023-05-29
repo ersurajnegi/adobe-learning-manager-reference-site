@@ -87,7 +87,7 @@ interface ActionMap {
 }
 const moduleIconMap = {
   Classroom: CLASSROOM_SVG(),
-  VIRTUAL_CLASSROOM: VIRTUAL_CLASSROOM_SVG(),
+  [VIRTUAL_CLASSROOM]: VIRTUAL_CLASSROOM_SVG(),
   Elearning: SCORM_SVG(),
   Activity: ACTIVITY_SVG(),
   VIDEO: VIDEO_SVG(),

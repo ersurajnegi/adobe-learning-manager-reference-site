@@ -21,7 +21,6 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getAccessToken, getALMConfig } from "../../../utils/global";
 import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,

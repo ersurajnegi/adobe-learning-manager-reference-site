@@ -21,7 +21,7 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
+import { getAccessToken, getALMConfig } from "../../../utils/global";
 import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
@@ -159,16 +159,29 @@ const PrimeCourseOverview: React.FC<{
   };
   const notesByModuleName = filterNotesByModuleName(notes);
 
-  const handleNotesDownload = () => {
-    const link = document.createElement("a");
-    link.href = `${getALMConfig().primeApiURL}learningObjects/${
-      training.id
-    }/instances/${trainingInstance.id}/note/download`;
-    link.target = "_blank";
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleNotesDownload = async () => {
+    const url = `${getALMConfig().primeApiURL}learningObjects/${training.id}/instances/${trainingInstance.id}/note/download`;
+  
+    try {
+      const headers = {
+        Authorization: `oauth ${getAccessToken()}`,
+      };
+  
+      const response = await fetch(url, { headers });
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+  
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.style.display = "none";
+      link.setAttribute("download", ""); 
+  
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error downloading file:", error);
+    }
   };
 
   const handleNotesMailing = () => {

@@ -389,6 +389,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
+                  isPartOfLP={loType === CERTIFICATION}
                 />
               )}
               {loType === LEARNING_PROGRAM &&

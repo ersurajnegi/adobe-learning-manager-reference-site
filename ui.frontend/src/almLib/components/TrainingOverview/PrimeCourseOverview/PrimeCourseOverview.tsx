@@ -47,6 +47,7 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
+  lastPlayingLoResourceId: String;
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -77,6 +78,7 @@ const PrimeCourseOverview: React.FC<{
     updateNote,
     deleteNote,
     sendNotesOnMail,
+    lastPlayingLoResourceId
   } = props;
 
   const { locale } = useIntl();
@@ -214,6 +216,7 @@ const PrimeCourseOverview: React.FC<{
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
               ></PrimeModuleList>
             </>
           )}
@@ -240,6 +243,7 @@ const PrimeCourseOverview: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
+            lastPlayingLoResourceId={lastPlayingLoResourceId}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -252,6 +256,7 @@ const PrimeCourseOverview: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              lastPlayingLoResourceId={lastPlayingLoResourceId}
             ></PrimeModuleList>
           </Item>
         )}

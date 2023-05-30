@@ -76,6 +76,7 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
@@ -254,7 +255,33 @@ export const useTrainingPage = (
     },
     []
   );
+  
 
+  const getPlayerLoState = async ({ loId, loInstanceId }: { loId: string; loInstanceId: string }) => {
+    try {
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const response = await RestAdapter.ajax({
+        url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
+        method: 'GET',
+      });
+  
+      if (typeof response === 'string') {
+        const parsedResponse = JSON.parse(response);
+        setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
+      getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
+      getNotes();
+    }
+  }, [trainingInstance]);
+  
   const launchPlayerHandler = useCallback(
     async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
       const refreshTrainingandNotes = () => {
@@ -480,9 +507,7 @@ export const useTrainingPage = (
     try {
     } catch (error) {}
   };
-  useEffect(() => {
-    getNotes();
-  }, [refreshNotes]);
+
   const getAllNotes = useCallback(async () => {
     try {
       let url="";
@@ -590,7 +615,8 @@ export const useTrainingPage = (
     notes,
     updateNote,
     deleteNote,
-    sendNotesOnMail
+    sendNotesOnMail,
+    lastPlayingLoResourceId
   };
   //date create, published, duration
 };

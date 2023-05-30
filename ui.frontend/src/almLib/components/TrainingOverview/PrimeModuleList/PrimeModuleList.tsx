@@ -30,6 +30,7 @@ const PrimeModuleList: React.FC<{
   isContent?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  lastPlayingLoResourceId: String;
 }> = (props) => {
   const {
     loResources,
@@ -41,6 +42,7 @@ const PrimeModuleList: React.FC<{
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
+    lastPlayingLoResourceId
   } = props;
 
   const isModuleLocked = (
@@ -96,6 +98,7 @@ const PrimeModuleList: React.FC<{
           updateFileSubmissionUrl={updateFileSubmissionUrl}
           isPartOfLP={isPartOfLP}
           isParentLOEnrolled={isParentLOEnrolled}
+          lastPlayingLoResourceId = {lastPlayingLoResourceId}
         ></PrimeModuleItem>
       ))}
     </ul>

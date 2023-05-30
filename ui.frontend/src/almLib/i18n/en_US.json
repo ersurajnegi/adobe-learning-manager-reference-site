@@ -207,6 +207,7 @@
   "alm.overview.to.be.waitlisted": "You will be placed on the waitlist",
   "alm.overview.waitlist.change.instance": "Change Instance >",
   "alm.module.prework": "(Prework)",
+  "alm.module.lastVisited":"Last Visited",
   "alm.overview.no.seats.available": "No seats available",
   "alm.profile.skillLevel.beginner": "Beginner",
   "alm.profile.skillLevel.intermediate": "Intermediate",

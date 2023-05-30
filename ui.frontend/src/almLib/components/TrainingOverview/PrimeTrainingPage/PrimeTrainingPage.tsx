@@ -93,7 +93,8 @@ const PrimeTrainingPage = (props: any) => {
     deleteNote,
     trainingOverviewAttributes,
     updateCertificationProofUrl,
-    sendNotesOnMail
+    sendNotesOnMail,
+    lastPlayingLoResourceId
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -379,6 +380,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateNote={updateNote}
                   deleteNote={deleteNote}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingLoResourceId={lastPlayingLoResourceId}
                 />
               )}
               {loType === CERTIFICATION && (

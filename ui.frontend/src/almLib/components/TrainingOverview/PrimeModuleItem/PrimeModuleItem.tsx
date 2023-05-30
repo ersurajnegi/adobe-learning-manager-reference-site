@@ -111,6 +111,7 @@ const PrimeModuleItem: React.FC<{
   updateFileSubmissionUrl: Function;
   isPartOfLP: boolean;
   isParentLOEnrolled: boolean;
+  lastPlayingLoResourceId: String;
 }> = (props) => {
   const {
     training,
@@ -122,6 +123,7 @@ const PrimeModuleItem: React.FC<{
     updateFileSubmissionUrl,
     isPartOfLP = false,
     isParentLOEnrolled = false,
+    lastPlayingLoResourceId
   } = props;
   const { formatMessage, locale } = useIntl();
 
@@ -452,6 +454,10 @@ const PrimeModuleItem: React.FC<{
     event?.stopPropagation();
   };
 
+  const isLastPlayedModule = enrollment &&
+      ( loResource.id === lastPlayingLoResourceId ||
+        loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]); 
+
   return (
     <>
       <li className={styles.container}>
@@ -495,6 +501,10 @@ const PrimeModuleItem: React.FC<{
                     })
                   : ""}
               </span>
+              {isLastPlayedModule? 
+              <span className={styles.lastVisitedMssg}>
+                {formatMessage({id:"alm.module.lastVisited"})}
+                </span>: ""}
               {isModulePreviewAble && (
                 <span className={styles.previewable}>
                   {formatMessage({

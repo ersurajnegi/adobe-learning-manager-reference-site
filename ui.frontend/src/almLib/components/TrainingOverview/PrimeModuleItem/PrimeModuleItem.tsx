@@ -454,13 +454,9 @@ const PrimeModuleItem: React.FC<{
     event?.stopPropagation();
   };
 
-  const getModuleId = (loResourceId : String) =>{
-    return loResourceId?.split("_")[2];
-  }
-
   const isLastPlayedModule = enrollment &&
       ( loResource.id === lastPlayingLoResourceId ||
-        getModuleId(loResource.id) === getModuleId(lastPlayingLoResourceId)); 
+        loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]); 
 
   return (
     <>

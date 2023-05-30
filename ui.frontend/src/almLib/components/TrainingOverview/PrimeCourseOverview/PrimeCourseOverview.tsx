@@ -59,6 +59,10 @@ const PrimeCourseOverview: React.FC<{
     loId: string,
     loResourceId: string
   ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
   sendNotesOnMail: (
     loId: string,
     loInstanceId: string
@@ -77,6 +81,7 @@ const PrimeCourseOverview: React.FC<{
     notes,
     updateNote,
     deleteNote,
+    downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId
   } = props;
@@ -159,29 +164,8 @@ const PrimeCourseOverview: React.FC<{
   };
   const notesByModuleName = filterNotesByModuleName(notes);
 
-  const handleNotesDownload = async () => {
-    const url = `${getALMConfig().primeApiURL}learningObjects/${training.id}/instances/${trainingInstance.id}/note/download`;
-  
-    try {
-      const headers = {
-        Authorization: `oauth ${getAccessToken()}`,
-      };
-  
-      const response = await fetch(url, { headers });
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-  
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.style.display = "none";
-      link.setAttribute("download", ""); 
-  
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-    }
+  const handleNotesDownload = () => {
+    downloadNotes(training.id, trainingInstance.id);
   };
 
   const handleNotesMailing = () => {

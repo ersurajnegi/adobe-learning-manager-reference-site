@@ -93,6 +93,7 @@ const PrimeTrainingPage = (props: any) => {
     deleteNote,
     trainingOverviewAttributes,
     updateCertificationProofUrl,
+    downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId
   } = useTrainingPage(trainingId, trainingInstanceId);
@@ -379,6 +380,7 @@ const PrimeTrainingPage = (props: any) => {
                   notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
+                  downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                 />

@@ -25,6 +25,7 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
+  getAccessToken,
   getALMAccount,
   getALMConfig,
   getALMUser,
@@ -469,6 +470,36 @@ export const useTrainingPage = (
     },
     [dispatch]
   );
+  const downloadNotes = useCallback(
+    async(
+      loId: string,
+      loInstanceId: string
+    )=> {
+      const url = `${getALMConfig().primeApiURL}learningObjects/${loId}/instances/${loInstanceId}/note/download`;
+      try {
+        const headers = {
+          Authorization: `oauth ${getAccessToken()}`,
+        };
+    
+        const response = await fetch(url, { headers });
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+    
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.style.display = "none";
+        link.setAttribute("download", ""); 
+    
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (error) {
+        console.error("Error downloading file:", error);
+      }}
+      ,
+    [dispatch]
+  );
+
 
   const sendNotesOnMail = useCallback(
     async (
@@ -615,6 +646,7 @@ export const useTrainingPage = (
     notes,
     updateNote,
     deleteNote,
+    downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId
   };

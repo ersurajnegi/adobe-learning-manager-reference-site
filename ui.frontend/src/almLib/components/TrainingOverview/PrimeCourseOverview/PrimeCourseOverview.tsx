@@ -21,7 +21,6 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
 import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
@@ -59,6 +58,10 @@ const PrimeCourseOverview: React.FC<{
     loId: string,
     loResourceId: string
   ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
   sendNotesOnMail: (
     loId: string,
     loInstanceId: string
@@ -77,6 +80,7 @@ const PrimeCourseOverview: React.FC<{
     notes,
     updateNote,
     deleteNote,
+    downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId
   } = props;
@@ -160,15 +164,7 @@ const PrimeCourseOverview: React.FC<{
   const notesByModuleName = filterNotesByModuleName(notes);
 
   const handleNotesDownload = () => {
-    const link = document.createElement("a");
-    link.href = `${getALMConfig().primeApiURL}learningObjects/${
-      training.id
-    }/instances/${trainingInstance.id}/note/download`;
-    link.target = "_blank";
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadNotes(training.id, trainingInstance.id);
   };
 
   const handleNotesMailing = () => {

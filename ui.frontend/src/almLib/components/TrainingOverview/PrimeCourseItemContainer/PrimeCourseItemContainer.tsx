@@ -49,7 +49,7 @@ const PrimeCourseItemContainer: React.FC<{
     isParentLOEnrolled = false,
     parentLoName,
   } = props;
-  const { notes,updateNote,deleteNote } = useTrainingPage(training.id);
+  const { notes,updateNote,deleteNote, downloadNotes, sendNotesOnMail, lastPlayingLoResourceId } = useTrainingPage(training.id);
   const [isCollapsed, setIsCollapsed] = useState(true);
 
   const clickHandler = () => {
@@ -99,6 +99,9 @@ const PrimeCourseItemContainer: React.FC<{
           notes={notes}
           updateNote={updateNote}
           deleteNote={deleteNote}
+          downloadNotes={downloadNotes}
+          sendNotesOnMail={sendNotesOnMail}
+          lastPlayingLoResourceId={lastPlayingLoResourceId}
         />
       )}
 

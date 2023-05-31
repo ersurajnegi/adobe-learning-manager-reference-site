@@ -25,6 +25,7 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
+  getAccessToken,
   getALMAccount,
   getALMConfig,
   getALMUser,
@@ -61,7 +62,7 @@ export const useTrainingPage = (
     "trainingOverviewPage",
     "trainingOverviewAttributes"
   );
-  const { locale } = useIntl();
+  const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
 
   const [currentState, setCurrentState] = useState({
@@ -76,6 +77,7 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
@@ -254,7 +256,33 @@ export const useTrainingPage = (
     },
     []
   );
+  
 
+  const getPlayerLoState = async ({ loId, loInstanceId }: { loId: string; loInstanceId: string }) => {
+    try {
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const response = await RestAdapter.ajax({
+        url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
+        method: 'GET',
+      });
+  
+      if (typeof response === 'string') {
+        const parsedResponse = JSON.parse(response);
+        setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
+      getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
+      getNotes();
+    }
+  }, [trainingInstance]);
+  
   const launchPlayerHandler = useCallback(
     async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
       const refreshTrainingandNotes = () => {
@@ -353,6 +381,7 @@ export const useTrainingPage = (
         });
         return loResource[0].submissionUrl;
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -375,6 +404,7 @@ export const useTrainingPage = (
           headers: headers,
         });
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -414,6 +444,7 @@ export const useTrainingPage = (
         });
         setRefreshNotes((prevState) => !prevState);
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -433,11 +464,72 @@ export const useTrainingPage = (
         });
         setRefreshNotes((prevState) => !prevState);
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
     [dispatch]
   );
+  const downloadNotes = useCallback(
+    async(
+      loId: string,
+      loInstanceId: string
+    )=> {
+      const url = `${getALMConfig().primeApiURL}learningObjects/${loId}/instances/${loInstanceId}/note/download`;
+      try {
+        const headers = {
+          Authorization: `oauth ${getAccessToken()}`,
+        };
+    
+        const response = await fetch(url, { headers });
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+    
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.style.display = "none";
+        link.setAttribute("download", ""); 
+    
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (error) {
+        console.error("Error downloading file:", error);
+      }}
+      ,
+    [dispatch]
+  );
+
+
+  const sendNotesOnMail = useCallback(
+    async (
+      loId: string,
+      loInstanceId: string
+    ) => {
+      try {
+        const response = await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
+          method: "POST",
+          headers: headers,
+        });
+
+        almAlert(
+          true,
+          formatMessage({
+            id: "alm.text.notesSentMessage",
+            defaultMessage: "Notes have been mailed to your email account",
+          }),
+          AlertType.success
+        );
+        
+      } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
+
   const getNotes = async () => {
     const response = await getAllNotes();
     if (response) {
@@ -446,9 +538,7 @@ export const useTrainingPage = (
     try {
     } catch (error) {}
   };
-  useEffect(() => {
-    getNotes();
-  }, [refreshNotes]);
+
   const getAllNotes = useCallback(async () => {
     try {
       let url="";
@@ -503,6 +593,7 @@ export const useTrainingPage = (
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
       } catch (e) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -555,6 +646,9 @@ export const useTrainingPage = (
     notes,
     updateNote,
     deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId
   };
   //date create, published, duration
 };

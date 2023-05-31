@@ -34,11 +34,9 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import {
+import { 
   getALMConfig,
-  getALMObject,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
+  getALMObject 
 } from "../../../utils/global";
 import {
   COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
@@ -258,7 +256,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       </div>
     );
   };
-  
+
   const primaryEnrollment = training.enrollment;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -276,27 +274,22 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <a className={styles.breadcrumbLink}
               onClick={() => navigateToLo(getLoId(loDetails), index)}
               title={loName}>
-              {loName}
-            </a>
-            {index <= loDetailsArray.length - 1 && (
-              <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
-            )}
-          </React.Fragment>
+                {loName}
+              </a>
+              {index <= loDetailsArray.length - 1 && (
+                <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
+              )}
+            </React.Fragment>
 
           );
         })}
         {primaryEnrollment || !hasMultipleInstances ? ""
           :(<a href="javascript:void(0)" className={styles.breadcrumbLink} 
           onClick={() =>  {
-            if (getALMConfig().isTeamsApp) {
-              navigateToLoInstanceInTeamsApp(training.id);
-            } else {
-              getALMObject().navigateToInstancePage(training.id, "",false)
-            }
+            getALMObject().navigateToInstancePage(training.id, "",false)
           }}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
       </div>
     );
-    
   };
 
   return (
@@ -335,6 +328,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </div>
             {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
               <div className={styles.progressContainer}>
+                <div className={styles.progressLabel}>
+                  {formatMessage({
+                    id: "alm.text.progress",
+                    defaultMessage: "Progress",
+                  })}
+                  :
+                </div>
                 <ProgressBar
                   showValueLabel={false}
                   value={enrollment.progressPercent}

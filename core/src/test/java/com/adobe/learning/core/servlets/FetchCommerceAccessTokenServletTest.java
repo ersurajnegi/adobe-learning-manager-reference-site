@@ -9,6 +9,7 @@ import static org.mockito.Mockito.lenient;
 import com.adobe.learning.core.entity.CustomerCommerceEntity;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.JsonObject;
 import io.wcm.testing.mock.aem.junit5.AemContext;
@@ -17,6 +18,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,9 +42,8 @@ public class FetchCommerceAccessTokenServletTest {
   @Mock private CPTokenService tokenService;
 
   @BeforeEach
-  public void setUp()
-      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
-          SecurityException {
+  public void setUp() throws Exception {
+
     commerceServlet = new FetchCommerceAccessTokenServlet();
 
     JsonObject adminConfigs = getAdminConfigs();
@@ -79,6 +80,13 @@ public class FetchCommerceAccessTokenServletTest {
         tokenService,
         org.osgi.framework.Constants.SERVICE_RANKING,
         Integer.MAX_VALUE);
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    Field tokenField1 =
+        FetchCommerceAccessTokenServlet.class.getDeclaredField("clientBuilderFactory");
+    tokenField1.setAccessible(true);
+    tokenField1.set(commerceServlet, clientBuilderFactory);
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.create().page("/content/mypage");
     ctx.create().page("/content/mypage/widgetSelect");

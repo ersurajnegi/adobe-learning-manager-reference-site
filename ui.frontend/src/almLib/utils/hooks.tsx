@@ -20,7 +20,7 @@ import {
   PrimeResource,
 } from "../models/PrimeModels";
 import { COURSE, LEARNING_PROGRAM, PARENT_PATH_QUERY_PARAM } from "./constants";
-import { getALMConfig, getALMObject, navigateToLoInTeamsApp } from "./global";
+import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
@@ -250,16 +250,12 @@ const navigateToLo = (trainingId: string, index: number) => {
   if (!rootParent && isParentPathQueryParam()) {
     parentLoDetails = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(`,${trainingId}`)[0];
   }
-  if (getALMConfig().isTeamsApp) {
-    navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
-  } else {
-    getALMObject().navigateToTrainingOverviewPage(
-      trainingId,
-      "",
-      parentLoDetails,
-      true
-    );
-  }
+  getALMObject().navigateToTrainingOverviewPage(
+    trainingId,
+    "",
+    parentLoDetails,
+    true
+  );
 };
 
 const getParentLODetails = (parentLoName: string| undefined) => {
@@ -299,9 +295,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   return count === 0 ? false : true;
 }
 
-const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
+const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
 
-  const instances = learningObject.instances;
+  const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {
       const instance = instances[i];
@@ -311,6 +307,11 @@ const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
   }
   return count;
 
+}
+
+const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
+  return training.enrollment?.enrollmentSource === "AUTO_ENROLL" && 
+  (training.instances!.findIndex((item) => item.id === training.enrollment.loInstance.id) === -1 ? true:false);
 }
 
 export {
@@ -333,4 +334,5 @@ export {
   hasSingleActiveInstance,
   getEnrolledInstancesCount,
   getEnrollment,
+  isEnrolledInAutoInstance
 };

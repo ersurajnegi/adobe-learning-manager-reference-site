@@ -53,7 +53,7 @@ export interface SearchDropdownFilterItem {
   checked: boolean;
 }
 
-export const defaultSearchDropdownFilterList = [
+export const defaultSearchInDropdownList = [
   {
     value: COURSE_METADATA_SNIPPET,
     label: "alm.text.courseMetadata",

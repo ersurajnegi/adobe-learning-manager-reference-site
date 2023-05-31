@@ -15,6 +15,7 @@ package com.adobe.learning.core.servlets;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -30,7 +31,7 @@ import org.apache.http.ParseException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
@@ -66,6 +67,8 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
   @Reference private transient GlobalConfigurationService configService;
 
   @Reference private transient CPTokenService tokenService;
+
+  @Reference private transient HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -163,7 +166,7 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
     HttpGet getCall = new HttpGet(getUserURL);
     getCall.setHeader("Authorization", "oauth " + accessToken);
 
-    try (CloseableHttpClient httpClient = HttpClients.createDefault();
+    try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
         CloseableHttpResponse response = httpClient.execute(getCall)) {
       if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
         String configResponse = EntityUtils.toString(response.getEntity());

@@ -6,12 +6,14 @@ import static org.mockito.Mockito.lenient;
 
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.JsonObject;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import java.lang.reflect.Field;
 import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,6 +64,12 @@ public class FetchCpAccessTokenServletTest {
         tokenService,
         org.osgi.framework.Constants.SERVICE_RANKING,
         Integer.MAX_VALUE);
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    Field tokenField1 = FetchCpAccessTokenServlet.class.getDeclaredField("clientBuilderFactory");
+    tokenField1.setAccessible(true);
+    tokenField1.set(cpServlet, clientBuilderFactory);
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.create().page("/content/mypage");
     ctx.create().page("/content/mypage/widgetSelect");

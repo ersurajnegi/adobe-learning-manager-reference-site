@@ -1,0 +1,149 @@
+.App {
+  box-sizing: border-box;
+}
+
+body {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  color: #707070;
+  font-family: source-sans-pro;
+  list-style: none;
+}
+
+.itemview {
+  list-style: none;
+  padding-top: 10px;
+  padding-bottom: 10px;
+
+  box-sizing: inherit;
+  border-top: 1px solid #ddd;
+}
+
+.badgecheckbox {
+  font-size: 0;
+  box-sizing: inherit;
+  display: inline-block;
+  vertical-align: top;
+  padding-right: 15px;
+}
+
+.primecheckbox {
+  font-size: 0;
+  font-weight: 700;
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 5px;
+  box-sizing: inherit;
+  position: relative;
+}
+
+.image {
+  width: 80px;
+  height: 80px;
+}
+
+.containertext {
+  font-size: 0;
+  box-sizing: inherit;
+  display: inline-block;
+  min-width: 270px;
+  max-width: 65%;
+  margin-top: 10px;
+  text-align: center;
+  vertical-align: middle;
+  padding-left: 10px;
+}
+
+.badgename {
+  box-sizing: inherit;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.badgestatus {
+  box-sizing: inherit;
+  text-overflow: ellipsis;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  overflow: hidden;
+  word-wrap: break-word;
+  white-space: normal;
+  text-align: left;
+}
+
+.badgebox {
+  display: inline-block;
+  width: 100%;
+  height: 100px;
+  padding-left: 5px;
+  font-size: 0;
+  box-sizing: inherit;
+}
+
+.green {
+  color: green;
+}
+
+.coursecompletion {
+  box-sizing: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-align: left;
+  height: 22px;
+}
+
+.imagecontainer {
+  font-size: 0;
+  box-sizing: inherit;
+  width: 80px;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.blue {
+  color: #306eb5;
+}
+
+.red {
+  color: red;
+}
+
+a {
+  color: #306eb5;
+}
+
+.right {
+  color: #306eb5;
+  float: right;
+  margin-left: 5px;
+}
+
+.downloadicons {
+  float: right;
+  font-size: 14px;
+  margin-right: 0;
+  margin-top: 10px;
+}
+
+.downloadoptions {
+  float: right;
+}
+
+.downloadlink {
+  float: left;
+  margin-right: 3px;
+}

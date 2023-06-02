@@ -24,16 +24,19 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
+import { CERTIFICATION, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
   getALMConfig,
+  getALMObject,
   getALMUser,
   getPageAttributes,
 } from "../../utils/global";
 import {
   filterTrainingInstance,
   getLocale,
+  popFromParentPathStack,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -614,6 +617,15 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+    // Removing current LO data from parent path stack
+    useEffect(()=>{
+    if(trainingInstance?.id){
+      const id = training?.id || trainingId;
+      popFromParentPathStack(id);
+    }
+
+  },[trainingInstance]);
+  
   return {
     name,
     description,

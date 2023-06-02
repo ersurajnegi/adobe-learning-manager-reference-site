@@ -93,7 +93,7 @@ export const useInstancePage = (
 
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {
-      getALMObject().navigateToTrainingOverviewPage(training.id, instanceId, "", false);
+      getALMObject().navigateToTrainingOverviewPage(training.id, instanceId);
     },
     [training.id]
   );

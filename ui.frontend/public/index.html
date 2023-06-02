@@ -131,41 +131,10 @@
       const getALMConfig = () => {
         return window.ALM.ALMConfig;
       };
-      const PARENT_PATH_QUERY_PARAM = "parentPath=";
-
-      const isEmpty = (value) => {
-        return !value || value === "";
-      };
-
-      const isParentPathQueryParam = () => {
-        return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
-      };
-
-      const getUrlWithParentPath = (
-        url,
-        clearParentLoDetails,
-        parentLoDetails
-
-      ) => {
-        let parentPath="";
-        if(!clearParentLoDetails && isParentPathQueryParam()){
-            parentPath = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1];
-            parentPath += isEmpty(parentLoDetails) ? "" : "," + parentLoDetails;
-          }
-          else{
-            parentPath = parentLoDetails;
-          }
-        return isEmpty(parentPath)
-          ? url
-          : `${url}?${PARENT_PATH_QUERY_PARAM}${parentPath}`;
-      }
-      
 
       const navigateToTrainingOverviewPage = (
         trainingId,
         trainingInstanceId = "",
-        parentLoDetails = "",
-        clearParentLoDetails = true
       ) => {
         let { trainingOverviewPath } = getALMConfig();
         trainingOverviewPath = getUrl(trainingOverviewPath, {
@@ -176,18 +145,15 @@
               trainingInstanceId: trainingInstanceId,
             })
           : trainingOverviewPath;
-
-        window.location = getUrlWithParentPath(trainingOverviewPath, clearParentLoDetails, parentLoDetails);
+        window.location = trainingOverviewPath;
       };
 
       const navigateToInstancePage = (
         trainingId,
-        parentLoDetails = "",
-        clearParentLoDetails = true
       ) => {
         let { instancePath } = getALMConfig();
         let url = getUrl(instancePath, { trainingId: trainingId });
-        window.location = getUrlWithParentPath(url, clearParentLoDetails, parentLoDetails);
+        window.location = url;
       };
 
       const navigateToBoardDetailsPage = (boardId) => {

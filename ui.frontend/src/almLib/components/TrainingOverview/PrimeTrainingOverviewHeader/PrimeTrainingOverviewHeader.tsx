@@ -42,12 +42,10 @@ import {
   COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
-  getLoDetails,
   getLoId,
   getLoName,
+  getParentPathStack,
   hasSingleActiveInstance,
-  isParentPathQueryParam,
-  navigateToLo,
   useCanShowRating,
 } from "../../../utils/hooks";
 
@@ -261,18 +259,20 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    if (!isParentPathQueryParam()) {
+
+    const loDetailsArray = getParentPathStack();
+    if(loDetailsArray.length===0){
       return;
     }
-    const loDetailsArray = getLoDetails();
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails, index) => {
+        {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
+          const loId = getLoId(loDetails);
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
             <a className={styles.breadcrumbLink}
-              onClick={() => navigateToLo(getLoId(loDetails), index)}
+              onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
               title={loName}>
                 {loName}
               </a>
@@ -284,9 +284,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           );
         })}
         {primaryEnrollment || !hasMultipleInstances ? ""
-          :(<a href="javascript:void(0)" className={styles.breadcrumbLink} 
-          onClick={() =>  {
-            getALMObject().navigateToInstancePage(training.id, "",false)
+          :(<a 
+            className={styles.breadcrumbLink} 
+            onClick={() =>  {
+            getALMObject().navigateToInstancePage(training.id)
           }}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
       </div>
     );

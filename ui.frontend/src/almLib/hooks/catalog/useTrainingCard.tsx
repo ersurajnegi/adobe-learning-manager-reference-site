@@ -27,7 +27,7 @@ import {
 } from "../../utils/catalog";
 import { COURSE } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
-import { getEnrolledInstancesCount, hasSingleActiveInstance, isEnrolledInAutoInstance, useCardIcon } from "../../utils/hooks";
+import { clearParentLoDetails, getEnrolledInstancesCount, hasSingleActiveInstance, isEnrolledInAutoInstance, useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
 import {
@@ -74,6 +74,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
     let alm = getALMObject();
+    clearParentLoDetails();
     if (!alm.isPrimeUserLoggedIn()) {
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);

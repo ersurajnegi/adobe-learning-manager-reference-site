@@ -462,7 +462,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const viewAllInstanceHandler = () => {
-    alm.navigateToInstancePage(training.id, "", false);
+    alm.navigateToInstancePage(training.id);
   };
   const viewPrimaryEnrollment = () => {
     alm.navigateToTrainingOverviewPage(

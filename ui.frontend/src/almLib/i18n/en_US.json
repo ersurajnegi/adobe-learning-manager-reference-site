@@ -141,6 +141,7 @@
   "alm.overview.completion.deadline": "Completion - ",
   "alm.overview.unenrollment.deadline": "Unenrollment - ",
   "alm.overview.deadline":"Deadline(s)",
+  "alm.overview.qminimum.completion.criteria": "Trainings Completed",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "Learners must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
   "alm.jobaid": "Job Aid",

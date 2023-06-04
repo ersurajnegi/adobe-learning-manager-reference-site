@@ -282,9 +282,12 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
       getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
-      getNotes();
     }
   }, [trainingInstance]);
+
+  useEffect(() => {
+    getNotes();
+  }, [trainingInstance, refreshNotes])
   
   const launchPlayerHandler = useCallback(
     async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
@@ -537,6 +540,9 @@ export const useTrainingPage = (
     const response = await getAllNotes();
     if (response) {
       setNotes(response);
+    }
+    else{
+      setNotes([]);
     }
     try {
     } catch (error) {}

@@ -70,6 +70,9 @@ governing permissions and limitations under the License.
 .isPartOfLP .tabPanels {
   border: none;
 }
+.tabPanels {
+  border: none !important;
+}
 .icon,
 .mailIcon,
 .downloadIcon {

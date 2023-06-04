@@ -1521,7 +1521,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   defaultMessage: "Resources",
                 })}
               </label>
-              <div>
+              <div style={{display:"grid"}}>
                 {renderResources(training)}
                 {subLOs ? subLOs.map((loItem) => renderResources(loItem)) : ""}
               </div>

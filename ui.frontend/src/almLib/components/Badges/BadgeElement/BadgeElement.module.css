@@ -10,34 +10,13 @@ body {
   -webkit-font-smoothing: antialiased;
   color: #707070;
   font-family: source-sans-pro;
-  list-style: none;
+  /* list-style: none; */
 }
 
 .itemview {
-  list-style: none;
   padding-top: 10px;
   padding-bottom: 10px;
-
-  box-sizing: inherit;
   border-top: 1px solid #ddd;
-}
-
-.badgecheckbox {
-  font-size: 0;
-  box-sizing: inherit;
-  display: inline-block;
-  vertical-align: top;
-  padding-right: 15px;
-}
-
-.primecheckbox {
-  font-size: 0;
-  font-weight: 700;
-  display: inline-block;
-  max-width: 100%;
-  margin-bottom: 5px;
-  box-sizing: inherit;
-  position: relative;
 }
 
 .image {
@@ -46,14 +25,10 @@ body {
 }
 
 .containertext {
-  font-size: 0;
-  box-sizing: inherit;
   display: inline-block;
   min-width: 270px;
   max-width: 65%;
   margin-top: 10px;
-  text-align: center;
-  vertical-align: middle;
   padding-left: 10px;
 }
 
@@ -68,50 +43,42 @@ body {
   text-align: left;
 }
 
-.badgestatus {
-  box-sizing: inherit;
-  text-overflow: ellipsis;
-  font-style: normal;
-  font-weight: 400;
-  font-size: 14px;
-  overflow: hidden;
-  word-wrap: break-word;
-  white-space: normal;
-  text-align: left;
-}
+
 
 .badgebox {
-  display: inline-block;
   width: 100%;
   height: 100px;
-  padding-left: 5px;
-  font-size: 0;
-  box-sizing: inherit;
+  padding-left: 5px;  
 }
 
 .green {
   color: green;
 }
 
+.badgestatus{  
+    font-size: 14px;
+    text-align: left;
+  }
+
 .coursecompletion {
-  box-sizing: inherit;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-style: normal;
-  font-weight: 400;
-  font-size: 14px;
-  margin-top: 4px;
-  overflow: hidden;
-  text-align: left;
-  height: 22px;
+    font-size: 14px;
+    text-align: left;
+    display: flex;
 }
 
 .imagecontainer {
-  font-size: 0;
-  box-sizing: inherit;
+
   width: 80px;
   display: inline-block;
   vertical-align: top;
+}
+
+.marginright{
+    margin-right: 3px;
+}
+
+.marginleft{
+    margin-left: 3px;
 }
 
 .blue {
@@ -139,6 +106,14 @@ a {
   margin-top: 10px;
 }
 
+.downloadiconsdisabled{
+    opacity: 0.5;
+    float: right;
+  font-size: 14px;
+  margin-right: 0;
+  margin-top: 10px;
+}
+
 .downloadoptions {
   float: right;
 }
@@ -146,4 +121,10 @@ a {
 .downloadlink {
   float: left;
   margin-right: 3px;
+}
+
+.primeCheckbox{
+    min-height: 25px !important;
+    cursor: pointer;
+   
 }

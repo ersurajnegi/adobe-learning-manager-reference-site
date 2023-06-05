@@ -123,3 +123,27 @@ a {
   margin-right: 3px;
 }
 
+.badgecheckbox{
+    line-height: 1.42857;
+    font-weight: 400!important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    color: #707070;
+    font-family: source-sans-pro;
+    list-style: none;
+    font-size: 0;
+    box-sizing: inherit;
+    display: inline-block;
+    vertical-align: top;
+    padding-right: 15px;
+    width: 33px;
+    height: 23px;
+}
+
+.primeCheckbox{
+    width: 14px;
+    height: 14px;
+    margin: 4px 0 0;
+    line-height: normal;
+}
+

@@ -1,19 +1,20 @@
 import React from "react";
 import styles from "./Badges.module.css";
-//import { Checkbox } from "@adobe/react-spectrum";
-// import { useIntl } from "react-intl";
+import styles2 from "../BadgeElement/BadgeElement.module.css";
 import { BadgeElement } from "../BadgeElement";
+import { useState } from "react";
 
 const BadgeList = (props: any) => {
   return (
     <>
       <div className={styles.subheading}>{props.title}</div>
+
       <div className={styles.badgelist}>
         <ul className={styles.list}>
-          <BadgeElement />
-          <BadgeElement />
-          <BadgeElement />
-          <BadgeElement />
+          <BadgeElement {...props} />
+          <BadgeElement {...props} />
+          <BadgeElement {...props} />
+          <BadgeElement {...props} />
           <div className={styles.new}></div>
         </ul>
       </div>
@@ -21,7 +22,31 @@ const BadgeList = (props: any) => {
   );
 };
 
+const BadgePageDownloadIcons = (props: any) => {
+  return (
+    <div className={styles2.downloadoptions}>
+      <div className={styles2.downloadlink}>
+        <a className={styles2.blue} href="#">
+          PDF {props.num > 0 && `(${props.num})`}
+        </a>
+      </div>
+      <div className={styles2.downloadlink}>
+      <span>| </span>
+        <a className={styles2.right} href="#">
+          Badge {props.num > 0 && `(${props.num})`}
+        </a>
+      </div>
+      {props.num > 0 && (
+        <a className={styles2.right} href="#">
+          Update
+        </a>
+      )}
+    </div>
+  );
+};
+
 const Badges = (props: any) => {
+  const [downloadNum, setDownloadNum] = useState(0);
   return (
     <div className={styles.dashboardcontainer}>
       <div className={styles.pagecontainer}>
@@ -37,10 +62,35 @@ const Badges = (props: any) => {
 
         <div className={styles.badgebody}>
           <div className={styles.badgecontainer}>
-            <BadgeList title="Course" />
-            <BadgeList title="Learning Path" />
-            <BadgeList title="Certifications" />
-            <BadgeList title="Skills" />
+            <div className={styles.rightaligned}>
+              <div className={styles.flex}>
+                <div className={styles.rightpadding}>
+                  Download{!downloadNum && " All"}:
+                </div>
+                <BadgePageDownloadIcons num={downloadNum} />
+              </div>
+            </div>
+
+            <BadgeList
+              title="Course"
+              num={downloadNum}
+              setNum={setDownloadNum}
+            />
+            <BadgeList
+              title="Learning Path"
+              num={downloadNum}
+              setNum={setDownloadNum}
+            />
+            <BadgeList
+              title="Certifications"
+              num={downloadNum}
+              setNum={setDownloadNum}
+            />
+            <BadgeList
+              title="Skills"
+              num={downloadNum}
+              setNum={setDownloadNum}
+            />
           </div>
         </div>
       </div>

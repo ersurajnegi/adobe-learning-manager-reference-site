@@ -1,9 +1,8 @@
 import React from "react";
 import styles from "./BadgeElement.module.css";
-import PrimeCheckbox from "../../Catalog/PrimeCatalogFilters/PrimeCheckBox";
-// import { Checkbox } from "@adobe/react-spectrum";
+import { Checkbox } from "@adobe/react-spectrum";
+import { useState } from "react";
 
-const status = true;
 const BadgeImageContainer = (props: any) => {
   return (
     <div className={styles.imagecontainer}>
@@ -19,6 +18,7 @@ const BadgeImageContainer = (props: any) => {
 const BadgeContainerText = (props: any) => {
   const date = " Sep24, 2020";
   const coursename = "L1 feedback course";
+  const status = true;
   return (
     <div className={styles.containertext}>
       <div className={styles.badgename}>general123</div>
@@ -44,6 +44,7 @@ const BadgeContainerText = (props: any) => {
 };
 
 const BadgeDownloadIcons = (props: any) => {
+  const status = true;
   return (
     <div
       className={status ? styles.downloadicons : styles.downloadiconsdisabled}
@@ -63,20 +64,30 @@ const BadgeDownloadIcons = (props: any) => {
   );
 };
 
+const BadgeCheckBox = (props: any) => {
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <div className={styles.badgecheckbox}>
+      <Checkbox
+        onChange={() => {
+          setChecked(!checked);
+          if (checked) props.setNum(props.num - 1);
+          else props.setNum(props.num + 1);
+        }}
+        isSelected={checked}
+        UNSAFE_className={styles.primeCheckbox}
+      ></Checkbox>
+    </div>
+  );
+};
+
 const BadgeElement = (props: any) => {
   return (
     <div>
       <div className={styles.itemview}>
         <div className={styles.badgebox}>
-            
-            <PrimeCheckbox 
-            filterType="element"
-            label=""
-            checked={true}
-            changeHandler={()=>{return}}
-            />     
-             
-               
+          <BadgeCheckBox {...props} />
           <BadgeImageContainer />
           <BadgeContainerText />
           <BadgeDownloadIcons />

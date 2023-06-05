@@ -31,8 +31,6 @@
     
   }
 
-
-
 h1 {
     font-size: 2.9036rem;
     color: #707070;
@@ -154,3 +152,22 @@ div {
     box-sizing: inherit;
   }
 
+.rightaligned{
+  font-size: 14px;
+  line-height: 1.42857;
+  font-weight: 400!important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  color: #707070;
+  font-family: source-sans-pro;
+  box-sizing: inherit;
+  float: right;
+}
+
+.rightpadding{
+  padding-right: 10px;
+}
+
+.flex{
+  display: flex;
+}

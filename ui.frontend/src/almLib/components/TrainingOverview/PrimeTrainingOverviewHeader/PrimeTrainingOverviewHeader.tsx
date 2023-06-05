@@ -34,22 +34,18 @@ import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutlin
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
-import {
+import { 
   getALMConfig,
-  getALMObject,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
+  getALMObject 
 } from "../../../utils/global";
 import {
   COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
-  getLoDetails,
   getLoId,
   getLoName,
+  getParentPathStack,
   hasSingleActiveInstance,
-  isParentPathQueryParam,
-  navigateToLo,
   useCanShowRating,
 } from "../../../utils/hooks";
 
@@ -258,45 +254,43 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       </div>
     );
   };
-  
+
   const primaryEnrollment = training.enrollment;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    if (!isParentPathQueryParam()) {
+
+    const loDetailsArray = getParentPathStack();
+    if(loDetailsArray.length===0){
       return;
     }
-    const loDetailsArray = getLoDetails();
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails, index) => {
+        {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
+          const loId = getLoId(loDetails);
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
             <a className={styles.breadcrumbLink}
-              onClick={() => navigateToLo(getLoId(loDetails), index)}
+              onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
               title={loName}>
-              {loName}
-            </a>
-            {index <= loDetailsArray.length - 1 && (
-              <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
-            )}
-          </React.Fragment>
+                {loName}
+              </a>
+              {index <= loDetailsArray.length - 1 && (
+                <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
+              )}
+            </React.Fragment>
 
           );
         })}
         {primaryEnrollment || !hasMultipleInstances ? ""
-          :(<a href="javascript:void(0)" className={styles.breadcrumbLink} 
-          onClick={() =>  {
-            if (getALMConfig().isTeamsApp) {
-              navigateToLoInstanceInTeamsApp(training.id);
-            } else {
-              getALMObject().navigateToInstancePage(training.id, "",false)
-            }
+          :(<a 
+            className={styles.breadcrumbLink} 
+            onClick={() =>  {
+            getALMObject().navigateToInstancePage(training.id)
           }}>{GetTranslation("alm.breadcrumb.all.instances", true)}</a>)}
       </div>
     );
-    
   };
 
   return (
@@ -335,6 +329,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </div>
             {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
               <div className={styles.progressContainer}>
+                <div className={styles.progressLabel}>
+                  {formatMessage({
+                    id: "alm.text.progress",
+                    defaultMessage: "Progress",
+                  })}
+                  :
+                </div>
                 <ProgressBar
                   showValueLabel={false}
                   value={enrollment.progressPercent}

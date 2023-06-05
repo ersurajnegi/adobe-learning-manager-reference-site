@@ -19,8 +19,8 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM, PARENT_PATH_QUERY_PARAM } from "./constants";
-import { getALMConfig, getALMObject, navigateToLoInTeamsApp } from "./global";
+import { COURSE, LEARNING_PROGRAM } from "./constants";
+import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
@@ -228,14 +228,6 @@ const useResource = (
   }, [loResource, locale]);
 };
 
-const isParentPathQueryParam = () => {
-  return window.location.href.indexOf(PARENT_PATH_QUERY_PARAM) > -1;
-};
-
-const getLoDetails = () => {
-  return window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(",");
-};
-
 const getLoId = (loDetails: string) => {
   return loDetails.split("::")[0];
 };
@@ -243,43 +235,6 @@ const getLoId = (loDetails: string) => {
 const getLoName = (loDetails: string) => {
   return loDetails.split("::")[1];
 };
-
-const navigateToLo = (trainingId: string, index: number) => {
-  let rootParent = index === 0;
-  let parentLoDetails = "";
-  if (!rootParent && isParentPathQueryParam()) {
-    parentLoDetails = window.location.href.split(PARENT_PATH_QUERY_PARAM)[1].split(`,${trainingId}`)[0];
-  }
-  if (getALMConfig().isTeamsApp) {
-    navigateToLoInTeamsApp(trainingId, "", parentLoDetails, true);
-  } else {
-    getALMObject().navigateToTrainingOverviewPage(
-      trainingId,
-      "",
-      parentLoDetails,
-      true
-    );
-  }
-};
-
-const getParentLODetails = (parentLoName: string| undefined) => {
-  let url = window.location.href;
-  let parentLoId = url.split("trainingId/")[1];
-  parentLoId = parentLoId.substring(
-    0,
-    parentLoId.indexOf("/") > -1
-      ? parentLoId.indexOf("/")
-      : parentLoId.indexOf("?") > -1
-      ? parentLoId.indexOf("?")
-      : parentLoId.length
-  );
-
-  let parentLoDetails = parentLoName
-    ? parentLoId + "::" + parentLoName
-    : "";
-
-  return parentLoDetails;
-}
 
 const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   const instances = learningObject.instances;
@@ -299,9 +254,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   return count === 0 ? false : true;
 }
 
-const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
+const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
 
-  const instances = learningObject.instances;
+  const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {
       const instance = instances[i];
@@ -311,6 +266,46 @@ const getEnrolledInstancesCount = (learningObject: PrimeLearningObject) => {
   }
   return count;
 
+}
+
+const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
+  return training.enrollment?.enrollmentSource === "AUTO_ENROLL" && 
+  (training.instances!.findIndex((item) => item.id === training.enrollment.loInstance.id) === -1 ? true:false);
+}
+
+const storage = getALMObject().storage;
+
+const getParentPathStack=() => {
+  let parentPathString = storage.getItem("parentPath") || "";
+  if (!parentPathString) {
+    return [];
+  }
+  return JSON.parse(parentPathString);
+}
+
+const pushToParentPathStack = (path: string) => {
+
+  let parentPathStack = getParentPathStack();
+  parentPathStack.push(path);
+  storage.setItem("parentPath", JSON.stringify(parentPathStack));
+  
+}
+
+const popFromParentPathStack = (loId: string) => {
+
+  let parentPathStack = getParentPathStack();
+
+  while (parentPathStack.length > 0) {
+    let item = parentPathStack.pop();
+    if (item.startsWith(loId)) {
+      storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      return;
+    }
+  }
+}
+
+const clearParentLoDetails = () => {
+  storage.removeItem("parentPath");
 }
 
 export {
@@ -324,13 +319,14 @@ export {
   filteredResource,
   getLocale,
   useCanShowRating,
-  isParentPathQueryParam,
-  getLoDetails,
-  navigateToLo,
   getLoName,
   getLoId,
-  getParentLODetails,
   hasSingleActiveInstance,
   getEnrolledInstancesCount,
   getEnrollment,
+  isEnrolledInAutoInstance,
+  getParentPathStack,
+  pushToParentPathStack,
+  popFromParentPathStack,
+  clearParentLoDetails
 };

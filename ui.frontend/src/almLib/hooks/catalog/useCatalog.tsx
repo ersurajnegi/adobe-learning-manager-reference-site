@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import store from "../../../store/APIStore";
 import APIServiceInstance from "../../common/APIService";
 import { PrimeLearningObject } from "../../models/PrimeModels";
 import {
@@ -20,7 +19,7 @@ import {
   updateSnippetOnLoad,
   updateSnippetType,
 } from "../../store/actions/catalog/action";
-import { defaultSearchDropdownFilterList } from "../../store/reducers/catalog";
+import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
 import { State } from "../../store/state";
 import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
 
@@ -56,12 +55,12 @@ export const useCatalog = () => {
       const updatedSnippetType = queryParams.snippetType;
       dispatch(updateSnippetOnLoad(updatedSnippetType));
     }
-  }, []);
+  }, [dispatch]);
 
   const updateSnippet = (checked: boolean, data: any) => {
     let payload = "";
 
-    defaultSearchDropdownFilterList.forEach((item) => {
+    defaultSearchInDropdownList.forEach((item) => {
       if (item.label === data.label) {
         item.checked = checked;
       }
@@ -106,7 +105,7 @@ export const useCatalog = () => {
 
   useEffect(() => {
     fetchTrainings();
-    // setCatalogAttributes(updatedCatalogAttributed);
+    setCatalogAttributes(updatedCatalogAttributed);
   }, [fetchTrainings, catalogAttributes]);
 
   //for pagination

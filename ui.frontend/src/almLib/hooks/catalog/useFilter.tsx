@@ -30,6 +30,7 @@ export const useFilter = () => {
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
   );
+  
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
 

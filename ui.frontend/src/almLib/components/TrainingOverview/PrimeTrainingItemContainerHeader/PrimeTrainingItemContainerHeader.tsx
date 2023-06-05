@@ -18,13 +18,8 @@ import {
 } from "../../../models/PrimeModels";
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import {
-  getALMConfig,
-  getALMObject,
-  navigateToLoInstanceInTeamsApp,
-  navigateToLoInTeamsApp,
-} from "../../../utils/global";
-import { getEnrolledInstancesCount, getParentLODetails, hasSingleActiveInstance, useCardIcon } from "../../../utils/hooks";
+import { getALMObject } from "../../../utils/global";
+import { getEnrolledInstancesCount, hasSingleActiveInstance, pushToParentPathStack, useCardIcon } from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
@@ -85,33 +80,22 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       }
     } else {
       event.target?.classList.add(styles.disabled);
-      const parentLoDetails = getParentLODetails(parentLoName);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-        
+
+      let parentLoId = window.location.href.split("trainingId/")[1];
+      let parentDetails = parentLoName? parentLoId + "::" + parentLoName: "";
+      pushToParentPathStack(parentDetails);
+
       if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
-        if (getALMConfig().isTeamsApp) {
-          navigateToLoInstanceInTeamsApp(training.id);
-        } else {
-          getALMObject().navigateToInstancePage(training.id, parentLoDetails, false);
-        }
-      }
-      else if(getALMConfig().isTeamsApp){
-            navigateToLoInTeamsApp(
-              training.id,
-              trainingInstance.id,
-              parentLoDetails,
-              false
-            );
+        getALMObject().navigateToInstancePage(training.id);
       }
       else{
         getALMObject().navigateToTrainingOverviewPage(
           training.id,
-          trainingInstance.id,
-          parentLoDetails,
-          false
+          trainingInstance.id
         );
       }
-      }
+    }
   };
 
   const loClickHandler = debounce(onClickHandler);
@@ -191,8 +175,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}
-            href={"javascript:void(0)"}>
+            className={styles.title}>
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

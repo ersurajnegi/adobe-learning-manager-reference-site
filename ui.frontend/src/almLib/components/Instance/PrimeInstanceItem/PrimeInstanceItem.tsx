@@ -72,7 +72,6 @@ const PrimeInstanceItem = (props: any) => {
           <a
             className={styles.instanceName}
             onClick={selectHandler}
-            href={"javascript:void(0)"}
           >
             {name}
           </a>

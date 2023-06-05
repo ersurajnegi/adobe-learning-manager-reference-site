@@ -61,6 +61,7 @@ governing permissions and limitations under the License.
 
 .searchDropdownFilterContainer {
   left: -32px;
+  width: 80%;
 }
 
 .searchDropdownFilterIcon {
@@ -107,6 +108,10 @@ governing permissions and limitations under the License.
   list-style-type: none;
   color: var(--prime-color-nc3);
   cursor: pointer;
+}
+
+.searchDropdownFilterContainer ul {
+  padding-left: 10px;
 }
 
 .searchInDropdownList {

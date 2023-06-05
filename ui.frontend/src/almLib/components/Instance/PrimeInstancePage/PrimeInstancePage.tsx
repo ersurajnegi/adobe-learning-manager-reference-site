@@ -37,11 +37,9 @@ import { useTrainingPage } from "../../../hooks";
 import { COURSE, ENGLISH_LOCALE } from "../../../utils/constants";
 import {
   getEnrollment,
-  getLoDetails,
   getLoId,
   getLoName,
-  isParentPathQueryParam,
-  navigateToLo,
+  getParentPathStack,
 } from "../../../utils/hooks";
 import React from "react";
 //TO-DO move training id str to common
@@ -152,19 +150,22 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-    if (!isParentPathQueryParam()) {
+
+    const loDetailsArray = getParentPathStack();
+
+    if(loDetailsArray.length===0){
       return;
     }
-    const loDetailsArray = getLoDetails();
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails, index) => {
+        {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
+          const loId = getLoId(loDetails);
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => navigateToLo(getLoId(loDetails), index)}
+                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
                 title={loName}
               >
                 {loName}
@@ -410,9 +411,12 @@ const getInstanceLocationAndInstructorsName = (
     }
     const resource = getResourceBasedOnLocale(loResource, locale);
 
-    if (resource.room) {
+    if (resource.room?.city) {
       location.add(resource.room.city);
-    } else if (resource.location) {
+    } else if (resource.room?.roomName) {
+      location.add(resource.room.roomName);
+    }
+    else if (resource.location) {
       location.add(resource.location);
     }
 

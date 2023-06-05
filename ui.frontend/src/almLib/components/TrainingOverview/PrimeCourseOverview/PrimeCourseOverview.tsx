@@ -21,7 +21,6 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
 import {
   filteredResource,
   filterLoReourcesBasedOnResourceType,
@@ -33,6 +32,8 @@ import {
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
+import Email from "@spectrum-icons/workflow/Email";
+import Download from "@spectrum-icons/workflow/Download";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -45,6 +46,7 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
+  lastPlayingLoResourceId: String;
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -55,6 +57,14 @@ const PrimeCourseOverview: React.FC<{
     noteId: string,
     loId: string,
     loResourceId: string
+  ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  sendNotesOnMail: (
+    loId: string,
+    loInstanceId: string
   ) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
@@ -70,15 +80,18 @@ const PrimeCourseOverview: React.FC<{
     notes,
     updateNote,
     deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId
   } = props;
 
   const { locale } = useIntl();
-  interface INotesbyModuleName{
+  interface INotesbyModuleName {
     moduleName: string;
-    notes: PrimeNote[]
+    notes: PrimeNote[];
   }
-  interface INotesByNamesAndId{
-    [key : string] : INotesbyModuleName
+  interface INotesByNamesAndId {
+    [key: string]: INotesbyModuleName;
   }
   const getDuration = (
     learningObjectResources: PrimeLearningObjectResource[]
@@ -127,7 +140,7 @@ const PrimeCourseOverview: React.FC<{
   const filterNotesByModuleName = (notesList: PrimeNote[]) => {
     const notesbyModuleId = notesList.reduce(function (
       accumulator: INotesByNamesAndId,
-      note: PrimeNote,
+      note: PrimeNote
     ) {
       const metaData = getPreferredLocalizedMetadata(
         note?.loResource?.localizedMetadata,
@@ -137,16 +150,27 @@ const PrimeCourseOverview: React.FC<{
       if (!accumulator[moduleId]) {
         accumulator[moduleId] = {
           notes: [],
-          moduleName: metaData.name
+          moduleName: metaData.name,
         };
       }
       accumulator[moduleId].notes.push(note);
       return accumulator;
     },
     {});
-    return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
+    return Object.keys(notesbyModuleId).map(
+      (id: string) => notesbyModuleId[id]
+    );
   };
   const notesByModuleName = filterNotesByModuleName(notes);
+
+  const handleNotesDownload = () => {
+    downloadNotes(training.id, trainingInstance.id);
+  };
+
+  const handleNotesMailing = () => {
+    sendNotesOnMail(training.id, trainingInstance.id);
+  };
+
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -188,6 +212,7 @@ const PrimeCourseOverview: React.FC<{
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
               ></PrimeModuleList>
             </>
           )}
@@ -214,6 +239,7 @@ const PrimeCourseOverview: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
+            lastPlayingLoResourceId={lastPlayingLoResourceId}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -226,18 +252,35 @@ const PrimeCourseOverview: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              lastPlayingLoResourceId={lastPlayingLoResourceId}
             ></PrimeModuleList>
           </Item>
         )}
         {showNotes && (
           <Item key="Notes">
-            {Object.keys(notes[0]||{}).length ? (
-              notesByModuleName.map((item: INotesbyModuleName) => {
-                return (
+            {Object.keys(notes[0] || {}).length ? (
+              <>
+                <div className={styles.notesActions}>
+                  <p onClick={handleNotesDownload}>
+                    <span aria-hidden="true" className={styles.downloadIcon}>
+                      <Download />
+                    </span>
+                    {GetTranslation("alm.text.download", true)}
+                  </p>
+                  <p onClick={handleNotesMailing}>
+                    <span aria-hidden="true" className={styles.mailIcon}>
+                      <Email />
+                    </span>
+                    {GetTranslation("alm.text.email", true)}
+                  </p>
+                </div>
+                {notesByModuleName.map((item: INotesbyModuleName) => (
                   <React.Fragment key={`notes-${item.moduleName}`}>
                     <div className={styles.moduleContainer}>
-                      {GetTranslation("alm.text.moduleName",true)}
-                      {item.moduleName}
+                      <p className={styles.moduleName}>
+                        {GetTranslation("alm.text.moduleName", true)}
+                        {item.moduleName}
+                      </p>
                     </div>
                     <PrimeNoteList
                       training={training}
@@ -248,13 +291,13 @@ const PrimeCourseOverview: React.FC<{
                       launchPlayerHandler={launchPlayerHandler}
                     />
                   </React.Fragment>
-                )
-                })) : (
-                <div className={styles.notesNotPresent}>
-                  {GetTranslation("alm.text.noNotes")}
-                </div>
-              )
-            }
+                ))}
+              </>
+            ) : (
+              <div className={styles.notesNotPresent}>
+                {GetTranslation("alm.text.noNotes")}
+              </div>
+            )}
           </Item>
         )}
       </TabPanels>

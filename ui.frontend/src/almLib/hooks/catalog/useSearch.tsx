@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 import { PrimeUser } from "../../models";
 import {
@@ -34,7 +35,7 @@ export const useSearch = () => {
   const query = useSelector((state: State) => state.catalog.query);
   const dispatch = useDispatch();
   const primeApiURL = getALMConfig().primeApiURL;
-
+  const { locale } = useIntl();
   const [isMobileScreen, setIsMobileScreen] = useState(false);
 
   useEffect(() => {
@@ -114,7 +115,7 @@ export const useSearch = () => {
       try {
         const params: QueryParams = {
           limit: limit,
-          lang: user.contentLocale || getALMConfig().locale,
+          lang: locale,
         };
         if (value) {
           params.suggestionType = value;

@@ -38,7 +38,7 @@ const PrimeCheckbox: React.FC<{
     <Checkbox
       onChange={onChangeHandler}
       isSelected={checked}
-      UNSAFE_className={styles.primeChechbox}
+      UNSAFE_className={styles.primeCheckbox}
     >
       {isListDynamic ? label : GetTranslation(label, true)}
     </Checkbox>

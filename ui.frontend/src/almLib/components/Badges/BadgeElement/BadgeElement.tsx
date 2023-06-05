@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./BadgeElement.module.css";
-//import PrimeCheckbox from "../../Catalog/PrimeCatalogFilters/PrimeCheckBox";
-import { Checkbox } from "@adobe/react-spectrum";
+import PrimeCheckbox from "../../Catalog/PrimeCatalogFilters/PrimeCheckBox";
+// import { Checkbox } from "@adobe/react-spectrum";
 
 const status = true;
 const BadgeImageContainer = (props: any) => {
@@ -68,13 +68,15 @@ const BadgeElement = (props: any) => {
     <div>
       <div className={styles.itemview}>
         <div className={styles.badgebox}>
-        <Checkbox
-      onChange={()=>{
-        return;
-      }}
-      isSelected={true}
-      UNSAFE_className={styles.primeCheckbox}
-    />
+            
+            <PrimeCheckbox 
+            filterType="element"
+            label=""
+            checked={true}
+            changeHandler={()=>{return}}
+            />     
+             
+               
           <BadgeImageContainer />
           <BadgeContainerText />
           <BadgeDownloadIcons />

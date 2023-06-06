@@ -24,7 +24,6 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { CERTIFICATION, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
@@ -286,7 +285,9 @@ export const useTrainingPage = (
   }, [trainingInstance]);
 
   useEffect(() => {
-    getNotes();
+    if (trainingInstance?.enrollment){
+      getNotes();
+    }
   }, [trainingInstance, refreshNotes])
   
   const launchPlayerHandler = useCallback(

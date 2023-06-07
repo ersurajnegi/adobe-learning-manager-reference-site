@@ -47,7 +47,7 @@ const PrimeTrainingCard: React.FC<{
   } = useTrainingCard(training);
 
   const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
-    useTrainingPage(training.id);
+    useTrainingPage(training.id, "", {}, true);
   const {
     enroll,
     unenroll,

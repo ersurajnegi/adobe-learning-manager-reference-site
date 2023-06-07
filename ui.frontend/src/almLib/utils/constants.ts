@@ -63,3 +63,10 @@ export const POPULAR_SUGGESTIONS = "POPULARSSUGGESTIONS";
 export const ENGLISH_LOCALE = "en-US";
 export const MANAGER_APPROVAL = "Manager Approval";
 export const RETIRED = "Retired";
+
+export const PR = "PR";
+export const CP = "CP";
+export const PDF = "PDF";
+export const DOC = "DOC";
+export const PPT = "PPT";
+export const XLS = "XLS";

@@ -12,6 +12,7 @@ import {
   GetTranslationReplaced,
 } from "../../../utils/translationService";
 import { getEnrolledInstancesCount } from "../../../utils/hooks";
+import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../utils/constants";
 
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
@@ -88,6 +89,66 @@ const PrimeNoteItem: React.FC<{
       </div>
     );
   };
+  const formattedNoteMarker= (note: PrimeNote)=> {
+    const moduleType = note.loResource.resourceType ;
+    const contentType = note.loResource.resources[0].contentType ;
+    let note_marker = parseInt(note.marker)
+    if (moduleType === ELEARNING) {
+      if (
+        contentType === CP ||
+        contentType === PR ||
+        contentType === VIDEO ||
+        contentType === AUDIO
+      ) {
+        let noteMarker = '';
+        let hours = Math.floor(note_marker / 3600);
+        let minutes = Math.floor(note_marker / 60) - Math.floor(60 * hours);
+        let seconds = Math.floor((note_marker% 3600) % 60);
+
+        let str_minutes = minutes.toString();
+        let str_sec = seconds.toString();
+
+        if (minutes < 10) {
+          str_minutes = '0' + minutes;
+        }
+        if (seconds < 10) {
+          str_sec = '0' + seconds;
+        }
+        if (hours !== 0) {
+          let str_hours = '0' + hours.toString();
+          if (hours < 10) {
+            str_hours = '0' + hours;
+          }
+          noteMarker = noteMarker + str_hours + ':';
+        }
+        if (hours !== 0) {
+          noteMarker =
+            noteMarker + str_minutes + ':' + str_sec + ' hrs';
+        } else {
+          if (str_minutes === '00') {
+            noteMarker =
+              noteMarker + str_minutes + ':' + str_sec + ' sec';
+          } else {
+            noteMarker =
+              noteMarker + str_minutes + ':' + str_sec + ' min';
+          }
+        }
+        return noteMarker;
+      } else if (
+        contentType === PDF ||
+        contentType === DOC ||
+        contentType === PPT ||
+        contentType === XLS
+      ) {
+        return GetTranslationReplaced("alm.text.page", `${note.marker}`);
+      } else {
+        return;
+      }
+    } else if (note.loResource.resourceType === 'ACTIVITY') {
+      return;
+  }
+}
+
   const isMultienrolled = getEnrolledInstancesCount(training)>1;
   return (
     <React.Fragment key={`note-${note.id}`}>
@@ -110,7 +171,7 @@ const PrimeNoteItem: React.FC<{
                 })
               }
             >
-              {GetTranslationReplaced("alm.text.page", `${note.marker}`)}
+              {formattedNoteMarker(note)}
             </span>
           </>
         ) : (

@@ -52,7 +52,8 @@ const DEFAULT_INCLUDE_LO_OVERVIEW =
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
-  params: QueryParams = {}
+  params: QueryParams = {},
+  shouldSkipLOCalls: boolean = false
 ) => {
   const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(
     () =>
@@ -131,7 +132,10 @@ export const useTrainingPage = (
         });
       }
     };
-    getTrainingInstance();
+    if(!shouldSkipLOCalls){
+      getTrainingInstance();
+    }
+    
   }, [trainingId, instanceId, params.include, refreshTraining]);
 
   useEffect(() => {
@@ -147,7 +151,7 @@ export const useTrainingPage = (
       try {
       } catch (error) {}
     };
-    if (trainingInstance?.id) {
+    if (trainingInstance?.id && !shouldSkipLOCalls) {
       getSummary();
     }
   }, [trainingInstance]);
@@ -285,7 +289,7 @@ export const useTrainingPage = (
   }, [trainingInstance]);
 
   useEffect(() => {
-    if (trainingInstance?.enrollment){
+    if (trainingInstance?.enrollment && !shouldSkipLOCalls){
       getNotes();
     }
   }, [trainingInstance, refreshNotes])

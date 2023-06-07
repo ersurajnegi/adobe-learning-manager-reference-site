@@ -145,12 +145,12 @@ const PrimeInstanceItem = (props: any) => {
             >
               <User />
             </span>
-            {instructorsName[0][0]}
-            {instructorsName[0].length > 1 && (
+            {instructorsName[0]}
+            {instructorsName.length > 1 && (
               <>
                 <span>, </span>
                 <span style={{ textDecoration: "underline" }}>
-                  +{instructorsName[0].length - 1}
+                  +{instructorsName.length - 1}
                 </span>
               </>
             )}

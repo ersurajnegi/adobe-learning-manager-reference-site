@@ -104,7 +104,9 @@ const PrimeNoteItem: React.FC<{
                   id: training.id,
                   moduleId: note.loResource.id,
                   trainingInstanceId: trainingInstance.id, 
-                  isMultienrolled: isMultienrolled
+                  isMultienrolled: isMultienrolled,
+                  note_id: note.id,
+                  note_position: note.marker,
                 })
               }
             >

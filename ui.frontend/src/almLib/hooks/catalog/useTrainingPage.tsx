@@ -24,7 +24,6 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { CERTIFICATION, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
@@ -286,11 +285,13 @@ export const useTrainingPage = (
   }, [trainingInstance]);
 
   useEffect(() => {
-    getNotes();
+    if (trainingInstance?.enrollment){
+      getNotes();
+    }
   }, [trainingInstance, refreshNotes])
   
   const launchPlayerHandler = useCallback(
-    async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
+    async ({ id, moduleId, trainingInstanceId, isMultienrolled, note_id, note_position} = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
@@ -298,7 +299,7 @@ export const useTrainingPage = (
       const loId = id || trainingId;
       let loInstanceId = instanceId || trainingInstance.id || trainingInstanceId ;
 
-      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled});
+      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled, note_id: note_id, note_position: note_position});
     },
     [trainingId]
   );

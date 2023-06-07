@@ -496,6 +496,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
+    if (isFirstModuleCrOrVc()) {
+      return;
+    }
     if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
@@ -1034,6 +1037,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
+  const isFirstModuleCrOrVc = () => {
+    return (
+      coreContentModules &&
+      coreContentModules[0] &&
+      (coreContentModules[0].resourceType === "Classroom" ||
+        coreContentModules[0].resourceType === "Virtual Classroom")
+    );
+  };
+
+  const isButtonDisabled = () => {
+    return action === "start" && isFirstModuleCrOrVc();
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.actionContainer}>
@@ -1058,6 +1074,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton primary ${styles.commonButton}`}
               onClick={() => playerHandler()}
+              disabled={isButtonDisabled()}
             >
               {actionText}
             </button>

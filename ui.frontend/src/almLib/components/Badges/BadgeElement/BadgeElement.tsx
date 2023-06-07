@@ -31,13 +31,9 @@ const BadgeContainerText = (props: any) => {
         )}
       </div>
       <div className={styles.coursecompletion}>
-        <span className={styles.marginright}>Complete{status && "d"}</span>
-        <a className={styles.blue} href="#">
-          {coursename}
-        </a>
-        <span className={styles.marginleft}>
-          {status ? "on" + date : "to acheive this badge"}
-        </span>
+        {status ? "Completed " : "Complete "}
+        {coursename}
+        {status ? " on" + date : " to acheive this badge"}
       </div>
     </div>
   );
@@ -56,28 +52,10 @@ const BadgeDownloadIcons = (props: any) => {
           </a>
         </div>
         <span>| </span>
-        <a className={styles.right} href="#">
+        <a className={styles.margin} href="#">
           Badge
         </a>
       </div>
-    </div>
-  );
-};
-
-const BadgeCheckBox = (props: any) => {
-  const [checked, setChecked] = useState(false);
-
-  return (
-    <div className={styles.badgecheckbox}>
-      <Checkbox
-        onChange={() => {
-          setChecked(!checked);
-          if (checked) props.setNum(props.num - 1);
-          else props.setNum(props.num + 1);
-        }}
-        isSelected={checked}
-        UNSAFE_className={styles.primeCheckbox}
-      ></Checkbox>
     </div>
   );
 };
@@ -87,7 +65,6 @@ const BadgeElement = (props: any) => {
     <div>
       <div className={styles.itemview}>
         <div className={styles.badgebox}>
-          <BadgeCheckBox {...props} />
           <BadgeImageContainer />
           <BadgeContainerText />
           <BadgeDownloadIcons />

@@ -43,42 +43,31 @@ body {
   text-align: left;
 }
 
-
-
 .badgebox {
   width: 100%;
   height: 100px;
-  padding-left: 5px;  
+  padding-left: 5px;
 }
 
 .green {
   color: green;
 }
 
-.badgestatus{  
-    font-size: 14px;
-    text-align: left;
-  }
+.badgestatus {
+  font-size: 14px;
+  text-align: left;
+  padding-bottom: 4px;
+}
 
 .coursecompletion {
-    font-size: 14px;
-    text-align: left;
-    display: flex;
+  font-size: 14px;
+  text-align: left;
 }
 
 .imagecontainer {
-
   width: 80px;
   display: inline-block;
   vertical-align: top;
-}
-
-.marginright{
-    margin-right: 3px;
-}
-
-.marginleft{
-    margin-left: 3px;
 }
 
 .blue {
@@ -89,14 +78,17 @@ body {
   color: red;
 }
 
-a {
-  color: #306eb5;
-}
-
 .right {
   color: #306eb5;
   float: right;
   margin-left: 5px;
+}
+
+.margin {
+  color: #306eb5;
+  float: right;
+  margin-left: 5px;
+  margin-right: 3px;
 }
 
 .downloadicons {
@@ -106,9 +98,9 @@ a {
   margin-top: 10px;
 }
 
-.downloadiconsdisabled{
-    opacity: 0.5;
-    float: right;
+.downloadiconsdisabled {
+  opacity: 0.5;
+  float: right;
   font-size: 14px;
   margin-right: 0;
   margin-top: 10px;
@@ -123,27 +115,4 @@ a {
   margin-right: 3px;
 }
 
-.badgecheckbox{
-    line-height: 1.42857;
-    font-weight: 400!important;
-    font-style: normal;
-    -webkit-font-smoothing: antialiased;
-    color: #707070;
-    font-family: source-sans-pro;
-    list-style: none;
-    font-size: 0;
-    box-sizing: inherit;
-    display: inline-block;
-    vertical-align: top;
-    padding-right: 15px;
-    width: 33px;
-    height: 23px;
-}
-
-.primeCheckbox{
-    width: 14px;
-    height: 14px;
-    margin: 4px 0 0;
-    line-height: normal;
-}
 

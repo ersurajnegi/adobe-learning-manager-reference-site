@@ -46,6 +46,7 @@ import React from "react";
 const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
 const VIRTUAL_CLASSROOM = "Virtual Classroom";
+const BLENDED = "Blended"
 
 const PrimeInstancePage = () => {
   const [trainingId] = useState(() => {
@@ -75,8 +76,9 @@ const PrimeInstancePage = () => {
     return loResources.every((loResource) => isClassroomOrVC(loResource));
   };
 
-  const isCrVcCourse =
-    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (training.loType===COURSE && activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources));
+  const showLocationAndInstructor =
+    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (training.loType===COURSE && activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) || training.loFormat === BLENDED;
+
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -92,7 +94,7 @@ const PrimeInstancePage = () => {
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
           
-          if (isCrVcCourse) {
+          if (showLocationAndInstructor) {
             let [location, instructorsName] =
               getInstanceLocationAndInstructorsName(
                 instance.loResources,
@@ -118,7 +120,7 @@ const PrimeInstancePage = () => {
               }
             }
           } else {
-            // for Activity/SP/Blended Delivery Types
+            // for Activity/SP Delivery Types
             item.completionDate = instance.completionDeadline;
           }
 
@@ -245,7 +247,7 @@ const PrimeInstancePage = () => {
                       </span>
                     </div>
 
-                    {isCrVcCourse ? (
+                    {showLocationAndInstructor ? (
                       <>
                       {/* Starting date for CR/VCR Course */}
                         <div
@@ -327,12 +329,12 @@ const PrimeInstancePage = () => {
                 </div>
 
                 {/* Instances list */}
-                {isCrVcCourse ? (
+                {showLocationAndInstructor ? (
                   <ul className={styles.instanceList}>
                     {list!.map((item: any) => (
                       <PrimeInstanceItem
                         key={item.id}
-                        isCrVcCourse={isCrVcCourse}
+                        showLocationAndInstructor={showLocationAndInstructor}
                         name={item.name}
                         format={item.format}
                         startDate={item.startDate}
@@ -356,7 +358,7 @@ const PrimeInstancePage = () => {
                       <PrimeInstanceItem
                         key={item.id}
                         name={item.name}
-                        isCrVcCourse={isCrVcCourse}
+                        showLocationAndInstructor={!showLocationAndInstructor}
                         format={item.format}
                         completionDate={item.completionDate}
                         enrollByDate={item.enrollByDate}
@@ -421,7 +423,9 @@ const getInstanceLocationAndInstructorsName = (
     }
 
     if (resource.instructorNames?.length) {
-      instructorNames.add(resource.instructorNames);
+      resource.instructorNames.forEach(function(name) {
+        instructorNames.add(name);
+      });
     }
   });
   return [Array.from(location), Array.from(instructorNames)];

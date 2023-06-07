@@ -56,16 +56,6 @@ export interface PrimeAccount {
   timeZones: PrimeTimeZone[];
   uiLocales: PrimeLocalizationMetadata[];
   enableECommerce: boolean;
-  prlCriteria?: PRLCriteria;
-}
-export interface PRLCriteria {
-  enabled: boolean;
-  products: PRLCriteriaAttributes;
-  roles: PRLCriteriaAttributes;
-}
-export interface PRLCriteriaAttributes {
-  enabled: boolean;
-  levelsEnabled: boolean;
 }
 
 export interface PrimeAccountTerminology {

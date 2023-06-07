@@ -334,7 +334,7 @@ const PrimeInstancePage = () => {
                     {list!.map((item: any) => (
                       <PrimeInstanceItem
                         key={item.id}
-                        showLocationAndInstructor={showLocationAndInstructor}
+                        showLocationAndInstructor={true}
                         name={item.name}
                         format={item.format}
                         startDate={item.startDate}
@@ -358,7 +358,7 @@ const PrimeInstancePage = () => {
                       <PrimeInstanceItem
                         key={item.id}
                         name={item.name}
-                        showLocationAndInstructor={!showLocationAndInstructor}
+                        showLocationAndInstructor={false}
                         format={item.format}
                         completionDate={item.completionDate}
                         enrollByDate={item.enrollByDate}

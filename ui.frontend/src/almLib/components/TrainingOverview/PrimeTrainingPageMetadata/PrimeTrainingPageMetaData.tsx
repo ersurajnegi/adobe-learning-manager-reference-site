@@ -982,11 +982,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     </p>
   );
 
+  const pendingApprovalText = (
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      {formatMessage({
+        id:"alm.overview.pending.approval",
+      })}
+    </p>
+  );
+
   const showEnrollmentInfoText = () => {
     if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
       return (
         <>
-          {enrollmentDisabledInfoText}
+          {pendingApprovalText}
           {navigateToEnrolledInstance}
         </>
       );
@@ -1028,7 +1036,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const pendingApprovalMssgId = () => {
-    if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
+    if(hasSingleActiveInstance(training)){
+      return "alm.overview.manager.approval.pending.singleInstance";
+    }else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
       return "alm.overview.manager.approval.pending.deadline.passed";
     } else if (trainingInstance.state === RETIRED) {
       return "alm.overview.manager.approval.pending.instance.retired";

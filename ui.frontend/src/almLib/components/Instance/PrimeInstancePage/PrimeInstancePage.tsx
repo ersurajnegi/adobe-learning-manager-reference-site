@@ -420,6 +420,9 @@ const getInstanceLocationAndInstructorsName = (
     } else if (resource.room?.roomName) {
       location.add(resource.room.roomName);
     }
+    else if(resource.roomLocation){
+      location.add(resource.roomLocation);
+    }
     else if (resource.location) {
       location.add(resource.location);
     }

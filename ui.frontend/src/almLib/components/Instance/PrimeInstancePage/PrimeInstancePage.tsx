@@ -76,8 +76,10 @@ const PrimeInstancePage = () => {
     return loResources.every((loResource) => isClassroomOrVC(loResource));
   };
 
-  const showLocationAndInstructor =
-    training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || (training.loType===COURSE && activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) || training.loFormat === BLENDED;
+  const showLocationAndInstructor = training.loType === COURSE && 
+    (training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || 
+    (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) || 
+    training.loFormat === BLENDED);
 
 
   useEffect(() => {

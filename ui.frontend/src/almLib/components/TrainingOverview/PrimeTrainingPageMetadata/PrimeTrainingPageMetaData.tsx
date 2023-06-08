@@ -36,9 +36,11 @@ import {
   PrimeLoInstanceSummary,
 } from "../../../models/PrimeModels";
 import {
+  ACTIVITY,
   ADD_TO_CART,
   ADOBE_COMMERCE,
   CERTIFICATION,
+  CLASSROOM,
   COMPLETED,
   COURSE,
   ENROLL,
@@ -49,6 +51,7 @@ import {
   PREVIEW,
   RETIRED,
   STARTED,
+  VIRTUAL_CLASSROOM,
   WAITING,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
@@ -354,6 +357,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment)) {
+        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
+          return;
+        }
         playerHandler(newEnrollment);
       }
     } catch (e) {}
@@ -496,9 +502,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if (isFirstModuleCrOrVc()) {
-      return;
-    }
     if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
@@ -1047,12 +1050,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
+  const hasContentModule = () => {
+    return coreContentModules && coreContentModules[0];
+  };
+
+  const isLpOrCert = () => {
+    return training.subLOs && training.subLOs[0];
+  };
+
+  const isFirstResourceType = (type: string) => {
+    return (
+      (hasContentModule() && coreContentModules[0].resourceType === type) ||
+      (isLpOrCert() &&
+        training.subLOs[0].instances[0].loResources[0].resourceType === type)
+    );
+  };
+
   const isFirstModuleCrOrVc = () => {
     return (
-      coreContentModules &&
-      coreContentModules[0] &&
-      (coreContentModules[0].resourceType === "Classroom" ||
-        coreContentModules[0].resourceType === "Virtual Classroom")
+      isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM)
     );
   };
 

@@ -31,14 +31,16 @@ export const useFilter = () => {
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
   );
-  // var queryParams = getQueryParamsFromUrl();
-  //   if (queryParams.isEmber === "true"){
-  //     var ret_uri = convertUrltoReact(queryParams);
-  //     console.log('emberRoute detected');
-  //     queryParams = {...queryParams , ...ret_uri};
-  //     window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
+  ///------------ Handling Ember URI conversion ------------
+  var queryParams = getQueryParamsFromUrl();
+    if (queryParams.isEmber === "true"){
+      var ret_uri = convertUrltoReact(queryParams);
+      console.log('emberRoute detected');
+      queryParams = {...queryParams , ...ret_uri};
+      window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
 
-  //   }
+    }
+  //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
 

@@ -143,7 +143,7 @@ const PrimeCatalogContainer = (props: any) => {
               </h1>
               {filtersButtonForMobileHTML}
               {!isTeamsApp && searchContainerHTML}
-            </div>
+            </div>  
             {props.description && (
               <div className={styles.catalogDescription} tabIndex={0}>
                 {props.description}

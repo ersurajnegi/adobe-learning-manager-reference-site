@@ -42,7 +42,6 @@ const DEFAULT_SEARCH_INCLUDE =
 
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
-  isTeamsApp = getALMConfig().isTeamsApp;
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -74,8 +73,8 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = snippetType;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["language"] = this.isTeamsApp
-        ? getBrowserLocale()
+      params["language"] = getALMConfig().useConfigLocale
+        ? getALMConfig().locale
         : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
     }
     const response = await RestAdapter.get({

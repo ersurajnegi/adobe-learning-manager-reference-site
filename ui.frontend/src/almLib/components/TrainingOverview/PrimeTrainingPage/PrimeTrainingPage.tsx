@@ -248,7 +248,7 @@ const PrimeTrainingPage = (props: any) => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
         <div className={styles.backgroundPage}>
-          {!getALMConfig().isTeamsApp && <ALMBackButton />}
+          {!getALMConfig().hideBackButton && <ALMBackButton />}
           <PrimeTrainingOverviewHeader
             format={training.loFormat}
             color={color}

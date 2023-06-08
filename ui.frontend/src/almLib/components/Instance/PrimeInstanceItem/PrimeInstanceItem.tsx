@@ -63,20 +63,9 @@ const PrimeInstanceItem = (props: any) => {
 
   const getInstanceName = () => {
     return (
-      <>
-        {getALMConfig().isTeamsApp ? (
-          <a className={styles.instanceName} onClick={selectHandler}>
-            {name}
-          </a>
-        ) : (
-          <a
-            className={styles.instanceName}
-            onClick={selectHandler}
-          >
-            {name}
-          </a>
-        )}
-      </>
+      <a className={styles.instanceName} onClick={selectHandler}>
+        {name}
+      </a>
     );
   };
 

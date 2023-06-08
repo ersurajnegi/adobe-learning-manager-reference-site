@@ -138,14 +138,14 @@ const PrimeCatalogContainer = (props: any) => {
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-              <h1 className={styles.label}>
+               <h1 className={styles.label} tabIndex={0}>
                 {props.heading ? props.heading : defaultCatalogHeading}
               </h1>
               {filtersButtonForMobileHTML}
               {!isTeamsApp && searchContainerHTML}
             </div>
             {props.description && (
-              <div className={styles.catalogDescription}>
+              <div className={styles.catalogDescription} tabIndex={0}>
                 {props.description}
               </div>
             )}
@@ -156,6 +156,7 @@ const PrimeCatalogContainer = (props: any) => {
             <div
               className={listContainerCss}
               aria-hidden={showFiltersOnMobile ? "true" : "false"}
+              
             >
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />

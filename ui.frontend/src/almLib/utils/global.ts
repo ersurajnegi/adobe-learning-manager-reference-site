@@ -117,7 +117,6 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   } = {};
   
   const currentUrl = getWindowObject().location;
-  console.log('------------' , currentUrl)
   const pathname = currentUrl.pathname.indexOf(pagePath) > -1
       ? currentUrl.pathname
       : currentUrl.hash;
@@ -207,8 +206,8 @@ export function updateURLParams(params: any) {
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
 
-  window.parent.postMessage({"data":JSON.stringify(convertUrlToEmber()), "origin" : window.origin , 'href' : newurl} , "*");
-  // console.log('messageSent by 9bit')
+  window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
+
 }
 
 export const getALMAccount = async () => {

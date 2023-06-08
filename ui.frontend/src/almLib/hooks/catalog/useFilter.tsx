@@ -23,6 +23,7 @@ import {
   UpdateFiltersEvent,
 } from "../../utils/filters";
 import { getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
+import { convertJsonToUri, convertUrltoReact } from "../../utils/urlConv";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -30,7 +31,14 @@ export const useFilter = () => {
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
   );
-  
+  // var queryParams = getQueryParamsFromUrl();
+  //   if (queryParams.isEmber === "true"){
+  //     var ret_uri = convertUrltoReact(queryParams);
+  //     console.log('emberRoute detected');
+  //     queryParams = {...queryParams , ...ret_uri};
+  //     window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
+
+  //   }
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
 
@@ -73,6 +81,8 @@ export const useFilter = () => {
 
   useEffect(() => {
     const queryParams = getQueryParamsFromUrl();
+
+
     const getFilters = async () => {
       try {
         const filters = await APIServiceInstance.getFilters();
@@ -82,10 +92,11 @@ export const useFilter = () => {
         console.log(error);
       }
     };
-    getFilters();
-    //update state merged with filters in url
-    const updatedFilters = { ...filtersFromState, ...queryParams };
+    
+    getFilters();   
+    const updatedFilters = { ...filtersFromState, ...queryParams  };
     dispatch(updateFiltersOnLoad(updatedFilters));
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

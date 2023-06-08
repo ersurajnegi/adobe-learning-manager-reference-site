@@ -1,10 +1,10 @@
-const MAP = {
+const MAP_Ember = {
     "skillLevel": {
         "1" : "beginnerSelected=true",
         "2" : "intermediateSelected=true",
         "3" : "advancedSelected=true"
     },
-    "status" :{
+    "learnerState" :{
         "enrolled" : "enrolledSelected=true",
         "completed" : "completedSelected=true",
         "started" : "notenrolledSelected=true",
@@ -17,7 +17,7 @@ const MAP = {
         "Virtual+Classroom": "virtualClassroomSelected=true" ,
         "Classroom" : "classroomSelected=true"
     },
-    "loType" : {
+    "loTypes" : {
         "course" : "courseSelected=true",
         "learningProgram" : "lpsSelected=true",
         "jobAid" : "jobAidsSelected=true",
@@ -27,19 +27,126 @@ const MAP = {
         "0-1800" : "shortDurationSelected=true",
         "1801-7200" : "mediumDurationSelected=true",
         "7201-3600000" : "longDurationSelected=true",
-    }
-  
-}
+    },
+    "tagName" : "selectedTags=",
 
+  
+} as any;
+
+const MAP_React ={
+    "skillLevel": {
+        "1" : "beginnerSelected",
+        "2" : "intermediateSelected",
+        "3" : "advancedSelected"
+    },
+    "learnerState" :{
+        "enrolled" : "enrolledSelected",
+        "completed" : "completedSelected",
+        "started" : "notenrolledSelected",
+        "notenrolled" : "notenrolled"
+    },
+    "loFormat" :{
+        "Activity" : "activitySelected",
+        "Blended": "blendedSelected",
+        "Self+Paced" : "selfPacedSelected",
+        "Virtual+Classroom": "virtualClassroomSelected" ,
+        "Classroom" : "classroomSelected"
+    },
+    "loTypes" : {
+        "course" : "courseSelected",
+        "learningProgram" : "lpsSelected",
+        "jobAid" : "jobAidsSelected",
+        "certification" : "certificationsSelected",
+    },
+    "duration" :{
+        "0-1800" : "shortDurationSelected",
+        "1801-7200" : "mediumDurationSelected",
+        "7201-3600000" : "longDurationSelected",
+    },
+} as any;
 export function convertUrlToEmber(){
     var url = new URL(window.location.href); 
     var paramsList = url.search.split("&");
+    var dataMap = {} as any;
+    if (paramsList.length === 0) {
+        return "";
+    }
     for (let i = 0; i < paramsList.length; i++) {
         paramsList[i] = decodeURIComponent( decodeURIComponent(paramsList[i]) );
-      }
+        var tempStorage = paramsList[i].split("=");
+        if (tempStorage[1] === undefined) {
+            continue;
+        }
+        dataMap[tempStorage[0]] = tempStorage[1].split(",");
+    }
+    var str = "";
+    for (const key in dataMap) {
+        var newKey = key.replace(/\?/g,'').toString();
+        for (const iterator of dataMap[key]) {
+            if (MAP_Ember[newKey] === undefined) {
+                continue;
+            }
+            if (MAP_Ember[newKey][iterator] === undefined) {
+                continue;
+            }
+            str += MAP_Ember[newKey][iterator] + "&";
+        }
+        
+
+    }
     
-    console.log(paramsList);
-    return "";
+    
+    
+   
+    return  str;
 }
+export function convertJsonToUri( obj : any){
+    var str = "";
+    for (const key in obj) {
+        str += key + "=" + obj[key] + "&";
+    }
+    return str;
+}
+export function convertUrltoReact( params : any){
+    var keys = Object.keys(params);
+    
+    var dataMap = {} as any;
+    for (const key of keys) {
+        
+        var temp = findKeysByValue(MAP_React , key)[0];
+        if (temp === undefined) { continue; }
+        var [ field , value ] = temp.split(".");
+        if (dataMap[field] === undefined) { 
+            dataMap[field] = [];
+        }
+        dataMap[field].push(value);
+    }
+    // console.log("vals" ,dataMap);
+    for (const key in dataMap) {
+        dataMap[key] = dataMap[key].toString();
+    }
+    return dataMap;
+} ;
+
+function findKeysByValue(obj: any, value: any): string[] {
+  const keys: string[] = [];
+
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      const val = obj[key];
+
+      if (val === value) {
+        keys.push(key);
+      } else if (typeof val === 'object') {
+        const nestedKeys = findKeysByValue(val as any, value);
+        keys.push(...nestedKeys.map((nestedKey) => `${key}.${nestedKey}`));
+      }
+    }
+  }
+
+  return keys;
+}
+
+
 
 

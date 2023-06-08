@@ -188,7 +188,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const shareHandler = () => {
-    if (getALMConfig().isTeamsApp) {
+    if (getALMConfig().handleShareExternally) {
       return almTrainingShareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
@@ -214,7 +214,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           {GetTranslation("alm.text.share")}
         </button>
         {!showShareMenu && (
-          <button className={getALMConfig().isTeamsApp ? `${styles.disableShareInTeamsMobile}` : `${styles.share}`} onClick={shareHandler}>
+          <button
+            className={
+              getALMConfig().handleShareExternally
+                ? `${styles.disableShareInTeamsMobile}`
+                : `${styles.share}`
+            }
+            onClick={shareHandler}
+          >
             <span aria-hidden="true" className={styles.xshareIcon}>
               <Reply />
             </span>

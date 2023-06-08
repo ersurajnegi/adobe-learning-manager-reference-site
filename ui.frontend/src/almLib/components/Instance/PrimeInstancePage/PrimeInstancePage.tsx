@@ -73,7 +73,7 @@ const PrimeInstancePage = () => {
   // const { updateBookMark } = useTrainingPage(trainingId);
 
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
-    return loResources.every((loResource) => isClassroomOrVC(loResource));
+    return loResources?.every((loResource) => isClassroomOrVC(loResource));
   };
 
   const showLocationAndInstructor = training.loType === COURSE && 

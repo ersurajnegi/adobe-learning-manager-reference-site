@@ -645,20 +645,26 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const hasResource = () => {
+  const childLpHasResource = () => {
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      subLOs.map((item) => {
-        if (item.supplementaryResources?.length) {
+      let displayChildLpResources = subLOs.some((item) => {
+        //when the sub LO is a learing program only then we show the resources from a sub LO
+        if (
+          item.loType === "learningProgram" &&
+          item.supplementaryResources?.length
+        ) {
           return true;
         }
       });
+      return displayChildLpResources;
     }
     return false;
   };
 
   const showJobAids = training.supplementaryLOs?.length;
-  const showResource = training.supplementaryResources?.length || hasResource();
+  const showResource =
+    training.supplementaryResources?.length || childLpHasResource();
   const canUnenroll =
     (enrollment &&
       training.unenrollmentAllowed &&
@@ -923,6 +929,18 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
       } else {
         return <span className={styles.subtleText}>{item.name}</span>;
+      }
+    });
+  };
+
+  const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
+    //if LP has resources don't render resources from child lp
+    if (training?.supplementaryResources?.length) {
+      return;
+    }
+    subLOs?.map((loItem: any) => {
+      if (loItem.lotype === "learningProgram") {
+        renderResources(loItem);
       }
     });
   };
@@ -1530,7 +1548,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               </label>
               <div>
                 {renderResources(training)}
-                {subLOs ? subLOs.map((loItem) => renderResources(loItem)) : ""}
+                {renderResourcesFromChildLP(training)}
               </div>
             </div>
           </div>

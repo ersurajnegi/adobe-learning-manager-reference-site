@@ -24,6 +24,7 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
+import { WAITING } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
@@ -84,6 +85,7 @@ export const useTrainingPage = (
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
+  const [waitlistPosition, setWaitlistPosition] = useState("");
   const dispatch = useDispatch();
 
   const [
@@ -155,6 +157,23 @@ export const useTrainingPage = (
       getSummary();
     }
   }, [trainingInstance]);
+
+  const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string;}) => {
+    try {
+      let response = await RestAdapter.ajax({
+        url: `${baseApiUrl}/enrollments/${enrollmentId}/waitlistPosition`,
+        method: "GET",
+        headers: headers,
+      });
+
+      if(response){
+        setWaitlistPosition(response as string);
+      }
+      
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   const enrollmentHandler = useCallback(
     async ({
@@ -285,6 +304,10 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
       getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
+      
+      if(trainingInstance.enrollment.state === WAITING){
+        getWaitlistPosition({enrollmentId: trainingInstance.enrollment.id});
+      }
     }
   }, [trainingInstance]);
 
@@ -671,7 +694,8 @@ export const useTrainingPage = (
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    waitlistPosition
   };
   //date create, published, duration
 };

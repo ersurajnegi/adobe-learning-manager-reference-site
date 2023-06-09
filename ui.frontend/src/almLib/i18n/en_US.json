@@ -208,6 +208,7 @@
   "alm.community.post.poll.voteLabel": "vote",
   "alm.overview.seatsAvailable": "Seats Available : {x}",
   "alm.overview.waitlist": "You are on waitlist",
+  "alm.overview.waitlist.position": "You are on waitlist no. ",
   "alm.overview.to.be.waitlisted": "You will be placed on the waitlist",
   "alm.overview.waitlist.change.instance": "Change Instance >",
   "alm.module.prework": "(Prework)",

@@ -95,7 +95,8 @@ const PrimeTrainingPage = (props: any) => {
     updateCertificationProofUrl,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    waitlistPosition
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const { formatMessage, locale } = useIntl();
@@ -485,6 +486,7 @@ const PrimeTrainingPage = (props: any) => {
                 alternateLanguages={alternateLanguages}
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
+                waitlistPosition={waitlistPosition}
               />
             </div>
           </div>

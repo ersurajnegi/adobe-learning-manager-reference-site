@@ -120,6 +120,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
+  waitlistPosition: string;
 }> = ({
   trainingInstance,
   skills,
@@ -138,6 +139,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   alternateLanguages,
   updateRating,
   updateBookMark,
+  waitlistPosition
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -300,9 +302,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     enrollment && enrollment.state === WAITING ? (
       <p className={`${styles.label} ${styles.centerAlign}`}>
         {formatMessage({
-          id: `alm.overview.waitlist`,
+          id: `alm.overview.waitlist.position`,
         })}
-      </p>
+        {waitlistPosition}
+      </p> 
     ) : (
       ""
     );
@@ -1605,7 +1608,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                     {DEFAULT_USER_SVG()}
                   </span>
                   <div className={styles.innerContainer}>
-                    <p className={styles.authorName}>{legacyAuthorName}</p>
+                    <p className={styles.subtleText}>{legacyAuthorName}</p>
                   </div>
                 </div>
               );

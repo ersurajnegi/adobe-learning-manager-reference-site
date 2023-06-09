@@ -62,6 +62,7 @@ const PrimeCatalogSearch: React.FC<{
   const searchChangedHandler = (event: any) => {
     if (event.key === "Enter") {
       handleSearch(state);
+      handleClickOutside(event);
     }
   };
 

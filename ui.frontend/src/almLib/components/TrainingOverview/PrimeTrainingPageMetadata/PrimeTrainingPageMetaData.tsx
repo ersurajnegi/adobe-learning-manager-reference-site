@@ -648,7 +648,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const childLpHasResource = () => {
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      let displayChildLpResources = subLOs.some((item) => {
+      subLOs.some((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
           item.loType === "learningProgram" &&
@@ -657,7 +657,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           return true;
         }
       });
-      return displayChildLpResources;
     }
     return false;
   };

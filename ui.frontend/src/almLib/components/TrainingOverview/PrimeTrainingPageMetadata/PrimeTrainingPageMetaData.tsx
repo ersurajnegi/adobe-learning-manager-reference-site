@@ -259,7 +259,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     (!isInstanceSwitchEnabled &&
       !isMultiEnrollmentEnabled &&
       primaryEnrollment &&
-      primaryEnrollment?.loInstance.id !== trainingInstance.id) ||
+      primaryEnrollment?.loInstance.id !== trainingInstance.id &&
+      !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
 
   const seatsAvailableText = trainingInstance.seatLimit ? (

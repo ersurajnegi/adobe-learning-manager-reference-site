@@ -1084,11 +1084,22 @@ const PrimeTrainingPageMetaData: React.FC<{
     return training.subLOs && training.subLOs[0];
   };
 
+  const hasFirstSubLoAsLP = () => {
+    return training.subLOs[0].loType === "learningProgram";
+  };
+
+  const getModuleTypeOfFirstSubLo = () => {
+    let firstLoInstance = training.subLOs[0].instances[0];
+    if (hasFirstSubLoAsLP()) {
+      firstLoInstance = firstLoInstance.subLoInstances[0];
+    }
+    return firstLoInstance.loResources[0].resourceType;
+  };
+
   const isFirstResourceType = (type: string) => {
     return (
-      (hasContentModule() && coreContentModules![0].resourceType === type) ||
-      (isLpOrCert() &&
-        training.subLOs[0].instances[0].loResources[0].resourceType === type)
+      (hasContentModule() && coreContentModules[0].resourceType === type) ||
+      (isLpOrCert() && type === getModuleTypeOfFirstSubLo())
     );
   };
 

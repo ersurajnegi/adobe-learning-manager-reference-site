@@ -97,7 +97,7 @@ const PrimeCourseOverview: React.FC<{
     learningObjectResources: PrimeLearningObjectResource[]
   ) => {
     let duration = 0;
-    learningObjectResources.forEach((learningObjectResource) => {
+    learningObjectResources?.forEach((learningObjectResource) => {
       const resource = filteredResource(learningObjectResource, locale);
       const resDuration =
         resource.authorDesiredDuration || resource.desiredDuration || 0;
@@ -129,12 +129,12 @@ const PrimeCourseOverview: React.FC<{
 
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   useEffect(() => {
-    if (preWorkResources.length) {
+    if (preWorkResources?.length) {
       setPreWorkDuration(getDuration(preWorkResources));
     }
   }, [locale, preWorkResources]);
 
-  const showTestout = testOutResources.length !== 0;
+  const showTestout = testOutResources?.length !== 0;
   const showTabs = showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
   const filterNotesByModuleName = (notesList: PrimeNote[]) => {
@@ -189,7 +189,7 @@ const PrimeCourseOverview: React.FC<{
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
-          {preWorkResources.length > 0 && (
+          {preWorkResources?.length > 0 && (
             <>
               <div className={styles.overviewcontainer}>
                 <header role="heading" className={styles.header} aria-level={2}>

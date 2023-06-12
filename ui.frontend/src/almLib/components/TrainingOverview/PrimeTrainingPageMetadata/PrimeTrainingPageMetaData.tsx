@@ -568,7 +568,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showEnrollmentCount =
     !enrollment && enrollmentCount !== undefined ? true : false;
 
-  const showBadges = !enrollment && badge?.badgeUrl;
+  const showBadges = enrollment && badge?.badgeUrl;
 
   const showAuthors =
     showAuthorInfo === "true" &&
@@ -583,10 +583,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   //   training.enrollment &&
   //   showEnrollDeadline === "true" &&
   //   (completionDeadline || unenrollmentDeadline);
-  const showEnrollmentDeadline =
-    (!primaryEnrollment ||
-      isInstanceSwitchEnabled ||
-      isMultiEnrollmentEnabled) &&
+  const showEnrollmentDeadline = !enrollment &&
     trainingInstance.enrollmentDeadline;
 
   const getUnenrollmentConfirmationString = () => {
@@ -829,7 +826,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let completionCount = training.loResourceCompletionCount;
 
     if (training.loType === COURSE) {
-      const totalCount = coreContentModules.length;
+      const totalCount = coreContentModules?.length;
       label = GetTranslationsReplaced(
         "alm.overview.course.minimum.criteria.label",
         {
@@ -869,9 +866,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       return value;
     }
     if (training.loType === COURSE) {
-      const totalCount = coreContentModules.length;
+      const totalCount = coreContentModules?.length;
       let completionCount = 0;
-      enrollment?.loResourceGrades.forEach(
+      enrollment?.loResourceGrades?.forEach(
         (item: PrimeLearningObjectResourceGrade) => {
           if (item.hasPassed) {
             completionCount += 1;
@@ -879,7 +876,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       );
 
-      value = `${completionCount}/${totalCount}`;
+      value = `${completionCount}/${totalCount || 0}`;
     }
     return value;
   }, [
@@ -1081,7 +1078,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isFirstResourceType = (type: string) => {
     return (
-      (hasContentModule() && coreContentModules[0].resourceType === type) ||
+      (hasContentModule() && coreContentModules![0].resourceType === type) ||
       (isLpOrCert() &&
         training.subLOs[0].instances[0].loResources[0].resourceType === type)
     );

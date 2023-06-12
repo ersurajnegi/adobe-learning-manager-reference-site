@@ -369,6 +369,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
+  // Need to update this later
+  const updateEnrollmentClickHandler = () => {
+    unEnrollmentHandler({ enrollmentId: primaryEnrollment.id })
+      .then(() => {
+        enrollmentClickHandler();
+      });
+  };
+  
   const instanceSwitchConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
@@ -426,7 +434,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      enrollmentClickHandler
+      updateEnrollmentClickHandler
     );
   };
 

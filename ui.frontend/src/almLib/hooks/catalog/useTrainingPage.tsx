@@ -215,6 +215,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //just to refresh the training data
           setRefreshTraining((prevState) => !prevState);
+          return true;
         }
       } catch (error) {
         almAlert(

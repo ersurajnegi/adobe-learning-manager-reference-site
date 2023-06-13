@@ -90,7 +90,7 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
-import { checkIfEnrollmentDeadlineNotPassed } from "../../../utils/instance";
+import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlineNotPassed } from "../../../utils/instance";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -338,10 +338,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const unEnrollmentClickHandler = async () => {
     try {
-      await unEnrollmentHandler({
+      const response = await unEnrollmentHandler({
         enrollmentId: enrollment.id,
       });
-      if (hasMultipleInstances) {
+      if (hasMultipleInstances && response) {
         viewAllInstanceHandler();
       }
     } catch (e) {}
@@ -671,11 +671,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showJobAids = training.supplementaryLOs?.length;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
+
+  const isUnenrollmentDeadlineNotPassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlineNotPassed(trainingInstance) : true;
+
   const canUnenroll =
-    (enrollment &&
-      training.unenrollmentAllowed &&
-      !(enrollment?.progressPercent === 100)) ||
-    isPendingApproval;
+    ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
+      isPendingApproval) && 
+      isUnenrollmentDeadlineNotPassed;
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;

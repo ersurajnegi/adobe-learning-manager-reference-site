@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import { updateCatalogsFilter, updateFiltersOnLoad } from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -33,17 +33,11 @@ export const useFilter = () => {
   );
   ///------------ Handling Ember URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
-    if (queryParams.isEmber === "true"){
-      var ret_uri = convertUrltoReact(queryParams);
-      console.log('emberRoute detected');
-      console.log('paramsBefore' , queryParams)
-      queryParams = {...queryParams ,...ret_uri};
-      console.log('paramsAfter' , queryParams)
-      console.log(window.location.search)
-      updateURLParams(queryParams)
-      //window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
+      queryParams  = convertUrltoReact(queryParams);
+  
       
-    }
+      window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
+      updateURLParams(queryParams)  
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();

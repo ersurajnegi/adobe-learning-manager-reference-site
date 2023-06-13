@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { JsonApiResponse, PrimeLearningObject } from "../models";
+import { JsonApiResponse, PrimeLearningObject, PrimeUserBadge } from "../models";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { QueryParams } from "../utils/restAdapter";
 
@@ -43,4 +43,8 @@ export default interface ICustomHooks {
   addProductToCart(
     sku: string
   ): Promise<{ items: any; totalQuantity: Number; error: any }>;
+  getUsersBadges(
+    userId: string,
+    params: QueryParams
+  ): Promise<PrimeUserBadge[] | undefined>;
 }

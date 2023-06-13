@@ -40,6 +40,7 @@ import {
 } from "./ALMCustomHooks";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
+import { PrimeUserBadge } from "../models";
 
 const CART_ID = "CART_ID";
 const COMMERCE_FILTERS = "COMMERCE_FILTERS";
@@ -496,6 +497,15 @@ class CommerceCustomHooks implements ICustomHooks {
         error: [error?.message],
       };
     }
+  }
+  async getUsersBadges(
+    userId: string,
+    params: QueryParams
+  ): Promise<PrimeUserBadge[] | undefined> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getUsersBadges(userId, params);
+    }
+    return;
   }
 }
 

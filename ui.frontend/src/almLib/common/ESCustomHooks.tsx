@@ -28,6 +28,7 @@ import {
 } from "./ALMCustomHooks";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
+import { PrimeUserBadge } from "../models";
 
 interface ISortMap {
   date: string;
@@ -225,6 +226,15 @@ class ESCustomHooks implements ICustomHooks {
   async addProductToCart(sku: string) {
     const defaultCartValues = { items: [], totalQuantity: 0, error: null };
     return { ...defaultCartValues, error: true };
+  }
+  async getUsersBadges(
+    userId: string,
+    params: QueryParams
+  ): Promise<PrimeUserBadge[] | undefined> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getUsersBadges(userId, params);
+    }
+    return;
   }
 }
 

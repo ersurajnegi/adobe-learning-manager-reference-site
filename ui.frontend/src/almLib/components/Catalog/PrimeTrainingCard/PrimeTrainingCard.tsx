@@ -208,12 +208,13 @@ const PrimeTrainingCard: React.FC<{
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
           onClick={
-            guest
+            guest 
               ? () => {
                   navigateToLogin(signUpURL, training.id, almDomain);
                 }
               : cardClickHandler
           }
+          onFocusCapture={onMouseEnterHandler}
           tabIndex={0}
           aria-label={name}
         >

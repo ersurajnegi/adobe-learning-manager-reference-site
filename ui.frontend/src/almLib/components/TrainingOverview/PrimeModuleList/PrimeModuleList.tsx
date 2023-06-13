@@ -15,6 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
+import { PREWORK, TESTOUT } from "../../../utils/constants";
 import { getEnrollment } from "../../../utils/hooks";
 import { arePrerequisiteEnforcedAndCompleted } from "../../../utils/overview";
 import { PrimeModuleItem } from "../PrimeModuleItem";
@@ -62,6 +63,10 @@ const PrimeModuleList: React.FC<{
     }
     const loResourceGrades = enrollment.loResourceGrades;
     
+    if(loResource.loResourceType === TESTOUT || loResource.loResourceType === PREWORK){
+      return false;
+    }
+
     if (index === 0) {
       return false;
     }

@@ -139,7 +139,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   alternateLanguages,
   updateRating,
   updateBookMark,
-  waitlistPosition
+  waitlistPosition,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -305,7 +305,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           id: `alm.overview.waitlist.position`,
         })}
         {waitlistPosition}
-      </p> 
+      </p>
     ) : (
       ""
     );
@@ -371,12 +371,11 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   // Need to update this later
   const updateEnrollmentClickHandler = () => {
-    unEnrollmentHandler({ enrollmentId: primaryEnrollment.id })
-      .then(() => {
-        enrollmentClickHandler();
-      });
+    unEnrollmentHandler({ enrollmentId: primaryEnrollment.id }).then(() => {
+      enrollmentClickHandler();
+    });
   };
-  
+
   const instanceSwitchConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
@@ -591,8 +590,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   //   training.enrollment &&
   //   showEnrollDeadline === "true" &&
   //   (completionDeadline || unenrollmentDeadline);
-  const showEnrollmentDeadline = !enrollment &&
-    trainingInstance.enrollmentDeadline;
+  const showEnrollmentDeadline =
+    !enrollment && trainingInstance.enrollmentDeadline;
 
   const getUnenrollmentConfirmationString = () => {
     if (isMultiEnrollmentEnabled && hasMultipleInstances) {
@@ -653,9 +652,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const childLpHasResource = () => {
+    let displayResource: any = false;
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      subLOs.some((item) => {
+      displayResource = subLOs.map((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
           item.loType === "learningProgram" &&
@@ -665,7 +665,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       });
     }
-    return false;
+    return displayResource;
   };
 
   const showJobAids = training.supplementaryLOs?.length;
@@ -944,9 +944,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (training?.supplementaryResources?.length) {
       return;
     }
-    subLOs?.map((loItem: any) => {
-      if (loItem.lotype === "learningProgram") {
-        renderResources(loItem);
+    return subLOs?.map((loItem: any) => {
+      if (loItem.loType === "learningProgram") {
+        return renderResources(loItem);
       }
     });
   };
@@ -1014,7 +1014,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const pendingApprovalText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
       {formatMessage({
-        id:"alm.overview.pending.approval",
+        id: "alm.overview.pending.approval",
       })}
     </p>
   );
@@ -1065,9 +1065,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const pendingApprovalMssgId = () => {
-    if(hasSingleActiveInstance(training)){
+    if (hasSingleActiveInstance(training)) {
       return "alm.overview.manager.approval.pending.singleInstance";
-    }else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
+    } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
       return "alm.overview.manager.approval.pending.deadline.passed";
     } else if (trainingInstance.state === RETIRED) {
       return "alm.overview.manager.approval.pending.instance.retired";
@@ -1239,7 +1239,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             updateRating={updateRating}
             training={training}
             trainingInstance={trainingInstance}
-            loType = {training.loType}
+            loType={training.loType}
           />
         </div>
       )}
@@ -1590,7 +1590,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   defaultMessage: "Resources",
                 })}
               </label>
-              <div style={{display:"grid"}}>
+              <div style={{ display: "grid" }}>
                 {renderResources(training)}
                 {renderResourcesFromChildLP(training)}
               </div>

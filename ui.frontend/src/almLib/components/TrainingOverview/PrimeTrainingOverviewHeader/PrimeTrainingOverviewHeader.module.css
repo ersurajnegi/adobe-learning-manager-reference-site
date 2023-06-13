@@ -374,16 +374,33 @@ governing permissions and limitations under the License.
     fill: var(--prime-color-white);
     stroke: var(--prime-color-white);
   }
+
+  .breadcrumbParent {
+    display: flex;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    padding-left: 13px;
+    margin-bottom: 10px;
+  }
+  .breadcrumbLink {
+    color: var(--prime-color-black);
+    max-width: 135px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+  }
+  
+  .breadcrumbArrow {
+    color: var(--prime-color-black);
+    padding-right: 5px;
+  }
   .breadcrumbMobile {
     display: block;
   }
   .breadcrumbDesktop {
     display: none;
-  }
-  .breadcrumbParent {
-    display: block;
-    position: relative;
-    margin-left: 20px;
   }
   .breadcrumbLink {
     color: var(--prime-color-black);

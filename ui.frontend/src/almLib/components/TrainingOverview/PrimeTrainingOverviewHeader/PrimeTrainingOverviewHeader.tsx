@@ -42,6 +42,7 @@ import {
   COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
+  getEnrolledInstancesCount,
   getLoId,
   getLoName,
   getParentPathStack,
@@ -129,10 +130,25 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function copyURL() {
     let url = window.location.href;
+    let trainingOverviewPageUrl="";
+
     if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
-      url = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
+      trainingOverviewPageUrl = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
     }
-    navigator.clipboard.writeText(url);
+
+    const enrollmentCount = getEnrolledInstancesCount(training);
+    let instancePageUrl = trainingOverviewPageUrl.split(getALMConfig().trainingOverviewPath)[0] +
+      getALMConfig().instancePath +
+      "/trainingId/" +
+      training.id;
+
+    if(enrollmentCount === 1 || !hasMultipleInstances){
+      navigator.clipboard.writeText(trainingOverviewPageUrl);
+    }
+    else{
+      navigator.clipboard.writeText(instancePageUrl);
+    }
+
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
     setTimeout(() => {
@@ -188,7 +204,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const shareHandler = () => {
-    if (getALMConfig().isTeamsApp) {
+    if (getALMConfig().handleShareExternally) {
       return almTrainingShareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
@@ -214,7 +230,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           {GetTranslation("alm.text.share")}
         </button>
         {!showShareMenu && (
-          <button className={getALMConfig().isTeamsApp ? `${styles.disableShareInTeamsMobile}` : `${styles.share}`} onClick={shareHandler}>
+          <button
+            className={
+              getALMConfig().handleShareExternally
+                ? `${styles.disableShareInTeamsMobile}`
+                : `${styles.share}`
+            }
+            onClick={shareHandler}
+          >
             <span aria-hidden="true" className={styles.xshareIcon}>
               <Reply />
             </span>

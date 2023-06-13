@@ -85,7 +85,7 @@ const PrimeModuleList: React.FC<{
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
     >
-      {loResources.map((loResource, index) => (
+      {loResources?.map((loResource, index) => (
         <PrimeModuleItem
           loResource={loResource}
           key={loResource.id}

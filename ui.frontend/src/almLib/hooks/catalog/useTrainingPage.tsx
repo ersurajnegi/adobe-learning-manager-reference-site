@@ -24,7 +24,7 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { CERTIFICATION, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
+import { WAITING } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
@@ -48,12 +48,13 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
 
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
-  params: QueryParams = {}
+  params: QueryParams = {},
+  shouldSkipLOCalls: boolean = false
 ) => {
   const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(
     () =>
@@ -84,6 +85,7 @@ export const useTrainingPage = (
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
+  const [waitlistPosition, setWaitlistPosition] = useState("");
   const dispatch = useDispatch();
 
   const [
@@ -132,7 +134,10 @@ export const useTrainingPage = (
         });
       }
     };
-    getTrainingInstance();
+    if(!shouldSkipLOCalls){
+      getTrainingInstance();
+    }
+    
   }, [trainingId, instanceId, params.include, refreshTraining]);
 
   useEffect(() => {
@@ -148,10 +153,27 @@ export const useTrainingPage = (
       try {
       } catch (error) {}
     };
-    if (trainingInstance?.id) {
+    if (trainingInstance?.id && !shouldSkipLOCalls) {
       getSummary();
     }
   }, [trainingInstance]);
+
+  const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string;}) => {
+    try {
+      let response = await RestAdapter.ajax({
+        url: `${baseApiUrl}/enrollments/${enrollmentId}/waitlistPosition`,
+        method: "GET",
+        headers: headers,
+      });
+
+      if(response){
+        setWaitlistPosition(response as string);
+      }
+      
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   const enrollmentHandler = useCallback(
     async ({
@@ -282,12 +304,21 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
       getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
-      getNotes();
+      
+      if(trainingInstance.enrollment.state === WAITING){
+        getWaitlistPosition({enrollmentId: trainingInstance.enrollment.id});
+      }
     }
   }, [trainingInstance]);
+
+  useEffect(() => {
+    if (trainingInstance?.enrollment && !shouldSkipLOCalls){
+      getNotes();
+    }
+  }, [trainingInstance, refreshNotes])
   
   const launchPlayerHandler = useCallback(
-    async ({ id, moduleId, trainingInstanceId, isMultienrolled} = {}) => {
+    async ({ id, moduleId, trainingInstanceId, isMultienrolled, note_id, note_position} = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
@@ -295,7 +326,7 @@ export const useTrainingPage = (
       const loId = id || trainingId;
       let loInstanceId = instanceId || trainingInstance.id || trainingInstanceId ;
 
-      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled});
+      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled, note_id: note_id, note_position: note_position});
     },
     [trainingId]
   );
@@ -538,6 +569,9 @@ export const useTrainingPage = (
     if (response) {
       setNotes(response);
     }
+    else{
+      setNotes([]);
+    }
     try {
     } catch (error) {}
   };
@@ -660,7 +694,8 @@ export const useTrainingPage = (
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    waitlistPosition
   };
   //date create, published, duration
 };

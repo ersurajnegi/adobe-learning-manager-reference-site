@@ -273,10 +273,8 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   (training.instances!.findIndex((item) => item.id === training.enrollment.loInstance.id) === -1 ? true:false);
 }
 
-const storage = getALMObject().storage;
-
 const getParentPathStack=() => {
-  let parentPathString = storage.getItem("parentPath") || "";
+  let parentPathString = getALMObject().storage.getItem("parentPath") || "";
   if (!parentPathString) {
     return [];
   }
@@ -287,7 +285,7 @@ const pushToParentPathStack = (path: string) => {
 
   let parentPathStack = getParentPathStack();
   parentPathStack.push(path);
-  storage.setItem("parentPath", JSON.stringify(parentPathStack));
+  getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
   
 }
 
@@ -298,14 +296,14 @@ const popFromParentPathStack = (loId: string) => {
   while (parentPathStack.length > 0) {
     let item = parentPathStack.pop();
     if (item.startsWith(loId)) {
-      storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
       return;
     }
   }
 }
 
 const clearParentLoDetails = () => {
-  storage.removeItem("parentPath");
+  getALMObject().storage.removeItem("parentPath");
 }
 
 export {

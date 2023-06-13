@@ -57,7 +57,10 @@ export interface PrimeConfig {
     [key: string]: string;
   };
   themeData: PrimeThemeData;
-  isTeamsApp: boolean;
+  hideBackButton: boolean;
+  hideSearchInput: boolean;
+  handleShareExternally: boolean;
+  useConfigLocale: boolean;
 }
 
 export interface ALM {

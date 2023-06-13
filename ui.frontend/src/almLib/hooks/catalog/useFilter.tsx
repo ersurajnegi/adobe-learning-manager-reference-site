@@ -36,9 +36,13 @@ export const useFilter = () => {
     if (queryParams.isEmber === "true"){
       var ret_uri = convertUrltoReact(queryParams);
       console.log('emberRoute detected');
-      queryParams = {...queryParams , ...ret_uri};
-      window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
-
+      console.log('paramsBefore' , queryParams)
+      queryParams = {...queryParams ,...ret_uri};
+      console.log('paramsAfter' , queryParams)
+      console.log(window.location.search)
+      updateURLParams(queryParams)
+      //window.history.replaceState(null, "", window.location.search + convertJsonToUri(ret_uri));
+      
     }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);

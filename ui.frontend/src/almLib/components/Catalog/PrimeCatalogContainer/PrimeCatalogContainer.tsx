@@ -142,13 +142,10 @@ const PrimeCatalogContainer = (props: any) => {
                 {props.heading ? props.heading : defaultCatalogHeading}
               </h1>
               {filtersButtonForMobileHTML}
-<<<<<<< HEAD
-              {!isTeamsApp && searchContainerHTML}
-            </div>  
-=======
+
               {!hideSearchInput && searchContainerHTML}
             </div>
->>>>>>> staging_m38
+
             {props.description && (
               <div className={styles.catalogDescription} tabIndex={0}>
                 {props.description}

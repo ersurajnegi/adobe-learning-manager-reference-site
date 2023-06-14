@@ -116,7 +116,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     totalQuantity: Number;
     error: any;
   }>;
-  instanceSwitchHandler: Function;
+  updateEnrollmentHandler: Function;
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
@@ -132,7 +132,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler,
   launchPlayerHandler,
   addToCartHandler,
-  instanceSwitchHandler,
+  updateEnrollmentHandler,
   unEnrollmentHandler,
   jobAidClickHandler,
   isPreviewEnabled,
@@ -348,10 +348,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceSwitchClickHandler = () => {
-    instanceSwitchHandler({
+    const instanceEnrollList = {
+      enroll: {
+        [training.id]: trainingInstance.id,
+      },
+    };
+    updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      loInstanceId: trainingInstance.id,
-      loId: training.id,
+      instanceEnrollList: instanceEnrollList
     });
   };
 

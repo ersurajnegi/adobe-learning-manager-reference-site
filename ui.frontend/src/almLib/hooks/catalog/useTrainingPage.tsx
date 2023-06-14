@@ -246,21 +246,16 @@ export const useTrainingPage = (
     []
   );
 
-  const instanceSwitchHandler = useCallback(
-    async ({ enrollmentId, loInstanceId, loId, isSupplementaryLO = false }) => {
+  const updateEnrollmentHandler = useCallback(
+    async ({ enrollmentId, instanceEnrollList, isSupplementaryLO = false }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
-      const body = {
-        enroll: {
-          [loId]: loInstanceId,
-        },
-      };
 
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}enrollments?enrollmentId=${enrollmentId}`,
           method: "PATCH",
-          body: JSON.stringify(body),
+          body: JSON.stringify(instanceEnrollList),
           headers: headers,
         });
 
@@ -714,7 +709,7 @@ export const useTrainingPage = (
     isPreviewEnabled,
     enrollmentHandler,
     launchPlayerHandler,
-    instanceSwitchHandler,
+    updateEnrollmentHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,

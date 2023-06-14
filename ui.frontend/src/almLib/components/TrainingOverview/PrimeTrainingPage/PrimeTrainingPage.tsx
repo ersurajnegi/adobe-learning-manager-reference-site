@@ -79,7 +79,7 @@ const PrimeTrainingPage = (props: any) => {
     instanceSummary,
     enrollmentHandler,
     launchPlayerHandler,
-    instanceSwitchHandler,
+    updateEnrollmentHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
@@ -480,7 +480,7 @@ const PrimeTrainingPage = (props: any) => {
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
                 addToCartHandler={addToCartHandler}
-                instanceSwitchHandler={instanceSwitchHandler}
+                updateEnrollmentHandler={updateEnrollmentHandler}
                 jobAidClickHandler={jobAidClickHandler}
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}

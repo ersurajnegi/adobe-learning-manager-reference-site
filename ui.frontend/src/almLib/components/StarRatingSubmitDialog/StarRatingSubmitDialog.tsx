@@ -18,7 +18,8 @@ interface rating {
 }
 
 const StarRatingSubmitDialog = (props: rating) => {
-  const { ratingGiven, updateRating, trainingInstance, loType } = props;
+  const { ratingGiven, updateRating, trainingInstance, training, loType } =
+    props;
   const [submittedSuccessfully, setSubmittedSuccessfully] = useState(false);
   const [showElement, setShowElement] = useState(false);
   const [errorOnSubmit, setErrorOnSubmit] = useState(false);
@@ -39,6 +40,9 @@ const StarRatingSubmitDialog = (props: rating) => {
   }, [ratingGiven]);
 
   const handleSubmitHelper = async () => {
+    if (rating === ratingGiven) {
+      return;
+    }
     if (rating) {
       await updateRating(rating, trainingInstance.id);
       setSubmittedSuccessfully(true);
@@ -67,7 +71,8 @@ const StarRatingSubmitDialog = (props: rating) => {
     <div className={[styles.commonContainer, styles.submitRating].join(" ")}>
       <div className={styles.rateTheTrainingBlock}>
         <h3 className={styles.ratingHeading}>
-          {formatMessage({
+          {formatMessage(
+            {
               id: "alm.text.provideRating",
             },
             { training: GetTranslation(`alm.training.${props.loType}`, true) }

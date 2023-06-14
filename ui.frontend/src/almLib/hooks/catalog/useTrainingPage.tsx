@@ -467,6 +467,7 @@ export const useTrainingPage = (
           body: JSON.stringify(body),
           headers: headers,
         });
+        setRefreshTraining((prevState) => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);

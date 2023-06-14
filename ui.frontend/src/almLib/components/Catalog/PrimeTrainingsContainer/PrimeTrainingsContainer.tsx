@@ -74,7 +74,7 @@ const PrimeTrainingsContainer: React.FC<{
       )}
     </ul>
   ) : (
-    <p className={styles.noResults}>
+    <p className={styles.noResults} aria-live='polite'>
       {formatMessage({ id: "alm.catalog.no.result" })}
     </p>
   );

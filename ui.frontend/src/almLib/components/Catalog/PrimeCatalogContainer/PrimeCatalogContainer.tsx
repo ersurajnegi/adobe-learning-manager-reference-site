@@ -27,6 +27,8 @@ import { PrimeCatalogFilters } from "../PrimeCatalogFilters";
 import PrimeCatalogSearch from "../PrimeCatalogSearch/PrimeCatalogSearch";
 import { PrimeTrainingsContainer } from "../PrimeTrainingsContainer";
 import styles from "./PrimeCatalogContainer.module.css";
+import { closeSuggestionsList } from "../../../store/actions/search/actions";
+import { useDispatch } from "react-redux";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -46,6 +48,7 @@ const PrimeCatalogContainer = (props: any) => {
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
+  const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
@@ -153,7 +156,10 @@ const PrimeCatalogContainer = (props: any) => {
             )}
             {catalogAttributes?.showSearch === "true" && showingSearchHtml}
           </div>
-          <div className={styles.filtersAndListConatiner}>
+          <div className={styles.filtersAndListConatiner}
+          onFocus={
+            () => dispatch(closeSuggestionsList())
+          }>
             {filtersHtml}
             <div
               className={listContainerCss}

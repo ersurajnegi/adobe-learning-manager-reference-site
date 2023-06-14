@@ -88,7 +88,7 @@ const PrimeTrainingCard: React.FC<{
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
-    <p className={styles.description}>{description}</p>
+    <p className={styles.description} aria-label={'description '+description} tabIndex={0}>{description}</p>
   ) : (
     ""
   );

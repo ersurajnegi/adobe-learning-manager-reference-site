@@ -349,7 +349,7 @@
             return cookieValues ? cookieValues.pop() : "";
         }
 
-        async isLoggedIn() {
+        isLoggedIn() {
             // let isLoggedIn;
             // try {
             //     isLoggedIn = await super.isLoggedIn();
@@ -361,7 +361,7 @@
             return super.isLoggedIn();
         }
 
-        async isCommerceLoggedIn() {
+        isCommerceLoggedIn() {
             if (window.ALM.isProxyEnabled()) {
                 return window.ALM.isCommerceLoggedIn;
             } else {

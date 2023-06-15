@@ -90,7 +90,7 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
-import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlineNotPassed } from "../../../utils/instance";
+import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlinePassed } from "../../../utils/instance";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -676,12 +676,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
 
-  const isUnenrollmentDeadlineNotPassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlineNotPassed(trainingInstance) : true;
+  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlinePassed(trainingInstance) : false;
 
   const canUnenroll =
     ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-      isPendingApproval) && 
-      isUnenrollmentDeadlineNotPassed;
+      isPendingApproval);
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
@@ -1666,7 +1665,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </span>
           <div className={styles.bottomContainer}>
             <button
-              className={`almButton ${styles.unenrollButton}`}
+              className={`almButton secondary ${styles.unenrollButton}`}
+              disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler

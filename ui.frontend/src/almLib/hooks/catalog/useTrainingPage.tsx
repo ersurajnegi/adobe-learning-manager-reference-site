@@ -355,7 +355,7 @@ export const useTrainingPage = (
       };
       const loId = id || trainingId;
       let loInstanceId =
-        instanceId || trainingInstance.id || trainingInstanceId;
+      trainingInstanceId || instanceId || trainingInstance.id;
 
       LaunchPlayer({
         trainingId: loId,

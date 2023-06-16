@@ -24,21 +24,17 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { COURSE, TRAINING_INSTANCE_ID_STR, WAITING } from "../../utils/constants";
+import { WAITING } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
   getALMConfig,
-  getALMObject,
   getALMUser,
   getPageAttributes,
 } from "../../utils/global";
 import {
   filterTrainingInstance,
-  getEnrolledInstancesCount,
   getLocale,
-  hasSingleActiveInstance,
-  isEnrolledInAutoInstance,
   popFromParentPathStack,
   useBadge,
   useCardIcon,
@@ -126,21 +122,6 @@ export const useTrainingPage = (
             isLoading: false,
             errorCode: "",
           });
-
-          // Navigation from url
-          let trainingObject = trainingInstance.learningObject;
-          if(trainingObject){ 
-            const enrollmentCount = getEnrolledInstancesCount(trainingObject);
-            const hasMultipleInstances = !hasSingleActiveInstance(trainingObject);
-
-            // AUTO INSTANCE CASE
-            const isAutoInstanceEnrolled = isEnrolledInAutoInstance(trainingObject);
-            const redirectToTrainingPage = enrollmentCount === 1 || !hasMultipleInstances || window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
-
-            if(!redirectToTrainingPage && trainingObject.loType === COURSE && !isAutoInstanceEnrolled){
-              getALMObject().navigateToInstancePage(trainingObject.id);
-            }
-          }
         }
       } catch (error: any) {
         console.log("Error while loading training " + error);

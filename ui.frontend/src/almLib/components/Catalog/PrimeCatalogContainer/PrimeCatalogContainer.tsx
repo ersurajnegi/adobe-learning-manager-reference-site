@@ -62,7 +62,7 @@ const PrimeCatalogContainer = (props: any) => {
         {GetTranslation("alm.text.searchResults")}
         <div className={styles.searchTextContainer}>
           <span className={styles.searchText}>{query}</span>
-          <span className={styles.searchReset} onClick={resetSearch}>
+          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="Close Button" aria-label={'Search Results for ' +query }>
             {CLOSE_SVG()}
           </span>
         </div>

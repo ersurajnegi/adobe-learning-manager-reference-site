@@ -32,7 +32,7 @@ const PrimeInstanceItem = (props: any) => {
     id,
     name,
     format,
-    isCrVcCourse,
+    showLocationAndInstructor,
     startDate,
     completionDate,
     enrollByDate,
@@ -63,20 +63,9 @@ const PrimeInstanceItem = (props: any) => {
 
   const getInstanceName = () => {
     return (
-      <>
-        {getALMConfig().isTeamsApp ? (
-          <a className={styles.instanceName} onClick={selectHandler}>
-            {name}
-          </a>
-        ) : (
-          <a
-            className={styles.instanceName}
-            onClick={selectHandler}
-          >
-            {name}
-          </a>
-        )}
-      </>
+      <a className={styles.instanceName} onClick={selectHandler}>
+        {name}
+      </a>
     );
   };
 
@@ -111,7 +100,7 @@ const PrimeInstanceItem = (props: any) => {
   );
 
   const otherInstructorNames = () => {
-    const names = instructorsName[0].join(", ");
+    const names = instructorsName.join(", ");
     return names;
   };
 
@@ -130,7 +119,7 @@ const PrimeInstanceItem = (props: any) => {
         </p>
 
         {/* Instructors List */}
-        {isCrVcCourse && instructorsName.length > 0 && (
+        {showLocationAndInstructor && instructorsName.length > 0 && (
           <p className={styles.instructorsName} title={otherInstructorNames()}>
             <span className={styles.aboveMobile}>
               {formatMessage({
@@ -145,12 +134,12 @@ const PrimeInstanceItem = (props: any) => {
             >
               <User />
             </span>
-            {instructorsName[0][0]}
-            {instructorsName[0].length > 1 && (
+            {instructorsName[0]}
+            {instructorsName.length > 1 && (
               <>
                 <span>, </span>
                 <span style={{ textDecoration: "underline" }}>
-                  +{instructorsName[0].length - 1}
+                  +{instructorsName.length - 1}
                 </span>
               </>
             )}
@@ -200,7 +189,7 @@ const PrimeInstanceItem = (props: any) => {
       </div>
 
       {/* Starting Date for CR/VCR course */}
-      {isCrVcCourse && (
+      {showLocationAndInstructor && (
         <div className={styles.dateWrapper}>
           {startDateValue && (
             <p className={styles.startDate}>
@@ -217,7 +206,7 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Completion Deadline */}
-      {!isCrVcCourse && (
+      {!showLocationAndInstructor && (
         <div className={styles.completionDateWrapper}>
           {completionDateValue && (
             <p className={styles.completioDate}>
@@ -234,7 +223,7 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* List of CR/VCR locations */}
-      {isCrVcCourse && (
+      {showLocationAndInstructor && (
         <div className={styles.locationWrapper} title={otherLocations()}>
           {location.length > 0 && (
             <p className={styles.startDate}>

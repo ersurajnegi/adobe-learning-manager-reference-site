@@ -102,8 +102,11 @@ export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", is
   if (locale) {
     url = `${url}&locale=${locale}`;
   }
-  if(instanceId && isMultienrolled){
-    url = `${url}&is_multienrolled=true&instance_id=${instanceId}`
+  if(instanceId){
+    url = `${url}&instance_id=${instanceId}`
+    if(isMultienrolled){
+      url = `${url}&is_multienrolled=true`
+    } 
   }
   if(note_id && note_position){
     url = `${url}&note_position=${note_position}&note_id=${note_id}`

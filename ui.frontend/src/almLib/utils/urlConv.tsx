@@ -137,7 +137,6 @@ export function convertUrltoReact( params : any){
         }
         dataMap[field].push(value);
     }
-    console.log("vals" ,dataMap);
     for (const key in dataMap) {
         dataMap[key] = dataMap[key].toString();
     }

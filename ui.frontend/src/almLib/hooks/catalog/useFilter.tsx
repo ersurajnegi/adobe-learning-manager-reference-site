@@ -33,10 +33,8 @@ export const useFilter = () => {
   );
   ///------------ Handling Ember URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
-  console.log('react',queryParams)
   if( queryParams.isEmber === 'true'){
     queryParams  = convertUrltoReact(queryParams);
-    console.log('ember',queryParams)
       window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
       updateURLParams(queryParams)  
 

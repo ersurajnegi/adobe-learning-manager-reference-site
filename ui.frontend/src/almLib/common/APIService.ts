@@ -84,8 +84,16 @@ class APIService {
     }
     return this.customHooks.addProductToCart(sku);
   }
-  public async getUsersBadges(userId: string, params: QueryParams = {}): Promise<PrimeUserBadge[] | undefined> {
+  public async getUsersBadges(userId: string, params: QueryParams = {}):Promise< {
+      badgeList : PrimeUserBadge[];
+      links: {next: any}
+  }
+  | undefined
+> {
     return this.customHooks?.getUsersBadges(userId, params);
+  }
+  public async loadMoreBadges(url: string){
+    return this.customHooks?.loadMoreBadges(url);
   }
 }
 

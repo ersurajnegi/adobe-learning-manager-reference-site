@@ -13,6 +13,8 @@
   padding-top: 57px;
   display: block;
   box-sizing: inherit;
+  max-height: 1000px;
+  overflow-y: auto;
 }
 
 .pagecontainer {
@@ -150,4 +152,8 @@ div {
 
 .flex {
   display: flex;
+}
+
+.loader {
+  margin: 20px 0;
 }

@@ -256,7 +256,12 @@ class ALMCustomHooks implements ICustomHooks {
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise<PrimeUserBadge[]> {
+  ): Promise<
+  {
+      badgeList : PrimeUserBadge[];
+      links: {next: any}
+  }
+> {
     let response;
     try {
       response = await RestAdapter.get({
@@ -264,7 +269,20 @@ class ALMCustomHooks implements ICustomHooks {
         params: params,
       });
     } catch (e: any) {}
-    return JsonApiParse(response).userBadgeList;
+    const parsedResponse = JsonApiParse(response)
+    //return JsonApiParse(response).userBadgeList;
+    return {
+      badgeList: parsedResponse.userBadgeList || [],
+      links: {
+        next: parsedResponse.links?.next || "",
+      },
+    };
+  }
+  async loadMoreBadges(url: string) {
+    const response = await RestAdapter.get({
+      url,
+    });
+    return JsonApiParse(response);
   }
 }
 

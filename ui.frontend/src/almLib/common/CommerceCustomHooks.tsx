@@ -501,11 +501,24 @@ class CommerceCustomHooks implements ICustomHooks {
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise<PrimeUserBadge[] | undefined> {
+  ): Promise< {
+      badgeList : PrimeUserBadge[];
+      links: {next: any}
+  }
+  | undefined
+> {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getUsersBadges(userId, params);
     }
     return;
+  }
+  async loadMoreBadges(url: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.loadMoreBadges(url);
+    }
   }
 }
 

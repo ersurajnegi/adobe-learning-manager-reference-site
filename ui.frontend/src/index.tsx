@@ -13,8 +13,7 @@ governing permissions and limitations under the License.
 import React from "react";
 import ReactDOM from "react-dom";
 import "./index.css";
-//import App from "./App";
-import Routr from "./Route";
+import App from "./App";
 import loadLocaleData from "./i18n/i18n";
 
 window.onload = async () => {
@@ -23,6 +22,5 @@ window.onload = async () => {
   root.id = "root";
   document.body.appendChild(root);
 
-  //ReactDOM.render(<App locale={locale} messages={messages} />, root);
-  ReactDOM.render(<Routr locale={locale} messages={messages} />, root);
+  ReactDOM.render(<App locale={locale} messages={messages} />, root);
 };

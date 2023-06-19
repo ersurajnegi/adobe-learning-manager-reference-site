@@ -1,24 +1,19 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import styles from "./Badges.module.css";
 import { BadgeElement } from "../BadgeElement";
 import { useBadges } from "../../../hooks/badges";
+import { useLoadMore } from "../../../hooks/loadMore";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const BadgeList = (props: any) => {
-  const { badgeList } = useBadges();
-  const elements = [];
-
-  if (!badgeList) {
-    return <div>Loading badges...</div>;
-  }
-
-  for (let i = 0; i < badgeList.length; i++) {
-    elements.push(<BadgeElement badge={badgeList[i].badge} dateAchieved={badgeList[i].dateAchieved}/>);
-  }
+  const { badges } = props;
 
   return (
     <div className={styles.badgelist}>
       <ul className={styles.list}>
-        {elements}
+        {badges?.map((el: any) => (
+          <BadgeElement badge={el.badge} dateAchieved={el.dateAchieved} />
+        ))}
         <div className={styles.new}></div>
       </ul>
     </div>
@@ -26,10 +21,18 @@ const BadgeList = (props: any) => {
 };
 
 const Badges = (props: any) => {
+  const { badges, loadMoreBadge, isLoading } = useBadges();
+  const elementRef = useRef(null);
+  useLoadMore({
+    items: badges,
+    callback: loadMoreBadge,
+    containerId: "badges",
+    elementRef,
+  });
+
   return (
-    <div className={styles.dashboardcontainer}>
+    <div className={styles.dashboardcontainer} id="badges">
       <div className={styles.pagecontainer}>
-        
         <div className={styles.heading}>
           <h1>Badges</h1>
           <div className={styles.text}>
@@ -41,10 +44,14 @@ const Badges = (props: any) => {
 
         <div className={styles.badgebody}>
           <div className={styles.badgecontainer}>
-            <BadgeList />
+            {isLoading ? (
+              <ALMLoader classes={styles.loader} />
+            ) : (
+              <BadgeList badges={badges} />
+            )}
+            <div ref={elementRef}></div>
           </div>
         </div>
-
       </div>
     </div>
   );

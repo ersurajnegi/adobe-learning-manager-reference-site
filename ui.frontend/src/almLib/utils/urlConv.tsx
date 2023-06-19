@@ -63,7 +63,16 @@ const MAP_React ={
         "1801-7200" : "mediumDurationSelected",
         "7201-3600000" : "longDurationSelected",
     },
+    "selectedTags" : "tagName",
+    
 } as any;
+
+function selectedTagsCoversion (uri : string){
+    // function to create the format of params form '["a","b","c"]' to 'a,b,c'
+    var temp = uri.replace(/"/g,'').replace("[","").replace("]","").split(",");
+    return temp.toString();
+}
+
 export function convertUrlToEmber(){
     var url = new URL(window.location.href); 
     var paramsList = url.search.split("&");
@@ -82,6 +91,13 @@ export function convertUrlToEmber(){
     var str = "";
     for (const key in dataMap) {
         var newKey = key.replace(/\?/g,'').toString();
+        if(newKey === "tagName"){
+            var tempStr = []
+            for (const iterator of dataMap[key]) {
+                tempStr.push( "\""+iterator.toString() + "\"");
+            }
+            str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
+        }
         for (const iterator of dataMap[key]) {
             if (MAP_Ember[newKey] === undefined) {
                 continue;
@@ -94,10 +110,6 @@ export function convertUrlToEmber(){
         
 
     }
-    
-    
-    
-   
     return  str;
 }
 export function convertJsonToUri( obj : any){
@@ -112,7 +124,11 @@ export function convertUrltoReact( params : any){
     
     var dataMap = {} as any;
     for (const key of keys) {
-        
+        if(key === "selectedTags"){
+            var tempFun = selectedTagsCoversion(params[key]);
+            dataMap[MAP_React[key]] = tempFun;
+            continue;
+        }
         var temp = findKeysByValue(MAP_React , key)[0];
         if (temp === undefined) { continue; }
         var [ field , value ] = temp.split(".");
@@ -121,7 +137,7 @@ export function convertUrltoReact( params : any){
         }
         dataMap[field].push(value);
     }
-    // console.log("vals" ,dataMap);
+    console.log("vals" ,dataMap);
     for (const key in dataMap) {
         dataMap[key] = dataMap[key].toString();
     }

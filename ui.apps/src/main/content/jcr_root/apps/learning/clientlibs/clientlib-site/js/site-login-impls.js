@@ -380,6 +380,7 @@
                 console.error("Error in checking logged in");
                 isALMLoggedIn = false;
             }
+            window.ALM.isAlmLoggedIn = isALMLoggedIn;
 
             let isCommerceLoggedIn;
             try {

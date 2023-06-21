@@ -92,6 +92,7 @@ Include conf.d/variables/custom.vars
                SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png)$ no-gzip dont-vary
                # Prevent clickjacking
                Header always append X-Frame-Options SAMEORIGIN
+               Header edit Set-Cookie ^(.*)$ $1;HttpOnly;Secure
        </Directory>
        <Directory "${DOCROOT}">
                AllowOverride None

@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./BadgeElement.module.css";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";
+import { useDownload } from "../../../hooks/badges";
 
 const BadgeImageContainer = (props: any) => {
   return (
@@ -40,18 +41,30 @@ const BadgeContainerText = (props: any) => {
 
 const BadgeDownloadIcons = (props: any) => {
   const status = props.dateAchieved ? true : false;
+  const { handleDownloadPdfClick, downloadImg} = useDownload(
+    props.id,
+    props.badge.imageUrl
+  );
   return (
     <div
       className={status ? styles.downloadicons : styles.downloadiconsdisabled}
     >
       <div className={styles.downloadoptions}>
         <div className={styles.downloadlink}>
-          <a className={styles.blue} href="#">
+          <a
+            className={styles.blue}
+            href="#"
+            onClick={status ? handleDownloadPdfClick : undefined}
+          >
             PDF
           </a>
         </div>
         <span>| </span>
-        <a className={styles.margin} href="#">
+        <a
+          className={styles.margin}
+          href="#"
+          onClick={status ? downloadImg : undefined}
+        >
           Badge
         </a>
       </div>

@@ -672,7 +672,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     return displayResource;
   };
 
-  const showJobAids = training.supplementaryLOs?.length;
+  // Job aids not supported in non-logged 
+  const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
 

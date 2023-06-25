@@ -14,14 +14,13 @@ const BadgeImageContainer = (props: any) => {
 
 const BadgeContainerText = (props: any) => {
   const { locale } = useIntl();
-  const date = props.dateAchieved;
-  const coursename = "L1 feedback course";
-  const status = date ? true : false;
-  const formattedDate = date && GetFormattedDate(date, locale);
+  const { badge, dateAchieved, courseName, courseType } = props;
+  const status = dateAchieved ? true : false;
+  const formattedDate = dateAchieved && GetFormattedDate(dateAchieved, locale);
 
   return (
     <div className={styles.containertext}>
-      <div className={styles.badgename}>{props.badge.name}</div>
+      <div className={styles.badgename}>{badge.name}</div>
       <div className={styles.badgestatus}>
         Status:{" "}
         {status ? (
@@ -32,7 +31,7 @@ const BadgeContainerText = (props: any) => {
       </div>
       <div className={styles.coursecompletion}>
         {status ? "Completed " : "Complete "}
-        {coursename}
+        {courseType + courseName}
         {status ? " on " + formattedDate : " to acheive this badge"}
       </div>
     </div>
@@ -41,7 +40,7 @@ const BadgeContainerText = (props: any) => {
 
 const BadgeDownloadIcons = (props: any) => {
   const status = props.dateAchieved ? true : false;
-  const { handleDownloadPdfClick, downloadImg} = useDownload(
+  const { handleDownloadPdfClick, downloadImg } = useDownload(
     props.id,
     props.badge.imageUrl
   );

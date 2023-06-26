@@ -63,10 +63,6 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
   private static final Logger LOGGER =
       LoggerFactory.getLogger(FetchCommerceAccessTokenServlet.class);
 
-  private static final String ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
-
-  private static final String CUSTOMER_TOKEN_COOKIE_NAME = "alm_commerce_token";
-
   private static final String COMMERCE_EMAIL_QUERY =
       "{\"query\":\"query {\\n customer {\\n firstname \\n lastname \\n email\\n}\\n}\"}";
 
@@ -107,6 +103,11 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
           Integer.valueOf(
               jsonConfigs.get(Constants.Config.COMMERCE_CUSTOMER_TOKEN_LIFETIME).getAsString());
 
+      boolean storeTokenInCookie =
+          jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE) != null
+              ? "false".equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
+              : true;
+
       CustomerCommerceEntity customer = getCustomerFromCommerce(customerToken, commerceURL);
 
       Pair<String, Integer> accessTokenWithExpiry;
@@ -124,7 +125,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
               accessTokenWithExpiry.getLeft(),
               accessTokenWithExpiry.getRight(),
               customerToken,
-              customerTokenLifetime);
+              customerTokenLifetime,
+              storeTokenInCookie);
           return;
         } else if (userNotPresent(accessTokenResp)) {
           boolean success =
@@ -147,7 +149,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
                   accessTokenWithExpiry.getLeft(),
                   accessTokenWithExpiry.getRight(),
                   customerToken,
-                  customerTokenLifetime);
+                  customerTokenLifetime,
+                  storeTokenInCookie);
               return;
             }
           } else {
@@ -280,19 +283,27 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
       String accessToken,
       Integer cpTokenTimeout,
       String commerceToken,
-      Integer commerceTimeout) {
-    final Cookie tokenCookie = new Cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken);
-    final Cookie customerTokenCookie = new Cookie(CUSTOMER_TOKEN_COOKIE_NAME, commerceToken);
+      Integer commerceTimeout,
+      Boolean storeTokenInCookie) {
+    final Cookie tokenCookie = new Cookie(Constants.Config.ACCESS_TOKEN_COOKIE_NAME, accessToken);
+    final Cookie customerTokenCookie =
+        new Cookie(Constants.Config.CUSTOMER_TOKEN_COOKIE_NAME, commerceToken);
     Integer age = Math.min(cpTokenTimeout, commerceTimeout) - TOKEN_BUFFER_SECS;
 
     tokenCookie.setSecure(request.isSecure());
     tokenCookie.setMaxAge(age);
     tokenCookie.setPath("/");
+    if (!storeTokenInCookie) {
+      tokenCookie.setHttpOnly(true);
+    }
     response.addCookie(tokenCookie);
 
     customerTokenCookie.setSecure(request.isSecure());
     customerTokenCookie.setMaxAge(age);
     customerTokenCookie.setPath("/");
+    if (!storeTokenInCookie) {
+      customerTokenCookie.setHttpOnly(true);
+    }
     response.addCookie(customerTokenCookie);
   }
 

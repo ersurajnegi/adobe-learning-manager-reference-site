@@ -5,9 +5,9 @@
     const CP_OAUTH_STATE = "cpState";
     const ES_REGISTER_STATE = "esRegisterState";
     const CP_ACCESS_TOKEN_URL = "/cpoauth.cpAccessToken.html";
-    const PROXY_ALM_LOGIN_URL = "/almLogin";
-    const PROXY_ALM_COMMERCE_LOGIN_URL = "/almCommerceLogin";
-    const PROXY_ALM_LOGOUT_URL = "/almLogout";
+    const PROXY_ALM_LOGIN_URL = "/cpoauth.almLogin.html";
+    const PROXY_ALM_COMMERCE_LOGIN_URL = "/cpoauth.almCommerceLogin.html";
+    const PROXY_ALM_LOGOUT_URL = "/cpoauth.almLogout.html";
     const WCM_AUTHOR_MODE = "author";
     const WCM_NON_AUTHOR_MODE = "non-author";
 
@@ -118,10 +118,14 @@
         }
 
         getAccessToken() {
-            let cookieValues = document.cookie.match(
-              `(^|[^;]+)\\s*${ACCESS_TOKEN_COOKIE_NAME}\\s*=\\s*([^;]+)`
-            );
-            return cookieValues ? cookieValues.pop() : "";
+            if (window.ALM.isProxyEnabled()) {
+                return window.ALM.almAccessToken;
+            } else {
+                let cookieValues = document.cookie.match(
+                `(^|[^;]+)\\s*${ACCESS_TOKEN_COOKIE_NAME}\\s*=\\s*([^;]+)`
+                );
+                return cookieValues ? cookieValues.pop() : "";
+            }
         }
 
         isLoggedIn() {
@@ -131,14 +135,6 @@
             else {
                 return this.getAccessToken() ? true : false;
             }
-            // try {
-            //     const isLoggedIn = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
-            //     console.log(isLoggedIn);
-            //     return true;
-            // } catch (error) {
-            //     console.error("Error in checking logged in");
-            //     throw error;
-            // }
         }
 
         async handlePrimeLogIn() {
@@ -147,12 +143,7 @@
               _charset_: "UTF-8",
               mode: WCM_AUTHOR_MODE,
             };
-            // try {
-            //     isLoggedIn = await this.isLoggedIn();
-            // } catch(error) {
-            //     console.error("Error in test:", error);
-            //     isLoggedIn = false;
-            // }
+
             if (!isLoggedIn) {
               const currentUrl = new URL(window.location.href);
               const pathName = currentUrl.pathname;
@@ -197,26 +188,21 @@
         }
 
         isLoggedIn() {
-            // let isLoggedIn;
-            // try {
-            //     isLoggedIn = await super.isLoggedIn();
-            // } catch(error) {
-            //     console.error("Error in AlmPrimeLogin isLoggedIn:", error);
-            //     isLoggedIn = false;
-            // }
-            // return isLoggedIn;
             return super.isLoggedIn();
         }
 
         async handlePageLoad() {
             let isLoggedIn;
             try {
-                isLoggedIn = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
-                console.log(isLoggedIn);
-                isLoggedIn = true;
+                const resp = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
+                if (resp && resp.response && resp.status === 200)  {
+                    isLoggedIn = true;
+                    window.ALM.almAccessToken = resp.response.access_token;
+                }
             } catch (error) {
                 console.error("Error in checking logged in");
                 isLoggedIn = false;
+                window.ALM.almAccessToken = "";
             }
             window.ALM.isAlmLoggedIn = isLoggedIn;
 
@@ -256,25 +242,21 @@
         }
 
         isLoggedIn() {
-            // let isLoggedIn;
-            // try {
-            //     isLoggedIn = await super.isLoggedIn();
-            // } catch(error) {
-            //     console.error("Error in test:", error);
-            //     isLoggedIn = false;
-            // }
             return super.isLoggedIn();
         }
 
         async handlePageLoad() {
             let isLoggedIn;
             try {
-                isLoggedIn = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
-                console.log("isLoggedIn : " + isLoggedIn);
-                isLoggedIn = true;
+                const resp = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
+                if (resp && resp.response && resp.status === 200)  {
+                    isLoggedIn = true;
+                    window.ALM.almAccessToken = resp.response.access_token;
+                }
             } catch (error) {
                 console.error("Error in checking logged in");
                 isLoggedIn = false;
+                window.ALM.almAccessToken = "";
             }
             window.ALM.isAlmLoggedIn = isLoggedIn;
 
@@ -343,21 +325,17 @@
         }
 
         getCommerceToken() {
-            let cookieValues = document.cookie.match(
-                `(^|[^;]+)\\s*${COMMERCE_TOKEN_COOKIE_NAME}\\s*=\\s*([^;]+)`
-            );
-            return cookieValues ? cookieValues.pop() : "";
+            if (window.ALM.isProxyEnabled()) {
+                return window.ALM.almCommerceToken;
+            } else {
+                let cookieValues = document.cookie.match(
+                    `(^|[^;]+)\\s*${COMMERCE_TOKEN_COOKIE_NAME}\\s*=\\s*([^;]+)`
+                );
+                return cookieValues ? cookieValues.pop() : "";
+            }
         }
 
         isLoggedIn() {
-            // let isLoggedIn;
-            // try {
-            //     isLoggedIn = await super.isLoggedIn();
-            // } catch(error) {
-            //     console.error("Error in test:", error);
-            //     isLoggedIn = false;
-            // }
-            // return isLoggedIn;
             return super.isLoggedIn();
         }
 
@@ -373,23 +351,29 @@
         async handlePageLoad() {
             let isALMLoggedIn;
             try {
-                isALMLoggedIn = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
-                console.log(isALMLoggedIn);
-                isALMLoggedIn = true;
+                const resp = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
+                if (resp && resp.response && resp.status === 200)  {
+                    isALMLoggedIn = true;
+                    window.ALM.almAccessToken = resp.response.access_token;
+                }
             } catch (error) {
                 console.error("Error in checking logged in");
                 isALMLoggedIn = false;
+                window.ALM.almAccessToken = "";
             }
             window.ALM.isAlmLoggedIn = isALMLoggedIn;
 
             let isCommerceLoggedIn;
             try {
-                isCommerceLoggedIn = await super.makeAjaxRequest(PROXY_ALM_COMMERCE_LOGIN_URL, "POST", {});
-                console.log("isCommerceLoggedIn : " + isCommerceLoggedIn);
-                isCommerceLoggedIn = true;
+                const resp = await super.makeAjaxRequest(PROXY_ALM_COMMERCE_LOGIN_URL, "POST", {});
+                if (resp && resp.response && resp.status === 200)  {
+                    isCommerceLoggedIn = true;
+                    window.ALM.almCommerceToken = resp.response.access_token;
+                }
             } catch (error) {
                 console.error("Error in checking logged in");
                 isCommerceLoggedIn = false;
+                window.ALM.almCommerceToken = "";
             }
             window.ALM.isCommerceLoggedIn = isCommerceLoggedIn;
 

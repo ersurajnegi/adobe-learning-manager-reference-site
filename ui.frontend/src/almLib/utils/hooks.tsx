@@ -19,7 +19,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "./constants";
+import { COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
@@ -306,6 +306,14 @@ const clearParentLoDetails = () => {
   getALMObject().storage.removeItem("parentPath");
 }
 
+const getTrainingUrl = (url : string) => {
+
+  if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
+    url = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
+  }
+  return url;
+}
+
 export {
   useCardIcon,
   useTrainingSkills,
@@ -326,5 +334,6 @@ export {
   getParentPathStack,
   pushToParentPathStack,
   popFromParentPathStack,
-  clearParentLoDetails
+  clearParentLoDetails,
+  getTrainingUrl
 };

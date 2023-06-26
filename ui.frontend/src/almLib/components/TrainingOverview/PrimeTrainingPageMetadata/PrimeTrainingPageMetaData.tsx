@@ -90,7 +90,7 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
-import { checkIfEnrollmentDeadlineNotPassed } from "../../../utils/instance";
+import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlinePassed } from "../../../utils/instance";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -116,7 +116,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     totalQuantity: Number;
     error: any;
   }>;
-  instanceSwitchHandler: Function;
+  updateEnrollmentHandler: Function;
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
@@ -132,14 +132,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler,
   launchPlayerHandler,
   addToCartHandler,
-  instanceSwitchHandler,
+  updateEnrollmentHandler,
   unEnrollmentHandler,
   jobAidClickHandler,
   isPreviewEnabled,
   alternateLanguages,
   updateRating,
   updateBookMark,
-  waitlistPosition
+  waitlistPosition,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -305,7 +305,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           id: `alm.overview.waitlist.position`,
         })}
         {waitlistPosition}
-      </p> 
+      </p>
     ) : (
       ""
     );
@@ -338,20 +338,24 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const unEnrollmentClickHandler = async () => {
     try {
-      await unEnrollmentHandler({
+      const response = await unEnrollmentHandler({
         enrollmentId: enrollment.id,
       });
-      if (hasMultipleInstances) {
+      if (hasMultipleInstances && response) {
         viewAllInstanceHandler();
       }
     } catch (e) {}
   };
 
   const instanceSwitchClickHandler = () => {
-    instanceSwitchHandler({
+    const instanceEnrollList = {
+      enroll: {
+        [training.id]: trainingInstance.id,
+      },
+    };
+    updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      loInstanceId: trainingInstance.id,
-      loId: training.id,
+      instanceEnrollList: instanceEnrollList
     });
   };
 
@@ -371,12 +375,11 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   // Need to update this later
   const updateEnrollmentClickHandler = () => {
-    unEnrollmentHandler({ enrollmentId: primaryEnrollment.id })
-      .then(() => {
-        enrollmentClickHandler();
-      });
+    unEnrollmentHandler({ enrollmentId: primaryEnrollment.id }).then(() => {
+      enrollmentClickHandler();
+    });
   };
-  
+
   const instanceSwitchConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
@@ -591,8 +594,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   //   training.enrollment &&
   //   showEnrollDeadline === "true" &&
   //   (completionDeadline || unenrollmentDeadline);
-  const showEnrollmentDeadline = !enrollment &&
-    trainingInstance.enrollmentDeadline;
+  const showEnrollmentDeadline =
+    !enrollment && trainingInstance.enrollmentDeadline;
 
   const getUnenrollmentConfirmationString = () => {
     if (isMultiEnrollmentEnabled && hasMultipleInstances) {
@@ -653,9 +656,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const childLpHasResource = () => {
+    let displayResource: any = false;
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      subLOs.some((item) => {
+      displayResource = subLOs.map((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
           item.loType === "learningProgram" &&
@@ -665,17 +669,19 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       });
     }
-    return false;
+    return displayResource;
   };
 
-  const showJobAids = training.supplementaryLOs?.length;
+  // Job aids not supported in non-logged 
+  const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
+
+  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlinePassed(trainingInstance) : false;
+
   const canUnenroll =
-    (enrollment &&
-      training.unenrollmentAllowed &&
-      !(enrollment?.progressPercent === 100)) ||
-    isPendingApproval;
+    ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
+      isPendingApproval);
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
@@ -944,9 +950,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (training?.supplementaryResources?.length) {
       return;
     }
-    subLOs?.map((loItem: any) => {
-      if (loItem.lotype === "learningProgram") {
-        renderResources(loItem);
+    return subLOs?.map((loItem: any) => {
+      if (loItem.loType === "learningProgram") {
+        return renderResources(loItem);
       }
     });
   };
@@ -1014,7 +1020,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const pendingApprovalText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
       {formatMessage({
-        id:"alm.overview.pending.approval",
+        id: "alm.overview.pending.approval",
       })}
     </p>
   );
@@ -1065,9 +1071,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const pendingApprovalMssgId = () => {
-    if(hasSingleActiveInstance(training)){
+    if (hasSingleActiveInstance(training)) {
       return "alm.overview.manager.approval.pending.singleInstance";
-    }else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
+    } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
       return "alm.overview.manager.approval.pending.deadline.passed";
     } else if (trainingInstance.state === RETIRED) {
       return "alm.overview.manager.approval.pending.instance.retired";
@@ -1250,7 +1256,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             updateRating={updateRating}
             training={training}
             trainingInstance={trainingInstance}
-            loType = {training.loType}
+            loType={training.loType}
           />
         </div>
       )}
@@ -1601,7 +1607,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   defaultMessage: "Resources",
                 })}
               </label>
-              <div style={{display:"grid"}}>
+              <div style={{ display: "grid" }}>
                 {renderResources(training)}
                 {renderResourcesFromChildLP(training)}
               </div>
@@ -1660,7 +1666,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </span>
           <div className={styles.bottomContainer}>
             <button
-              className={`almButton ${styles.unenrollButton}`}
+              className={`almButton secondary ${styles.unenrollButton}`}
+              disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler

@@ -29,7 +29,6 @@ import {
   getAccessToken,
   getALMAccount,
   getALMConfig,
-  getALMObject,
   getALMUser,
   getPageAttributes,
 } from "../../utils/global";
@@ -48,7 +47,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -134,10 +133,9 @@ export const useTrainingPage = (
         });
       }
     };
-    if(!shouldSkipLOCalls){
+    if (!shouldSkipLOCalls) {
       getTrainingInstance();
     }
-    
   }, [trainingId, instanceId, params.include, refreshTraining]);
 
   useEffect(() => {
@@ -158,7 +156,11 @@ export const useTrainingPage = (
     }
   }, [trainingInstance]);
 
-  const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string;}) => {
+  const getWaitlistPosition = async ({
+    enrollmentId,
+  }: {
+    enrollmentId: string;
+  }) => {
     try {
       let response = await RestAdapter.ajax({
         url: `${baseApiUrl}/enrollments/${enrollmentId}/waitlistPosition`,
@@ -166,10 +168,9 @@ export const useTrainingPage = (
         headers: headers,
       });
 
-      if(response){
+      if (response) {
         setWaitlistPosition(response as string);
       }
-      
     } catch (e) {
       console.log(e);
     }
@@ -213,6 +214,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //just to refresh the training data
           setRefreshTraining((prevState) => !prevState);
+          return true;
         }
       } catch (error) {
         almAlert(
@@ -225,27 +227,21 @@ export const useTrainingPage = (
     []
   );
 
-  const instanceSwitchHandler = useCallback(
-    async ({ enrollmentId, loInstanceId, loId, isSupplementaryLO = false }) => {
+  const updateEnrollmentHandler = useCallback(
+    async ({ enrollmentId, instanceEnrollList, isSupplementaryLO = false }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
-      const body = {
-        enroll: {
-          [loId]: loInstanceId,
-        },
-      };
 
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}enrollments?enrollmentId=${enrollmentId}`,
           method: "PATCH",
-          body: JSON.stringify(body),
+          body: JSON.stringify(instanceEnrollList),
           headers: headers,
         });
 
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
-        
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
@@ -281,18 +277,23 @@ export const useTrainingPage = (
     },
     []
   );
-  
 
-  const getPlayerLoState = async ({ loId, loInstanceId }: { loId: string; loInstanceId: string }) => {
+  const getPlayerLoState = async ({
+    loId,
+    loInstanceId,
+  }: {
+    loId: string;
+    loInstanceId: string;
+  }) => {
     try {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
-        method: 'GET',
+        method: "GET",
       });
-  
-      if (typeof response === 'string') {
+
+      if (typeof response === "string") {
         const parsedResponse = JSON.parse(response);
         setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
       }
@@ -303,30 +304,49 @@ export const useTrainingPage = (
 
   useEffect(() => {
     if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {
-      getPlayerLoState({ loId: trainingId, loInstanceId: (instanceId || trainingInstance.id)});
-      
-      if(trainingInstance.enrollment.state === WAITING){
-        getWaitlistPosition({enrollmentId: trainingInstance.enrollment.id});
+      getPlayerLoState({
+        loId: trainingId,
+        loInstanceId: instanceId || trainingInstance.id,
+      });
+
+      if (trainingInstance.enrollment.state === WAITING) {
+        getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });
       }
     }
   }, [trainingInstance]);
 
   useEffect(() => {
-    if (trainingInstance?.enrollment && !shouldSkipLOCalls){
+    if (trainingInstance?.enrollment && !shouldSkipLOCalls) {
       getNotes();
     }
-  }, [trainingInstance, refreshNotes])
-  
+  }, [trainingInstance, refreshNotes]);
+
   const launchPlayerHandler = useCallback(
-    async ({ id, moduleId, trainingInstanceId, isMultienrolled, note_id, note_position} = {}) => {
+    async ({
+      id,
+      moduleId,
+      trainingInstanceId,
+      isMultienrolled,
+      note_id,
+      note_position,
+    } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
       };
       const loId = id || trainingId;
-      let loInstanceId = instanceId || trainingInstance.id || trainingInstanceId ;
+      let loInstanceId =
+      trainingInstanceId || instanceId || trainingInstance.id;
 
-      LaunchPlayer({ trainingId: loId, callBackFn: refreshTrainingandNotes, moduleId , instanceId: loInstanceId, isMultienrolled: isMultienrolled, note_id: note_id, note_position: note_position});
+      LaunchPlayer({
+        trainingId: loId,
+        callBackFn: refreshTrainingandNotes,
+        moduleId,
+        instanceId: loInstanceId,
+        isMultienrolled: isMultienrolled,
+        note_id: note_id,
+        note_position: note_position,
+      });
     },
     [trainingId]
   );
@@ -376,7 +396,12 @@ export const useTrainingPage = (
   const instanceBadge = useBadge(trainingInstance);
 
   const updateFileSubmissionUrl = useCallback(
-    async (fileUrl: string, loId: string, loInstanceId: string, loResourceId: string) => {
+    async (
+      fileUrl: string,
+      loId: string,
+      loInstanceId: string,
+      loResourceId: string
+    ) => {
       const body = {
         data: {
           id: loResourceId,
@@ -437,6 +462,7 @@ export const useTrainingPage = (
           body: JSON.stringify(body),
           headers: headers,
         });
+        setRefreshTraining((prevState) => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -485,11 +511,7 @@ export const useTrainingPage = (
     [dispatch]
   );
   const deleteNote = useCallback(
-    async (
-      noteId: string,
-      loId: string,
-      loResourceId: string
-    ) => {
+    async (noteId: string, loId: string, loResourceId: string) => {
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId}/note/${noteId}`,
@@ -505,41 +527,36 @@ export const useTrainingPage = (
     [dispatch]
   );
   const downloadNotes = useCallback(
-    async(
-      loId: string,
-      loInstanceId: string
-    )=> {
-      const url = `${getALMConfig().primeApiURL}learningObjects/${loId}/instances/${loInstanceId}/note/download`;
+    async (loId: string, loInstanceId: string) => {
+      const url = `${
+        getALMConfig().primeApiURL
+      }learningObjects/${loId}/instances/${loInstanceId}/note/download`;
       try {
         const headers = {
           Authorization: `oauth ${getAccessToken()}`,
         };
-    
+
         const response = await fetch(url, { headers });
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
-    
+
         const link = document.createElement("a");
         link.href = blobUrl;
         link.style.display = "none";
-        link.setAttribute("download", ""); 
-    
+        link.setAttribute("download", "");
+
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
       } catch (error) {
         console.error("Error downloading file:", error);
-      }}
-      ,
+      }
+    },
     [dispatch]
   );
 
-
   const sendNotesOnMail = useCallback(
-    async (
-      loId: string,
-      loInstanceId: string
-    ) => {
+    async (loId: string, loInstanceId: string) => {
       try {
         const response = await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
@@ -555,7 +572,6 @@ export const useTrainingPage = (
           }),
           AlertType.success
         );
-        
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -568,8 +584,7 @@ export const useTrainingPage = (
     const response = await getAllNotes();
     if (response) {
       setNotes(response);
-    }
-    else{
+    } else {
       setNotes([]);
     }
     try {
@@ -578,12 +593,11 @@ export const useTrainingPage = (
 
   const getAllNotes = useCallback(async () => {
     try {
-      let url="";
+      let url = "";
       let loInstanceId = instanceId || training?.enrollment?.loInstance?.id;
-      if(loInstanceId){
+      if (loInstanceId) {
         url = `${baseApiUrl}learningObjects/${trainingId}/instances/${loInstanceId}/note`;
-      }
-      else{
+      } else {
         url = `${baseApiUrl}learningObjects/${trainingId}/note`;
       }
       let response = await RestAdapter.ajax({
@@ -651,15 +665,14 @@ export const useTrainingPage = (
     [dispatch]
   );
 
-    // Removing current LO data from parent path stack
-    useEffect(()=>{
-    if(trainingInstance?.id){
+  // Removing current LO data from parent path stack
+  useEffect(() => {
+    if (trainingInstance?.id) {
       const id = training?.id || trainingId;
       popFromParentPathStack(id);
     }
+  }, [trainingInstance]);
 
-  },[trainingInstance]);
-  
   return {
     name,
     description,
@@ -678,7 +691,7 @@ export const useTrainingPage = (
     isPreviewEnabled,
     enrollmentHandler,
     launchPlayerHandler,
-    instanceSwitchHandler,
+    updateEnrollmentHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
@@ -695,7 +708,7 @@ export const useTrainingPage = (
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    waitlistPosition
+    waitlistPosition,
   };
   //date create, published, duration
 };

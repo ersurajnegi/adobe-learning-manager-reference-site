@@ -42,10 +42,10 @@ import {
   COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
-  getEnrolledInstancesCount,
   getLoId,
   getLoName,
   getParentPathStack,
+  getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
@@ -129,26 +129,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    let url = window.location.href;
-    let trainingOverviewPageUrl="";
-
-    if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
-      trainingOverviewPageUrl = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
-    }
-
-    const enrollmentCount = getEnrolledInstancesCount(training);
-    let instancePageUrl = trainingOverviewPageUrl.split(getALMConfig().trainingOverviewPath)[0] +
-      getALMConfig().instancePath +
-      "/trainingId/" +
-      training.id;
-
-    if(enrollmentCount === 1 || !hasMultipleInstances){
-      navigator.clipboard.writeText(trainingOverviewPageUrl);
-    }
-    else{
-      navigator.clipboard.writeText(instancePageUrl);
-    }
-
+    let url = getTrainingUrl(window.location.href);
+    navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
     setTimeout(() => {
@@ -158,10 +140,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
-    let shareUrlLink = window.location.href;
-    if(shareUrlLink.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
-      shareUrlLink = shareUrlLink.substring(0,shareUrlLink.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
-    }
+    let shareUrlLink = getTrainingUrl(window.location.href);
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
@@ -194,7 +173,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const shareEvent = {
       eventType: "shareLoInTeams",
       data: {
-        url: window.location.href,
+        url: getTrainingUrl(window.location.href),
         name: name,
         description: description,
       },

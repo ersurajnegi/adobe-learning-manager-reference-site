@@ -10,11 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { lightTheme, ProgressBar, Provider } from "@adobe/react-spectrum";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
-import { account } from "../../../store/reducers";
 import {
   CERTIFICATION,
   COMPLETED,
@@ -26,15 +25,12 @@ import {
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
-import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import {
   getALMConfig,
-  getConfigurableAttributes,
+  getALMObject,
   getPathParams,
-  PrimeConfig,
-  setALMAttribute,
 } from "../../../utils/global";
-import { getEnrollment } from "../../../utils/hooks";
+import { getEnrolledInstancesCount, getEnrollment, hasSingleActiveInstance, isEnrolledInAutoInstance } from "../../../utils/hooks";
 import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
@@ -79,7 +75,7 @@ const PrimeTrainingPage = (props: any) => {
     instanceSummary,
     enrollmentHandler,
     launchPlayerHandler,
-    instanceSwitchHandler,
+    updateEnrollmentHandler,
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
@@ -99,6 +95,31 @@ const PrimeTrainingPage = (props: any) => {
     waitlistPosition
   } = useTrainingPage(trainingId, trainingInstanceId);
 
+  const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
+  
+  // Navigating to instance page in case of multiple instances
+  useEffect(() => {
+    if (training) {
+      const enrollmentCount = getEnrolledInstancesCount(training);
+      const hasMultipleInstances = !hasSingleActiveInstance(training);
+
+      //Auto Instance scenario
+      const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+      const redirectToTrainingPage = enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
+      const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+
+      //Enrollments not coming under LP's instances, fix later
+      if (!urlContainsInstanceId && (
+        (training.loType === COURSE && !redirectToTrainingPage) ||
+        (training.loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment)
+        )) {
+          getALMObject().navigateToInstancePage(training.id);
+          return;
+        }
+        setIsInstancePageLoading(false);
+      }
+    }, [training?.id]);
+
   const { formatMessage, locale } = useIntl();
   const loName = name;
   const inputRef = useRef<null | HTMLInputElement>(null);
@@ -110,7 +131,7 @@ const PrimeTrainingPage = (props: any) => {
   );
 
 
-  if (isLoading || !training) {
+  if (isLoading || !training || isInstancePageLoading) {
     return <ALMLoader classes={styles.loader} />;
   }
   const loType = training.loType;
@@ -480,7 +501,7 @@ const PrimeTrainingPage = (props: any) => {
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
                 addToCartHandler={addToCartHandler}
-                instanceSwitchHandler={instanceSwitchHandler}
+                updateEnrollmentHandler={updateEnrollmentHandler}
                 jobAidClickHandler={jobAidClickHandler}
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}

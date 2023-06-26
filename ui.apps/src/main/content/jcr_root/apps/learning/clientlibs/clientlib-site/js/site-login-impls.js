@@ -371,7 +371,16 @@
         }
 
         async handlePageLoad() {
-            const isALMLoggedIn = this.isLoggedIn();
+            let isALMLoggedIn;
+            try {
+                isALMLoggedIn = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
+                console.log(isALMLoggedIn);
+                isALMLoggedIn = true;
+            } catch (error) {
+                console.error("Error in checking logged in");
+                isALMLoggedIn = false;
+            }
+            window.ALM.isAlmLoggedIn = isALMLoggedIn;
 
             let isCommerceLoggedIn;
             try {

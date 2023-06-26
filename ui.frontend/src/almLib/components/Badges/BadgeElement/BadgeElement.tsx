@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./BadgeElement.module.css";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";
@@ -12,7 +11,7 @@ const BadgeImageContainer = (props: any) => {
   );
 };
 
-const BadgeContainerText = (props: any) => {
+const BadgeTextContainer = (props: any) => {
   const { locale } = useIntl();
   const { badge, dateAchieved, courseName, courseType } = props;
   const status = dateAchieved ? true : false;
@@ -39,7 +38,8 @@ const BadgeContainerText = (props: any) => {
 };
 
 const BadgeDownloadIcons = (props: any) => {
-  const status = props.dateAchieved ? true : false;
+  const { dateAchieved } = props;
+  const status = dateAchieved ? true : false;
   const { handleDownloadPdfClick, downloadImg } = useDownload(
     props.id,
     props.badge.imageUrl
@@ -77,7 +77,7 @@ const BadgeElement = (props: any) => {
       <div className={styles.itemview}>
         <div className={styles.badgebox}>
           <BadgeImageContainer {...props} />
-          <BadgeContainerText {...props} />
+          <BadgeTextContainer {...props} />
           <BadgeDownloadIcons {...props} />
         </div>
       </div>

@@ -1,43 +1,9 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import styles from "./Badges.module.css";
-import { BadgeElement } from "../BadgeElement";
 import { useBadges } from "../../../hooks/badges";
 import { useLoadMore } from "../../../hooks/loadMore";
 import { ALMLoader } from "../../Common/ALMLoader";
-
-const BadgeList = (props: any) => {
-  const { badges } = props;
-
-  const getCourseType = (type: string) => {
-    if (type === "course") return "Course ";
-    else if (type === "learningProgram") return "Learning Path ";
-    else if (type === "certification") return "Certification ";
-  };
-  
-  return (
-    <div className={styles.badgelist}>
-      <ul className={styles.list}>
-        {badges?.map((el: any) => (
-          <BadgeElement
-            key={el.id}
-            id={el.id}
-            badge={el.badge}
-            dateAchieved={el.dateAchieved}
-            courseName={
-              el.model.type == "skillLevel"
-                ? el.model.skill.name
-                : el.model.localizedMetadata[0].name
-            }
-            courseType={
-              el.model.loType ? getCourseType(el.model.loType) : "Skill "
-            }
-          />
-        ))}
-        <div className={styles.new}></div>
-      </ul>
-    </div>
-  );
-};
+import { BadgeList } from "../BadgeList";
 
 const Badges = (props: any) => {
   const { badges, loadMoreBadge, isLoading } = useBadges();

@@ -43,13 +43,6 @@ h1 {
   font-style: normal;
 }
 
-.new {
-  border-bottom: 1px solid #ddd;
-  /* padding-top: 0px;
-   */
-  margin-bottom: 20px;
-}
-
 body {
   color: #ececec;
   color: #707070;
@@ -95,30 +88,6 @@ div {
   font-style: normal;
   color: #707070;
   font-family: source-sans-pro;
-  box-sizing: inherit;
-}
-
-.badgelist {
-  margin-top: 20px;
-  font-size: 14px;
-  line-height: 1.42857;
-  font-weight: 400;
-  font-style: normal;
-  color: #707070;
-  font-family: source-sans-pro;
-  box-sizing: inherit;
-}
-
-.list {
-  font-size: 14px;
-  line-height: 1.42857;
-  font-weight: 400;
-  font-style: normal;
-  color: #707070;
-  font-family: source-sans-pro;
-  list-style: none;
-  padding: 0;
-  margin: 0;
   box-sizing: inherit;
 }
 

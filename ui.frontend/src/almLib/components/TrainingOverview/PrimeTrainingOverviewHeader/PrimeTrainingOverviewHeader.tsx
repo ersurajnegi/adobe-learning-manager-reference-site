@@ -202,7 +202,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const shareButtonDisplay = () => {
     return (
       <div>
-        <button className={`${styles.shareButton}`} onClick={shareHandler}>
+        <button className={`${styles.shareButton}`} onClick={shareHandler} aria-label="share, menu pop-up" >
           <span aria-hidden="true" className={styles.shareIcon}>
             <Reply />
           </span>
@@ -224,13 +224,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         )}
         {showShareMenu && (
           <div>
-            <button className={styles.boxButton} onClick={copyURL}>
+            <button className={styles.boxButton} onClick={copyURL} role="link">
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Link />
               </span>
               {GetTranslation("alm.text.shareUrl")}
             </button>
-            <button className={styles.boxButton} onClick={sendEmail}>
+            <button className={styles.boxButton} onClick={sendEmail} role="E-mail">
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Email />
               </span>

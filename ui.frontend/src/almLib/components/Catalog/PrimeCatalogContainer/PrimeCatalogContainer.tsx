@@ -120,13 +120,14 @@ const PrimeCatalogContainer = (props: any) => {
     ) : (
       ""
     );
-  const searchHtml =
+  const searchHtml = 
     catalogAttributes?.showSearch === "true" ? (
       <PrimeCatalogSearch
         query={query}
         handleSearch={handleSearch}
         getSearchSuggestions={getSearchSuggestions}
         updateSnippet={updateSnippet}
+        
       />
     ) : (
       ""

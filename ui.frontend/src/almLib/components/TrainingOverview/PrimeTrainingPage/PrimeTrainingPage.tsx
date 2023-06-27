@@ -468,7 +468,7 @@ const PrimeTrainingPage = (props: any) => {
                       ) : (
                         ""
                       )}
-
+                      
                       <PrimeTrainingOverview
                         trainings={subLOs}
                         launchPlayerHandler={launchPlayerHandler}

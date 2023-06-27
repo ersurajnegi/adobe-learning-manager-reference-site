@@ -175,7 +175,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}>
+            className={styles.title}
+            tabIndex={0}
+            role="link">
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

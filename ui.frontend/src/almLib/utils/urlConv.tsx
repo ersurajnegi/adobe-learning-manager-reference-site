@@ -29,6 +29,7 @@ const MAP_Ember = {
         "7201-3600000" : "longDurationSelected=true",
     },
     "tagName" : "selectedTags=",
+    "searchText":"searchText"
 
   
 } as any;
@@ -64,6 +65,7 @@ const MAP_React ={
         "7201-3600000" : "longDurationSelected",
     },
     "selectedTags" : "tagName",
+    "searchText":"searchText"
     
 } as any;
 
@@ -88,6 +90,7 @@ export function convertUrlToEmber(){
         }
         dataMap[tempStorage[0]] = tempStorage[1].split(",");
     }
+    
     var str = "";
     for (const key in dataMap) {
         var newKey = key.replace(/\?/g,'').toString();
@@ -97,6 +100,9 @@ export function convertUrlToEmber(){
                 tempStr.push( "\""+iterator.toString() + "\"");
             }
             str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
+        }
+        if(newKey==="searchText"){
+            str += newKey+"="+dataMap[key]+'&';
         }
         for (const iterator of dataMap[key]) {
             if (MAP_Ember[newKey] === undefined) {
@@ -123,10 +129,15 @@ export function convertUrltoReact( params : any){
     var keys = Object.keys(params);
     
     var dataMap = {} as any;
+    
     for (const key of keys) {
         if(key === "selectedTags"){
             var tempFun = selectedTagsCoversion(params[key]);
             dataMap[MAP_React[key]] = tempFun;
+            continue;
+        }
+        if(key === "searchText"){
+            dataMap[key] = params[key];
             continue;
         }
         var temp = findKeysByValue(MAP_React , key)[0];
@@ -140,6 +151,7 @@ export function convertUrltoReact( params : any){
     for (const key in dataMap) {
         dataMap[key] = dataMap[key].toString();
     }
+    console.log(dataMap)
     return dataMap;
 } ;
 

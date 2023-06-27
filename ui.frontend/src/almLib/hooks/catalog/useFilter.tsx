@@ -37,9 +37,7 @@ export const useFilter = () => {
     queryParams  = convertUrltoReact(queryParams);
       window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
       updateURLParams(queryParams)  
-
-  }
-      
+    }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();

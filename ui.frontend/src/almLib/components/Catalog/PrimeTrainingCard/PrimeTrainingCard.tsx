@@ -212,9 +212,9 @@ const PrimeTrainingCard: React.FC<{
                 }
               : cardClickHandler
           }
-          onFocusCapture={onMouseEnterHandler}
           tabIndex={0}
-          aria-label={name}
+          aria-label={'view '+name}
+          role='link'
         >
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>
 

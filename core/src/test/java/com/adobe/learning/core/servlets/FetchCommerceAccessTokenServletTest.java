@@ -9,6 +9,7 @@ import static org.mockito.Mockito.lenient;
 import com.adobe.learning.core.entity.CustomerCommerceEntity;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.JsonObject;
 import io.wcm.testing.mock.aem.junit5.AemContext;
@@ -17,6 +18,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,9 +42,8 @@ public class FetchCommerceAccessTokenServletTest {
   @Mock private CPTokenService tokenService;
 
   @BeforeEach
-  public void setUp()
-      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
-          SecurityException {
+  public void setUp() throws Exception {
+
     commerceServlet = new FetchCommerceAccessTokenServlet();
 
     JsonObject adminConfigs = getAdminConfigs();
@@ -79,6 +80,13 @@ public class FetchCommerceAccessTokenServletTest {
         tokenService,
         org.osgi.framework.Constants.SERVICE_RANKING,
         Integer.MAX_VALUE);
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    Field tokenField1 =
+        FetchCommerceAccessTokenServlet.class.getDeclaredField("clientBuilderFactory");
+    tokenField1.setAccessible(true);
+    tokenField1.set(commerceServlet, clientBuilderFactory);
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.create().page("/content/mypage");
     ctx.create().page("/content/mypage/widgetSelect");
@@ -195,7 +203,7 @@ public class FetchCommerceAccessTokenServletTest {
     // token and commerce_url is invalid, so response will be null.
     CustomerCommerceEntity result =
         (CustomerCommerceEntity)
-            method.invoke(commerceServlet, "token1234", "https://learningmanagerstage1.com");
+            method.invoke(commerceServlet, "token1234", "https://learningmanagerstage1.adobe.com");
     assertNull(result);
   }
 
@@ -203,11 +211,12 @@ public class FetchCommerceAccessTokenServletTest {
   public void testSetAccessTokenCookie()
       throws NoSuchMethodException, SecurityException, IllegalAccessException,
           IllegalArgumentException, InvocationTargetException {
-    Class[] args = new Class[6];
+    Class[] args = new Class[7];
     args[0] = SlingHttpServletRequest.class;
     args[1] = SlingHttpServletResponse.class;
     args[2] = args[4] = String.class;
     args[3] = args[5] = Integer.class;
+    args[6] = Boolean.class;
     Method method =
         FetchCommerceAccessTokenServlet.class.getDeclaredMethod("setAccessTokenCookie", args);
     method.setAccessible(true);
@@ -218,7 +227,8 @@ public class FetchCommerceAccessTokenServletTest {
         "token1",
         1000,
         "token2",
-        1000);
+        1000,
+        true);
     int bufferAgeSec = 60;
     assertTrue("alm_cp_token".equals(ctx.response().getCookie("alm_cp_token").getName()));
     assertTrue((1000 - bufferAgeSec) == ctx.response().getCookie("alm_cp_token").getMaxAge());
@@ -239,7 +249,8 @@ public class FetchCommerceAccessTokenServletTest {
         "token1",
         2000,
         "token2",
-        3000);
+        3000,
+        true);
     assertTrue((2000 - bufferAgeSec) == ctx.response().getCookie("alm_cp_token").getMaxAge());
     assertTrue((2000 - bufferAgeSec) == ctx.response().getCookie("alm_commerce_token").getMaxAge());
   }

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.lenient;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.google.gson.JsonObject;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
@@ -14,6 +15,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ValueMap;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +35,8 @@ public class EmbeddableLrngWidgetDatasourceTest {
 
   @BeforeEach
   public void setUp() throws Exception {
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
     dsServlet = new EmbeddableLrngWidgetDatasource();
 
     JsonObject adminConfigs = new JsonObject();
@@ -43,6 +47,13 @@ public class EmbeddableLrngWidgetDatasourceTest {
     Field replicatorField = EmbeddableLrngWidgetDatasource.class.getDeclaredField("configService");
     replicatorField.setAccessible(true);
     replicatorField.set(dsServlet, configService);
+
+    Field replicatorField1 =
+        EmbeddableLrngWidgetDatasource.class.getDeclaredField("clientBuilderFactory");
+    replicatorField1.setAccessible(true);
+    replicatorField1.set(dsServlet, clientBuilderFactory);
+
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.registerService(
         GlobalConfigurationService.class,

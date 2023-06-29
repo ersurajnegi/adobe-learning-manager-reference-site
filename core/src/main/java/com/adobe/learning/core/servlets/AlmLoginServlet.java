@@ -1,19 +1,16 @@
 package com.adobe.learning.core.servlets;
 
+import com.adobe.learning.core.utils.Constants;
+import com.google.gson.JsonObject;
 import java.io.IOException;
-
 import javax.servlet.Servlet;
 import javax.servlet.http.Cookie;
-
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.adobe.learning.core.utils.Constants;
-import com.google.gson.JsonObject;
 
 @Component(
     service = Servlet.class,

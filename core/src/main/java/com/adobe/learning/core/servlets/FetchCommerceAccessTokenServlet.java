@@ -105,7 +105,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
 
       boolean storeTokenInCookie =
           jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE) != null
-              ? "false".equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
+              ? "false"
+                  .equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
               : true;
 
       CustomerCommerceEntity customer = getCustomerFromCommerce(customerToken, commerceURL);

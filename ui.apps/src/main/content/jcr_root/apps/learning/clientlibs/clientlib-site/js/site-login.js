@@ -164,6 +164,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   window.ALM.handleLogOut = handleLogOut;
   window.ALM.handleRegister = handleRegister;
   window.ALM.getAccountActiveFields = getAccountActiveFields;
+  window.ALM.handlePageLoad = handlePageLoad;
 
   await handlePageLoad();
 })(window, document, Granite, jQuery);

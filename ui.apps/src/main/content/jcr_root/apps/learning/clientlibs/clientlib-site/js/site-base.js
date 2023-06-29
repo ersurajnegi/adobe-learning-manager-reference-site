@@ -31,12 +31,14 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
       
       let primeApiURL = "";
       // proxy primeApiURL to the AEM
-      if (isProxyEnabled()) {
-        const aemBaseURL = window.location.origin;
-        primeApiURL = `${aemBaseURL}/primeapi/v2/`;
-      } else {
-        primeApiURL = `${primeBaseURL}/primeapi/v2/`;
-      }
+      // if (isProxyEnabled()) {
+      //   const aemBaseURL = window.location.origin;
+      //   primeApiURL = `${aemBaseURL}/primeapi/v2/`;
+      // } else {
+      //   primeApiURL = `${primeBaseURL}/primeapi/v2/`;
+      // }
+
+      primeApiURL = `${primeBaseURL}/primeapi/v2/`;
 
       window.ALM.ALMConfig["primeApiURL"] = primeApiURL;
     }
@@ -184,8 +186,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   };
 
   const isProxyEnabled = () => {
-    const {publishAlmProxy, authorAlmProxy, authorMode} = getALMConfig();
-    return authorMode === true ? (authorAlmProxy === "true") : (publishAlmProxy === "true");
+    const {storeTokenInCookie} = getALMConfig();
+    return storeTokenInCookie === "true";
   };
 
   const isSignOutPage = () =>

@@ -76,6 +76,7 @@ export interface ALM {
   updateUserProfileImage: Function;
   updateCart: Function;
   getAccountActiveFields: Function;
+  handlePageLoad: Function;
   updateAccountActiveFieldsDetails: Function;
   handleLogIn: Function;
   handleLogOut: Function;

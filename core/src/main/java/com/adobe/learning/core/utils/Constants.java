@@ -38,6 +38,7 @@ public class Constants {
     public static final String COMMERCE_CUSTOMER_TOKEN_LIFETIME = "customerTokenLifetime";
     public static final String SITE_MAP = "siteMap";
     public static final String SITE_MAP_TRAINING_PATH = "sitemapTrainingPath";
+    public static final String NOT_STORE_TOKEN_IN_COOKIE = "storeTokenInCookie";
     public static final String ES_BASE_URL_NAME = "esBaseUrl";
     public static final String COMMERCE_URL_NAME = "commerceURL";
     public static final String LEARNER_TOKEN_URL =
@@ -51,6 +52,9 @@ public class Constants {
         "/" + CLOUD_CONFIG_SETTINGS + "/" + ALM_CONFIGURATION_NAME + "/" + JcrConstants.JCR_CONTENT;
     private static final Map<String, String> MUTABLE_NAVIGATION_PATHS =
         new HashMap<String, String>();
+
+    public static final String ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
+    public static final String CUSTOMER_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
     static {
       MUTABLE_NAVIGATION_PATHS.put("trainingOverviewPath", "overview.html");

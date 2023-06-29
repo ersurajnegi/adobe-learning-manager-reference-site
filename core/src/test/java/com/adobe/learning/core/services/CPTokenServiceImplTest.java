@@ -3,10 +3,14 @@ package com.adobe.learning.core.services;
 import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
+import io.wcm.testing.mock.aem.junit5.AemContext;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,12 +20,20 @@ public class CPTokenServiceImplTest {
 
   private String almURL, clientId, clientSecret, refreshToken, code, email;
 
+  private final AemContext ctx = new AemContext();
+
   @BeforeEach
-  public void setUp() {
+  public void setUp() throws Exception {
     cpTokenService = new CPTokenServiceImpl();
     almURL = "https://learningmanagerstage1.adobe.com";
     clientId = clientSecret = refreshToken = code = "xxxxxxxxxx";
     email = "praful@adobetest.com";
+
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    Field tokenField = CPTokenServiceImpl.class.getDeclaredField("clientBuilderFactory");
+    tokenField.setAccessible(true);
+    tokenField.set(cpTokenService, clientBuilderFactory);
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
   }
 
   @Test

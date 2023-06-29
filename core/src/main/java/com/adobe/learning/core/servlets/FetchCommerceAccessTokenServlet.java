@@ -16,6 +16,7 @@ import com.adobe.learning.core.entity.CustomerCommerceEntity;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -34,7 +35,7 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
@@ -62,10 +63,6 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
   private static final Logger LOGGER =
       LoggerFactory.getLogger(FetchCommerceAccessTokenServlet.class);
 
-  private static final String ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
-
-  private static final String CUSTOMER_TOKEN_COOKIE_NAME = "alm_commerce_token";
-
   private static final String COMMERCE_EMAIL_QUERY =
       "{\"query\":\"query {\\n customer {\\n firstname \\n lastname \\n email\\n}\\n}\"}";
 
@@ -77,6 +74,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
   @Reference private transient GlobalConfigurationService configService;
 
   @Reference private transient CPTokenService tokenService;
+
+  @Reference private transient HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -104,6 +103,12 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
           Integer.valueOf(
               jsonConfigs.get(Constants.Config.COMMERCE_CUSTOMER_TOKEN_LIFETIME).getAsString());
 
+      boolean storeTokenInCookie =
+          jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE) != null
+              ? "false"
+                  .equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
+              : true;
+
       CustomerCommerceEntity customer = getCustomerFromCommerce(customerToken, commerceURL);
 
       Pair<String, Integer> accessTokenWithExpiry;
@@ -121,7 +126,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
               accessTokenWithExpiry.getLeft(),
               accessTokenWithExpiry.getRight(),
               customerToken,
-              customerTokenLifetime);
+              customerTokenLifetime,
+              storeTokenInCookie);
           return;
         } else if (userNotPresent(accessTokenResp)) {
           boolean success =
@@ -144,7 +150,8 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
                   accessTokenWithExpiry.getLeft(),
                   accessTokenWithExpiry.getRight(),
                   customerToken,
-                  customerTokenLifetime);
+                  customerTokenLifetime,
+                  storeTokenInCookie);
               return;
             }
           } else {
@@ -198,7 +205,7 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
               .replace("{name}", firstName + " " + lastName);
       post.setEntity(new StringEntity(requestBody, ContentType.APPLICATION_JSON));
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(post)) {
         if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) return true;
 
@@ -243,7 +250,7 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
       httpPost.setHeader("Content-type", "application/json");
       httpPost.setHeader("Authorization", "Bearer " + token);
 
-      try (CloseableHttpClient httpClient = HttpClients.createDefault();
+      try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
           CloseableHttpResponse response = httpClient.execute(httpPost)) {
         String responseStr = EntityUtils.toString(response.getEntity());
         if (StringUtils.isNotBlank(responseStr)
@@ -277,19 +284,27 @@ public class FetchCommerceAccessTokenServlet extends SlingAllMethodsServlet {
       String accessToken,
       Integer cpTokenTimeout,
       String commerceToken,
-      Integer commerceTimeout) {
-    final Cookie tokenCookie = new Cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken);
-    final Cookie customerTokenCookie = new Cookie(CUSTOMER_TOKEN_COOKIE_NAME, commerceToken);
+      Integer commerceTimeout,
+      Boolean storeTokenInCookie) {
+    final Cookie tokenCookie = new Cookie(Constants.Config.ACCESS_TOKEN_COOKIE_NAME, accessToken);
+    final Cookie customerTokenCookie =
+        new Cookie(Constants.Config.CUSTOMER_TOKEN_COOKIE_NAME, commerceToken);
     Integer age = Math.min(cpTokenTimeout, commerceTimeout) - TOKEN_BUFFER_SECS;
 
     tokenCookie.setSecure(request.isSecure());
     tokenCookie.setMaxAge(age);
     tokenCookie.setPath("/");
+    if (!storeTokenInCookie) {
+      tokenCookie.setHttpOnly(true);
+    }
     response.addCookie(tokenCookie);
 
     customerTokenCookie.setSecure(request.isSecure());
     customerTokenCookie.setMaxAge(age);
     customerTokenCookie.setPath("/");
+    if (!storeTokenInCookie) {
+      customerTokenCookie.setHttpOnly(true);
+    }
     response.addCookie(customerTokenCookie);
   }
 

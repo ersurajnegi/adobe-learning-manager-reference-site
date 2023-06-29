@@ -15,6 +15,7 @@ package com.adobe.learning.core.servlets;
 import com.adobe.learning.core.services.CPTokenService;
 import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
+import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -30,7 +31,7 @@ import org.apache.http.ParseException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
@@ -57,8 +58,6 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(FetchCpAccessTokenServlet.class);
 
-  private static final String ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
-
   private static final String AUTHOR_MODE = "author";
 
   private static final Integer TOKEN_BUFFER_SECS = 60;
@@ -66,6 +65,8 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
   @Reference private transient GlobalConfigurationService configService;
 
   @Reference private transient CPTokenService tokenService;
+
+  @Reference private transient HttpClientBuilderFactory clientBuilderFactory;
 
   @Override
   protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -83,6 +84,11 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
           clientId = jsonConfigs.get(Constants.Config.CLIENT_ID).getAsString(),
           clientSecret = jsonConfigs.get(Constants.Config.CLIENT_SECRET).getAsString();
 
+      boolean storeTokenInCookie =
+          jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE) != null
+              ? "false"
+                  .equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
+              : true;
       String mode = request.getParameter("mode");
 
       if (AUTHOR_MODE.equals(mode)) {
@@ -130,7 +136,11 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
           return;
         }
         setAccessTokenCookie(
-            request, response, accessTokenResp.getLeft(), accessTokenResp.getRight());
+            request,
+            response,
+            accessTokenResp.getLeft(),
+            accessTokenResp.getRight(),
+            storeTokenInCookie);
       } else {
         String code = request.getParameter("code");
 
@@ -144,7 +154,11 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
         }
 
         setAccessTokenCookie(
-            request, response, accessTokenResp.getLeft(), accessTokenResp.getRight());
+            request,
+            response,
+            accessTokenResp.getLeft(),
+            accessTokenResp.getRight(),
+            storeTokenInCookie);
       }
     } catch (IOException ioe) {
       LOGGER.error("CPPrime:: IOException while fetching access_token", ioe);
@@ -163,7 +177,7 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
     HttpGet getCall = new HttpGet(getUserURL);
     getCall.setHeader("Authorization", "oauth " + accessToken);
 
-    try (CloseableHttpClient httpClient = HttpClients.createDefault();
+    try (CloseableHttpClient httpClient = RequestUtils.getClient(clientBuilderFactory);
         CloseableHttpResponse response = httpClient.execute(getCall)) {
       if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
         String configResponse = EntityUtils.toString(response.getEntity());
@@ -186,11 +200,15 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
       SlingHttpServletRequest request,
       SlingHttpServletResponse response,
       String accessToken,
-      Integer maxAge) {
-    final Cookie tokenCookie = new Cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken);
+      Integer maxAge,
+      boolean storeTokenInCookie) {
+    final Cookie tokenCookie = new Cookie(Constants.Config.ACCESS_TOKEN_COOKIE_NAME, accessToken);
     tokenCookie.setSecure(request.isSecure());
     tokenCookie.setMaxAge(maxAge - TOKEN_BUFFER_SECS);
     tokenCookie.setPath("/");
+    if (!storeTokenInCookie) {
+      tokenCookie.setHttpOnly(true);
+    }
     response.addCookie(tokenCookie);
   }
 

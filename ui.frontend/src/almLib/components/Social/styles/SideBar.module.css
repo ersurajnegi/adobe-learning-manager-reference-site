@@ -1,0 +1,87 @@
+
+@import "../../../styles/variables.css";
+.leftSideBar{
+    grid-row-start: 1;
+    grid-row-end: 7;
+    
+    grid-column-start: 1;
+    height: 400px;
+    
+    top: 200px;
+    padding-top: 100px;
+    color: var(--prime-color-nc3);
+  
+  }
+  .rightSideBar{
+    grid-row-start: 1;
+    grid-row-end: 7;
+    grid-column-start: 3;
+    height: 400px;
+    top: 200px;
+    padding-top: 100px;
+    padding-left: 30px;
+    color: var(--prime-color-nc3);
+  }
+  .primeBoardIcon {
+    width: 45px;
+    justify-self: right;
+    padding-right: 10px;
+    padding-top: 7px;
+    
+  }
+  .gridContainer {
+    display: grid;
+    grid-template-columns: 80px  100px;
+    align-items:center ;
+    justify-items: center
+    }
+  .sectionGridContainer {
+      display: grid;
+      grid-template-columns: 80px  200px;
+      align-items:center ;
+      justify-items: left;
+      padding-top: 10px;
+    }
+.subTitle{
+    font-size: small;
+    padding: 2px; 
+  }
+.metaData{
+  display: flex;
+  justify-content: left;
+}
+.board{
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    border-bottom: 2px solid var(--prime-color-nc4);
+    justify-self: center;
+    
+}
+.sectionImage{
+  border-radius: 50%;
+  height: 35px;
+  width: 35px;
+  justify-self: center;
+  
+}
+.sectionImageContainer{
+  border-radius: 50%;
+  height: 50px;
+  width: 50px;
+  justify-self: center;
+  
+}
+.section{
+  padding-top: 20px;
+}
+.title{
+    justify-self: right;
+    padding-right: 10px;
+    font-size: large;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--prime-color-nc4);
+
+    
+}
+

@@ -203,7 +203,7 @@ public class FetchCommerceAccessTokenServletTest {
     // token and commerce_url is invalid, so response will be null.
     CustomerCommerceEntity result =
         (CustomerCommerceEntity)
-            method.invoke(commerceServlet, "token1234", "https://learningmanagerstage1.com");
+            method.invoke(commerceServlet, "token1234", "https://learningmanagerstage1.adobe.com");
     assertNull(result);
   }
 
@@ -211,11 +211,12 @@ public class FetchCommerceAccessTokenServletTest {
   public void testSetAccessTokenCookie()
       throws NoSuchMethodException, SecurityException, IllegalAccessException,
           IllegalArgumentException, InvocationTargetException {
-    Class[] args = new Class[6];
+    Class[] args = new Class[7];
     args[0] = SlingHttpServletRequest.class;
     args[1] = SlingHttpServletResponse.class;
     args[2] = args[4] = String.class;
     args[3] = args[5] = Integer.class;
+    args[6] = Boolean.class;
     Method method =
         FetchCommerceAccessTokenServlet.class.getDeclaredMethod("setAccessTokenCookie", args);
     method.setAccessible(true);
@@ -226,7 +227,8 @@ public class FetchCommerceAccessTokenServletTest {
         "token1",
         1000,
         "token2",
-        1000);
+        1000,
+        true);
     int bufferAgeSec = 60;
     assertTrue("alm_cp_token".equals(ctx.response().getCookie("alm_cp_token").getName()));
     assertTrue((1000 - bufferAgeSec) == ctx.response().getCookie("alm_cp_token").getMaxAge());
@@ -247,7 +249,8 @@ public class FetchCommerceAccessTokenServletTest {
         "token1",
         2000,
         "token2",
-        3000);
+        3000,
+        true);
     assertTrue((2000 - bufferAgeSec) == ctx.response().getCookie("alm_cp_token").getMaxAge());
     assertTrue((2000 - bufferAgeSec) == ctx.response().getCookie("alm_commerce_token").getMaxAge());
   }

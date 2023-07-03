@@ -4,9 +4,11 @@ import { useBadges } from "../../../hooks/badges";
 import { useLoadMore } from "../../../hooks/loadMore";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { BadgeList } from "../BadgeList";
+import { useIntl } from "react-intl";
 
 const Badges = (props: any) => {
   const { badges, loadMoreBadge, isLoading } = useBadges();
+  const { formatMessage } = useIntl();
   const elementRef = useRef(null);
   useLoadMore({
     items: badges,
@@ -19,11 +21,9 @@ const Badges = (props: any) => {
     <div className={styles.dashboardcontainer} id="badges">
       <div className={styles.pagecontainer}>
         <div className={styles.heading}>
-          <h1>Badges</h1>
+          <h1>{formatMessage({ id: "alm.badges.header" })}</h1>
           <div className={styles.text}>
-            A badge is a symbol of achievement earned through completion of
-            Learning Objects and/or acquisition of Skills. You can download a
-            Badge as an image or in PDF format.
+            {formatMessage({ id: "alm.badges.summary" })}
           </div>
         </div>
 

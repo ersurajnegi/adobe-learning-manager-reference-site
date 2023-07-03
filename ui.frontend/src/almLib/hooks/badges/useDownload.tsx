@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { getALMConfig } from "../../utils/global";
 import { RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { COMPLETED_IC } from "../../utils/constants";
 
 export const useDownload = (id: any, url: any) => {
   const body = {
@@ -42,7 +43,7 @@ export const useDownload = (id: any, url: any) => {
           const res = JsonApiParse(response2);
           //console.log(res);
 
-          if (res.job.status.code === "Completed") {
+          if (res.job.status.code === COMPLETED_IC) {
             clearInterval(interval);
             const downloadLink = res.job.status.data.s3Url;
             const link = document.createElement("a");
@@ -64,21 +65,25 @@ export const useDownload = (id: any, url: any) => {
     []
   );
 
+  const getClickableLink = (imageBlog: any) => {
+    const imageURL = URL.createObjectURL(imageBlog);
+    const link = document.createElement("a");
+    link.href = imageURL;
+    link.style.display = "none";
+    link.setAttribute("download", "");
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const downloadImg = useCallback(
     async (event: { preventDefault: () => void }) => {
       event.preventDefault();
       try {
         const response = await fetch(url);
         const imageBlog = await response.blob();
-        const imageURL = URL.createObjectURL(imageBlog);
-        const link = document.createElement("a");
-        link.href = imageURL;
-        link.style.display = "none";
-        link.setAttribute("download", "");
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        getClickableLink(imageBlog);
       } catch (error) {
         console.error("Error downloading file:", error);
       }

@@ -2,17 +2,6 @@
   box-sizing: border-box;
 }
 
-body {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  color: #707070;
-  font-family: source-sans-pro;
-  /* list-style: none; */
-}
-
 .itemview {
   padding-top: 10px;
   padding-bottom: 10px;
@@ -27,7 +16,7 @@ body {
 .containertext {
   display: inline-block;
   min-width: 270px;
-  max-width: 65%;
+  max-width: 70%;
   margin-top: 10px;
   padding-left: 10px;
 }
@@ -53,15 +42,20 @@ body {
   color: green;
 }
 
+/* .inline {
+  display: inline;
+} */
+
+.inline {
+  display: inline;
+  color: #306eb5;
+  cursor: pointer;
+}
+
 .badgestatus {
   font-size: 14px;
   text-align: left;
   padding-bottom: 4px;
-}
-
-.coursecompletion {
-  font-size: 14px;
-  text-align: left;
 }
 
 .imagecontainer {
@@ -72,6 +66,7 @@ body {
 
 .blue {
   color: #306eb5;
+  cursor: pointer;
 }
 
 .red {
@@ -89,6 +84,7 @@ body {
   float: right;
   margin-left: 5px;
   margin-right: 3px;
+  cursor: pointer;
 }
 
 .downloadicons {
@@ -114,5 +110,3 @@ body {
   float: left;
   margin-right: 3px;
 }
-
-

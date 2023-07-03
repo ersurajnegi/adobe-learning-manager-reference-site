@@ -1,14 +1,11 @@
 import styles from "./BadgeList.module.css";
 import { BadgeElement } from "../BadgeElement";
+import { useIntl } from "react-intl";
+import { SKILL_LEVEL } from "../../../utils/constants";
 
 const BadgeList = (props: any) => {
   const { badges } = props;
-
-  const getCourseType = (type: string) => {
-    if (type === "course") return "Course ";
-    else if (type === "learningProgram") return "Learning Path ";
-    else if (type === "certification") return "Certification ";
-  };
+  const { formatMessage } = useIntl();
 
   return (
     <div className={styles.badgelist}>
@@ -17,15 +14,18 @@ const BadgeList = (props: any) => {
           <BadgeElement
             key={el.id}
             id={el.id}
+            loDetails={el.model.id}
             badge={el.badge}
             dateAchieved={el.dateAchieved}
             courseName={
-              el.model.type == "skillLevel"
+              el.model.type === SKILL_LEVEL
                 ? el.model.skill.name
                 : el.model.localizedMetadata[0].name
             }
             courseType={
-              el.model.loType ? getCourseType(el.model.loType) : "Skill "
+              el.model.loType
+                ? formatMessage({ id: `alm.text.${el.model.loType}` })
+                : formatMessage({ id: "alm.text.skill" })
             }
           />
         ))}

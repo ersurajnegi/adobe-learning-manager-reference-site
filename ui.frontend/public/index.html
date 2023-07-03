@@ -101,6 +101,7 @@
         communityPath: "/community.html",
         communityBoardsPath: "/community.html",
         communityBoardDetailsPath: "/community.html",
+        badgesPath: "/badges.html",
         almCdnBaseUrl: "xxxxx",
         primeTileColors: {
           0: "#00000",
@@ -117,7 +118,7 @@
       };
 
       const getAccessToken = () => {
-        return "79c15ac6c089a2786b75eb88363cc38f";
+        return "d9b8a8308879b2549a1fae2a53329f2a";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -162,6 +163,12 @@
           boardId: boardId,
         });
       };
+
+      const navigateToBadgesPage = () => {
+        let { badgesPath } = getALMConfig();
+        let url = getUrl(badgesPath);
+        window.location = url;
+      }
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -338,6 +345,7 @@
       window.ALM.navigateToInstancePage = navigateToInstancePage;
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
+      window.ALM.navigateToBadgesPage = navigateToBadgesPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -391,7 +399,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <!--/* <div
+    <!-- <div
       class="training__page__container"
       data-show-description="true"
       data-show-author-info="true"

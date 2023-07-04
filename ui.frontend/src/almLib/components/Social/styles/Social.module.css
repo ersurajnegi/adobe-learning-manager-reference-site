@@ -71,8 +71,14 @@ display: block;
 .mainContainer{
   grid-column-start:2;
 }
-.loader{
-  padding-top: 300px;
-  padding-right: 550px;
+.leftLoader{
+  position: absolute;
+  left : -430px;
+  bottom: 450px;
 }
-    
+.rightLoader{
+  position: absolute;
+  right: -430px;
+  bottom: 450px;
+}
+ 

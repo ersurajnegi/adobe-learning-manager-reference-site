@@ -47,7 +47,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
   const dispatch = useDispatch();
   //Fort any page load or filterchanges
   const fetchBoards = useCallback(
-    async (sortFilter: any, skillName: any) => {
+    async (sortFilter: any, skillName: any , myBoards: boolean= false) => {
       try {
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
@@ -58,6 +58,9 @@ export const useBoards = (sortFilter: string, skillName: string) => {
         if (skillName && skillName !== "")
           params["filter.board.skills"] = skillName;
         params["include"] = "createdBy,skills";
+        if(myBoards){
+          params["filter.boardType"] = "MyBoards" ;
+        }
         const response = await RestAdapter.get({
           url: `${baseApiUrl}/boards?`,
           params: params,
@@ -77,7 +80,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
   );
 
   useEffect(() => {
-    fetchBoards(sortFilter, currentSkill);
+   fetchBoards(sortFilter, currentSkill);
   }, [fetchBoards, sortFilter, currentSkill]);
 
   // for pagination

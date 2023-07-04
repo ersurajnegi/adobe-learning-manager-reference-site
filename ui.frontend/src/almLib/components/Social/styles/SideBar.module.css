@@ -40,7 +40,7 @@
       grid-template-columns: 80px  200px;
       align-items:center ;
       justify-items: left;
-      padding-top: 10px;
+      margin-top: 10px;
     }
 .subTitle{
     font-size: small;
@@ -60,8 +60,8 @@
 }
 .sectionImage{
   border-radius: 50%;
-  height: 35px;
-  width: 35px;
+  height: 25px;
+  width: 25px;
   justify-self: center;
   
 }
@@ -78,10 +78,12 @@
 .title{
     justify-self: right;
     padding-right: 10px;
-    font-size: large;
+    font-size: medium;
     padding-bottom: 6px;
     border-bottom: 2px solid var(--prime-color-nc4);
 
     
 }
+.pointer       { cursor: pointer; }
+
 

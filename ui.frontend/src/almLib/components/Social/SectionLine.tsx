@@ -1,10 +1,21 @@
 import Send from "@spectrum-icons/workflow/Send";
+import Archive from "@spectrum-icons/workflow/Archive";
+
 import styles from "./styles/SideBar.module.css"
-const SKILLS="skills";
-const FOLLOW="follow";
-const LEADERBOARD="leaderboard";
+import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
+
 const SectionLine= (props :any) =>{
-    let thumbnail =<><div className={styles.sectionImage}><Send /></div></>;
+    let thumbnail ;
+
+    switch (props?.type) {
+        case FAVOURITES:
+            thumbnail = <div className={styles.sectionImage}><Archive /></div>;
+            break;
+        case SKILLS:
+            thumbnail = <div className={styles.sectionImage}><Send /></div>
+            break;
+    }
+
     if(props.type!==SKILLS && props.src){
         thumbnail= <div className={styles.sectionImageContainer} >  <img  className={styles.sectionImage} src={props.src} alt="image here" /></div> ; 
     }
@@ -23,7 +34,7 @@ const SectionLine= (props :any) =>{
             {thumbnail}
             
             <div>
-                <div className={styles.subTitle} >{props.title}</div>
+                <div className={styles.subTitle} tabIndex={0}>{props.title}</div>
                 <div className={styles.metaData}>
                     {metaData}
                 </div>

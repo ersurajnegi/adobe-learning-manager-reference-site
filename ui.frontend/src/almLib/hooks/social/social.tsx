@@ -13,16 +13,20 @@ import {useCallback, useEffect, useState } from "react";
 import { getALMConfig, getALMUser } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
-import { PrimeUserSkill } from "../../models";
+
+import { State } from "../../store";
+import { loadUserSkills,loadFavouriteBoards } from "../../store/actions/social";
 
 
 export const useSocial = () =>{
+    const { userSkillsListData  , userFavBoards} = useSelector(
+        (state: State) => state.social
+      );
+    const [isLoading , setIsLoading] = useState(false);
     
-    const [isLoading , setIsLoading] = useState(true);
-    const [skillsList, setSkillsData] = useState([] as PrimeUserSkill[])  as any;
-
+    
     const config = getALMConfig();
     const dispatch = useDispatch();
     const getUserId = async () => {
@@ -32,10 +36,11 @@ export const useSocial = () =>{
     };
 
    
-    const fetchSkills = useCallback(async() => {
+    const fetchSkills = useCallback(async() => { 
         
         try{
-            if(!isLoading) return;
+            setIsLoading(true)
+
             console.log("-------- skills api called-------" ,)
             const userId = await getUserId();
             const params: QueryParams = {};
@@ -43,11 +48,10 @@ export const useSocial = () =>{
                 url: `${config.primeApiURL}/users/${userId}/userSkills`,
                 params: params,
               });
-            const parsedResponse = JsonApiParse(response);
-              
-            setSkillsData(parsedResponse.userSkillList || [] as PrimeUserSkill[]);
-
+            const parsedResponse = JsonApiParse(response).userSkillList || [];
+            dispatch(loadUserSkills(parsedResponse));
             setIsLoading(false)
+            
             
         } catch(e){
             console.log(e);
@@ -56,7 +60,7 @@ export const useSocial = () =>{
 
     const fetchFollowers = useCallback(async() => {
         try{
-            if(!isLoading) return;
+            
             console.log("-------- followers api called-------" ,)
             const userId = await getUserId();
             const params: QueryParams = {};
@@ -72,8 +76,29 @@ export const useSocial = () =>{
             console.log(e);
         }
     } ,[])
-    useEffect(()=>{
-        fetchSkills()
-      } ,[isLoading] );
-    return {getUserId , fetchSkills , isLoading , skillsList , setIsLoading , fetchFollowers};
+
+    const fetchFavouriteBoards = useCallback(async() => {
+        try{
+            setIsLoading(true);
+            console.log("-------- Favourite Boards api called-------" ,)
+            const params: QueryParams = { } ;
+            params["filter.boardType"] = "FavoriteBoards";
+
+            
+            const response = await RestAdapter.get({
+                url: `${config.primeApiURL}/boards`,
+                params: params,
+              });
+            const parsedResponse = JsonApiParse(response).boardList || [];
+            
+            dispatch(loadFavouriteBoards(parsedResponse));
+            
+            setIsLoading(false);
+
+        } catch(e){
+            console.log(e);
+        }
+    } ,[dispatch , config.primeApiURL])
+
+    return { userSkillsListData, userFavBoards, getUserId , fetchSkills , isLoading  , setIsLoading , fetchFollowers , fetchFavouriteBoards};
 }

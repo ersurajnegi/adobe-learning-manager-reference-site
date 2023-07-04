@@ -13,6 +13,9 @@ import { useIntl } from "react-intl";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { ReplaceLoTypeWithAccountTerminology } from "../../../utils/translationService";
 import styles from "./PrimeNotificationText.module.css";
+import { useEffect, useState } from "react";
+import { ActionButton, AlertDialog, DialogContainer, Provider, defaultTheme } from "@adobe/react-spectrum";
+import { PrimeAnnouncementContainer } from "../PrimeAnnoucementContainer";
 
 const feedbackChannels: Array<string> = [
   "course::l1FeedbackPrompt",
@@ -38,8 +41,11 @@ const learningObjType: any = "learningObject";
 const PrimeNotificationText = (props: any) => {
   const { locale } = useIntl();
   const notif = props.notification;
-  const redirectOverviewPage = props.redirectOverviewPage;
-
+  const setAnnouncementOpen=props?.setAnnouncementOpen
+  const setShowNotifications = props?.setShowNotifications
+  const setAnnouncementData= props?.setAnnouncementData;
+  let redirectOverviewPage = props.redirectOverviewPage;
+  
   let message = notif.message
     .replace("course", ReplaceLoTypeWithAccountTerminology("course"))
     .replace("program", ReplaceLoTypeWithAccountTerminology("learningProgram"))
@@ -47,7 +53,6 @@ const PrimeNotificationText = (props: any) => {
       "certification",
       ReplaceLoTypeWithAccountTerminology("certification")
     );
-
   let name1 = -1,
     name0 = -1,
     endname0 = -1,
@@ -120,6 +125,15 @@ const PrimeNotificationText = (props: any) => {
     let className = styles.loLink;
     return value === learningObjType ? className : "";
   };
+  if(notif.announcement){
+    
+      redirectOverviewPage = () =>{
+        setAnnouncementData(notif);
+        setAnnouncementOpen(true);
+        setShowNotifications(false);
+      }
+
+  }
 
   const formattedNotificationText = (strType: string, loStr: string) => {
     return (dateTimeStr.includes(strType) && !loReminderChannels.includes(notif.channel)) ? (
@@ -144,8 +158,11 @@ const PrimeNotificationText = (props: any) => {
       {subStrPart2}
       {name1 > 0 ? formattedNotificationText(str2Type, loStr2) : null}
       {subStrPart3}
+
     </div>
   );
 };
 
 export default PrimeNotificationText;
+
+

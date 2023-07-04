@@ -31,9 +31,9 @@ const RightSideBar= (props:any) => {
         <div>
             <h1>{props.skills}</h1>
             
-            <Section  type={SKILLS} title="My Mod Skills" src={src} data={props.skillsData}/>
-            <Section type={FOLLOW} title="People I follow" src={src} />
-            <Section type={LEADERBOARD} title="Social Mod Leaderboard" src={src} />
+            {props.skillsData ? <Section  type={SKILLS} title="My Mod Skills" src={src} data={props.skillsData}/> : <></>}
+            {props.followData ? <Section type={FOLLOW} title="People I follow" src={src} />:<></>}
+            {props.leaderBoard? <Section type={LEADERBOARD} title="Social Mod Leaderboard" src={src} />:<></>}
 
         </div>
     </div>

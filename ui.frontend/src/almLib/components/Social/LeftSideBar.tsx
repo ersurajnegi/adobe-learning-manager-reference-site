@@ -1,9 +1,15 @@
 import styles from './styles/SideBar.module.css'
 import Globe from "@spectrum-icons/workflow/Globe";
 import Article from "@spectrum-icons/workflow/Article";
+import SectionLine from './SectionLine';
+import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
+import { getALMObject } from '../../utils/global';
+import { useState } from 'react';
 
-
-const BoardHtml = () =>{
+const BoardHtml = (props: any) =>{
+    const loadMyBoardsPage=(status:boolean)=>{
+        props.loadMyBoards(status);
+    }
     return(
     <>
         <div className={styles.board}>
@@ -12,17 +18,26 @@ const BoardHtml = () =>{
         </div>
 
         <div className={styles.gridContainer}>
-            <div className={styles.primeBoardIcon}>  <Article  /> </div>
-            <div >My Boards</div>
-            <div className={styles.primeBoardIcon}>  <Globe  /> </div>
-            <div >All Boards</div>
+            <div className={`${styles.primeBoardIcon} ${styles.pointer}`} onClick={() => loadMyBoardsPage(true)}>  <Article  /> </div>
+            <div 
+            className={styles.pointer} 
+            onClick={() => loadMyBoardsPage(true)} 
+            tabIndex={0}
+            >My Boards</div>
+            <div className={`${styles.primeBoardIcon} ${styles.pointer}` } onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
+            <div 
+            className={styles.pointer} 
+            onClick={() => loadMyBoardsPage(false)} 
+            tabIndex={0}
+            >All Boards</div>
         </div>
         </div>
 
     </>
     ) ;
 }
-const FavHtml = () =>{
+const FavHtml = (props :any) =>{
+    const alm = getALMObject();
     return(
     <>
         <div className={styles.Board}>
@@ -30,18 +45,29 @@ const FavHtml = () =>{
             <div className={styles.title}>  Favorites</div> 
         </div>
 
-        <div className={styles.content}>  Your favorite boards will appear here </div>
+        <div className={styles.content}> 
+        {props.favBoards.map((item: any) =>{
+            
+            return (
+            <div key={item.name}className={styles.pointer} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
+                <SectionLine title={item.name} type= {FAVOURITES}/>
+            </div>
+            )
+
+        })}
+
+         </div>
         </div>
 
     </>
     ) ;
 }
-const LeftSideBar= () => {
+const LeftSideBar= (props:any) => {
     return (
         <>
         <div className={styles.leftSideBar}>
-            <BoardHtml />
-            <FavHtml />
+            <BoardHtml loadMyBoards={props.loadMyBoards}/>
+            <FavHtml favBoards={props.favBoards}/>
         </div>
         </>
         );

@@ -267,6 +267,7 @@
   "alm.overview.added.to.cart.error": "Item already added to cart",
   "alm.community.loadMore": "Load more",
   "alm.notification.empty": "No notifications available",
+  "alm.notifications.icon": "User Notifications",
   "alm.search.userSearchHistory.label": "Recent searches by you",
   "alm.search.popularSearchHistory.label": "Popular searches in your organization",
   "alm.text.mastHeadHeading": "Announcement Carousel with {0} slides",

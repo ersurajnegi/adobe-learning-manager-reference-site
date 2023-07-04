@@ -26,6 +26,10 @@ const PrimeNotificationItem = (props: any) => {
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}
+            openAnnouncement={props?.openAnnouncement}
+            setAnnouncementOpen={props?.setAnnouncementOpen}
+            setShowNotifications={props?.setShowNotifications}
+            setAnnouncementData={props?.setAnnouncementData}
           ></PrimeNotificationText>
         </div>
         <div className={styles.notificationTime}>

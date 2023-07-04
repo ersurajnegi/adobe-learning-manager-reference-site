@@ -14,15 +14,35 @@ import { modifyTime } from "../../../utils/dateTime";
 import { PrimeNotificationText } from "../PrimeNotificationText";
 import styles from "./PrimeNotificationItem.module.css";
 
+import BidRule from  "@spectrum-icons/workflow/BidRule";
+import { Flex, Grid, View } from "@adobe/react-spectrum";
+
 const PrimeNotificationItem = (props: any) => {
   const notification = props.notification;
   const redirectOverviewPage = props.redirectOverviewPage;
   const messageTime = notification.dateCreated;
   const { locale } = useIntl();
+  let addPointer="";
+  if(notification.announcement) {
+    addPointer = styles.pointer
+  }
   return (
     <li className={styles.notificationItem}>
       <div>
         <div>
+        <Grid
+        areas={[
+          'header  header',
+          'sidebar content',
+          'footer  footer'
+        ]}>
+          {notification.announcement &&
+          <View gridArea="sidebar">
+          <div className={styles.icon}>
+          <BidRule/> 
+          </div>
+          </View>}
+          <View gridArea="content" UNSAFE_className={addPointer}>
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}
@@ -30,10 +50,13 @@ const PrimeNotificationItem = (props: any) => {
             setAnnouncementOpen={props?.setAnnouncementOpen}
             setShowNotifications={props?.setShowNotifications}
             setAnnouncementData={props?.setAnnouncementData}
-          ></PrimeNotificationText>
-        </div>
+          />
+        
         <div className={styles.notificationTime}>
-          {modifyTime(messageTime, locale)}
+          {modifyTime(messageTime, locale)} 
+        </div>
+        </View>
+        </Grid>
         </div>
       </div>
     </li>

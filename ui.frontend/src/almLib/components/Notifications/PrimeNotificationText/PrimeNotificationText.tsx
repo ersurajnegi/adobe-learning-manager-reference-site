@@ -13,9 +13,8 @@ import { useIntl } from "react-intl";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { ReplaceLoTypeWithAccountTerminology } from "../../../utils/translationService";
 import styles from "./PrimeNotificationText.module.css";
-import { useEffect, useState } from "react";
-import { ActionButton, AlertDialog, DialogContainer, Provider, defaultTheme } from "@adobe/react-spectrum";
-import { PrimeAnnouncementContainer } from "../PrimeAnnoucementContainer";
+
+
 
 const feedbackChannels: Array<string> = [
   "course::l1FeedbackPrompt",
@@ -153,12 +152,16 @@ const PrimeNotificationText = (props: any) => {
 
   return (
     <div>
+      
+     
       {subStrPart1}
       {formattedNotificationText(str1Type, loStr1)}
       {subStrPart2}
       {name1 > 0 ? formattedNotificationText(str2Type, loStr2) : null}
       {subStrPart3}
-
+  
+  
+      
     </div>
   );
 };

@@ -27,7 +27,11 @@ governing permissions and limitations under the License.
   scrollbar-color: var(--prime-color-nc5) var(--prime-color-nc4);
   scrollbar-width: thin;
 }
-
+.icon{
+  width: 13px;
+  height: 13px;
+  margin: 2px;
+}
 .notificationList {
   margin: 0px;
   padding: 0px;

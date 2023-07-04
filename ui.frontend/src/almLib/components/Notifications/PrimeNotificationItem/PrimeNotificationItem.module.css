@@ -40,3 +40,11 @@ governing permissions and limitations under the License.
   height: 20px;
   font-size: var(--prime-font-size-12);
 }
+.icon{
+  width: 15px;
+  height: 15px;
+ margin-right: 10px;
+}
+.pointer{
+  cursor: pointer;
+}

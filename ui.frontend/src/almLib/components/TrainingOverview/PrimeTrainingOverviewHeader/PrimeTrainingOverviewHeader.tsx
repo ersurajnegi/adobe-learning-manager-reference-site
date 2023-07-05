@@ -45,6 +45,7 @@ import {
   getLoId,
   getLoName,
   getParentPathStack,
+  getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
@@ -128,10 +129,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    let url = window.location.href;
-    if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
-      url = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
-    }
+    let url = getTrainingUrl(window.location.href);
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
@@ -142,10 +140,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
-    let shareUrlLink = window.location.href;
-    if(shareUrlLink.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
-      shareUrlLink = shareUrlLink.substring(0,shareUrlLink.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
-    }
+    let shareUrlLink = getTrainingUrl(window.location.href);
     const trainingOverview = getALMConfig().trainingOverviewPath;
     const trainingId = training.id;
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
@@ -178,7 +173,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const shareEvent = {
       eventType: "shareLoInTeams",
       data: {
-        url: window.location.href,
+        url: getTrainingUrl(window.location.href),
         name: name,
         description: description,
       },
@@ -188,7 +183,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const shareHandler = () => {
-    if (getALMConfig().isTeamsApp) {
+    if (getALMConfig().handleShareExternally) {
       return almTrainingShareInTeams();
     }
     setShowShareMenu((prevState) => !prevState);
@@ -214,7 +209,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           {GetTranslation("alm.text.share")}
         </button>
         {!showShareMenu && (
-          <button className={getALMConfig().isTeamsApp ? `${styles.disableShareInTeamsMobile}` : `${styles.share}`} onClick={shareHandler}>
+          <button
+            className={
+              getALMConfig().handleShareExternally
+                ? `${styles.disableShareInTeamsMobile}`
+                : `${styles.share}`
+            }
+            onClick={shareHandler}
+          >
             <span aria-hidden="true" className={styles.xshareIcon}>
               <Reply />
             </span>

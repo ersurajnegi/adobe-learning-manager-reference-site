@@ -10,6 +10,13 @@ Include conf.d/variables/custom.vars
             ProxyPass        ${ALM_COMMERCE_ENDPOINT}
             ProxyPassReverse ${ALM_COMMERCE_ENDPOINT}
             RewriteEngine Off
+
+            SetEnvIfNoCase Cookie "(^| )alm_commerce_token=([^;]*)" ALM_COMMERCE_TOKEN=$2
+            RequestHeader set Authorization "Bearer %{ALM_COMMERCE_TOKEN}e" env=ALM_COMMERCE_TOKEN
+
+            SetEnvIfNoCase Cookie "(^| )store=([^;]*)" ALM_COMMERCE_STORE=$2
+            RequestHeader set Store "%{ALM_COMMERCE_STORE}e" env=ALM_COMMERCE_STORE
+            RequestHeader unset Cookie
     </LocationMatch>
 </IfDefine>
 

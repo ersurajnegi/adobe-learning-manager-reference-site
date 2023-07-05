@@ -34,6 +34,7 @@
 .markerText{
     color: var(--prime-color-primary);
     font-family: var(--prime-font-family);
+    cursor: pointer;
 }
 .noteContent{
     color: var(--prime-color-nc3);

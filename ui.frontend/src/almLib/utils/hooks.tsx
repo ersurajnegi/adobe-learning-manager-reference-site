@@ -19,7 +19,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, LEARNING_PROGRAM } from "./constants";
+import { COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { themesMap } from "./themes";
@@ -273,10 +273,8 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   (training.instances!.findIndex((item) => item.id === training.enrollment.loInstance.id) === -1 ? true:false);
 }
 
-const storage = getALMObject().storage;
-
 const getParentPathStack=() => {
-  let parentPathString = storage.getItem("parentPath") || "";
+  let parentPathString = getALMObject().storage.getItem("parentPath") || "";
   if (!parentPathString) {
     return [];
   }
@@ -287,7 +285,7 @@ const pushToParentPathStack = (path: string) => {
 
   let parentPathStack = getParentPathStack();
   parentPathStack.push(path);
-  storage.setItem("parentPath", JSON.stringify(parentPathStack));
+  getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
   
 }
 
@@ -298,14 +296,22 @@ const popFromParentPathStack = (loId: string) => {
   while (parentPathStack.length > 0) {
     let item = parentPathStack.pop();
     if (item.startsWith(loId)) {
-      storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
       return;
     }
   }
 }
 
 const clearParentLoDetails = () => {
-  storage.removeItem("parentPath");
+  getALMObject().storage.removeItem("parentPath");
+}
+
+const getTrainingUrl = (url : string) => {
+
+  if(url.includes(`/${TRAINING_INSTANCE_ID_STR}`)){
+    url = url.substring(0,url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
+  }
+  return url;
 }
 
 export {
@@ -328,5 +334,6 @@ export {
   getParentPathStack,
   pushToParentPathStack,
   popFromParentPathStack,
-  clearParentLoDetails
+  clearParentLoDetails,
+  getTrainingUrl
 };

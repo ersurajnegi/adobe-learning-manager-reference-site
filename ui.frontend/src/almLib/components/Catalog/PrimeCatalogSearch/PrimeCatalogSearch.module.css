@@ -110,6 +110,10 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 
+.searchDropdownContainer input[type="checkbox"]{
+  cursor: pointer;
+}
+
 .searchDropdownFilterContainer ul {
   padding-left: 10px;
 }

@@ -3,6 +3,7 @@ import { GetFormattedDate } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";
 import { useDownload } from "../../../hooks/badges";
 import { getALMObject } from "../../../utils/global";
+import { Checkbox } from "@adobe/react-spectrum";
 
 const BadgeImageContainer = (props: any) => {
   const { badge } = props;

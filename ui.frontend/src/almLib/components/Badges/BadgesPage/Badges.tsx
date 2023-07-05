@@ -5,6 +5,7 @@ import { useLoadMore } from "../../../hooks/loadMore";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { BadgeList } from "../BadgeList";
 import { useIntl } from "react-intl";
+import { Badgr } from "../Badgr";
 
 const Badges = (props: any) => {
   const { badges, loadMoreBadge, isLoading } = useBadges();
@@ -32,7 +33,10 @@ const Badges = (props: any) => {
             {isLoading ? (
               <ALMLoader classes={styles.loader} />
             ) : (
-              <BadgeList badges={badges} />
+              <>
+                <Badgr />
+                <BadgeList badges={badges} />
+              </>
             )}
             <div ref={elementRef}></div>
           </div>

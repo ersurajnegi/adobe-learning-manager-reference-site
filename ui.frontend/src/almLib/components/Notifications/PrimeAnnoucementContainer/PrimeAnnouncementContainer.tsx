@@ -33,13 +33,8 @@ const PrimeAnnouncementContainer= (props:any)=>{
   const sentDate = ann.sentDate
 
 
-
+  
   const [isOpen, setOpen] = useState(true);
-  
-  
-
-  
-  
   const clickHandler = ()=>{
     setOpen(false);
     props?.setAnnouncementOpen(false);
@@ -75,7 +70,7 @@ const PrimeAnnouncementContainer= (props:any)=>{
               </Text>
               <Flex justifyContent="center">
               <Image src={contentUrl}  objectFit={true}  />
-              {videoHtml}
+              { contentType==="VIDEO"&& videoHtml}
               </Flex>
             </Content>
             

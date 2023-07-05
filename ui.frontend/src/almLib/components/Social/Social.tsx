@@ -8,6 +8,7 @@ import { useEffect, useState} from "react";
 
 import { ALMLoader } from "../Common/ALMLoader";
 import { useBoards } from "../../hooks/community";
+import { Grid, View } from "@adobe/react-spectrum";
 
 const SocialLearningPage = () => {
   const {
@@ -18,6 +19,7 @@ const SocialLearningPage = () => {
     fetchFollowers,
     fetchFavouriteBoards,
   } = useSocial();
+  
   const DEFAULT_SORT_VALUE = "-dateUpdated";
   const DEFAULT_SKILL = "";
 
@@ -51,34 +53,53 @@ const SocialLearningPage = () => {
   };
   return (
     <>
-    <div className={styles.bannerbg} >
-      
-      <div className={styles.bannerItems} >
-      <h1 className={styles.socialLearningHeading}>Social Learning</h1>
-      <h4 className={styles.socialLearningMoto}>Where learning becomes social</h4>
-      </div>
-    </div>
-    <div className={styles.gridContainer}>
-      <div>
+    { <Grid areas={[
+          'header header header',
+          'left centre right',
+          'footer footer footer'
+        ]}
+        columns={['3fr', '3fr' , '3fr']}
+        rows={['size-1000', 'auto', 'size-1000']}
+        height="size-6000"
+        gap="size-100">
+        <View gridArea="header">
+          <div className={styles.bannerbg} >
+            
+            <div className={styles.bannerItems} >
+            <h1 className={styles.socialLearningHeading}>Social Learning</h1>
+            <h4 className={styles.socialLearningMoto}>Where learning becomes social</h4>
+            </div>
+          </div>
+        </View>
+        <div className={styles.gridContainer}>
+        <View gridArea="left">
+          <div>
+            {favBoardsData.length > 0 ? (
+              <LeftSideBar favBoards={favBoardsData} loadMyBoards={loadMyBoards} />
+            ) :  (
+              <ALMLoader classes={styles.leftLoader} />
+            )}
+          </div>
+        </View>
+        <View gridArea="centre">
+          <div className={styles.mainContainer}>
+            <PrimeCommunityBoardList />
+          </div>
+        </View>
+        <View gridArea="right">
+          <>
+          { skillData.length > 0? (
+            <RightSideBar skillsData={skillData}/>
+          ) : (
+            <ALMLoader  classes={styles.rightLoader}/>
+          ) }</>
+        </View>
+
         
-      </div>
-      {favBoardsData.length > 0 ? (
-        <LeftSideBar favBoards={favBoardsData} loadMyBoards={loadMyBoards} />
-      ) :  (
-        <ALMLoader classes={styles.leftLoader} />
-      )}
- 
-     <div className={styles.mainContainer}><PrimeCommunityBoardList /></div>
+      
+        </div>
 
-      { skillData.length > 0? (
-        <RightSideBar skillsData={skillData}/>
-      ) : (
-        <ALMLoader  classes={styles.rightLoader}/>
-      ) }
-
-    
-   
-    </div>
+    </Grid>}
     </>
   );
 };

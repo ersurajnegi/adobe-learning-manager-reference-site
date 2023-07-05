@@ -43,7 +43,7 @@ const PrimeNotificationText = (props: any) => {
   const setAnnouncementOpen=props?.setAnnouncementOpen
   const setShowNotifications = props?.setShowNotifications
   const setAnnouncementData= props?.setAnnouncementData;
-  let redirectOverviewPage = props.redirectOverviewPage;
+  let clickHandler = props.redirectOverviewPage;
   
   let message = notif.message
     .replace("course", ReplaceLoTypeWithAccountTerminology("course"))
@@ -126,7 +126,7 @@ const PrimeNotificationText = (props: any) => {
   };
   if(notif.announcement){
     
-      redirectOverviewPage = () =>{
+      clickHandler = () =>{
         setAnnouncementData(notif);
         setAnnouncementOpen(true);
         setShowNotifications(false);
@@ -142,7 +142,7 @@ const PrimeNotificationText = (props: any) => {
         role="link"
         className={getLearningObjClass(strType)}
         onClick={() => {
-          redirectOverviewPage(notif);
+          clickHandler(notif);
         }}
       >
         {loStr}

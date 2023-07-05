@@ -54,9 +54,9 @@ governing permissions and limitations under the License.
 }
 
 .gridContainer {
-  display: grid;
-  grid-template-columns: 200px 550px auto;
-  grid-gap: 15px;
+
+  display: flex;
+  flex-direction: row;
   padding: 8px 10px 0px 100px;
  
 
@@ -73,12 +73,12 @@ display: block;
 }
 .leftLoader{
   position: absolute;
-  left : -430px;
+  left: -550px;
   bottom: 450px;
 }
 .rightLoader{
   position: absolute;
-  right: -430px;
+  right: -500px;
   bottom: 450px;
 }
  

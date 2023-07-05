@@ -70,6 +70,7 @@ display: block;
 
 .mainContainer{
   grid-column-start:2;
+  
 }
 .leftLoader{
   position: absolute;

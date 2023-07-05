@@ -16,16 +16,14 @@ import styles from "./PrimeNotificationItem.module.css";
 
 import BidRule from  "@spectrum-icons/workflow/BidRule";
 import { Flex, Grid, View } from "@adobe/react-spectrum";
+import { PrimeUserNotification } from "../../../models";
 
 const PrimeNotificationItem = (props: any) => {
-  const notification = props.notification;
+  const notification = props.notification as PrimeUserNotification;
   const redirectOverviewPage = props.redirectOverviewPage;
   const messageTime = notification.dateCreated;
   const { locale } = useIntl();
-  let addPointer="";
-  if(notification.announcement) {
-    addPointer = styles.pointer
-  }
+  let addPointer= notification.announcement ? styles.pointer : "";
   return (
     <li className={styles.notificationItem}>
       <div>

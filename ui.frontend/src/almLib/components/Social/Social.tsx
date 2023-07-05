@@ -58,10 +58,12 @@ const SocialLearningPage = () => {
           'left centre right',
           'footer footer footer'
         ]}
-        columns={['3fr', '3fr' , '3fr']}
+        columns={['1fr', 'auto' , '1fr']}
         rows={['size-1000', 'auto', 'size-1000']}
         height="size-6000"
-        gap="size-100">
+        gap="size-100"
+        >
+        
         <View gridArea="header">
           <div className={styles.bannerbg} >
             

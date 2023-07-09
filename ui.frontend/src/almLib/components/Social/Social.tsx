@@ -1,5 +1,5 @@
 
-import { PrimeCommunityBoardList, useSocial } from "../..";
+import { ALMSkillComponent, PrimeCommunityBoardList, useSocial } from "../..";
 import styles from "./styles/Social.module.css";
 
 import LeftSideBar from './LeftSideBar'
@@ -9,17 +9,16 @@ import { useEffect, useState} from "react";
 import { ALMLoader } from "../Common/ALMLoader";
 import { useBoards } from "../../hooks/community";
 import { Grid, View } from "@adobe/react-spectrum";
+import { useSkills } from "../../hooks/community/useSkills";
 
 const SocialLearningPage = () => {
   const {
-    userSkillsListData,
     userFavBoards,
-    fetchSkills,
     isLoading,
     fetchFollowers,
     fetchFavouriteBoards,
   } = useSocial();
-  
+  const {skills , fetchSkills} = useSkills();
   const DEFAULT_SORT_VALUE = "-dateUpdated";
   const DEFAULT_SKILL = "";
 
@@ -41,30 +40,30 @@ const SocialLearningPage = () => {
     }
   }
   let skillData = [] as any;
-  if(!isLoading && userSkillsListData?.length!=0){
-    for (let i= 0 ; i< userSkillsListData?.length ; i++){
-     if(userSkillsListData[i].skill.name){
-      skillData.push(userSkillsListData[i].skill.name);
+  if(!isLoading && skills?.length!=0){
+    for (let i= 0 ; i< skills.length ; i++){
+     if(skills[i].name){
+      skillData.push(skills[i].name);
      }
     }
   }
+  console.log(skillData)
   const loadMyBoards = (status:boolean) => {
         fetchBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL , status);
   };
   return (
     <>
     { <Grid areas={[
-          'header header header',
-          'left centre right',
-          'footer footer footer'
+          'header header header header ',
+          'empty left centre right ',
+          'footer footer footer footer '
         ]}
-        columns={['1fr', 'auto' , '1fr']}
-        rows={['size-1000', 'auto', 'size-1000']}
+        columns={['.8fr', '1fr', '2fr' , '1.5fr' , '.8fr']}
         height="size-6000"
-        gap="size-100"
+        flex
         >
-        
-        <View gridArea="header">
+
+        <View gridArea="header" UNSAFE_className={styles.bannerbg}>
           <div className={styles.bannerbg} >
             
             <div className={styles.bannerItems} >
@@ -73,9 +72,9 @@ const SocialLearningPage = () => {
             </div>
           </div>
         </View>
-        <div className={styles.gridContainer}>
+       
         <View gridArea="left">
-          <div>
+          <div className={styles.left}>
             {favBoardsData.length > 0 ? (
               <LeftSideBar favBoards={favBoardsData} loadMyBoards={loadMyBoards} />
             ) :  (
@@ -83,10 +82,10 @@ const SocialLearningPage = () => {
             )}
           </div>
         </View>
-        <View gridArea="centre">
-          <div className={styles.mainContainer}>
-            <PrimeCommunityBoardList />
-          </div>
+        <View gridArea="centre" UNSAFE_className={styles.mainContainer}>
+
+         <PrimeCommunityBoardList />
+
         </View>
         <View gridArea="right">
           <>
@@ -97,9 +96,6 @@ const SocialLearningPage = () => {
           ) }</>
         </View>
 
-        
-      
-        </div>
 
     </Grid>}
     </>

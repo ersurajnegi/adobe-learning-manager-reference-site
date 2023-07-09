@@ -42,6 +42,7 @@ const getSelectedSkill = (skillName: string, skills: string) => {
 export const useBoards = (sortFilter: string, skillName: string) => {
   skillName = skillName ? skillName : "";
   const [skills] = useState(() => setSkillValues());
+  const [isBoardsLoading,setBoardsLoading] = useState(false);
   const [currentSkill] = useState(() => getSelectedSkill(skillName, skills));
   const { items, next } = useSelector((state: State) => state.social.boards);
   const dispatch = useDispatch();
@@ -49,6 +50,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
   const fetchBoards = useCallback(
     async (sortFilter: any, skillName: any , myBoards: boolean= false) => {
       try {
+        setBoardsLoading(true);
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
         params["sort"] = sortFilter;
@@ -71,6 +73,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
           next: parsedResponse.links?.next || "",
         };
         dispatch(loadBoards(data));
+        setBoardsLoading(false)
       } catch (e) {
         dispatch(loadBoards([] as PrimeBoard[]));
         console.log("Error while loading boards " + e);
@@ -100,6 +103,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
     loadMoreBoards,
     fetchBoards,
     skills,
+    isBoardsLoading,
     currentSkill,
     hasMoreItems: Boolean(next),
   };

@@ -5,33 +5,70 @@ import SectionLine from './SectionLine';
 import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
 import { getALMObject } from '../../utils/global';
 import { useState } from 'react';
+import { Grid, View } from '@adobe/react-spectrum';
 
 const BoardHtml = (props: any) =>{
     const loadMyBoardsPage=(status:boolean)=>{
+        const ele1 =  document.getElementById('gridElement1') as HTMLDivElement;
+        const ele2 =  document.getElementById('gridElement2') as HTMLDivElement;
+
+        if(status){
+            ele1.classList.add(styles.hovered);
+            ele2.classList.remove(styles.hovered)
+        }
+        else {
+            ele2.classList.add(styles.hovered);
+            ele1.classList.remove(styles.hovered);
+        }
+        
+        
         props.loadMyBoards(status);
     }
+    const [isActive , setActive ] = useState(false);
+    let clickedCss = isActive ? styles.active : "";
     return(
     <>
-        <div className={styles.board}>
-        <div className={styles.gridContainer}>
-            <div className={styles.title} > Boards </div> 
-        </div>
-
-        <div className={styles.gridContainer}>
-            <div className={`${styles.primeBoardIcon} ${styles.pointer}`} onClick={() => loadMyBoardsPage(true)}>  <Article  /> </div>
+        <Grid areas={
+        ['header',
+            'left',
+                'right']}
+            >
+        
+     
+        <View gridArea="header" >
+            <div className={styles.title2} > BOARDS </div> 
+        </View>
+        
+        <View gridArea="left">
+            <Grid areas={['header header']}
+            columns={['.35fr', '1fr']}
+            UNSAFE_className={`${styles.hoverit}  ${styles.pointer}`}
+            id='gridElement1'>
+            <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(true)}>  <Article  /> </div>
+     
+            
             <div 
-            className={styles.pointer} 
+        
             onClick={() => loadMyBoardsPage(true)} 
             tabIndex={0}
             >My Boards</div>
-            <div className={`${styles.primeBoardIcon} ${styles.pointer}` } onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
+            </Grid>
+        </View>
+        <View gridArea="right">
+            <Grid areas={['header header']}
+            columns={['.35fr', '1fr']}
+            UNSAFE_className={`${styles.hoverit}  ${styles.pointer}`}
+            id='gridElement2'>
+            <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
             <div 
-            className={styles.pointer} 
             onClick={() => loadMyBoardsPage(false)} 
             tabIndex={0}
             >All Boards</div>
-        </div>
-        </div>
+            </Grid>
+        </View>
+
+
+        </Grid>
 
     </>
     ) ;
@@ -40,24 +77,22 @@ const FavHtml = (props :any) =>{
     const alm = getALMObject();
     return(
     <>
-        <div className={styles.Board}>
-        <div className={styles.gridContainer}>
+        <Grid areas={['header']} >
+        <View gridArea="header" >
             <div className={styles.title}>  Favorites</div> 
-        </div>
-
-        <div className={styles.content}> 
+        </View>
+    
+        
         {props.favBoards.map((item: any) =>{
             
             return (
-            <div key={item.name}className={styles.pointer} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
+            <div key={item.name}className={`${styles.pointer} ${styles.favArea} ${styles.hoverit2}`} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
                 <SectionLine title={item.name} type= {FAVOURITES}/>
             </div>
             )
 
         })}
-
-         </div>
-        </div>
+        </Grid>
 
     </>
     ) ;
@@ -67,7 +102,9 @@ const LeftSideBar= (props:any) => {
         <>
         <div className={styles.leftSideBar}>
             <BoardHtml loadMyBoards={props.loadMyBoards}/>
+            <hr/>
             <FavHtml favBoards={props.favBoards}/>
+            <hr/>
         </div>
         </>
         );

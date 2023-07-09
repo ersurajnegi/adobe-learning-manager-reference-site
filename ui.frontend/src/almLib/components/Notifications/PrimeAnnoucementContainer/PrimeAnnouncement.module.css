@@ -10,7 +10,109 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
+
+
 .primePostVideoIframe {
   min-height: 20rem;
   width: 100%;
+  border: none;
+  
+}
+
+.contentBody{
+  background-color: var(--prime-color-nc2) !important;
+
+  padding: 0 !important;
+  margin-top: 5px !important;
+
+}
+.dialog{
+  padding :0px !important;
+  background-color: var(--prime-color-nc5) !important;
+  font-family: var(--prime-font-family);
+  font-weight: var(--prime-font-weight-600);
+
+}
+.heading{
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  color: var(--prime-color-nc3);
+
+}
+.apos{
+  width: 75px;
+  height: 75px;
+  fill: var(--prime-color-nc3) ;
+  opacity: .15;
+  animation-name: aposAni;
+  animation-duration: 0.2s;
+  animation-iteration-count: 10;
+  animation-timing-function: ease-in-out;
+  
+}
+@keyframes aposAni {
+      0% {
+          transform: rotate(0deg);
+      }
+      50%{
+        transform: rotate(-10deg);
+      }
+      100% {
+        transform: rotate(0deg);
+      }
+}
+@keyframes aposAniInv {
+  0% {
+    -webkit-transform:rotate(180deg); /* Chrome, Safari, Opera */
+    -moz-transform: rotate(180deg);
+    -ms-transform: rotate(180deg);
+    -o-transform: rotate(180deg);
+    transform: rotate(180deg);
+}
+50%{
+  -webkit-transform:rotate(190deg); /* Chrome, Safari, Opera */
+  -moz-transform: rotate(190deg);
+  -ms-transform: rotate(190deg);
+  -o-transform: rotate(190deg);
+  transform: rotate(190deg);
+}
+100% {
+  -webkit-transform:rotate(180deg); /* Chrome, Safari, Opera */
+  -moz-transform: rotate(180deg);
+  -ms-transform: rotate(180deg);
+  -o-transform: rotate(180deg);
+  transform: rotate(180deg);
+}
+}
+.aposInv{
+  width: 75px;
+  height: 75px;
+  -webkit-transform:rotate(180deg); /* Chrome, Safari, Opera */
+  -moz-transform: rotate(180deg);
+  -ms-transform: rotate(180deg);
+  -o-transform: rotate(180deg);
+  transform: rotate(180deg);
+  align-self: baseline !important;
+  opacity: .15;
+  animation-name: aposAniInv;
+  animation-duration: 0.2s;
+  animation-iteration-count: 10;
+  animation-timing-function: ease-in-out;
+
+}
+.upperArea{
+  background: var(--prime-color-nc2);
+  padding: auto;
+}
+.subTitle{
+  font-size: var(--prime-font-size-14);
+  font-weight: var( --prime-font-weight-400);
+}
+.title{
+  font-size: var(--prime-font-size-16);
+  font-weight: var( --prime-font-weight-600);
+  
+}
+.header{
+  padding-top: 25px;
 }

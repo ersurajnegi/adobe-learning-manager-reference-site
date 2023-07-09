@@ -1,14 +1,16 @@
-import {Content, Heading, Provider, defaultTheme ,Text, Footer, Divider, Flex  } from "@adobe/react-spectrum";
+import {Content, Heading, Provider, defaultTheme ,Text, Footer, Divider, Flex, Header  } from "@adobe/react-spectrum";
 import { Dialog, DialogContainer } from "@react-spectrum/dialog";
 import { useEffect, useState } from "react";
 import styles from  "./PrimeAnnouncement.module.css"
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";
-import {Image} from '@adobe/react-spectrum'
+import {Image , View , Grid} from '@adobe/react-spectrum'
 import { useNotifications } from "../../../hooks";
-import { PrimeAdminAnnouncement, PrimeAnnouncement, PrimeLocalizationContentdata, PrimeUserNotification } from "../../../models";
+import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { getALMConfig, getAccessToken } from "../../../utils/global";
+import Apos from "../../../assets/images/aposInv.svg"
+import Close from "@spectrum-icons/workflow/Close";
 
 /**
 Copyright 2021 Adobe. All rights reserved.
@@ -40,10 +42,9 @@ const PrimeAnnouncementContainer= (props:any)=>{
   const config = getALMConfig();
   
   const token = getAccessToken();
-  console.log(config)
 
   //const iframeSrc=`https://learningmanagerstage1.adobe.com/app/videoplayer?videoId=6330572613112&context=formal&asset_id=14083&asset_type=announcement&csrf_token=be36b719a22e4b539e9cbb795e7e5538`
-  const iframeSrc = `${config.almBaseURL }/app/videoplayer?videoId=${contentId}&context=formal&asset_id=${assetId}&asset_type=${assetType}&csrf_token=${token}`;
+  const iframeSrc = `${config.almBaseURL }/app/videoplayer?videoId=${contentId}&context=formal&asset_id=${assetId}&asset_type=${assetType}&csrf_token=${token}&player_type=inline`;
   
   const [isOpen, setOpen] = useState(true);
   const clickHandler = ()=>{
@@ -52,50 +53,63 @@ const PrimeAnnouncementContainer= (props:any)=>{
     
   }
   const videoHtml = 
-                      (contentType==="VIDEO" && 
-                      !isLoading && 
-                      announcements && 
-                      announcements.contentMetaData && 
-                      announcements.contentMetaData[0].contentSources ) ?
+                      (contentType==="VIDEO" ?
+                       
                       <iframe
                         className={styles.primePostVideoIframe}
                         src={iframeSrc}
                         allow="autoplay"
                         frameBorder="0"
+                        allowFullScreen={true}
                         loading="lazy"
                         title="primePostVideo"
+                        
                       ></iframe>
 
-                      : <ALMLoader/>
+                      : <ALMLoader/>)
 
-
-
-  useEffect(()=>{
-    fetchAnnouncements(id);  
-  },[])
   
     return (
       <Provider theme={defaultTheme} >
-        <DialogContainer isDismissable  full onDismiss={() => clickHandler()} {...props} >
+        <DialogContainer 
+        isDismissable  
+        full 
+        onDismiss={() => clickHandler()} {...props}
+        >
           {isOpen &&
-            <Dialog>
-              <Heading>
-                {description}
-              </Heading>
-              <Divider/>
-            <Content>
-              <Text>
-              </Text>
+            <Dialog UNSAFE_className={styles.dialog}>
+              
+            
+            <Content UNSAFE_className={styles.contentBody}>
+            <Heading UNSAFE_className={styles.heading}>
+              <Grid areas={[
+              'first content second'
+              ]}
+              justifyContent="center"
+              columns={['1fr', '3fr' , 'auto']}
+              >
+                <View gridArea="first">
+                  <Image src={Apos} UNSAFE_className={styles.apos}></Image>
+                </View>
+                <View gridArea="content">
+                  <div className={styles.header}>
+                  <Text width={10} UNSAFE_className={styles.title}>{description}</Text>
+                  <div className={styles.subTitle}>Sent On {modifyTimeDDMMYY(sentDate, locale)}</div>
+                  </div>
+                </View>
+                <View gridArea="second">
+                  <Image src={Apos} UNSAFE_className={styles.aposInv} ></Image>
+                </View>
+              </Grid>
+              
+
+
+            </Heading>
               <Flex justifyContent="center">
               <Image src={contentUrl}  objectFit={true}  />
               { contentType==="VIDEO"&& videoHtml}
               </Flex>
             </Content>
-            
-              <Footer>
-              Sent On {modifyTimeDDMMYY(sentDate, locale)}
-                
-              </Footer>
             </Dialog>
           }
         </DialogContainer>

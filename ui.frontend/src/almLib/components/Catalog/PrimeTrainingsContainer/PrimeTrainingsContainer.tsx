@@ -108,7 +108,7 @@ const PrimeTrainingsContainer: React.FC<{
         {listHtml}
         <div id="load-more-trainings" className={styles.loadMoreContainer}>
           {hasMoreItems ? (
-            <button onClick={loadMoreTraining} className="almButton secondary">
+            <button onClick={loadMoreTraining} className={`almButton secondary`}>
               {formatMessage({ id: "alm.community.loadMore" })}
             </button>
           ) : (

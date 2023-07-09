@@ -1,17 +1,17 @@
 @import "./variables.css";
 
+
 .almButton {
   box-sizing: border-box;
-  border-radius: 3rem;
+  border-radius: 24px;
   cursor: pointer;
   display: block;
-  font-size: var(--prime-font-size-14);
-  font-weight: 400;
-  min-height: 32px;
-  /* min-width: 280px !important; */
+  font-size: var(--prime-font-size-16);
+  font-weight: 600;
+  min-height: 28px;
+  min-width: 50px;
   padding: 5px 15px;
-  border: 0.1rem solid transparent;
-  
+  border: 2px solid var(--prime-color-white);
 }
 .almButton:focus-within,
 .almButton:focus-visible {
@@ -24,13 +24,15 @@
 }
 .primary:enabled:hover,
 .primary:enabled:focus {
-  opacity: 0.8;
+  background-color: var(--prime-color-primary-hover);
+  border-color: var(--prime-color-primary-hover);
 }
 
 .primary:disabled {
-  cursor: default;
-  opacity: 0.5;
-  pointer-events: none;
+  background: var(--prime-color-nc7);
+  border-color: var(--prime-color-nc7);
+  color: var(--prime-color-nc8);
+  cursor: not-allowed;
 }
 
 .secondary {
@@ -41,13 +43,16 @@
 
 .secondary:enabled:hover,
 .secondary:enabled:focus {
-  opacity: 0.7;
+  background-color: var(--prime-color-nc9);
+  border-color: var(--prime-color-primary-hover);
+  color: var(--prime-color-primary-hover);
 }
 
 .secondary:disabled {
-  background: var(--prime-color-nc2);
-  border-color: var(--prime-color-nc4);
-  color: var(--prime-color-white);
+  background: var(--prime-color-white);
+  border-color: var(--prime-color-nc7);
+  color: var(--prime-color-nc8);
   cursor: not-allowed;
-  font-family:'source-sans-pro'
 }
+
+

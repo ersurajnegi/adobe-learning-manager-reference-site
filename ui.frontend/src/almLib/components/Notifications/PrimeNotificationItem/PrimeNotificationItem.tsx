@@ -14,32 +14,68 @@ import { modifyTime } from "../../../utils/dateTime";
 import { PrimeNotificationText } from "../PrimeNotificationText";
 import styles from "./PrimeNotificationItem.module.css";
 
-import BidRule from  "@spectrum-icons/workflow/BidRule";
-import { Flex, Grid, View } from "@adobe/react-spectrum";
-import { PrimeUserNotification } from "../../../models";
+import Alert from  "@spectrum-icons/workflow/Alert";
+import AlertCircleFilled from  "@spectrum-icons/workflow/AlertCircleFilled";
+import EditCircle from  "@spectrum-icons/workflow/EditCircle";
+import Star from  "@spectrum-icons/workflow/Star";
+
+import Ansvg from '../../../assets/images/announce.svg'
+
+
+
+import {Grid, View} from "@adobe/react-spectrum";
+import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
+
 
 const PrimeNotificationItem = (props: any) => {
   const notification = props.notification as PrimeUserNotification;
+  const notiType = notification.channel.split('::');
   const redirectOverviewPage = props.redirectOverviewPage;
   const messageTime = notification.dateCreated;
   const { locale } = useIntl();
-  let addPointer= notification.announcement ? styles.pointer : "";
+  const  addPointer= notification.announcement ? styles.pointer : "";
+  const ann = notification.announcement as PrimeAnnouncement;
+  const thumbnailUrl = (ann!== undefined) ? ann.thumbnailUrl : "";
+  const contentType = (ann!== undefined) ? ann.contentType : undefined;
+  const handleImgClick = () =>{
+    props?.setAnnouncementOpen(true);
+    props?.setShowNotifications(false);
+    props?.setAnnouncementData(notification)
+  }
+  let IconHtml = () =>{
+    switch(true){
+      case notiType[0]==="announcement":
+        return <img src={Ansvg} />
+      case notiType[0]==="certification" && notiType[1]==="completionReminder":
+        return <Alert />
+      case notiType[0]==="course" && notiType[1]==="completed":
+        return <Star />
+      case notiType[0]==="course" && notiType[1]==="sessionReminder":
+        return <AlertCircleFilled  />
+        case notiType[0]==="course" && notiType[1]==="l1FeedbackPrompt":
+          return <EditCircle />
+      default:
+        return <AlertCircleFilled/>
+    }
+  }; 
+ 
   return (
-    <li className={styles.notificationItem}>
+    <li className={`${styles.notificationItem} ${styles.hoverit} `}>
       <div>
         <div>
         <Grid
         areas={[
           'header  header',
           'sidebar content',
+          'sidebar image',
           'footer  footer'
         ]}>
-          {notification.announcement &&
+
           <View gridArea="sidebar">
-          <div className={styles.icon}>
-          <BidRule/> 
+          <div className={`${styles.icon}`}>
+            <IconHtml/>
           </div>
-          </View>}
+          </View>
           <View gridArea="content" UNSAFE_className={addPointer}>
           <PrimeNotificationText
             notification={notification}
@@ -49,7 +85,9 @@ const PrimeNotificationItem = (props: any) => {
             setShowNotifications={props?.setShowNotifications}
             setAnnouncementData={props?.setAnnouncementData}
           />
-        
+          <View gridArea="image">
+            {contentType!=="TEXT" && notiType[0] === "announcement" &&  <img src={thumbnailUrl} className={styles.thumbnail} alt="image" onClick={ handleImgClick}/>}
+          </View>
         <div className={styles.notificationTime}>
           {modifyTime(messageTime, locale)} 
         </div>

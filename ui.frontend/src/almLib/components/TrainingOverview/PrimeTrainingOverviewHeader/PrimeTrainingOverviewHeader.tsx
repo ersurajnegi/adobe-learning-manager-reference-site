@@ -130,6 +130,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function copyURL() {
     let url = getTrainingUrl(window.location.href);
+   
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);

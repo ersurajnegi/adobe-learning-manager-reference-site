@@ -35,28 +35,7 @@ export const useSocial = () =>{
         
     };
 
-   
-    const fetchSkills = useCallback(async() => { 
-        
-        try{
-            setIsLoading(true)
 
-            console.log("-------- skills api called-------" ,)
-            const userId = await getUserId();
-            const params: QueryParams = {};
-            const response = await RestAdapter.get({
-                url: `${config.primeApiURL}/users/${userId}/userSkills`,
-                params: params,
-              });
-            const parsedResponse = JsonApiParse(response).userSkillList || [];
-            dispatch(loadUserSkills(parsedResponse));
-            setIsLoading(false)
-            
-            
-        } catch(e){
-            console.log(e);
-        }
-    },[config.primeApiURL, dispatch])  
 
     const fetchFollowers = useCallback(async() => {
         try{
@@ -69,7 +48,7 @@ export const useSocial = () =>{
                 params: params,
               });
             const parsedResponse = JsonApiParse(response);
-              console.log(parsedResponse)
+ 
 
             return parsedResponse;
         } catch(e){
@@ -100,5 +79,5 @@ export const useSocial = () =>{
         }
     } ,[dispatch , config.primeApiURL])
 
-    return { userSkillsListData, userFavBoards, getUserId , fetchSkills , isLoading  , setIsLoading , fetchFollowers , fetchFavouriteBoards};
+    return {  userFavBoards, getUserId  , isLoading  , setIsLoading , fetchFollowers , fetchFavouriteBoards};
 }

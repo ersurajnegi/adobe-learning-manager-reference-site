@@ -50,7 +50,8 @@ const PrimeCommunityObjectBody = (props: any) => {
   };
 
   const getFormattedDescription = (description: string) => {
-    if (description !== "") {
+    if(description === undefined) return "";
+    if ( description !== "") {
       let inputParts = description.split(" ");
       let url = "";
       //checking if any part of input contains url

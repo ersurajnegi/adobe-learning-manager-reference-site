@@ -1,6 +1,7 @@
 import Send from "@spectrum-icons/workflow/Send";
 import styles from "./styles/SideBar.module.css"
 import SectionLine from './SectionLine'
+import { Divider } from "@adobe/react-spectrum";
 const SKILLS="skills";
 const FOLLOW="follow";
 const LEADERBOARD="leaderboard";
@@ -12,9 +13,12 @@ function Section(props : any) {
 
   return (
     <div className={styles.section}> 
-    <div className={styles.title}>{props.title}</div>
-    {props.data?.map((entry: any , i :number)=>{
-      return (<div key={i}>
+    <div className={styles.title}>{props.title}<hr />
+    </div>
+    
+    {props.data?.map((entry: string , i :number)=>{
+      return (
+      <div key={i}>
       <SectionLine title={entry} type={props.type} src={props.src}/>
       </div>)
     })}

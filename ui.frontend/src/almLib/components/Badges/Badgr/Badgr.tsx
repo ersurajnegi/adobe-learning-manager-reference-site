@@ -6,21 +6,26 @@ import {
   Dialog,
   DialogTrigger,
   Heading,
-  lightTheme,
   Provider,
   Button,
   Picker,
   Item,
+  darkTheme,
+  lightTheme,
 } from "@adobe/react-spectrum";
+import { useIntl } from "react-intl";
+import icon from "../../../assets/images/badgr.svg";
 
 const Badgr = (props: any) => {
   const [instance, setInstance] = useState("");
+  const { formatMessage } = useIntl();
 
   return (
     <Provider theme={lightTheme}>
       <DialogTrigger isDismissable>
         <ActionButton UNSAFE_className={styles.badgr}>
-          Configure Badgr
+          <img src={icon} />
+          {formatMessage({ id: "alm.badgr.configureBadgr" })}
         </ActionButton>
         {(close) => (
           <div className={styles.dialog}>
@@ -32,41 +37,55 @@ const Badgr = (props: any) => {
               }}
             >
               <Heading>
-                <h3>Configure Badgr</h3>
+                <h3>{formatMessage({ id: "alm.badgr.configureBadgr" })}</h3>
               </Heading>
               <Content>
                 <div className={styles.badgrBody}>
                   <div className={styles.row}>
-                    <div className={styles.left}>Status</div>
-                    <div className={styles.statusText}>Not connected</div>
+                    <div className={styles.left}>
+                      {formatMessage({ id: "alm.badgr.status" })}
+                    </div>
+                    <div className={styles.statusText}>
+                      {formatMessage({ id: "alm.badgr.notConnected" })}
+                    </div>
                   </div>
                   <div className={styles.row}>
-                    <div className={styles.left}>Select Instance</div>
+                    <div className={styles.left}>
+                      {formatMessage({ id: "alm.badgr.selectInstance" })}
+                    </div>
                     <Picker
                       UNSAFE_className={styles.picker}
-                      placeholder="Select Instance"
+                      placeholder={formatMessage({
+                        id: "alm.badgr.selectInstance",
+                      })}
                       onSelectionChange={(key) => {
                         setInstance(JSON.stringify(key));
                       }}
                     >
-                      <Item key="us">US Region</Item>
-                      <Item key="europe">European Region</Item>
-                      <Item key="canada">Canada Region</Item>
-                      <Item key="australia">Australian Region</Item>
+                      <Item key="US">
+                        {formatMessage({ id: "alm.badgr.region.us" })}
+                      </Item>
+                      <Item key="EU">
+                        {formatMessage({ id: "alm.badgr.region.eu" })}
+                      </Item>
+                      <Item key="CA">
+                        {formatMessage({ id: "alm.badgr.region.ca" })}
+                      </Item>
+                      <Item key="AU">
+                        {formatMessage({ id: "alm.badgr.region.au" })}
+                      </Item>
                     </Picker>
                     <Button
                       variant="accent"
                       UNSAFE_className={styles.btn}
                       isDisabled={!instance}
-                      onPress={() => console.log("hii")}
                     >
-                      Connect
+                      {formatMessage({ id: "alm.badgr.connect" })}
                     </Button>
                   </div>
                   <div className={styles.row}>
                     <div className={styles.note}>
-                      Note: This takes you to Badgr website for setting up
-                      connection
+                      {formatMessage({ id: "alm.badgr.note" })}
                     </div>
                   </div>
                 </div>

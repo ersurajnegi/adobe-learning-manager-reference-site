@@ -26,13 +26,13 @@
 
 @media screen and (min-width: 1024px) {
   .pagecontainer {
-    width: 960px;
+    width: 1050px;
   }
 }
 
 h1 {
   font-size: 2.9036rem;
-  color: #707070;
+  color: #565656;
   font-weight: normal;
   margin-top: 20px;
   margin-bottom: 10px;
@@ -66,7 +66,7 @@ div {
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #707070;
+  color: #565656;
   font-family: source-sans-pro;
   box-sizing: inherit;
 }
@@ -76,7 +76,7 @@ div {
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #707070;
+  color: #565656;
   font-family: source-sans-pro;
   box-sizing: inherit;
 }
@@ -86,7 +86,7 @@ div {
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #707070;
+  color: #565656;
   font-family: source-sans-pro;
   list-style: none;
   box-sizing: inherit;
@@ -98,7 +98,7 @@ div {
   font-weight: 400 !important;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
-  color: #707070;
+  color: #565656;
   font-family: source-sans-pro;
   box-sizing: inherit;
   float: right;

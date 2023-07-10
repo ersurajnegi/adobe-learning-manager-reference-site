@@ -38,6 +38,7 @@ export const DATE_UPDATED = "Date Updated";
 export const DATE_CREATED = "Date Created";
 export const SKILL_LEVEL = "skillLevel";
 export const SKILL = "SKILL";
+export const SKILL_LC = "skill";
 export const UPVOTE = "UPVOTE";
 export const DOWNVOTE = "DOWNVOTE";
 export const COMMENT = "comment";

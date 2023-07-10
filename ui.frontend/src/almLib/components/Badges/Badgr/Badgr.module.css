@@ -1,19 +1,22 @@
 @import "../../../styles/variables.css";
 
 .badgr {
-  margin-bottom: 15px !important;
-  text-align: right !important;
   color: #306eb5 !important;
   cursor: pointer !important;
-  font-weight: 700 !important;
-  float: right;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
   background: none !important;
   border: none;
   padding: 0 !important;
-  margin: 0 -10px;
 }
 
-.dialog{
+img {
+  width: 22px;
+  padding-right: 5px;
+}
+
+.dialog {
   position: absolute;
   width: 600px;
   top: -45vh;
@@ -70,4 +73,5 @@ h3 {
 .picker {
   margin-top: 5px;
   margin-right: 20px;
+  background: black;
 }

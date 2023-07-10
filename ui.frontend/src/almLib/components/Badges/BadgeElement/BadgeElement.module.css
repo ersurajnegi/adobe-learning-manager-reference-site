@@ -11,6 +11,7 @@
 .image {
   width: 80px;
   height: 80px;
+  border-radius: 0%;
 }
 
 .containertext {
@@ -38,8 +39,12 @@
   padding-left: 5px;
 }
 
-.green {
-  color: green;
+.achieved {
+  color: #0f870f;
+}
+
+.inprogress {
+  color: #e6a000;
 }
 
 /* .inline {
@@ -67,10 +72,6 @@
 .blue {
   color: #306eb5;
   cursor: pointer;
-}
-
-.red {
-  color: red;
 }
 
 .right {

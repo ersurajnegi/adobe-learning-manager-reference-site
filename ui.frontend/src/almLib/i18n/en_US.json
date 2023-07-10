@@ -345,5 +345,22 @@
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto Instance",
-  "alm.text.progress": "Progress"
+  "alm.text.progress": "Progress",
+  "alm.text.boards" : "BOARDS",
+  "alm.text.myBoards" : "My Boards",
+  "alm.text.allBoards" : "All Boards",
+  "alm.text.favorites" : "Favorites",
+  "alm.text.myModSkills" : "My Mod Skills",
+  "alm.text.peopleIfollow" : "People I follow",
+  "alm.text.leaderboard" : "Social Mod Leaderboard",
+  "alm.text.points":" Points",
+  "alm.text.posts":" Posts",
+  "alm.social.text.socialLearning":"Social Learning",
+  "alm.social.text.socialLearningMotto":"Where learning becomes social.  Learn anywhere and share it here with your peers.",
+  "alm.social.text.knowMore":" Know More "
+
+
+
+
+
 }

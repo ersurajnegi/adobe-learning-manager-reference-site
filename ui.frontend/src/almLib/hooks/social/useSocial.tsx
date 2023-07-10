@@ -17,11 +17,11 @@ import { useDispatch, useSelector } from "react-redux";
 
 
 import { State } from "../../store";
-import { loadUserSkills,loadFavouriteBoards } from "../../store/actions/social";
+import { loadFavouriteBoards } from "../../store/actions/social";
 
 
 export const useSocial = () =>{
-    const { userSkillsListData  , userFavBoards} = useSelector(
+    const {userFavBoards} = useSelector(
         (state: State) => state.social
       );
     const [isLoading , setIsLoading] = useState(false);

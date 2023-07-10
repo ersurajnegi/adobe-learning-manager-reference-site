@@ -1,1 +1,1 @@
-export * from './social'
+export * from './useSocial'

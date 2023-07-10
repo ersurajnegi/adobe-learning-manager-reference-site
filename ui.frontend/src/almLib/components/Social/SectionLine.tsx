@@ -3,8 +3,10 @@ import Archive from "@spectrum-icons/workflow/Archive";
 
 import styles from "./styles/SideBar.module.css"
 import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
+import { useIntl } from "react-intl";
 
 const SectionLine= (props :any) =>{
+    const { formatMessage} =useIntl();
     let thumbnail ;
 
     switch (props?.type) {
@@ -23,9 +25,9 @@ const SectionLine= (props :any) =>{
     if( props.count){
         metaData =<> {props.count}
         { (props.type==LEADERBOARD)? 
-                (<> Points</>) 
+                (<> {formatMessage({id:"alm.text.points" , defaultMessage:" Points"})}</>) 
                 :
-                (<> Posts</>)}</>
+                (<>{formatMessage({id:"alm.text.posts" , defaultMessage:" Posts"})}</>)}</>
     }
     return(
         <>

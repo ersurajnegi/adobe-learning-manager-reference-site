@@ -33,7 +33,7 @@ const PrimeNotificationItem = (props: any) => {
   const redirectOverviewPage = props.redirectOverviewPage;
   const messageTime = notification.dateCreated;
   const { locale } = useIntl();
-  const  addPointer= notification.announcement ? styles.pointer : "";
+  const  addPointer= notification.announcement ? styles.pointer : styles.cursorDefault;
   const ann = notification.announcement as PrimeAnnouncement;
   const thumbnailUrl = (ann!== undefined) ? ann.thumbnailUrl : "";
   const contentType = (ann!== undefined) ? ann.contentType : undefined;
@@ -76,7 +76,7 @@ const PrimeNotificationItem = (props: any) => {
             <IconHtml/>
           </div>
           </View>
-          <View gridArea="content" UNSAFE_className={addPointer}>
+          <View gridArea="content" UNSAFE_className={`${addPointer} ` }>
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}

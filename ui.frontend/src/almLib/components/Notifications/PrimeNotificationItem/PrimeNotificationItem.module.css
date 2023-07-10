@@ -50,12 +50,15 @@ governing permissions and limitations under the License.
 .pointer{
   cursor: pointer;
 }
+.cursorDefault{
+  cursor :default;
+}
 
 .hoverit:hover {
   .icon{
     width: 18px;
     height: 18px;
-    transition: all 0.1s ease-in-out;
+    transition: all 0.2s ease-in;
   }
   .hover{
   transition: all 0.2s ease-in-out;

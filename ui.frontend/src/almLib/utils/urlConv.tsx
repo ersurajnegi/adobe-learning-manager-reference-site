@@ -29,7 +29,8 @@ const MAP_Ember = {
         "7201-3600000" : "longDurationSelected=true",
     },
     "tagName" : "selectedTags=",
-    "searchText":"searchText"
+    "searchText":"searchText",
+    "skillName": "selectedCategories=",
 
   
 } as any;
@@ -49,8 +50,8 @@ const MAP_React ={
     "loFormat" :{
         "Activity" : "activitySelected",
         "Blended": "blendedSelected",
-        "Self+Paced" : "selfPacedSelected",
-        "Virtual+Classroom": "virtualClassroomSelected" ,
+        "Self Paced" : "selfPacedSelected",
+        "Virtual Classroom": "virtualClassroomSelected" ,
         "Classroom" : "classroomSelected"
     },
     "loTypes" : {
@@ -65,7 +66,8 @@ const MAP_React ={
         "7201-3600000" : "longDurationSelected",
     },
     "selectedTags" : "tagName",
-    "searchText":"searchText"
+    "searchText":"searchText",
+    "selectedCategories": "skillName",
     
 } as any;
 
@@ -101,9 +103,17 @@ export function convertUrlToEmber(){
             }
             str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
         }
+        if(newKey === "skillName"){
+            var tempStr = []
+            for (const iterator of dataMap[key]) {
+                tempStr.push( "\""+iterator.toString() + "\"");
+            }
+            str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
+        }
         if(newKey==="searchText"){
             str += newKey+"="+dataMap[key]+'&';
         }
+        
         for (const iterator of dataMap[key]) {
             if (MAP_Ember[newKey] === undefined) {
                 continue;
@@ -127,13 +137,17 @@ export function convertJsonToUri( obj : any){
 }
 export function convertUrltoReact( params : any){
     var keys = Object.keys(params);
-    
     var dataMap = {} as any;
-    
     for (const key of keys) {
         if(key === "selectedTags"){
             var tempFun = selectedTagsCoversion(params[key]);
             dataMap[MAP_React[key]] = tempFun;
+            continue;
+        }
+        if(key === "selectedCategories"){
+            var tempFun = selectedTagsCoversion(params[key]);
+            dataMap[MAP_React[key]] = tempFun;
+            console.log(dataMap)
             continue;
         }
         if(key === "searchText"){
@@ -151,7 +165,6 @@ export function convertUrltoReact( params : any){
     for (const key in dataMap) {
         dataMap[key] = dataMap[key].toString();
     }
-
     return dataMap;
 } ;
 

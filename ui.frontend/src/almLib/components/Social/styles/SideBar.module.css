@@ -25,9 +25,6 @@
     margin-right: 10px;
    
   }
-  .active{
-    color: var(--prime-icon-color);
-  }
   .boardList{
     padding: 20px;
   }
@@ -128,7 +125,7 @@
   transition: all 0.1s ease-in-out;
 }
 .hovered{
-  color: var(  --prime-icon-color);
+  color: #eb5e00;
   
 }
 .favArea{

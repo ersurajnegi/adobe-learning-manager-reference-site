@@ -5,13 +5,16 @@ import styles from "./styles/Social.module.css";
 import LeftSideBar from './LeftSideBar'
 import RightSideBar from './RightSideBar'
 import { useEffect, useState} from "react";
+import Info from '@spectrum-icons/workflow/InfoOutline';
 
 import { ALMLoader } from "../Common/ALMLoader";
 import { useBoards } from "../../hooks/community";
 import { Grid, View } from "@adobe/react-spectrum";
 import { useSkills } from "../../hooks/community/useSkills";
+import { useIntl } from "react-intl";
 
 const SocialLearningPage = () => {
+  const  {formatMessage} = useIntl();
   const {
     userFavBoards,
     isLoading,
@@ -47,10 +50,12 @@ const SocialLearningPage = () => {
      }
     }
   }
-  console.log(skillData)
   const loadMyBoards = (status:boolean) => {
         fetchBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL , status);
   };
+  const infoClickHandler = () =>{
+    window.location.href = "https://helpx.adobe.com/learning-manager/learners/feature-summary/social-learning-web-user.html";
+  }
   return (
     <>
     { <Grid areas={[
@@ -67,8 +72,9 @@ const SocialLearningPage = () => {
           <div className={styles.bannerbg} >
             
             <div className={styles.bannerItems} >
-            <h1 className={styles.socialLearningHeading}>Social Learning</h1>
-            <h4 className={styles.socialLearningMoto}>Where learning becomes social</h4>
+            <h1 className={styles.socialLearningHeading}>{formatMessage({id:"alm.social.socialLearning" , defaultMessage:"Social Learning"})}</h1>
+            <h4 className={styles.socialLearningMoto}>Where learning becomes social.  Learn anywhere and share it here with your peers.</h4>
+            <button className={styles.infoButton} onClick={infoClickHandler}> Know More </button>
             </div>
           </div>
         </View>

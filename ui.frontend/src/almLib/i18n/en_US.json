@@ -357,10 +357,12 @@
   "alm.text.posts":" Posts",
   "alm.social.text.socialLearning":"Social Learning",
   "alm.social.text.socialLearningMotto":"Where learning becomes social.  Learn anywhere and share it here with your peers.",
-  "alm.social.text.knowMore":" Know More "
-
-
-
-
+  "alm.social.text.knowMore":" Know More ",
+  "alm.text.sentOn":"Sent On ",
+  "alm.search.results" : "Search Results for {searchText} ",
+  "alm.label.view":"view {name}",
+  "alm.text.description": "description + {description}",
+  "alm.header.text.sharePop":"share, menu pop-up",
+  "alm.announcement.descriptionText": "{desc}"
 
 }

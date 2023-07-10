@@ -76,4 +76,6 @@ export const SKILLS = "skills";
 export const FOLLOW = "follow";
 export const LEADERBOARD = "leaderboard";
 export const FAVOURITES = "favs";
+export const ANNOUNCEMENT="announcement";
+export const MYBOARDS = "MyBoards"
 

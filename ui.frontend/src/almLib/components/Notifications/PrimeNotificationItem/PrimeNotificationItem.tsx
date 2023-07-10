@@ -20,14 +20,21 @@ import EditCircle from  "@spectrum-icons/workflow/EditCircle";
 import Star from  "@spectrum-icons/workflow/Star";
 
 import Ansvg from '../../../assets/images/announce.svg'
-
+import { ANNOUNCEMENT, CERTIFICATION, COURSE } from "../../../utils/constants";
 
 
 import {Grid, View} from "@adobe/react-spectrum";
 import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
 
 
-const PrimeNotificationItem = (props: any) => {
+const PrimeNotificationItem : React.FC<{
+  notification: PrimeUserNotification
+  redirectOverviewPage : Function;
+  setAnnouncementOpen: Function;
+  setShowNotifications: Function;
+  setAnnouncementData: Function;
+  
+}> = (props) => {
   const notification = props.notification as PrimeUserNotification;
   const notiType = notification.channel.split('::');
   const redirectOverviewPage = props.redirectOverviewPage;
@@ -35,8 +42,8 @@ const PrimeNotificationItem = (props: any) => {
   const { locale } = useIntl();
   const  addPointer= notification.announcement ? styles.pointer : styles.cursorDefault;
   const ann = notification.announcement as PrimeAnnouncement;
-  const thumbnailUrl = (ann!== undefined) ? ann.thumbnailUrl : "";
-  const contentType = (ann!== undefined) ? ann.contentType : undefined;
+  const thumbnailUrl = (ann) ? ann.thumbnailUrl : "";
+  const contentType = (ann) ? ann.contentType : undefined;
   const handleImgClick = () =>{
     props?.setAnnouncementOpen(true);
     props?.setShowNotifications(false);
@@ -46,13 +53,13 @@ const PrimeNotificationItem = (props: any) => {
     switch(true){
       case notiType[0]==="announcement":
         return <img src={Ansvg} />
-      case notiType[0]==="certification" && notiType[1]==="completionReminder":
+      case notiType[0]===CERTIFICATION && notiType[1]==="completionReminder":
         return <Alert />
-      case notiType[0]==="course" && notiType[1]==="completed":
+      case notiType[0]===COURSE && notiType[1]==="completed":
         return <Star />
-      case notiType[0]==="course" && notiType[1]==="sessionReminder":
+      case notiType[0]===COURSE && notiType[1]==="sessionReminder":
         return <AlertCircleFilled  />
-        case notiType[0]==="course" && notiType[1]==="l1FeedbackPrompt":
+        case notiType[0]===COURSE && notiType[1]==="l1FeedbackPrompt":
           return <EditCircle />
       default:
         return <AlertCircleFilled/>
@@ -80,13 +87,12 @@ const PrimeNotificationItem = (props: any) => {
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}
-            openAnnouncement={props?.openAnnouncement}
             setAnnouncementOpen={props?.setAnnouncementOpen}
             setShowNotifications={props?.setShowNotifications}
             setAnnouncementData={props?.setAnnouncementData}
           />
           <View gridArea="image">
-            {contentType!=="TEXT" && notiType[0] === "announcement" &&  <img src={thumbnailUrl} className={styles.thumbnail} alt="image" onClick={ handleImgClick}/>}
+            {contentType!=="TEXT" && notiType[0] === ANNOUNCEMENT&&  <img src={thumbnailUrl} className={styles.thumbnail} alt="image" onClick={ handleImgClick}/>}
           </View>
         <div className={styles.notificationTime}>
           {modifyTime(messageTime, locale)} 

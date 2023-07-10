@@ -19,6 +19,7 @@ import { getALMConfig } from "../../utils/global";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { useState } from "react";
+import { MYBOARDS } from "../../utils/constants";
 
 const setSkillValues = () => {
   const config = getALMConfig();
@@ -61,7 +62,7 @@ export const useBoards = (sortFilter: string, skillName: string) => {
           params["filter.board.skills"] = skillName;
         params["include"] = "createdBy,skills";
         if(myBoards){
-          params["filter.boardType"] = "MyBoards" ;
+          params["filter.boardType"] = MYBOARDS ;
         }
         const response = await RestAdapter.get({
           url: `${baseApiUrl}/boards?`,

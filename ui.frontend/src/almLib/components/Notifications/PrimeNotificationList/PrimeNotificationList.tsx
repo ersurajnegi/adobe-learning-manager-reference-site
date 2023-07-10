@@ -38,7 +38,6 @@ const PrimeNotificationsList = (props: any) => {
             redirectOverviewPage={redirectOverviewPage}
             setAnnouncementOpen={props?.setAnnouncementOpen}
             setShowNotifications={props?.setShowNotifications}
-            openAnnouncement={props?.openAnnouncement}
             setAnnouncementData={props?.setAnnouncementData}
           ></PrimeNotificationItem>
         ))}

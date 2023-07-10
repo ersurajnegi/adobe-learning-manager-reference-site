@@ -31,6 +31,8 @@ const MAP_Ember = {
     "tagName" : "selectedTags=",
     "searchText":"searchText",
     "skillName": "selectedCategories=",
+    "cities":"selectedCities=",
+    "catalogs":"selectedListableCatalogIds=",
 
   
 } as any;
@@ -68,48 +70,43 @@ const MAP_React ={
     "selectedTags" : "tagName",
     "searchText":"searchText",
     "selectedCategories": "skillName",
-    
+    "selectedCities" : "cities",
+    "selectedListableCatalogIds":"catalogs"
 } as any;
 
 function selectedTagsCoversion (uri : string){
     // function to create the format of params form '["a","b","c"]' to 'a,b,c'
-    var temp = uri.replace(/"/g,'').replace("[","").replace("]","").split(",");
+    const temp = uri.replace(/"/g,'').replace("[","").replace("]","").split(",");
     return temp.toString();
 }
 
 export function convertUrlToEmber(){
-    var url = new URL(window.location.href); 
-    var paramsList = url.search.split("&");
-    var dataMap = {} as any;
+    const url = new URL(window.location.href); 
+    const paramsList = url.search.split("&");
+    let dataMap = {} as any;
     if (paramsList.length === 0) {
         return "";
     }
     for (let i = 0; i < paramsList.length; i++) {
         paramsList[i] = decodeURIComponent( decodeURIComponent(paramsList[i]) );
-        var tempStorage = paramsList[i].split("=");
+        let tempStorage = paramsList[i].split("=");
         if (tempStorage[1] === undefined) {
             continue;
         }
         dataMap[tempStorage[0]] = tempStorage[1].split(",");
     }
     
-    var str = "";
+    let str = "";
     for (const key in dataMap) {
-        var newKey = key.replace(/\?/g,'').toString();
-        if(newKey === "tagName"){
-            var tempStr = []
+        const newKey = key.replace(/\?/g,'').toString();
+        if(newKey === "tagName" || newKey==="skillName" || newKey==="cities" || newKey==="catalogs"){
+            let tempStr = []
             for (const iterator of dataMap[key]) {
                 tempStr.push( "\""+iterator.toString() + "\"");
             }
             str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
         }
-        if(newKey === "skillName"){
-            var tempStr = []
-            for (const iterator of dataMap[key]) {
-                tempStr.push( "\""+iterator.toString() + "\"");
-            }
-            str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
-        }
+
         if(newKey==="searchText"){
             str += newKey+"="+dataMap[key]+'&';
         }
@@ -129,34 +126,27 @@ export function convertUrlToEmber(){
     return  str;
 }
 export function convertJsonToUri( obj : any){
-    var str = "";
+    let str = "";
     for (const key in obj) {
         str += key + "=" + obj[key] + "&";
     }
     return str;
 }
 export function convertUrltoReact( params : any){
-    var keys = Object.keys(params);
-    var dataMap = {} as any;
+    const keys = Object.keys(params);
+    let dataMap = {} as any;
     for (const key of keys) {
-        if(key === "selectedTags"){
-            var tempFun = selectedTagsCoversion(params[key]);
-            dataMap[MAP_React[key]] = tempFun;
-            continue;
-        }
-        if(key === "selectedCategories"){
-            var tempFun = selectedTagsCoversion(params[key]);
-            dataMap[MAP_React[key]] = tempFun;
-            console.log(dataMap)
+        if(key === "selectedTags" || key === "selectedCategories" || key==="selectedCities" ||key==="selectedListableCatalogIds"){
+            dataMap[MAP_React[key]] = selectedTagsCoversion(params[key]);
             continue;
         }
         if(key === "searchText"){
             dataMap[key] = params[key];
             continue;
         }
-        var temp = findKeysByValue(MAP_React , key)[0];
+        const temp = findKeysByValue(MAP_React , key)[0];
         if (temp === undefined) { continue; }
-        var [ field , value ] = temp.split(".");
+        const [ field , value ] = temp.split(".");
         if (dataMap[field] === undefined) { 
             dataMap[field] = [];
         }

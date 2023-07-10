@@ -1,7 +1,5 @@
-import Send from "@spectrum-icons/workflow/Send";
 import styles from "./styles/SideBar.module.css"
 import SectionLine from './SectionLine'
-import { Divider } from "@adobe/react-spectrum";
 import { useIntl } from "react-intl";
 const SKILLS="skills";
 const FOLLOW="follow";
@@ -23,10 +21,10 @@ const RightSideBar= (props:any) => {
       <div className={styles.title}>{props.title}<hr />
       </div>
       
-      {props.data?.map((entry: string , i :number)=>{
+      {props.data?.map((entry: any , i :number)=>{
         return (
         <div key={i}>
-        <SectionLine title={entry} type={props.type} src={props.src}/>
+        <SectionLine title={entry.name} type={props.type} src={props.src}/>
         </div>)
       })}
       

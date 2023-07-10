@@ -36,7 +36,7 @@ const PrimeCommunityBoardsContainer: React.FC<{
           <Provider theme={lightTheme} colorScheme={"light"}>
             <button
               onClick={loadMoreBoards}
-              className={`almButton secondary`}
+              className={`almButton secondary ${styles.loadMoreButton}`}
             >
               {formatMessage({
                 id: "alm.community.loadMore",

@@ -13,7 +13,7 @@ import { AnyAction } from "redux";
 import { PrimeUserNotification } from "../../../models/PrimeModels";
 import {
   LOAD_NOTIFICATIONS,
-  LOAD_ANN,
+  LOAD_ANNOUNCEMENT,
   PAGINATE_NOTIFICATIONS
 } from "./actionTypes";
 
@@ -22,7 +22,7 @@ export const loadNotifications = (payload: any): AnyAction => ({
   payload,
 });
 export const loadAnnouncements = (payload: any): AnyAction => ({
-  type: LOAD_ANN,
+  type: LOAD_ANNOUNCEMENT,
   payload,
 });
 

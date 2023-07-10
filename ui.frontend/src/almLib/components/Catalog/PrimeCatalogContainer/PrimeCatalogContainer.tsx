@@ -50,6 +50,7 @@ const PrimeCatalogContainer = (props: any) => {
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
+
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
   )
@@ -62,7 +63,13 @@ const PrimeCatalogContainer = (props: any) => {
         {GetTranslation("alm.text.searchResults")}
         <div className={styles.searchTextContainer}>
           <span className={styles.searchText}>{query}</span>
-          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="Close Button" aria-label={'Search Results for ' +query }>
+          
+          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="Close Button" aria-label={formatMessage(
+    { id: "alm.search.results" },
+    {
+      searchText:query
+    }
+  )}>
             {CLOSE_SVG()}
           </span>
         </div>

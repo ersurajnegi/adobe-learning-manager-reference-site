@@ -9,9 +9,12 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import Evaporate from "evaporate";
+
 import { sha256 as SHA256 } from 'js-sha256';
 import store from "../../store/APIStore";
 import { PrimeUploadInfo } from "../models/PrimeModels";
+
 import {
   RESET_UPLOAD,
   SET_UPLOAD_NAME,
@@ -19,7 +22,7 @@ import {
 } from "../store/actions/fileUpload/actionTypes";
 import { getALMConfig, getALMObject } from "./global";
 import { RestAdapter } from "./restAdapter";
-const Evaporate = require("evaporate");
+
 const sparkMD5 =require('spark-md5');
 
 let evaporateInstance: any;

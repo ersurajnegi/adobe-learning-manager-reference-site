@@ -20,22 +20,22 @@ governing permissions and limitations under the License.
 }
 
 .contentBody{
-  background-color: var(--prime-color-nc2) !important;
+  background-color: var(--prime-color-nc2);
 
-  padding: 0 !important;
-  margin-top: 5px !important;
+  padding: 0 ;
+  margin-top: 5px ;
 
 }
 .dialog{
-  padding :0px !important;
-  background-color: var(--prime-color-nc5) !important;
+  padding :0px ;
+  background-color: var(--prime-color-nc5) ;
   font-family: var(--prime-font-family);
   font-weight: var(--prime-font-weight-600);
 
 }
 .heading{
-  padding-left: 12px !important;
-  padding-right: 12px !important;
+  padding-left: 12px ;
+  padding-right: 12px ;
   color: var(--prime-color-nc3);
 
 }
@@ -91,7 +91,7 @@ governing permissions and limitations under the License.
   -ms-transform: rotate(180deg);
   -o-transform: rotate(180deg);
   transform: rotate(180deg);
-  align-self: baseline !important;
+  align-self: baseline ;
   opacity: .15;
   animation-name: aposAniInv;
   animation-duration: 0.2s;

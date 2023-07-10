@@ -29,11 +29,7 @@ export const useSocial = () =>{
     
     const config = getALMConfig();
     const dispatch = useDispatch();
-    const getUserId = async () => {
-        const userResponse = await getALMUser();
-        return userResponse?.user?.id;
-        
-    };
+
 
 
 
@@ -41,10 +37,10 @@ export const useSocial = () =>{
         try{
             
             console.log("-------- followers api called-------" ,)
-            const userId = await getUserId();
+            const user = await getALMUser()
             const params: QueryParams = {};
             const response = await RestAdapter.get({
-                url: `${config.primeApiURL}/socialProfiles/${userId}/followers`,
+                url: `${config.primeApiURL}/socialProfiles/${user?.user.id}/followers`,
                 params: params,
               });
             const parsedResponse = JsonApiParse(response);
@@ -79,5 +75,5 @@ export const useSocial = () =>{
         }
     } ,[dispatch , config.primeApiURL])
 
-    return {  userFavBoards, getUserId  , isLoading  , setIsLoading , fetchFollowers , fetchFavouriteBoards};
+    return {  userFavBoards , isLoading  , setIsLoading , fetchFollowers , fetchFavouriteBoards};
 }

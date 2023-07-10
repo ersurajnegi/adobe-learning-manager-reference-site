@@ -17,6 +17,7 @@ import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { PrimeNotificationList } from "../PrimeNotificationList";
 import { PrimeAnnouncementContainer } from "../PrimeAnnoucementContainer";
 import styles from "./PrimeNotificationContainer.module.css";
+import { PrimeUserNotification } from "../../../models";
 
 const POLLING_INTERVAL = 60000; //1 MIN
 const PrimeNotificationContainer = () => {
@@ -35,7 +36,7 @@ const PrimeNotificationContainer = () => {
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [openAnnouncement , setAnnouncementOpen] = useState(false);
-  const [announcementData , setAnnouncementData] = useState({});
+  const [announcementData , setAnnouncementData] = useState({} as PrimeUserNotification);
   const toggleShowNotifications = () => {
     setShowNotifications((prevState) => !prevState);
   };

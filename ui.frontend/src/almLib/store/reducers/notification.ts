@@ -13,7 +13,7 @@ import { AnyAction, Reducer , combineReducers} from "redux";
 import { PrimeAdminAnnouncement, PrimeUserNotification } from "../../models";
 
 import {
-  LOAD_ANN,
+  LOAD_ANNOUNCEMENT,
     LOAD_NOTIFICATIONS,
     PAGINATE_NOTIFICATIONS
   } from "../actions/notification/actionTypes";
@@ -44,7 +44,7 @@ const announcements: Reducer<PrimeAdminAnnouncement  , AnyAction> = (
   action: AnyAction
 ) => {
   switch (action.type) {
-    case LOAD_ANN: {
+    case LOAD_ANNOUNCEMENT: {
       return action?.payload || {};
     }
     default:

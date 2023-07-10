@@ -203,7 +203,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const shareButtonDisplay = () => {
     return (
       <div>
-        <button className={`${styles.shareButton}`} onClick={shareHandler} aria-label="share, menu pop-up" >
+        <button className={`${styles.shareButton}`} onClick={shareHandler} aria-label={formatMessage({id:"alm.header.text.sharePop", defaultMessage:"share, menu pop-up"})} >
           <span aria-hidden="true" className={styles.shareIcon}>
             <Reply />
           </span>

@@ -88,7 +88,7 @@ const PrimeTrainingCard: React.FC<{
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
-    <p className={styles.description} aria-label={'description '+description} tabIndex={0}>{description}</p>
+    <p className={styles.description} aria-label={formatMessage({id:'alm.text.description'},{description:description})} tabIndex={0}>{description}</p>
   ) : (
     ""
   );
@@ -213,7 +213,7 @@ const PrimeTrainingCard: React.FC<{
               : cardClickHandler
           }
           tabIndex={0}
-          aria-label={'view '+name}
+          aria-label={formatMessage({id:"alm.label.view"},{name:name})}
           role='link'
         >
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>

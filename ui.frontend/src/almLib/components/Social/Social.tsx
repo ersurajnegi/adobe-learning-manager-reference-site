@@ -34,22 +34,7 @@ const SocialLearningPage = () => {
     fetchFavouriteBoards();
     
   } ,[] );
-  let favBoardsData = [] as any;
-  if(!isLoading && userFavBoards?.length!=0){
-    for (let i= 0 ; i< userFavBoards?.length ; i++){
-      if(userFavBoards[i].name && userFavBoards[i].id){
-        favBoardsData.push({name:userFavBoards[i].name, id:userFavBoards[i].id});
-       }
-    }
-  }
-  let skillData = [] as any;
-  if(!isLoading && skills?.length!=0){
-    for (let i= 0 ; i< skills.length ; i++){
-     if(skills[i].name){
-      skillData.push(skills[i].name);
-     }
-    }
-  }
+
   const loadMyBoards = (status:boolean) => {
         fetchBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL , status);
   };
@@ -73,16 +58,16 @@ const SocialLearningPage = () => {
             
             <div className={styles.bannerItems} >
             <h1 className={styles.socialLearningHeading}>{formatMessage({id:"alm.social.socialLearning" , defaultMessage:"Social Learning"})}</h1>
-            <h4 className={styles.socialLearningMoto}>Where learning becomes social.  Learn anywhere and share it here with your peers.</h4>
-            <button className={styles.infoButton} onClick={infoClickHandler}> Know More </button>
+            <h4 className={styles.socialLearningMoto}>{formatMessage({id:"alm.social.socialLearningMotto" , defaultMessage:"Where learning becomes social.  Learn anywhere and share it here with your peers."})}</h4>
+            <button className={styles.infoButton} onClick={infoClickHandler}>{formatMessage({id:"alm.social.text.knowMore" , defaultMessage:"Know More"})}</button>
             </div>
           </div>
         </View>
        
         <View gridArea="left">
           <div className={styles.left}>
-            {favBoardsData.length > 0 ? (
-              <LeftSideBar favBoards={favBoardsData} loadMyBoards={loadMyBoards} />
+            {userFavBoards.length > 0 ? (
+              <LeftSideBar favBoards={userFavBoards} loadMyBoards={loadMyBoards} />
             ) :  (
               <ALMLoader classes={styles.leftLoader} />
             )}
@@ -95,8 +80,8 @@ const SocialLearningPage = () => {
         </View>
         <View gridArea="right">
           <>
-          { skillData.length > 0? (
-            <RightSideBar skillsData={skillData}/>
+          { skills.length > 0? (
+            <RightSideBar skillsData={skills}/>
           ) : (
             <ALMLoader  classes={styles.rightLoader}/>
           ) }</>

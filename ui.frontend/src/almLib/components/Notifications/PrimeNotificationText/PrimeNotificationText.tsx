@@ -13,6 +13,7 @@ import { useIntl } from "react-intl";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { ReplaceLoTypeWithAccountTerminology } from "../../../utils/translationService";
 import styles from "./PrimeNotificationText.module.css";
+import { PrimeUserNotification } from "../../../models";
 
 
 
@@ -37,7 +38,14 @@ const name0Var2Brace: String = "{{name0}}";
 const dateTimeStr: any = ["date", "time"];
 const learningObjType: any = "learningObject";
 
-const PrimeNotificationText = (props: any) => {
+const PrimeNotificationText : React.FC<{
+  notification: PrimeUserNotification
+  redirectOverviewPage : Function;
+  setAnnouncementOpen: Function;
+  setShowNotifications: Function;
+  setAnnouncementData: Function;
+
+}> = (props: any) => {
   const { locale } = useIntl();
   const notif = props.notification;
   const setAnnouncementOpen=props?.setAnnouncementOpen

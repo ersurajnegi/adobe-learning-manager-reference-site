@@ -26,7 +26,7 @@ governing permissions and limitations under the License.
   box-shadow: 0 0 5px rgb(0 0 0 / 20%);
   scrollbar-color: var(--prime-color-nc5) var(--prime-color-nc4);
   scrollbar-width: thin;
-  margin-right: 40px;
+
 }
 .icon{
   width: 13px;

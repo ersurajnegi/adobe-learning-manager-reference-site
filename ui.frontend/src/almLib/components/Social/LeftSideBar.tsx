@@ -6,83 +6,84 @@ import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants
 import { getALMObject } from '../../utils/global';
 import { useIntl } from "react-intl";
 import { Grid, View } from '@adobe/react-spectrum';
+const BoardHtml = (props: any) =>{
+    const {formatMessage} = useIntl();
+    const loadMyBoardsPage=(status:boolean)=>{
+        const ele1 =  document.getElementById('gridElement1') as HTMLDivElement;
+        const ele2 =  document.getElementById('gridElement2') as HTMLDivElement;
 
+        if(status){
+            ele1.classList.add(styles.hovered);
+            ele2.classList.remove(styles.hovered)
+        }
+        else {
+            ele2.classList.add(styles.hovered);
+            ele1.classList.remove(styles.hovered);
+        }
+        
+        props.loadMyBoards(status);
+    }
+
+    return(
+    <>
+        <Grid areas={
+        ['header',
+            'left',
+                'right']}
+            >
+        
+     
+        <View gridArea="header" >
+            <div className={styles.title2} >{formatMessage({
+                                id: "alm.text.boards",
+                                defaultMessage: "BOARDS",
+                              })} </div> 
+        </View>
+        
+        <View gridArea="left">
+            <Grid areas={['header header']}
+            columns={['.35fr', '1fr']}
+            UNSAFE_className={`${styles.pointer}`}
+            id='gridElement1'>
+            <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(true)}>  <Article  /> </div>
+     
+            
+            <div 
+        
+            onClick={() => loadMyBoardsPage(true)} 
+            tabIndex={0}
+            >{formatMessage({
+                id: "alm.text.myBoards",
+                defaultMessage: "My Boards",
+              })} </div>
+            </Grid>
+        </View>
+        <View gridArea="right">
+            <Grid areas={['header header']}
+            columns={['.35fr', '1fr']}
+            UNSAFE_className={`${styles.pointer} `}
+            id='gridElement2'>
+            <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
+            <div 
+            onClick={() => loadMyBoardsPage(false)} 
+            tabIndex={0}
+            >{formatMessage({
+                id: "alm.text.allBoards",
+                defaultMessage: "all Boards",
+              })}</div>
+            </Grid>
+        </View>
+
+
+        </Grid>
+
+    </>
+    ) ;
+}
 
 const LeftSideBar= (props:any) => {
     const { formatMessage } = useIntl();
-    const BoardHtml = (props: any) =>{
-        const loadMyBoardsPage=(status:boolean)=>{
-            const ele1 =  document.getElementById('gridElement1') as HTMLDivElement;
-            const ele2 =  document.getElementById('gridElement2') as HTMLDivElement;
-    
-            if(status){
-                ele1.classList.add(styles.hovered);
-                ele2.classList.remove(styles.hovered)
-            }
-            else {
-                ele2.classList.add(styles.hovered);
-                ele1.classList.remove(styles.hovered);
-            }
-            
-            props.loadMyBoards(status);
-        }
-    
-        return(
-        <>
-            <Grid areas={
-            ['header',
-                'left',
-                    'right']}
-                >
-            
-         
-            <View gridArea="header" >
-                <div className={styles.title2} >{formatMessage({
-                                    id: "alm.text.boards",
-                                    defaultMessage: "BOARDS",
-                                  })} </div> 
-            </View>
-            
-            <View gridArea="left">
-                <Grid areas={['header header']}
-                columns={['.35fr', '1fr']}
-                UNSAFE_className={`${styles.hoverit}  ${styles.pointer}`}
-                id='gridElement1'>
-                <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(true)}>  <Article  /> </div>
-         
-                
-                <div 
-            
-                onClick={() => loadMyBoardsPage(true)} 
-                tabIndex={0}
-                >{formatMessage({
-                    id: "alm.text.myBoards",
-                    defaultMessage: "My Boards",
-                  })} </div>
-                </Grid>
-            </View>
-            <View gridArea="right">
-                <Grid areas={['header header']}
-                columns={['.35fr', '1fr']}
-                UNSAFE_className={`${styles.hoverit}  ${styles.pointer} `}
-                id='gridElement2'>
-                <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
-                <div 
-                onClick={() => loadMyBoardsPage(false)} 
-                tabIndex={0}
-                >{formatMessage({
-                    id: "alm.text.allBoards",
-                    defaultMessage: "all Boards",
-                  })}</div>
-                </Grid>
-            </View>
-    
-    
-            </Grid>
-    
-        </>
-        ) ;
-    }
+
     const FavHtml = (props :any) =>{
         const alm = getALMObject();
         return(
@@ -99,7 +100,7 @@ const LeftSideBar= (props:any) => {
             {props.favBoards.map((item: any) =>{
                 
                 return (
-                <div key={item.name}className={`${styles.pointer} ${styles.favArea} ${styles.hoverit}`} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
+                <div key={item.name}className={`${styles.pointer} ${styles.favArea}`} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
                     <SectionLine title={item.name} type= {FAVOURITES}/>
                 </div>
                 )

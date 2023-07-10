@@ -60,7 +60,7 @@ const PrimeNotificationItem = (props: any) => {
   }; 
  
   return (
-    <li className={`${styles.notificationItem} ${styles.hoverit} `}>
+    <li className={`${styles.notificationItem}`}>
       <div>
         <div>
         <Grid
@@ -76,7 +76,7 @@ const PrimeNotificationItem = (props: any) => {
             <IconHtml/>
           </div>
           </View>
-          <View gridArea="content" UNSAFE_className={`${addPointer} ` }>
+          <View gridArea="content" UNSAFE_className={`${addPointer}` }>
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}

@@ -50,7 +50,7 @@ governing permissions and limitations under the License.
   animation-timing-function: ease-in-out;
   
 }
-@keyframes aposAni {
+/* @keyframes aposAni {
       0% {
           transform: rotate(0deg);
       }
@@ -60,30 +60,29 @@ governing permissions and limitations under the License.
       100% {
         transform: rotate(0deg);
       }
-}
-@keyframes aposAniInv {
+} */
+/* @keyframes aposAniInv {
   0% {
-    -webkit-transform:rotate(180deg); /* Chrome, Safari, Opera */
+    -webkit-transform:rotate(180deg); 
     -moz-transform: rotate(180deg);
     -ms-transform: rotate(180deg);
     -o-transform: rotate(180deg);
     transform: rotate(180deg);
 }
 50%{
-  -webkit-transform:rotate(190deg); /* Chrome, Safari, Opera */
-  -moz-transform: rotate(190deg);
+  -webkit-transform:rotate(190deg); 
   -ms-transform: rotate(190deg);
   -o-transform: rotate(190deg);
   transform: rotate(190deg);
 }
 100% {
-  -webkit-transform:rotate(180deg); /* Chrome, Safari, Opera */
+  -webkit-transform:rotate(180deg);
   -moz-transform: rotate(180deg);
   -ms-transform: rotate(180deg);
   -o-transform: rotate(180deg);
   transform: rotate(180deg);
-}
-}
+} 
+}*/
 .aposInv{
   width: 75px;
   height: 75px;

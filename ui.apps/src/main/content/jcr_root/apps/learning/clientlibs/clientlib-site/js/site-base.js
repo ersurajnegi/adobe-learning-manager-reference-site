@@ -30,13 +30,6 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
       const primeBaseURL = window.ALM.ALMConfig["almBaseURL"];
       
       let primeApiURL = "";
-      // proxy primeApiURL to the AEM
-      // if (isProxyEnabled()) {
-      //   const aemBaseURL = window.location.origin;
-      //   primeApiURL = `${aemBaseURL}/primeapi/v2/`;
-      // } else {
-      //   primeApiURL = `${primeBaseURL}/primeapi/v2/`;
-      // }
 
       primeApiURL = `${primeBaseURL}/primeapi/v2/`;
 

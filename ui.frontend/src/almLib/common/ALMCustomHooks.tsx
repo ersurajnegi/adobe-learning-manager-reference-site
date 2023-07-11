@@ -269,7 +269,6 @@ class ALMCustomHooks implements ICustomHooks {
       });
     } catch (e: any) {}
     const parsedResponse = JsonApiParse(response)
-    //return JsonApiParse(response).userBadgeList;
     return {
       badgeList: parsedResponse.userBadgeList || [],
       links: {

@@ -6,7 +6,7 @@ import { Badgr } from "../Badgr";
 import { useState } from "react";
 
 const BadgeList = (props: any) => {
-  const { badges } = props;
+  const { badges, handleDownloadPdfClick, handleDownloadImgClick } = props;
   const { formatMessage } = useIntl();
   const [downloadNum, setDownloadNum] = useState(0);
 
@@ -61,18 +61,20 @@ const BadgeList = (props: any) => {
               loDetails={el.model.id}
               badge={el.badge}
               dateAchieved={el.dateAchieved}
-              courseName={
-                el.model.type === SKILL_LEVEL
-                  ? el.model.skill.name
-                  : el.model.localizedMetadata[0].name
-              }
-              courseType={
+              trainingType={
                 el.model.loType
                   ? formatMessage({ id: `alm.text.${el.model.loType}` })
                   : formatMessage({ id: "alm.text.skill" })
               }
+              trainingName={
+                el.model.type === SKILL_LEVEL
+                  ? el.model.skill.name
+                  : el.model.localizedMetadata[0].name
+              }
               num={downloadNum}
               setNum={setDownloadNum}
+              handleDownloadPdfClick={handleDownloadPdfClick}
+              handleDownloadImgClick={handleDownloadImgClick}
             />
           ))}
           <div className={styles.new}></div>

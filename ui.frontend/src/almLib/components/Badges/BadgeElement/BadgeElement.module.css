@@ -1,3 +1,5 @@
+@import "../../../styles/variables.css";
+
 .App {
   box-sizing: border-box;
 }
@@ -5,7 +7,7 @@
 .itemview {
   padding-top: 10px;
   padding-bottom: 10px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--prime-color-nc6);
 }
 
 .image {
@@ -27,7 +29,6 @@
   overflow: hidden;
   font-style: normal;
   font-weight: 400;
-  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
@@ -40,11 +41,11 @@
 }
 
 .achieved {
-  color: #0f870f;
+  color: var(--prime-success-color);
 }
 
 .inprogress {
-  color: #e6a000;
+  color: var(--prime-progress-color);
 }
 
 /* .inline {
@@ -53,12 +54,11 @@
 
 .inline {
   display: inline;
-  color: #306eb5;
+  color: var(--prime-color-primary);
   cursor: pointer;
 }
 
 .badgestatus {
-  font-size: 14px;
   text-align: left;
   padding-bottom: 4px;
 }
@@ -70,18 +70,18 @@
 }
 
 .blue {
-  color: #306eb5;
+  color: var(--prime-color-primary);
   cursor: pointer;
 }
 
 .right {
-  color: #306eb5;
+  color: var(--prime-color-primary);
   float: right;
   margin-left: 5px;
 }
 
 .margin {
-  color: #306eb5;
+  color: var(--prime-color-primary);
   float: right;
   margin-left: 5px;
   margin-right: 3px;
@@ -90,7 +90,6 @@
 
 .downloadicons {
   float: right;
-  font-size: 14px;
   margin-right: 0;
   margin-top: 10px;
 }
@@ -98,7 +97,6 @@
 .downloadiconsdisabled {
   opacity: 0.5;
   float: right;
-  font-size: 14px;
   margin-right: 0;
   margin-top: 10px;
 }

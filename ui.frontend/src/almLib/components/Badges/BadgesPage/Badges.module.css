@@ -1,7 +1,7 @@
 @import "../../../styles/variables.css";
 
 .dashboardcontainer {
-  background: #f4f4f4;
+  background: var(--prime-color-nc4);
   margin: 0;
   padding-left: 0;
   padding-right: 0;
@@ -31,8 +31,7 @@
 }
 
 h1 {
-  font-size: 2.9036rem;
-  color: #565656;
+  color: var(--prime-color-nc3);
   font-weight: normal;
   margin-top: 20px;
   margin-bottom: 10px;
@@ -48,8 +47,8 @@ div {
 }
 
 .badgebody {
-  background-color: #fff;
-  border: 1px solid #ddd;
+  background-color: var(--prime-color-white);
+  border: 1px solid var(--prime-color-nc6);
   border-radius: 5px;
   margin-top: 25px;
   min-height: 300px;
@@ -62,44 +61,43 @@ div {
 }
 
 .text {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #565656;
-  font-family: source-sans-pro;
+  color: var(--prime-color-nc3);
+  font-family: var(--prime-font-family);
   box-sizing: inherit;
 }
 
 .badgecontainer {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #565656;
-  font-family: source-sans-pro;
+  color: var(--prime-color-nc3);
+  font-family: var(--prime-font-family);
   box-sizing: inherit;
 }
 
 .listitem {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   line-height: 1.42857;
   font-weight: 400;
   font-style: normal;
-  color: #565656;
-  font-family: source-sans-pro;
+  color: var(--prime-color-nc3);
   list-style: none;
   box-sizing: inherit;
 }
 
 .rightaligned {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   line-height: 1.42857;
   font-weight: 400 !important;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
-  color: #565656;
-  font-family: source-sans-pro;
+  color: var(--prime-color-nc3);
+  font-family: var(--prime-font-family);
   box-sizing: inherit;
   float: right;
 }

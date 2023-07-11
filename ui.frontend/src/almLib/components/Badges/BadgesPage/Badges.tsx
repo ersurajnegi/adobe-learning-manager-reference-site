@@ -9,7 +9,13 @@ import { Badgr } from "../Badgr";
 import { Provider, lightTheme } from "@adobe/react-spectrum";
 
 const Badges = (props: any) => {
-  const { badges, loadMoreBadge, isLoading } = useBadges();
+  const {
+    badges,
+    loadMoreBadge,
+    isLoading,
+    handleDownloadPdfClick,
+    handleDownloadImgClick,
+  } = useBadges();
   const { formatMessage } = useIntl();
   const elementRef = useRef(null);
   useLoadMore({
@@ -24,9 +30,9 @@ const Badges = (props: any) => {
       <div className={styles.dashboardcontainer} id="badges">
         <div className={styles.pagecontainer}>
           <div className={styles.heading}>
-            <h1>{formatMessage({ id: "alm.badges.header" })}</h1>
+            <h1>{formatMessage({ id: "alm.text.badges.header" })}</h1>
             <div className={styles.text}>
-              {formatMessage({ id: "alm.badges.summary" })}
+              {formatMessage({ id: "alm.text.badges.summary" })}
             </div>
           </div>
 
@@ -36,7 +42,11 @@ const Badges = (props: any) => {
                 <ALMLoader classes={styles.loader} />
               ) : (
                 <>
-                  <BadgeList badges={badges} />
+                  <BadgeList
+                    badges={badges}
+                    handleDownloadPdfClick={handleDownloadPdfClick}
+                    handleDownloadImgClick={handleDownloadImgClick}
+                  />
                 </>
               )}
               <div ref={elementRef}></div>

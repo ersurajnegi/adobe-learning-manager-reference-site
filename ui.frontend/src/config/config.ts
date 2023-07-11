@@ -19,6 +19,7 @@ const mountingPoints = {
   notificationContainer: ".notification__container",
   instanceContainer: ".instance__container",
   profilePageContainer: ".profile__container",
+  authorContainer: ".author__container",
   userSkillsContainer: ".skills__container",
   activeFieldsContainer: ".activeFields__container",
   navigationBarContainer: ".navigationBar__container",

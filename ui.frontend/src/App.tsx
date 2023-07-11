@@ -32,6 +32,7 @@ import {
 
 import "./almLib/utils/global";
 import "./App.css";
+import { PrimeAuthorPage } from "./almLib/components/Author";
 
 const App = (props: any) => {
   // const { mountingPoints } = config;
@@ -56,6 +57,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.profilePageContainer}>
             <ALMUserProfile />
+          </Portal>
+          <Portal selector={mountingPoints.authorContainer}>
+            <PrimeAuthorPage />
           </Portal>
           <Portal selector={mountingPoints.userSkillsContainer}>
             <ALMSkillComponent />

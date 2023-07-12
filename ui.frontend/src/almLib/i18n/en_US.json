@@ -344,5 +344,12 @@
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto Instance",
-  "alm.text.progress": "Progress"
+  "alm.text.progress": "Progress",
+  "alm.training.flexLp.courseViewLable":"This ||LEARNING_PATH|| requires you to select instances for individual |||COURSE|||. Scroll down to compare and select instance for each ||COURSE||.",
+  "alm.training.flexLp.showAllView":"Show All |||COURSE||| (${x})",
+  "alm.training.flexLp.unselectedView":"|||COURSE||| with unselectedView (${x})",
+  "alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage":"You will be enrolled into the selected instances of the |||COURSE|||.",
+  "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage":"Note that in case you are changing already enrolled instance, your progress of completed mod modules will be transferred to the new instance.",
+  "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage":"Instances for the pending |||COURSE||| can be selected later.",
+  "alm.training.flexlp.instanceChooseMessage":"Choose an instance"
 }

@@ -33,7 +33,7 @@ import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { transform } from "@babel/core";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { 
   getALMConfig,
   getALMObject 
@@ -58,6 +58,7 @@ interface trainingOverviewProps {
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
+  instanceSummary: PrimeLoInstanceSummary
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -74,6 +75,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     enrollment,
     training,
     updateBookMark,
+    instanceSummary
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -82,6 +84,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const [almAlert] = useAlert();
   let menuRef = useRef<HTMLInputElement>(null);
   const showRating = useCanShowRating(training);
+  const enrollmentCount = instanceSummary?.enrollmentCount;
 
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
@@ -199,6 +202,26 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       );
     }
   };
+
+  const enrollmentCountButtonDisplay = () => {
+
+    return (<button tabIndex={-1} className={`${styles.enrollmentCountButton}`} >
+    <span className={styles.enrollmentLabel}>
+    <label className={styles.label}>
+            {formatMessage(
+              {
+                id: "alm.overview.enrollment.count",
+              },
+              {
+                0: enrollmentCount,
+              }
+            )}
+          </label>
+    </span>
+    </button>
+    );
+  }
+
   const shareButtonDisplay = () => {
     return (
       <div>
@@ -362,7 +385,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               {getBookMarkIcon}
             </button>
             <div ref={menuRef} className={`${styles.xshare}`}>
-              {shareButtonDisplay()}
+              {!showProgressBar ? 
+              <>{enrollmentCountButtonDisplay()} <br /> <br /> {shareButtonDisplay()} </> :
+              <>{shareButtonDisplay()}</> }
             </div>
           </div>
         </div>

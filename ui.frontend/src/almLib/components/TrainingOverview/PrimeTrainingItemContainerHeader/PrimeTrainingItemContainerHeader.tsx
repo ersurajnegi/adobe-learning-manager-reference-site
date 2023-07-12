@@ -19,7 +19,12 @@ import {
 import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
-import { getEnrolledInstancesCount, hasSingleActiveInstance, pushToParentPathStack, useCardIcon } from "../../../utils/hooks";
+import {
+  getEnrolledInstancesCount,
+  hasSingleActiveInstance,
+  pushToParentPathStack,
+  useCardIcon,
+} from "../../../utils/hooks";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
@@ -83,13 +88,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       const hasMultipleInstances = !hasSingleActiveInstance(training);
 
       let parentLoId = window.location.href.split("trainingId/")[1];
-      let parentDetails = parentLoName? parentLoId + "::" + parentLoName: "";
+      let parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
       pushToParentPathStack(parentDetails);
 
-      if ((!training.enrollment || (training.multienrollmentEnabled && getEnrolledInstancesCount(training)>1)) && hasMultipleInstances) {
+      if (
+        (!training.enrollment ||
+          (training.multienrollmentEnabled &&
+            getEnrolledInstancesCount(training) > 1)) &&
+        hasMultipleInstances
+      ) {
         getALMObject().navigateToInstancePage(training.id);
-      }
-      else{
+      } else {
         getALMObject().navigateToTrainingOverviewPage(
           training.id,
           trainingInstance.id
@@ -120,7 +129,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-      onClick={loClickHandler}>
+      onClick={loClickHandler}
+    >
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>
@@ -167,15 +177,16 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         ) : (
           ""
         )}
-        {statusText && <div className={styles.status}>{statusText}</div>}
+        {/* add isFlexible condition */}
+        {statusText && isParentLOEnrolled && (
+          <div className={styles.status}>{statusText}</div>
+        )}
       </div>
       <div className={styles.trainingDetailsContainer}>
         <div className={styles.card} style={{ ...cardBgStyle }}></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
-          <a
-            aria-label={name}
-            className={styles.title}>
+          <a aria-label={name} className={styles.title} tabIndex={0}>
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

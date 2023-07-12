@@ -85,7 +85,22 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
+  const [instanceInfo,setInstanceInfo] = useState({} as any);
   const dispatch = useDispatch();
+  
+  const sendInstanceId = useCallback((selectedInstanceId : string, courseId: string, courseName : string, isbuttonChange: boolean, instanceName : string, contentModuleDuration : number) => {
+    const temporary = {...instanceInfo};
+    temporary[courseId] = {
+      "instanceId": selectedInstanceId,
+      "name": courseName,
+      "isbuttonChange": isbuttonChange,
+      "instanceName": instanceName,
+      "courseDuration": contentModuleDuration
+    }
+    setInstanceInfo({...temporary});
+    console.log("Message fro usetrainingpage inside sendInstace :  " , temporary);
+
+  },[instanceInfo]);
 
   const [
     renderTrainingOverviewAttributes,
@@ -207,6 +222,48 @@ export const useTrainingPage = (
     [trainingId, trainingInstance.id]
   );
 
+  const flexLpEnrollHandler = useCallback(
+    async ({
+      id,
+      instanceId,
+      isSupplementaryLO = false,
+      allowMultiEnrollment = false,
+      body = {}
+    } = {}): Promise<PrimeLearningObjectInstanceEnrollment> => {
+      let queryParam: QueryParams = {
+        loId: id || trainingId,
+        loInstanceId: instanceId || trainingInstance.id,
+        allowMultiEnrollment: allowMultiEnrollment,
+        
+      };
+      const emptyResponse = {} as PrimeLearningObjectInstanceEnrollment;
+      try {
+        const data = await RestAdapter.ajax({
+          url: `${getALMConfig().primeApiURL}enrollments`,
+          method: "POST",
+          params: queryParam,
+          body : JSON.stringify(body),
+          headers : { "content-type": "application/json" }
+        });
+        
+        const response=JsonApiParse(data);
+        
+        if (!isSupplementaryLO) {
+          //Refresh the training data
+          setRefreshTraining((prevState) => !prevState);
+        }
+        if (response) {
+          return response.learningObjectInstanceEnrollment;
+        }
+        return emptyResponse;
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        return emptyResponse;
+      }
+    },
+    [trainingId, trainingInstance.id]
+  );
+
   const unEnrollmentHandler = useCallback(
     async ({ enrollmentId, isSupplementaryLO = false } = {}) => {
       try {
@@ -242,6 +299,9 @@ export const useTrainingPage = (
 
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
+        if(trainingInstance.isFlexible){
+          setInstanceInfo({});
+        }
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
@@ -702,6 +762,7 @@ export const useTrainingPage = (
     alternateLanguages,
     updateBookMark,
     trainingOverviewAttributes,
+    flexLpEnrollHandler,
     notes,
     updateNote,
     deleteNote,
@@ -709,6 +770,8 @@ export const useTrainingPage = (
     sendNotesOnMail,
     lastPlayingLoResourceId,
     waitlistPosition,
+    sendInstanceId,
+    instanceInfo,
   };
   //date create, published, duration
 };

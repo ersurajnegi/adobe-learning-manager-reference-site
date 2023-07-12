@@ -23,12 +23,23 @@ import { getALMConfig } from "../../../utils/global";
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
+  filteredResource,
 } from "../../../utils/hooks";
 import { checkIsEnrolled } from "../../../utils/overview";
-import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
+import {
+  GetTranslation,
+  getPreferredLocalizedMetadata,
+} from "../../../utils/translationService";
 import { PrimeCourseOverview } from "../PrimeCourseOverview";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeCourseItemContainer.module.css";
+import { COMPLETED, CONTENT } from "../../../utils/constants";
+import { useEffect } from "react";
+import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
+import { getEnrollment } from "../../../utils/hooks";
+import { Picker, Item } from "@adobe/react-spectrum";
+import { time } from "console";
+
 const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -38,6 +49,9 @@ const PrimeCourseItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  sendInstanceId: Function;
+  selectedCourses: Object; //changeName
+  isFlexible: boolean;
 }> = (props) => {
   const {
     training,
@@ -48,16 +62,60 @@ const PrimeCourseItemContainer: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLoName,
+    sendInstanceId,
+    selectedCourses,
+    isFlexible,
   } = props;
-  const { notes,updateNote,deleteNote, downloadNotes, sendNotesOnMail, lastPlayingLoResourceId } = useTrainingPage(training.id);
+
+  const { locale } = useIntl();
+  const [list, setList] = useState([] as any[]);
+
+  const enrolledInstanceId = training.enrollment?.loInstance.id;
+
+  const setInstanceList = () => {
+    if (training.instances && training.instances.length) {
+      Promise.all(
+        training.instances.map(async (instance) => {
+          let item: any = {};
+          item.id = instance.id;
+          item.name = getPreferredLocalizedMetadata(
+            instance.localizedMetadata,
+            locale
+          )?.name;
+          item.enrollment = getEnrollment(training, instance);
+
+          return item;
+        })
+      ).then((list) => setList(list));
+    }
+  };
+
+  useEffect(setInstanceList, [
+    training.enrollment?.loInstance.id,
+    training.instances.length,
+    locale,
+    training.loFormat,
+  ]);
+
+  const {
+    notes,
+    updateNote,
+    deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId,
+  } = useTrainingPage(training.id);
+
   const [isCollapsed, setIsCollapsed] = useState(true);
 
   const clickHandler = () => {
     setIsCollapsed((prevState) => !prevState);
   };
-  const { locale } = useIntl();
+
+  const [showModule, setShowModule] = useState(false);
 
   const trainingInstance = filterTrainingInstance(training);
+
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
       return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
@@ -67,53 +125,211 @@ const PrimeCourseItemContainer: React.FC<{
     trainingInstance,
     "Content"
   ).length;
+
   const isEnrolled = checkIsEnrolled(training?.enrollment);
 
-  return (
-    <li className={styles.container}>
-      <PrimeTrainingItemContainerHeader
-        name={name}
-        description={description}
-        overview={overview}
-        richTextOverview={richTextOverview}
-        training={training}
-        trainingInstance={trainingInstance}
-        launchPlayerHandler={launchPlayerHandler}
-        isPartOfLP={isPartOfLP}
-        showMandatoryLabel={showMandatoryLabel}
-        isPreviewEnabled={isPreviewEnabled}
-        isParentLOEnrolled={isParentLOEnrolled}
-        parentLoName={parentLoName}
-      />
-      {!isCollapsed && (
-        <PrimeCourseOverview
-          training={training}
-          trainingInstance={trainingInstance}
-          showDuration={false}
-          showNotes={isEnrolled}
-          launchPlayerHandler={launchPlayerHandler}
-          isPartOfLP={isPartOfLP}
-          isPreviewEnabled={isPreviewEnabled}
-          updateFileSubmissionUrl={updateFileSubmissionUrl}
-          isParentLOEnrolled={isParentLOEnrolled}
-          notes={notes}
-          updateNote={updateNote}
-          deleteNote={deleteNote}
-          downloadNotes={downloadNotes}
-          sendNotesOnMail={sendNotesOnMail}
-          lastPlayingLoResourceId={lastPlayingLoResourceId}
-        />
-      )}
+  function enrolledInstanceName() {
+    let index = -1;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === training.enrollment?.loInstance.id) {
+        index = i;
+        break;
+      }
+    }
+    if (index === -1) {
+      return "";
+    } else {
+      return list[index].name;
+    }
+  }
+  const state = training.enrollment?.state;
 
-      <div className={styles.collapsibleContainer}>
-        <Button variant="overBackground" isQuiet onPress={clickHandler}>
-          {isCollapsed ? <ChevronDown /> : <ChevronUp />}
-        </Button>
-        {noOfModules > 0 && isCollapsed && (
-          <span className={styles.count}>{noOfModules} Module</span>
-        )}
-      </div>
-    </li>
+  const getDuration = (
+    learningObjectResources: PrimeLearningObjectResource[]
+  ) => {
+    let duration = 0;
+    learningObjectResources.forEach((learningObjectResource) => {
+      const resource = filteredResource(learningObjectResource, locale);
+      const resDuration =
+        resource.authorDesiredDuration || resource.desiredDuration || 0;
+      duration += resDuration;
+    });
+    return duration;
+  };
+
+  let moduleReources = filterLoReourcesBasedOnResourceType(
+    trainingInstance,
+    CONTENT
+  );
+
+  const contentModuleDuration = getDuration(moduleReources);
+
+  function sendInstanceIdHandler(index: any) {
+    setIsCollapsed(false);
+    setShowModule(true);
+
+    // if(enrolledInstanceId === list[index].id){
+    //     sendInstanceId(list[index].id,training.id,name,false,list[index].name,contentModuleDuration);
+    //   }
+    // else if(!training.enrollment && isParentLOEnrolled){
+    //     sendInstanceId(list[index].id,training.id,name,true,list[index].name,contentModuleDuration);
+    //   }
+    // else{
+    //     sendInstanceId(list[index].id,training.id,name,false,list[index].name,contentModuleDuration);
+    // }
+    if (training.enrollment) {
+      if (enrolledInstanceId === list[index].id) {
+        sendInstanceId(
+          list[index].id,
+          training.id,
+          name,
+          false,
+          list[index].name,
+          contentModuleDuration
+        );
+      } else {
+        sendInstanceId(
+          list[index].id,
+          training.id,
+          name,
+          true,
+          list[index].name,
+          contentModuleDuration
+        );
+      }
+    } else {
+      if (isParentLOEnrolled) {
+        sendInstanceId(
+          list[index].id,
+          training.id,
+          name,
+          true,
+          list[index].name,
+          contentModuleDuration
+        );
+      } else {
+        sendInstanceId(
+          list[index].id,
+          training.id,
+          name,
+          false,
+          list[index].name,
+          contentModuleDuration
+        );
+      }
+    }
+  }
+  const filteredInstanceList = list.filter((item: any) => {
+    if (!isEnrolled ||  (!item.enrollment || training.enrollment?.loInstance.id === item.id)) {
+      return item;
+    }
+  });
+
+  return (
+    <>
+      {Object.keys(selectedCourses).indexOf(training.id) == -1 ||
+      !isFlexible ? (
+        <li className={styles.container}>
+          <PrimeTrainingItemContainerHeader
+            name={name}
+            description={description}
+            overview={overview}
+            richTextOverview={richTextOverview}
+            training={training}
+            trainingInstance={trainingInstance}
+            launchPlayerHandler={launchPlayerHandler}
+            isPartOfLP={isPartOfLP}
+            showMandatoryLabel={showMandatoryLabel}
+            isPreviewEnabled={isPreviewEnabled}
+            isParentLOEnrolled={isParentLOEnrolled}
+            parentLoName={parentLoName}
+          />
+          { isFlexible ? <>
+          <div className={styles.line}></div>
+          <div className={styles.line}></div>
+          <div className={styles.dropdownGroup}>
+            <span className={styles.instanceLabel}>Instance</span>
+            <span>
+              {/* can check via flexLp */}
+              {state !== COMPLETED ? (
+                <>
+                  {console.log("Enrolled",isEnrolled)}
+                  {isParentLOEnrolled && isEnrolled ? (
+                    <Picker
+                      direction="top"
+                      placeholder={enrolledInstanceName()}
+                      onSelectionChange={(key: any) => {
+                        sendInstanceIdHandler(key);
+                      }}
+                    >
+                      {filteredInstanceList!.map((item: any, index: any) => (
+                        <Item key={index}>{item.name}</Item>
+                      ))}
+                    </Picker>
+                  ) : (
+                    <Picker
+                      direction="top"
+                      placeholder={GetTranslation(
+                        "alm.training.flexlp.instanceChooseMessage",
+                        true
+                      )}
+                      onSelectionChange={(key: any) =>
+                        sendInstanceIdHandler(key)
+                      }
+                    >
+                      {filteredInstanceList!.map((item: any, index: any) => (
+                        <Item key={index}>{item.name}</Item>
+                      ))}
+                    </Picker>
+                  )}
+                </>
+              ) : (
+                <Picker
+                  placeholder={enrolledInstanceName()}
+                  isDisabled
+                  onSelectionChange={(key: any) => sendInstanceIdHandler(key)}
+                ><></></Picker>
+              )}
+            </span>
+          </div> </>:
+          <></>
+          }
+          {!isCollapsed ? (
+            <PrimeCourseOverview
+              training={training}
+              trainingInstance={trainingInstance}
+              showDuration={false}
+              showNotes={isEnrolled}
+              launchPlayerHandler={launchPlayerHandler}
+              isPartOfLP={isPartOfLP}
+              isPreviewEnabled={isPreviewEnabled}
+              updateFileSubmissionUrl={updateFileSubmissionUrl}
+              isParentLOEnrolled={isParentLOEnrolled}
+              notes={notes}
+              updateNote={updateNote}
+              deleteNote={deleteNote}
+              downloadNotes={downloadNotes}
+              sendNotesOnMail={sendNotesOnMail}
+              lastPlayingLoResourceId={lastPlayingLoResourceId}
+            />
+          ) : null}
+          {!isFlexible ||showModule || isParentLOEnrolled || state == COMPLETED ? (
+            <div className={styles.collapsibleContainer}>
+              <Button variant="overBackground" isQuiet onPress={clickHandler}>
+                {isCollapsed ? <ChevronDown /> : <ChevronUp />}
+              </Button>
+              {noOfModules > 0 && isCollapsed && (
+                <span className={styles.count}>{noOfModules} Module</span>
+              )}
+            </div>
+          ) : (
+            <></>
+          )}
+        </li>
+      ) : (
+        <></>
+      )}
+    </>
   );
 };
 

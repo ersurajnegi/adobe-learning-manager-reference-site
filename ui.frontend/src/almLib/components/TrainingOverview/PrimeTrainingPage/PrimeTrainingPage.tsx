@@ -130,6 +130,9 @@ const PrimeTrainingPage = (props: any) => {
     state.fileUpload.uploadProgress
   );
 
+  const [timeBetweenAttemptEnabled, setTimeBetweenAttemptEnabled] =
+    useState(false);
+
 
   if (isLoading || !training || isInstancePageLoading) {
     return <ALMLoader classes={styles.loader} />;
@@ -140,6 +143,7 @@ const PrimeTrainingPage = (props: any) => {
   const prequisiteConstraints = training.prequisiteConstraints;
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
+  const isFlexible = trainingInstance.isFlexible;
 
   const startFileUpload = () => {
     (inputRef?.current as HTMLInputElement)?.click();
@@ -405,6 +409,9 @@ const PrimeTrainingPage = (props: any) => {
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  // sendResetRequirement={sendResetRequirement}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -416,6 +423,9 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   isPartOfLP={loType === CERTIFICATION}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  // sendResetRequirement={sendResetRequirement}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -481,6 +491,11 @@ const PrimeTrainingPage = (props: any) => {
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
                         parentLoName={loName}
+                        setTimeBetweenAttemptEnabled={
+                          setTimeBetweenAttemptEnabled
+                        }
+                        timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                        // sendResetRequirement={sendResetRequirement}
                       />
                     </section>
                   );
@@ -508,6 +523,7 @@ const PrimeTrainingPage = (props: any) => {
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               />
             </div>
           </div>

@@ -299,3 +299,42 @@ a.details {
   color: rgb(251, 112, 75);
   font-size: 12px;
 }
+
+.reattempt{
+  color: var(--prime-color-primary);
+  text-transform: none;
+  margin-left: 5px;
+  vertical-align: top;
+}
+
+.attemptsLeft{
+  text-transform: none;
+  margin-left: 2px;
+}
+
+.attemptsDuration{
+  text-transform: none;
+  margin-left: 10px;
+}
+
+.refresh svg {
+  stroke: var(--prime-color-primary);
+  width: 12px;
+  height: 12px;
+  fill:var(--prime-color-primary);
+  stroke-width: 2;
+  text-transform: none;
+  margin-top: 5px;
+  margin-left: 5px;
+}
+
+.completedRefresh svg {
+  stroke: var(--prime-color-nc3);
+  width: 12px;
+  height: 12px;
+  fill:  var(--prime-color-nc3);
+  stroke-width: 2;
+  text-transform: none;
+  margin-top: 5px;
+  margin-left: 5px;
+}

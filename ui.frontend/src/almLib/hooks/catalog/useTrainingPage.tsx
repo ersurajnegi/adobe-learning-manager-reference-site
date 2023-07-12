@@ -85,8 +85,13 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
+  // const [isResetRequired,setIsResetRequired] = useState(false);
   const dispatch = useDispatch();
-
+  
+  // const sendResetRequirement = useCallback((resetRequirement : boolean) => {
+  //   setIsResetRequired(resetRequirement);
+  // },[isResetRequired]);
+  
   const [
     renderTrainingOverviewAttributes,
     setRenderTrainingOverviewAttributes,
@@ -329,6 +334,7 @@ export const useTrainingPage = (
       isMultienrolled,
       note_id,
       note_position,
+      isResetRequired
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
@@ -346,6 +352,7 @@ export const useTrainingPage = (
         isMultienrolled: isMultienrolled,
         note_id: note_id,
         note_position: note_position,
+        isResetRequired: isResetRequired
       });
     },
     [trainingId]
@@ -709,6 +716,7 @@ export const useTrainingPage = (
     sendNotesOnMail,
     lastPlayingLoResourceId,
     waitlistPosition,
+    // sendResetRequirement
   };
   //date create, published, duration
 };

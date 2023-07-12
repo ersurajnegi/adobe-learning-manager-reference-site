@@ -33,6 +33,9 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
+  // sendResetRequirement : Function
 }> = (props) => {
   const {
     training,
@@ -42,7 +45,10 @@ const PrimeLPItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
-    parentLoName
+    parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
+    // sendResetRequirement
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -99,6 +105,9 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  // sendResetRequirement={sendResetRequirement}
                 ></PrimeCourseItemContainer>
               </div>
             );

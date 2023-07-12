@@ -47,6 +47,9 @@ const PrimeCourseOverview: React.FC<{
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
   lastPlayingLoResourceId: String;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
+  // sendResetRequirement: Function;
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -82,7 +85,10 @@ const PrimeCourseOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
+    // sendResetRequirement
   } = props;
 
   const { locale } = useIntl();
@@ -213,6 +219,9 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                // sendResetRequirement={sendResetRequirement}
               ></PrimeModuleList>
             </>
           )}
@@ -240,6 +249,9 @@ const PrimeCourseOverview: React.FC<{
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
+            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+            // sendResetRequirement={sendResetRequirement}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -253,6 +265,9 @@ const PrimeCourseOverview: React.FC<{
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+              // sendResetRequirement={sendResetRequirement}
             ></PrimeModuleList>
           </Item>
         )}

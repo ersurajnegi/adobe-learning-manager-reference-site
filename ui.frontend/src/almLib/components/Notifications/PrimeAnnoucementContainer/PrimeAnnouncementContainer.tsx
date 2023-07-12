@@ -9,8 +9,8 @@ import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { getALMConfig, getAccessToken } from "../../../utils/global";
 import Apos from "../../../assets/images/aposInv.svg"
-import{ VIDEO} from "../../../utils/constants"
-
+import{ IMAGE, VIDEO} from "../../../utils/constants"
+import Close from '@spectrum-icons/workflow/Close';
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -47,6 +47,12 @@ const PrimeAnnouncementContainer: React.FC<{
     props?.setAnnouncementOpen(false);
     
   }
+  const handleKeyPress = (event : any)=>{
+    if(event.code==="Enter"){
+      clickHandler();
+    }
+  }
+  const dialogAni = document.querySelector('dialog');
   const videoHtml = 
                       (contentType===VIDEO ?
                        
@@ -65,19 +71,16 @@ const PrimeAnnouncementContainer: React.FC<{
 
   
     return (
-      <Provider theme={defaultTheme} >
-        <DialogContainer 
-        isDismissable  
-        full 
-        onDismiss={() => clickHandler()} {...props}
-        >
-          {isOpen &&
-            <Dialog UNSAFE_className={styles.dialog}>
-              
-            
+
+        <div className={styles.mainBody}>
+          {isOpen && 
+          
+            <Dialog UNSAFE_className={styles.dialog} id="dialog">
+              <Header> <div className={styles.closeButton} onClick={clickHandler} tabIndex={0} role="button" onKeyPress={(e)=>{handleKeyPress(e)}}><Close/></div></Header>
             <Content UNSAFE_className={styles.contentBody}>
             <Heading UNSAFE_className={styles.heading}>
               <Grid areas={[
+                
               'first content second'
               ]}
               justifyContent="center"
@@ -95,20 +98,22 @@ const PrimeAnnouncementContainer: React.FC<{
                 <View gridArea="second">
                   <Image src={Apos} UNSAFE_className={styles.aposInv} ></Image>
                 </View>
+
               </Grid>
               
 
 
             </Heading>
               <Flex justifyContent="center">
-              <Image src={contentUrl}  objectFit={true}  />
+              { contentType===IMAGE &&<div className={styles.imageContainer}> <Image src={contentUrl}  objectFit={true}  /></div>}
               { contentType===VIDEO&& videoHtml}
               </Flex>
             </Content>
             </Dialog>
+     
           }
-        </DialogContainer>
-      </Provider>
+        </div>
+
     );
 
 }

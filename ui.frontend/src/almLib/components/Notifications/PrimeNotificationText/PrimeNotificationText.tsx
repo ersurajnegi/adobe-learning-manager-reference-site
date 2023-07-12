@@ -44,6 +44,7 @@ const PrimeNotificationText : React.FC<{
   setAnnouncementOpen: Function;
   setShowNotifications: Function;
   setAnnouncementData: Function;
+  setCurrId? : Function
 
 }> = (props: any) => {
   const { locale } = useIntl();
@@ -141,7 +142,11 @@ const PrimeNotificationText : React.FC<{
       }
 
   }
-
+  const keyPressHandler=(event : any)=>{
+      if(event.code==="Enter"){
+        clickHandler(notif)
+      }
+  }
   const formattedNotificationText = (strType: string, loStr: string) => {
     return (dateTimeStr.includes(strType) && !loReminderChannels.includes(notif.channel)) ? (
       modifyTimeDDMMYY(loStr, locale)
@@ -152,6 +157,8 @@ const PrimeNotificationText : React.FC<{
         onClick={() => {
           clickHandler(notif);
         }}
+        onKeyPress={(e)=>{keyPressHandler(e)}}
+        tabIndex={0}
       >
         {loStr}
       </span>

@@ -24,11 +24,16 @@ import { PrimeCommunityPost } from "../PrimeCommunityPost";
 import { PrimeCommunitySearch } from "../PrimeCommunitySearch";
 import styles from "./PrimeCommunityBoardList.module.css";
 
-const PrimeCommunityBoardList = () => {
+const PrimeCommunityBoardList : React.FC<{
+  selectedSortFilter: string, setSelectedSortFilter : Function,
+  isMyBoards? : boolean;
+}> = (props) => {
   const queryParams = getQueryParamsFromUrl();
   const DEFAULT_SORT_VALUE = "-dateUpdated";
   const DEFAULT_SKILL = queryParams ? queryParams.skill : "";
-
+  const selectedSortFilter = props.selectedSortFilter;
+  const setSelectedSortFilter = props.setSelectedSortFilter;
+  const isMyBoards = props.isMyBoards;
   const {
     items,
     fetchBoards,
@@ -39,8 +44,7 @@ const PrimeCommunityBoardList = () => {
   } = useBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL);
   const { posts } = usePosts();
   const { formatMessage } = useIntl();
-  const [selectedSortFilter, setSelectedSortFilter] =
-    useState(DEFAULT_SORT_VALUE);
+
   const [selectedSkill, setSelectedSkill] = useState(currentSkill);
   const [showLoader, setShowLoader] = useState(true);
   const [isSearchMode, setIsSearchMode] = useState(false);
@@ -91,7 +95,7 @@ const PrimeCommunityBoardList = () => {
 
   const getBoards = async (sortFilter: string, skillFilter: string) => {
     setShowLoader(true);
-    await fetchBoards(sortFilter, skillFilter);
+    await fetchBoards(sortFilter, skillFilter , isMyBoards);
     setShowLoader(false);
   };
 

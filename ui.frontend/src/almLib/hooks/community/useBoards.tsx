@@ -49,7 +49,8 @@ export const useBoards = (sortFilter: string, skillName: string) => {
   const dispatch = useDispatch();
   //Fort any page load or filterchanges
   const fetchBoards = useCallback(
-    async (sortFilter: any, skillName: any , myBoards: boolean= false) => {
+    async (sortFilter: any, skillName: any , myBoards: boolean= true) => {
+      // set myBoards false to load all boards 
       try {
         setBoardsLoading(true);
         const baseApiUrl = getALMConfig().primeApiURL;

@@ -2,16 +2,17 @@ import styles from './styles/SideBar.module.css'
 import Globe from "@spectrum-icons/workflow/Globe";
 import Article from "@spectrum-icons/workflow/Article";
 import SectionLine from './SectionLine';
-import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
+import { FAVOURITES } from "../../utils/constants";
 import { getALMObject } from '../../utils/global';
 import { useIntl } from "react-intl";
 import { Grid, View } from '@adobe/react-spectrum';
+import { useEffect } from 'react';
+import { stat } from 'fs';
 const BoardHtml = (props: any) =>{
     const {formatMessage} = useIntl();
     const loadMyBoardsPage=(status:boolean)=>{
         const ele1 =  document.getElementById('gridElement1') as HTMLDivElement;
         const ele2 =  document.getElementById('gridElement2') as HTMLDivElement;
-
         if(status){
             ele1.classList.add(styles.hovered);
             ele2.classList.remove(styles.hovered)
@@ -23,7 +24,15 @@ const BoardHtml = (props: any) =>{
         
         props.loadMyBoards(status);
     }
-
+    useEffect(()=>{
+        loadMyBoardsPage(true);
+    },[])
+    const keyPressHandle = (e :any , status:boolean)=>{
+        
+        if(e.code ==="Enter"){
+            loadMyBoardsPage(status)
+        }
+    }
     return(
     <>
         <Grid areas={
@@ -50,8 +59,9 @@ const BoardHtml = (props: any) =>{
             
             <div 
         
-            onClick={() => loadMyBoardsPage(true)} 
+            onClick={() => loadMyBoardsPage(true)  }
             tabIndex={0}
+            onKeyPress={(event)=>{keyPressHandle(event , true)}}
             >{formatMessage({
                 id: "alm.text.myBoards",
                 defaultMessage: "My Boards",
@@ -63,10 +73,11 @@ const BoardHtml = (props: any) =>{
             columns={['.35fr', '1fr']}
             UNSAFE_className={`${styles.pointer} `}
             id='gridElement2'>
-            <div className={`${styles.primeBoardIcon}`} onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
+            <div className={`${styles.primeBoardIcon} `} onClick={() => loadMyBoardsPage(false)}>  <Globe  /> </div>
             <div 
             onClick={() => loadMyBoardsPage(false)} 
             tabIndex={0}
+            onKeyPress={(event)=>{keyPressHandle(event , false)}}
             >{formatMessage({
                 id: "alm.text.allBoards",
                 defaultMessage: "all Boards",
@@ -86,6 +97,14 @@ const LeftSideBar= (props:any) => {
 
     const FavHtml = (props :any) =>{
         const alm = getALMObject();
+        const clickHandler = ( id :any) =>{
+            alm.navigateToBoardDetailsPage(id)
+        }
+        const handleKeyPress = (event : any , id :any) =>{
+            if(event.code ==="Enter"){
+                clickHandler(id)
+            }
+        }
         return(
         <>
             <Grid areas={['header']} >
@@ -96,16 +115,21 @@ const LeftSideBar= (props:any) => {
                   })}</div> 
             </View>
         
-            
+            <View>
             {props.favBoards.map((item: any) =>{
                 
                 return (
-                <div key={item.name}className={`${styles.pointer} ${styles.favArea}`} role='link' onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}>
+                <div key={item.name}
+                className={`${styles.pointer} ${styles.favArea}`} 
+                role='link' 
+                onClick={()=>{alm.navigateToBoardDetailsPage(item.id)}}
+                onKeyPress={(e)=>{handleKeyPress(e , item.id)}}
+                >
                     <SectionLine title={item.name} type= {FAVOURITES}/>
                 </div>
                 )
-    
             })}
+            </View>
             </Grid>
     
         </>

@@ -1,8 +1,6 @@
 
 @import "../../../styles/variables.css";
 .leftSideBar{
-
-    
     padding-left: 100px;
     top: 200px;
     padding-top: 145px;
@@ -130,6 +128,20 @@
 }
 .favArea{
   opacity: 60%;
+}
+.moreSkillsLink{
+  color: var(--prime-color-primary);
+  cursor: pointer;
+  margin-top: 10px;
+  background-color: var(--prime-color-nc4);
+  border: 0;
+  font-size: var(--prime-font-size-16);
+  font-family: var(--prime-font-family);
+
+}
+.moreSkillsLink:hover{
+  background-color: var(--prime-color-nc4);
+  color: var(--prime-color-primary);
 }
 
 

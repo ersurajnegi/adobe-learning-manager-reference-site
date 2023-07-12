@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useRef } from "react";
+import { KeyboardEvent, useRef, useState } from "react";
 import { PrimeNotificationItem } from "../PrimeNotificationItem";
 import { useLoadMore } from "../../../hooks/loadMore";
 
@@ -18,6 +18,7 @@ import { useIntl } from "react-intl";
 import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeNotificationsList = (props: any) => {
+  const [currId , setCurrId] = useState(0);
   const { notifications, loadMoreNotifications, redirectOverviewPage, isLoading } = props;
   const elementRef = useRef(null);
   const { formatMessage } = useIntl();
@@ -28,10 +29,46 @@ const PrimeNotificationsList = (props: any) => {
     elementRef,
   });
 
-  const notificationHTML =
+  
+  const handleKeyPress = (event :any) =>{
+    if(event.code==="Tab"){
+      //setCurrId( currId + 1);
+    }
+    if(event.shiftKey && event.keyCode == 9){
+      //setCurrId( currId - 1);
+    }
+    if(event.code==="ArrowDown"){
+
+      let notificationItem = document.getElementById(`notification_${currId+1}`)
+
+      notificationItem?.focus()
+      setCurrId( currId + 1);
+      if(currId===notifications?.length-1) setCurrId(notifications.length-1);
+
+    }
+    else if (event.code === "ArrowUp"){
+      let notificationItem = document.getElementById(`notification_${currId-1}`)
+
+      notificationItem?.focus()
+      setCurrId( currId - 1);
+      if(currId<=0) setCurrId(0);
+
+
+
+    }
+  }
+
+  const handleAnyKeyPress = (event:any) =>{
+    
+  }
+
+
+
+const notificationHTML =
     notifications?.length > 0 ? (
-      <ul className={styles.notificationList}>
-        {notifications?.map((entry: any) => (
+      <ul className={styles.notificationList} onKeyUp={(e) => {handleKeyPress(e )}} onKeyPress={(e)=>{handleAnyKeyPress(e)}}>
+        {notifications?.map((entry: any , index:string) => (
+          <div id={`notification_${index}`} tabIndex={0} key={index}> 
           <PrimeNotificationItem
             notification={entry}
             key={entry.id}
@@ -39,7 +76,7 @@ const PrimeNotificationsList = (props: any) => {
             setAnnouncementOpen={props?.setAnnouncementOpen}
             setShowNotifications={props?.setShowNotifications}
             setAnnouncementData={props?.setAnnouncementData}
-          ></PrimeNotificationItem>
+          ></PrimeNotificationItem></div>
         ))}
       </ul>
     ) : (

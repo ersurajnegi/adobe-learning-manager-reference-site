@@ -28,6 +28,7 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
+  Badges
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -47,6 +48,9 @@ const App = (props: any) => {
 
           <Portal selector={mountingPoints.catalogContainer}>
             <PrimeCatalogContainer />
+          </Portal>
+          <Portal selector={mountingPoints.badgesContainer}>
+            <Badges />
           </Portal>
           <Portal selector={mountingPoints.trainingOverviewPage}>
             <PrimeTrainingPage />

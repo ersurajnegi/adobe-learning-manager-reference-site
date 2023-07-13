@@ -319,8 +319,17 @@ export interface PrimeJob {
   jobType: string;
   nextPayload: object;
   payload: object;
-  status: object;
+  status: PrimeStatus;
   type: string;
+}
+
+export interface PrimeStatus {
+  code: string
+  data: PrimeUrl
+}
+
+export interface PrimeUrl {
+  s3Url: string
 }
 
 export interface PrimeLearnerAttemptInfo {

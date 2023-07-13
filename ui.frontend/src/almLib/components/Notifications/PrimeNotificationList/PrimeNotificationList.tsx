@@ -18,7 +18,12 @@ import { useIntl } from "react-intl";
 import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeNotificationsList = (props: any) => {
-  const { notifications, loadMoreNotifications, redirectOverviewPage, isLoading } = props;
+  const {
+    notifications,
+    loadMoreNotifications,
+    redirectOverviewPage,
+    isLoading,
+  } = props;
   const elementRef = useRef(null);
   const { formatMessage } = useIntl();
   useLoadMore({
@@ -48,12 +53,15 @@ const PrimeNotificationsList = (props: any) => {
       </div>
     );
 
-
   return (
     <div className={styles.notificationListBox} id="notifications">
-      {isLoading ? <div className={styles.notificationLoaderWrapper}>
-        <ALMLoader />
-      </div> : notificationHTML}
+      {isLoading ? (
+        <div className={styles.notificationLoaderWrapper}>
+          <ALMLoader />
+        </div>
+      ) : (
+        notificationHTML
+      )}
       <div ref={elementRef}></div>
     </div>
   );

@@ -102,8 +102,8 @@
         communityPath: "/community.html",
         communityBoardsPath: "/community.html",
         communityBoardDetailsPath: "/community.html",
-        almCdnBaseUrl:
-          "https://cpcontentsdev.adobe.com/public/guest/stage1/api/237fa1c8-591f-4904-aa6f-07578c3be5a2/7319",
+        badgesPath: "/badges.html",
+        almCdnBaseUrl: "xxxxx",
         primeTileColors: {
           0: "#00000",
           1: "#FFFFFF",
@@ -119,7 +119,7 @@
       };
 
       const getAccessToken = () => {
-        return "d7cdf6db5559bd04994e6259b466e068";
+        return "c5d0e0e3fdf6e27c66fcbce4e51d21d8";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -164,6 +164,12 @@
           boardId: boardId,
         });
       };
+
+      const navigateToBadgesPage = () => {
+        let { badgesPath } = getALMConfig();
+        let url = getUrl(badgesPath);
+        window.location = url;
+      }
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -340,6 +346,7 @@
       window.ALM.navigateToInstancePage = navigateToInstancePage;
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
+      window.ALM.navigateToBadgesPage = navigateToBadgesPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -362,7 +369,7 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- /* <div class="instance__container"></div> */ -->
 
-    <!--/* <div
+    <!-- <div
       class="catalog__container"
       data-show-filters="true"
       data-show-search="true"
@@ -377,10 +384,13 @@
       data-tag-name="true"
       data-skill-level="true"
       data-cities="true"
-    ></div> */-->
+    ></div>  -->
 
-    <div class="author__container"></div>
-    <!--/* <div class="profile__container"></div>
+
+    <div class="badges__container"></div>
+    <!-- <div class="author__container"></div> -->
+    <!-- <div class="profile__container"></div> -->
+    <!-- /* 
     <div class="skills__container"></div>
     <div
       class="activeFields__container"
@@ -392,7 +402,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <!--/* <div
+    <!-- <div
       class="training__page__container"
       data-show-description="true"
       data-show-author-info="true"

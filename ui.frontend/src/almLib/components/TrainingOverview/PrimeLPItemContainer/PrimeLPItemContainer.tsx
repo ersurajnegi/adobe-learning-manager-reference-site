@@ -33,6 +33,9 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  sendInstanceId: Function;
+  selectedCourses: Object;
+  isFlexible: boolean;
 }> = (props) => {
   const {
     training,
@@ -42,7 +45,10 @@ const PrimeLPItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
-    parentLoName
+    parentLoName,
+    sendInstanceId,
+    selectedCourses,
+    isFlexible,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -99,6 +105,9 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
+                  sendInstanceId={sendInstanceId}
+                  selectedCourses={selectedCourses}
+                  isFlexible={isFlexible}
                 ></PrimeCourseItemContainer>
               </div>
             );

@@ -338,6 +338,15 @@ governing permissions and limitations under the License.
   text-align: center;
 }
 
+.dialogBoxMessage{
+  padding-bottom: 10px;
+}
+
+.dialogBoxColon{
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

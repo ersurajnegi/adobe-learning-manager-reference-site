@@ -84,93 +84,91 @@ const PrimeAuthorPage = (props: any) => {
   return (
     <Provider theme={lightTheme} colorScheme="light">
       <div className={styles.dashboard}>
-        <div>
-          <div className={styles.authorBox}>
-            <div className={styles.profile}>
-              <img src={user.avatarUrl} />
-              <div className={styles.about}>
-                <span className={styles.authorName}>{user.name}</span>
-                <span className={styles.designation}>
-                  {formatMessage({ id: "alm.text.author" })}
-                </span>
-                <span>
-                  {formatMessage({ id: "alm.author.trainings" }, { x: 173 })}
-                </span>
-              </div>
+        <div className={styles.authorBox}>
+          <div className={styles.profile}>
+            <img src={user.avatarUrl} />
+            <div className={styles.about}>
+              <span className={styles.authorName}>{user.name}</span>
+              <span className={styles.designation}>
+                {formatMessage({ id: "alm.text.author" })}
+              </span>
+              <span>
+                {formatMessage({ id: "alm.author.trainings" }, { x: 173 })}
+              </span>
             </div>
           </div>
-          <div className={styles.catalogContainer}>
-            <div className={styles.left}>
-              <button
-                className={styles.btn}
-                onClick={() => window.history.back()}
+        </div>
+        <div className={styles.catalogContainer}>
+          <div className={styles.back}>
+            <button
+              className={styles.btn}
+              onClick={() => window.history.back()}
+            >
+              <img src={icon} className={styles.backIcon} />
+              {formatMessage({ id: "alm.author.back.label" })}
+            </button>
+          </div>
+          <div className={styles.left}>
+            {formatMessage(
+              { id: "alm.author.trainings.note" },
+              { AuthorName: <b>{user.name}</b> }
+            )}
+          </div>
+          <div className={styles.right}>
+            <div className={styles.sort}>
+              {formatMessage({ id: "alm.author.sortBy" })}
+            </div>
+            <div className={styles.picker}>
+              <Picker
+                defaultSelectedKey={formatMessage({
+                  id: "alm.author.sort.recentlyPublished",
+                })}
+                UNSAFE_className={styles.pick}
               >
-                <img src={icon} className={styles.back} />
-                {formatMessage({ id: "alm.author.back.label" })}
-              </button>
-            </div>
-            <div className={styles.left}>
-              {formatMessage(
-                { id: "alm.author.trainings.note" },
-                { AuthorName: <b>{user.name}</b> }
-              )}
-            </div>
-            <div className={styles.right}>
-              <div className={styles.sort}>
-                {formatMessage({ id: "alm.author.sortBy" })}
-              </div>
-              <div className={styles.picker}>
-                <Picker
-                  defaultSelectedKey={formatMessage({
+                <Item
+                  key={formatMessage({
                     id: "alm.author.sort.recentlyPublished",
                   })}
-                  UNSAFE_className={styles.pick}
                 >
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.recentlyPublished",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.recentlyPublished" })}
-                  </Item>
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.nameAZ",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.nameAZ" })}
-                  </Item>
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.nameZA",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.nameZA" })}
-                  </Item>
-                </Picker>
-              </div>
-              <div className={styles.toggle}>
-                <ToggleView />
-              </div>
+                  {formatMessage({ id: "alm.author.sort.recentlyPublished" })}
+                </Item>
+                <Item
+                  key={formatMessage({
+                    id: "alm.author.sort.nameAZ",
+                  })}
+                >
+                  {formatMessage({ id: "alm.author.sort.nameAZ" })}
+                </Item>
+                <Item
+                  key={formatMessage({
+                    id: "alm.author.sort.nameZA",
+                  })}
+                >
+                  {formatMessage({ id: "alm.author.sort.nameZA" })}
+                </Item>
+              </Picker>
             </div>
-            <div className={styles.top}>
-              <div className={styles.primeTrainingsContainer}>
-                {listHtml}
-                <div
-                  id="load-more-trainings"
-                  className={styles.loadMoreContainer}
-                >
-                  {hasMoreItems ? (
-                    <button
-                      onClick={loadMoreTraining}
-                      className="almButton secondary"
-                    >
-                      {formatMessage({ id: "alm.community.loadMore" })}
-                    </button>
-                  ) : (
-                    ""
-                  )}
-                </div>
+            <div className={styles.toggle}>
+              <ToggleView />
+            </div>
+          </div>
+          <div className={styles.top}>
+            <div className={styles.primeTrainingsContainer}>
+              {listHtml}
+              <div
+                id="load-more-trainings"
+                className={styles.loadMoreContainer}
+              >
+                {hasMoreItems ? (
+                  <button
+                    onClick={loadMoreTraining}
+                    className="almButton secondary"
+                  >
+                    {formatMessage({ id: "alm.community.loadMore" })}
+                  </button>
+                ) : (
+                  ""
+                )}
               </div>
             </div>
           </div>

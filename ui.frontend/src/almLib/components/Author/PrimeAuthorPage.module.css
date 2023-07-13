@@ -2,7 +2,6 @@
 
 .dashboard {
   font-size: 14px;
-  line-height: 1.42857;
   font-weight: 400 !important;
   font-style: normal;
   margin: 0;
@@ -61,7 +60,7 @@ img {
 }
 
 .designation {
-  font-weight: 600;
+  font-weight: var(--prime-font-weight-600);
 }
 
 .catalogContainer {
@@ -73,14 +72,6 @@ img {
   display: block;
 }
 
-.row {
-  width: 1000px;
-}
-
-.back {
-  float: left;
-}
-
 .btn {
   font: inherit;
   margin: 0;
@@ -90,6 +81,7 @@ img {
   color: var(--prime-color-black);
   background: 0 0;
   border: none;
+  padding: 0;
 }
 
 .left {
@@ -102,12 +94,18 @@ img {
   margin-top: 10px;
 }
 
+.back {
+  width: 62%;
+  float: left;
+  margin-top: 10px;
+  padding-left: 5px;
+}
+
 .right {
   box-sizing: inherit;
   font-size: 100%;
   float: right;
   margin-right: 10px;
-  margin-top: 12px;
 }
 
 .viewButton {
@@ -123,7 +121,7 @@ img {
   position: relative;
   float: left;
   min-height: 1px;
-  padding: 0;
+  padding-top: 10px;
 }
 
 .toggle {
@@ -134,9 +132,9 @@ img {
   height: 27px;
   cursor: pointer;
   margin: 0;
-  margin-top: -4px;
   transform: scale(0.8);
   background: none;
+  padding-top: 8px;
 }
 
 .primeTrainingsCards {
@@ -154,10 +152,9 @@ img {
   align-self: self-start;
   flex-wrap: wrap;
   list-style: none;
-  margin: 50px;
+  margin: 0;
   width: 100%;
-  margin-left: -40px;
-  margin-top: -10px;
+  padding: 0;
   gap: 20px;
 }
 
@@ -180,25 +177,23 @@ img {
 }
 
 .top {
-  padding-top: 50px;
+  padding-top: 40px;
 }
 
 .picker {
   position: relative;
   float: left;
   min-height: 1px;
-  padding-left: 10px;
-  padding-right: 10px;
-  margin-top: -8px;
+  padding: 3px 10px 0 10px;
 }
 
 .pick {
   width: 160px;
 }
 
-.back {
+.backIcon {
   width: 20px;
   height: 20px;
-  margin-left: -10px;
   border: none;
+  float: left;
 }

@@ -132,7 +132,7 @@ const PrimeCommunityLinkPreview = (props: any) => {
             <a href={postPreviewUrl} target="_blank" rel="noreferrer">
               <div
                 className={styles.primeCommunityThumbnailPreview}
-                style={{ background: `url(${postPreviewThumbnail})` }}
+                style={{ backgroundImage: `url(${postPreviewThumbnail})` }}
               >
                 <span className={styles.primeCommunityThumbnailDescription}>
                   {postPreviewTitle}

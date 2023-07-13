@@ -344,5 +344,8 @@
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto Instance",
-  "alm.text.progress": "Progress"
+  "alm.text.progress": "Progress",
+  "alm.instance.select":"Select",
+  "alm.instance.gridView": "Grid View",
+  "alm.instance.listView": "List View"
 }

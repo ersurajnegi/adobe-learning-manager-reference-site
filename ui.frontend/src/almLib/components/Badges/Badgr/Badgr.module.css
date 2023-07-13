@@ -3,7 +3,7 @@
 .badgr {
   color: var(--prime-color-primary) !important;
   cursor: pointer !important;
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
   font-size: var(--prime-font-size-14);
   line-height: 20px;
   background: none !important;
@@ -18,19 +18,21 @@ img {
 
 .dialog {
   position: absolute;
-  width: 600px;
-  top: -45vh;
-  left: -16vh;
+  width: 62rem;
+  box-sizing: inherit;
 }
 
 .dialogBox {
   background: var(--prime-color-nc1);
   border: 4px solid var(--prime-color-nc3);
   font-size: var(--prime-font-size-14);
+  position: relative;
+  bottom: 45vh;
+  right: 175px;
 }
 
 h3 {
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   font-size: 20px;
   margin: 0;
   line-height: 30px;
@@ -56,7 +58,7 @@ h3 {
 
 .statusText {
   padding: 10px 0;
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
   float: left;
   width: 250px;
 }

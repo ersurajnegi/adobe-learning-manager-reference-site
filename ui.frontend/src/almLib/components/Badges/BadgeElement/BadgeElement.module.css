@@ -28,7 +28,7 @@
   box-sizing: inherit;
   overflow: hidden;
   font-style: normal;
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
@@ -47,10 +47,6 @@
 .inprogress {
   color: var(--prime-progress-color);
 }
-
-/* .inline {
-  display: inline;
-} */
 
 .inline {
   display: inline;

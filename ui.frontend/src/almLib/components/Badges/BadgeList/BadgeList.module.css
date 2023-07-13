@@ -7,14 +7,14 @@
 
 .badgelist {
   padding-top: 40px;
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   font-style: normal;
   color: var(--prime-color-nc3);
   box-sizing: inherit;
 }
 
 .list {
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   font-style: normal;
   color: var(--prime-color-nc3);
   list-style: none;

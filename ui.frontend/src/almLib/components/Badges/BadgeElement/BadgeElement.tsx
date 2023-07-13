@@ -12,8 +12,8 @@ const BadgeElement = (props: any) => {
     loDetails,
     badge,
     dateAchieved,
-    trainingType,
-    trainingName,
+    badgeAquiredForType,
+    badgeTypeName,
     num,
     setNum,
     handleDownloadPdfClick,
@@ -23,28 +23,31 @@ const BadgeElement = (props: any) => {
   const formattedDate = dateAchieved && GetFormattedDate(dateAchieved, locale);
   const [selected, setSelected] = useState(false);
 
-  const BadgeTrainingName = (
+  const BadgeTypeName = (
     <a
       className={styles.inline}
       tabIndex={0}
       onClick={() => getALMObject().navigateToTrainingOverviewPage(loDetails)}
       aria-label={
         status
-          ? trainingName
+          ? badgeTypeName
           : formatMessage(
-              { id: "alm.badge.course.notCompleted.label" },
-              { trainingName }
+              { id: "alm.badge.type.notCompleted.label" },
+              { badgeTypeName }
             )
       }
     >
-      {trainingName}
+      {badgeTypeName}
     </a>
   );
 
   const handleSelect = () => {
     setSelected(!selected);
-    if (selected) setNum(num - 1);
-    else setNum(num + 1);
+    if (selected) {
+      setNum(num - 1);
+    } else {
+      setNum(num + 1);
+    }
   };
 
   return (
@@ -82,18 +85,18 @@ const BadgeElement = (props: any) => {
             <div>
               {status
                 ? formatMessage(
-                    { id: "alm.badge.course.completed" },
+                    { id: "alm.badge.type.completed" },
                     {
-                      trainingType,
-                      trainingName: BadgeTrainingName,
+                      badgeAquiredForType,
+                      badgeTypeName: BadgeTypeName,
                       formattedDate,
                     }
                   )
                 : formatMessage(
-                    { id: "alm.badge.course.notCompleted" },
+                    { id: "alm.badge.type.notCompleted" },
                     {
-                      trainingType,
-                      trainingName: BadgeTrainingName,
+                      badgeAquiredForType,
+                      badgeTypeName: BadgeTypeName,
                     }
                   )}
             </div>

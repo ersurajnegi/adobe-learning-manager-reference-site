@@ -19,7 +19,6 @@
 .pagecontainer {
   margin: 0 auto;
   padding: 0 15px;
-  /* width: 960px; */
   box-sizing: inherit;
   font-weight: normal;
 }
@@ -35,7 +34,7 @@ h1 {
   font-weight: normal;
   margin-top: 20px;
   margin-bottom: 10px;
-  font-size: 29.036px;
+  font-size: 29px;
   margin: 20px 0 10px;
   font-weight: 400;
   line-height: 1.1;
@@ -61,44 +60,20 @@ div {
 }
 
 .text {
-  font-size: var(--prime-font-size-14);
-  line-height: 1.42857;
-  font-weight: 400;
-  font-style: normal;
   color: var(--prime-color-nc3);
   font-family: var(--prime-font-family);
-  box-sizing: inherit;
 }
 
 .badgecontainer {
-  font-size: var(--prime-font-size-14);
-  line-height: 1.42857;
-  font-weight: 400;
-  font-style: normal;
   color: var(--prime-color-nc3);
   font-family: var(--prime-font-family);
-  box-sizing: inherit;
 }
 
 .listitem {
-  font-size: var(--prime-font-size-14);
-  line-height: 1.42857;
-  font-weight: 400;
-  font-style: normal;
-  color: var(--prime-color-nc3);
   list-style: none;
-  box-sizing: inherit;
 }
 
 .rightaligned {
-  font-size: var(--prime-font-size-14);
-  line-height: 1.42857;
-  font-weight: 400 !important;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  color: var(--prime-color-nc3);
-  font-family: var(--prime-font-family);
-  box-sizing: inherit;
   float: right;
 }
 

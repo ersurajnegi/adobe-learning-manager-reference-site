@@ -28,10 +28,12 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
+  SocialLearningPage,
 } from "./almLib";
 
 import "./almLib/utils/global";
 import "./App.css";
+import Social from "./almLib/store/reducers/social";
 
 const App = (props: any) => {
   // const { mountingPoints } = config;
@@ -67,7 +69,7 @@ const App = (props: any) => {
             <PrimeCommunityBoardPage />
           </Portal>
           <Portal selector={mountingPoints.boardsContainer}>
-            <PrimeCommunityBoardList />
+            <SocialLearningPage />
           </Portal>
           <Portal selector={mountingPoints.navigationBarContainer}>
             <ALMNavigationBar />

@@ -3,7 +3,7 @@
 .leftSideBar{
     padding-left: 100px;
     top: 200px;
-    padding-top: 145px;
+    padding-top: 50px;
     color: var(--prime-color-nc3);
   }
   .divider{
@@ -13,7 +13,7 @@
 
     height: 400px;
     top: 200px;
-    padding-top: 100px;
+    
     padding-left: 50px;
     padding-right: 10px;
     color: var(--prime-color-nc3);
@@ -37,7 +37,7 @@
       grid-template-columns: 40px 180px;
       align-items:center ;
       justify-items: left;
-      margin-top: 10px;
+      margin-top: 15px;
     }
 .subTitle{
     font-size: var(--prime-font-size-14);

@@ -6,24 +6,34 @@ import { useIntl } from "react-intl";
 const ShareToSocialContainer = () =>{
     const {formatMessage} = useIntl();
     const clickHandlerLearnMore = () =>{
-        window.location.href = "https://helpx.adobe.com/en/captivate-prime/learners/feature-summary/share-to-social.html"
+        const new_window  =window.open("https://helpx.adobe.com/en/captivate-prime/learners/feature-summary/share-to-social.html","_blank");
+        new_window?.focus();
     }
-    return (
-
+    const handleKeyPress=(event :any)=>{
+        if(event.code==="Enter"){
+            clickHandlerLearnMore();
+        }
+    }
+    
+    return (<>
+        <div className={styles.title}>
+            {formatMessage({id:"alm.social.text.shareToSocial", defaultMessage:"Share to Social"})}
+        </div>
         <Dialog UNSAFE_className={styles.shareToSocialContainer} >
             <Grid 
             areas={['left right',
                     'bottom bottom',
-                    'footer footer'
+                    'footerLeft footerRight'
                                     ]}
             columns={['2fr','3fr']}
             UNSAFE_className={styles.content}>
                 <View gridArea='left' >
                     <div
                     draggable
-
+                    tabIndex={0}
+                    className={styles.icon}
                     >
-                    <Share UNSAFE_className={styles.icon}/>
+                    <Share UNSAFE_className={styles.icon} isHidden />
                     </div>
                 </View>
                 <View gridArea="right" >
@@ -36,8 +46,12 @@ const ShareToSocialContainer = () =>{
                 <hr />
                 {formatMessage({id:"alm.social.text.shareInfo", defaultMessage:"Browse the web, click the icon in your bookmarks bar, and share the content with Adobe Learning Manager Social."})}
                 </View>
-                <View gridArea="footer" UNSAFE_className={styles.footer}>
-                    <div onClick={clickHandlerLearnMore}>
+                <View gridArea="footerLeft" UNSAFE_className={styles.footer}>
+                    <div onClick={clickHandlerLearnMore} 
+                    tabIndex={0} 
+                    onKeyPress={(e)=>{handleKeyPress(e)}}
+                    role="link"
+                    >
                         {formatMessage({id:"alm.social.text.learnMore", defaultMessage:"LearnMore"})}
                     </div>
                 </View>
@@ -45,7 +59,7 @@ const ShareToSocialContainer = () =>{
             </Grid>
 
         </Dialog>
-
+        </>
    );
 }
 

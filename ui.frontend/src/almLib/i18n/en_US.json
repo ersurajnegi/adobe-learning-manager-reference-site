@@ -369,5 +369,6 @@
   "alm.social.text.shareLine1" :"1. Make sure your browser's Bookmarks bar is visible",
   "alm.social.text.shareLine2" : "2. Click and drag the icon to your bookmarks bar",
   "alm.social.text.shareInfo" :"Browse the web, click the icon in your bookmarks bar, and share the content with Adobe Learning Manager Social.",
-  "alm.social.text.learnMore" :"LearnMore"
+  "alm.social.text.learnMore" :"LearnMore",
+  "alm.social.text.shareToSocial":"Share to Social"
 }

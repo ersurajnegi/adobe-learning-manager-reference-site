@@ -22,7 +22,7 @@ import {
   FilterType,
   UpdateFiltersEvent,
 } from "../../utils/filters";
-import { getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
+import { getALMObject, getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
 import { convertJsonToUri, convertUrltoReact } from "../../utils/urlConv";
 
 export const useFilter = () => {
@@ -33,10 +33,14 @@ export const useFilter = () => {
   );
   ///------------ Handling Ember URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
+  if(queryParams.instancePage){
+    getALMObject().navigateToInstancePage(queryParams.instancePage)
+  }
   if( queryParams.isEmber === 'true'){
     queryParams  = convertUrltoReact(queryParams);
       window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
-      updateURLParams(queryParams)  
+      updateURLParams(queryParams)
+      
     }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);

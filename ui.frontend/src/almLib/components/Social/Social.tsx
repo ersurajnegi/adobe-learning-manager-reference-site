@@ -40,7 +40,8 @@ const SocialLearningPage = () => {
         fetchBoards(selectedSortFilter, DEFAULT_SKILL , status);
   };
   const infoClickHandler = () =>{
-    window.location.href = "https://helpx.adobe.com/learning-manager/learners/feature-summary/social-learning-web-user.html";
+    const new_window= window.open("https://helpx.adobe.com/learning-manager/learners/feature-summary/social-learning-web-user.html","_BLANK");
+    new_window?.open();
   }
   return (
     <>

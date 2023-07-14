@@ -76,7 +76,10 @@ const PrimeNotificationItem : React.FC<{
           'sidebar content',
           'sidebar image',
           'footer  footer'
-        ]}>
+        ]}
+        justifyContent="center"
+        >
+
 
           <View gridArea="sidebar">
           <div className={`${styles.icon}`}>

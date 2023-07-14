@@ -15,7 +15,7 @@ import Filter from "@spectrum-icons/workflow/Filter";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig } from "../../../utils/global";
+import { getALMConfig, getQueryParamsFromUrl } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
@@ -50,7 +50,6 @@ const PrimeCatalogContainer = (props: any) => {
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
-
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
   )

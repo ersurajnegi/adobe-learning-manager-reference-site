@@ -25,7 +25,7 @@ const BoardHtml = (props: any) =>{
     }
     useEffect(()=>{
         loadMyBoardsPage(true);
-    },[loadMyBoardsPage])
+    },[])
     const keyPressHandle = (e :any , status:boolean)=>{
         
         if(e.code ==="Enter"){

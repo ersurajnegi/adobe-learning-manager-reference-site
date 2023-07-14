@@ -354,6 +354,9 @@
   "alm.author.sort.recentlyPublished": "Recently Published" ,
   "alm.author.sort.nameAZ": "Name (A-Z)",
   "alm.author.sort.nameZA": "Name (Z-A)"
+  "alm.instance.select":"Select",
+  "alm.instance.gridView": "Grid View",
+  "alm.instance.listView": "List View"
   "alm.text.course": "Course ",
   "alm.text.learningProgram": "Learning Path ",
   "alm.text.certification": "Certification ",

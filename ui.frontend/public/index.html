@@ -101,6 +101,7 @@
         communityPath: "/community.html",
         communityBoardsPath: "/community.html",
         communityBoardDetailsPath: "/community.html",
+        badgesPath: "/badges.html",
         almCdnBaseUrl: "xxxxx",
         primeTileColors: {
           0: "#00000",
@@ -117,7 +118,7 @@
       };
 
       const getAccessToken = () => {
-        return "042ab2b35e7a33078bd3a4f6b2a4785f";
+        return "c5d0e0e3fdf6e27c66fcbce4e51d21d8";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -162,6 +163,12 @@
           boardId: boardId,
         });
       };
+
+      const navigateToBadgesPage = () => {
+        let { badgesPath } = getALMConfig();
+        let url = getUrl(badgesPath);
+        window.location = url;
+      }
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -338,6 +345,7 @@
       window.ALM.navigateToInstancePage = navigateToInstancePage;
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
+      window.ALM.navigateToBadgesPage = navigateToBadgesPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -377,7 +385,10 @@
       data-cities="true"
     ></div>  -->
 
-    <!--/* <div class="profile__container"></div>
+    <div class="badges__container"></div>
+    <!-- <div class="author__container"></div> -->
+    <!-- <div class="profile__container"></div> -->
+    <!-- /* 
     <div class="skills__container"></div>
     <div
       class="activeFields__container"
@@ -397,7 +408,7 @@
     ></div> -->
 
     <!-- <div class="notification__container"></div> -->
-    <div class="instance__container"></div>
+    <!-- <div class="instance__container"></div> -->
     <!--/* <div class="boards__container"></div> */-->
 
     <!--/* <div id="root1"></div> */-->

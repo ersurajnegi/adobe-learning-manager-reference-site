@@ -223,6 +223,11 @@ const PrimeInstanceCard = (props: any) => {
                         <span
                           className={styles.enrolledSelectButton}
                           onClick={selectHandler}
+                          onKeyDownCapture={(event: any) => {
+                            if (event.key === "Enter") {
+                              return selectHandler();
+                            }
+                          }}
                           tabIndex={0}
                         >
                           {GetTranslation("alm.instance.select", false)}
@@ -235,6 +240,11 @@ const PrimeInstanceCard = (props: any) => {
                     <span
                       className={styles.unenrolledSelectButton}
                       onClick={selectHandler}
+                      onKeyDownCapture={(event: any) => {
+                        if (event.key === "Enter") {
+                          return selectHandler();
+                        }
+                      }}
                       tabIndex={0}
                     >
                       {GetTranslation("alm.instance.select", true)}

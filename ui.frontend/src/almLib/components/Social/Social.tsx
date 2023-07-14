@@ -1,11 +1,11 @@
 
-import { ALMSkillComponent, PrimeCommunityBoardList, useSocial } from "../..";
+import {PrimeCommunityBoardList, useSocial } from "../..";
 import styles from "./styles/Social.module.css";
 
 import LeftSideBar from './LeftSideBar'
 import RightSideBar from './RightSideBar'
 import { useEffect, useState} from "react";
-import Info from '@spectrum-icons/workflow/InfoOutline';
+
 
 import { ALMLoader } from "../Common/ALMLoader";
 import { useBoards } from "../../hooks/community";
@@ -33,7 +33,7 @@ const SocialLearningPage = () => {
     fetchFollowers();
     fetchFavouriteBoards();
     
-  } ,[] );
+  } ,[fetchSkills , fetchFollowers , fetchFavouriteBoards] );
 
   const loadMyBoards = (status:boolean) => {
         setIsMyBoards(status);

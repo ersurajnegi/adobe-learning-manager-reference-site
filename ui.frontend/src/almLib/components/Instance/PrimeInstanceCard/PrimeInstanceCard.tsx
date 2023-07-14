@@ -13,36 +13,29 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { ProgressBar } from "@adobe/react-spectrum";
 import Calendar from "@spectrum-icons/workflow/Calendar";
-import Money from "@spectrum-icons/workflow/Money";
 import { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { COMPLETED, WAITING } from "../../../utils/constants";
-import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
+import {  GetFormattedDate } from "../../../utils/dateTime";
 import { checkIsEnrolled } from "../../../utils/overview";
-import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
-  GetTranslationReplaced,
+
   formatMap,
 } from "../../../utils/translationService";
 import styles from "./PrimeInstanceCard.module.css";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import { THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
-import { getPathParams } from "../../../utils/global";
 
 const PrimeInstanceCard = (props: any) => {
   const {
     id,
     name,
-    skill,
     type,
     format,
     isCrVcCourse,
     completionDate,
     selectInstanceHandler,
     locale,
-    price,
     enrollment,
     showProgressBar,
     seatLimit,

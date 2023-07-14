@@ -7,10 +7,9 @@ import { getALMObject } from '../../utils/global';
 import { useIntl } from "react-intl";
 import { Grid, View } from '@adobe/react-spectrum';
 import { useEffect } from 'react';
-import { stat } from 'fs';
 const BoardHtml = (props: any) =>{
     const {formatMessage} = useIntl();
-    const loadMyBoardsPage=(status:boolean)=>{
+    const loadMyBoardsPage= (status:boolean)=>{
         const ele1 =  document.getElementById('gridElement1') as HTMLDivElement;
         const ele2 =  document.getElementById('gridElement2') as HTMLDivElement;
         if(status){
@@ -26,7 +25,7 @@ const BoardHtml = (props: any) =>{
     }
     useEffect(()=>{
         loadMyBoardsPage(true);
-    },[])
+    },[loadMyBoardsPage])
     const keyPressHandle = (e :any , status:boolean)=>{
         
         if(e.code ==="Enter"){

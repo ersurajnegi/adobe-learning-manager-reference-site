@@ -73,7 +73,6 @@ const MAP_React ={
     "selectedCategories": "skillName",
     "selectedCities" : "cities",
     "selectedListableCatalogIds":"catalogs",
-    "myLearning":"myLearning",
 } as any;
 
 function selectedTagsCoversion (uri : string){

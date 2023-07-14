@@ -55,7 +55,6 @@ const PrimeTrainingCard: React.FC<{
     jobAidRemoveToListMsg,
     nameClickHandler,
     isEnrolled,
-    showAlert,
   } = useJobAids(
     training,
     enrollmentHandler,

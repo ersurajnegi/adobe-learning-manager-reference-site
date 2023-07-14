@@ -18,7 +18,6 @@ import {
   PrimePostMetaData,
   PrimeReply,
   PrimeSearchResult,
-  PrimeUserSkill
 } from "../../models/PrimeModels";
 import {
   // OPEN_BOARDS_SELECTION,

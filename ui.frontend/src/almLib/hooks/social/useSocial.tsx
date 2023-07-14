@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {useCallback, useEffect, useState } from "react";
+import {useCallback,useState } from "react";
 import { getALMConfig, getALMUser } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
@@ -50,7 +50,7 @@ export const useSocial = () =>{
         } catch(e){
             console.log(e);
         }
-    } ,[])
+    } ,[config.primeApiURL])
 
     const fetchFavouriteBoards = useCallback(async() => {
         try{

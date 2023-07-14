@@ -52,7 +52,7 @@ const PrimeNotificationItem : React.FC<{
   let IconHtml = () =>{
     switch(true){
       case notiType[0]==="announcement":
-        return <img src={Ansvg} />
+        return <img src={Ansvg} alt="AnnouncementIcon" />
       case notiType[0]===CERTIFICATION && notiType[1]==="completionReminder":
         return <Alert />
       case notiType[0]===COURSE && notiType[1]==="completed":
@@ -95,7 +95,7 @@ const PrimeNotificationItem : React.FC<{
             setAnnouncementData={props?.setAnnouncementData}
           />
           <View gridArea="image">
-            {contentType!=="TEXT" && notiType[0] === ANNOUNCEMENT&&  <img src={thumbnailUrl} className={styles.thumbnail} alt="image" onClick={ handleImgClick}/>}
+            {contentType!=="TEXT" && notiType[0] === ANNOUNCEMENT&&  <img src={thumbnailUrl} className={styles.thumbnail} alt="thumbnail" onClick={ handleImgClick}/>}
           </View>
         <div className={styles.notificationTime}>
           {modifyTime(messageTime, locale)} 

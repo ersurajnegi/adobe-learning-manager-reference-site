@@ -48,7 +48,7 @@ import {
   convertSecondsToTimeText,
   GetFormattedDate,
 } from "../../../utils/dateTime";
-import { getALMConfig, getALMObject } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   ACTIVITY_SVG,

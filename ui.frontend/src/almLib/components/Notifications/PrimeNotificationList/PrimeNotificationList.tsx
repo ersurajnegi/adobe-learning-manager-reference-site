@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { KeyboardEvent, useRef, useState } from "react";
+import {  useRef, useState } from "react";
 import { PrimeNotificationItem } from "../PrimeNotificationItem";
 import { useLoadMore } from "../../../hooks/loadMore";
 
@@ -39,7 +39,7 @@ const PrimeNotificationsList = (props: any) => {
     if(event.code==="Tab"){
       //setCurrId( currId + 1);
     }
-    if(event.shiftKey && event.keyCode == 9){
+    if(event.shiftKey && event.keyCode === 9){
       //setCurrId( currId - 1);
     }
     if(event.code==="ArrowDown"){

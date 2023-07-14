@@ -34,7 +34,6 @@ import styles from "./PrimeInstancePage.module.css";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
-import { useTrainingPage } from "../../../hooks";
 import {
   COURSE,
   ENGLISH_LOCALE,
@@ -90,8 +89,6 @@ const PrimeInstancePage = () => {
     isLoading,
     training,
     name,
-    color,
-    bannerUrl,
     cardBgStyle,
     activeInstances,
     selectInstanceHandler,
@@ -290,7 +287,7 @@ const PrimeInstancePage = () => {
                 </button>
                 <button
                   className={
-                    viewType == TILE_VIEW
+                    viewType === TILE_VIEW
                       ? styles.viewButtonShaded
                       : styles.viewButton
                   }

@@ -1,5 +1,5 @@
 import React from "react";
-import {Dialog, Grid, View , Text} from '@adobe/react-spectrum'
+import {Dialog, Grid, View} from '@adobe/react-spectrum'
 import styles from './styles/ShareToSocial.module.css'
 import Share from '@spectrum-icons/workflow/PageShare';
 import { useIntl } from "react-intl";

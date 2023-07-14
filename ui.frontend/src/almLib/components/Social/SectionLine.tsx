@@ -2,7 +2,7 @@ import Send from "@spectrum-icons/workflow/Send";
 import Archive from "@spectrum-icons/workflow/Archive";
 
 import styles from "./styles/SideBar.module.css"
-import { LEADERBOARD, SKILLS , FAVOURITES , FOLLOW } from "../../utils/constants";
+import { LEADERBOARD, SKILLS , FAVOURITES} from "../../utils/constants";
 import { useIntl } from "react-intl";
 
 const SectionLine= (props :any) =>{
@@ -19,12 +19,12 @@ const SectionLine= (props :any) =>{
     }
 
     if(props.type!==SKILLS && props.src){
-        thumbnail= <div className={styles.sectionImageContainer} >  <img  className={styles.sectionImage} src={props.src} alt="image here" /></div> ; 
+        thumbnail= <div className={styles.sectionImageContainer} >  <img  className={styles.sectionImage} src={props.src} alt="Icon thummnail" /></div> ; 
     }
     let metaData;
     if( props.count){
         metaData =<> {props.count}
-        { (props.type==LEADERBOARD)? 
+        { (props.type===LEADERBOARD)? 
                 (<> {formatMessage({id:"alm.text.points" , defaultMessage:" Points"})}</>) 
                 :
                 (<>{formatMessage({id:"alm.text.posts" , defaultMessage:" Posts"})}</>)}</>

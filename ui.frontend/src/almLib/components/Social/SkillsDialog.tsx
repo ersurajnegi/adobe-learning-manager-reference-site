@@ -1,5 +1,5 @@
 
-import { Dialog , Heading , Divider , Content ,Text} from '@adobe/react-spectrum'
+import { Dialog , Heading , Divider , Content } from '@adobe/react-spectrum'
 import styles from './styles/SkillsDialog.module.css'
 import SectionLine from './SectionLine';
 import { SKILLS } from '../../utils/constants';

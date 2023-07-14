@@ -15,7 +15,7 @@ import Filter from "@spectrum-icons/workflow/Filter";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig, getQueryParamsFromUrl } from "../../../utils/global";
+import { getALMConfig } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
@@ -63,7 +63,7 @@ const PrimeCatalogContainer = (props: any) => {
         <div className={styles.searchTextContainer}>
           <span className={styles.searchText}>{query}</span>
           
-          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="Close Button" aria-label={formatMessage(
+          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="button" aria-label={formatMessage(
     { id: "alm.search.results" },
     {
       searchText:query

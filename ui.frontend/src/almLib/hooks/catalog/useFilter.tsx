@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { updateCatalogsFilter, updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -26,6 +26,8 @@ import { getALMObject, getQueryParamsFromUrl, updateURLParams } from "../../util
 import { convertJsonToUri, convertUrltoReact } from "../../utils/urlConv";
 
 export const useFilter = () => {
+
+
   const emptyFilterState = {} as FilterState;
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector(
@@ -34,13 +36,13 @@ export const useFilter = () => {
   ///------------ Handling Ember URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if(queryParams.instancePage){
+    window.history.replaceState(null,'','/catalog/index?')
     getALMObject().navigateToInstancePage(queryParams.instancePage)
   }
   if( queryParams.isEmber === 'true'){
     queryParams  = convertUrltoReact(queryParams);
       window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
       updateURLParams(queryParams)
-      
     }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);

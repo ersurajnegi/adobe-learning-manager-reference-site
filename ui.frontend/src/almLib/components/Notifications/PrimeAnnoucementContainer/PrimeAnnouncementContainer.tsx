@@ -1,5 +1,5 @@
-import {Content, Heading, Provider, defaultTheme ,Text, Footer, Divider, Flex, Header  } from "@adobe/react-spectrum";
-import { Dialog, DialogContainer } from "@react-spectrum/dialog";
+import {Content, Heading ,Text, Flex, Header  } from "@adobe/react-spectrum";
+import { Dialog } from "@react-spectrum/dialog";
 import { useState } from "react";
 import styles from  "./PrimeAnnouncement.module.css"
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
@@ -52,7 +52,6 @@ const PrimeAnnouncementContainer: React.FC<{
       clickHandler();
     }
   }
-  const dialogAni = document.querySelector('dialog');
   const videoHtml = 
                       (contentType===VIDEO ?
                        

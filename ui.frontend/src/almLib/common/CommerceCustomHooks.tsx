@@ -179,7 +179,7 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
     const pricesArray = filterState.price.split("-");
     filter[ALM_PRICE] = {
       from: pricesArray[0],
-      to: pricesArray[1] == "0" ? "0.0000000001": pricesArray[1] ,
+      to: pricesArray[1] === "0" ? "0.0000000001": pricesArray[1] ,
     };
   }
   return filter;

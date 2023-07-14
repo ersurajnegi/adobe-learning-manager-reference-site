@@ -32,14 +32,13 @@ import Email from "@spectrum-icons/workflow/Email";
 import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
-import { transform } from "@babel/core";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { 
   getALMConfig,
   getALMObject 
 } from "../../../utils/global";
 import {
-  COURSE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR,
+  COURSE, LEARNING_PROGRAM
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -114,7 +113,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         AlertType.success
       );
     }
-  }, [showCopiedUrlMsg]);
+  }, [showCopiedUrlMsg , almAlert , formatMessage]);
 
   const handleClickOutside = (e: any) => {
     if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
@@ -141,8 +140,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
     let shareUrlLink = getTrainingUrl(window.location.href);
-    const trainingOverview = getALMConfig().trainingOverviewPath;
-    const trainingId = training.id;
+
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
     window.location.href = `mailto:?subject= ${formatMessage(
@@ -230,7 +228,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               </span>
               {GetTranslation("alm.text.shareUrl")}
             </button>
-            <button className={styles.boxButton} onClick={sendEmail} role="E-mail">
+            <button className={styles.boxButton} onClick={sendEmail}>
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Email />
               </span>

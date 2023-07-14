@@ -34,6 +34,7 @@ import {
   getPreferredLocalizedMetadata,
   GetTranslation,
 } from "../../utils/translationService";
+import { convertUrlToEmber } from "../../utils/urlConv";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
@@ -136,6 +137,8 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       alm.navigateToTrainingOverviewPage(training.id, defaultInstance[0]?.id);
       return;
     }
+    window.parent.postMessage({ "origin" : window.origin , 'instancePageUrl' : `instancePage=${training.id}`,'instancePage': true}  , "*");
+
     alm.navigateToInstancePage(training.id);
   }, [training]);
 

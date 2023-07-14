@@ -10,10 +10,13 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { PrimeAccount, PrimeAccountTerminology } from "../models/PrimeModels";
+import post from "../store/reducers/post";
 import { JsonApiParse } from "./jsonAPIAdapter";
+import { convertUrlToEmber } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 const _fontLoading = require("./fontLoading");
+
 
 export interface PrimeThemeData {
   id: string;
@@ -117,6 +120,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
+  
   const currentUrl = getWindowObject().location;
   const pathname = currentUrl.pathname.indexOf(pagePath) > -1
       ? currentUrl.pathname
@@ -206,6 +210,8 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
+  window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
+
 }
 
 export const getALMAccount = async () => {

@@ -71,9 +71,13 @@ const PrimeCommunityBoard = (props: any) => {
   };
 
   const boardNameClickHandler = () => {
+
     getALMObject().navigateToBoardDetailsPage(board.id);
   };
-
+  const boardNameKeyHandler = (event : any) => {
+    if(event.code ==="Enter"){getALMObject().navigateToBoardDetailsPage(board.id);}
+    
+  };
   const reportBoardHandler = () => {
     almConfirmationAlert(
       formatMessage({
@@ -156,7 +160,7 @@ const PrimeCommunityBoard = (props: any) => {
               <span
                 className={styles.primeBoardNameSpan}
                 onClick={boardNameClickHandler}
-                onKeyDown={boardNameClickHandler}
+                onKeyDown={(event) =>{boardNameKeyHandler(event)}}
                 role="button"
                 tabIndex={0}
               >

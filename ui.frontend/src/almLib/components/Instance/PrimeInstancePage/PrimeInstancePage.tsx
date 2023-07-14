@@ -59,8 +59,11 @@ const VIRTUAL_CLASSROOM = "Virtual Classroom";
 const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
+
   const [trainingId] = useState(() => {
+    
     let { instancePath } = getALMConfig();
+    
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);
     return pathParams[TRAINING_ID_STR];
   });
@@ -298,7 +301,7 @@ const PrimeInstancePage = () => {
                   <ClassicGridView />
                 </button>
               </div>
-
+            
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
                 <h3 className={styles.selectInstance}>

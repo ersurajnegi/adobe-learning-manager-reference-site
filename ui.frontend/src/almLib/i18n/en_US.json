@@ -346,6 +346,14 @@
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto Instance",
   "alm.text.progress": "Progress",
+  "alm.text.author": "Author",
+  "alm.author.back.label": "Back",
+  "alm.author.trainings.note": "These are all the trainings available to you by {AuthorName}",
+  "alm.author.sortBy": "Sort By:",
+  "alm.author.trainings": "{x} Trainings",
+  "alm.author.sort.recentlyPublished": "Recently Published" ,
+  "alm.author.sort.nameAZ": "Name (A-Z)",
+  "alm.author.sort.nameZA": "Name (Z-A)"
   "alm.instance.select":"Select",
   "alm.instance.gridView": "Grid View",
   "alm.instance.listView": "List View"

@@ -63,7 +63,6 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { RadioGroup, Radio } from "@adobe/react-spectrum";
 
-
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   let trainingOverviewPath = config.trainingOverviewPath;

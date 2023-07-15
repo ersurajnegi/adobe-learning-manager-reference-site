@@ -1264,7 +1264,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const isButtonDisabled = () => {
-    return action === "start" && isFirstModuleCrOrVc();
+    return (
+      (action === "start" && isFirstModuleCrOrVc())
+    );
   };
 
   function flexLpButtonFunctionHandler() {

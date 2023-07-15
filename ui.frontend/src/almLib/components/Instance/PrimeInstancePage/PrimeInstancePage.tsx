@@ -287,7 +287,7 @@ const PrimeInstancePage = () => {
                 </button>
                 <button
                   className={
-                    viewType == TILE_VIEW
+                    viewType === TILE_VIEW
                       ? styles.viewButtonShaded
                       : styles.viewButton
                   }

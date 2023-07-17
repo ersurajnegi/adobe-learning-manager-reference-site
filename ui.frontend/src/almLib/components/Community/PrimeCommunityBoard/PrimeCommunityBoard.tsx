@@ -25,7 +25,7 @@ import FileTxt from "@spectrum-icons/workflow/FileTxt";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
 import Clock from "@spectrum-icons/workflow/Clock";
-import { getALMConfig, getALMObject } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { useRef, useState, useEffect } from "react";
 import { useIntl } from "react-intl";
 import { useBoardOptions } from "../../../hooks/community";
@@ -47,7 +47,6 @@ const PrimeCommunityBoard = (props: any) => {
   const { reportBoard } = useBoardOptions();
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
-  const config = getALMConfig();
   const ref = useRef<any>();
 
   const boardSkills = board.skills?.map((skill: any, index: any) => {
@@ -71,9 +70,13 @@ const PrimeCommunityBoard = (props: any) => {
   };
 
   const boardNameClickHandler = () => {
+
     getALMObject().navigateToBoardDetailsPage(board.id);
   };
-
+  const boardNameKeyHandler = (event : any) => {
+    if(event.code ==="Enter"){getALMObject().navigateToBoardDetailsPage(board.id);}
+    
+  };
   const reportBoardHandler = () => {
     almConfirmationAlert(
       formatMessage({
@@ -156,7 +159,7 @@ const PrimeCommunityBoard = (props: any) => {
               <span
                 className={styles.primeBoardNameSpan}
                 onClick={boardNameClickHandler}
-                onKeyDown={boardNameClickHandler}
+                onKeyDown={(event) =>{boardNameKeyHandler(event)}}
                 role="button"
                 tabIndex={0}
               >

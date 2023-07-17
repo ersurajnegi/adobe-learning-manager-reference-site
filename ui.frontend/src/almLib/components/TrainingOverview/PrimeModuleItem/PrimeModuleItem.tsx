@@ -48,7 +48,7 @@ import {
   convertSecondsToTimeText,
   GetFormattedDate,
 } from "../../../utils/dateTime";
-import { getALMConfig, getALMObject } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   ACTIVITY_SVG,
@@ -457,7 +457,7 @@ const PrimeModuleItem: React.FC<{
   const isLastPlayedModule = enrollment &&
       ( loResource.id === lastPlayingLoResourceId ||
         loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]); 
-
+  
   return (
     <>
       <li className={styles.container}>
@@ -479,6 +479,7 @@ const PrimeModuleItem: React.FC<{
               ""
             )}
             {moduleIcon}
+            
             {gradeHasPassed() ? (
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
@@ -493,7 +494,7 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span className={styles.title}>
+              <span className={styles.title}><span aria-label={resource.contentType}></span>
                 {name}{" "}
                 {showPreWorkLabel
                   ? formatMessage({

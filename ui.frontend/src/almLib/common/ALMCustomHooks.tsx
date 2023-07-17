@@ -28,7 +28,6 @@ import {
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
 import { isCommerceEnabled } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
-import { getBrowserLocale } from "../utils/translationService";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 

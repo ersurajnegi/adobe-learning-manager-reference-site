@@ -14,6 +14,7 @@ governing permissions and limitations under the License.
   --prime-icon-color: #eb5e00;
   --prime-success-color: #0f870f;
   --prime-error-color: #ec0909;
+  --prime-author-color: #7390a5;
   --prime-progress-color: #e6a000;
 
   --prime-color-nc1: #292929;
@@ -22,6 +23,7 @@ governing permissions and limitations under the License.
   --prime-color-nc4: #f7f7f7;
   --prime-color-nc5: #8f8f8f;
   --prime-color-nc6: #ddd;
+  --prime-color-nc7: #efefef;
 
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;

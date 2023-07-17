@@ -100,7 +100,6 @@ governing permissions and limitations under the License.
 .extraWrapper {
   display: flex;
   align-items: center;
-  width: 100%;
 }
 
 .title {

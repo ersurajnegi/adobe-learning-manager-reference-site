@@ -65,7 +65,7 @@
   margin-right: 3px;
 }
 
-@media screen and (max-width: 540px){
+@media (max-width: 768px) {
   .rightaligned {
     font-size: 14px;
     display: grid;

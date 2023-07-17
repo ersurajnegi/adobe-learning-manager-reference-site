@@ -114,7 +114,7 @@
   margin-right: 3px;
 }
 
-@media screen and (max-width: 768px){
+@media (max-width: 768px) {
   .itemview {
     font-size: 14px;
   }
@@ -126,7 +126,7 @@
   }
   .checkbox {
     padding-top: 25px;
-    width: auto
+    padding-right: 5px !important;
   }
   .badgebox {
     height: 120px;

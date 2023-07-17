@@ -21,7 +21,7 @@
   font-weight: normal;
 }
 
-@media screen and (min-width: 1050px){
+@media screen and (min-width: 1050px) {
   .pagecontainer {
     width: 1050px;
   }
@@ -84,7 +84,7 @@
   margin: 20px 0;
 }
 
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
   .text {
     font-size: 14px;
   }

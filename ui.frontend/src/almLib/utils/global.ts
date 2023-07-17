@@ -66,6 +66,7 @@ export interface ALM {
   navigateToInstancePage: Function;
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
+  navigateToBadgesPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;

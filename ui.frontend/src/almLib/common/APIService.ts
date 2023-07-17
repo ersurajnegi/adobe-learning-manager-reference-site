@@ -14,6 +14,7 @@ import { getALMConfig } from "../utils/global";
 import { QueryParams } from "../utils/restAdapter";
 // import ALMCustomHooksInstance from "./ALMCustomHooks";
 import ICustomHooks from "./ICustomHooks";
+import { PrimeUserBadge } from "../models";
 
 class APIService {
   customHooks: ICustomHooks | null;
@@ -82,6 +83,17 @@ class APIService {
       return { ...defaultCartValues, error: true };
     }
     return this.customHooks.addProductToCart(sku);
+  }
+  public async getUsersBadges(userId: string, params: QueryParams = {}):Promise< {
+      badgeList : PrimeUserBadge[];
+      links: {next: any}
+  }
+  | undefined
+> {
+    return this.customHooks?.getUsersBadges(userId, params);
+  }
+  public async loadMoreBadges(url: string){
+    return this.customHooks?.loadMoreBadges(url);
   }
 }
 

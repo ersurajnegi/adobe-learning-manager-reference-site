@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 export * from "./ActiveFields";
 export * from "./ALMSkills";
+export * from "./Badges/BadgesPage" 
 export * from "./CategoryBrowser";
 export * from "./Catalog/PrimeCatalogContainer";
 export * from "./Community/PrimeAlertDialog";

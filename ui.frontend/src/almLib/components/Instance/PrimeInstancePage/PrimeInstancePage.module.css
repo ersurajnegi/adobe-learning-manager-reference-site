@@ -25,6 +25,9 @@ governing permissions and limitations under the License.
 .courseInfoHeader span {
   font-weight: bold;
 }
+.courseInfoHeaderBlock{
+  width: 90%;
+}
 .courseDetailsContainer {
   display: flex;
   margin-bottom: 25px;
@@ -301,9 +304,9 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative;
-  right: 10px;
-  top: 10px;
+  position:relative;
+  bottom: 30px;
+  /* margin-top: 0px; */
 }
 
 .instancesContainerBox {

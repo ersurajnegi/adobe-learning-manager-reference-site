@@ -9,11 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeAccount, PrimeAccountTerminology } from "../models/PrimeModels";
+import { PrimeAccount} from "../models/PrimeModels";
+
 import { JsonApiParse } from "./jsonAPIAdapter";
+import { convertUrlToEmber } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
-const _fontLoading = require("./fontLoading");
+
+
 
 export interface PrimeThemeData {
   id: string;
@@ -117,6 +120,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
+  
   const currentUrl = getWindowObject().location;
   const pathname = currentUrl.pathname.indexOf(pagePath) > -1
       ? currentUrl.pathname
@@ -205,7 +209,10 @@ export function updateURLParams(params: any) {
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
+      console.log(window.location.href)
   window.history.replaceState({ path: newurl }, "", newurl);
+  window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
+
 }
 
 export const getALMAccount = async () => {
@@ -262,7 +269,7 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   const ipId = queryParams["ipId"];
   const accesskey = queryParams["accesskey"];
   let domain = window.location.origin;
-  if (domain.indexOf("localhost") != -1) {
+  if (domain.indexOf("localhost") !== -1) {
     domain = almDomain;
   }
   let signUpURL = "";

@@ -20,12 +20,8 @@ import { COMPLETED } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, hasSingleActiveInstance, pushToParentPathStack, useCardIcon } from "../../../utils/hooks";
-import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
-import { checkIsEnrolled } from "../../../utils/overview";
-import { CardBgStyle } from "../../../models/custom";
-import { useEffect, useState } from "react";
 import { debounce } from "../../../utils/catalog";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
@@ -75,7 +71,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
     // For prerequisiteLOs never open the Launch Player.
     if (event.target?.tagName !== "A" && !isprerequisiteLO) {
-      if (training.enrollment && launchPlayerHandler != undefined) {
+      if (training.enrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }
     } else {
@@ -175,7 +171,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}>
+            className={styles.title}
+            tabIndex={0}
+            role="link">
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

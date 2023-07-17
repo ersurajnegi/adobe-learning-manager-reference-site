@@ -29,7 +29,9 @@ const Badges = (props: any) => {
       <div className={styles.dashboardcontainer} id="badges">
         <div className={styles.pagecontainer}>
           <div className={styles.headingContainer}>
-            <h1 className={styles.heading}>{formatMessage({ id: "alm.text.badges.header" })}</h1>
+            <h1 className={styles.heading}>
+              {formatMessage({ id: "alm.text.badges.header" })}
+            </h1>
             <div className={styles.text}>
               {formatMessage({ id: "alm.text.badges.summary" })}
             </div>

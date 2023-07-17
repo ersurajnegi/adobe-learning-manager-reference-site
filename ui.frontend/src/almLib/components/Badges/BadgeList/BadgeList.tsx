@@ -21,30 +21,30 @@ const BadgeList = (props: any) => {
           :
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
-              <a className={styles.pdf}>
+              <span className={styles.pdf}>
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.pdfNum" },
                       { num: downloadNum }
                     )
                   : formatMessage({ id: "alm.text.pdf" })}
-              </a>
+              </span>
             </div>
             <div className={styles.downloadlink}>
               <span>| </span>
-              <a className={styles.alignRight}>
+              <span className={styles.alignRight}>
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.badgeNum" },
                       { num: downloadNum }
                     )
                   : formatMessage({ id: "alm.text.badge" })}
-              </a>
+              </span>
             </div>
             {downloadNum > 0 && (
-              <a className={styles.alignRight}>
+              <span className={styles.alignRight}>
                 {formatMessage({ id: "alm.text.update" })}
-              </a>
+              </span>
             )}
           </div>
         </div>
@@ -52,27 +52,27 @@ const BadgeList = (props: any) => {
       <div className={styles.badgelist}>
         <ul className={styles.list}>
           {badges?.map((el: any) => (
-              <BadgeElement
-                key={el.id}
-                id={el.id}
-                loDetails={el.model.id}
-                badge={el.badge}
-                dateAchieved={el.dateAchieved}
-                badgeAquiredForType={
-                  el.model.loType
-                    ? formatMessage({ id: `alm.text.${el.model.loType}` })
-                    : formatMessage({ id: "alm.text.skill" })
-                }
-                badgeTypeName={
-                  el.model.type === SKILL_LEVEL
-                    ? el.model.skill.name
-                    : el.model.localizedMetadata[0].name
-                }
-                num={downloadNum}
-                setNum={setDownloadNum}
-                handleDownloadPdfClick={handleDownloadPdfClick}
-                handleDownloadImgClick={handleDownloadImgClick}
-              />
+            <BadgeElement
+              key={el.id}
+              id={el.id}
+              loDetails={el.model.id}
+              badge={el.badge}
+              dateAchieved={el.dateAchieved}
+              badgeAquiredForType={
+                el.model.loType
+                  ? formatMessage({ id: `alm.text.${el.model.loType}` })
+                  : formatMessage({ id: "alm.text.skill" })
+              }
+              badgeTypeName={
+                el.model.type === SKILL_LEVEL
+                  ? el.model.skill.name
+                  : el.model.localizedMetadata[0].name
+              }
+              num={downloadNum}
+              setNum={setDownloadNum}
+              handleDownloadPdfClick={handleDownloadPdfClick}
+              handleDownloadImgClick={handleDownloadImgClick}
+            />
           ))}
           <div className={styles.new}></div>
         </ul>

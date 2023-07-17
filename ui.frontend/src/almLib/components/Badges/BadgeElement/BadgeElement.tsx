@@ -24,7 +24,7 @@ const BadgeElement = (props: any) => {
   const [selected, setSelected] = useState(false);
 
   const BadgeTypeName = (
-    <a
+    <span
       className={styles.inline}
       tabIndex={0}
       onClick={() => getALMObject().navigateToTrainingOverviewPage(loDetails)}
@@ -38,7 +38,7 @@ const BadgeElement = (props: any) => {
       }
     >
       {badgeTypeName}
-    </a>
+    </span>
   );
 
   const handleSelect = () => {
@@ -60,7 +60,7 @@ const BadgeElement = (props: any) => {
         >
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
-              <a
+              <span
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
                 onClick={status ? () => handleDownloadPdfClick(id) : undefined}
@@ -71,10 +71,10 @@ const BadgeElement = (props: any) => {
                 aria-hidden={status ? false : true}
               >
                 {formatMessage({ id: "alm.text.pdf" })}
-              </a>
+              </span>
             </div>
             <span>| </span>
-            <a
+            <span
               className={styles.margin}
               tabIndex={status ? 0 : -1}
               onClick={
@@ -89,7 +89,7 @@ const BadgeElement = (props: any) => {
               aria-hidden={status ? false : true}
             >
               {formatMessage({ id: "alm.text.badge" })}
-            </a>
+            </span>
           </div>
         </div>
         <Checkbox

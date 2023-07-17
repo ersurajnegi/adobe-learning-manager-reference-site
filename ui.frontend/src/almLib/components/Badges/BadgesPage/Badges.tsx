@@ -5,7 +5,6 @@ import { useLoadMore } from "../../../hooks/loadMore";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { BadgeList } from "../BadgeList";
 import { useIntl } from "react-intl";
-import { Badgr } from "../Badgr";
 import { Provider, lightTheme } from "@adobe/react-spectrum";
 
 const Badges = (props: any) => {
@@ -29,8 +28,8 @@ const Badges = (props: any) => {
     <Provider theme={lightTheme} colorScheme="light">
       <div className={styles.dashboardcontainer} id="badges">
         <div className={styles.pagecontainer}>
-          <div className={styles.heading}>
-            <h1>{formatMessage({ id: "alm.text.badges.header" })}</h1>
+          <div className={styles.headingContainer}>
+            <h1 className={styles.heading}>{formatMessage({ id: "alm.text.badges.header" })}</h1>
             <div className={styles.text}>
               {formatMessage({ id: "alm.text.badges.summary" })}
             </div>

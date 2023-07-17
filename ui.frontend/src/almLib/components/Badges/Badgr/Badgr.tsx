@@ -10,7 +10,6 @@ import {
   Button,
   Picker,
   Item,
-  darkTheme,
   lightTheme,
 } from "@adobe/react-spectrum";
 import { useIntl } from "react-intl";
@@ -24,7 +23,7 @@ const Badgr = (props: any) => {
     <Provider theme={lightTheme}>
       <DialogTrigger isDismissable>
         <ActionButton UNSAFE_className={styles.badgr}>
-          <img src={icon} />
+          <img className={styles.badgrIcon} src={icon} alt="" />
           {formatMessage({ id: "alm.badgr.configureBadgr" })}
         </ActionButton>
         {(close) => (
@@ -37,7 +36,9 @@ const Badgr = (props: any) => {
               }}
             >
               <Heading>
-                <h3>{formatMessage({ id: "alm.badgr.configureBadgr" })}</h3>
+                <h3 className={styles.heading}>
+                  {formatMessage({ id: "alm.badgr.configureBadgr" })}
+                </h3>
               </Heading>
               <Content>
                 <div className={styles.badgrBody}>

@@ -5,21 +5,23 @@
   cursor: pointer !important;
   font-weight: var(--prime-font-weight-700);
   font-size: var(--prime-font-size-14);
-  line-height: 20px;
   background: none !important;
   border: none;
   padding: 0 !important;
+  font-family: var(--prime-font-family);
+  font-family: var(--prime-font-family);
 }
 
-img {
-  width: 22px;
-  padding-right: 5px;
+.badgrIcon {
+  width: 25px;
+  padding-right: 4px;
 }
 
 .dialog {
   position: absolute;
   width: 62rem;
   box-sizing: inherit;
+  font-family: var(--prime-font-family);
 }
 
 .dialogBox {
@@ -31,7 +33,7 @@ img {
   right: 175px;
 }
 
-h3 {
+.heading {
   font-weight: var(--prime-font-weight-400);
   font-size: 20px;
   margin: 0;

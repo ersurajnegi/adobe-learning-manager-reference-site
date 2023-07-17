@@ -51,96 +51,93 @@ const BadgeElement = (props: any) => {
   };
 
   return (
-    <div>
-      <div className={styles.itemview}>
-        <div className={styles.badgebox}>
-          <Checkbox
-            isDisabled={!status}
-            excludeFromTabOrder={!status}
-            aria-label={formatMessage(
-              { id: "alm.badge.checkbox" },
-              { badgeName: badge.name }
-            )}
-            aria-hidden={status ? false : true}
-            isSelected={selected}
-            onChange={handleSelect}
-          />
-          <div className={styles.imagecontainer}>
-            <img className={styles.image} src={badge.imageUrl} alt="" />
-          </div>
-          <div className={styles.containertext}>
-            <div className={styles.badgename}>{badge.name}</div>
-            <div className={styles.badgestatus}>
-              {formatMessage({ id: "alm.badge.status" })}
-              {status ? (
-                <span className={styles.achieved}>
-                  {formatMessage({ id: "alm.badge.status.achieved" })}
-                </span>
-              ) : (
-                <span className={styles.inprogress}>
-                  {formatMessage({ id: "alm.badge.status.inProgress" })}
-                </span>
-              )}
-            </div>
-            <div>
-              {status
-                ? formatMessage(
-                    { id: "alm.badge.type.completed" },
-                    {
-                      badgeAquiredForType,
-                      badgeTypeName: BadgeTypeName,
-                      formattedDate,
-                    }
-                  )
-                : formatMessage(
-                    { id: "alm.badge.type.notCompleted" },
-                    {
-                      badgeAquiredForType,
-                      badgeTypeName: BadgeTypeName,
-                    }
-                  )}
-            </div>
-          </div>
-          <div
-            className={
-              status ? styles.downloadicons : styles.downloadiconsdisabled
-            }
-          >
-            <div className={styles.downloadoptions}>
-              <div className={styles.downloadlink}>
-                <a
-                  className={styles.blue}
-                  tabIndex={status ? 0 : -1}
-                  onClick={
-                    status ? () => handleDownloadPdfClick(id) : undefined
-                  }
-                  aria-label={formatMessage(
-                    { id: "alm.badge.downloadPdf" },
-                    { badgeName: badge.name }
-                  )}
-                  aria-hidden={status ? false : true}
-                >
-                  {formatMessage({ id: "alm.text.pdf" })}
-                </a>
-              </div>
-              <span>| </span>
+    <div className={styles.itemview}>
+      <div className={styles.badgebox}>
+        <div
+          className={
+            status ? styles.downloadicons : styles.downloadiconsdisabled
+          }
+        >
+          <div className={styles.downloadoptions}>
+            <div className={styles.downloadlink}>
               <a
-                className={styles.margin}
+                className={styles.blue}
                 tabIndex={status ? 0 : -1}
-                onClick={
-                  status
-                    ? () => handleDownloadImgClick(badge.imageUrl)
-                    : undefined
-                }
+                onClick={status ? () => handleDownloadPdfClick(id) : undefined}
                 aria-label={formatMessage(
-                  { id: "alm.badge.downloadImg" },
+                  { id: "alm.badge.downloadPdf" },
                   { badgeName: badge.name }
                 )}
                 aria-hidden={status ? false : true}
               >
-                {formatMessage({ id: "alm.text.badge" })}
+                {formatMessage({ id: "alm.text.pdf" })}
               </a>
             </div>
+            <span>| </span>
+            <a
+              className={styles.margin}
+              tabIndex={status ? 0 : -1}
+              onClick={
+                status
+                  ? () => handleDownloadImgClick(badge.imageUrl)
+                  : undefined
+              }
+              aria-label={formatMessage(
+                { id: "alm.badge.downloadImg" },
+                { badgeName: badge.name }
+              )}
+              aria-hidden={status ? false : true}
+            >
+              {formatMessage({ id: "alm.text.badge" })}
+            </a>
+          </div>
+        </div>
+        <Checkbox
+          UNSAFE_className={styles.checkbox}
+          isDisabled={!status}
+          excludeFromTabOrder={!status}
+          aria-label={formatMessage(
+            { id: "alm.badge.checkbox" },
+            { badgeName: badge.name }
+          )}
+          aria-hidden={status ? false : true}
+          isSelected={selected}
+          onChange={handleSelect}
+        />
+        <div className={styles.imagecontainer}>
+          <img className={styles.image} src={badge.imageUrl} alt="" />
+        </div>
+        <div className={styles.containertext}>
+          <div className={styles.badgename}>{badge.name}</div>
+          <div className={styles.badgestatus}>
+            {formatMessage({ id: "alm.badge.status" })}
+            {status ? (
+              <span className={styles.achieved}>
+                {formatMessage({ id: "alm.badge.status.achieved" })}
+              </span>
+            ) : (
+              <span className={styles.inprogress}>
+                {formatMessage({ id: "alm.badge.status.inProgress" })}
+              </span>
+            )}
+          </div>
+          <div className={styles.para}>
+            {status
+              ? formatMessage(
+                  { id: "alm.badge.type.completed" },
+                  {
+                    badgeAquiredForType,
+                    badgeTypeName: BadgeTypeName,
+                    formattedDate,
+                  }
+                )
+              : formatMessage(
+                  { id: "alm.badge.type.notCompleted" },
+                  {
+                    badgeAquiredForType,
+                    badgeTypeName: BadgeTypeName,
+                  }
+                )}
           </div>
         </div>
       </div>

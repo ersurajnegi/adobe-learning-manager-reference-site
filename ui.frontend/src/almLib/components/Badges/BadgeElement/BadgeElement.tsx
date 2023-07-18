@@ -53,45 +53,6 @@ const BadgeElement = (props: any) => {
   return (
     <div className={styles.itemview}>
       <div className={styles.badgebox}>
-        <div
-          className={
-            status ? styles.downloadicons : styles.downloadiconsdisabled
-          }
-        >
-          <div className={styles.downloadoptions}>
-            <div className={styles.downloadlink}>
-              <span
-                className={styles.blue}
-                tabIndex={status ? 0 : -1}
-                onClick={status ? () => handleDownloadPdfClick(id) : undefined}
-                aria-label={formatMessage(
-                  { id: "alm.badge.downloadPdf" },
-                  { badgeName: badge.name }
-                )}
-                aria-hidden={status ? false : true}
-              >
-                {formatMessage({ id: "alm.text.pdf" })}
-              </span>
-            </div>
-            <span>| </span>
-            <span
-              className={styles.margin}
-              tabIndex={status ? 0 : -1}
-              onClick={
-                status
-                  ? () => handleDownloadImgClick(badge.imageUrl)
-                  : undefined
-              }
-              aria-label={formatMessage(
-                { id: "alm.badge.downloadImg" },
-                { badgeName: badge.name }
-              )}
-              aria-hidden={status ? false : true}
-            >
-              {formatMessage({ id: "alm.text.badge" })}
-            </span>
-          </div>
-        </div>
         <Checkbox
           UNSAFE_className={styles.checkbox}
           isDisabled={!status}
@@ -138,6 +99,45 @@ const BadgeElement = (props: any) => {
                     badgeTypeName: BadgeTypeName,
                   }
                 )}
+          </div>
+        </div>
+        <div
+          className={
+            status ? styles.downloadicons : styles.downloadiconsdisabled
+          }
+        >
+          <div className={styles.downloadoptions}>
+            <div className={styles.downloadlink}>
+              <span
+                className={styles.blue}
+                tabIndex={status ? 0 : -1}
+                onClick={status ? () => handleDownloadPdfClick(id) : undefined}
+                aria-label={formatMessage(
+                  { id: "alm.badge.downloadPdf" },
+                  { badgeName: badge.name }
+                )}
+                aria-hidden={status ? false : true}
+              >
+                {formatMessage({ id: "alm.text.pdf" })}
+              </span>
+            </div>
+            <span>| </span>
+            <span
+              className={styles.margin}
+              tabIndex={status ? 0 : -1}
+              onClick={
+                status
+                  ? () => handleDownloadImgClick(badge.imageUrl)
+                  : undefined
+              }
+              aria-label={formatMessage(
+                { id: "alm.badge.downloadImg" },
+                { badgeName: badge.name }
+              )}
+              aria-hidden={status ? false : true}
+            >
+              {formatMessage({ id: "alm.text.badge" })}
+            </span>
           </div>
         </div>
       </div>

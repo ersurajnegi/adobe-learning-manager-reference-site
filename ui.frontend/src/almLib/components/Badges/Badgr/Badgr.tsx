@@ -20,7 +20,7 @@ const Badgr = (props: any) => {
   const { formatMessage } = useIntl();
 
   return (
-    <Provider theme={lightTheme}>
+    <Provider theme={lightTheme} colorScheme={"light"}>
       <DialogTrigger isDismissable>
         <ActionButton UNSAFE_className={styles.badgr}>
           <img className={styles.badgrIcon} src={icon} alt="" />
@@ -50,7 +50,7 @@ const Badgr = (props: any) => {
                       {formatMessage({ id: "alm.badgr.notConnected" })}
                     </div>
                   </div>
-                  <div className={styles.row}>
+                  <div className={styles.rowSelect}>
                     <div className={styles.left}>
                       {formatMessage({ id: "alm.badgr.selectInstance" })}
                     </div>

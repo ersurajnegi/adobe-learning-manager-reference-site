@@ -21,30 +21,56 @@ const BadgeList = (props: any) => {
           :
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
-              <span className={styles.pdf}>
+              <a
+                className={styles.pdf}
+                tabIndex={0}
+                aria-label={
+                  downloadNum
+                    ? formatMessage(
+                        { id: "alm.badge.downloadNumPdf" },
+                        { downloadNum }
+                      )
+                    : formatMessage({ id: "alm.badge.downloadAllPdf" })
+                }
+              >
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.pdfNum" },
                       { num: downloadNum }
                     )
                   : formatMessage({ id: "alm.text.pdf" })}
-              </span>
+              </a>
             </div>
             <div className={styles.downloadlink}>
               <span>| </span>
-              <span className={styles.alignRight}>
+              <a
+                className={styles.alignRight}
+                tabIndex={0}
+                aria-label={
+                  downloadNum
+                    ? formatMessage(
+                        { id: "alm.badge.downloadNumImg" },
+                        { downloadNum }
+                      )
+                    : formatMessage({ id: "alm.badge.downloadAllImg" })
+                }
+              >
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.badgeNum" },
                       { num: downloadNum }
                     )
                   : formatMessage({ id: "alm.text.badge" })}
-              </span>
+              </a>
             </div>
             {downloadNum > 0 && (
-              <span className={styles.alignRight}>
+              <a
+                className={styles.alignRight}
+                tabIndex={0}
+                aria-label={formatMessage({ id: "alm.badge.update" })}
+              >
                 {formatMessage({ id: "alm.text.update" })}
-              </span>
+              </a>
             )}
           </div>
         </div>

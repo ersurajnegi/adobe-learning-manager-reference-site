@@ -573,11 +573,11 @@ export const useTrainingPage = (
   const sendNotesOnMail = useCallback(
     async (loId: string, loInstanceId: string) => {
       try {
-        // const response = await RestAdapter.ajax({
-        //   url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
-        //   method: "POST",
-        //   headers: headers,
-        // });
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
+          method: "POST",
+          headers: headers,
+        });
 
         almAlert(
           true,

@@ -783,7 +783,6 @@ const PrimeModuleItem: React.FC<{
       }
     }
   };
-
   return (
     <>
       <li className={styles.container}>
@@ -806,6 +805,7 @@ const PrimeModuleItem: React.FC<{
               ""
             )}
             {moduleIcon}
+            
             {gradeHasPassed() ? (
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
@@ -820,7 +820,7 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span className={styles.title}>
+              <span className={styles.title}><span aria-label={resource.contentType}></span>
                 {name}{" "}
                 {showPreWorkLabel
                   ? formatMessage({

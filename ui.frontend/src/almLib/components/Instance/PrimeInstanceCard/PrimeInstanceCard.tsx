@@ -48,6 +48,7 @@ const PrimeInstanceCard = (props: any) => {
   const selectHandler = () => {
     selectInstanceHandler(id);
   };
+
   const completionDateValue = GetFormattedDate(completionDate, locale);
 
   const [isHovered, setIsHovered] = useState(false);
@@ -250,6 +251,8 @@ const PrimeInstanceCard = (props: any) => {
 
           {!isHovered ? (
             <div className={styles.topBar}>
+
+              {!isCrVcCourse && (
                 <div className={styles.completionDateWrapper}>
                   {completionDateValue ? (
                     <p>
@@ -268,6 +271,7 @@ const PrimeInstanceCard = (props: any) => {
             </div>
           ) : (
             <div className={styles.topBar}>
+
                 <div className={styles.completionDateWrapperHovered}>
                   {completionDateValue ? (
                     <p className={styles.completioDate}>

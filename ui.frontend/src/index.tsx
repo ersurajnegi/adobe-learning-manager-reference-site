@@ -21,5 +21,6 @@ window.onload = async () => {
   const root = document.createElement("div");
   root.id = "root";
   document.body.appendChild(root);
+
   ReactDOM.render(<App locale={locale} messages={messages} />, root);
 };

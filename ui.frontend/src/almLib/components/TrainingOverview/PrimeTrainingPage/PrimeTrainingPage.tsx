@@ -118,7 +118,7 @@ const PrimeTrainingPage = (props: any) => {
         }
         setIsInstancePageLoading(false);
       }
-    }, [training?.id]);
+    }, [training?.id , training]);
 
   const { formatMessage, locale } = useIntl();
   const loName = name;
@@ -474,7 +474,7 @@ const PrimeTrainingPage = (props: any) => {
                       ) : (
                         ""
                       )}
-
+                      
                       <PrimeTrainingOverview
                         trainings={subLOs}
                         launchPlayerHandler={launchPlayerHandler}

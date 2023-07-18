@@ -94,13 +94,15 @@
         cdnBaseUrl: "https://cpcontentsdev.adobe.com",
         usageType: "aem-commerce",
         accountData: "{}",
-        esBaseUrl: "xxxxx",
+        esBaseUrl:
+          "https://primeapps-stage.adobe.com/almsearch/api/v1/stage1/7319/237fa1c8-591f-4904-aa6f-07578c3be5a2",
         instancePath: "/instance.html",
         catalogPath: "/explore.html",
         trainingOverviewPath: "/trainingOverview.html",
         communityPath: "/community.html",
         communityBoardsPath: "/community.html",
         communityBoardDetailsPath: "/community.html",
+        badgesPath: "/badges.html",
         almCdnBaseUrl: "xxxxx",
         primeTileColors: {
           0: "#00000",
@@ -162,6 +164,12 @@
           boardId: boardId,
         });
       };
+
+      const navigateToBadgesPage = () => {
+        let { badgesPath } = getALMConfig();
+        let url = getUrl(badgesPath);
+        window.location = url;
+      }
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -338,6 +346,7 @@
       window.ALM.navigateToInstancePage = navigateToInstancePage;
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
+      window.ALM.navigateToBadgesPage = navigateToBadgesPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -377,7 +386,10 @@
       data-cities="true"
     ></div>
 
-    <!--/* <div class="profile__container"></div>
+    <div class="badges__container"></div>
+    <div class="author__container"></div>
+    <!-- <div class="profile__container"></div> -->
+    <!-- /* 
     <div class="skills__container"></div>
     <div
       class="activeFields__container"
@@ -399,14 +411,15 @@
     <!-- <div class="notification__container"></div> -->
     <!--/* <div class="boards__container"></div> */-->
 
+
     <!--/* <div id="root1"></div> */-->
     <!--
-      This HTML file is a template.
+     This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
       You can add webfonts, meta tags, or analytics to this file.
       The build step will place the bundled scripts into the <body> tag.
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+    --> 
   </body>
 </html>

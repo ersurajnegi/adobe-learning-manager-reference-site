@@ -24,6 +24,8 @@ const PrimeTrainingOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
 }> = (props) => {
   const {
     trainings,
@@ -34,6 +36,8 @@ const PrimeTrainingOverview: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
   } = props;
   return (
     <>
@@ -41,16 +45,21 @@ const PrimeTrainingOverview: React.FC<{
         const loType = training.loType;
         if (loType === COURSE) {
           return (
-            <PrimeCourseItemContainer
-              key={training.id}
-              training={training}
-              launchPlayerHandler={launchPlayerHandler}
-              isPartOfLP={isPartOfLP}
-              showMandatoryLabel={showMandatoryLabel}
-              isPreviewEnabled={isPreviewEnabled}
-              updateFileSubmissionUrl={updateFileSubmissionUrl}
-              isParentLOEnrolled={isParentLOEnrolled}
-              parentLoName={parentLoName}></PrimeCourseItemContainer>
+            <>
+              <PrimeCourseItemContainer
+                key={training.id}
+                training={training}
+                launchPlayerHandler={launchPlayerHandler}
+                isPartOfLP={isPartOfLP}
+                showMandatoryLabel={showMandatoryLabel}
+                isPreviewEnabled={isPreviewEnabled}
+                updateFileSubmissionUrl={updateFileSubmissionUrl}
+                isParentLOEnrolled={isParentLOEnrolled}
+                parentLoName={parentLoName}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+              ></PrimeCourseItemContainer>
+            </>
           );
         } else if (loType === LEARNING_PROGRAM) {
           return (
@@ -63,7 +72,10 @@ const PrimeTrainingOverview: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
-              parentLoName={parentLoName}></PrimeLPItemContainer>
+              parentLoName={parentLoName}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+            ></PrimeLPItemContainer>
           );
         }
         return <></>;

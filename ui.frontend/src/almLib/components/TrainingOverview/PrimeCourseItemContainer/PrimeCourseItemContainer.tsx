@@ -38,6 +38,8 @@ const PrimeCourseItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
 }> = (props) => {
   const {
     training,
@@ -48,6 +50,8 @@ const PrimeCourseItemContainer: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
   } = props;
   const { notes,updateNote,deleteNote, downloadNotes, sendNotesOnMail, lastPlayingLoResourceId } = useTrainingPage(training.id);
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -102,6 +106,8 @@ const PrimeCourseItemContainer: React.FC<{
           downloadNotes={downloadNotes}
           sendNotesOnMail={sendNotesOnMail}
           lastPlayingLoResourceId={lastPlayingLoResourceId}
+          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
         />
       )}
 

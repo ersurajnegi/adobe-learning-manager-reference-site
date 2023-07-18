@@ -344,5 +344,12 @@
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto Instance",
-  "alm.text.progress": "Progress"
+  "alm.text.progress": "Progress",
+  "alm.mqa.moduleCompletes": "Module Completed",
+  "alm.mqa.attemptDuration": "Attempt Duration: {{x}} min",
+  "alm.mqa.attempt":"Attempt:",
+  "alm.mqa.infiniteAttempt": "No Limit",
+  "alm.mqa.reattempt": "Reattempt",
+  "alm.mqa.noAttemptLeft": "No attempt Left",
+  "alm.mqa.attemptsLeft": "({{x}} left)"
 }

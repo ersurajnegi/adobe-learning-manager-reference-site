@@ -130,6 +130,8 @@ const PrimeTrainingPage = (props: any) => {
     state.fileUpload.uploadProgress
   );
 
+  const [timeBetweenAttemptEnabled, setTimeBetweenAttemptEnabled] =
+    useState(false);
 
   if (isLoading || !training || isInstancePageLoading) {
     return <ALMLoader classes={styles.loader} />;
@@ -405,6 +407,8 @@ const PrimeTrainingPage = (props: any) => {
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -416,6 +420,8 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   isPartOfLP={loType === CERTIFICATION}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -481,6 +487,10 @@ const PrimeTrainingPage = (props: any) => {
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
                         parentLoName={loName}
+                        setTimeBetweenAttemptEnabled={
+                          setTimeBetweenAttemptEnabled
+                        }
+                        timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                       />
                     </section>
                   );
@@ -508,6 +518,7 @@ const PrimeTrainingPage = (props: any) => {
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               />
             </div>
           </div>

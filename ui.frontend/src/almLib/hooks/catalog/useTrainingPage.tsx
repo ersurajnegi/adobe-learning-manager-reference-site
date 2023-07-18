@@ -329,6 +329,7 @@ export const useTrainingPage = (
       isMultienrolled,
       note_id,
       note_position,
+      isResetRequired,
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
@@ -336,7 +337,7 @@ export const useTrainingPage = (
       };
       const loId = id || trainingId;
       let loInstanceId =
-      trainingInstanceId || instanceId || trainingInstance.id;
+        trainingInstanceId || instanceId || trainingInstance.id;
 
       LaunchPlayer({
         trainingId: loId,
@@ -346,6 +347,7 @@ export const useTrainingPage = (
         isMultienrolled: isMultienrolled,
         note_id: note_id,
         note_position: note_position,
+        isResetRequired: isResetRequired,
       });
     },
     [trainingId]

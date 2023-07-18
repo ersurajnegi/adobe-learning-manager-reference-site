@@ -114,7 +114,6 @@ const PrimeTrainingPage = (props: any) => {
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
 
-
   // Navigating to instance page in case of multiple instances
   useEffect(() => {
     if (training) {
@@ -382,9 +381,9 @@ const PrimeTrainingPage = (props: any) => {
                   </>
                 )}
               </span>
-              {(isFlexible &&
+              {isFlexible &&
                 !areAllInstancesSelectedHandler() &&
-                !training.enrollment) && (
+                !training.enrollment && (
                   <section className={styles.coursesViewMenu}>
                     <span className={styles.info}>
                       <Info />

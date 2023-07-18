@@ -163,7 +163,11 @@ const PrimeCourseItemContainer: React.FC<{
   const contentModuleDuration = getDuration(moduleReources);
 
   const filteredInstanceList = instanceList.filter((item: any) => {
-    if (!isEnrolled ||  (!item.enrollment || training.enrollment?.loInstance.id === item.id)) {
+    if (
+      !isEnrolled ||
+      !item.enrollment ||
+      training.enrollment?.loInstance.id === item.id
+    ) {
       return item;
     }
   });
@@ -215,17 +219,24 @@ const PrimeCourseItemContainer: React.FC<{
     }
   }
 
-  useEffect(() =>{ 
-    if(state === COMPLETED && isFlexible){
-      sendInstanceId(training.enrollment.loInstance.id,training.id,name,false,name,contentModuleDuration)
+  useEffect(() => {
+    if (state === COMPLETED && isFlexible) {
+      sendInstanceId(
+        training.enrollment.loInstance.id,
+        training.id,
+        name,
+        false,
+        name,
+        contentModuleDuration
+      );
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
-      !isFlexible) && (
+        !isFlexible) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
             name={name}
@@ -242,55 +253,70 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             isFlexible={isFlexible}
           />
-          { isFlexible && <>
-          <div className={styles.line}></div>
-          <div className={styles.line}></div>
-          <div className={styles.dropdownGroup}>
-            <span className={styles.instanceLabel}>Instance</span>
-            <span>
-              {/* can check via flexLp */}
-              {state !== COMPLETED ? (
-                <>
-                  {isParentLOEnrolled && isEnrolled ? (
-                    <Picker
-                      direction="top"
-                      placeholder={enrolledInstanceName()}
-                      onSelectionChange={(key: any) => {
-                        sendInstanceIdHandler(key);
-                      }}
-                    >
-                      {filteredInstanceList!.map((item: any, index: any) => (
-                        <Item key={index}>{item.name}</Item>
-                      ))}
-                    </Picker>
+          {isFlexible && (
+            <>
+              <div className={styles.line}></div>
+              <div className={styles.line}></div>
+              <div className={styles.dropdownGroup}>
+                <span className={styles.instanceLabel}>Instance</span>
+                <span>
+                  {/* can check via flexLp */}
+                  {state !== COMPLETED ? (
+                    <>
+                      {isParentLOEnrolled && isEnrolled ? (
+                        <Picker
+                          direction="top"
+                          placeholder={enrolledInstanceName()}
+                          onSelectionChange={(key: any) => {
+                            sendInstanceIdHandler(key);
+                          }}
+                        >
+                          {filteredInstanceList!.map(
+                            (item: any, index: any) => (
+                              <Item key={index}>{item.name}</Item>
+                            )
+                          )}
+                        </Picker>
+                      ) : (
+                        <Picker
+                          direction="top"
+                          placeholder={
+                            !showModule
+                              ? GetTranslation(
+                                  "alm.training.flexlp.instanceChooseMessage",
+                                  true
+                                )
+                              : showModule
+                          }
+                          onSelectionChange={(key: any) =>
+                            sendInstanceIdHandler(key)
+                          }
+                        >
+                          {filteredInstanceList!.map(
+                            (item: any, index: any) => (
+                              <Item key={index}>{item.name}</Item>
+                            )
+                          )}
+                        </Picker>
+                      )}
+                    </>
                   ) : (
-                    <Picker
-                      direction="top"
-                      placeholder={!showModule ? GetTranslation(
-                        "alm.training.flexlp.instanceChooseMessage",
-                        true
-                      ): showModule}
-                      onSelectionChange={(key: any) =>
-                        sendInstanceIdHandler(key)
-                      }
-                    >
-                      {filteredInstanceList!.map((item: any, index: any) => (
-                        <Item key={index}>{item.name}</Item>
-                      ))}
-                    </Picker>
+                    <>
+                      <Picker
+                        placeholder={enrolledInstanceName()}
+                        isDisabled
+                        onSelectionChange={(key: any) =>
+                          sendInstanceIdHandler(key)
+                        }
+                      >
+                        <Item>{enrolledInstanceName()}</Item>
+                      </Picker>
+                    </>
                   )}
-                </>
-              ) : (<>
-                <Picker
-                  placeholder={enrolledInstanceName()}
-                  isDisabled
-                  onSelectionChange={(key: any) => sendInstanceIdHandler(key)}
-                ><Item>{enrolledInstanceName()}</Item></Picker>
-                </>
-              )}
-            </span>
-          </div></>
-          }
+                </span>
+              </div>
+            </>
+          )}
           {!isCollapsed ? (
             <PrimeCourseOverview
               training={training}
@@ -310,7 +336,10 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
             />
           ) : null}
-          {(!isFlexible ||showModule || isParentLOEnrolled || state === COMPLETED) && (
+          {(!isFlexible ||
+            showModule ||
+            isParentLOEnrolled ||
+            state === COMPLETED) && (
             <div className={styles.collapsibleContainer}>
               <Button variant="overBackground" isQuiet onPress={clickHandler}>
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}

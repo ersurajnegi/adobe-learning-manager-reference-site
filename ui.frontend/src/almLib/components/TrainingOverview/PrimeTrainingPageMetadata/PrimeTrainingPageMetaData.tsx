@@ -375,7 +375,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const unEnrollmentClickHandler = async () => {
     try {
       const response = await unEnrollmentHandler({
-        enrollmentId: enrollment.id, isFlexLp : isFlexible
+        enrollmentId: enrollment.id,
+        isFlexLp: isFlexible,
       });
       if (hasMultipleInstances && response) {
         viewAllInstanceHandler();
@@ -394,7 +395,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
       instanceEnrollList: instanceEnrollmentList,
-      isFlexLp : isFlexible
+      isFlexLp: isFlexible,
     });
   };
 

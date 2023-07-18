@@ -49,7 +49,11 @@ import {
   GetFormattedDate,
 } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
-import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
+import {
+  getEnrolledInstancesCount,
+  getEnrollment,
+  useResource,
+} from "../../../utils/hooks";
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -123,7 +127,7 @@ const PrimeModuleItem: React.FC<{
     updateFileSubmissionUrl,
     isPartOfLP = false,
     isParentLOEnrolled = false,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
   } = props;
   const { formatMessage, locale } = useIntl();
 
@@ -232,8 +236,13 @@ const PrimeModuleItem: React.FC<{
       (isEnrolled && !isClassroomOrVC) ||
       (isModulePreviewAble && isPrimeUserLoggedIn)
     ) {
-      const isMultienrolled = getEnrolledInstancesCount(training)>1;
-      launchPlayerHandler({ id: training.id, moduleId: loResource.id, trainingInstanceId: trainingInstance.id, isMultienrolled: isMultienrolled });
+      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
+      launchPlayerHandler({
+        id: training.id,
+        moduleId: loResource.id,
+        trainingInstanceId: trainingInstance.id,
+        isMultienrolled: isMultienrolled,
+      });
     }
   };
   const keyDownHandler = (event: any) => {
@@ -442,7 +451,8 @@ const PrimeModuleItem: React.FC<{
           href={submissionUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}>
+          onClick={(event: any) => stopClickPropagation(event)}
+        >
           {getSubmissionFileName(submissionUrl)}
         </a>
         {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
@@ -454,9 +464,10 @@ const PrimeModuleItem: React.FC<{
     event?.stopPropagation();
   };
 
-  const isLastPlayedModule = enrollment &&
-      ( loResource.id === lastPlayingLoResourceId ||
-        loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]); 
+  const isLastPlayedModule =
+    enrollment &&
+    (loResource.id === lastPlayingLoResourceId ||
+      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]);
 
   return (
     <>
@@ -469,7 +480,8 @@ const PrimeModuleItem: React.FC<{
           data-test={loResource.id}
           onClick={itemClickHandler}
           onKeyDown={keyDownHandler}
-          role="button">
+          role="button"
+        >
           <div className={styles.icon} aria-hidden="true">
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
@@ -483,7 +495,7 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
               </span>
-            ) : (!canPlay && !isPreworkModule) ? (
+            ) : !canPlay && !isPreworkModule ? (
               <span className={styles.moduleLocked}>
                 <LockClosed aria-hidden="true" />
               </span>
@@ -501,10 +513,13 @@ const PrimeModuleItem: React.FC<{
                     })
                   : ""}
               </span>
-              {isLastPlayedModule? 
-              <span className={styles.lastVisitedMssg}>
-                {formatMessage({id:"alm.module.lastVisited"})}
-                </span>: ""}
+              {isLastPlayedModule ? (
+                <span className={styles.lastVisitedMssg}>
+                  {formatMessage({ id: "alm.module.lastVisited" })}
+                </span>
+              ) : (
+                ""
+              )}
               {isModulePreviewAble && (
                 <span className={styles.previewable}>
                   {formatMessage({
@@ -533,7 +548,8 @@ const PrimeModuleItem: React.FC<{
                         id: "alm.removeUpload.label",
                         defaultMessage: "Remove upload",
                       })}
-                      onClick={cancelClickHandler}>
+                      onClick={cancelClickHandler}
+                    >
                       {SOCIAL_CANCEL_SVG()}
                     </button>
                   </div>
@@ -671,7 +687,8 @@ const getSessionsTemplate = (
                     className={styles.details}
                     href={loResource.sessionRecordingInfo[0].url}
                     target="_blank"
-                    rel="noreferrer">
+                    rel="noreferrer"
+                  >
                     {loResource.sessionRecordingInfo[0].name}
                   </a>
                 </span>
@@ -694,7 +711,8 @@ const getSessionsTemplate = (
               className={styles.details}
               href={resource.location}
               target="_blank"
-              rel="noreferrer">
+              rel="noreferrer"
+            >
               {GetTranslation("alm.overview.vc.url", true)}
             </a>
           </div>
@@ -716,7 +734,8 @@ const getSessionsTemplate = (
                 <a
                   className={styles.roomUrl}
                   href={resource.room.url}
-                  target="_blank">
+                  target="_blank"
+                >
                   {formatMessage({
                     id: "alm.overview.locationDetails",
                     defaultMessage: "Location Details",

@@ -126,7 +126,7 @@ export const useTrainingPage = (
       });
       setSelectedInstanceInfo({ ...temporary });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading]);
 
   const [
@@ -291,7 +291,11 @@ export const useTrainingPage = (
   );
 
   const unEnrollmentHandler = useCallback(
-    async ({ enrollmentId, isFlexLp = false, isSupplementaryLO = false } = {}) => {
+    async ({
+      enrollmentId,
+      isFlexLp = false,
+      isSupplementaryLO = false,
+    } = {}) => {
       try {
         await APIServiceInstance.unenrollFromTraining(enrollmentId);
         if (!isSupplementaryLO) {
@@ -314,7 +318,12 @@ export const useTrainingPage = (
   );
 
   const updateEnrollmentHandler = useCallback(
-    async ({ enrollmentId, instanceEnrollList, isFlexLp=false,isSupplementaryLO = false }) => {
+    async ({
+      enrollmentId,
+      instanceEnrollList,
+      isFlexLp = false,
+      isSupplementaryLO = false,
+    }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
 
@@ -330,7 +339,6 @@ export const useTrainingPage = (
         }
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
-        
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }

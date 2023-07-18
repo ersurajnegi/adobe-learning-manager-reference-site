@@ -86,7 +86,6 @@ export const useTrainingPage = (
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const dispatch = useDispatch();
-
   const [
     renderTrainingOverviewAttributes,
     setRenderTrainingOverviewAttributes,
@@ -711,6 +710,7 @@ export const useTrainingPage = (
     sendNotesOnMail,
     lastPlayingLoResourceId,
     waitlistPosition,
+    // sendResetRequirement
   };
   //date create, published, duration
 };

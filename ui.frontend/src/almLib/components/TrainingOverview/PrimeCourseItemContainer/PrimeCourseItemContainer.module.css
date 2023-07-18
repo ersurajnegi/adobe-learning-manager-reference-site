@@ -237,13 +237,6 @@ governing permissions and limitations under the License.
   white-space: nowrap;
 }
 
-/* .dropdownC{
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-} */
-
 .line {
   border-top-width: 0.4px;
   border-top-style: solid;

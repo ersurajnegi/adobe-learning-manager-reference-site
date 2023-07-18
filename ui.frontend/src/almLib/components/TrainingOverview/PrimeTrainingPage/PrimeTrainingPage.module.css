@@ -275,10 +275,8 @@ img {
 
 .radioGroup {
   position: relative;
-  left: 35px;
-  bottom: 15px;
+  margin-left: 35px;
+  margin-bottom: 15px;
+  padding-right: 3px;
 }
 
-.radioButton .spectrum-Radio-input:checked + .spectrum-Radio-circle {
-  background-color: var(--prime-color-primary);
-}

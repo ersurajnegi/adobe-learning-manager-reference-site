@@ -38,7 +38,6 @@ import { useEffect } from "react";
 import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import { getEnrollment } from "../../../utils/hooks";
 import { Picker, Item } from "@adobe/react-spectrum";
-import { time } from "console";
 
 const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
@@ -68,11 +67,11 @@ const PrimeCourseItemContainer: React.FC<{
   } = props;
 
   const { locale } = useIntl();
-  const [list, setList] = useState([] as any[]);
+  const [instanceList, setInstanceList] = useState([] as any[]);
 
   const enrolledInstanceId = training.enrollment?.loInstance.id;
 
-  const setInstanceList = () => {
+  const createInstanceList = () => {
     if (training.instances && training.instances.length) {
       Promise.all(
         training.instances.map(async (instance) => {
@@ -86,11 +85,11 @@ const PrimeCourseItemContainer: React.FC<{
 
           return item;
         })
-      ).then((list) => setList(list));
+      ).then((instanceList) => setInstanceList(instanceList));
     }
   };
 
-  useEffect(setInstanceList, [
+  useEffect(createInstanceList, [
     training.enrollment?.loInstance.id,
     training.instances.length,
     locale,
@@ -130,8 +129,8 @@ const PrimeCourseItemContainer: React.FC<{
 
   function enrolledInstanceName() {
     let index = -1;
-    for (let i = 0; i < list.length; i++) {
-      if (list[i].id === training.enrollment?.loInstance.id) {
+    for (let i = 0; i < instanceList.length; i++) {
+      if (instanceList[i].id === training.enrollment?.loInstance.id) {
         index = i;
         break;
       }
@@ -139,7 +138,7 @@ const PrimeCourseItemContainer: React.FC<{
     if (index === -1) {
       return "";
     } else {
-      return list[index].name;
+      return instanceList[index].name;
     }
   }
   const state = training.enrollment?.state;
@@ -161,10 +160,9 @@ const PrimeCourseItemContainer: React.FC<{
     trainingInstance,
     CONTENT
   );
-  // console.log(list[0]);
   const contentModuleDuration = getDuration(moduleReources);
 
-  const filteredInstanceList = list.filter((item: any) => {
+  const filteredInstanceList = instanceList.filter((item: any) => {
     if (!isEnrolled ||  (!item.enrollment || training.enrollment?.loInstance.id === item.id)) {
       return item;
     }
@@ -218,14 +216,15 @@ const PrimeCourseItemContainer: React.FC<{
   }
 
   useEffect(() =>{ 
-    if(state ==COMPLETED){
+    if(state === COMPLETED && isFlexible){
       sendInstanceId(training.enrollment.loInstance.id,training.id,name,false,name,contentModuleDuration)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
 
   return (
     <>
-      {(Object.keys(selectedCourses).indexOf(training.id) == -1 ||
+      {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
       !isFlexible) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
@@ -241,6 +240,7 @@ const PrimeCourseItemContainer: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
+            isFlexible={isFlexible}
           />
           { isFlexible && <>
           <div className={styles.line}></div>
@@ -310,7 +310,7 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
             />
           ) : null}
-          {(!isFlexible ||showModule || isParentLOEnrolled || state == COMPLETED) && (
+          {(!isFlexible ||showModule || isParentLOEnrolled || state === COMPLETED) && (
             <div className={styles.collapsibleContainer}>
               <Button variant="overBackground" isQuiet onPress={clickHandler}>
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}

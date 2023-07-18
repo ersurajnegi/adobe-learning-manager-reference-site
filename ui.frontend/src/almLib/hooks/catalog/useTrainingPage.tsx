@@ -85,7 +85,7 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
-  const [instanceInfo, setInstanceInfo] = useState({} as any);
+  const [selectedInstanceInfo, setSelectedInstanceInfo] = useState({} as any);
   const dispatch = useDispatch();
 
   const sendInstanceId = useCallback(
@@ -97,7 +97,7 @@ export const useTrainingPage = (
       instanceName: string,
       contentModuleDuration: number
     ) => {
-      const temporary = { ...instanceInfo };
+      const temporary = { ...selectedInstanceInfo };
       temporary[courseId] = {
         instanceId: selectedInstanceId,
         name: courseName,
@@ -105,30 +105,29 @@ export const useTrainingPage = (
         instanceName: instanceName,
         courseDuration: contentModuleDuration,
       };
-      setInstanceInfo({ ...temporary });
+      setSelectedInstanceInfo({ ...temporary });
     },
-    [instanceInfo]
+    [selectedInstanceInfo]
   );
 
   useEffect(() => {
-    if(training && training.enrollment){
-      const temporary = {...instanceInfo};
-      {training.subLOs?.map((item: any) => {
-        if(item.enrollment){
-        temporary[item.id]={
-          instanceId: item.enrollment?.loInstance.id,
-          name: item.localizedMetadata[0].name,
-          isbuttonChange: false,
-          instanceName: item.enrollment?.loInstance.localizedMetadata[0].name,
-          courseDuration: item.duration
+    if (training && training.enrollment) {
+      const temporary = { ...selectedInstanceInfo };
+      training.subLOs?.forEach((item: any) => {
+        if (item.enrollment) {
+          temporary[item.id] = {
+            instanceId: item.enrollment?.loInstance.id,
+            name: item.localizedMetadata[0].name,
+            isbuttonChange: false,
+            instanceName: item.enrollment?.loInstance.localizedMetadata[0].name,
+            courseDuration: item.duration,
+          };
         }
-      }
-      }
-      )
+      });
+      setSelectedInstanceInfo({ ...temporary });
     }
-    setInstanceInfo({...temporary});
-    }
-  },[isLoading]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading]);
 
   const [
     renderTrainingOverviewAttributes,
@@ -292,13 +291,15 @@ export const useTrainingPage = (
   );
 
   const unEnrollmentHandler = useCallback(
-    async ({ enrollmentId, isSupplementaryLO = false } = {}) => {
+    async ({ enrollmentId, isFlexLp = false, isSupplementaryLO = false } = {}) => {
       try {
         await APIServiceInstance.unenrollFromTraining(enrollmentId);
         if (!isSupplementaryLO) {
           //just to refresh the training data
           setRefreshTraining((prevState) => !prevState);
-          setInstanceInfo({});
+          if (isFlexLp) {
+            setSelectedInstanceInfo({});
+          }
           return true;
         }
       } catch (error) {
@@ -313,7 +314,7 @@ export const useTrainingPage = (
   );
 
   const updateEnrollmentHandler = useCallback(
-    async ({ enrollmentId, instanceEnrollList, isSupplementaryLO = false }) => {
+    async ({ enrollmentId, instanceEnrollList, isFlexLp=false,isSupplementaryLO = false }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
 
@@ -324,12 +325,12 @@ export const useTrainingPage = (
           body: JSON.stringify(instanceEnrollList),
           headers: headers,
         });
-
+        if (isFlexLp) {
+          setSelectedInstanceInfo({});
+        }
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
-        if (trainingInstance.isFlexible) {
-          setInstanceInfo({});
-        }
+        
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
@@ -799,7 +800,7 @@ export const useTrainingPage = (
     lastPlayingLoResourceId,
     waitlistPosition,
     sendInstanceId,
-    instanceInfo,
+    selectedInstanceInfo,
   };
   //date create, published, duration
 };

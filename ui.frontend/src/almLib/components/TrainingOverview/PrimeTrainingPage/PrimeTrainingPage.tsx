@@ -108,13 +108,12 @@ const PrimeTrainingPage = (props: any) => {
     lastPlayingLoResourceId,
     waitlistPosition,
     sendInstanceId,
-    instanceInfo,
+    selectedInstanceInfo,
     flexLpEnrollHandler,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
 
-  console.log("FlexLp",instanceInfo);
 
   // Navigating to instance page in case of multiple instances
   useEffect(() => {
@@ -161,16 +160,16 @@ const PrimeTrainingPage = (props: any) => {
   const [selectedCourses, setSelectedCourses] = useState({} as any);
 
   function coursesViewHandler(value: string) {
-    if (value == "yes") {
+    if (value === "yes") {
       setSelectedCourses({});
     } else {
-      setSelectedCourses(instanceInfo);
+      setSelectedCourses(selectedInstanceInfo);
     }
   }
 
   const areAllInstancesSelectedHandler = () => {
     const areAllCoursesSelected =
-      Object.keys(instanceInfo)?.length === training.subLOs.length;
+      Object.keys(selectedInstanceInfo)?.length === training.subLOs.length;
     if (areAllCoursesSelected && showAll) {
       clearInstanceSelected();
       setShowAll(false);
@@ -183,7 +182,7 @@ const PrimeTrainingPage = (props: any) => {
       "RadioButton2"
     ) as HTMLInputElement;
     if (radioButton2?.checked) {
-      setSelectedCourses(instanceInfo);
+      setSelectedCourses(selectedInstanceInfo);
     }
   }
 
@@ -196,7 +195,7 @@ const PrimeTrainingPage = (props: any) => {
       return training.duration;
     }
     let sum = 0;
-    Object.values(instanceInfo)?.forEach((items: any) => {
+    Object.values(selectedInstanceInfo)?.forEach((items: any) => {
       sum += items.courseDuration;
     });
     return sum;
@@ -353,6 +352,7 @@ const PrimeTrainingPage = (props: any) => {
             training={training}
             updateBookMark={updateBookMark}
             instanceSummary={instanceSummary}
+            isFlexible={isFlexible}
           />
 
           <div className={styles.pageContainer}>
@@ -383,69 +383,62 @@ const PrimeTrainingPage = (props: any) => {
                 )}
               </span>
               {(isFlexible &&
-              !areAllInstancesSelectedHandler() &&
-              !training.enrollment) && 
-                <section className={styles.coursesViewMenu}>
-                  <span className={styles.info}>
-                    <Info />
-                  </span>
-                  <span>
-                    <div className={styles.script}>
-                      {GetTranslation(
-                        "alm.training.flexLp.courseViewLable",
+                !areAllInstancesSelectedHandler() &&
+                !training.enrollment) && (
+                  <section className={styles.coursesViewMenu}>
+                    <span className={styles.info}>
+                      <Info />
+                    </span>
+                    <span>
+                      <div className={styles.script}>
+                        {GetTranslation(
+                          "alm.training.flexLp.courseViewLable",
+                          true
+                        )}
+                      </div>
+                    </span>
+                    <div className={styles.radioGroup}>
+                      <RadioGroup
+                        defaultValue="yes"
+                        onChange={coursesViewHandler}
+                        orientation="horizontal"
+                        isEmphasized
+                      >
+                        <Radio id="RadioButton1" value="yes">
+                          {GetTranslationsReplaced(
+                            "alm.training.flexLp.showAllView",
+                            { x: training.subLOs.length.toString() },
+                            true
+                          )}
+                        </Radio>
+                        <Radio id="RadioButton2" value="no">
+                          {GetTranslationsReplaced(
+                            "alm.training.flexLp.unselectedView",
+                            {
+                              x:
+                                training.subLOs.length -
+                                Object.keys(selectedInstanceInfo).length,
+                            },
+                            true
+                          )}
+                        </Radio>
+                      </RadioGroup>
+                    </div>
+                    <button
+                      className={styles.refreshDiv}
+                      aria-label={GetTranslation(
+                        "alm.training.flexlp.refreshArialLabel",
                         true
                       )}
-                    </div>
-                  </span>
-                  <div className={styles.radioGroup}>
-                    <RadioGroup
-                      defaultValue="yes"
-                      onChange={coursesViewHandler}
-                      orientation="horizontal"
+                      tabIndex={0}
+                      onClick={setInstanceSelected}
                     >
-                      <Radio
-                        id="RadioButton1"
-                        UNSAFE_className="radioButton"
-                        value="yes"
-                      >
-                        {GetTranslationsReplaced(
-                          "alm.training.flexLp.showAllView",
-                          { x: training.subLOs.length.toString() },
-                          true
-                        )}
-                      </Radio>
-                      <Radio
-                        id="RadioButton2"
-                        UNSAFE_className="radioButton"
-                        value="no"
-                      >
-                        {GetTranslationsReplaced(
-                          "alm.training.flexLp.unselectedView",
-                          {
-                            x:
-                              training.subLOs.length -
-                              Object.keys(instanceInfo).length,
-                          },
-                          true
-                        )}
-                      </Radio>
-                    </RadioGroup>
-                  </div>
-                  <button
-                    className={styles.refreshDiv}
-                    aria-label={GetTranslation(
-                      "alm.training.flexlp.refreshArialLabel",
-                      true
-                    )}
-                    tabIndex={0}
-                    onClick={setInstanceSelected}
-                  >
-                    <span className={styles.refresh}>
-                      <Refresh />
-                    </span>
-                  </button>
-                </section>
-              }
+                      <span className={styles.refresh}>
+                        <Refresh />
+                      </span>
+                    </button>
+                  </section>
+                )}
               {showCertProof() && (
                 <>
                   <div className={styles.externalCertUploadInfo}>
@@ -532,6 +525,7 @@ const PrimeTrainingPage = (props: any) => {
                       isParentLOEnrolled={isEnrolled}
                       parentLoName={loName}
                       key={name}
+                      isFlexible={isFlexible}
                     />
                   </section>
                 );
@@ -661,7 +655,7 @@ const PrimeTrainingPage = (props: any) => {
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
-                instanceInfo={instanceInfo}
+                selectedInstanceInfo={selectedInstanceInfo}
                 flexLpEnrollHandler={flexLpEnrollHandler}
                 isFlexible={isFlexible}
               />

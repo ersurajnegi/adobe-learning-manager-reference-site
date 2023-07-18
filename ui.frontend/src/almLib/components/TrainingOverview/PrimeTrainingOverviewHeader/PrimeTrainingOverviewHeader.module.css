@@ -243,6 +243,10 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
 }
 
+.enrollmentCountButtonGroup{
+  margin-bottom: 30px;
+}
+
 @media screen and (max-width: 1024px) {
   .headingContainer {
     max-width: var(--prime-container-max-width-tablet);

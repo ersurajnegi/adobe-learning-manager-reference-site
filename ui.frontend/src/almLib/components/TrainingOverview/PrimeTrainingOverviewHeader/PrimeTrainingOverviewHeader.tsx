@@ -32,7 +32,6 @@ import Email from "@spectrum-icons/workflow/Email";
 import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
-import { transform } from "@babel/core";
 import {
   PrimeLearningObject,
   PrimeLoInstanceSummary,
@@ -41,7 +40,6 @@ import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
   COURSE,
   LEARNING_PROGRAM,
-  TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -61,6 +59,7 @@ interface trainingOverviewProps {
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   instanceSummary: PrimeLoInstanceSummary;
+  isFlexible: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -78,6 +77,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     training,
     updateBookMark,
     instanceSummary,
+    isFlexible,
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -400,10 +400,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               {getBookMarkIcon}
             </button>
             <div ref={menuRef} className={`${styles.xshare}`}>
-              {!showProgressBar ? (
+              {!showProgressBar && isFlexible ? (
                 <>
-                  {enrollmentCountButtonDisplay()} <br /> <br />{" "}
-                  {shareButtonDisplay()}{" "}
+                  <div className={styles.enrollmentCountButtonGroup}>
+                    {enrollmentCountButtonDisplay()}
+                  </div>
+                  {shareButtonDisplay()}
                 </>
               ) : (
                 <>{shareButtonDisplay()}</>

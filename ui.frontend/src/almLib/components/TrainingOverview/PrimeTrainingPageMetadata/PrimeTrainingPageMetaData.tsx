@@ -125,7 +125,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
-  instanceInfo: Object;
+  selectedInstanceInfo: Object;
   isFlexible: boolean;
 }> = ({
   trainingInstance,
@@ -144,7 +144,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler,
   isPreviewEnabled,
   alternateLanguages,
-  instanceInfo,
+  selectedInstanceInfo,
   isFlexible,
   updateRating,
   updateBookMark,
@@ -215,16 +215,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
 
-  const courseIdList = Object.keys(instanceInfo);
-  const courseInfoList = Object.values(instanceInfo);
+  const courseIdList = Object.keys(selectedInstanceInfo);
+  const courseInfoList = Object.values(selectedInstanceInfo);
 
   const flexLp = () => {
-    let FlexLpObject = {} as any;
+    let flexLpObject = {} as any;
     for (let i = 0; i < courseIdList.length; i++) {
-      FlexLpObject[courseIdList[i] as keyof typeof FlexLpObject] =
+      flexLpObject[courseIdList[i] as keyof typeof flexLpObject] =
         courseInfoList[i]["instanceId" as keyof (typeof courseInfoList)[0]];
     }
-    return FlexLpObject;
+    return flexLpObject;
   };
 
   const updationChecker = () => {
@@ -375,11 +375,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const unEnrollmentClickHandler = async () => {
     try {
       const response = await unEnrollmentHandler({
-        enrollmentId: enrollment.id,
+        enrollmentId: enrollment.id, isFlexLp : isFlexible
       });
       if (hasMultipleInstances && response) {
         viewAllInstanceHandler();
-        
       }
     } catch (e) {}
   };
@@ -394,7 +393,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         };
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      instanceEnrollList: instanceEnrollmentList ,
+      instanceEnrollList: instanceEnrollmentList,
+      isFlexLp : isFlexible
     });
   };
 
@@ -470,22 +470,22 @@ const PrimeTrainingPageMetaData: React.FC<{
                 <li>
                   <p>
                     {
-                      instanceInfo[item.id as keyof typeof instanceInfo][
-                        "name" as keyof typeof instanceInfo
-                      ]
+                      selectedInstanceInfo[
+                        item.id as keyof typeof selectedInstanceInfo
+                      ]["name" as keyof typeof selectedInstanceInfo]
                     }
                     <span className={styles.dialogBoxColon}>:</span>
                     {
-                      instanceInfo[item.id as keyof typeof instanceInfo][
-                        "instanceName" as keyof typeof instanceInfo
-                      ]
+                      selectedInstanceInfo[
+                        item.id as keyof typeof selectedInstanceInfo
+                      ]["instanceName" as keyof typeof selectedInstanceInfo]
                     }
                   </p>
                 </li>
               ) : (
                 <li>
                   {(item.enrollment && training.enrollment) ||
-                  item.enrollment?.state == COMPLETED ? (
+                  item.enrollment?.state === COMPLETED ? (
                     <p>
                       {item.localizedMetadata[0].name}&nbsp;<span>:</span>&nbsp;
                       {item.enrollment.loInstance.localizedMetadata[0].name}
@@ -800,10 +800,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const childLpHasResource = () => {
-    let displayResource: any = false;
+    let displayResource: boolean = false;
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      displayResource = subLOs.map((item) => {
+      displayResource = subLOs.some((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
           item.loType === "learningProgram" &&
@@ -1264,17 +1264,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const isButtonDisabled = () => {
-    return (
-      (action === "start" && isFirstModuleCrOrVc())
-    );
+    return action === "start" && isFirstModuleCrOrVc();
   };
 
   function flexLpButtonFunctionHandler() {
-    {
-      !isFlexible
-        ? handleEnrollment()
-        : flexLpEnrollmentConfirmationClickHandler();
-    }
+    !isFlexible
+      ? handleEnrollment()
+      : flexLpEnrollmentConfirmationClickHandler();
   }
 
   return (

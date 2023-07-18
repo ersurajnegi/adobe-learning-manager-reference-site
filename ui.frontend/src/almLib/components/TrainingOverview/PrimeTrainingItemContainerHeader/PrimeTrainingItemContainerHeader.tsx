@@ -25,12 +25,8 @@ import {
   pushToParentPathStack,
   useCardIcon,
 } from "../../../utils/hooks";
-import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
-import { checkIsEnrolled } from "../../../utils/overview";
-import { CardBgStyle } from "../../../models/custom";
-import { useEffect, useState } from "react";
 import { debounce } from "../../../utils/catalog";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
@@ -47,6 +43,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isPreviewEnabled?: boolean;
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
+  isFlexible: boolean;
 }> = (props) => {
   const {
     name,
@@ -61,6 +58,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isPreviewEnabled = false,
     isParentLOEnrolled = false,
     parentLoName,
+    isFlexible,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -177,9 +175,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         ) : (
           ""
         )}
-        {/* add isFlexible condition */}
-        {statusText && isParentLOEnrolled && (
-          <div className={styles.status}>{statusText}</div>
+        {isFlexible ? (
+          <>
+            {statusText && isParentLOEnrolled && (
+              <div className={styles.status}>{statusText}</div>
+            )}
+          </>
+        ) : (
+          <>{statusText && <div className={styles.status}>{statusText}</div>}</>
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>

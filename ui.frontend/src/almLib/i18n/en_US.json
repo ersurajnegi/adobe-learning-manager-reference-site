@@ -383,6 +383,7 @@
   "alm.instance.select":"Select",
   "alm.instance.gridView": "Grid View",
   "alm.instance.listView": "List View",
+  "alm.instance.noDeadLine": "NO DEADLINE",
   "alm.text.course": "Course ",
   "alm.text.learningProgram": "Learning Path ",
   "alm.text.certification": "Certification ",

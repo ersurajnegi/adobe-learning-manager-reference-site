@@ -131,7 +131,7 @@ const PrimeInstancePage = () => {
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
-
+          item.completionDate = instance.completionDeadline;
           if (showLocationAndInstructor) {
             let [location, instructorsName] =
               getInstanceLocationAndInstructorsName(
@@ -157,9 +157,6 @@ const PrimeInstancePage = () => {
                 break;
               }
             }
-          } else {
-            // for Activity/SP Delivery Types
-            item.completionDate = instance.completionDeadline;
           }
           return item;
         })
@@ -270,6 +267,28 @@ const PrimeInstancePage = () => {
                   </p>
                 </div>
               </div>
+            
+              {/* Shown only in Mobile */}
+              <div className={styles.selectInstanceContainer}>
+                <h3 className={styles.selectInstance}>
+                  {formatMessage({
+                    id: "alm.instance.select.instance",
+                    defaultMessage: "Select An Instance",
+                  })}
+                </h3>
+              </div>
+
+              <h2 className={styles.courseInfoHeader}>
+                <div className={styles.courseInfoHeaderBlock}>
+                {GetTranslationsReplaced(
+                  headerLabelId(),
+                  {
+                    x: name,
+                  },
+                  true
+                )}
+                </div>
+              </h2>
               <div className={styles.viewButtonBox}>
                 <button
                   className={

@@ -710,7 +710,6 @@ export const useTrainingPage = (
     sendNotesOnMail,
     lastPlayingLoResourceId,
     waitlistPosition,
-    // sendResetRequirement
   };
   //date create, published, duration
 };

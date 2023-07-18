@@ -8,6 +8,7 @@
   padding-top: 10px;
   padding-bottom: 10px;
   border-top: 1px solid var(--prime-color-nc6);
+  position: relative;
 }
 
 .image {
@@ -18,10 +19,11 @@
 
 .containertext {
   display: inline-block;
-  min-width: 270px;
   max-width: 70%;
   margin-top: 10px;
   padding-left: 10px;
+  padding-right: 20px;
+  position: absolute;
 }
 
 .badgename {
@@ -32,6 +34,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
+}
+
+.para {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .badgebox {
@@ -87,7 +95,7 @@
 .downloadicons {
   float: right;
   margin-right: 0;
-  margin-top: 10px;
+  margin-top: 5px;
 }
 
 .downloadiconsdisabled {
@@ -104,4 +112,30 @@
 .downloadlink {
   float: left;
   margin-right: 3px;
+}
+
+@media (max-width: 768px) {
+  .itemview {
+    font-size: 14px;
+  }
+  .containertext {
+    padding-top: 25px;
+  }
+  .imagecontainer {
+    padding-top: 25px;
+  }
+  .checkbox {
+    padding-top: 25px;
+    padding-right: 5px !important;
+  }
+  .badgebox {
+    height: 120px;
+  }
+  .image {
+    width: 70px;
+    height: 70px;
+  }
+  .imagecontainer {
+    width: 70px;
+  }
 }

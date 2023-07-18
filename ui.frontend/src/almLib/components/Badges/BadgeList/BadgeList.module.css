@@ -64,3 +64,19 @@
   float: left;
   margin-right: 3px;
 }
+
+@media (max-width: 768px) {
+  .rightaligned {
+    font-size: 14px;
+    display: grid;
+    justify-items: flex-start;
+    float: left;
+  }
+  .downloadicons {
+    padding-left: 0%;
+    float: left;
+  }
+  .badgelist {
+    padding-top: 80px;
+  }
+}

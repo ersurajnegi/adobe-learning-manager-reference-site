@@ -328,15 +328,6 @@ const PrimeInstancePage = () => {
                 </h3>
               </div>
 
-              <h2 className={styles.courseInfoHeader}>
-                {GetTranslationsReplaced(
-                  headerLabelId(),
-                  {
-                    x: name,
-                  },
-                  true
-                )}
-              </h2>
               {isListView() ? (
                 <>
                   {list!?.length > 0 && (

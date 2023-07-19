@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useDispatch } from "react-redux";
@@ -96,6 +97,7 @@ export const useTrainingPage = (
       setTrainingOverviewAttributes(updateTrainingOverviewAttributes);
       setRenderTrainingOverviewAttributes(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [training]);
 
   useEffect(() => {
@@ -135,6 +137,7 @@ export const useTrainingPage = (
     if (!shouldSkipLOCalls) {
       getTrainingInstance();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, instanceId, params.include, refreshTraining]);
 
   useEffect(() => {
@@ -153,6 +156,7 @@ export const useTrainingPage = (
     if (trainingInstance?.id && !shouldSkipLOCalls) {
       getSummary();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
   const getWaitlistPosition = async ({
@@ -203,6 +207,7 @@ export const useTrainingPage = (
         return emptyResponse;
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId, trainingInstance.id]
   );
 
@@ -223,6 +228,7 @@ export const useTrainingPage = (
         );
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 
@@ -245,6 +251,7 @@ export const useTrainingPage = (
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
@@ -312,12 +319,14 @@ export const useTrainingPage = (
         getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
   useEffect(() => {
     if (trainingInstance?.enrollment && !shouldSkipLOCalls) {
       getNotes();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance, refreshNotes]);
 
   const launchPlayerHandler = useCallback(
@@ -348,7 +357,7 @@ export const useTrainingPage = (
         note_position: note_position,
         isResetRequired: isResetRequired,
       });
-    },
+    },// eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId]
   );
 
@@ -382,6 +391,7 @@ export const useTrainingPage = (
       });
     }
     return alternateLocales;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [training]);
 
   const {
@@ -445,6 +455,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
@@ -469,6 +480,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
   const updateNote = useCallback(
@@ -509,6 +521,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
   const deleteNote = useCallback(
@@ -525,6 +538,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
   const downloadNotes = useCallback(
@@ -553,13 +567,14 @@ export const useTrainingPage = (
         console.error("Error downloading file:", error);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
   const sendNotesOnMail = useCallback(
     async (loId: string, loInstanceId: string) => {
       try {
-        const response = await RestAdapter.ajax({
+        await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/instances/${loInstanceId}/note/email`,
           method: "POST",
           headers: headers,
@@ -578,6 +593,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
@@ -611,6 +627,7 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string) => {
@@ -649,6 +666,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
@@ -663,6 +681,7 @@ export const useTrainingPage = (
         console.log(e);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
 
@@ -672,6 +691,7 @@ export const useTrainingPage = (
       const id = training?.id || trainingId;
       popFromParentPathStack(id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
   return {

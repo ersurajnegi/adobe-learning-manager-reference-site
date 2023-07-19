@@ -783,6 +783,7 @@ const PrimeModuleItem: React.FC<{
       }
     }
   };
+
   return (
     <>
       <li className={styles.container}>

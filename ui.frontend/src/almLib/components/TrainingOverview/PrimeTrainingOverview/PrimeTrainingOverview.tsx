@@ -26,6 +26,9 @@ const PrimeTrainingOverview: React.FC<{
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
+  sendInstanceId: Function;
+  selectedCourses: Object;
+  isFlexible: boolean;
 }> = (props) => {
   const {
     trainings,
@@ -38,6 +41,9 @@ const PrimeTrainingOverview: React.FC<{
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
+    sendInstanceId,
+    selectedCourses,
+    isFlexible,
   } = props;
   return (
     <>
@@ -58,6 +64,9 @@ const PrimeTrainingOverview: React.FC<{
                 parentLoName={parentLoName}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                sendInstanceId={sendInstanceId}
+                selectedCourses={selectedCourses}
+                isFlexible={isFlexible}
               ></PrimeCourseItemContainer>
             </>
           );
@@ -75,6 +84,9 @@ const PrimeTrainingOverview: React.FC<{
               parentLoName={parentLoName}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+              sendInstanceId={sendInstanceId}
+              selectedCourses={selectedCourses}
+              isFlexible={isFlexible}
             ></PrimeLPItemContainer>
           );
         }

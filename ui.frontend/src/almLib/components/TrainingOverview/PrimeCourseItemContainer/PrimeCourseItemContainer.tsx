@@ -233,43 +233,7 @@ const PrimeCourseItemContainer: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <li className={styles.container}>
-      <PrimeTrainingItemContainerHeader
-        name={name}
-        description={description}
-        overview={overview}
-        richTextOverview={richTextOverview}
-        training={training}
-        trainingInstance={trainingInstance}
-        launchPlayerHandler={launchPlayerHandler}
-        isPartOfLP={isPartOfLP}
-        showMandatoryLabel={showMandatoryLabel}
-        isPreviewEnabled={isPreviewEnabled}
-        isParentLOEnrolled={isParentLOEnrolled}
-        parentLoName={parentLoName}
-      />
-      {!isCollapsed && (
-        <PrimeCourseOverview
-          training={training}
-          trainingInstance={trainingInstance}
-          showDuration={false}
-          showNotes={isEnrolled}
-          launchPlayerHandler={launchPlayerHandler}
-          isPartOfLP={isPartOfLP}
-          isPreviewEnabled={isPreviewEnabled}
-          updateFileSubmissionUrl={updateFileSubmissionUrl}
-          isParentLOEnrolled={isParentLOEnrolled}
-          notes={notes}
-          updateNote={updateNote}
-          deleteNote={deleteNote}
-          downloadNotes={downloadNotes}
-          sendNotesOnMail={sendNotesOnMail}
-          lastPlayingLoResourceId={lastPlayingLoResourceId}
-          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-        />
-    <>
+  return (<>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
         !isFlexible) && (
         <li className={styles.container}>
@@ -369,6 +333,8 @@ const PrimeCourseItemContainer: React.FC<{
               downloadNotes={downloadNotes}
               sendNotesOnMail={sendNotesOnMail}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             />
           ) : null}
           {(!isFlexible ||
@@ -382,12 +348,11 @@ const PrimeCourseItemContainer: React.FC<{
               {noOfModules > 0 && isCollapsed && (
                 <span className={styles.count}>{noOfModules} Module</span>
               )}
-            </div>
+              </div>)}
+              </li>
           )}
-        </li>
-      )}
-    </>
-  );
-};
+          </>
+      );
+    }
 
 export default PrimeCourseItemContainer;

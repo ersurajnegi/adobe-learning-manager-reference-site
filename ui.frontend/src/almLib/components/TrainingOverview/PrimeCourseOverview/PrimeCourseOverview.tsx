@@ -82,7 +82,7 @@ const PrimeCourseOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
   } = props;
 
   const { locale } = useIntl();

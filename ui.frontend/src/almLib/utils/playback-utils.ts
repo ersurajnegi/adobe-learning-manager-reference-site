@@ -32,7 +32,7 @@ export function LaunchPlayer(props: any) {
     }
   };
   getWindowObject().addEventListener("message", ClosePlayer, false);
-  const playeURL: string = GetPlayerURl(props.trainingId, props.moduleId, props.instanceId, props.isMultienrolled, props.note_id, props.note_position);
+  const playeURL: string = GetPlayerURl(props.trainingId, props.moduleId, props.instanceId, props.isMultienrolled, props.note_id, props.note_position, props.isResetRequired);
   cleanUp();
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
@@ -86,7 +86,7 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
-export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", isMultienrolled: boolean, note_id: "", note_position: ""): string {
+export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", isMultienrolled: boolean, note_id: "", note_position: "", isResetRequired: boolean): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
@@ -94,7 +94,7 @@ export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", is
   const accessToken = getAccessToken();
   const authKey = `access_token=${accessToken}`;
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true`;
+  let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

@@ -667,8 +667,8 @@ const PrimeModuleItem: React.FC<{
                 onClick={reattemptHandler}
                 className={
                   timeBetweenAttemptEnabled
-                    ? styles.reattemptButton
-                    : styles.reattemptButtonDisabled
+                    ? styles.reattemptButtonDisabled
+                    : styles.reattemptButton
                 }
                 tabIndex={0}
               >

@@ -34,7 +34,7 @@
   margin: auto;
 }
 
-img {
+.avatar {
   vertical-align: middle;
   box-sizing: inherit;
   width: 160px;

@@ -228,11 +228,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const updationChecker = () => {
-    let returnBool = false;
     for (let i = 0; i < courseInfoList.length; i++) {
-      returnBool = returnBool || courseInfoList[i]["isbuttonChange"];
+      if(courseInfoList[i]["isbuttonChange"]){
+        return true;
+      }
     }
-    return returnBool;
+    return false;
   };
 
   const action: string = useMemo(() => {

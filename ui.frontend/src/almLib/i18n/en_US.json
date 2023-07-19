@@ -354,7 +354,7 @@
   "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage":"Note that in case you are changing already enrolled instance, your progress of completed mod modules will be transferred to the new instance.",
   "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage":"Instances for the pending |||COURSE||| can be selected later.",
   "alm.training.flexlp.instanceChooseMessage":"Choose an instance",
-  "alm.training.flexlp.refreshArialLabel":"Update Course List"
+  "alm.training.flexlp.refreshArialLabel":"Update Course List",
   "alm.text.boards" : "BOARDS",
   "alm.text.myBoards" : "My Boards",
   "alm.text.allBoards" : "All Boards",

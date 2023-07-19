@@ -49,7 +49,7 @@ const PrimeCourseItemContainer: React.FC<{
   updateFileSubmissionUrl: Function;
   parentLoName: string;
   sendInstanceId: Function;
-  selectedCourses: Object; //changeName
+  selectedCourses: Object;
   isFlexible: boolean;
 }> = (props) => {
   const {
@@ -128,17 +128,13 @@ const PrimeCourseItemContainer: React.FC<{
   const isEnrolled = checkIsEnrolled(training?.enrollment);
 
   function enrolledInstanceName() {
-    let index = -1;
-    for (let i = 0; i < instanceList.length; i++) {
-      if (instanceList[i].id === training.enrollment?.loInstance.id) {
-        index = i;
-        break;
-      }
-    }
-    if (index === -1) {
+    let enrolledInstanceInfo = instanceList.find(
+      (item: any) => item.id === training.enrollment?.loInstance.id
+    );
+    if (!enrolledInstanceInfo) {
       return "";
     } else {
-      return instanceList[index].name;
+      return enrolledInstanceInfo.name;
     }
   }
   const state = training.enrollment?.state;

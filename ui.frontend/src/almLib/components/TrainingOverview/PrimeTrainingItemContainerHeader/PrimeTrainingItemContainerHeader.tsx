@@ -78,7 +78,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
     // For prerequisiteLOs never open the Launch Player.
     if (event.target?.tagName !== "A" && !isprerequisiteLO) {
-      if (training.enrollment && launchPlayerHandler != undefined) {
+      if (training.enrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }
     } else {
@@ -189,7 +189,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         <div className={styles.card} style={{ ...cardBgStyle }}></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
-          <a aria-label={name} className={styles.title} tabIndex={0}>
+          <a
+            aria-label={name}
+            className={styles.title}
+            tabIndex={0}
+            role="link">
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

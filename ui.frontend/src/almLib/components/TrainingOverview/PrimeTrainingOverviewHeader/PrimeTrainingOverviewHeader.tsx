@@ -118,7 +118,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         AlertType.success
       );
     }
-  }, [showCopiedUrlMsg]);
+  }, [showCopiedUrlMsg , almAlert , formatMessage]);
 
   const handleClickOutside = (e: any) => {
     if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
@@ -145,8 +145,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
     let shareUrlLink = getTrainingUrl(window.location.href);
-    const trainingOverview = getALMConfig().trainingOverviewPath;
-    const trainingId = training.id;
+
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;
     window.location.href = `mailto:?subject= ${formatMessage(
@@ -230,7 +229,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const shareButtonDisplay = () => {
     return (
       <div>
-        <button className={`${styles.shareButton}`} onClick={shareHandler}>
+        <button className={`${styles.shareButton}`} onClick={shareHandler} aria-label={formatMessage({id:"alm.header.text.sharePop", defaultMessage:"share, menu pop-up"})} >
           <span aria-hidden="true" className={styles.shareIcon}>
             <Reply />
           </span>
@@ -252,7 +251,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         )}
         {showShareMenu && (
           <div>
-            <button className={styles.boxButton} onClick={copyURL}>
+            <button className={styles.boxButton} onClick={copyURL} role="link">
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Link />
               </span>

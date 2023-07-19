@@ -28,10 +28,13 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
+  SocialLearningPage,
+  Badges
 } from "./almLib";
 
 import "./almLib/utils/global";
 import "./App.css";
+import { PrimeAuthorPage } from "./almLib/components/Author";
 
 const App = (props: any) => {
   // const { mountingPoints } = config;
@@ -48,6 +51,9 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.catalogContainer}>
             <PrimeCatalogContainer />
           </Portal>
+          <Portal selector={mountingPoints.badgesContainer}>
+            <Badges />
+          </Portal>
           <Portal selector={mountingPoints.trainingOverviewPage}>
             <PrimeTrainingPage />
           </Portal>
@@ -56,6 +62,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.profilePageContainer}>
             <ALMUserProfile />
+          </Portal>
+          <Portal selector={mountingPoints.authorContainer}>
+            <PrimeAuthorPage />
           </Portal>
           <Portal selector={mountingPoints.userSkillsContainer}>
             <ALMSkillComponent />
@@ -67,7 +76,7 @@ const App = (props: any) => {
             <PrimeCommunityBoardPage />
           </Portal>
           <Portal selector={mountingPoints.boardsContainer}>
-            <PrimeCommunityBoardList />
+            <SocialLearningPage />
           </Portal>
           <Portal selector={mountingPoints.navigationBarContainer}>
             <ALMNavigationBar />

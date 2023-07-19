@@ -209,7 +209,6 @@ export function updateURLParams(params: any) {
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
-      console.log(window.location.href)
   window.history.replaceState({ path: newurl }, "", newurl);
   window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
 

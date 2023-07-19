@@ -15,7 +15,7 @@ const BoardHtml = (props: any) =>{
         if(status){
             ele1.classList.add(styles.hovered);
             ele2.classList.remove(styles.hovered)
-        }
+        } 
         else {
             ele2.classList.add(styles.hovered);
             ele1.classList.remove(styles.hovered);
@@ -25,6 +25,7 @@ const BoardHtml = (props: any) =>{
     }
     useEffect(()=>{
         loadMyBoardsPage(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     },[])
     const keyPressHandle = (e :any , status:boolean)=>{
         

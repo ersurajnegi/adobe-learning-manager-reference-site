@@ -98,11 +98,12 @@ const PrimeCommunityObjectActions = (props: any) => {
           )}
         </div>
         
-        {props.resource && (
+        {/* PAPI-19269 - Download not supported from public api */}
+        {/* {props.resource && (
           <div className={styles.primeResourceDownload}>    
             <a href={props.resource.sourceUrl} target="_black">{DOWNLOAD_ICON()}</a>
           </div>
-          )}
+          )} */}
       </div>
     </>
   );

@@ -226,7 +226,7 @@ const PrimeCourseItemContainer: React.FC<{
         training.id,
         name,
         false,
-        name,
+        training.enrollment.loInstance.localizedMetadata[0].name,
         contentModuleDuration
       );
     }

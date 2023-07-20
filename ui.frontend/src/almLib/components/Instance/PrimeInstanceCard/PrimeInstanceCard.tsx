@@ -125,9 +125,9 @@ const PrimeInstanceCard = (props: any) => {
       >
         <div className={styles.thumbnail} style={{ ...cardBgStyle }}>
           <div className={styles.bottomBar} tabIndex={-1}>
-            <div className={styles.loInfo}>
+            <div className={(!isHovered) ? (styles.loInfo) : ""}> 
               <div className={styles.title}>{name}</div>
-              <div className={styles.format}>
+              <div className={(!isHovered) ? styles.format : styles.formatHover}> 
                 <span>{trainingTypeLabel} </span>
                 <span> &middot; </span>
                 <span>{fomatLabel}</span>

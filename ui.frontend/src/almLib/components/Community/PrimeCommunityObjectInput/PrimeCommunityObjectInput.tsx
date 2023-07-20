@@ -156,6 +156,14 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         .ql-toolbar.ql-snow .ql-formats {
           margin-right: 10px;
         }
+        .ql-editor a {
+          text-decoration: none !important;
+          cursor: pointer;
+          width: fit-content;
+        }
+        .ql-tooltip {
+          display:flex;
+        }
       `}</style>
         {props.primaryActionHandler && (
           <button
@@ -183,7 +191,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
       </div>
       <div className={styles.primePreviewImage}>
         <PrimeCommunityLinkPreview
-          currentInput={stripHtmlTags(userInputText)}
+          currentInput={userInputText}
           showLinkPreview={showLinkPreview}
         ></PrimeCommunityLinkPreview>
       </div>

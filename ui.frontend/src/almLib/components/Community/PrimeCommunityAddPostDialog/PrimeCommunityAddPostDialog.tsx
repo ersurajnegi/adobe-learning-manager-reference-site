@@ -258,7 +258,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
           </button>
         </div>
       </Heading>
-      <Content>
+      <Content UNSAFE_className={styles.overflowStyle}>
         <PrimeCommunityObjectInput
           ref={ref}
           inputPlaceholder={formatMessage({

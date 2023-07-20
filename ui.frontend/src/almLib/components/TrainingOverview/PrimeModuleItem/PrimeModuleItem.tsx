@@ -171,8 +171,7 @@ const PrimeModuleItem: React.FC<{
 
   const multipleAttempt = loResource?.multipleAttempt;
 
-  const completionCriteria =
-    multipleAttempt?.attemptEndCriteria;
+  const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
   let isResetRequired = false;
   if (multipleAttempt) {
@@ -201,9 +200,11 @@ const PrimeModuleItem: React.FC<{
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
 
-  if (attemptsDone === undefined) {
-    setAttemptsDone(0);
-  }
+  useEffect(() => {
+    if (attemptsDone === undefined) {
+      setAttemptsDone(0);
+    }
+  }, [attemptsDone]);
 
   function timeComparison() {
     const lastAttemptDate = new Date(
@@ -211,9 +212,7 @@ const PrimeModuleItem: React.FC<{
     );
     const currentDate = new Date();
     lastAttemptDate.setTime(
-      lastAttemptDate.getTime() +
-        multipleAttempt?.timeBetweenAttempts *
-          60000
+      lastAttemptDate.getTime() + multipleAttempt?.timeBetweenAttempts * 60000
     );
     if (lastAttemptDate < currentDate) {
       setTimeBetweenAttemptEnabled(false);
@@ -239,8 +238,6 @@ const PrimeModuleItem: React.FC<{
   const durationText = convertSecondsToTimeText(
     resource.authorDesiredDuration || resource.desiredDuration || 0
   );
-
-  console.log("loResource", loResource);
 
   const moduleIcon =
     moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
@@ -541,39 +538,23 @@ const PrimeModuleItem: React.FC<{
   }
 
   const resourceClickHandler = (event: any) => {
-    if (loResource.multipleAttemptEnabled) {
-      if (loResource.learnerAttemptInfo) {
-        if (completionCriteria === "PLAYER_CLOSE") {
-          if (
-            !attemptsLeft &&
-            !gradeHasPassed() &&
-            !multipleAttempt?.infiniteAttempts
-          ) {
-            return;
-          }
-          if (!timeBetweenAttemptEnabled) {
-            itemClickHandler(event);
-          }
-        } else {
-          itemClickHandler(event);
-        }
-      } else {
-        itemClickHandler(event);
-      }
-    } else {
+    if (
+      !(loResource.multipleAttemptEnabled &&
+      loResource.learnerAttemptInfo &&
+      completionCriteria === "PLAYER_CLOSE" &&
+      timeBetweenAttemptEnabled)
+    ) 
+    {
       itemClickHandler(event);
     }
   };
 
   if (loResource.learnerAttemptInfo) {
     if (
-      attemptsDone <
-        loResource.learnerAttemptInfo.attemptsFinishedCount &&
+      attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount &&
       !gradeHasPassed()
     ) {
-      if (
-        multipleAttempt?.timeBetweenAttempts
-      ) {
+      if (multipleAttempt?.timeBetweenAttempts) {
         setTimeBetweenAttemptEnabled(true);
       }
     }
@@ -605,8 +586,7 @@ const PrimeModuleItem: React.FC<{
               {GetTranslation("alm.mqa.moduleCompletes", true)}
             </span>
             {setTimeBetweenAttemptEnabled(true)}
-            {multipleAttempt?.attemptDuration
-             !== 0 && (
+            {multipleAttempt?.attemptDuration !== 0 && (
               <span className={styles.attemptsDuration}>
                 {GetTranslationReplaced(
                   "alm.mqa.attemptDuration",
@@ -727,9 +707,7 @@ const PrimeModuleItem: React.FC<{
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
               <span className={styles.initialAttempts}>
-                {
-                  multipleAttempt?.maxAttemptCount
-                }
+                {multipleAttempt?.maxAttemptCount}
               </span>
               {multipleAttempt.attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
@@ -769,7 +747,7 @@ const PrimeModuleItem: React.FC<{
               ""
             )}
             {moduleIcon}
-            
+
             {gradeHasPassed() ? (
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
@@ -784,7 +762,8 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span className={styles.title}><span aria-label={resource.contentType}></span>
+              <span className={styles.title}>
+                <span aria-label={resource.contentType}></span>
                 {name}{" "}
                 {showPreWorkLabel
                   ? formatMessage({

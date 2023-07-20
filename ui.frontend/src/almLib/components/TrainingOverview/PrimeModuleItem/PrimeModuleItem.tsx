@@ -169,10 +169,10 @@ const PrimeModuleItem: React.FC<{
 
   const resource = useResource(loResource, locale);
 
-  const multipleAttempt = loResource.multipleAttempt;
+  const multipleAttempt = loResource?.multipleAttempt;
 
   const completionCriteria =
-    multipleAttempt?.["attemptEndCriteria" as keyof typeof multipleAttempt];
+    multipleAttempt?.attemptEndCriteria;
 
   let isResetRequired = false;
   if (multipleAttempt) {
@@ -198,9 +198,7 @@ const PrimeModuleItem: React.FC<{
     resource.dateStart && resource.completionDeadline ? true : false;
 
   const [attemptsDone, setAttemptsDone] = useState(
-    loResource.learnerAttemptInfo?.[
-      "attemptsFinishedCount" as keyof typeof loResource.learnerAttemptInfo
-    ] as number
+    loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
 
   if (attemptsDone === undefined) {
@@ -209,24 +207,18 @@ const PrimeModuleItem: React.FC<{
 
   function timeComparison() {
     const lastAttemptDate = new Date(
-      loResource.learnerAttemptInfo?.[
-        "lastAttemptEndTime" as keyof typeof loResource.learnerAttemptInfo
-      ]
+      loResource.learnerAttemptInfo?.lastAttemptEndTime
     );
     const currentDate = new Date();
     lastAttemptDate.setTime(
       lastAttemptDate.getTime() +
-        multipleAttempt?.[
-          "timeBetweenAttempts" as keyof typeof multipleAttempt
-        ] *
+        multipleAttempt?.timeBetweenAttempts *
           60000
     );
     if (lastAttemptDate < currentDate) {
       setTimeBetweenAttemptEnabled(false);
       setAttemptsDone(
-        loResource.learnerAttemptInfo?.[
-          "attemptsFinishedCount" as keyof typeof loResource.learnerAttemptInfo
-        ] as number
+        loResource.learnerAttemptInfo?.attemptsFinishedCount as number
       );
     } else {
       setTimeBetweenAttemptEnabled(true);
@@ -236,10 +228,8 @@ const PrimeModuleItem: React.FC<{
   useEffect(() => {
     if (loResource.multipleAttemptEnabled) {
       if (
-        loResource.learnerAttemptInfo?.[
-          "attemptsFinishedCount" as keyof typeof loResource.learnerAttemptInfo
-        ] &&
-        multipleAttempt?.["timeBetweenAttempts" as keyof typeof multipleAttempt]
+        loResource.learnerAttemptInfo?.attemptsFinishedCount &&
+        multipleAttempt?.timeBetweenAttempts
       ) {
         timeComparison();
       }
@@ -249,6 +239,8 @@ const PrimeModuleItem: React.FC<{
   const durationText = convertSecondsToTimeText(
     resource.authorDesiredDuration || resource.desiredDuration || 0
   );
+
+  console.log("loResource", loResource);
 
   const moduleIcon =
     moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
@@ -537,18 +529,14 @@ const PrimeModuleItem: React.FC<{
       loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]);
 
   let attemptsLeft =
-    multipleAttempt?.["maxAttemptCount" as keyof typeof multipleAttempt] -
-    loResource.learnerAttemptInfo?.[
-      "attemptsFinishedCount" as keyof typeof loResource.learnerAttemptInfo
-    ];
+    multipleAttempt?.maxAttemptCount -
+    loResource.learnerAttemptInfo?.attemptsFinishedCount;
 
   if (multipleAttempt) {
     if (completionCriteria !== "PLAYER_CLOSE") {
       attemptsLeft =
-        multipleAttempt?.["maxAttemptCount" as keyof typeof multipleAttempt] -
-        loResource.learnerAttemptInfo?.[
-          "currentAttemptNumber" as keyof typeof loResource.learnerAttemptInfo
-        ];
+        multipleAttempt?.maxAttemptCount -
+        loResource.learnerAttemptInfo?.currentAttemptNumber;
     }
   }
 
@@ -559,7 +547,7 @@ const PrimeModuleItem: React.FC<{
           if (
             !attemptsLeft &&
             !gradeHasPassed() &&
-            !multipleAttempt["infiniteAttempts" as keyof typeof multipleAttempt]
+            !multipleAttempt?.infiniteAttempts
           ) {
             return;
           }
@@ -580,13 +568,11 @@ const PrimeModuleItem: React.FC<{
   if (loResource.learnerAttemptInfo) {
     if (
       attemptsDone <
-        loResource.learnerAttemptInfo[
-          "attemptsFinishedCount" as keyof typeof loResource.learnerAttemptInfo
-        ] &&
+        loResource.learnerAttemptInfo.attemptsFinishedCount &&
       !gradeHasPassed()
     ) {
       if (
-        multipleAttempt?.["timeBetweenAttempts" as keyof typeof multipleAttempt]
+        multipleAttempt?.timeBetweenAttempts
       ) {
         setTimeBetweenAttemptEnabled(true);
       }
@@ -608,9 +594,7 @@ const PrimeModuleItem: React.FC<{
     if (loResource.multipleAttemptEnabled) {
       if (
         gradeHasPassed() &&
-        multipleAttempt[
-          "stopAttemptOnSuccessfulComplete" as keyof typeof multipleAttempt
-        ]
+        multipleAttempt?.stopAttemptOnSuccessfulComplete
       ) {
         return (
           <>
@@ -621,15 +605,12 @@ const PrimeModuleItem: React.FC<{
               {GetTranslation("alm.mqa.moduleCompletes", true)}
             </span>
             {setTimeBetweenAttemptEnabled(true)}
-            {multipleAttempt[
-              "attemptDuration" as keyof typeof multipleAttempt
-            ] !== 0 && (
+            {multipleAttempt?.attemptDuration
+             !== 0 && (
               <span className={styles.attemptsDuration}>
                 {GetTranslationReplaced(
                   "alm.mqa.attemptDuration",
-                  multipleAttempt?.[
-                    "attemptDuration" as keyof typeof multipleAttempt
-                  ],
+                  multipleAttempt?.attemptDuration.toString(),
                   true
                 )}
               </span>
@@ -637,7 +618,7 @@ const PrimeModuleItem: React.FC<{
           </>
         );
       }
-      if (multipleAttempt["infiniteAttempts" as keyof typeof multipleAttempt]) {
+      if (multipleAttempt.infiniteAttempts) {
         if (!loResource.learnerAttemptInfo) {
           return (
             <>
@@ -645,15 +626,11 @@ const PrimeModuleItem: React.FC<{
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
               <span className={styles.initialAttempts}>No Limit</span>
-              {multipleAttempt[
-                "attemptDuration" as keyof typeof multipleAttempt
-              ] !== 0 && (
+              {multipleAttempt.attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
-                    multipleAttempt?.[
-                      "attemptDuration" as keyof typeof multipleAttempt
-                    ],
+                    multipleAttempt?.attemptDuration.toString(),
                     true
                   )}
                 </span>
@@ -679,15 +656,11 @@ const PrimeModuleItem: React.FC<{
                   {GetTranslation("alm.mqa.reattempt", true)}
                 </span>
               </button>
-              {multipleAttempt[
-                "attemptDuration" as keyof typeof multipleAttempt
-              ] !== 0 && (
+              {multipleAttempt.attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
-                    multipleAttempt?.[
-                      "attemptDuration" as keyof typeof multipleAttempt
-                    ],
+                    multipleAttempt?.attemptDuration.toString(),
                     true
                   )}
                 </span>
@@ -734,15 +707,11 @@ const PrimeModuleItem: React.FC<{
                       true
                     )}
                   </span>
-                  {multipleAttempt[
-                    "attemptDuration" as keyof typeof multipleAttempt
-                  ] !== 0 && (
+                  {multipleAttempt.attemptDuration !== 0 && (
                     <span className={styles.attemptsDuration}>
                       {GetTranslationReplaced(
                         "alm.mqa.attemptDuration",
-                        multipleAttempt?.[
-                          "attemptDuration" as keyof typeof multipleAttempt
-                        ],
+                        multipleAttempt?.attemptDuration.toString(),
                         true
                       )}
                     </span>
@@ -759,20 +728,14 @@ const PrimeModuleItem: React.FC<{
               </span>
               <span className={styles.initialAttempts}>
                 {
-                  multipleAttempt?.[
-                    "maxAttemptCount" as keyof typeof multipleAttempt
-                  ]
+                  multipleAttempt?.maxAttemptCount
                 }
               </span>
-              {multipleAttempt[
-                "attemptDuration" as keyof typeof multipleAttempt
-              ] !== 0 && (
+              {multipleAttempt.attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
-                    multipleAttempt?.[
-                      "attemptDuration" as keyof typeof multipleAttempt
-                    ],
+                    multipleAttempt?.attemptDuration.toString(),
                     true
                   )}
                 </span>

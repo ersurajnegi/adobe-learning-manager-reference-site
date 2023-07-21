@@ -14,10 +14,6 @@ governing permissions and limitations under the License.
     width: 700px;
 }
 
-.overflowStyle {
-    overflow: unset;
-}
-
 @import "../../../styles/variables.css";
 .primeDialogHeaderContainer {
     width: auto;

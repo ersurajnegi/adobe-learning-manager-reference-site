@@ -171,9 +171,9 @@ const PrimeCommunityLinkPreview = (props: any) => {
     let iframelyApi;
     let loId = "";
     let sharedUrl = false;
+    const endPoint = new URL(getALMConfig().primeApiURL);
   
-    if (url.indexOf(getALMConfig().primeApiURL) == 0 &&
-        url.indexOf("app/learner") !== -1) {
+    if (endPoint.host.indexOf(firstLink.host) == 0 && firstLink.href.indexOf('app/learner')) {
           // For certification link
       if (url.indexOf("certificationId") !== -1) {
         const regex = "/certificationId=(\d+)/";

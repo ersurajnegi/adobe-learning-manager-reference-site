@@ -24,6 +24,8 @@ const PrimeTrainingOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
@@ -37,6 +39,8 @@ const PrimeTrainingOverview: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
     sendInstanceId,
     selectedCourses,
     isFlexible,
@@ -58,6 +62,8 @@ const PrimeTrainingOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 parentLoName={parentLoName}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 sendInstanceId={sendInstanceId}
                 selectedCourses={selectedCourses}
                 isFlexible={isFlexible}
@@ -76,6 +82,8 @@ const PrimeTrainingOverview: React.FC<{
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               parentLoName={parentLoName}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               sendInstanceId={sendInstanceId}
               selectedCourses={selectedCourses}
               isFlexible={isFlexible}

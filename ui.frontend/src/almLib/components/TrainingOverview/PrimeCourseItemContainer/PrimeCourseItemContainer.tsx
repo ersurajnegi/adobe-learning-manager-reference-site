@@ -48,6 +48,8 @@ const PrimeCourseItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
@@ -61,6 +63,8 @@ const PrimeCourseItemContainer: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
     sendInstanceId,
     selectedCourses,
     isFlexible,
@@ -222,15 +226,14 @@ const PrimeCourseItemContainer: React.FC<{
         training.id,
         name,
         false,
-        name,
+        training.enrollment.loInstance.localizedMetadata[0].name,
         contentModuleDuration
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <>
+  return (<>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
         !isFlexible) && (
         <li className={styles.container}>
@@ -330,6 +333,8 @@ const PrimeCourseItemContainer: React.FC<{
               downloadNotes={downloadNotes}
               sendNotesOnMail={sendNotesOnMail}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             />
           ) : null}
           {(!isFlexible ||
@@ -343,12 +348,11 @@ const PrimeCourseItemContainer: React.FC<{
               {noOfModules > 0 && isCollapsed && (
                 <span className={styles.count}>{noOfModules} Module</span>
               )}
-            </div>
+              </div>)}
+              </li>
           )}
-        </li>
-      )}
-    </>
-  );
-};
+          </>
+      );
+    }
 
 export default PrimeCourseItemContainer;

@@ -435,6 +435,7 @@ export const useTrainingPage = (
       isMultienrolled,
       note_id,
       note_position,
+      isResetRequired,
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining((prevState) => !prevState);
@@ -452,6 +453,7 @@ export const useTrainingPage = (
         isMultienrolled: isMultienrolled,
         note_id: note_id,
         note_position: note_position,
+        isResetRequired: isResetRequired,
       });
     },// eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId]

@@ -125,6 +125,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
+  timeBetweenAttemptEnabled: boolean;
   selectedInstanceInfo: Object;
   isFlexible: boolean;
 }> = ({
@@ -149,6 +150,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateRating,
   updateBookMark,
   waitlistPosition,
+  timeBetweenAttemptEnabled,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -1266,7 +1268,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const isButtonDisabled = () => {
-    return action === "start" && isFirstModuleCrOrVc();
+    return (
+      (action === "start" && isFirstModuleCrOrVc()) || timeBetweenAttemptEnabled
+    );
   };
 
   function flexLpButtonFunctionHandler() {

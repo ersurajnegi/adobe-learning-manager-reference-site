@@ -32,6 +32,8 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
@@ -45,6 +47,8 @@ const PrimeLPItemContainer: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled,
     parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
     sendInstanceId,
     selectedCourses,
     isFlexible,
@@ -105,6 +109,8 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
                   isFlexible={isFlexible}

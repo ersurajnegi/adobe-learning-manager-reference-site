@@ -155,6 +155,10 @@ const PrimeTrainingPage = (props: any) => {
     state.fileUpload.uploadProgress
   );
 
+
+  const [timeBetweenAttemptEnabled, setTimeBetweenAttemptEnabled] =
+    useState(false);
+
   const [showAll, setShowAll] = useState(true);
   const [selectedCourses, setSelectedCourses] = useState({} as any);
 
@@ -545,6 +549,8 @@ const PrimeTrainingPage = (props: any) => {
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -556,6 +562,8 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   isPartOfLP={loType === CERTIFICATION}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
                   isFlexible={isFlexible}
@@ -624,6 +632,10 @@ const PrimeTrainingPage = (props: any) => {
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
                         parentLoName={loName}
+                        setTimeBetweenAttemptEnabled={
+                          setTimeBetweenAttemptEnabled
+                        }
+                        timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                         sendInstanceId={sendInstanceId}
                         selectedCourses={selectedCourses}
                         isFlexible={isFlexible}
@@ -654,9 +666,11 @@ const PrimeTrainingPage = (props: any) => {
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 selectedInstanceInfo={selectedInstanceInfo}
                 flexLpEnrollHandler={flexLpEnrollHandler}
                 isFlexible={isFlexible}
+
               />
             </div>
           </div>

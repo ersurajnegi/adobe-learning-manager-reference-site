@@ -70,16 +70,18 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   };
 
   const checkTextCount = () => {
-    const currentInputLength = characterCount;
-    if (currentInputLength > 0) {
-      if (typeof props.enablePrimaryAction === "function") {
-        ref.current.state.value.trim() !== ""
-          ? props.enablePrimaryAction()
-          : props.disablePrimaryAction();
-      }
-    } else {
-      if (typeof props.disablePrimaryAction === "function") {
-        props.disablePrimaryAction();
+    if (ref.current && typeof ref.current.state !== 'undefined' && typeof ref.current.state.value !== 'undefined') {
+      const currentInputLength = stripHtmlTags(ref.current.state.value).length;
+      if (currentInputLength > 0) {
+        if (typeof props.enablePrimaryAction === "function") {
+          ref.current.state.value.trim() !== ""
+            ? props.enablePrimaryAction()
+            : props.disablePrimaryAction();
+        }
+      } else {
+        if (typeof props.disablePrimaryAction === "function") {
+          props.disablePrimaryAction();
+        }
       }
     }
   };
@@ -97,9 +99,6 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     const charCount = stripHtmlTags(value).length;
     setUserInputText(value);
     setCharacterCount(charCount);
-    if (ref.current) {
-      ref.current.state.value = value;
-    }
     const charRemainingCount =
       objectTextLimit < charCount ? 0 : objectTextLimit - charCount;
     setCharactersRemaining(charRemainingCount);
@@ -111,10 +110,6 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     div.innerHTML = html;
     return div.textContent || div.innerText || "";
   };
-
-  useEffect(() => {
-    handleEditorTextChange(ref.current?.state?.value);
-  }, [ref.current?.state?.value]);
 
   const toolbarOptions = props.concisedToolbarOptions
     ? [

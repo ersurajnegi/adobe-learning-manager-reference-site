@@ -158,6 +158,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         }
         .ql-tooltip {
           display:flex;
+          position:fixed !important;
         }
       `}</style>
         {props.primaryActionHandler && (

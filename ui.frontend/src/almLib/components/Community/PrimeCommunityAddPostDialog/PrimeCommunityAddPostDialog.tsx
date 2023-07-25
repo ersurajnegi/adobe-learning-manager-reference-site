@@ -118,13 +118,13 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   };
 
   const savePostHandler = (close: any) => {
-    if (ref.current.state.value === "") {
+    if (ref.current.value === "") {
       return;
     }
     if (typeof props.saveHandler === "function") {
       props.saveHandler(
         close,
-        ref.current.state.value,
+        ref.current.value,
         postingType,
         resource,
         isResourceModified,

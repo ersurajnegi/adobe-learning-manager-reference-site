@@ -53,7 +53,7 @@ const PrimeCommunityObjectBody = (props: any) => {
   };
 
   const getFormattedDescription = (description: string) => {
-    if (description !== "") {
+    if (description && description !== "") {
       description = linkifyHtml(description);
       description = description.replace(
         /<a\b/g,

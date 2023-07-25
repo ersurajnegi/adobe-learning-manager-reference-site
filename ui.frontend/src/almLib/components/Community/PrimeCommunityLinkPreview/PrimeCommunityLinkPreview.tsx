@@ -193,7 +193,7 @@ const PrimeCommunityLinkPreview = (props: any) => {
       iframelyApi = `${getALMConfig().primeApiURL}/learningObjects/${loId}`;
       sharedUrl = true;
     } else {
-      iframelyApi = `${getALMConfig().primeApiURL}/api/iframely/oembed?url=${url}`;
+      iframelyApi = `${getALMConfig().almBaseURL}/api/iframely/oembed?url=${url}`;
     }
   
     try {

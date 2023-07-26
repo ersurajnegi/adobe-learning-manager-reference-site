@@ -105,28 +105,18 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
       const charRemainingCount =
         objectTextLimit < charCount ? 0 : objectTextLimit - charCount;
       setCharactersRemaining(charRemainingCount);
-      processInput();
-    }
-    else {
-      setUserInputText(userInputText);
-      setCharacterCount(objectTextLimit);
-      setCharactersRemaining(0);
-      processInput();
       
     }
+    else {
+      const quillEditor = ref.current.getEditor();
+      quillEditor.history.undo();
+      setUserInputText(userInputText);
+      setCharacterCount(characterCount);
+      setCharactersRemaining(charactersRemaining);
+    }
+    processInput();
   };
 
-  // handling max character limit
-  const handleKeyPress = (event: React.KeyboardEvent) => {
-    const charCount = stripHtmlTags(ref.current.getEditorContents()).length;
-  
-    // Check if the event is coming from the ReactQuill editor
-    if (event.target instanceof HTMLElement && event.target.closest(".ql-editor")) {
-      if (charCount >= objectTextLimit) {
-        event.preventDefault();
-      }
-    }
-  };
 
   
   const stripHtmlTags = (html: string) => {
@@ -162,7 +152,6 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         <ReactQuill
           value={userInputText}
           onChange={handleEditorTextChange}
-          onKeyPress={handleKeyPress}
           className={styles.primePostObjectInput}
           placeholder={props.inputPlaceholder}
           modules={{

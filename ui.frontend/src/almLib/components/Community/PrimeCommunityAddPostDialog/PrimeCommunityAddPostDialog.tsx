@@ -46,7 +46,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   const [pollTypeSelected, setPollTypeSelected] = useState(false);
 
   const isInputFilled = () => {
-    return ref?.current?.state.value?.trim() !== "" ? true : false;
+    return ref?.current?.value?.trim() !== "" ? true : false;
   };
 
   const [saveEnabled, setSaveEnabled] = useState(isInputFilled());
@@ -258,7 +258,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
           </button>
         </div>
       </Heading>
-      <Content UNSAFE_className={styles.overflowStyle}>
+      <Content UNSAFE_className={styles.primeOverflowStyle}>
         <PrimeCommunityObjectInput
           ref={ref}
           inputPlaceholder={formatMessage({

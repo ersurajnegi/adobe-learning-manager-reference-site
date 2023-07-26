@@ -28,7 +28,9 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   const [showLinkPreview, setShowLinkPreview] = useState(false);
   // const [ showLoLinkPreview, setShowLoLinkPreview ] = useState(false);
   const firstRun = useRef(true);
-  const [userInputText, setUserInputText] = useState("");
+  const [userInputText, setUserInputText] = useState(
+    props.defaultValue ? props.defaultValue : ""
+  );
   const [characterCount, setCharacterCount] = useState(0);
 
   const exitActions = () => {
@@ -70,11 +72,11 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   };
 
   const checkTextCount = () => {
-    if (ref.current && typeof ref.current.state !== 'undefined' && typeof ref.current.state.value !== 'undefined') {
-      const currentInputLength = stripHtmlTags(ref.current.state.value).length;
+    if (ref.current && typeof ref.current.value !== 'undefined') {
+      const currentInputLength = stripHtmlTags(ref.current.value).length;
       if (currentInputLength > 0) {
         if (typeof props.enablePrimaryAction === "function") {
-          ref.current.state.value.trim() !== ""
+          ref.current.value.trim() !== ""
             ? props.enablePrimaryAction()
             : props.disablePrimaryAction();
         }
@@ -97,14 +99,36 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
 
   const handleEditorTextChange = (value: string) => {
     const charCount = stripHtmlTags(value).length;
-    setUserInputText(value);
-    setCharacterCount(charCount);
-    const charRemainingCount =
-      objectTextLimit < charCount ? 0 : objectTextLimit - charCount;
-    setCharactersRemaining(charRemainingCount);
-    processInput();
+    if (charCount <= objectTextLimit) {
+      setUserInputText(value);
+      setCharacterCount(charCount);
+      const charRemainingCount =
+        objectTextLimit < charCount ? 0 : objectTextLimit - charCount;
+      setCharactersRemaining(charRemainingCount);
+      processInput();
+    }
+    else {
+      setUserInputText(userInputText);
+      setCharacterCount(objectTextLimit);
+      setCharactersRemaining(0);
+      processInput();
+      
+    }
   };
 
+  // handling max character limit
+  const handleKeyPress = (event: React.KeyboardEvent) => {
+    const charCount = stripHtmlTags(ref.current.getEditorContents()).length;
+  
+    // Check if the event is coming from the ReactQuill editor
+    if (event.target instanceof HTMLElement && event.target.closest(".ql-editor")) {
+      if (charCount >= objectTextLimit) {
+        event.preventDefault();
+      }
+    }
+  };
+
+  
   const stripHtmlTags = (html: string) => {
     const div = document.createElement("div");
     div.innerHTML = html;
@@ -136,11 +160,10 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     <>
       <div className={styles.primePostObjectWrapper}>
         <ReactQuill
-          value={
-            userInputText || (props.defaultValue ? props.defaultValue : "")
-          }
+          value={userInputText}
           onChange={handleEditorTextChange}
-          className={`ql-editor ql-blank ${styles.primePostObjectInput}`}
+          onKeyPress={handleKeyPress}
+          className={styles.primePostObjectInput}
           placeholder={props.inputPlaceholder}
           modules={{
             toolbar: toolbarOptions,
@@ -151,17 +174,30 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         .ql-toolbar.ql-snow .ql-formats {
           margin-right: 10px;
         }
+       
         .ql-editor a {
           text-decoration: none !important;
           cursor: pointer;
           width: fit-content;
+          
         }
         .ql-tooltip {
           display:flex;
-          position:fixed !important;
           z-index:2000;
+          position:fixed !important;
         }
+        .ql-container.ql-snow {
+          max-height: 500px;
+          overflow-y: scroll;
+         }
       `}</style>
+       <div className={styles.primeTextAreaCountRemaining}>
+          {charactersRemaining}{" "}
+          {formatMessage({
+            id: "alm.community.post.charactersLeft",
+            defaultMessage: "characters left",
+          })}
+        </div>
         {props.primaryActionHandler && (
           <button
             className={styles.primeSaveObjectButton}
@@ -178,13 +214,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
             <Cancel UNSAFE_className={styles.postActionSvg} />
           </button>
         )}
-        <div className={styles.primeTextAreaCountRemaining}>
-          {charactersRemaining}{" "}
-          {formatMessage({
-            id: "alm.community.post.charactersLeft",
-            defaultMessage: "characters left",
-          })}
-        </div>
+       
       </div>
       <div className={styles.primePreviewImage}>
         <PrimeCommunityLinkPreview

@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 .primeConfirmationDialog {
     z-index: 2;
-    width: 700px;
+    width: 600px;
+    max-height: 600px;
 }
 
 @import "../../../styles/variables.css";
@@ -157,8 +158,4 @@ governing permissions and limitations under the License.
 
 .button{
     margin-right: 10px;
-}
-
-.primeOverflowStyle {
-    overflow-y: visible;
 }

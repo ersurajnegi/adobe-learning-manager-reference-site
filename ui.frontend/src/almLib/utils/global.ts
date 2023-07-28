@@ -10,9 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeAccount, PrimeExtension } from "../models/PrimeModels";
+import { PrimeAccount, PrimeExtension, PrimeLearningObject, PrimeLearningObjectResource } from "../models/PrimeModels";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { convertUrlToEmber } from "./urlConv";
+import { RestAdapter } from "./restAdapter";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
@@ -61,6 +62,7 @@ export interface PrimeConfig {
   hideBackButton: boolean;
   hideSearchInput: boolean;
   handleShareExternally: boolean;
+  handleLinkedInContentExternally: boolean;
   useConfigLocale: boolean;
 }
 
@@ -317,7 +319,6 @@ export function getPageAttributes(
   }
 }
 
-
 export function isScreenBelowDesktop() {
   return window.innerWidth <= 992;
 }
@@ -358,4 +359,19 @@ export function addHttpsToHref(htmlString: string): string {
   });
 
   return modifiedHTML;
+}
+
+export const launchContentUrlInNewWindow = async (training: PrimeLearningObject, module: PrimeLearningObjectResource) => {
+  let res: any = await RestAdapter.ajax({
+    url: getALMConfig().almBaseURL + `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
+    method: "GET",
+  });
+  const linkedInUrl = res && JSON.parse(res).location;
+  if (linkedInUrl) {
+    window.open(linkedInUrl, '_blank')
+  }
+};
+
+export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
+  return training?.authorNames?.some((author: string) => author.toLowerCase() === 'linkedin learning');
 }

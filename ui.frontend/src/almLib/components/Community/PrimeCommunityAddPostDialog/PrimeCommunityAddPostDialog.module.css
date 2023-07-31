@@ -11,8 +11,7 @@ governing permissions and limitations under the License.
 */
 .primeConfirmationDialog {
     z-index: 2;
-    width: 600px;
-    max-height: 600px;
+    width: 700px;
 }
 
 @import "../../../styles/variables.css";
@@ -142,6 +141,9 @@ governing permissions and limitations under the License.
         margin-top: -5px;
         margin-left: -10px;
     }
+    .primeConfirmationDialog {
+        max-height: 500px;
+    }
 }
 
 .primeCommunityRemoveOption {
@@ -158,4 +160,8 @@ governing permissions and limitations under the License.
 
 .button{
     margin-right: 10px;
+}
+
+.primeOverflowStyle {
+    max-height: inherit;
 }

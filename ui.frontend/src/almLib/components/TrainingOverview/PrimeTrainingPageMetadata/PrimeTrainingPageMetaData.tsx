@@ -121,6 +121,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
+  setActiveExtension: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -140,6 +141,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateRating,
   updateBookMark,
   waitlistPosition,
+  setActiveExtension,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -355,12 +357,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     };
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      instanceEnrollList: instanceEnrollList
+      instanceEnrollList: instanceEnrollList,
     });
   };
 
   const enrollmentClickHandler = async () => {
     try {
+      //put extension code here
+      if (1 == 1) {
+        setActiveExtension({});
+        return;
+      }
+
       const newEnrollment = await enrollmentHandler({
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
@@ -672,16 +680,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     return displayResource;
   };
 
-  // Job aids not supported in non-logged 
+  // Job aids not supported in non-logged
   const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
 
-  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlinePassed(trainingInstance) : false;
+  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
+    ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
+    : false;
 
   const canUnenroll =
-    ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-      isPendingApproval);
+    (enrollment &&
+      training.unenrollmentAllowed &&
+      !(enrollment?.progressPercent === 100)) ||
+    isPendingApproval;
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;

@@ -319,17 +319,8 @@ export interface PrimeJob {
   jobType: string;
   nextPayload: object;
   payload: object;
-  status: PrimeStatus;
+  status: object;
   type: string;
-}
-
-export interface PrimeStatus {
-  code: string
-  data: PrimeUrl
-}
-
-export interface PrimeUrl {
-  s3Url: string
 }
 
 export interface PrimeLearnerAttemptInfo {
@@ -441,21 +432,6 @@ export interface PrimeLearningObjectInstanceEnrollment {
   loResourceGrades: PrimeLearningObjectResourceGrade[];
 }
 
-export interface MultipleAttempt {
-  attemptDuration: number;
-  attemptEndCriteria: string;
-  infiniteAttempts: boolean;
-  maxAttemptCount: number;
-  stopAttemptOnSuccessfulComplete: boolean;
-  timeBetweenAttempts: number;
-}
-
-export interface LearnerAttemptInfo{
-  attemptsFinishedCount: number;
-  currentAttemptNumber: number;
-  lastAttemptEndTime: string;
-}
-
 export interface PrimeLearningObjectResource {
   id: string;
   _transient: any;
@@ -471,9 +447,9 @@ export interface PrimeLearningObjectResource {
   submissionUrl: string;
   type: string;
   version: number;
-  learnerAttemptInfo: LearnerAttemptInfo;
+  learnerAttemptInfo: object;
   localizedMetadata: PrimeLocalizationMetadata[];
-  multipleAttempt: MultipleAttempt;
+  multipleAttempt: object;
   learningObject: PrimeLearningObject;
   loInstance: PrimeLearningObjectInstance;
   resources: PrimeResource[];

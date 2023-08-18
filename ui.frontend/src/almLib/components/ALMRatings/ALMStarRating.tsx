@@ -59,8 +59,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
         setNumEmptyStars(numEmptyStars - Math.floor(avgRating) - halfStar);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps 
-  }, [avgRating, ratingGiven ]);
+  }, [avgRating, ratingGiven]);
 
   useEffect(() => {
     const template = [];

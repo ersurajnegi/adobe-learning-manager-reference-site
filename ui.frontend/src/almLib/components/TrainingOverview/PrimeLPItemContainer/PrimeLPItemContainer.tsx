@@ -18,6 +18,7 @@ import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
 } from "../../../models";
+import { getALMConfig } from "../../../utils/global";
 import { filterTrainingInstance } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
@@ -32,11 +33,6 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
-  setTimeBetweenAttemptEnabled: Function;
-  timeBetweenAttemptEnabled: boolean;
-  sendInstanceId: Function;
-  selectedCourses: Object;
-  isFlexible: boolean;
 }> = (props) => {
   const {
     training,
@@ -46,12 +42,7 @@ const PrimeLPItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
-    parentLoName,
-    setTimeBetweenAttemptEnabled,
-    timeBetweenAttemptEnabled,
-    sendInstanceId,
-    selectedCourses,
-    isFlexible,
+    parentLoName
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -88,7 +79,6 @@ const PrimeLPItemContainer: React.FC<{
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
-        isFlexible={isFlexible}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -109,11 +99,6 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
-                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                  sendInstanceId={sendInstanceId}
-                  selectedCourses={selectedCourses}
-                  isFlexible={isFlexible}
                 ></PrimeCourseItemContainer>
               </div>
             );

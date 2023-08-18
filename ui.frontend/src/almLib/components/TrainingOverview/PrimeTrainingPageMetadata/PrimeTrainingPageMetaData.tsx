@@ -1098,7 +1098,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
-    //if LP has resources don't render resources from child lp
+    //if parent LP has resources don't render resources from child lp
     if (training?.supplementaryResources?.length) {
       return;
     }

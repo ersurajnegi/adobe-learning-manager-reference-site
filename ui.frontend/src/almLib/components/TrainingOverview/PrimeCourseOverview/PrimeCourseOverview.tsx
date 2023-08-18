@@ -47,8 +47,6 @@ const PrimeCourseOverview: React.FC<{
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
   lastPlayingLoResourceId: String;
-  setTimeBetweenAttemptEnabled: Function;
-  timeBetweenAttemptEnabled: boolean;
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -84,9 +82,7 @@ const PrimeCourseOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId,
-    setTimeBetweenAttemptEnabled,
-    timeBetweenAttemptEnabled,
+    lastPlayingLoResourceId
   } = props;
 
   const { locale } = useIntl();
@@ -217,8 +213,6 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
-                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               ></PrimeModuleList>
             </>
           )}
@@ -246,8 +240,6 @@ const PrimeCourseOverview: React.FC<{
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
-            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -261,8 +253,6 @@ const PrimeCourseOverview: React.FC<{
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
-              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             ></PrimeModuleList>
           </Item>
         )}

@@ -69,7 +69,7 @@ import {
 } from "../../../utils/native-extensibility";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
-import { ALMIframeDialog } from "../../Common/ALMIframeDialog";
+import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
 import { useAccount } from "../../../hooks";
 import { PrimeExtension } from "../../../models";
 
@@ -630,7 +630,7 @@ const PrimeTrainingPage = (props: any) => {
           </div>
         </div>
         {activeExtension && extensionAppIframeUrl?.length ? (
-          <ALMIframeDialog
+          <ALMExtensionIframeDialog
             href={extensionAppIframeUrl}
             classes="extensionDialog"
             onClose={iframeCloseHandler}
@@ -638,7 +638,8 @@ const PrimeTrainingPage = (props: any) => {
             action={InvocationType.LEARNER_ENROLL}
             width={`${activeExtension.width}`}
             height={`${activeExtension.height}`}
-          ></ALMIframeDialog>
+            extension={activeExtension}
+          ></ALMExtensionIframeDialog>
         ) : (
           ""
         )}

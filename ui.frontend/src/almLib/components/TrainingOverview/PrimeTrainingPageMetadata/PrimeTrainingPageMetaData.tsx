@@ -248,7 +248,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
 
   useEffect(() => {
-    const doesLoHaveOverviewExt = async () => {
+    const getLoHaveOverviewExt = async () => {
       const account = await getALMAccount();
       if (account) {
         const extension = getExtension(
@@ -259,8 +259,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         extension && setOverviewExtension(extension);
       }
     };
-    doesLoHaveOverviewExt();
-  }, [training, trainingInstance]);
+    getLoHaveOverviewExt();
+  }, [training]);
   const completionDeadline = trainingInstance.completionDeadline;
   const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
   const enrollmentDeadline = trainingInstance.enrollmentDeadline;
@@ -1167,7 +1167,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return action === "start" && isFirstModuleCrOrVc();
   };
 
-  const extensionName = useMemo(() => {
+  const extensionLocalizedMetadata = useMemo(() => {
     if (!overviewExtension) {
       return {} as any;
     }
@@ -1175,7 +1175,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       overviewExtension.localizedMetadata,
       locale
     );
-  }, [overviewExtension]);
+  }, [overviewExtension, locale]);
 
   const handleExtensionClick = (extension: PrimeExtension) => {
     setActiveExtension(extension);
@@ -1642,7 +1642,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   className={styles.allInstances}
                   onClick={() => handleExtensionClick(overviewExtension)}
                 >
-                  {extensionName.label}
+                  {extensionLocalizedMetadata?.label}
                 </a>
               </div>
             </div>

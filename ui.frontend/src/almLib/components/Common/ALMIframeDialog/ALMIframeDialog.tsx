@@ -34,12 +34,20 @@ import {
   DialogContainer,
 } from "@adobe/react-spectrum";
 import {
-  InvocationPoint,
+  InvocationType,
   getParsedJwt,
 } from "../../../utils/native-extensibility";
 
-const ALMIframeDialog = (props: any) => {
-  const { onClose, href, classes, action, onProceed } = props;
+const ALMIframeDialog: React.FC<{
+  onClose: Function;
+  href: string;
+  classes: string;
+  action: string;
+  onProceed: Function;
+  width?: string;
+  height?: string;
+}> = (props: any) => {
+  const { onClose, href, classes, action, onProceed, width, height } = props;
   const showDialog = useRef(false);
 
   useEffect(() => {
@@ -47,27 +55,36 @@ const ALMIframeDialog = (props: any) => {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
+      const dialog = document.getElementsByClassName("extensionDialog")[0];
+      const parentElement = (dialog as HTMLElement)
+        .parentElement as HTMLElement;
+      if (width && height && parentElement) {
+        parentElement.style.width = `${width}%`;
+        parentElement.style.maxWidth = `${width}%`;
+        parentElement.style.height = `${height}%`;
+        parentElement.style.maxHeight = `${height}%`;
+      }
     }
-    const dialog = document.getElementsByClassName("extensionDialog")[0];
-    ((dialog as HTMLElement).parentElement as HTMLElement).style.width = "50%";
-    ((dialog as HTMLElement).parentElement as HTMLElement).style.height = "50%";
   }, [showDialog, props]);
 
   useEffect(() => {
     const handleMessageFromIframe = (event: any) => {
-      if (event.data && event.data.extToken) {
-        const tokenObject = getParsedJwt(event.data.extToken);
-        if (
-          tokenObject &&
-          tokenObject.invokePoint === InvocationPoint.LEARNER_ENROLL
-        ) {
-          if (tokenObject.extResult == 1) {
-            showDialog.current = false;
-            onProceed(event.data.extToken);
-            return;
+      if (event.data && event.data.type === "ALM_EXTENSION_APP") {
+        if (event.data.token) {
+          const tokenObject = getParsedJwt(event.data.extToken);
+          if (
+            tokenObject &&
+            tokenObject.invokePoint === InvocationType.LEARNER_ENROLL
+          ) {
+            if (tokenObject.extResult == 1) {
+              showDialog.current = false;
+              onProceed(event.data.extToken);
+              return;
+            }
+            hideDialog(tokenObject.extError);
           }
-          hideDialog();
         }
+        hideDialog();
       }
     };
 
@@ -78,9 +95,11 @@ const ALMIframeDialog = (props: any) => {
     };
   }, []);
 
-  const hideDialog = () => {
+  const hideDialog = (message = "") => {
     showDialog.current = false;
-    onClose();
+    setTimeout(() => {
+      typeof onClose === "function" && onClose(message);
+    }, 0);
   };
   return (
     <Provider theme={lightTheme} colorScheme={"light"}>

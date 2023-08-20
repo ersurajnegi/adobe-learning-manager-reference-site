@@ -1,4 +1,16 @@
+import { PrimeExtension, PrimeExtensionOverride, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
+import { CERTIFICATION, COURSE, LEARNING_PROGRAM, SELF_ENROLL } from "./constants";
 import { getWindowObject } from "./global";
+
+export enum EXTENSION_LAUNCH_TYPE {
+    NEW_TAB = 'NEW_TAB',
+    IN_APP = 'IN_APP',
+    SAME_TAB = 'SAME_TAB'
+}
+export enum EXTENSION_SCOPE_TYPE {
+    ALL = 'ALL',
+    SELECTED = 'SELECTED'
+}
 
 export function openExtensionInSameTab(
     url: string,
@@ -34,7 +46,7 @@ export function removeExtraQPFromExtension() {
 }
 
 
-export enum InvocationPoint {
+export enum InvocationType {
     LEARNER_ENROLL = 'LEARNER_ENROLL',
     LEARNER_OVERVIEW = 'LEARNER_OVERVIEW',
     LEARNER_INSTANCE_ROW = 'LEARNER_INSTANCE_ROW',
@@ -60,63 +72,74 @@ export function getParsedJwt(token: string) {
     }
 }
 
-export function openExtensionInIframe(
-    props: any
+
+export function getExtensionWithinvocationType(
+    extensions: PrimeExtension[] = [],
+    invocationType: string,
+    scope = EXTENSION_SCOPE_TYPE.ALL,
 ) {
-    const closeIframe = (event: MessageEvent) => {
-        if (event.data === "status:close") {
-            getWindowObject().removeEventListener("message", closeIframe);
-            props.callBackFn && typeof props.callBackFn == "function" && props.callBackFn();
-            cleanUp();
-        }
-    };
-    getWindowObject().addEventListener("message", closeIframe, false);
-    //   const playeURL: string = GetPlayerURl(props.trainingId, props.moduleId, props.instanceId, props.isMultienrolled, props.note_id, props.note_position);
-    const iframeUrl = getExtensionAppUrl(props.url, props.params);
-    cleanUp();
-    const overlay = document.createElement("div");
-    overlay.id = "primeOverlay";
-    // overlay.style.display = "grid";
-    // overlay.style.position = "fixed";
-    // overlay.style.width = "100%";
-    // overlay.style.height = "100%";
-    // overlay.style.top = "0";
-    // overlay.style.left = "0";
-    // overlay.style.right = "0";
-    // overlay.style.bottom = "0";
-    // overlay.style.backgroundColor = "#0006";
-    // overlay.style.zIndex = "100";
-    document.body.appendChild(overlay);
-    document.body.style.overflow = "hidden";
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "flex";
-    iframe.src = iframeUrl.href;
-    iframe.id = "extension_iframe";
-    iframe.name = "extension_iframe";
-    iframe.className = "extension_iframe";
-    iframe.setAttribute("allowtransparency", "true");
-    iframe.setAttribute("webkitallowfullscreen", "true");
-    iframe.setAttribute("mozallowfullscreen", "true");
-    iframe.setAttribute("msallowfullscreen", "true");
-    iframe.setAttribute("allowfullscreen", "true");
-    iframe.width = "50%";
-    iframe.height = "50%";
-    // iframe.style.margin = "auto";
-    // iframe.style.border = "none";
-    overlay.appendChild(iframe);
+    if (extensions && extensions.length === 0) {
+        return;
+    }
+    return extensions.find((extension: PrimeExtension) => {
+        return extension.invocationType === invocationType
+            && extension.defaultScope === scope;
+    });
 }
 
+export function getExtension(
+    extensions: PrimeExtension[] = [],
+    associatedExtension: PrimeExtensionOverride[] | undefined,
+    invocationType: string,
+    scope = EXTENSION_SCOPE_TYPE.ALL,
+) {
+    //LO override extenstion not present -> get from account scope="all" and invocation Type -- Do Nothing
+    if (!associatedExtension || associatedExtension.length === 0) {
+        return getExtensionWithinvocationType(extensions, invocationType, scope);
+    }
 
-function cleanUp() {
-    const overlay = document.getElementById("primeOverlay") as HTMLElement;
-    const iframe = document.getElementById("extension_iframe") as HTMLIFrameElement;
-    if (iframe) {
-        iframe.src = "about:blank";
-        iframe.remove();
+    const overrideExtensionsWithScope = associatedExtension.filter((extension: PrimeExtensionOverride) => extension.scope === 'true');
+
+    //lo override extension id present -> then check for lo override -> scope = false -> DO NOTHING
+    if (overrideExtensionsWithScope.length === 0) {
+        return;
     }
-    if (overlay) {
-        overlay.style.display = "none";
-        overlay.remove();
+    //lo override extension id  present-> then check for lo override -> scope = true -> USE extension
+    let overrideExtensionsWithScopeObject: { [x: string]: PrimeExtensionOverride; } = {};
+    overrideExtensionsWithScope.forEach((extension: PrimeExtensionOverride) => {
+        overrideExtensionsWithScopeObject[extension.id] = extension;
+    });
+
+
+    return extensions.find((extension: PrimeExtension) => {
+        return overrideExtensionsWithScopeObject[extension.id]
+            && extension.invocationType === invocationType
+            && extension.defaultScope === scope;
+    });
+}
+
+export function getExtensionWithId(
+    extensions: PrimeExtension[] = [],
+    extensionId: string
+) {
+    if (extensions && extensions.length === 0) {
+        return;
     }
-    document.body.style.overflow = "hidden scroll";
+    return extensions.find((extension: any) => {
+        return extension.invocationType === extensionId;
+    });
+}
+
+export function isExtensionAllowed(
+    lo: PrimeLearningObject,
+    loInstance: PrimeLearningObjectInstance
+): boolean {
+    if (
+        (lo.loType === COURSE && lo.enrollmentType !== SELF_ENROLL)
+        || (lo.loType === CERTIFICATION && loInstance?.validity)
+        || lo.loType === LEARNING_PROGRAM && lo.enrollmentType !== SELF_ENROLL) {
+        return false;
+    }
+
+    return true;
 }

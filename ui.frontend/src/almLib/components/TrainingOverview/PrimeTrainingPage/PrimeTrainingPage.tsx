@@ -59,19 +59,23 @@ import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
 import styles from "./PrimeTrainingPage.module.css";
 import {
+  EXTENSION_LAUNCH_TYPE,
   getExtensionAppUrl,
   getParsedJwt,
-  InvocationPoint,
-  openExtensionInIframe,
+  InvocationType,
+  openExtensionInNewTab,
   openExtensionInSameTab,
   removeExtraQPFromExtension,
 } from "../../../utils/native-extensibility";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { ALMIframeDialog } from "../../Common/ALMIframeDialog";
+import { useAccount } from "../../../hooks";
+import { PrimeExtension } from "../../../models";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
+  const { account } = useAccount();
   let trainingOverviewPath = config.trainingOverviewPath;
 
   let pathParams = getPathParams(trainingOverviewPath, [
@@ -80,7 +84,7 @@ const PrimeTrainingPage = (props: any) => {
   ]);
   let trainingId = pathParams[TRAINING_ID_STR];
   let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
-
+  const { formatMessage, locale } = useIntl();
   const {
     name,
     description,
@@ -119,35 +123,42 @@ const PrimeTrainingPage = (props: any) => {
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
   const [almAlert] = useAlert();
   //extesnion APP
-  const [activeExtension, setActiveExtension] = useState(null);
+  const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
 
   useEffect(() => {
-    async function handlExtensionApp() {
+    async function handleExtensionApp() {
       if (activeExtension) {
-        // if (this.checkIfExtensionAppNeedsToBeOpened(course)) {
         const userResponse = await getALMUser();
         const userId = userResponse?.user?.id;
-        let requestObj = {
-          callbackUrl: encodeURIComponent(window.location.href),
-          invokePoint: InvocationPoint.LEARNER_ENROLL,
+        let requestObj: any = {
+          userId,
           loId: training?.id,
           loInstanceId: trainingInstance?.id,
-          userId,
+          authToken: getALMObject().getAccessToken(),
+          locale,
+          invokePoint: activeExtension.invocationType,
         };
+        if (activeExtension.invocationType === InvocationType.LEARNER_ENROLL) {
+          requestObj.callbackUrl = encodeURIComponent(window.location.href);
+        }
 
-        // const url = getExtensionAppUrl(
-        //   "https://js-9tj2h3.stackblitz.io",
-        //   requestObj
-        // );
-
-        // setExtensionAppIframeUrl(url.href);
-
-        openExtensionInSameTab("https://js-c8xnyn.stackblitz.io/", requestObj);
+        if (activeExtension.launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+          const url = getExtensionAppUrl(activeExtension.url, requestObj);
+          setExtensionAppIframeUrl(url.href);
+        } else if (
+          activeExtension.launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB
+        ) {
+          openExtensionInSameTab(activeExtension.url, requestObj);
+        } else if (
+          activeExtension.launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB
+        ) {
+          openExtensionInNewTab(activeExtension.url, requestObj);
+          setActiveExtension(undefined);
+        }
       }
-      // }
     }
-    handlExtensionApp();
+    handleExtensionApp();
   }, [activeExtension, training?.id, trainingInstance?.id]);
 
   useEffect(() => {
@@ -160,15 +171,18 @@ const PrimeTrainingPage = (props: any) => {
           const tokenObject = getParsedJwt(queryParams?.extToken);
           if (
             tokenObject &&
-            tokenObject.invokePoint === InvocationPoint.LEARNER_ENROLL
+            tokenObject.invokePoint === InvocationType.LEARNER_ENROLL
           ) {
-            if (tokenObject.extResult == 1) {
-              enrollmentHandler();
-              return;
-            }
-            almAlert(true, tokenObject?.extError, AlertType.error);
+            tokenObject.extResult == 1
+              ? enrollmentHandler()
+              : almAlert(
+                  true,
+                  `${GetTranslation("alm.enrollment.failed.for.extension")} ${
+                    tokenObject?.extError || ""
+                  }`,
+                  AlertType.error
+                );
           }
-          almAlert(true, "Something went wrong", AlertType.error);
         }
       }, 0);
     }
@@ -204,7 +218,6 @@ const PrimeTrainingPage = (props: any) => {
     }
   }, [training?.id]);
 
-  const { formatMessage, locale } = useIntl();
   const loName = name;
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
@@ -347,14 +360,22 @@ const PrimeTrainingPage = (props: any) => {
 
   const iframeCloseHandler = (event: any) => {
     setExtensionAppIframeUrl("");
-    if (event) {
-      almAlert(true, "Some Error Occured!!", AlertType.error);
+    setActiveExtension(undefined);
+    if (event && typeof event === "string") {
+      almAlert(
+        true,
+        `${formatMessage({
+          id: "alm.enrollment.failed.for.extension",
+        })} ${event}`,
+        AlertType.error
+      );
     }
   };
 
   const iframeProceedHandler = (token: string) => {
     enrollmentHandler();
     setExtensionAppIframeUrl("");
+    setActiveExtension(undefined);
   };
 
   const showCertProof = () => {
@@ -608,14 +629,18 @@ const PrimeTrainingPage = (props: any) => {
             </div>
           </div>
         </div>
-        {activeExtension && extensionAppIframeUrl?.length && (
+        {activeExtension && extensionAppIframeUrl?.length ? (
           <ALMIframeDialog
             href={extensionAppIframeUrl}
             classes="extensionDialog"
             onClose={iframeCloseHandler}
             onProceed={iframeProceedHandler}
-            action={InvocationPoint.LEARNER_ENROLL}
+            action={InvocationType.LEARNER_ENROLL}
+            width={`${activeExtension.width}`}
+            height={`${activeExtension.height}`}
           ></ALMIframeDialog>
+        ) : (
+          ""
         )}
       </Provider>
     </ALMErrorBoundary>

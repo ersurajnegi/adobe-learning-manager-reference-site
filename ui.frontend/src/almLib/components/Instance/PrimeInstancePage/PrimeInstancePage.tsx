@@ -234,17 +234,15 @@ const PrimeInstancePage = () => {
       locale,
       invokePoint: loInstanceExtension.invocationType,
     };
-
-    if (loInstanceExtension.launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+    const launchType = loInstanceExtension.launchType;
+    if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
       const url = getExtensionAppUrl(loInstanceExtension.url, requestObj);
       setExtensionAppIframeUrl(url.href);
-    } else if (
-      loInstanceExtension.launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB
-    ) {
+    } else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {
       openExtensionInNewTab(loInstanceExtension.url, requestObj);
     }
   };
-  const iframeCloseHandler = (event: any) => {
+  const iframeCloseHandler = () => {
     setExtensionAppIframeUrl("");
   };
   return (

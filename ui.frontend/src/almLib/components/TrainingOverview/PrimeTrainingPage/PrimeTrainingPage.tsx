@@ -139,20 +139,17 @@ const PrimeTrainingPage = (props: any) => {
           locale,
           invokePoint: activeExtension.invocationType,
         };
-        if (activeExtension.invocationType === InvocationType.LEARNER_ENROLL) {
+        const { launchType, invocationType } = activeExtension;
+        if (invocationType === InvocationType.LEARNER_ENROLL) {
           requestObj.callbackUrl = encodeURIComponent(window.location.href);
         }
 
-        if (activeExtension.launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+        if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
           const url = getExtensionAppUrl(activeExtension.url, requestObj);
           setExtensionAppIframeUrl(url.href);
-        } else if (
-          activeExtension.launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB
-        ) {
+        } else if (launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB) {
           openExtensionInSameTab(activeExtension.url, requestObj);
-        } else if (
-          activeExtension.launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB
-        ) {
+        } else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {
           openExtensionInNewTab(activeExtension.url, requestObj);
           setActiveExtension(undefined);
         }
@@ -168,17 +165,14 @@ const PrimeTrainingPage = (props: any) => {
         const queryParams = getQueryParamsFromUrl();
         if (queryParams?.extToken) {
           removeExtraQPFromExtension();
-          const tokenObject = getParsedJwt(queryParams?.extToken);
-          if (
-            tokenObject &&
-            tokenObject.invokePoint === InvocationType.LEARNER_ENROLL
-          ) {
-            tokenObject.extResult == 1
+          const token = getParsedJwt(queryParams?.extToken);
+          if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {
+            token.extResult == 1
               ? enrollmentHandler()
               : almAlert(
                   true,
                   `${GetTranslation("alm.enrollment.failed.for.extension")} ${
-                    tokenObject?.extError || ""
+                    token?.extError || ""
                   }`,
                   AlertType.error
                 );

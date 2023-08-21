@@ -146,11 +146,15 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
-  async enrollToTraining(params: QueryParams = {}) {
+  async enrollToTraining(
+    params: QueryParams = {},
+    headers: Record<string, string> = {}
+  ) {
     const response = await RestAdapter.post({
       url: `${this.primeApiURL}enrollments`,
       method: "POST",
       params,
+      headers,
     });
     return JsonApiParse(response);
   }

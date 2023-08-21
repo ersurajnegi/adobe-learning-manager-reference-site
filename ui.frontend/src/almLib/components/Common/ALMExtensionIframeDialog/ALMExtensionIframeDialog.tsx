@@ -89,19 +89,18 @@ const ALMExtensionIframeDialog: React.FC<{
   useEffect(() => {
     const handleMessageFromIframe = (event: any) => {
       if (event.data && event.data.type === "ALM_EXTENSION_APP") {
-        if (!event.data.extToken) {
-          hideDialog();
-          return;
-        }
-        const tokenObject = getParsedJwt(event.data.extToken);
-        if (tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL) {
-          if (tokenObject.extResult == 1) {
-            showDialog.current = false;
-            onProceed(event.data.extToken);
+
+        if (event.data.extToken) {
+          const tokenObject = getParsedJwt(event.data.extToken);
+          if (tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL) {
+            if (tokenObject.extResult == 1) {
+              showDialog.current = false;
+              typeof onProceed === "function" && onProceed(event.data.extToken);
+              return;
+            }
+            hideDialog(tokenObject.extError);
             return;
           }
-          hideDialog(tokenObject.extError);
-          return;
         }
         hideDialog();
       }

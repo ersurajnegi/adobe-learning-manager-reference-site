@@ -165,17 +165,22 @@ const PrimeTrainingPage = (props: any) => {
         const queryParams = getQueryParamsFromUrl();
         if (queryParams?.extToken) {
           removeExtraQPFromExtension();
-          const token = getParsedJwt(queryParams?.extToken);
+          const token = getParsedJwt(queryParams.extToken);
           if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {
-            token.extResult == 1
-              ? enrollmentHandler()
-              : almAlert(
-                  true,
-                  `${GetTranslation("alm.enrollment.failed.for.extension")} ${
-                    token?.extError || ""
-                  }`,
-                  AlertType.error
-                );
+            if (token.extResult == 1) {
+              const headers = {
+                "X-acap-extension-token": queryParams.extToken,
+              };
+              enrollmentHandler({ headers });
+              return;
+            }
+            almAlert(
+              true,
+              `${GetTranslation("alm.enrollment.failed.for.extension")} ${
+                token?.extError || ""
+              }`,
+              AlertType.error
+            );
           }
         }
       }, 0);
@@ -367,7 +372,10 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const iframeProceedHandler = (token: string) => {
-    enrollmentHandler();
+    const headers = {
+      "X-acap-extension-token": token,
+    };
+    enrollmentHandler({ headers });
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
   };

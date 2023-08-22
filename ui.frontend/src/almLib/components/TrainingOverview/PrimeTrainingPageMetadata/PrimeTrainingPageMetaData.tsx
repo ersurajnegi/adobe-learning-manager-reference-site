@@ -20,6 +20,7 @@ import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
+import Link from "@spectrum-icons/workflow/Link";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { useEffect, useMemo, useState } from "react";
@@ -29,6 +30,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { InstanceBadge, Skill } from "../../../models/custom";
 import {
+  PrimeExtension,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -83,6 +85,7 @@ import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
   GetTranslationsReplaced,
+  getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
 // import { ALMStarRating } from "../../ALMRatings";
 import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
@@ -90,7 +93,15 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
-import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlinePassed } from "../../../utils/instance";
+import {
+  checkIfEnrollmentDeadlineNotPassed,
+  checkIfUnenrollmentDeadlinePassed,
+} from "../../../utils/instance";
+import {
+  InvocationType,
+  getExtension,
+  isExtensionAllowed,
+} from "../../../utils/native-extensibility";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -121,6 +132,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
+  setActiveExtension: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -140,6 +152,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateRating,
   updateBookMark,
   waitlistPosition,
+  setActiveExtension,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -158,6 +171,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
+  const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
@@ -233,6 +247,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
 
+  useEffect(() => {
+    const getLoHaveOverviewExt = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_OVERVIEW
+        );
+        extension && setOverviewExtension(extension);
+      }
+    };
+    getLoHaveOverviewExt();
+  }, [training]);
   const completionDeadline = trainingInstance.completionDeadline;
   const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
   const enrollmentDeadline = trainingInstance.enrollmentDeadline;
@@ -355,12 +383,26 @@ const PrimeTrainingPageMetaData: React.FC<{
     };
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      instanceEnrollList: instanceEnrollList
+      instanceEnrollList: instanceEnrollList,
     });
   };
 
   const enrollmentClickHandler = async () => {
     try {
+      //put extension code here
+      const account = await getALMAccount();
+      if (account && isExtensionAllowed(training, trainingInstance)) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_ENROLL
+        );
+        if (extension) {
+          setActiveExtension(extension);
+          return;
+        }
+      }
+
       const newEnrollment = await enrollmentHandler({
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
@@ -370,7 +412,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
         playerHandler(newEnrollment);
       }
-    } catch (e) {}
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   // Need to update this later
@@ -672,16 +716,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     return displayResource;
   };
 
-  // Job aids not supported in non-logged 
+  // Job aids not supported in non-logged
   const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
 
-  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlinePassed(trainingInstance) : false;
+  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
+    ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
+    : false;
 
   const canUnenroll =
-    ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-      isPendingApproval);
+    (enrollment &&
+      training.unenrollmentAllowed &&
+      !(enrollment?.progressPercent === 100)) ||
+    isPendingApproval;
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
@@ -1119,6 +1167,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     return action === "start" && isFirstModuleCrOrVc();
   };
 
+  const extensionLocalizedMetadata = useMemo(() => {
+    if (!overviewExtension) {
+      return {} as any;
+    }
+    return getPreferredLocalizedMetadata(
+      overviewExtension.localizedMetadata,
+      locale
+    );
+  }, [overviewExtension, locale]);
+
+  const handleExtensionClick = (extension: PrimeExtension) => {
+    setActiveExtension(extension);
+  };
   return (
     <section className={styles.container}>
       <div className={styles.actionContainer}>
@@ -1565,6 +1626,28 @@ const PrimeTrainingPageMetaData: React.FC<{
             })}
           </div>
         </div>
+
+        {/* Extension Details */}
+        {overviewExtension && (
+          <div className={styles.commonContainer}>
+            <span aria-hidden="true" className={styles.sendIcon}>
+              <Link></Link>
+            </span>
+            <div className={styles.innerContainer}>
+              <label className={styles.label}>
+                {GetTranslation("alm.extension.overview.other.details")}
+              </label>
+              <div className={styles.subtleText}>
+                <a
+                  className={styles.allInstances}
+                  onClick={() => handleExtensionClick(overviewExtension)}
+                >
+                  {extensionLocalizedMetadata?.label}
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
         {/* JOB Aid container */}
         {showJobAids && (
           <div className={styles.commonContainer}>

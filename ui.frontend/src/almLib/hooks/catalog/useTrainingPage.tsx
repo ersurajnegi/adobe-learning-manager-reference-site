@@ -182,6 +182,7 @@ export const useTrainingPage = (
       instanceId,
       isSupplementaryLO = false,
       allowMultiEnrollment = false,
+      headers = {},
     } = {}): Promise<PrimeLearningObjectInstanceEnrollment> => {
       let queryParam: QueryParams = {
         loId: id || trainingId,
@@ -190,7 +191,10 @@ export const useTrainingPage = (
       };
       const emptyResponse = {} as PrimeLearningObjectInstanceEnrollment;
       try {
-        const response = await APIServiceInstance.enrollToTraining(queryParam);
+        const response = await APIServiceInstance.enrollToTraining(
+          queryParam,
+          headers
+        );
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining((prevState) => !prevState);

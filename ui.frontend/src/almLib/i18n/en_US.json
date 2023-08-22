@@ -349,5 +349,7 @@
   "alm.text.autoInstance": "Auto Instance",
   "alm.text.progress": "Progress",
   "alm.no.description.available": "No Description Available",
-  "alm.no.preview.available": "No Preview Available. <br> Click here to visit the page."
+  "alm.no.preview.available": "No Preview Available. <br> Click here to visit the page.",
+  "alm.enrollment.failed.for.extension": "Enrollment failed. Please try again.",
+  "alm.extension.overview.other.details": "Other details"
 }

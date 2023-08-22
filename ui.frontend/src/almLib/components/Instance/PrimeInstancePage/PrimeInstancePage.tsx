@@ -15,10 +15,15 @@ import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
-import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import {
+  PrimeExtension,
+  PrimeLearningObjectResource,
+} from "../../../models/PrimeModels";
+import {
+  getALMAccount,
   getALMConfig,
   getALMObject,
+  getALMUser,
   getPathParams,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
@@ -42,11 +47,19 @@ import {
   getParentPathStack,
 } from "../../../utils/hooks";
 import React from "react";
+import {
+  EXTENSION_LAUNCH_TYPE,
+  getExtension,
+  getExtensionAppUrl,
+  InvocationType,
+  openExtensionInNewTab,
+} from "../../../utils/native-extensibility";
+import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
 const CLASSROOM = "Classroom";
 const VIRTUAL_CLASSROOM = "Virtual Classroom";
-const BLENDED = "Blended"
+const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
   const [trainingId] = useState(() => {
@@ -58,6 +71,10 @@ const PrimeInstancePage = () => {
   const { formatMessage } = useIntl();
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
+  const [loInstanceExtension, setLoInstanceExtension] =
+    useState<PrimeExtension | null>(null);
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] =
+    useState<string>("");
   const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
   const {
     isLoading,
@@ -72,15 +89,19 @@ const PrimeInstancePage = () => {
   } = useInstancePage(trainingId);
   // const { updateBookMark } = useTrainingPage(trainingId);
 
-  const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
+  const areCrVcrModulesOnly = (
+    loResources: PrimeLearningObjectResource[]
+  ): boolean => {
     return loResources?.every((loResource) => isClassroomOrVC(loResource));
   };
 
-  const showLocationAndInstructor = training.loType === COURSE && 
-    (training.loFormat === CLASSROOM || training.loFormat === VIRTUAL_CLASSROOM || 
-    (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) || 
-    training.loFormat === BLENDED);
-
+  const showLocationAndInstructor =
+    training.loType === COURSE &&
+    (training.loFormat === CLASSROOM ||
+      training.loFormat === VIRTUAL_CLASSROOM ||
+      (activeInstances[0] &&
+        areCrVcrModulesOnly(activeInstances[0].loResources)) ||
+      training.loFormat === BLENDED);
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -95,7 +116,7 @@ const PrimeInstancePage = () => {
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
-          
+
           if (showLocationAndInstructor) {
             let [location, instructorsName] =
               getInstanceLocationAndInstructorsName(
@@ -132,7 +153,20 @@ const PrimeInstancePage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
-
+  useEffect(() => {
+    const getLoInstanceExtension = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_INSTANCE_ROW
+        );
+        extension && setLoInstanceExtension(extension);
+      }
+    };
+    getLoInstanceExtension();
+  }, [training]);
   const applySort = (sortParam: string) => {
     const sortedList = sortList(list, sortParam, isAscendingOrder);
     setList(sortedList as any[]);
@@ -154,10 +188,9 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-
     const loDetailsArray = getParentPathStack();
 
-    if(loDetailsArray.length===0){
+    if (loDetailsArray.length === 0) {
       return;
     }
     return (
@@ -169,7 +202,9 @@ const PrimeInstancePage = () => {
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
+                onClick={() =>
+                  getALMObject().navigateToTrainingOverviewPage(loId)
+                }
                 title={loName}
               >
                 {loName}
@@ -185,6 +220,31 @@ const PrimeInstancePage = () => {
     );
   };
 
+  const extensionClickHandler = async (loInstanceId: string) => {
+    if (!loInstanceExtension) {
+      return;
+    }
+    const userResponse = await getALMUser();
+    const userId = userResponse?.user?.id;
+    let requestObj: any = {
+      userId,
+      loId: training?.id,
+      loInstanceId,
+      authToken: getALMObject().getAccessToken(),
+      locale,
+      invokePoint: loInstanceExtension.invocationType,
+    };
+    const launchType = loInstanceExtension.launchType;
+    if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+      const url = getExtensionAppUrl(loInstanceExtension.url, requestObj);
+      setExtensionAppIframeUrl(url.href);
+    } else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {
+      openExtensionInNewTab(loInstanceExtension.url, requestObj);
+    }
+  };
+  const iframeCloseHandler = () => {
+    setExtensionAppIframeUrl("");
+  };
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -232,7 +292,6 @@ const PrimeInstancePage = () => {
               <>
                 <div className={styles.instancesContainer}>
                   <div className={styles.instancesHeaderSection}>
-
                     {/* Instance Name Column */}
                     <div
                       className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
@@ -251,7 +310,7 @@ const PrimeInstancePage = () => {
 
                     {showLocationAndInstructor ? (
                       <>
-                      {/* Starting date for CR/VCR Course */}
+                        {/* Starting date for CR/VCR Course */}
                         <div
                           className={`${styles.dateWrapper} ${styles.commonHeader} `}
                         >
@@ -286,7 +345,6 @@ const PrimeInstancePage = () => {
                         </div>
                       </>
                     ) : (
-
                       // Completion Deadline
                       <div
                         className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
@@ -351,6 +409,8 @@ const PrimeInstancePage = () => {
                         showProgressBar={item.enrollment}
                         seatLimit={item.seatLimit}
                         seatsAvailable={item.seatsAvailable}
+                        extensionClickHandler={extensionClickHandler}
+                        extension={loInstanceExtension}
                       />
                     ))}
                   </ul>
@@ -370,6 +430,8 @@ const PrimeInstancePage = () => {
                         locale={locale}
                         enrollment={item.enrollment}
                         showProgressBar={item.enrollment}
+                        extensionClickHandler={extensionClickHandler}
+                        extension={loInstanceExtension}
                       />
                     ))}
                   </ul>
@@ -378,6 +440,20 @@ const PrimeInstancePage = () => {
             )}
           </section>
         </div>
+        {loInstanceExtension && extensionAppIframeUrl?.length ? (
+          <ALMExtensionIframeDialog
+            href={extensionAppIframeUrl}
+            classes="extensionDialog"
+            onClose={iframeCloseHandler}
+            onProceed={iframeCloseHandler}
+            action={InvocationType.LEARNER_ENROLL}
+            width={`${loInstanceExtension.width}`}
+            height={`${loInstanceExtension.height}`}
+            extension={loInstanceExtension}
+          ></ALMExtensionIframeDialog>
+        ) : (
+          ""
+        )}
       </Provider>
     </ALMErrorBoundary>
   );

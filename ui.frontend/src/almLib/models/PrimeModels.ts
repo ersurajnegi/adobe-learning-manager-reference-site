@@ -56,6 +56,7 @@ export interface PrimeAccount {
   timeZones: PrimeTimeZone[];
   uiLocales: PrimeLocalizationMetadata[];
   enableECommerce: boolean;
+  extensions: PrimeExtension[];
 }
 
 export interface PrimeAccountTerminology {
@@ -380,6 +381,7 @@ export interface PrimeLearningObject {
   price: number;
   loResourceCompletionCount: number;
   isBookmarked: boolean;
+  extensionOverrides?: PrimeExtensionOverride[];
   // price?: {
   //   currency: string;
   //   value: number;
@@ -1172,4 +1174,27 @@ export interface MaxPrice {
   course: number;
   learningProgram: number;
   certification: number;
+}
+
+export interface PrimeExtension {
+  defaultScope: string,
+  id: string,
+  invocationType: string,
+  launchType: string,
+  url: string;
+  localizedMetadata: PrimeLocalizationMetadata[];
+  width?: string;
+  height?: string;
+}
+
+export interface PrimeExtensionOverride {
+  id: string;
+  scope: string;
+}
+
+export interface PrimeExtensionLocalizationMetadata {
+  description: string;
+  locale: string;
+  name: string;
+  label: string;
 }

@@ -28,12 +28,22 @@ import {
 import {
   getALMConfig,
   getALMObject,
+  getALMUser,
   getPathParams,
+  getQueryParamsFromUrl,
 } from "../../../utils/global";
-import { getEnrolledInstancesCount, getEnrollment, hasSingleActiveInstance, isEnrolledInAutoInstance } from "../../../utils/hooks";
+import {
+  getEnrolledInstancesCount,
+  getEnrollment,
+  hasSingleActiveInstance,
+  isEnrolledInAutoInstance,
+} from "../../../utils/hooks";
 import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
 import { checkIsEnrolled } from "../../../utils/overview";
-import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+} from "../../../utils/translationService";
 import {
   cancelUploadFile,
   getUploadInfo,
@@ -48,9 +58,24 @@ import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
 import styles from "./PrimeTrainingPage.module.css";
+import {
+  EXTENSION_LAUNCH_TYPE,
+  getExtensionAppUrl,
+  getParsedJwt,
+  InvocationType,
+  openExtensionInNewTab,
+  openExtensionInSameTab,
+  removeExtraQPFromExtension,
+} from "../../../utils/native-extensibility";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { AlertType } from "../../../common/Alert/AlertDialog";
+import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
+import { useAccount } from "../../../hooks";
+import { PrimeExtension } from "../../../models";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
+  const { account } = useAccount();
   let trainingOverviewPath = config.trainingOverviewPath;
 
   let pathParams = getPathParams(trainingOverviewPath, [
@@ -59,7 +84,7 @@ const PrimeTrainingPage = (props: any) => {
   ]);
   let trainingId = pathParams[TRAINING_ID_STR];
   let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
-
+  const { formatMessage, locale } = useIntl();
   const {
     name,
     description,
@@ -92,11 +117,75 @@ const PrimeTrainingPage = (props: any) => {
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    waitlistPosition
+    waitlistPosition,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
-  
+  const [almAlert] = useAlert();
+  //extesnion APP
+  const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
+
+  useEffect(() => {
+    async function handleExtensionApp() {
+      if (activeExtension) {
+        const userResponse = await getALMUser();
+        const userId = userResponse?.user?.id;
+        let requestObj: any = {
+          userId,
+          loId: training?.id,
+          loInstanceId: trainingInstance?.id,
+          authToken: getALMObject().getAccessToken(),
+          locale,
+          invokePoint: activeExtension.invocationType,
+        };
+        const { launchType, invocationType } = activeExtension;
+        if (invocationType === InvocationType.LEARNER_ENROLL) {
+          requestObj.callbackUrl = encodeURIComponent(window.location.href);
+        }
+
+        if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+          const url = getExtensionAppUrl(activeExtension.url, requestObj);
+          setExtensionAppIframeUrl(url.href);
+        } else if (launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB) {
+          openExtensionInSameTab(activeExtension.url, requestObj);
+        } else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {
+          openExtensionInNewTab(activeExtension.url, requestObj);
+          setActiveExtension(undefined);
+        }
+      }
+    }
+    handleExtensionApp();
+  }, [activeExtension, training?.id, trainingInstance?.id]);
+
+  useEffect(() => {
+    if (training?.id) {
+      //Note This settimeout is added to handle the extension app scenario
+      setTimeout(() => {
+        const queryParams = getQueryParamsFromUrl();
+        if (queryParams?.extToken) {
+          removeExtraQPFromExtension();
+          const token = getParsedJwt(queryParams.extToken);
+          if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {
+            if (token.extResult == 1) {
+              const headers = {
+                "X-acap-extension-token": queryParams.extToken,
+              };
+              enrollmentHandler({ headers });
+              return;
+            }
+            almAlert(
+              true,
+              `${GetTranslation("alm.enrollment.failed.for.extension")} ${
+                token?.extError || ""
+              }`,
+              AlertType.error
+            );
+          }
+        }
+      }, 0);
+    }
+  }, [training?.id]);
   // Navigating to instance page in case of multiple instances
   useEffect(() => {
     if (training) {
@@ -105,22 +194,29 @@ const PrimeTrainingPage = (props: any) => {
 
       //Auto Instance scenario
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-      const redirectToTrainingPage = enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
-      const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+      const redirectToTrainingPage =
+        enrollmentCount === 1 ||
+        !hasMultipleInstances ||
+        isAutoInstanceEnrolled;
+      const urlContainsInstanceId = window.location.href.includes(
+        `/${TRAINING_INSTANCE_ID_STR}`
+      );
 
       //Enrollments not coming under LP's instances, fix later
-      if (!urlContainsInstanceId && (
-        (training.loType === COURSE && !redirectToTrainingPage) ||
-        (training.loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment)
-        )) {
-          getALMObject().navigateToInstancePage(training.id);
-          return;
-        }
-        setIsInstancePageLoading(false);
+      if (
+        !urlContainsInstanceId &&
+        ((training.loType === COURSE && !redirectToTrainingPage) ||
+          (training.loType === LEARNING_PROGRAM &&
+            hasMultipleInstances &&
+            !training.enrollment))
+      ) {
+        getALMObject().navigateToInstancePage(training.id);
+        return;
       }
-    }, [training?.id]);
+      setIsInstancePageLoading(false);
+    }
+  }, [training?.id]);
 
-  const { formatMessage, locale } = useIntl();
   const loName = name;
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
@@ -129,7 +225,6 @@ const PrimeTrainingPage = (props: any) => {
   const [fileUploadProgress, setFileUploadProgress] = useState(
     state.fileUpload.uploadProgress
   );
-
 
   if (isLoading || !training || isInstancePageLoading) {
     return <ALMLoader classes={styles.loader} />;
@@ -260,6 +355,29 @@ const PrimeTrainingPage = (props: any) => {
         {getSubmissionFileName(url)}
       </a>
     );
+  };
+
+  const iframeCloseHandler = (event: any) => {
+    setExtensionAppIframeUrl("");
+    setActiveExtension(undefined);
+    if (event && typeof event === "string") {
+      almAlert(
+        true,
+        `${formatMessage({
+          id: "alm.enrollment.failed.for.extension",
+        })} ${event}`,
+        AlertType.error
+      );
+    }
+  };
+
+  const iframeProceedHandler = (token: string) => {
+    const headers = {
+      "X-acap-extension-token": token,
+    };
+    enrollmentHandler({ headers });
+    setExtensionAppIframeUrl("");
+    setActiveExtension(undefined);
   };
 
   const showCertProof = () => {
@@ -508,10 +626,25 @@ const PrimeTrainingPage = (props: any) => {
                 updateRating={updateRating}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
+                setActiveExtension={setActiveExtension}
               />
             </div>
           </div>
         </div>
+        {activeExtension && extensionAppIframeUrl?.length ? (
+          <ALMExtensionIframeDialog
+            href={extensionAppIframeUrl}
+            classes="extensionDialog"
+            onClose={iframeCloseHandler}
+            onProceed={iframeProceedHandler}
+            action={InvocationType.LEARNER_ENROLL}
+            width={`${activeExtension.width}`}
+            height={`${activeExtension.height}`}
+            extension={activeExtension}
+          ></ALMExtensionIframeDialog>
+        ) : (
+          ""
+        )}
       </Provider>
     </ALMErrorBoundary>
   );

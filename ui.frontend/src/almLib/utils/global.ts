@@ -308,3 +308,8 @@ export function getPageAttributes(
     return attributes;
   }
 }
+
+
+export function isScreenBelowDesktop() {
+  return window.innerWidth <= 992;
+}

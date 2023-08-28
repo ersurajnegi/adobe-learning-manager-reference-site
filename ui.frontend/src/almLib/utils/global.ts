@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeAccount, PrimeAccountTerminology } from "../models/PrimeModels";
+import { PrimeAccount, PrimeExtension } from "../models/PrimeModels";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
@@ -82,6 +82,7 @@ export interface ALM {
   handleLogOut: Function;
   storage: any;
   themeData: PrimeThemeData;
+  isExtensionAllowed: Function;
 }
 
 export function getWindowObject() {
@@ -312,4 +313,12 @@ export function getPageAttributes(
 
 export function isScreenBelowDesktop() {
   return window.innerWidth <= 992;
+}
+
+//isExtensionAllowed client Apps loading AEM app, needs to provide the extension allowed in method in config
+export function isExtensionAllowed(extension: PrimeExtension) {
+  return extension &&
+    typeof getWindowObject().isExtensionAllowed === "function" &&
+    getWindowObject().isExtensionAllowed(extension);
+
 }

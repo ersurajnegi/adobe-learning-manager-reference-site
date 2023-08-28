@@ -117,7 +117,8 @@
       };
 
       const getAccessToken = () => {
-        return "xxxxxxxxx";
+        return "b9e1945a881994633176fbce2c67db30";
+        // return "cb85d8fcb9cb32f9d6708f9a0cda1fed";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -329,6 +330,11 @@
         window.ALM.storage.removeItem("COMMERCE_FILTERS");
       }
 
+      function isExtensionAllowed(extension){
+      //  return Boolean(extension)
+       return extension && extension.launchType === "IN_APP"
+      }
+
       window.ALM = window.ALM || {};
       window.ALM.ALMConfig = ALMConfig; //window.ALM.ALMConfig || primeConfig;
       window.ALM.getALMConfig = getALMConfig;
@@ -350,6 +356,7 @@
       window.ALM.updateCart = function (value) {
         console.log(value);
       };
+      window.ALM.isExtensionAllowed = isExtensionAllowed;
       if (isPrimeUserLoggedIn()) {
         getALMUser();
       }
@@ -358,9 +365,16 @@
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <!-- /* <div class="instance__container"></div> */ -->
+    <!-- <div class="instance__container"></div>  -->
 
-    <!--/* <div
+    <div
+      class="training__page__container"
+      data-show-description="true"
+      data-show-author-info="true"
+      data-show-enroll-deadline="true"
+    ></div>
+
+    <!-- <div
       class="catalog__container"
       data-show-filters="true"
       data-show-search="true"
@@ -375,7 +389,7 @@
       data-tag-name="true"
       data-skill-level="true"
       data-cities="true"
-    ></div> */-->
+    ></div> -->
 
     <!--/* <div class="profile__container"></div>
     <div class="skills__container"></div>
@@ -389,12 +403,6 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <!--/* <div
-      class="training__page__container"
-      data-show-description="true"
-      data-show-author-info="true"
-      data-show-enroll-deadline="true"
-    ></div> -->
 
     <div class="notification__container"></div>
     <!--/* <div class="boards__container"></div> */-->

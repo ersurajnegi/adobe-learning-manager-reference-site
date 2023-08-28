@@ -76,12 +76,11 @@ const ALMExtensionIframeDialog: React.FC<{
         .parentElement as HTMLElement;
       const isMobileOrTableView = isScreenBelowDesktop();
       if (width && height && parentElement) {
-        parentElement.style.width = `${isMobileOrTableView ? 100 : width}%`;
-        parentElement.style.maxWidth = `${isMobileOrTableView ? 100 : width}%`;
-        parentElement.style.height = `${isMobileOrTableView ? 100 : height}%`;
-        parentElement.style.maxHeight = `${
-          isMobileOrTableView ? 100 : height
-        }%`;
+        // For below desktop set Ifram width and height to 90% of screen
+        parentElement.style.width = `${isMobileOrTableView ? 90 : width}%`;
+        parentElement.style.maxWidth = `${isMobileOrTableView ? 90 : width}%`;
+        parentElement.style.height = `${isMobileOrTableView ? 90 : height}%`;
+        parentElement.style.maxHeight = `${isMobileOrTableView ? 90 : height}%`;
       }
     }
   }, [showDialog, props]);

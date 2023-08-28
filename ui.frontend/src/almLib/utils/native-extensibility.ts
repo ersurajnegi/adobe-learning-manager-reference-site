@@ -130,7 +130,7 @@ export function getExtensionWithId(
     });
 }
 
-export function isExtensionAllowed(
+export function isExtensionAllowedForLO(
     lo: PrimeLearningObject,
     loInstance: PrimeLearningObjectInstance
 ): boolean {

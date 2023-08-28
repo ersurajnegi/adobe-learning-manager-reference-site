@@ -318,7 +318,7 @@ export function isScreenBelowDesktop() {
 //isExtensionAllowed client Apps loading AEM app, needs to provide the extension allowed in method in config
 export function isExtensionAllowed(extension: PrimeExtension) {
   return extension &&
-    typeof getWindowObject().isExtensionAllowed === "function" &&
-    getWindowObject().isExtensionAllowed(extension);
+    typeof getALMObject().isExtensionAllowed === "function" &&
+    getALMObject().isExtensionAllowed(extension);
 
 }

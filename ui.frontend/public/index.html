@@ -117,8 +117,8 @@
       };
 
       const getAccessToken = () => {
-        return "XXXXXX";
-        // return "cb85d8fcb9cb32f9d6708f9a0cda1fed";
+        return "b9e1945a881994633176fbce2c67db30";
+        // return "b9e1945a881994633176fbce2c67db30";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -331,8 +331,8 @@
       }
 
       function isExtensionAllowed(extension){
-      //  return Boolean(extension)
-       return extension && extension.launchType === "IN_APP"
+       return Boolean(extension)
+      //  return extension && extension.launchType === "IN_APP"
       }
 
       window.ALM = window.ALM || {};

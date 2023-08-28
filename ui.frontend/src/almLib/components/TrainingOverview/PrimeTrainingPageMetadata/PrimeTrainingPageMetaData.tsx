@@ -274,11 +274,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           training.extensionOverrides,
           InvocationType.LEARNER_ENROLL
         );
-        extension && setEnrollExtension(extension);
+        extension &&
+          isExtensionAllowedForLO(training, trainingInstance) &&
+          setEnrollExtension(extension);
       }
     };
     getEnrollExtension();
-  }, [training]);
+  }, [training, trainingInstance]);
 
   const completionDeadline = trainingInstance.completionDeadline;
   const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;

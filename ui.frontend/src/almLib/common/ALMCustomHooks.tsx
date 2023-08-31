@@ -62,7 +62,7 @@ class ALMCustomHooks implements ICustomHooks {
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["include"] = DEFUALT_LO_INCLUDE;
     params["filter.ignoreEnhancedLP"] = false;
-
+    params["enforcedFields[learningObject]"] = "extensionOverrides";
     let url = `${this.primeApiURL}/learningObjects`;
     if (searchText && catalogAttributes?.showSearch === "true") {
       updateURLParams({ snippetType: snippetType });
@@ -124,6 +124,7 @@ class ALMCustomHooks implements ICustomHooks {
   ): Promise<PrimeLearningObject> {
     let response;
     try {
+      params["enforcedFields[learningObject]"] = "extensionOverrides";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,

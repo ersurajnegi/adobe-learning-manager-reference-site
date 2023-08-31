@@ -1189,7 +1189,7 @@ export interface PrimeExtension {
 
 export interface PrimeExtensionOverride {
   id: string;
-  scope: string;
+  enabled: string;
 }
 
 export interface PrimeExtensionLocalizationMetadata {

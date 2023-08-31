@@ -126,7 +126,7 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       params["enforcedFields[learningObject]"] = "extensionOverrides";
       response = await RestAdapter.get({
-        url: `${this.primeApiURL}learningObjects/${id}/`,
+        url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,
       });
       //to-do: remove below if after PAPI-14919 is fixed

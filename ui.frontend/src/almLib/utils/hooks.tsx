@@ -219,6 +219,7 @@ const filteredResource = (
   loResource: PrimeLearningObjectResource,
   locale: string
 ) => {
+
   return (
     loResource.resources.filter((item) => item.locale === locale)[0] ||
     loResource.resources[0]

@@ -98,7 +98,7 @@ export function getExtension(
         return getExtensionWithinvocationType(extensions, invocationType, scope);
     }
 
-    const overrideExtensionsWithScope = associatedExtension.filter((extension: PrimeExtensionOverride) => extension.scope === 'true');
+    const overrideExtensionsWithScope = associatedExtension.filter((extension: PrimeExtensionOverride) => extension.enabled === 'true');
 
     //lo override extension id present -> then check for lo override -> scope = false -> DO NOTHING
     if (overrideExtensionsWithScope.length === 0) {
@@ -130,7 +130,7 @@ export function getExtensionWithId(
     });
 }
 
-export function isExtensionAllowed(
+export function isExtensionAllowedForLO(
     lo: PrimeLearningObject,
     loInstance: PrimeLearningObjectInstance
 ): boolean {

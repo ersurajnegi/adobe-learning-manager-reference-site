@@ -25,6 +25,7 @@ import {
   getALMObject,
   getALMUser,
   getPathParams,
+  isExtensionAllowed,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
 import { getResourceBasedOnLocale } from "../../../utils/instance";
@@ -99,6 +100,7 @@ const PrimeInstancePage = () => {
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] =
     useState<PrimeExtension | null>(null);
+
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] =
     useState<string>("");
   const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
@@ -191,7 +193,10 @@ const PrimeInstancePage = () => {
           training.extensionOverrides,
           InvocationType.LEARNER_INSTANCE_ROW
         );
-        extension && setLoInstanceExtension(extension);
+
+        extension &&
+          isExtensionAllowed(extension) &&
+          setLoInstanceExtension(extension);
       }
     };
     getLoInstanceExtension();
@@ -684,26 +689,26 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
       ? listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
           const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-  
+
           if (dateA === null && dateB === null) {
             return 0;
           } else if (dateA === null) {
-            return 1; 
+            return 1;
           } else if (dateB === null) {
-            return -1; 
+            return -1;
           }
           return dateA.getTime() - dateB.getTime();
         })
       : listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
           const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-  
+
           if (dateA === null && dateB === null) {
             return 0;
           } else if (dateA === null) {
-            return -1; 
+            return -1;
           } else if (dateB === null) {
-            return 1; 
+            return 1;
           }
           return dateB.getTime() - dateA.getTime();
         });

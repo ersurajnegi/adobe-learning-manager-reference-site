@@ -119,7 +119,8 @@
       };
 
       const getAccessToken = () => {
-        return "3d7f50e9aa3821d9449bb10e6718b3e6";
+        return "b9e1945a881994633176fbce2c67db30";
+        // return "b9e1945a881994633176fbce2c67db30";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -337,6 +338,11 @@
         window.ALM.storage.removeItem("COMMERCE_FILTERS");
       }
 
+      function isExtensionAllowed(extension){
+       return Boolean(extension)
+      //  return extension && extension.launchType === "IN_APP"
+      }
+
       window.ALM = window.ALM || {};
       window.ALM.ALMConfig = ALMConfig; //window.ALM.ALMConfig || primeConfig;
       window.ALM.getALMConfig = getALMConfig;
@@ -359,6 +365,7 @@
       window.ALM.updateCart = function (value) {
         console.log(value);
       };
+      window.ALM.isExtensionAllowed = isExtensionAllowed;
       if (isPrimeUserLoggedIn()) {
         getALMUser();
       }
@@ -409,6 +416,8 @@
       data-show-enroll-deadline="true"
     ></div>   
     <!-- <div class="notification__container"></div> -->
+
+    <div class="notification__container"></div>
     <!--/* <div class="boards__container"></div> */-->
 
     <!-- <div class="notification__container"></div> -->

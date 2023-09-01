@@ -62,6 +62,7 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  isExtensionAllowed,
   updateURLParams,
 } from "../../../utils/global";
 import {
@@ -100,7 +101,7 @@ import {
 import {
   InvocationType,
   getExtension,
-  isExtensionAllowed,
+  isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 
 const PrimeTrainingPageMetaData: React.FC<{
@@ -180,6 +181,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
+  const [enrollExtension, setEnrollExtension] = useState<PrimeExtension>();
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
@@ -283,7 +285,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
 
   useEffect(() => {
-    const getLoHaveOverviewExt = async () => {
+    const getAndSetOverviewExtension = async () => {
       const account = await getALMAccount();
       if (account) {
         const extension = getExtension(
@@ -291,11 +293,30 @@ const PrimeTrainingPageMetaData: React.FC<{
           training.extensionOverrides,
           InvocationType.LEARNER_OVERVIEW
         );
-        extension && setOverviewExtension(extension);
+        extension &&
+          isExtensionAllowed(extension) &&
+          setOverviewExtension(extension);
       }
     };
-    getLoHaveOverviewExt();
+    getAndSetOverviewExtension();
   }, [training]);
+  useEffect(() => {
+    const getEnrollExtension = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_ENROLL
+        );
+        extension &&
+          isExtensionAllowedForLO(training, trainingInstance) &&
+          setEnrollExtension(extension);
+      }
+    };
+    getEnrollExtension();
+  }, [training, trainingInstance]);
+
   const completionDeadline = trainingInstance.completionDeadline;
   const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
   const enrollmentDeadline = trainingInstance.enrollmentDeadline;
@@ -444,15 +465,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const enrollmentClickHandler = async () => {
     try {
-      //put extension code here
       const account = await getALMAccount();
-      if (account && isExtensionAllowed(training, trainingInstance)) {
+      if (account && isExtensionAllowedForLO(training, trainingInstance)) {
         const extension = getExtension(
           account.extensions,
           training.extensionOverrides,
           InvocationType.LEARNER_ENROLL
         );
-        if (extension) {
+        if (extension && isExtensionAllowed(extension)) {
           setActiveExtension(extension);
           return;
         }
@@ -1325,7 +1345,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [overviewExtension, locale]);
 
   const handleExtensionClick = (extension: PrimeExtension) => {
-    setActiveExtension(extension);
+    extension && isExtensionAllowed(extension) && setActiveExtension(extension);
   };
   function flexLpButtonFunctionHandler() {
     !isFlexible
@@ -1333,94 +1353,113 @@ const PrimeTrainingPageMetaData: React.FC<{
       : flexLpEnrollmentConfirmationClickHandler();
   }
 
+
+  const isEnrollExtensionAllowed =
+    enrollExtension && !isExtensionAllowed(enrollExtension) ? true : false;
+  const enrollButtonNotAvailableText =
+    !enrollment && isEnrollExtensionAllowed
+      ? formatMessage({
+          id: "alm.extension.feature.not.supported",
+          defaultMessage:
+            "This feature is currently not available on teams app, please login to ALM to access this feature.",
+        })
+      : "";
+
   return (
     <section className={styles.container}>
-      <div className={styles.actionContainer}>
-        {action === "registerInterest" && (
-          <button className={`almButton secondary ${styles.commonButton}`}>
-            {actionText}
-          </button>
-        )}
-        {(action === "enroll" || action === "updateEnrollment") && (
-          <button
-            className={`almButton primary ${styles.commonButton}`}
-            onClick={flexLpButtonFunctionHandler}
-            disabled={isEnrollButtonDisabled || false}
-          >
-            {actionText}
-          </button>
-        )}
-        {(action === "start" ||
-          action === "continue" ||
-          action === "revisit") && (
-          <>
+      {enrollButtonNotAvailableText ? (
+        <div className={styles.actionContainer}>
+          <p>{enrollButtonNotAvailableText}</p>
+        </div>
+      ) : (
+        <div className={styles.actionContainer}>
+          {action === "registerInterest" && (
+            <button className={`almButton secondary ${styles.commonButton}`}>
+              {actionText}
+            </button>
+          )}
+          {(action === "enroll" || action === "updateEnrollment") && (
             <button
               className={`almButton primary ${styles.commonButton}`}
-              onClick={() => playerHandler()}
-              disabled={isButtonDisabled()}
+              onClick={handleEnrollment}
+              disabled={isEnrollButtonDisabled || false}
             >
               {actionText}
             </button>
-            {waitListText}
-          </>
-        )}
+          )}
+          {(action === "start" ||
+            action === "continue" ||
+            action === "revisit") && (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={() => playerHandler()}
+                disabled={isButtonDisabled()}
+              >
+                {actionText}
+              </button>
+              {waitListText}
+            </>
+          )}
 
-        {action === "addToCart" && (
-          <>
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={addToCart}
-              disabled={
-                !isTrainingSynced ||
-                !isSeatAvailable ||
-                hasEnrollmentDeadlinePassed
-              }
-            >
-              {actionText}
-            </button>
-            {trainingNotAvailableForPurchaseText}
-            {enrollmentDeadlinePassedText}
-            {seatsAvailableText}
-          </>
-        )}
-        {action === "pendingApproval" && (
-          <>
+          {action === "addToCart" && (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={addToCart}
+                disabled={
+                  !isTrainingSynced ||
+                  !isSeatAvailable ||
+                  hasEnrollmentDeadlinePassed
+                }
+              >
+                {actionText}
+              </button>
+              {trainingNotAvailableForPurchaseText}
+              {enrollmentDeadlinePassedText}
+              {seatsAvailableText}
+            </>
+          )}
+          {action === "pendingApproval" && (
+            <>
+              <button
+                className={`almButton secondary ${styles.commonButton}`}
+                disabled={true}
+              >
+                {actionText}
+              </button>
+              <div className={styles.mangerPendingApprovalText}>
+                {formatMessage({
+                  id: pendingApprovalMssgId(),
+                })}
+              </div>
+              {seatsAvailableText}
+            </>
+          )}
+
+          {action === "pendingAcceptance" && (
+            <>
+              <button
+                className={`almButton secondary ${styles.commonButton}`}
+                disabled={true}
+              >
+                {actionText}
+              </button>
+
+              {seatsAvailableText}
+            </>
+          )}
+          {action === "waiting" && (
             <button
               className={`almButton secondary ${styles.commonButton}`}
               disabled={true}
             >
               {actionText}
             </button>
-            <div className={styles.mangerPendingApprovalText}>
-              {formatMessage({
-                id: pendingApprovalMssgId(),
-              })}
-            </div>
-            {seatsAvailableText}
-          </>
-        )}
+          )}
+        </div>
+      )}
 
-        {action === "pendingAcceptance" && (
-          <>
-            <button
-              className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
-              {actionText}
-            </button>
-
-            {seatsAvailableText}
-          </>
-        )}
-        {action === "waiting" && (
-          <button
-            className={`almButton secondary ${styles.commonButton}`}
-            disabled={true}
-          >
-            {actionText}
-          </button>
-        )}
-      </div>
       {showPreviewButton && (
         <div
           className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}

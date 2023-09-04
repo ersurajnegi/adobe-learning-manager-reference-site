@@ -77,7 +77,7 @@ const Badgr = (props: any) => {
                       </Item>
                     </Picker>
                     <Button
-                      variant="accent"
+                      variant="primary"
                       UNSAFE_className={styles.btn}
                       isDisabled={!instance}
                     >

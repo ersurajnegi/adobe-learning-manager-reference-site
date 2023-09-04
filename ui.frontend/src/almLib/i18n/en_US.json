@@ -441,6 +441,5 @@
   "alm.no.preview.available": "No Preview Available. <br> Click here to visit the page.",
   "alm.enrollment.failed.for.extension": "Enrollment failed. Please try again.",
   "alm.extension.overview.other.details": "Other details",
-  "alm.notifications.icon": "User Notifications",
   "alm.extension.feature.not.supported": "This feature is currently not available on teams app, please login to ALM to access this feature."
 }

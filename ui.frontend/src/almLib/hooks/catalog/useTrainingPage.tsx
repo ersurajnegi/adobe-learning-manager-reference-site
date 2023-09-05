@@ -429,7 +429,7 @@ export const useTrainingPage = (
       getNotes();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingInstance, refreshNotes]);
+  }, [trainingInstance, refreshNotes, refreshTraining]);
 
   const launchPlayerHandler = useCallback(
     async ({

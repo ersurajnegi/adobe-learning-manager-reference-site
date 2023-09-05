@@ -59,7 +59,7 @@ const PrimeInstanceCard = (props: any) => {
   };
 
   const onMouseLeaveHandler = () => {
-    // setIsHovered(false);
+    setIsHovered(false);
   };
 
   const extraIconHtml = (

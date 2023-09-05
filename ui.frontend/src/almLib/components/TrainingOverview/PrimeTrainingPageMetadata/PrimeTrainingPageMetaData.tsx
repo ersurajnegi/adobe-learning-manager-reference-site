@@ -1285,9 +1285,16 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const pendingApprovalMssgId = () => {
     if (hasSingleActiveInstance(training)) {
-      return "alm.overview.manager.approval.pending.singleInstance";
+      if(!checkIfEnrollmentDeadlineNotPassed(trainingInstance)){
+        return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
+      }else if (trainingInstance.state === RETIRED) {
+        return "alm.overview.manager.approval.pending.singleInstance";
+      }
+      else{
+        return "alm.overview.manager.approval.pending";
+      }
     } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
-      return "alm.overview.manager.approval.pending.deadline.passed";
+      return "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance";
     } else if (trainingInstance.state === RETIRED) {
       return "alm.overview.manager.approval.pending.instance.retired";
     } else {

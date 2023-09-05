@@ -174,6 +174,54 @@ export const PPT_SVG = () => {
   );
 };
 
+export const QUIZ_SVG = () => {
+  return (
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="18.43" height="18.43" viewBox="0 0 18.43 18.43">
+  <defs>
+    <style>
+      {`
+      .cls-1 {
+        font-size: 5px;
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        isolation: isolate;
+      }
+
+      .cls-1, .cls-4, .cls-3 {
+        fill: #7a7a7a;
+      }
+
+      .cls-1, .cls-3 {
+        font-family: AdobeClean-Bold, 'Adobe Clean';
+        font-weight: 700;
+      }
+
+      .cls-4 {
+        stroke-width: 0px;
+      }
+
+      .cls-3 {
+        font-size: 7px;
+      }
+      `}
+    </style>
+  </defs>
+  <g id="Group_174558" data-name="Group 174558">
+    <g id="Quiz">
+      <path id="Path_18624" data-name="Path 18624" className="cls-4" d="m9.22,0C4.13,0,0,4.13,0,9.22s4.13,9.22,9.22,9.22,9.22-4.13,9.22-9.22h0C18.43,4.13,14.31,0,9.23,0h-.01Zm0,17.56C4.61,17.56.87,13.82.87,9.21S4.61.87,9.21.87s8.34,3.74,8.34,8.34h0c0,4.61-3.74,8.34-8.34,8.34Z"/>
+      <g id="QnA" className="cls-2">
+        <text className="cls-3" transform="translate(3.21 11.71)"><tspan x="0" y="0">Q</tspan></text>
+        <text className="cls-1" transform="translate(8.06 11.71)"><tspan x="0" y="0">n</tspan></text>
+        <text className="cls-3" transform="translate(10.81 11.71)"><tspan x="0" y="0">A</tspan></text>
+      </g>
+    </g>
+  </g>
+</svg>
+  );
+};
+
 export const PRESENTER_SVG = () => {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">

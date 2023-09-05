@@ -242,6 +242,17 @@ const PrimeModuleItem: React.FC<{
   const moduleIcon =
     moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
 
+  const showSessionTranscript = (): boolean => {
+    if (loResource.sessionRecordingInfo?.length > 0) {
+      loResource.sessionRecordingInfo.map((sessionRecordingInfo) => {
+        if (sessionRecordingInfo.transcriptUrl) {
+          return true;
+        }
+      });
+    }
+    return false;
+  };
+
   const sessionsTemplate = getSessionsTemplate(
     styles,
     resource,
@@ -252,7 +263,8 @@ const PrimeModuleItem: React.FC<{
     isVC,
     isEnrolled,
     formatMessage,
-    locale
+    locale,
+    showSessionTranscript
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -539,12 +551,13 @@ const PrimeModuleItem: React.FC<{
 
   const resourceClickHandler = (event: any) => {
     if (
-      !(loResource.multipleAttemptEnabled &&
-      loResource.learnerAttemptInfo &&
-      completionCriteria === "PLAYER_CLOSE" &&
-      timeBetweenAttemptEnabled)
-    ) 
-    {
+      !(
+        loResource.multipleAttemptEnabled &&
+        loResource.learnerAttemptInfo &&
+        completionCriteria === "PLAYER_CLOSE" &&
+        timeBetweenAttemptEnabled
+      )
+    ) {
       itemClickHandler(event);
     }
   };
@@ -875,7 +888,8 @@ const getSessionsTemplate = (
   isVC: boolean = false,
   isEnrolled: boolean,
   formatMessage: Function,
-  locale: string
+  locale: string,
+  showSessionTranscript: Function
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -930,37 +944,81 @@ const getSessionsTemplate = (
       {isVC && isEnrolled && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
-            <div className={styles.metadata}>
-              <div className={styles.spectrumIcon}>
-                <Link aria-hidden="true" />
-              </div>
-              <div className={styles.sessionRecordingInfo}>
-                <span>
-                  {formatMessage({
-                    id: "alm.overview.vc.sessionRecordingInfo",
-                    defaultMessage: "Session Recordings",
-                  })}
-                </span>
-                <span>
-                  <a
-                    className={styles.details}
-                    href={loResource.sessionRecordingInfo[0].url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {loResource.sessionRecordingInfo[0].name}
-                  </a>
-                </span>
+            <>
+              <div className={styles.metadata}>
+                <div className={styles.spectrumIcon}>
+                  <Link aria-hidden="true" />
+                </div>
+                <div className={styles.sessionRecordingInfo}>
+                  <span>
+                    {formatMessage({
+                      id: "alm.overview.vc.sessionRecordingInfo",
+                      defaultMessage: "Session Recordings",
+                    })}
+                  </span>
+                  {loResource.sessionRecordingInfo.map(
+                    (sessionRecordingInfo) => {
+                      return (
+                        <>
+                          <span>
+                            <a
+                              className={styles.details}
+                              href={sessionRecordingInfo.url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {sessionRecordingInfo.name}
+                            </a>
+                          </span>
 
-                <span>
-                  {formatMessage({
-                    id: "alm.overview.vc.sessionRecordingPasscode",
-                    defaultMessage: "Passcode",
-                  })}
-                  : {loResource.sessionRecordingInfo[0].passcode}
-                </span>
+                          <span>
+                            {formatMessage({
+                              id: "alm.overview.vc.sessionRecordingPasscode",
+                              defaultMessage: "Passcode",
+                            })}
+                            : {sessionRecordingInfo.passcode}
+                          </span>
+                        </>
+                      );
+                    }
+                  )}
+                </div>
               </div>
-            </div>
+              {showSessionTranscript && (
+                <div className={styles.metadata}>
+                  <div className={styles.spectrumIcon}>
+                    <Link aria-hidden="true" />
+                  </div>
+                  <div className={styles.sessionRecordingInfo}>
+                    <span>
+                      {formatMessage({
+                        id: "alm.overview.vc.sessionRecordingInfoTranscripts",
+                        defaultMessage: "Session Recordings Transcripts",
+                      })}
+                    </span>
+                    {loResource.sessionRecordingInfo.map(
+                      (sessionRecordingInfo) =>
+                        sessionRecordingInfo.transcriptUrl && (
+                          <span>
+                            <a
+                              className={styles.details}
+                              href={sessionRecordingInfo.transcriptUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {GetTranslationReplaced(
+                                `alm.overview.vc.sessionRecordingInfoTranscriptsName`,
+                                `${sessionRecordingInfo.name}`
+                              )}
+                              {/* {sessionRecordingInfo.name}_transcript */}
+                            </a>
+                          </span>
+                        )
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
           )}
           <div className={styles.metadata}>
             <div className={styles.spectrumIcon}>

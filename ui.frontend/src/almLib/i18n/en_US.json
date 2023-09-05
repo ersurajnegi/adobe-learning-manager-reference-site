@@ -155,6 +155,8 @@
   "alm.text.activeFieldsFailure": "Active Fields could not be saved",
   "alm.overview.vc.url": "||VIRTUAL_CLASSROOM|| URL",
   "alm.overview.vc.sessionRecordingInfo": "Session Recordings",
+  "alm.overview.vc.sessionRecordingInfoTranscripts": "Session Recordings Transcripts",
+  "alm.overview.vc.sessionRecordingInfoTranscriptsName": "{{x}}_transcripts",
   "alm.overview.seat.limit": "{0} Seat Limit",
   "alm.overview.certification.deadline": "{0} days from enrollment",
   "alm.overview.duration": "{0} Duration",

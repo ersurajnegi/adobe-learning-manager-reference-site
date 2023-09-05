@@ -199,7 +199,8 @@ const PrimeInstancePage = () => {
           setLoInstanceExtension(extension);
       }
     };
-    getLoInstanceExtension();
+
+    training && training.id && getLoInstanceExtension();
   }, [training]);
 
   const comparatorByProgressPercent = (
@@ -329,7 +330,7 @@ const PrimeInstancePage = () => {
                   </p>
                 </div>
               </div>
-            
+
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
                 <h3 className={styles.selectInstance}>
@@ -342,13 +343,13 @@ const PrimeInstancePage = () => {
 
               <h2 className={styles.courseInfoHeader}>
                 <div className={styles.courseInfoHeaderBlock}>
-                {GetTranslationsReplaced(
-                  headerLabelId(),
-                  {
-                    x: name,
-                  },
-                  true
-                )}
+                  {GetTranslationsReplaced(
+                    headerLabelId(),
+                    {
+                      x: name,
+                    },
+                    true
+                  )}
                 </div>
               </h2>
               <div className={styles.viewButtonBox}>
@@ -379,7 +380,7 @@ const PrimeInstancePage = () => {
                   <ClassicGridView />
                 </button>
               </div>
-            
+
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
                 <h3 className={styles.selectInstance}>
@@ -513,6 +514,9 @@ const PrimeInstancePage = () => {
                               showProgressBar={item.enrollment}
                               seatLimit={item.seatLimit}
                               seatsAvailable={item.seatsAvailable}
+                              extensionClickHandler={extensionClickHandler}
+                              extension={loInstanceExtension}
+                              instanceId={item.id}
                             />
                           ))}
                         </ul>
@@ -532,6 +536,9 @@ const PrimeInstancePage = () => {
                               locale={locale}
                               enrollment={item.enrollment}
                               showProgressBar={item.enrollment}
+                              extensionClickHandler={extensionClickHandler}
+                              extension={loInstanceExtension}
+                              instanceId={item.id}
                             />
                           ))}
                         </ul>
@@ -564,6 +571,9 @@ const PrimeInstancePage = () => {
                             seatLimit={item.seatLimit}
                             seatsAvailable={item.seatsAvailable}
                             cardBgStyle={cardBgStyle}
+                            extensionClickHandler={extensionClickHandler}
+                            extension={loInstanceExtension}
+                            instanceId={item.id}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -582,6 +592,9 @@ const PrimeInstancePage = () => {
                             enrollment={item.enrollment}
                             showProgressBar={item.enrollment}
                             cardBgStyle={cardBgStyle}
+                            extensionClickHandler={extensionClickHandler}
+                            extension={loInstanceExtension}
+                            instanceId={item.id}
                           />
                         )}
                       </li>

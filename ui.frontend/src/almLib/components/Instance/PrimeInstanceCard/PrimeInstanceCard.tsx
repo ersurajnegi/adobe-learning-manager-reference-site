@@ -20,7 +20,8 @@ import {  GetFormattedDate } from "../../../utils/dateTime";
 import { checkIsEnrolled } from "../../../utils/overview";
 import {
   GetTranslation,
-  formatMap
+  formatMap,
+  getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
 import styles from "./PrimeInstanceCard.module.css";
 import { THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
@@ -39,6 +40,9 @@ const PrimeInstanceCard = (props: any) => {
     seatLimit,
     seatsAvailable,
     cardBgStyle,
+    extension,
+    extensionClickHandler,
+    instanceId,
   } = props;
 
   const { formatMessage } = useIntl();
@@ -55,7 +59,7 @@ const PrimeInstanceCard = (props: any) => {
   };
 
   const onMouseLeaveHandler = () => {
-    setIsHovered(false);
+    // setIsHovered(false);
   };
 
   const extraIconHtml = (
@@ -115,6 +119,12 @@ const PrimeInstanceCard = (props: any) => {
   const extraBlock = `${isHovered ? styles.hideBlock : styles.extra}`;
   const hoverBlock = `${isHovered ? styles.showOnHover : styles.hideBlock}`;
 
+  const extensionLocalizedMetadata = useMemo(() => {
+    return extension
+      ? getPreferredLocalizedMetadata(extension.localizedMetadata, locale)
+      : ({} as any);
+  }, [extension, locale]);
+
   return (
     <div className={cardClass} tabIndex={-1} aria-label={name}>
       <div
@@ -125,9 +135,9 @@ const PrimeInstanceCard = (props: any) => {
       >
         <div className={styles.thumbnail} style={{ ...cardBgStyle }}>
           <div className={styles.bottomBar} tabIndex={-1}>
-            <div className={(!isHovered) ? (styles.loInfo) : ""}> 
+            <div className={!isHovered ? styles.loInfo : ""}>
               <div className={styles.title}>{name}</div>
-              <div className={(!isHovered) ? styles.format : styles.formatHover}> 
+              <div className={!isHovered ? styles.format : styles.formatHover}>
                 <span>{trainingTypeLabel} </span>
                 <span> &middot; </span>
                 <span>{fomatLabel}</span>
@@ -196,9 +206,7 @@ const PrimeInstanceCard = (props: any) => {
 
                 {enrollment ? (
                   <>
-                    <div
-                      className={styles.skillsContainer}
-                    >
+                    <div className={styles.skillsContainer}>
                       {enrollmentHtml}
                       <div className={styles.percentComplete}>
                         {formatMessage(
@@ -240,28 +248,43 @@ const PrimeInstanceCard = (props: any) => {
                     </span>
                   </div>
                 )}
+                {extension && (
+                  <a
+                    className={styles.enrolledSelectButton}
+                    onClick={() => extensionClickHandler(instanceId)}
+                    href="javascript:void(0)"
+                  >
+                    {extensionLocalizedMetadata?.label}
+                  </a>
+                )}
               </div>
             </div>
           </div>
           {/* Completion Deadline */}
 
-            <div className={styles.topBar}>
-                <div className={!isHovered ? styles.completionDateWrapper : styles.completionDateWrapperHovered}>
-                  {completionDateValue ? (
-                    <p>
-                      <span
-                        className={`${styles.mobileOnly} ${styles.icon}`}
-                        aria-hidden="true"
-                      >
-                        <Calendar />
-                      </span>
-                      {completionDateValue}
-                    </p>
-                  ) : (
-                    <p>{GetTranslation("alm.instance.noDeadLine",true)}</p>
-                  )}
-                </div>
+          <div className={styles.topBar}>
+            <div
+              className={
+                !isHovered
+                  ? styles.completionDateWrapper
+                  : styles.completionDateWrapperHovered
+              }
+            >
+              {completionDateValue ? (
+                <p>
+                  <span
+                    className={`${styles.mobileOnly} ${styles.icon}`}
+                    aria-hidden="true"
+                  >
+                    <Calendar />
+                  </span>
+                  {completionDateValue}
+                </p>
+              ) : (
+                <p>{GetTranslation("alm.instance.noDeadLine", true)}</p>
+              )}
             </div>
+          </div>
         </div>
       </div>
     </div>

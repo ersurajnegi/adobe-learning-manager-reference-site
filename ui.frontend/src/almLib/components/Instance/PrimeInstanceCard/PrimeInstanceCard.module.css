@@ -117,7 +117,7 @@ governing permissions and limitations under the License.
   align-items: center;
   font-size: var(--prime-font-size-12);
   margin-bottom: 0px;
-  margin-left: 8px;
+  /* margin-left: 8px; */
   padding-top: 8px;
 }
 
@@ -197,25 +197,28 @@ governing permissions and limitations under the License.
 
 .enrolledSelectButton {
   color: var(--prime-color-primary);
-  margin-left: 4px;
   font-family: var(--prime-font-family);
   font-weight: 700;
   font-size: var(--prime-font-size-14);
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .unenrolledSelectButton {
   color: var(--prime-color-primary);
-  margin-left: 8px;
   font-family: var(--prime-font-family);
   font-size: var(--prime-font-size-14);
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .selectBlock {
   color: var(--prime-color-white);
-  padding-bottom: 13px;
 }
 
 .card.hover .showOnHover {

@@ -33,6 +33,14 @@ html {
 }
 .extensionDialog > div:first-child{
   grid-template-rows: auto 20px auto auto 1fr auto 20px!important;
+  grid-template-areas:
+        "hero hero hero hero hero hero hero"
+        ". . . . .closeButton closeButton"
+        ".heading header header typeIcon closeButton closeButton"
+        ".divider divider divider divider divider."
+        ".content content content content content."
+        ".footer footer buttonGroup buttonGroup buttonGroup."
+        ". . . . . . ."!important;
   
 }
 .extensionDialog hr{

@@ -251,7 +251,9 @@ const PrimeInstanceCard = (props: any) => {
                 {extension && (
                   <a
                     className={styles.enrolledSelectButton}
-                    onClick={() => extensionClickHandler(instanceId)}
+                    onClick={(event) =>
+                      extensionClickHandler(instanceId, event)
+                    }
                     href="javascript:void(0)"
                   >
                     {extensionLocalizedMetadata?.label}

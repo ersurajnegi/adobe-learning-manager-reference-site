@@ -290,7 +290,7 @@ const PrimeInstanceItem = (props: any) => {
         {extension && (
           <a
             className={styles.extensionLabel}
-            onClick={() => extensionClickHandler(instanceId)}
+            onClick={(event) => extensionClickHandler(instanceId, event)}
           >
             {extensionLocalizedMetadata?.label}
           </a>

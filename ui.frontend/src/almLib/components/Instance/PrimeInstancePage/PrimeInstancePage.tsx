@@ -279,7 +279,8 @@ const PrimeInstancePage = () => {
     );
   };
 
-  const extensionClickHandler = async (loInstanceId: string) => {
+  const extensionClickHandler = async (loInstanceId: string, event: Event) => {
+    event && event.stopPropagation();
     if (!loInstanceExtension) {
       return;
     }

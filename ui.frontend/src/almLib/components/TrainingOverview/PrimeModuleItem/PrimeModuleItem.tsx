@@ -63,6 +63,7 @@ import {
   PDF_SVG,
   PPT_SVG,
   PRESENTER_SVG,
+  QUIZ_SVG,
   SCORM_SVG,
   SOCIAL_CANCEL_SVG,
   VIDEO_SVG,
@@ -103,6 +104,7 @@ const moduleIconMap = {
   AUDIO: AUDIO_SVG(),
   CP: CAPTIVATE_SVG(),
   PR: PRESENTER_SVG(),
+  QUIZ: QUIZ_SVG(),
 };
 
 const PrimeModuleItem: React.FC<{

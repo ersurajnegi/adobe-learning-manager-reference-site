@@ -490,6 +490,7 @@ export interface PrimeSessionRecordingInfo {
   passcode: string;
   startTime: string;
   url: string;
+  transcriptUrl: string;
 }
 
 export interface PrimeLearningObjectResourceGrade {

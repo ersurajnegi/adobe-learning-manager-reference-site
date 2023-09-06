@@ -110,6 +110,12 @@ export const useTrainingPage = (
     },
     [selectedInstanceInfo]
   );
+  const setInstancesForFlexLPOnLoad = useCallback(
+    (selectedInstancesInfo) => {
+      setSelectedInstanceInfo({ ...selectedInstancesInfo });
+    },
+    [selectedInstanceInfo]
+  );
 
   useEffect(() => {
     if (training && training.enrollment) {
@@ -265,6 +271,7 @@ export const useTrainingPage = (
       isSupplementaryLO = false,
       allowMultiEnrollment = false,
       body = {},
+      headers = {},
     } = {}): Promise<PrimeLearningObjectInstanceEnrollment> => {
       let queryParam: QueryParams = {
         loId: id || trainingId,
@@ -278,7 +285,7 @@ export const useTrainingPage = (
           method: "POST",
           params: queryParam,
           body: JSON.stringify(body),
-          headers: { "content-type": "application/json" },
+          headers: { ...headers, "content-type": "application/json" },
         });
 
         const response = JsonApiParse(data);
@@ -459,7 +466,7 @@ export const useTrainingPage = (
         note_position: note_position,
         isResetRequired: isResetRequired,
       });
-    },// eslint-disable-next-line react-hooks/exhaustive-deps
+    }, // eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId]
   );
 
@@ -795,7 +802,6 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
-
   return {
     name,
     description,
@@ -835,6 +841,7 @@ export const useTrainingPage = (
     waitlistPosition,
     sendInstanceId,
     selectedInstanceInfo,
+    setInstancesForFlexLPOnLoad,
   };
   //date create, published, duration
 };

@@ -53,6 +53,7 @@ const PrimeCourseItemContainer: React.FC<{
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
+  selectedInstanceInfo?: Object;
 }> = (props) => {
   const {
     training,
@@ -68,8 +69,8 @@ const PrimeCourseItemContainer: React.FC<{
     sendInstanceId,
     selectedCourses,
     isFlexible,
+    selectedInstanceInfo,
   } = props;
-
   const { locale } = useIntl();
   const [instanceList, setInstanceList] = useState([] as any[]);
 
@@ -172,47 +173,50 @@ const PrimeCourseItemContainer: React.FC<{
     }
   });
 
-  function sendInstanceIdHandler(index: any) {
+  function sendInstanceIdHandler(key: any) {
     setIsCollapsed(false);
-    setShowModule(filteredInstanceList[index]?.name);
+    const selectedInstance = filteredInstanceList.find(
+      (item) => item.id === key
+    );
+    setShowModule(selectedInstance?.name);
 
     if (training.enrollment) {
-      if (enrolledInstanceId === filteredInstanceList[index].id) {
+      if (enrolledInstanceId === selectedInstance?.id) {
         sendInstanceId(
-          filteredInstanceList[index].id,
+          selectedInstance?.id,
           training.id,
           name,
           false,
-          filteredInstanceList[index].name,
+          selectedInstance?.name,
           contentModuleDuration
         );
       } else {
         sendInstanceId(
-          filteredInstanceList[index].id,
+          selectedInstance?.id,
           training.id,
           name,
           true,
-          filteredInstanceList[index].name,
+          selectedInstance?.name,
           contentModuleDuration
         );
       }
     } else {
       if (isParentLOEnrolled) {
         sendInstanceId(
-          filteredInstanceList[index].id,
+          selectedInstance?.id,
           training.id,
           name,
           true,
-          filteredInstanceList[index].name,
+          selectedInstance?.name,
           contentModuleDuration
         );
       } else {
         sendInstanceId(
-          filteredInstanceList[index].id,
+          selectedInstance?.id,
           training.id,
           name,
           false,
-          filteredInstanceList[index].name,
+          selectedInstance?.name,
           contentModuleDuration
         );
       }
@@ -233,7 +237,18 @@ const PrimeCourseItemContainer: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (<>
+  const getSelectedKey = () => {
+    return (
+      (
+        selectedInstanceInfo![
+          training?.id as keyof typeof selectedInstanceInfo
+        ] as any
+      )?.instanceId || ""
+    );
+  };
+
+  return (
+    <>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
         !isFlexible) && (
         <li className={styles.container}>
@@ -287,15 +302,14 @@ const PrimeCourseItemContainer: React.FC<{
                                 )
                               : showModule
                           }
+                          selectedKey={getSelectedKey()}
                           onSelectionChange={(key: any) =>
                             sendInstanceIdHandler(key)
                           }
                         >
-                          {filteredInstanceList!.map(
-                            (item: any, index: any) => (
-                              <Item key={index}>{item.name}</Item>
-                            )
-                          )}
+                          {filteredInstanceList!.map((item: any) => (
+                            <Item key={item.id}>{item.name}</Item>
+                          ))}
                         </Picker>
                       )}
                     </>
@@ -348,11 +362,12 @@ const PrimeCourseItemContainer: React.FC<{
               {noOfModules > 0 && isCollapsed && (
                 <span className={styles.count}>{noOfModules} Module</span>
               )}
-              </div>)}
-              </li>
+            </div>
           )}
-          </>
-      );
-    }
+        </li>
+      )}
+    </>
+  );
+};
 
 export default PrimeCourseItemContainer;

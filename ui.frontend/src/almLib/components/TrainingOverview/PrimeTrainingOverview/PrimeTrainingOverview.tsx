@@ -29,6 +29,7 @@ const PrimeTrainingOverview: React.FC<{
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
+  selectedInstanceInfo?: Object;
 }> = (props) => {
   const {
     trainings,
@@ -44,6 +45,7 @@ const PrimeTrainingOverview: React.FC<{
     sendInstanceId,
     selectedCourses,
     isFlexible,
+    selectedInstanceInfo,
   } = props;
   return (
     <>
@@ -67,6 +69,7 @@ const PrimeTrainingOverview: React.FC<{
                 sendInstanceId={sendInstanceId}
                 selectedCourses={selectedCourses}
                 isFlexible={isFlexible}
+                selectedInstanceInfo={selectedInstanceInfo}
               ></PrimeCourseItemContainer>
             </>
           );
@@ -87,6 +90,7 @@ const PrimeTrainingOverview: React.FC<{
               sendInstanceId={sendInstanceId}
               selectedCourses={selectedCourses}
               isFlexible={isFlexible}
+              selectedInstanceInfo={selectedInstanceInfo}
             ></PrimeLPItemContainer>
           );
         }

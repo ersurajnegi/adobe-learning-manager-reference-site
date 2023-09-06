@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { PrimeAccount} from "../models/PrimeModels";
 
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { convertUrlToEmber } from "./urlConv";
+import { convertToEmberParams } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 
@@ -35,6 +35,7 @@ export interface PrimeConfig {
   primeCdnTrainingBaseEndpoint: string;
   esBaseUrl: string;
   accessToken: string;
+  csrfToken: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -73,6 +74,7 @@ export interface ALM {
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
+  getCsrfToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -110,6 +112,10 @@ export function getALMConfig(): PrimeConfig {
 
 export function getAccessToken(): string {
   return getALMObject().getAccessToken();
+}
+
+export function getCsrfToken(): string {
+  return getALMObject().getCsrfToken();
 }
 
 export function getCommerceToken(): string {
@@ -210,7 +216,7 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
+  window.parent.postMessage({"data": convertToEmberParams(), "origin" : window.origin , 'href' : newurl, "type": "ALM_LEARNER"} , "*");
 
 }
 

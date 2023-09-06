@@ -23,12 +23,13 @@ import {
   UpdateFiltersEvent,
 } from "../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
-import { convertJsonToUri, convertUrltoReact } from "../../utils/urlConv";
+import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
 
 export const useFilter = () => {
 
 
   const emptyFilterState = {} as FilterState;
+  const [emberParamsConverted, setEmberParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
@@ -39,11 +40,6 @@ export const useFilter = () => {
     window.history.replaceState(null,'','/catalog/index?')
     getALMObject().navigateToInstancePage(queryParams.instancePage)
   }
-  if( queryParams.isEmber === 'true'){
-    queryParams  = convertUrltoReact(queryParams);
-      window.history.replaceState(null , 'null' , convertJsonToUri(queryParams));
-      updateURLParams(queryParams)
-    }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
@@ -106,8 +102,19 @@ export const useFilter = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const getReactQueryParams = (queryParams: any) => {
+    queryParams = convertToReactParams(queryParams);
+    window.history.replaceState(null, 'null', convertJsonToUri(queryParams));
+    updateURLParams(queryParams);
+    setEmberParamsConverted(true);
+    return queryParams;
+  };
+
   const computedFilters = useMemo(() => {
-    const queryParams = getQueryParamsFromUrl();
+    let queryParams = getQueryParamsFromUrl();
+    if (!emberParamsConverted && queryParams.isEmber === 'true'){
+      queryParams = getReactQueryParams(queryParams);
+    }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
 

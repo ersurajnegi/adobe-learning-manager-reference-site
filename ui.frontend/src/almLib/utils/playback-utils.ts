@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 import {
   getAccessToken,
   getALMConfig,
+  getCsrfToken,
   getWindowObject,
   redirectToLoginAndAbort,
 } from "./global";
@@ -86,13 +87,17 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
+export function getToken() {
+  return getALMConfig().csrfToken ? getCsrfToken() : getAccessToken();
+}
+
 export function GetPlayerURl(trainingId = "", moduleId = "", instanceId = "", isMultienrolled: boolean, note_id: "", note_position: ""): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
-  const accessToken = getAccessToken();
-  const authKey = `access_token=${accessToken}`;
+  const token = getToken();
+  const authKey = (primeConfig.csrfToken ? 'csrf' : 'access') + `_token=${token}`;  
   //to-do handle preview/guest
   let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true`;
   if (moduleId) {

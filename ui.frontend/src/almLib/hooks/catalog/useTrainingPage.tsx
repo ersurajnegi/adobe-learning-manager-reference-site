@@ -30,6 +30,7 @@ import {
   getAccessToken,
   getALMAccount,
   getALMConfig,
+  getALMObject,
   getALMUser,
   getPageAttributes,
 } from "../../utils/global";
@@ -68,6 +69,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
+  const csrfToken = getALMConfig().csrfToken;
 
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
@@ -542,15 +544,16 @@ export const useTrainingPage = (
   );
   const downloadNotes = useCallback(
     async (loId: string, loInstanceId: string) => {
-      const url = `${
+      let url = `${
         getALMConfig().primeApiURL
       }learningObjects/${loId}/instances/${loInstanceId}/note/download`;
+      url += csrfToken ? `?csrf_token=${getALMObject().getCsrfToken()}` : ``;
       try {
         const headers = {
           Authorization: `oauth ${getAccessToken()}`,
         };
 
-        const response = await fetch(url, { headers });
+        const response = csrfToken ? await fetch(url) : await fetch(url, { headers });
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
 

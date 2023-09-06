@@ -1,4 +1,4 @@
-const MAP_Ember = {
+const EMBER_PARAMS_MAP = {
     "skillLevel": {
         "1" : "beginnerSelected=true",
         "2" : "intermediateSelected=true",
@@ -28,17 +28,17 @@ const MAP_Ember = {
         "1801-7200" : "mediumDurationSelected=true",
         "7201-3600000" : "longDurationSelected=true",
     },
-    "tagName" : "selectedTags=",
+    "tagName" : "selectedTags",
     "searchText":"searchText",
-    "skillName": "selectedCategories=",
+    "skillName": "selectedCategories",
     "cities":"selectedCities=",
-    "catalogs":"selectedListableCatalogIds=",
+    "catalogs":"selectedListableCatalogIds",
    
 
   
 } as any;
 
-const MAP_React ={
+const REACT_PARAMS_MAP ={
     "skillLevel": {
         "1" : "beginnerSelected",
         "2" : "intermediateSelected",
@@ -75,56 +75,58 @@ const MAP_React ={
     "selectedListableCatalogIds":"catalogs",
 } as any;
 
-function selectedTagsCoversion (uri : string){
-    // function to create the format of params form '["a","b","c"]' to 'a,b,c'
-    const temp = uri.replace(/"/g,'').replace("[","").replace("]","").split(",");
-    return temp.toString();
+const dynamicFilters = ["tagName", "skillName", "cities", "catalogs"];
+const dynamicSelectedFilters = ["selectedTags", "selectedCategories", "selectedCities", "selectedListableCatalogIds"];
+const EMPTY_STR = "";
+
+function formatString (str: string){
+    // function to create the format of params from '["a","b","c"]' to 'a,b,c'
+    return str.replace(/"/g, '').replace("[", "").replace("]", "");
 }
 
-export function convertUrlToEmber(){
+function formatParam(str: String) {
+    return str.replace(/\?/g,'').toString();
+}
+
+function getFormattedQp(key: string, value: string) {
+    return `${key}=${value}&`
+}
+
+export function convertToEmberParams(){
     const url = new URL(window.location.href); 
     const paramsList = url.search.split("&");
     let dataMap = {} as any;
     if (paramsList.length === 0) {
-        return "";
+        return EMPTY_STR;
     }
-    for (let i = 0; i < paramsList.length; i++) {
-        paramsList[i] = decodeURIComponent( decodeURIComponent(paramsList[i]) );
-        let tempStorage = paramsList[i].split("=");
-        if (tempStorage[1] === undefined) {
-            continue;
+    for (const params of paramsList) {
+        let currentParam = decodeURIComponent(decodeURIComponent(params));
+        let [key, value] = currentParam.split("=");
+        if (value) {
+            dataMap[key] = value.split(",");
         }
-        dataMap[tempStorage[0]] = tempStorage[1].split(",");
     }
     
-    let str = "";
+    let emberQueryParams = EMPTY_STR;
     for (const key in dataMap) {
-        const newKey = key.replace(/\?/g,'').toString();
-        if(newKey === "tagName" || newKey==="skillName" || newKey==="cities" || newKey==="catalogs"){
-            let tempStr = []
-            for (const iterator of dataMap[key]) {
-                tempStr.push( "\""+iterator.toString() + "\"");
+        const currentParam = formatParam(key);
+        if (dynamicFilters.indexOf(currentParam) > -1) {
+            let paramValue = []
+            for (const value of dataMap[key]) {
+                paramValue.push("\"" + value.toString() + "\"");
             }
-            str += MAP_Ember[newKey] +"["+ tempStr+ "]&";
-        }
-
-        if(newKey==="searchText"){
-            str += newKey+"="+dataMap[key]+'&';
-        }
-        
-        for (const iterator of dataMap[key]) {
-            if (MAP_Ember[newKey] === undefined) {
-                continue;
+            emberQueryParams += getFormattedQp(EMBER_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
+        } else if (currentParam === "searchText") {
+            emberQueryParams += getFormattedQp(currentParam, dataMap[key]);
+        } else {
+            for (const value of dataMap[key]) {
+                emberQueryParams += (EMBER_PARAMS_MAP[currentParam] && EMBER_PARAMS_MAP[currentParam][value]) ? `${EMBER_PARAMS_MAP[currentParam][value]}&` : ``;
             }
-            if (MAP_Ember[newKey][iterator] === undefined) {
-                continue;
-            }
-            str += MAP_Ember[newKey][iterator] + "&";
         }
         
 
     }
-    return  encodeURI(str.slice(0,-1));
+    return encodeURI(emberQueryParams.slice(0,-1));
 }
 export function convertJsonToUri( obj : any){
     let str = "";
@@ -133,35 +135,30 @@ export function convertJsonToUri( obj : any){
     }
     return str;
 }
-export function convertUrltoReact( params : any){
+export function convertToReactParams( params : any){
     const keys = Object.keys(params);
     let dataMap = {} as any;
     for (const key of keys) {
-        if(key === "selectedTags" || key === "selectedCategories" || key==="selectedCities" ||key==="selectedListableCatalogIds"){
-            dataMap[MAP_React[key]] = selectedTagsCoversion(params[key]);
-            continue;
+        if (dynamicSelectedFilters.indexOf(key) > -1) {
+            dataMap[REACT_PARAMS_MAP[key]] = formatString(params[key]);
+        } else if (key === "searchText") {
+            dataMap[key] = params[key].toString();
+        } else {
+            const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];
+            if (reactQueryParam !== undefined) {
+                const [param, value] = reactQueryParam.split(".");
+                if (dataMap[param] === undefined) {
+                    dataMap[param] = [];
+                }
+                dataMap[param].push(value.toString());
+            }
         }
-        if(key === "searchText"){
-            dataMap[key] = params[key];
-            continue;
-        }
-        const temp = findKeysByValue(MAP_React , key)[0];
-        if (temp === undefined) { continue; }
-        const [ field , value ] = temp.split(".");
-        if (dataMap[field] === undefined) { 
-            dataMap[field] = [];
-        }
-        dataMap[field].push(value);
-    }
-    for (const key in dataMap) {
-        dataMap[key] = dataMap[key].toString();
     }
     return dataMap;
 } ;
 
 function findKeysByValue(obj: any, value: any): string[] {
   const keys: string[] = [];
-
   for (const key in obj) {
     if (obj.hasOwnProperty(key)) {
       const val = obj[key];

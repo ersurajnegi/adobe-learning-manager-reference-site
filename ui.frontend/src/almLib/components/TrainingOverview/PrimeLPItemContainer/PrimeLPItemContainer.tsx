@@ -37,6 +37,7 @@ const PrimeLPItemContainer: React.FC<{
   sendInstanceId: Function;
   selectedCourses: Object;
   isFlexible: boolean;
+  selectedInstanceInfo?: Object;
 }> = (props) => {
   const {
     training,
@@ -52,20 +53,17 @@ const PrimeLPItemContainer: React.FC<{
     sendInstanceId,
     selectedCourses,
     isFlexible,
+    selectedInstanceInfo,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
-  const {
-    name,
-    description,
-    overview,
-    richTextOverview,
-  } = useMemo((): PrimeLocalizationMetadata => {
-    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-  }, [training.localizedMetadata, locale]);
+  const { name, description, overview, richTextOverview } =
+    useMemo((): PrimeLocalizationMetadata => {
+      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+    }, [training.localizedMetadata, locale]);
 
   const clickHandler = () => {
     setIsCollapsed((prevState) => !prevState);
@@ -114,6 +112,7 @@ const PrimeLPItemContainer: React.FC<{
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
                   isFlexible={isFlexible}
+                  selectedInstanceInfo={selectedInstanceInfo}
                 ></PrimeCourseItemContainer>
               </div>
             );

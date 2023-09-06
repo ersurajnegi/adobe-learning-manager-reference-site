@@ -19,6 +19,7 @@ import {
   COMPLETED,
   COURSE,
   ENROLLED,
+  FLEX_LP_COURSE_INFO,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
   REJECTED,
@@ -123,10 +124,11 @@ const PrimeTrainingPage = (props: any) => {
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    waitlistPosition, 
+    waitlistPosition,
     sendInstanceId,
     selectedInstanceInfo,
     flexLpEnrollHandler,
+    setInstancesForFlexLPOnLoad,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -176,13 +178,26 @@ const PrimeTrainingPage = (props: any) => {
           removeExtraQPFromExtension();
           const token = getParsedJwt(queryParams.extToken);
           if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {
+            const lpCourseInstancesinfo =
+              getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
+            setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
             if (token.extResult == 1) {
               const headers = {
                 "X-acap-extension-token": queryParams.extToken,
               };
-              enrollmentHandler({ headers });
+              if (trainingInstance && trainingInstance.isFlexible) {
+                const enroll: any = {};
+                Object.keys(lpCourseInstancesinfo)?.forEach((key) => {
+                  enroll[key] = lpCourseInstancesinfo[key].instanceId;
+                });
+                flexLpEnrollHandler({ headers, body: { enroll } });
+              } else {
+                enrollmentHandler({ headers });
+              }
               return;
             }
+            getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);
+
             almAlert(
               true,
               `${GetTranslation("alm.enrollment.failed.for.extension")} ${
@@ -194,9 +209,7 @@ const PrimeTrainingPage = (props: any) => {
         }
       }, 0);
     }
-  }, [training?.id]);
-   
-
+  }, [training?.id, trainingInstance]);
 
   // Navigating to instance page in case of multiple instances
   useEffect(() => {
@@ -238,7 +251,6 @@ const PrimeTrainingPage = (props: any) => {
     state.fileUpload.uploadProgress
   );
 
-
   const [timeBetweenAttemptEnabled, setTimeBetweenAttemptEnabled] =
     useState(false);
 
@@ -254,13 +266,15 @@ const PrimeTrainingPage = (props: any) => {
   }
 
   const areAllInstancesSelectedHandler = () => {
-    const areAllCoursesSelected =
-      Object.keys(selectedInstanceInfo)?.length === training.subLOs.length;
-    if (areAllCoursesSelected && showAll) {
-      clearInstanceSelected();
-      setShowAll(false);
+    if (training?.id) {
+      const areAllCoursesSelected =
+        Object.keys(selectedInstanceInfo)?.length === training.subLOs.length;
+      if (areAllCoursesSelected && showAll) {
+        clearInstanceSelected();
+        setShowAll(false);
+      }
+      return areAllCoursesSelected;
     }
-    return areAllCoursesSelected;
   };
 
   function setInstanceSelected() {
@@ -277,14 +291,17 @@ const PrimeTrainingPage = (props: any) => {
   }
 
   const timeDuration = () => {
-    if (areAllInstancesSelectedHandler()) {
-      return training.duration;
+    if (training?.id) {
+      if (areAllInstancesSelectedHandler()) {
+        return training.duration;
+      }
+      let sum = 0;
+      Object.values(selectedInstanceInfo)?.forEach((items: any) => {
+        sum += items.courseDuration;
+      });
+      return sum;
     }
-    let sum = 0;
-    Object.values(selectedInstanceInfo)?.forEach((items: any) => {
-      sum += items.courseDuration;
-    });
-    return sum;
+    return 0;
   };
 
   if (isLoading || !training || isInstancePageLoading) {
@@ -422,12 +439,12 @@ const PrimeTrainingPage = (props: any) => {
   const iframeCloseHandler = (event: any) => {
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
-    if (event && typeof event === "string") {
+    if (typeof event === "string") {
       almAlert(
         true,
         `${formatMessage({
           id: "alm.enrollment.failed.for.extension",
-        })} ${event}`,
+        })} ${event || ""}`,
         AlertType.error
       );
     }
@@ -438,8 +455,21 @@ const PrimeTrainingPage = (props: any) => {
       "X-acap-extension-token": token,
     };
     enrollmentHandler({ headers });
+    if (trainingInstance && trainingInstance.isFlexible) {
+      const lpCourseInstancesinfo =
+        getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
+      setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
+      const enroll: any = {};
+      Object.keys(lpCourseInstancesinfo)?.forEach((key) => {
+        enroll[key] = lpCourseInstancesinfo[key].instanceId;
+      });
+      flexLpEnrollHandler({ headers, body: { enroll } });
+    } else {
+      enrollmentHandler({ headers });
+    }
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
+    getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);
   };
 
   const showCertProof = () => {
@@ -745,6 +775,7 @@ const PrimeTrainingPage = (props: any) => {
                         sendInstanceId={sendInstanceId}
                         selectedCourses={selectedCourses}
                         isFlexible={isFlexible}
+                        selectedInstanceInfo={selectedInstanceInfo}
                       />
                     </section>
                   );
@@ -777,7 +808,6 @@ const PrimeTrainingPage = (props: any) => {
                 selectedInstanceInfo={selectedInstanceInfo}
                 flexLpEnrollHandler={flexLpEnrollHandler}
                 isFlexible={isFlexible}
-
               />
             </div>
           </div>

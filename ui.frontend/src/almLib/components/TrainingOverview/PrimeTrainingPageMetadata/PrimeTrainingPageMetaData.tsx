@@ -46,6 +46,7 @@ import {
   COMPLETED,
   COURSE,
   ENROLL,
+  FLEX_LP_COURSE_INFO,
   LEARNING_PROGRAM,
   MANAGER_APPROVAL,
   PENDING_ACCEPTANCE,
@@ -237,14 +238,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     let flexLpObject = {} as any;
     for (let i = 0; i < courseIdList.length; i++) {
       flexLpObject[courseIdList[i] as keyof typeof flexLpObject] =
-        courseInfoList[i]["instanceId" as keyof (typeof courseInfoList)[0]];
+        courseInfoList[i]["instanceId" as keyof typeof courseInfoList[0]];
     }
     return flexLpObject;
   };
 
   const updationChecker = () => {
     for (let i = 0; i < courseInfoList.length; i++) {
-      if(courseInfoList[i]["isbuttonChange"]){
+      if (courseInfoList[i]["isbuttonChange"]) {
         return true;
       }
     }
@@ -450,9 +451,28 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const flexEnrollmentClickHandler = async () => {
     try {
+      const account = await getALMAccount();
+
+      if (account && isExtensionAllowedForLO(training, trainingInstance)) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_ENROLL
+        );
+        if (extension && isExtensionAllowed(extension)) {
+          getALMObject().storage.setItem(
+            FLEX_LP_COURSE_INFO,
+            selectedInstanceInfo,
+            1800
+          );
+          setActiveExtension(extension);
+          return;
+        }
+      }
+      const enrollRequestObj = flexLp();
       const newEnrollment = await flexLpEnrollHandler({
         allowMultiEnrollment: isMultiEnrollmentEnabled,
-        body: { enroll: flexLp() },
+        body: { enroll: enrollRequestObj },
       });
       if (checkIsEnrolled(newEnrollment)) {
         if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
@@ -1285,12 +1305,11 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const pendingApprovalMssgId = () => {
     if (hasSingleActiveInstance(training)) {
-      if(!checkIfEnrollmentDeadlineNotPassed(trainingInstance)){
+      if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
         return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
-      }else if (trainingInstance.state === RETIRED) {
+      } else if (trainingInstance.state === RETIRED) {
         return "alm.overview.manager.approval.pending.singleInstance";
-      }
-      else{
+      } else {
         return "alm.overview.manager.approval.pending";
       }
     } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
@@ -1359,7 +1378,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? handleEnrollment()
       : flexLpEnrollmentConfirmationClickHandler();
   }
-
 
   const isEnrollExtensionAllowed =
     enrollExtension && !isExtensionAllowed(enrollExtension) ? true : false;

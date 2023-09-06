@@ -84,3 +84,4 @@ export const FAVOURITES = "favs";
 export const ANNOUNCEMENT="announcement";
 export const MYBOARDS = "MyBoards"
 
+export const FLEX_LP_COURSE_INFO = "flexLPCourseInfo";

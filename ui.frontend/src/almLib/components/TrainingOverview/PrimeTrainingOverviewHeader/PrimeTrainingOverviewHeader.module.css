@@ -429,4 +429,8 @@ governing permissions and limitations under the License.
   .breadcrumbLink {
     color: var(--prime-color-black);
   }
+
+  .enrollmentCountButtonGroup{
+    display: none;
+  }
 }

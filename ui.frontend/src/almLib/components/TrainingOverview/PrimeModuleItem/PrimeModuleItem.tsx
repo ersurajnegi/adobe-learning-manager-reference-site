@@ -600,7 +600,7 @@ const PrimeModuleItem: React.FC<{
             <span className={styles.initialAttempts}>
               {GetTranslation("alm.mqa.moduleCompletes", true)}
             </span>
-            {setTimeBetweenAttemptEnabled(true)}
+            {/* {setTimeBetweenAttemptEnabled(true)} */}
             {multipleAttempt?.attemptDuration !== 0 && (
               <span className={styles.attemptsDuration}>
                 {GetTranslationReplaced(

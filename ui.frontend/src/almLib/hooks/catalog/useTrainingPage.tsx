@@ -737,7 +737,7 @@ export const useTrainingPage = (
       console.log(e);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
+  }, [dispatch, instanceId, training]);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string) => {
       const userResponse = await getALMUser();

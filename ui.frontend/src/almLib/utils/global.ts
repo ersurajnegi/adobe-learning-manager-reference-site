@@ -245,8 +245,6 @@ export const init = async () => {
   }
 };
 
-init();
-
 export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
 };

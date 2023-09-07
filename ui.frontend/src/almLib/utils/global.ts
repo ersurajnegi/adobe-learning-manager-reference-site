@@ -15,8 +15,7 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { convertUrlToEmber } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
-
-
+const _fontLoading = require("./fontLoading");
 
 export interface PrimeThemeData {
   id: string;

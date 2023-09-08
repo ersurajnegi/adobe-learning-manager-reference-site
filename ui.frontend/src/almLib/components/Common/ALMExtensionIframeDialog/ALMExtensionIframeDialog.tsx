@@ -88,7 +88,6 @@ const ALMExtensionIframeDialog: React.FC<{
   useEffect(() => {
     const handleMessageFromIframe = (event: any) => {
       if (event.data && event.data.type === "ALM_EXTENSION_APP") {
-
         if (event.data.extToken) {
           const tokenObject = getParsedJwt(event.data.extToken);
           if (tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL) {
@@ -101,7 +100,7 @@ const ALMExtensionIframeDialog: React.FC<{
             return;
           }
         }
-        hideDialog();
+        hideDialog(null);
       }
     };
 
@@ -112,7 +111,7 @@ const ALMExtensionIframeDialog: React.FC<{
     };
   }, []);
 
-  const hideDialog = (message = "") => {
+  const hideDialog = (message: string | null = "") => {
     showDialog.current = false;
     setTimeout(() => {
       typeof onClose === "function" && onClose(message);

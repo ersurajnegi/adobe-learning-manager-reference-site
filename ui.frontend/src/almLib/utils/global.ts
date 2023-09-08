@@ -244,6 +244,7 @@ export const init = async () => {
     setThemeVariables(primeThemeData);
   }
 };
+init();
 
 export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);

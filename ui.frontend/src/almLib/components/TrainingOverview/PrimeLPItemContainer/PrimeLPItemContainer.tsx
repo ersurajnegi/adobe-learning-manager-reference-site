@@ -16,7 +16,9 @@ import React, { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeLearningObject,
+  PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
+  PrimeNote,
 } from "../../../models";
 import { filterTrainingInstance } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
@@ -38,6 +40,27 @@ const PrimeLPItemContainer: React.FC<{
   selectedCourses: Object;
   isFlexible: boolean;
   selectedInstanceInfo?: Object;
+  notes: PrimeNote[];
+  updateNote: (
+    note: PrimeNote,
+    updatedText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: string,
+    loId: string,
+    loResourceId: string
+  ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  sendNotesOnMail: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  lastPlayingLoResourceId: string;
 }> = (props) => {
   const {
     training,
@@ -54,6 +77,12 @@ const PrimeLPItemContainer: React.FC<{
     selectedCourses,
     isFlexible,
     selectedInstanceInfo,
+    notes,
+    updateNote,
+    deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -113,6 +142,12 @@ const PrimeLPItemContainer: React.FC<{
                   selectedCourses={selectedCourses}
                   isFlexible={isFlexible}
                   selectedInstanceInfo={selectedInstanceInfo}
+                  notes={notes}
+                  updateNote={updateNote}
+                  deleteNote={deleteNote}
+                  downloadNotes={downloadNotes}
+                  sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingLoResourceId={lastPlayingLoResourceId}
                 ></PrimeCourseItemContainer>
               </div>
             );

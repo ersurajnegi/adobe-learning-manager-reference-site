@@ -360,6 +360,7 @@
   "alm.mqa.reattempt": "Reattempt",
   "alm.mqa.noAttemptLeft": "No attempt Left",
   "alm.mqa.attemptsLeft": "({{x}} left)",
+  "alm.mqa.module.locked.message": "Module is locked. Please try again in sometime.",
   "alm.training.flexLp.courseViewLable":"This ||LEARNING_PATH|| requires you to select instances for individual |||COURSE|||. Scroll down to compare and select instance for each ||COURSE||.",
   "alm.training.flexLp.showAllView":"Show All |||COURSE||| (${x})",
   "alm.training.flexLp.unselectedView":"|||COURSE||| with unselectedView (${x})",

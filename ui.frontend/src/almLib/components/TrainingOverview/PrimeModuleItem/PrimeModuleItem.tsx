@@ -189,7 +189,7 @@ const PrimeModuleItem: React.FC<{
     loResource.resourceType === CLASSROOM ||
     loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  const isModuleClicable: boolean = isEnrolled || isModulePreviewAble;
+  const isModuleClickable: boolean = isEnrolled || isModulePreviewAble;
 
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
@@ -557,10 +557,18 @@ const PrimeModuleItem: React.FC<{
         loResource.multipleAttemptEnabled &&
         loResource.learnerAttemptInfo &&
         completionCriteria === "PLAYER_CLOSE" &&
-        timeBetweenAttemptEnabled
+        moduleLockedBetweenAttempt()
       )
     ) {
       itemClickHandler(event);
+    }
+    else{
+      almAlert(
+        true,
+        GetTranslation("alm.mqa.module.locked.message"),
+        AlertType.error
+      );
+
     }
   };
 
@@ -574,6 +582,19 @@ const PrimeModuleItem: React.FC<{
       }
     }
   }
+
+  const moduleLockedBetweenAttempt = ()=>{
+    
+    const lastAttemptEndTime = new Date(
+      loResource.learnerAttemptInfo?.currentAttemptEndTime || loResource.learnerAttemptInfo?.lastAttemptEndTime || 0
+    ).getTime() || 0;
+    
+    const attemptStartTime = lastAttemptEndTime + multipleAttempt?.timeBetweenAttempts * 60 * 1000;
+    
+    const now = new Date().getTime();
+    
+    return now < attemptStartTime;
+  };
 
   const reattemptHandler = (event: any) => {
     event.stopPropagation();
@@ -638,7 +659,7 @@ const PrimeModuleItem: React.FC<{
               <button
                 onClick={reattemptHandler}
                 className={
-                  timeBetweenAttemptEnabled
+                  moduleLockedBetweenAttempt()
                     ? styles.reattemptButtonDisabled
                     : styles.reattemptButton
                 }
@@ -681,9 +702,9 @@ const PrimeModuleItem: React.FC<{
                   <button
                     onClick={reattemptHandler}
                     className={
-                      !timeBetweenAttemptEnabled
-                        ? styles.reattemptButton
-                        : styles.reattemptButtonDisabled
+                      moduleLockedBetweenAttempt()
+                        ? styles.reattemptButtonDisabled
+                        : styles.reattemptButton
                     }
                     disabled={attemptsLeft === 0}
                     tabIndex={0}
@@ -745,7 +766,7 @@ const PrimeModuleItem: React.FC<{
       <li className={styles.container}>
         <div
           className={`${styles.headerContainer} ${
-            isModuleClicable ? styles.cursor : ""
+            isModuleClickable ? styles.cursor : ""
           }`}
           tabIndex={0}
           data-test={loResource.id}

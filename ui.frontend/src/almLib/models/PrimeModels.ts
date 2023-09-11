@@ -339,6 +339,8 @@ export interface PrimeLearnerAttemptInfo {
   attemptsFinishedCount: number;
   currentAttemptNumber: number;
   lastAttemptEndTime: string;
+  currentAttemptStartTime: string;
+  currentAttemptEndTime: string;
 }
 
 export interface PrimeLearningObject {
@@ -453,6 +455,8 @@ export interface MultipleAttempt {
 }
 
 export interface LearnerAttemptInfo{
+  currentAttemptStartTime: string;
+  currentAttemptEndTime: string;
   attemptsFinishedCount: number;
   currentAttemptNumber: number;
   lastAttemptEndTime: string;

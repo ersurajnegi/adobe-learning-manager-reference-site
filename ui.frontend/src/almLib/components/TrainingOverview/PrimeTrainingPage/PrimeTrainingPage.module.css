@@ -224,10 +224,17 @@ img {
   min-height: 850px;
 }
 
+.info {
+  display: flex;
+  width: fit-content;
+}
+
 .info svg {
   color: var(--prime-color-primary);
   transform: scale(0.6);
-  margin-left: 10px;
+  width: 30px;
+  height: 30px;
+  margin-left: 0px;
 }
 
 .script {
@@ -260,8 +267,8 @@ img {
   border-bottom: none;
   border-right: none;
   background-color: transparent;
-  right: 10px;
-  bottom: 16px;
+  right: 5px;
+  bottom: 5px;
 }
 
 .refresh svg {

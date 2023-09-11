@@ -349,7 +349,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment?.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval ||
-    (isFlexible && courseIdList.length == 0);
+    (isFlexible && courseIdList.length === 0);
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
@@ -434,7 +434,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
-  const instanceSwitchClickHandler = () => {
+  const instanceUpdateClickHandler = () => {
     const instanceEnrollmentList = isFlexible
       ? { enroll: flexLp() }
       : {
@@ -469,17 +469,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           return;
         }
       }
-      const enrollRequestObj = flexLp();
-      const newEnrollment = await flexLpEnrollHandler({
-        allowMultiEnrollment: isMultiEnrollmentEnabled,
-        body: { enroll: enrollRequestObj },
-      });
-      if (checkIsEnrolled(newEnrollment)) {
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
-          return;
-        }
-        playerHandler(newEnrollment);
-      }
+      flexLpEnrollmentConfirmationClickHandler();
     } catch (e) {}
   };
 
@@ -522,7 +512,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (action === "enroll") {
       handleEnrollment();
     } else {
-      instanceSwitchClickHandler();
+      instanceUpdateClickHandler();
     }
   };
 
@@ -627,7 +617,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      instanceSwitchClickHandler
+      instanceUpdateClickHandler
     );
   };
 
@@ -1373,11 +1363,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const handleExtensionClick = (extension: PrimeExtension) => {
     extension && isExtensionAllowed(extension) && setActiveExtension(extension);
   };
-  function flexLpButtonFunctionHandler() {
-    !isFlexible
-      ? handleEnrollment()
-      : flexLpEnrollmentConfirmationClickHandler();
-  }
 
   const isEnrollExtensionAllowed =
     enrollExtension && !isExtensionAllowed(enrollExtension) ? true : false;

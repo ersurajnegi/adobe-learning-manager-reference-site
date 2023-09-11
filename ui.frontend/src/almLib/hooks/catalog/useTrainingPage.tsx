@@ -25,7 +25,7 @@ import {
   PrimeNote,
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
-import { WAITING } from "../../utils/constants";
+import { COURSE, WAITING } from "../../utils/constants";
 import {
   getAccessToken,
   getALMAccount,
@@ -250,6 +250,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining((prevState) => !prevState);
+          setRefreshNotes((prevState) => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -293,6 +294,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining((prevState) => !prevState);
+          setRefreshNotes((prevState) => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -432,11 +434,15 @@ export const useTrainingPage = (
   }, [trainingInstance]);
 
   useEffect(() => {
-    if (trainingInstance?.enrollment && !shouldSkipLOCalls) {
+    if (
+      training?.loType === COURSE &&
+      trainingInstance?.enrollment &&
+      !shouldSkipLOCalls
+    ) {
       getNotes();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingInstance, refreshNotes, refreshTraining]);
+  }, [trainingId, trainingInstance, refreshNotes]);
 
   const launchPlayerHandler = useCallback(
     async ({

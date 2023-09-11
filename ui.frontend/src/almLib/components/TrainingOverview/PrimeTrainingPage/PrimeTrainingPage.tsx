@@ -703,6 +703,12 @@ const PrimeTrainingPage = (props: any) => {
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
                   isFlexible={isFlexible}
+                  notes={notes}
+                  updateNote={updateNote}
+                  deleteNote={deleteNote}
+                  downloadNotes={downloadNotes}
+                  sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingLoResourceId={lastPlayingLoResourceId}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -776,6 +782,12 @@ const PrimeTrainingPage = (props: any) => {
                         selectedCourses={selectedCourses}
                         isFlexible={isFlexible}
                         selectedInstanceInfo={selectedInstanceInfo}
+                        notes={notes}
+                        updateNote={updateNote}
+                        deleteNote={deleteNote}
+                        downloadNotes={downloadNotes}
+                        sendNotesOnMail={sendNotesOnMail}
+                        lastPlayingLoResourceId={lastPlayingLoResourceId}
                       />
                     </section>
                   );

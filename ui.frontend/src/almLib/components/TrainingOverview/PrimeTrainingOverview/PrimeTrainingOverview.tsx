@@ -9,7 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import {
+  PrimeLearningObject,
+  PrimeLearningObjectResource,
+  PrimeNote,
+} from "../../../models/PrimeModels";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 
@@ -30,6 +34,27 @@ const PrimeTrainingOverview: React.FC<{
   selectedCourses: Object;
   isFlexible: boolean;
   selectedInstanceInfo?: Object;
+  notes: PrimeNote[];
+  updateNote: (
+    note: PrimeNote,
+    updatedText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: string,
+    loId: string,
+    loResourceId: string
+  ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  sendNotesOnMail: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  lastPlayingLoResourceId: string;
 }> = (props) => {
   const {
     trainings,
@@ -46,6 +71,12 @@ const PrimeTrainingOverview: React.FC<{
     selectedCourses,
     isFlexible,
     selectedInstanceInfo,
+    notes,
+    updateNote,
+    deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId,
   } = props;
   return (
     <>
@@ -70,6 +101,12 @@ const PrimeTrainingOverview: React.FC<{
                 selectedCourses={selectedCourses}
                 isFlexible={isFlexible}
                 selectedInstanceInfo={selectedInstanceInfo}
+                notes={notes}
+                updateNote={updateNote}
+                deleteNote={deleteNote}
+                downloadNotes={downloadNotes}
+                sendNotesOnMail={sendNotesOnMail}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
               ></PrimeCourseItemContainer>
             </>
           );
@@ -91,6 +128,12 @@ const PrimeTrainingOverview: React.FC<{
               selectedCourses={selectedCourses}
               isFlexible={isFlexible}
               selectedInstanceInfo={selectedInstanceInfo}
+              notes={notes}
+              updateNote={updateNote}
+              deleteNote={deleteNote}
+              downloadNotes={downloadNotes}
+              sendNotesOnMail={sendNotesOnMail}
+              lastPlayingLoResourceId={lastPlayingLoResourceId}
             ></PrimeLPItemContainer>
           );
         }

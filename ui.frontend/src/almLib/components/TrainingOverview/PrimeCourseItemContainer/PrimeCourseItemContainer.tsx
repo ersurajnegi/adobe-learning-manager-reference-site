@@ -35,7 +35,10 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import styles from "./PrimeCourseItemContainer.module.css";
 import { COMPLETED, CONTENT } from "../../../utils/constants";
 import { useEffect } from "react";
-import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
+import {
+  PrimeLearningObjectResource,
+  PrimeNote,
+} from "../../../models/PrimeModels";
 import { getEnrollment } from "../../../utils/hooks";
 import { Picker, Item } from "@adobe/react-spectrum";
 
@@ -54,6 +57,27 @@ const PrimeCourseItemContainer: React.FC<{
   selectedCourses: Object;
   isFlexible: boolean;
   selectedInstanceInfo?: Object;
+  notes: PrimeNote[];
+  updateNote: (
+    note: PrimeNote,
+    updatedText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: string,
+    loId: string,
+    loResourceId: string
+  ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  sendNotesOnMail: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  lastPlayingLoResourceId: string;
 }> = (props) => {
   const {
     training,
@@ -70,6 +94,12 @@ const PrimeCourseItemContainer: React.FC<{
     selectedCourses,
     isFlexible,
     selectedInstanceInfo,
+    notes,
+    updateNote,
+    deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId,
   } = props;
   const { locale } = useIntl();
   const [instanceList, setInstanceList] = useState([] as any[]);
@@ -100,15 +130,6 @@ const PrimeCourseItemContainer: React.FC<{
     locale,
     training.loFormat,
   ]);
-
-  const {
-    notes,
-    updateNote,
-    deleteNote,
-    downloadNotes,
-    sendNotesOnMail,
-    lastPlayingLoResourceId,
-  } = useTrainingPage(training.id);
 
   const [isCollapsed, setIsCollapsed] = useState(true);
 

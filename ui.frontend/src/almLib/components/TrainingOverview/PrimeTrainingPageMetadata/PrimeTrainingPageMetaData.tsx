@@ -449,7 +449,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const enrollmentClickHandler = async () => {
+  const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
       const account = await getALMAccount();
       if (account && isExtensionAllowedForLO(training, trainingInstance)) {
@@ -467,7 +467,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       const newEnrollment = await enrollmentHandler({
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
-      if (checkIsEnrolled(newEnrollment)) {
+      if (checkIsEnrolled(newEnrollment) && launchPlayer) {
         if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
           return;
         }
@@ -505,7 +505,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             return;
           }
         }
-        handleEnrollment();
+        enrollmentClickHandler(false);
       }
       catch(e){}
     } else {

@@ -333,14 +333,10 @@ const PrimeInstancePage = () => {
               </div>
 
               {/* Shown only in Mobile */}
-              <div className={styles.selectInstanceContainer}>
-                <h3 className={styles.selectInstance}>
-                  {formatMessage({
-                    id: "alm.instance.select.instance",
-                    defaultMessage: "Select An Instance",
-                  })}
-                </h3>
-              </div>
+
+              <h2 className={styles.instancePageHeading}>
+                {training.localizedMetadata[0].name}
+              </h2>
 
               <h2 className={styles.courseInfoHeader}>
                 <div className={styles.courseInfoHeaderBlock}>
@@ -364,9 +360,7 @@ const PrimeInstancePage = () => {
                   tabIndex={0}
                   aria-label={GetTranslation("alm.instance.listView", true)}
                 >
-                  <span>
                     <ViewList />
-                  </span>
                 </button>
                 <button
                   className={

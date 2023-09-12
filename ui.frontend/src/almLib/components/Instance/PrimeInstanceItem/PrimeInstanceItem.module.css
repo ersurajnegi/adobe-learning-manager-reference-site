@@ -142,6 +142,7 @@ governing permissions and limitations under the License.
     padding: 18px 20px;
     flex-direction: column;
     margin-bottom: 3px;
+    font-size: 14px;
   }
   .instanceNameWrapper {
     width: 60%;
@@ -212,7 +213,6 @@ governing permissions and limitations under the License.
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .mobileOnly {
     display: inline-block;
@@ -231,5 +231,8 @@ governing permissions and limitations under the License.
   .progressContainer {
     padding-top: 0px;
     width: 100%;
+  }
+  .completionDateWrapper{
+    width: inherit;
   }
 }

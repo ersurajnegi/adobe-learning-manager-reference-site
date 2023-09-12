@@ -124,6 +124,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     try {
       params["enforcedFields[learningObject]"] = "extensionOverrides";
+      params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,

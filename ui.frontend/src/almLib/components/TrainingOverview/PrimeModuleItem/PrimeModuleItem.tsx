@@ -246,11 +246,11 @@ const PrimeModuleItem: React.FC<{
 
   const showSessionTranscript = (): boolean => {
     if (loResource.sessionRecordingInfo?.length > 0) {
-      loResource.sessionRecordingInfo.map((sessionRecordingInfo) => {
-        if (sessionRecordingInfo.transcriptUrl) {
+      for (let i = 0; i < loResource.sessionRecordingInfo.length; i++) {
+        if (loResource.sessionRecordingInfo[i].transcriptUrl) {
           return true;
         }
-      });
+      }
     }
     return false;
   };
@@ -1007,7 +1007,7 @@ const getSessionsTemplate = (
                   )}
                 </div>
               </div>
-              {showSessionTranscript && (
+              {showSessionTranscript() && (
                 <div className={styles.metadata}>
                   <div className={styles.spectrumIcon}>
                     <Link aria-hidden="true" />

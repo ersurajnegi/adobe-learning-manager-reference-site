@@ -449,30 +449,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const flexEnrollmentClickHandler = async () => {
-    try {
-      const account = await getALMAccount();
-
-      if (account && isExtensionAllowedForLO(training, trainingInstance)) {
-        const extension = getExtension(
-          account.extensions,
-          training.extensionOverrides,
-          InvocationType.LEARNER_ENROLL
-        );
-        if (extension && isExtensionAllowed(extension)) {
-          getALMObject().storage.setItem(
-            FLEX_LP_COURSE_INFO,
-            selectedInstanceInfo,
-            1800
-          );
-          setActiveExtension(extension);
-          return;
-        }
-      }
-      flexLpEnrollmentConfirmationClickHandler();
-    } catch (e) {}
-  };
-
   const enrollmentClickHandler = async () => {
     try {
       const account = await getALMAccount();
@@ -508,9 +484,30 @@ const PrimeTrainingPageMetaData: React.FC<{
       enrollmentClickHandler();
     });
   };
-  const instanceEnrollmentHandler = () => {
+  const instanceEnrollmentHandler = async () => {
     if (action === "enroll") {
-      handleEnrollment();
+      try {
+        const account = await getALMAccount();
+  
+        if (account && isExtensionAllowedForLO(training, trainingInstance)) {
+          const extension = getExtension(
+            account.extensions,
+            training.extensionOverrides,
+            InvocationType.LEARNER_ENROLL
+          );
+          if (extension && isExtensionAllowed(extension)) {
+            getALMObject().storage.setItem(
+              FLEX_LP_COURSE_INFO,
+              selectedInstanceInfo,
+              1800
+            );
+            setActiveExtension(extension);
+            return;
+          }
+        }
+        handleEnrollment();
+      }
+      catch(e){}
     } else {
       instanceUpdateClickHandler();
     }
@@ -723,7 +720,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     } else {
       storeActionInNonLoggedMode(ENROLL);
       {
-        isFlexible ? flexEnrollmentClickHandler() : enrollmentClickHandler();
+        isFlexible ? flexLpEnrollmentConfirmationClickHandler() : enrollmentClickHandler();
       }
     }
   };

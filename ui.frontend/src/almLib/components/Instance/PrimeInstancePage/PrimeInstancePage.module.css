@@ -165,6 +165,10 @@ governing permissions and limitations under the License.
   }
 }
 @media screen and (max-width: 450px) {
+
+  .pageContainerBackground {
+    width: 100% !important;
+  }
   .courseInfoHeader {
     margin: 30px 20px 20px 20px;
     line-height: 20px;
@@ -207,6 +211,30 @@ governing permissions and limitations under the License.
   }
   .breadcrumbLink {
     color: var(--prime-color-black);
+  }
+
+  .viewButtonShaded svg{
+    width: inherit;
+    height: inherit;
+  }
+
+  .viewButton svg{
+    width: inherit;
+    height: inherit;
+  }
+
+  .viewButtonBox{
+    margin-right: 5px;
+    position: inherit;
+  }
+
+  .primeTrainingsCards{
+    margin-left: 20px !important;
+  }
+
+  .instancePageHeading{
+    margin: 20px !important;
+    display: inline !important;
   }
 }
 
@@ -325,4 +353,8 @@ governing permissions and limitations under the License.
   border-color: transparent;
   position: relative;
   align-items: center;
+}
+
+.instancePageHeading{
+  display: none;
 }

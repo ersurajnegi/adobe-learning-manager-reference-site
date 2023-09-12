@@ -196,7 +196,15 @@ const PrimeCourseItemContainer: React.FC<{
 
   function sendInstanceIdHandler(key: any) {
     setIsCollapsed(false);
-    const selectedInstance = filteredInstanceList[parseInt(key)];
+    let selectedInstance = filteredInstanceList.find(
+      (item) => item.id === key
+    );
+
+    // If key is list index
+    if(!selectedInstance && key){
+      selectedInstance = filteredInstanceList[parseInt(key)];
+    }
+
     setShowModule(selectedInstance?.name);
 
     if (training.enrollment) {

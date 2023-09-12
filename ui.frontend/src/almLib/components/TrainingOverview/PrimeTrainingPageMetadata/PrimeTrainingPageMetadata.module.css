@@ -145,7 +145,7 @@ governing permissions and limitations under the License.
 .bottomContainer {
   margin-top: 2rem;
   min-width: 280px;
-  position: absolute;
+  width: 100%;
 }
 .unenrollButton {
   color: var(--prime-color-black);

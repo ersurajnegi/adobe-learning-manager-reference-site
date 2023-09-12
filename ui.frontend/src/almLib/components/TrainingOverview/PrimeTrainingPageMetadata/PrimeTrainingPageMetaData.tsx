@@ -1942,13 +1942,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* UnEnroll button container */}
       {canUnenroll && (
         <div className={styles.commonContainer}>
-          <span
-            aria-hidden="true"
-            className={styles.icon}
-            style={{ visibility: "hidden" }}
-          >
-            <Download />
-          </span>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}

@@ -227,12 +227,14 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? GetTranslation("alm.text.unenroll.instance", true)
       : GetTranslation("alm.text.unenroll.course", true);
 
-  let showPreviewButton =
+  const courseIdList = Object.keys(selectedInstanceInfo);
+  const courseInfoList = Object.values(selectedInstanceInfo);
+
+  let showPreviewButton = 
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
 
-  const courseIdList = Object.keys(selectedInstanceInfo);
-  const courseInfoList = Object.values(selectedInstanceInfo);
+  const disablePreviewButton = isFlexible && training.subLOs.length !== courseIdList.length;
 
   const flexLp = () => {
     let flexLpObject = {} as any;
@@ -1473,7 +1475,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         >
           <div className={styles.backgroundButton}>
             <button
-              className={`${styles.previewButton}`}
+              className={`${styles.previewButton} almButton secondary`}
+              disabled={disablePreviewButton}
               onClick={previewHandler}
             >
               {formatMessage({
@@ -1483,7 +1486,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.preBmSeperator}></div>
           <div className={styles.backgroundButton}>
-            <button className={` ${styles.previewButton}`} onClick={toggle}>
+            <button className={`${styles.previewButton} almButton secondary`} onClick={toggle}>
               {getBookMarkIcon}
               {getBookMarkStatusText}
             </button>

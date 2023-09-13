@@ -34,6 +34,8 @@ governing permissions and limitations under the License.
 }
 .notesNotPresent{
   color: var(--prime-color-nc3);
+  padding-left: 10px;
+  padding-bottom: 10px;
 }
 .header {
   display: flex;

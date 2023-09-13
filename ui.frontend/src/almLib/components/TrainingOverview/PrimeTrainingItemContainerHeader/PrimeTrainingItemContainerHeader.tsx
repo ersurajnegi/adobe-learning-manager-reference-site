@@ -186,7 +186,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <div className={styles.card} style={{ ...cardBgStyle }}></div>
+        <a className={styles.card} style={{ ...cardBgStyle }}></a>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <a

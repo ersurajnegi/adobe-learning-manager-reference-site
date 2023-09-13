@@ -369,6 +369,7 @@
   "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage":"Instances for the pending |||COURSE||| can be selected later.",
   "alm.training.flexlp.instanceChooseMessage":"Choose an instance",
   "alm.training.flexlp.refreshArialLabel":"Update Course List",
+  "alm.training.flexlp.switch.instance":"To switch to the selected Instance, click Update on top",
   "alm.text.boards" : "BOARDS",
   "alm.text.myBoards" : "My Boards",
   "alm.text.allBoards" : "All Boards",

@@ -313,3 +313,10 @@ governing permissions and limitations under the License.
   margin-top: 11px;
   margin-bottom: 25px;
 }
+
+.flexLPUpdate {
+  font-weight: 600;
+  font-size: smaller;
+  color: #e6a000;
+  padding: 5px 0 0 60px;
+}

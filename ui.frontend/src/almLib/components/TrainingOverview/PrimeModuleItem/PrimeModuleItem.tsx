@@ -314,6 +314,9 @@ const PrimeModuleItem: React.FC<{
       launchPlayerHandler();
       return;
     }
+    if(multipleAttempt && attemptsLeft <=0 && !infiniteAttempts){
+      return ;
+    }
     if (
       (isEnrolled && !isClassroomOrVC) ||
       (isModulePreviewAble && isPrimeUserLoggedIn)

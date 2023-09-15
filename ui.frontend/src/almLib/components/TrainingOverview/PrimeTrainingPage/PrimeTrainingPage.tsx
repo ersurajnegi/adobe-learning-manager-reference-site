@@ -268,7 +268,7 @@ const PrimeTrainingPage = (props: any) => {
   const areAllInstancesSelectedHandler = () => {
     if (training?.id) {
       const areAllCoursesSelected =
-        Object.keys(selectedInstanceInfo)?.length === training.subLOs.length;
+        Object.keys(selectedInstanceInfo)?.length === coursesInsideFlexLP();
       if (areAllCoursesSelected && showAll) {
         clearInstanceSelected();
         setShowAll(false);
@@ -476,6 +476,17 @@ const PrimeTrainingPage = (props: any) => {
     return training.loType && training.isExternal && enrollment;
   };
 
+const coursesInsideFlexLP=()=>{
+
+  let coursesInsideFlexLP = 0;
+  training.subLOs.forEach((subLo)=>{
+    if(subLo.loType===COURSE && !hasSingleActiveInstance(subLo)){
+        coursesInsideFlexLP++;
+    }
+  })
+  return coursesInsideFlexLP;
+}
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -546,7 +557,7 @@ const PrimeTrainingPage = (props: any) => {
                         <Radio id="RadioButton1" value="yes">
                           {GetTranslationsReplaced(
                             "alm.training.flexLp.showAllView",
-                            { x: training.subLOs.length.toString() },
+                            { x: coursesInsideFlexLP().toString() },
                             true
                           )}
                         </Radio>
@@ -555,7 +566,7 @@ const PrimeTrainingPage = (props: any) => {
                             "alm.training.flexLp.unselectedView",
                             {
                               x:
-                                training.subLOs.length -
+                              coursesInsideFlexLP() -
                                 Object.keys(selectedInstanceInfo).length,
                             },
                             true
@@ -820,6 +831,7 @@ const PrimeTrainingPage = (props: any) => {
                 selectedInstanceInfo={selectedInstanceInfo}
                 flexLpEnrollHandler={flexLpEnrollHandler}
                 isFlexible={isFlexible}
+                areAllInstancesSelectedHandler={areAllInstancesSelectedHandler}
               />
             </div>
           </div>

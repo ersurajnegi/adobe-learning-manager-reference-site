@@ -139,6 +139,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   selectedInstanceInfo: Object;
   isFlexible: boolean;
+  areAllInstancesSelectedHandler: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -146,9 +147,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   badge,
   instanceSummary,
   showAuthorInfo,
-  showEnrollDeadline,
   enrollmentHandler,
-  flexLpEnrollHandler,
   launchPlayerHandler,
   addToCartHandler,
   updateEnrollmentHandler,
@@ -163,6 +162,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   waitlistPosition,
   setActiveExtension,
   timeBetweenAttemptEnabled,
+  areAllInstancesSelectedHandler
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -233,8 +233,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   let showPreviewButton = 
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
-
-  const disablePreviewButton = isFlexible && training.subLOs.length !== courseIdList.length;
 
   const flexLp = () => {
     let flexLpObject = {} as any;
@@ -735,7 +733,16 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if (isMultiEnrollmentEnabled) {
+    if(isFlexible){
+      
+      launchPlayerHandler({
+        id: training.subLOs[0].id,
+        moduleId: "",
+        trainingInstanceId: selectedInstanceInfo[training.subLOs[0].id as keyof typeof selectedInstanceInfo]["instanceId" as keyof typeof selectedInstanceInfo] ,
+      });
+
+    }
+    else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
         (newEnrollment && primaryEnrollment !== newEnrollment);
@@ -1476,7 +1483,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.backgroundButton}>
             <button
               className={`${styles.previewButton} almButton secondary`}
-              disabled={disablePreviewButton}
+              disabled={!areAllInstancesSelectedHandler()}
               onClick={previewHandler}
             >
               {formatMessage({

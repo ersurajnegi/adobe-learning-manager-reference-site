@@ -1,3 +1,7 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
 import styles from "./BadgeList.module.css";
 import { BadgeElement } from "../BadgeElement";
 import { useIntl } from "react-intl";

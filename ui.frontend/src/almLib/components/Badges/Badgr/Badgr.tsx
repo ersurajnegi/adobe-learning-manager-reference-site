@@ -1,3 +1,8 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
+
 import { useState } from "react";
 import styles from "./Badgr.module.css";
 import {

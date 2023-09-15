@@ -1,4 +1,8 @@
 
+/***
+ * 
+ * Please Do not use this Component.
+ */
 import {PrimeCommunityBoardList, useSocial } from "../..";
 import styles from "./styles/Social.module.css";
 

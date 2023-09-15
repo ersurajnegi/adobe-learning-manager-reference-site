@@ -1,3 +1,8 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
+
 import styles from "./BadgeElement.module.css";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";

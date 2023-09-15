@@ -22,18 +22,14 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 export const useSkills = () => {
   const { items, next } = useSelector((state: State) => state.skill);
   const dispatch = useDispatch();
-  const fetchSkills = useCallback(async ( 
-    excludeSkillInterest : boolean =  true,
-    pageOffset:string = "10"
-    ) => {
-    // set excludeSkillInterest to false to add use's skill interest
+  const fetchSkills = useCallback(async () => {
     try {
       const baseApiUrl = getALMConfig().primeApiURL;
       const params: QueryParams = {};
       params["sort"] = "name";
       params["page[offset]"] = "0";
-      params["page[limit]"] = pageOffset;
-      params["filter.excludeSkillInterest"] = excludeSkillInterest;
+      params["page[limit]"] = "10";
+      params["filter.excludeSkillInterest"] = true;
 
       const response = await RestAdapter.get({
         url: `${baseApiUrl}/skills?`,

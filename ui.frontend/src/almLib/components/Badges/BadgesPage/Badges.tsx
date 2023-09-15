@@ -1,3 +1,8 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
+
 import { useRef } from "react";
 import styles from "./Badges.module.css";
 import { useBadges } from "../../../hooks/badges";

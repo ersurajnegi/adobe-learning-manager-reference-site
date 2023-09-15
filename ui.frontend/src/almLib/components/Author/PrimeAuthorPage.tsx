@@ -1,3 +1,7 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
 import { Item, Picker, Provider, lightTheme } from "@adobe/react-spectrum";
 import styles from "./PrimeAuthorPage.module.css";
 import { useState } from "react";

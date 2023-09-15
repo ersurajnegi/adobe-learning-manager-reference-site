@@ -86,7 +86,7 @@ const PrimeNotificationItem : React.FC<{
             <IconHtml/>
           </div>
           </View>
-          <View gridArea="content" UNSAFE_className={`${addPointer} ${styles.textArea}`}>
+          <View gridArea="content" UNSAFE_className={`${addPointer}` }>
           <PrimeNotificationText
             notification={notification}
             redirectOverviewPage={redirectOverviewPage}

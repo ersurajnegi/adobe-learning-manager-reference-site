@@ -1,5 +1,5 @@
-import {Content, Heading ,Text, Flex, Header  } from "@adobe/react-spectrum";
-import { Dialog } from "@react-spectrum/dialog";
+import {Content, Heading ,Text, Flex, Header, Provider  } from "@adobe/react-spectrum";
+import { Dialog, DialogContainer } from "@react-spectrum/dialog";
 import { useState } from "react";
 import styles from  "./PrimeAnnouncement.module.css"
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
@@ -9,8 +9,8 @@ import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { getALMConfig, getAccessToken } from "../../../utils/global";
 import Apos from "../../../assets/images/aposInv.svg"
-import{ IMAGE, VIDEO} from "../../../utils/constants"
-import Close from '@spectrum-icons/workflow/Close';
+import{ VIDEO} from "../../../utils/constants"
+
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -70,16 +70,19 @@ const PrimeAnnouncementContainer: React.FC<{
 
   
     return (
-
-        <div className={styles.mainBody}>
-          {isOpen && 
-          
-            <Dialog UNSAFE_className={styles.dialog} id="dialog">
-              <Header> <div className={styles.closeButton} onClick={clickHandler} tabIndex={0} role="button" onKeyPress={(e)=>{handleKeyPress(e)}}><Close/></div></Header>
+      <Provider theme={defaultTheme} >
+        <DialogContainer 
+        isDismissable  
+        full 
+        onDismiss={() => clickHandler()} {...props}
+        >
+          {isOpen &&
+            <Dialog UNSAFE_className={styles.dialog}>
+              
+            
             <Content UNSAFE_className={styles.contentBody}>
             <Heading UNSAFE_className={styles.heading}>
               <Grid areas={[
-                
               'first content second'
               ]}
               justifyContent="center"
@@ -97,22 +100,20 @@ const PrimeAnnouncementContainer: React.FC<{
                 <View gridArea="second">
                   <Image src={Apos} UNSAFE_className={styles.aposInv} ></Image>
                 </View>
-
               </Grid>
               
 
 
             </Heading>
               <Flex justifyContent="center">
-              { contentType===IMAGE &&<div className={styles.imageContainer}> <Image src={contentUrl}  objectFit={true}  /></div>}
+              <Image src={contentUrl}  objectFit={true}  />
               { contentType===VIDEO&& videoHtml}
               </Flex>
             </Content>
             </Dialog>
-     
           }
-        </div>
-
+        </DialogContainer>
+      </Provider>
     );
 
 }

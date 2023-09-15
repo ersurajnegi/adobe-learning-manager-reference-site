@@ -33,7 +33,6 @@ const MAP_Ember = {
     "skillName": "selectedCategories=",
     "cities":"selectedCities=",
     "catalogs":"selectedListableCatalogIds=",
-   
 
   
 } as any;
@@ -72,7 +71,7 @@ const MAP_React ={
     "searchText":"searchText",
     "selectedCategories": "skillName",
     "selectedCities" : "cities",
-    "selectedListableCatalogIds":"catalogs",
+    "selectedListableCatalogIds":"catalogs"
 } as any;
 
 function selectedTagsCoversion (uri : string){
@@ -124,7 +123,7 @@ export function convertUrlToEmber(){
         
 
     }
-    return  encodeURI(str.slice(0,-1));
+    return  str;
 }
 export function convertJsonToUri( obj : any){
     let str = "";

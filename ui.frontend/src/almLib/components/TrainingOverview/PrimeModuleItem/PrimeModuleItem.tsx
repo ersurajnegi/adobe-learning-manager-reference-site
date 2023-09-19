@@ -314,7 +314,14 @@ const PrimeModuleItem: React.FC<{
       launchPlayerHandler();
       return;
     }
+
+    // Case when no attempt is left
     if(multipleAttempt && attemptsLeft <=0 && !infiniteAttempts){
+      return ;
+    }
+
+    // Case when module is completed
+    if(moduleStopOnSuccessfulComplete()){
       return ;
     }
     if (
@@ -582,6 +589,13 @@ const PrimeModuleItem: React.FC<{
           learnerAttemptInfo?.attemptsFinishedCount ||
           0);
     }
+  }
+
+  const moduleStopOnSuccessfulComplete = ()=>{
+    if (stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed) {
+      return true;
+    }
+    return false;
   }
 
   const resourceClickHandler = (event: any) => {

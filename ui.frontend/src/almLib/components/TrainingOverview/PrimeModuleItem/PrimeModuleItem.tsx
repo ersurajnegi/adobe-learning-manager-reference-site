@@ -604,6 +604,16 @@ const PrimeModuleItem: React.FC<{
     }
   }
 
+  // Reset Modules
+  if (
+    attemptsLeft < 0 &&
+    !learnerAttemptInfo?.currentAttemptStartTime &&
+    !learnerAttemptInfo?.currentAttemptEndTime
+  ) {
+    attemptsLeft = 1;
+    isResetRequired = true;
+  }
+
   const moduleStopOnSuccessfulComplete = ()=>{
     if (stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed) {
       return true;
@@ -673,7 +683,7 @@ const PrimeModuleItem: React.FC<{
         stopAttemptOnSuccessfulComplete
       ) {
         return (
-          <span className={styles.attemptDescription}>
+          <span className={styles.attemptDescriptionContainer}>
             <span className={styles.completedRefresh}>
               <Refresh />
             </span>
@@ -697,7 +707,7 @@ const PrimeModuleItem: React.FC<{
       if (infiniteAttempts) {
         if (!loResource.learnerAttemptInfo) {
           return (
-            <span className={styles.attemptDescription}>
+            <span className={styles.attemptDescriptionContainer}>
               <span className={styles.attemptsDuration}>
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
@@ -716,7 +726,7 @@ const PrimeModuleItem: React.FC<{
           );
         } else {
           return (
-            <span className={styles.attemptDescription}>
+            <span className={styles.attemptDescriptionContainer}>
               <button
                 onClick={reattemptHandler}
                 className={
@@ -749,8 +759,8 @@ const PrimeModuleItem: React.FC<{
       } else {
         if (loResource.learnerAttemptInfo) {
           return (
-            <span className={styles.attemptDescription}>
-              {attemptsLeft === 0 ? (
+            <span className={styles.attemptDescriptionContainer}>
+              {attemptsLeft <= 0 ? (
                 <>
                   <span className={styles.completedRefresh}>
                     <Refresh />
@@ -758,9 +768,19 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.noAttemptLeft}>
                     {GetTranslation("alm.mqa.noAttemptLeft", true)}
                   </span>
+                  {attemptDuration > 0 && (
+                    <span className={styles.attemptsDuration}>
+                      {isMobileScreen ? `| `:``}
+                      {GetTranslationReplaced(
+                        "alm.mqa.attemptDuration",
+                        attemptDuration.toString(),
+                        true
+                      )}
+                    </span>
+                  )}
                 </>
               ) : (
-                <span className={styles.attemptDescription}>
+                <span className={styles.attemptDescriptionContainer}>
                   <button
                     onClick={reattemptHandler}
                     className={
@@ -801,7 +821,7 @@ const PrimeModuleItem: React.FC<{
           );
         } else {
           return (
-            <span className={styles.attemptDescription}>
+            <span className={styles.attemptDescriptionContainer}>
               <span className={styles.attemptsDuration}>
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
@@ -915,7 +935,7 @@ const PrimeModuleItem: React.FC<{
                 {!isUploading &&
                   showFileSubmission() &&
                   getFileUploadSection(isClassroomOrVC, submissionState)}
-                {attemptDescription()}
+                {(isPartOfLP && isParentLOEnrolled || !isPartOfLP) && attemptDescription()}
               </span>
               <span>{durationText}</span>
             </div>

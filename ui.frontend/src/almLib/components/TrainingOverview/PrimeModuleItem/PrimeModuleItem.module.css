@@ -251,7 +251,7 @@ a.details {
     margin-left: 0px !important;
   }
 
-  .attemptDescription{
+  .attemptDescriptionContainer{
     display: block;
   }
 }
@@ -403,6 +403,6 @@ a.details {
   opacity: 50%;
 }
 
-.attemptDescription{
+.attemptDescriptionContainer{
   position: relative;
 }

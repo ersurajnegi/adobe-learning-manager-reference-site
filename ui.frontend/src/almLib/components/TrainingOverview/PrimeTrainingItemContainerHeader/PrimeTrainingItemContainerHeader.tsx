@@ -127,7 +127,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-      onClick={loClickHandler}
     >
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
@@ -186,14 +185,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <a className={styles.card} style={{ ...cardBgStyle }}></a>
+        <a className={styles.card} style={{ ...cardBgStyle }} onClick={loClickHandler}></a>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
             className={styles.title}
             tabIndex={0}
-            role="link">
+            role="link"
+            onClick={loClickHandler}>
             {name}
           </a>
           <p className={styles.description}>{overview || description}</p>

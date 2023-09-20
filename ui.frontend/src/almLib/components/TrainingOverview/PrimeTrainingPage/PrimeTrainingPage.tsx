@@ -479,7 +479,7 @@ const PrimeTrainingPage = (props: any) => {
 const coursesInsideFlexLP=()=>{
 
   let coursesInsideFlexLP = 0;
-  training.subLOs.forEach((subLo)=>{
+  training.subLOs?.forEach((subLo)=>{
     if(subLo.loType===COURSE && !hasSingleActiveInstance(subLo)){
         coursesInsideFlexLP++;
     }

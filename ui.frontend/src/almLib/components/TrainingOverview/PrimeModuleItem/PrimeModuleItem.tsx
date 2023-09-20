@@ -161,6 +161,19 @@ const PrimeModuleItem: React.FC<{
     }
   }, [almAlert, showCannotSkipDialog]);
 
+  const [isMobileScreen, setIsMobileScreen] = useState(false);
+
+  useEffect(() => {
+    setIsMobileScreen(window.innerWidth <= 414);
+    const handleResize = () => {
+      setIsMobileScreen(window.innerWidth <= 414);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   let localizedMetadata = loResource.localizedMetadata;
   const { name, description, overview } = getPreferredLocalizedMetadata(
     localizedMetadata,
@@ -603,7 +616,6 @@ const PrimeModuleItem: React.FC<{
       !(
         loResource.multipleAttemptEnabled &&
         loResource.learnerAttemptInfo &&
-        completionCriteria === "PLAYER_CLOSE" &&
         moduleLockedBetweenAttempt()
       )
     ) {
@@ -661,7 +673,7 @@ const PrimeModuleItem: React.FC<{
         stopAttemptOnSuccessfulComplete
       ) {
         return (
-          <>
+          <span className={styles.attemptDescription}>
             <span className={styles.completedRefresh}>
               <Refresh />
             </span>
@@ -671,6 +683,7 @@ const PrimeModuleItem: React.FC<{
             {/* {setTimeBetweenAttemptEnabled(true)} */}
             {attemptDuration !== 0 && (
               <span className={styles.attemptsDuration}>
+                {isMobileScreen ? `| `:``}
                 {GetTranslationReplaced(
                   "alm.mqa.attemptDuration",
                   attemptDuration.toString(),
@@ -678,19 +691,20 @@ const PrimeModuleItem: React.FC<{
                 )}
               </span>
             )}
-          </>
+          </span>
         );
       }
       if (infiniteAttempts) {
         if (!loResource.learnerAttemptInfo) {
           return (
-            <>
+            <span className={styles.attemptDescription}>
               <span className={styles.attemptsDuration}>
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
               <span className={styles.initialAttempts}>No Limit</span>
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
+                  {isMobileScreen ? `| `:``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -698,11 +712,11 @@ const PrimeModuleItem: React.FC<{
                   )}
                 </span>
               )}
-            </>
+            </span>
           );
         } else {
           return (
-            <>
+            <span className={styles.attemptDescription}>
               <button
                 onClick={reattemptHandler}
                 className={
@@ -721,6 +735,7 @@ const PrimeModuleItem: React.FC<{
               </button>
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
+                  {isMobileScreen ? `| `:``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -728,13 +743,13 @@ const PrimeModuleItem: React.FC<{
                   )}
                 </span>
               )}
-            </>
+            </span>
           );
         }
       } else {
         if (loResource.learnerAttemptInfo) {
           return (
-            <>
+            <span className={styles.attemptDescription}>
               {attemptsLeft === 0 ? (
                 <>
                   <span className={styles.completedRefresh}>
@@ -745,7 +760,7 @@ const PrimeModuleItem: React.FC<{
                   </span>
                 </>
               ) : (
-                <>
+                <span className={styles.attemptDescription}>
                   <button
                     onClick={reattemptHandler}
                     className={
@@ -772,6 +787,7 @@ const PrimeModuleItem: React.FC<{
                   </span>
                   {attemptDuration !== 0 && (
                     <span className={styles.attemptsDuration}>
+                      {isMobileScreen ? `| `:``}
                       {GetTranslationReplaced(
                         "alm.mqa.attemptDuration",
                         attemptDuration.toString(),
@@ -779,13 +795,13 @@ const PrimeModuleItem: React.FC<{
                       )}
                     </span>
                   )}
-                </>
+                </span>
               )}
-            </>
+            </span>
           );
         } else {
           return (
-            <>
+            <span className={styles.attemptDescription}>
               <span className={styles.attemptsDuration}>
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
@@ -794,6 +810,7 @@ const PrimeModuleItem: React.FC<{
               </span>
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
+                  {isMobileScreen ? `| `:``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -801,7 +818,7 @@ const PrimeModuleItem: React.FC<{
                   )}
                 </span>
               )}
-            </>
+            </span>
           );
         }
       }

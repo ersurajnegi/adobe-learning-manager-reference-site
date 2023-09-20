@@ -51,6 +51,7 @@ governing permissions and limitations under the License.
 .resourceType {
   text-transform: uppercase;
   display: flex;
+  align-items: inherit;
 }
 .headerIcon {
   display: flex;
@@ -120,6 +121,7 @@ a.details {
   justify-content: space-between;
   color: var(--prime-color-nc3);
   font-size: var(--prime-font-size-12);
+  align-items: center;
 }
 
 .moduleLocked,
@@ -220,6 +222,38 @@ a.details {
   .title {
     width: 50%;
   }
+
+  .resourceType{
+    display: block;
+  }
+
+  .attemptsDuration{
+    margin-left: 1px !important;
+  }
+
+  .reattemptButton{
+    margin-left: 0;
+    padding-left: 0;
+    border: 0;
+  }
+
+  .reattemptButtonDisabled{
+    margin-left: 0;
+    padding-left: 0;
+    border: 0;
+  }
+
+  .refresh svg{
+    margin-left: 0px !important;
+  }
+
+  .completedRefresh svg {
+    margin-left: 0px !important;
+  }
+
+  .attemptDescription{
+    display: block;
+  }
 }
 
 .fileSubmissionContainer {
@@ -305,7 +339,6 @@ a.details {
   text-transform: none;
   margin-left: 5px;
   position: relative;
-  bottom: 1px;
   font-size: 12px;
 }
 
@@ -361,13 +394,15 @@ a.details {
   background-color: transparent;
   border-color: transparent;
   position: relative;
-  bottom: 2px;
 }
 
 .reattemptButtonDisabled {
   background-color: transparent;
   border-color: transparent;
   position: relative;
-  bottom: 2px;
   opacity: 50%;
+}
+
+.attemptDescription{
+  position: relative;
 }

@@ -80,6 +80,7 @@ import {
   LEARNER_BADGE_SVG,
 } from "../../../utils/inline_svg";
 import {
+  arePrerequisiteEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -397,6 +398,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
+  const prerequisiteCompletionText = action === "start" && !arePrerequisiteEnforcedAndCompleted(training) && 
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      {formatMessage({
+        id: "alm.overview.complete.prerequisite.message",
+      },
+      { loType: training.loType }
+    )}
+    </p>;
+    
   const actionText = useMemo(() => {
     if (action === "addToCart") {
       return formatMessage(
@@ -1357,7 +1367,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === "start" && isFirstModuleCrOrVc()) || timeBetweenAttemptEnabled
+      (action === "start" && (isFirstModuleCrOrVc() || !arePrerequisiteEnforcedAndCompleted(training))) || timeBetweenAttemptEnabled
     );
   };
 
@@ -1420,6 +1430,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {actionText}
               </button>
               {waitListText}
+              {prerequisiteCompletionText}
             </>
           )}
 

@@ -25,6 +25,9 @@ governing permissions and limitations under the License.
 .courseInfoHeader span {
   font-weight: bold;
 }
+.courseInfoHeaderBlock{
+  width: 90%;
+}
 .courseDetailsContainer {
   display: flex;
   margin-bottom: 25px;
@@ -117,9 +120,8 @@ governing permissions and limitations under the License.
 .actionWrapper {
   width: 15%;
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: flex-end;
   display: flex;
-  padding-left: 40px;
 }
 
 .instanceList {
@@ -163,6 +165,10 @@ governing permissions and limitations under the License.
   }
 }
 @media screen and (max-width: 450px) {
+
+  .pageContainerBackground {
+    width: 100% !important;
+  }
   .courseInfoHeader {
     margin: 30px 20px 20px 20px;
     line-height: 20px;
@@ -205,6 +211,30 @@ governing permissions and limitations under the License.
   }
   .breadcrumbLink {
     color: var(--prime-color-black);
+  }
+
+  .viewButtonShaded svg{
+    width: inherit;
+    height: inherit;
+  }
+
+  .viewButton svg{
+    width: inherit;
+    height: inherit;
+  }
+
+  .viewButtonBox{
+    margin-right: 5px;
+    position: inherit;
+  }
+
+  .primeTrainingsCards{
+    margin-left: 20px !important;
+  }
+
+  .instancePageHeading{
+    margin: 20px !important;
+    display: inline !important;
   }
 }
 
@@ -276,7 +306,6 @@ governing permissions and limitations under the License.
   width: 1050px;
   margin: 0 auto;
   min-height: 750px;
-  background-color: var(--prime-color-white);
 }
 
 .viewButtonShaded {
@@ -301,9 +330,9 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative;
-  right: 10px;
-  top: 10px;
+  position:relative;
+  bottom: 30px;
+  /* margin-top: 0px; */
 }
 
 .instancesContainerBox {
@@ -324,4 +353,8 @@ governing permissions and limitations under the License.
   border-color: transparent;
   position: relative;
   align-items: center;
+}
+
+.instancePageHeading{
+  display: none;
 }

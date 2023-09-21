@@ -16,9 +16,10 @@ import React, { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeLearningObject,
+  PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
+  PrimeNote,
 } from "../../../models";
-import { getALMConfig } from "../../../utils/global";
 import { filterTrainingInstance } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
@@ -33,6 +34,33 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
+  sendInstanceId: Function;
+  selectedCourses: Object;
+  isFlexible: boolean;
+  selectedInstanceInfo?: Object;
+  notes: PrimeNote[];
+  updateNote: (
+    note: PrimeNote,
+    updatedText: string,
+    loId: string,
+    loResourceId: PrimeLearningObjectResource
+  ) => Promise<void | undefined>;
+  deleteNote: (
+    noteId: string,
+    loId: string,
+    loResourceId: string
+  ) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  sendNotesOnMail: (
+    loId: string,
+    loInstanceId: string
+  ) => Promise<void | undefined>;
+  lastPlayingLoResourceId: string;
 }> = (props) => {
   const {
     training,
@@ -42,21 +70,29 @@ const PrimeLPItemContainer: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
-    parentLoName
+    parentLoName,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
+    sendInstanceId,
+    selectedCourses,
+    isFlexible,
+    selectedInstanceInfo,
+    notes,
+    updateNote,
+    deleteNote,
+    downloadNotes,
+    sendNotesOnMail,
+    lastPlayingLoResourceId,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
-  const {
-    name,
-    description,
-    overview,
-    richTextOverview,
-  } = useMemo((): PrimeLocalizationMetadata => {
-    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-  }, [training.localizedMetadata, locale]);
+  const { name, description, overview, richTextOverview } =
+    useMemo((): PrimeLocalizationMetadata => {
+      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+    }, [training.localizedMetadata, locale]);
 
   const clickHandler = () => {
     setIsCollapsed((prevState) => !prevState);
@@ -79,6 +115,7 @@ const PrimeLPItemContainer: React.FC<{
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
+        isFlexible={isFlexible}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -99,6 +136,18 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  sendInstanceId={sendInstanceId}
+                  selectedCourses={selectedCourses}
+                  isFlexible={isFlexible}
+                  selectedInstanceInfo={selectedInstanceInfo}
+                  notes={notes}
+                  updateNote={updateNote}
+                  deleteNote={deleteNote}
+                  downloadNotes={downloadNotes}
+                  sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingLoResourceId={lastPlayingLoResourceId}
                 ></PrimeCourseItemContainer>
               </div>
             );

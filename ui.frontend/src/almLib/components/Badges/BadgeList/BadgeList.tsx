@@ -1,3 +1,7 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
 import styles from "./BadgeList.module.css";
 import { BadgeElement } from "../BadgeElement";
 import { useIntl } from "react-intl";
@@ -21,7 +25,18 @@ const BadgeList = (props: any) => {
           :
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
-              <a className={styles.pdf}>
+              <a
+                className={styles.pdf}
+                tabIndex={0}
+                aria-label={
+                  downloadNum
+                    ? formatMessage(
+                        { id: "alm.badge.downloadNumPdf" },
+                        { downloadNum }
+                      )
+                    : formatMessage({ id: "alm.badge.downloadAllPdf" })
+                }
+              >
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.pdfNum" },
@@ -32,7 +47,18 @@ const BadgeList = (props: any) => {
             </div>
             <div className={styles.downloadlink}>
               <span>| </span>
-              <a className={styles.alignRight}>
+              <a
+                className={styles.alignRight}
+                tabIndex={0}
+                aria-label={
+                  downloadNum
+                    ? formatMessage(
+                        { id: "alm.badge.downloadNumImg" },
+                        { downloadNum }
+                      )
+                    : formatMessage({ id: "alm.badge.downloadAllImg" })
+                }
+              >
                 {downloadNum
                   ? formatMessage(
                       { id: "alm.text.badgeNum" },
@@ -42,7 +68,11 @@ const BadgeList = (props: any) => {
               </a>
             </div>
             {downloadNum > 0 && (
-              <a className={styles.alignRight}>
+              <a
+                className={styles.alignRight}
+                tabIndex={0}
+                aria-label={formatMessage({ id: "alm.badge.update" })}
+              >
                 {formatMessage({ id: "alm.text.update" })}
               </a>
             )}
@@ -52,27 +82,27 @@ const BadgeList = (props: any) => {
       <div className={styles.badgelist}>
         <ul className={styles.list}>
           {badges?.map((el: any) => (
-              <BadgeElement
-                key={el.id}
-                id={el.id}
-                loDetails={el.model.id}
-                badge={el.badge}
-                dateAchieved={el.dateAchieved}
-                badgeAquiredForType={
-                  el.model.loType
-                    ? formatMessage({ id: `alm.text.${el.model.loType}` })
-                    : formatMessage({ id: "alm.text.skill" })
-                }
-                badgeTypeName={
-                  el.model.type === SKILL_LEVEL
-                    ? el.model.skill.name
-                    : el.model.localizedMetadata[0].name
-                }
-                num={downloadNum}
-                setNum={setDownloadNum}
-                handleDownloadPdfClick={handleDownloadPdfClick}
-                handleDownloadImgClick={handleDownloadImgClick}
-              />
+            <BadgeElement
+              key={el.id}
+              id={el.id}
+              loDetails={el.model.id}
+              badge={el.badge}
+              dateAchieved={el.dateAchieved}
+              badgeAquiredForType={
+                el.model.loType
+                  ? formatMessage({ id: `alm.text.${el.model.loType}` })
+                  : formatMessage({ id: "alm.text.skill" })
+              }
+              badgeTypeName={
+                el.model.type === SKILL_LEVEL
+                  ? el.model.skill.name
+                  : el.model.localizedMetadata[0].name
+              }
+              num={downloadNum}
+              setNum={setDownloadNum}
+              handleDownloadPdfClick={handleDownloadPdfClick}
+              handleDownloadImgClick={handleDownloadImgClick}
+            />
           ))}
           <div className={styles.new}></div>
         </ul>

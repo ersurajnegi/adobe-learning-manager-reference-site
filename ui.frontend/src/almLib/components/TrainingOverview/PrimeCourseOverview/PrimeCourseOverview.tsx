@@ -47,6 +47,8 @@ const PrimeCourseOverview: React.FC<{
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
   lastPlayingLoResourceId: String;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
   updateNote: (
     note: PrimeNote,
     updatedText: string,
@@ -82,7 +84,9 @@ const PrimeCourseOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
   } = props;
 
   const { locale } = useIntl();
@@ -213,6 +217,8 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               ></PrimeModuleList>
             </>
           )}
@@ -240,6 +246,8 @@ const PrimeCourseOverview: React.FC<{
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
+            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -253,6 +261,8 @@ const PrimeCourseOverview: React.FC<{
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+              timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             ></PrimeModuleList>
           </Item>
         )}
@@ -265,13 +275,13 @@ const PrimeCourseOverview: React.FC<{
                     <span aria-hidden="true" className={styles.downloadIcon}>
                       <Download />
                     </span>
-                    {GetTranslation("alm.text.download", true)}
+                    <span>{GetTranslation("alm.text.download", true)}</span>
                   </p>
                   <p onClick={handleNotesMailing}>
                     <span aria-hidden="true" className={styles.mailIcon}>
                       <Email />
                     </span>
-                    {GetTranslation("alm.text.email", true)}
+                    <span>{GetTranslation("alm.text.email", true)}</span>
                   </p>
                 </div>
                 {notesByModuleName.map((item: INotesbyModuleName) => (

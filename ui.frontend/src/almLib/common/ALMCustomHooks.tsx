@@ -61,7 +61,7 @@ class ALMCustomHooks implements ICustomHooks {
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["include"] = DEFUALT_LO_INCLUDE;
     params["filter.ignoreEnhancedLP"] = false;
-
+    params["enforcedFields[learningObject]"] = "extensionOverrides";
     let url = `${this.primeApiURL}/learningObjects`;
     if (searchText && catalogAttributes?.showSearch === "true") {
       updateURLParams({ snippetType: snippetType });
@@ -123,6 +123,8 @@ class ALMCustomHooks implements ICustomHooks {
   ): Promise<PrimeLearningObject> {
     let response;
     try {
+      params["enforcedFields[learningObject]"] = "extensionOverrides";
+      params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,
@@ -145,11 +147,15 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
-  async enrollToTraining(params: QueryParams = {}) {
+  async enrollToTraining(
+    params: QueryParams = {},
+    headers: Record<string, string> = {}
+  ) {
     const response = await RestAdapter.post({
       url: `${this.primeApiURL}enrollments`,
       method: "POST",
       params,
+      headers,
     });
     return JsonApiParse(response);
   }

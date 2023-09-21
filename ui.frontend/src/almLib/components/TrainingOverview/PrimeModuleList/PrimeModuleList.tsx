@@ -32,6 +32,8 @@ const PrimeModuleList: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   lastPlayingLoResourceId: String;
+  setTimeBetweenAttemptEnabled: Function;
+  timeBetweenAttemptEnabled: boolean;
 }> = (props) => {
   const {
     loResources,
@@ -43,7 +45,9 @@ const PrimeModuleList: React.FC<{
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
-    lastPlayingLoResourceId
+    lastPlayingLoResourceId,
+    setTimeBetweenAttemptEnabled,
+    timeBetweenAttemptEnabled,
   } = props;
 
   const isModuleLocked = (
@@ -104,6 +108,8 @@ const PrimeModuleList: React.FC<{
           isPartOfLP={isPartOfLP}
           isParentLOEnrolled={isParentLOEnrolled}
           lastPlayingLoResourceId = {lastPlayingLoResourceId}
+          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
         ></PrimeModuleItem>
       ))}
     </ul>

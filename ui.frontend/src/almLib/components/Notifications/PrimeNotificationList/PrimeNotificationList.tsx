@@ -71,9 +71,8 @@ const PrimeNotificationsList = (props: any) => {
 
 const notificationHTML =
     notifications?.length > 0 ? (
-      <ul className={styles.notificationList} onKeyUp={(e) => {handleKeyPress(e )}} onKeyPress={(e)=>{handleAnyKeyPress(e)}}>
-        {notifications?.map((entry: any , index:string) => (
-          <div id={`notification_${index}`} tabIndex={0} key={index}> 
+      <ul className={styles.notificationList}>
+        {notifications?.map((entry: any) => (
           <PrimeNotificationItem
             notification={entry}
             key={entry.id}
@@ -81,7 +80,7 @@ const notificationHTML =
             setAnnouncementOpen={props?.setAnnouncementOpen}
             setShowNotifications={props?.setShowNotifications}
             setAnnouncementData={props?.setAnnouncementData}
-          ></PrimeNotificationItem></div>
+          ></PrimeNotificationItem>
         ))}
       </ul>
     ) : (

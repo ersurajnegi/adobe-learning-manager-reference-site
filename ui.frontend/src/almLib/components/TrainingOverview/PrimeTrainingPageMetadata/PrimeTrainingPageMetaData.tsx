@@ -20,6 +20,7 @@ import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
+import Link from "@spectrum-icons/workflow/Link";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { useEffect, useMemo, useState } from "react";
@@ -29,6 +30,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { InstanceBadge, Skill } from "../../../models/custom";
 import {
+  PrimeExtension,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -44,6 +46,7 @@ import {
   COMPLETED,
   COURSE,
   ENROLL,
+  FLEX_LP_COURSE_INFO,
   LEARNING_PROGRAM,
   MANAGER_APPROVAL,
   PENDING_ACCEPTANCE,
@@ -60,6 +63,7 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  isExtensionAllowed,
   updateURLParams,
 } from "../../../utils/global";
 import {
@@ -83,6 +87,7 @@ import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
   GetTranslationsReplaced,
+  getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
 // import { ALMStarRating } from "../../ALMRatings";
 import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
@@ -90,7 +95,15 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
-import { checkIfEnrollmentDeadlineNotPassed, checkIfUnenrollmentDeadlinePassed } from "../../../utils/instance";
+import {
+  checkIfEnrollmentDeadlineNotPassed,
+  checkIfUnenrollmentDeadlinePassed,
+} from "../../../utils/instance";
+import {
+  InvocationType,
+  getExtension,
+  isExtensionAllowedForLO,
+} from "../../../utils/native-extensibility";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -101,6 +114,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   showAuthorInfo: string;
   showEnrollDeadline: string;
   enrollmentHandler: Function;
+  flexLpEnrollHandler: Function;
   updateRating: (
     rating: number,
     loInstanceId: any
@@ -121,6 +135,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
+  setActiveExtension: Function;
+  timeBetweenAttemptEnabled: boolean;
+  selectedInstanceInfo: Object;
+  isFlexible: boolean;
+  areAllInstancesSelectedHandler: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -128,7 +147,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   badge,
   instanceSummary,
   showAuthorInfo,
-  showEnrollDeadline,
   enrollmentHandler,
   launchPlayerHandler,
   addToCartHandler,
@@ -137,9 +155,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   jobAidClickHandler,
   isPreviewEnabled,
   alternateLanguages,
+  selectedInstanceInfo,
+  isFlexible,
   updateRating,
   updateBookMark,
   waitlistPosition,
+  setActiveExtension,
+  timeBetweenAttemptEnabled,
+  areAllInstancesSelectedHandler
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -158,6 +181,8 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
+  const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
+  const [enrollExtension, setEnrollExtension] = useState<PrimeExtension>();
 
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<
     string[]
@@ -202,9 +227,30 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? GetTranslation("alm.text.unenroll.instance", true)
       : GetTranslation("alm.text.unenroll.course", true);
 
-  let showPreviewButton =
+  const courseIdList = Object.keys(selectedInstanceInfo);
+  const courseInfoList = Object.values(selectedInstanceInfo);
+
+  let showPreviewButton = 
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
+
+  const flexLp = () => {
+    let flexLpObject = {} as any;
+    for (let i = 0; i < courseIdList.length; i++) {
+      flexLpObject[courseIdList[i] as keyof typeof flexLpObject] =
+        courseInfoList[i]["instanceId" as keyof typeof courseInfoList[0]];
+    }
+    return flexLpObject;
+  };
+
+  const updationChecker = () => {
+    for (let i = 0; i < courseInfoList.length; i++) {
+      if (courseInfoList[i]["isbuttonChange"]) {
+        return true;
+      }
+    }
+    return false;
+  };
 
   const action: string = useMemo(() => {
     if (enrollment) {
@@ -214,6 +260,12 @@ const PrimeTrainingPageMetaData: React.FC<{
         return "pendingAcceptance";
       } else if (enrollment.state === WAITING) {
         return "waiting";
+      } else if (
+        enrollment.progressPercent >= 0 &&
+        updationChecker() &&
+        isFlexible
+      ) {
+        return "updateEnrollment";
       } else if (enrollment.state === STARTED) {
         return "continue";
       } else if (enrollment.progressPercent === 0) {
@@ -232,6 +284,39 @@ const PrimeTrainingPageMetaData: React.FC<{
       return "enroll";
     }
   }, [enrollment, trainingInstance.state, isPricingEnabled]);
+
+  useEffect(() => {
+    const getAndSetOverviewExtension = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_OVERVIEW
+        );
+        extension &&
+          isExtensionAllowed(extension) &&
+          setOverviewExtension(extension);
+      }
+    };
+    getAndSetOverviewExtension();
+  }, [training]);
+  useEffect(() => {
+    const getEnrollExtension = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_ENROLL
+        );
+        extension &&
+          isExtensionAllowedForLO(training, trainingInstance) &&
+          setEnrollExtension(extension);
+      }
+    };
+    getEnrollExtension();
+  }, [training, trainingInstance]);
 
   const completionDeadline = trainingInstance.completionDeadline;
   const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
@@ -263,7 +348,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment &&
       primaryEnrollment?.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
-    isPendingApproval;
+    isPendingApproval ||
+    (isFlexible && courseIdList.length === 0);
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
@@ -340,6 +426,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     try {
       const response = await unEnrollmentHandler({
         enrollmentId: enrollment.id,
+        isFlexLp: isFlexible,
       });
       if (hasMultipleInstances && response) {
         viewAllInstanceHandler();
@@ -347,30 +434,48 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
-  const instanceSwitchClickHandler = () => {
-    const instanceEnrollList = {
-      enroll: {
-        [training.id]: trainingInstance.id,
-      },
-    };
+  const instanceUpdateClickHandler = () => {
+    const instanceEnrollmentList = isFlexible
+      ? { enroll: flexLp() }
+      : {
+          enroll: {
+            [training.id]: trainingInstance.id,
+          },
+        };
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
-      instanceEnrollList: instanceEnrollList
+      instanceEnrollList: instanceEnrollmentList,
+      isFlexLp: isFlexible,
     });
   };
 
-  const enrollmentClickHandler = async () => {
+  const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
+      const account = await getALMAccount();
+      if (account && isExtensionAllowedForLO(training, trainingInstance)) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_ENROLL
+        );
+        if (extension && isExtensionAllowed(extension)) {
+          setActiveExtension(extension);
+          return;
+        }
+      }
+
       const newEnrollment = await enrollmentHandler({
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
-      if (checkIsEnrolled(newEnrollment)) {
+      if (checkIsEnrolled(newEnrollment) && launchPlayer) {
         if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
           return;
         }
         playerHandler(newEnrollment);
       }
-    } catch (e) {}
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   // Need to update this later
@@ -378,6 +483,115 @@ const PrimeTrainingPageMetaData: React.FC<{
     unEnrollmentHandler({ enrollmentId: primaryEnrollment.id }).then(() => {
       enrollmentClickHandler();
     });
+  };
+  const instanceEnrollmentHandler = async () => {
+    if (action === "enroll") {
+      try {
+        const account = await getALMAccount();
+  
+        if (account && isExtensionAllowedForLO(training, trainingInstance)) {
+          const extension = getExtension(
+            account.extensions,
+            training.extensionOverrides,
+            InvocationType.LEARNER_ENROLL
+          );
+          if (extension && isExtensionAllowed(extension)) {
+            getALMObject().storage.setItem(
+              FLEX_LP_COURSE_INFO,
+              selectedInstanceInfo,
+              1800
+            );
+            setActiveExtension(extension);
+            return;
+          }
+        }
+        enrollmentClickHandler(false);
+      }
+      catch(e){}
+    } else {
+      instanceUpdateClickHandler();
+    }
+  };
+
+  function dialogBoxMessageHandler() {
+    return (
+      <>
+        <p className={styles.dialogBoxMessage}>
+          {GetTranslation(
+            "alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage",
+            true
+          )}
+        </p>
+        <p className={styles.dialogBoxMessage}>
+          {GetTranslation(
+            "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage",
+            true
+          )}
+        </p>
+        <p className={styles.dialogBoxMessage}>
+          {GetTranslation(
+            "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage",
+            true
+          )}
+        </p>
+        <hr></hr>
+        <ol>
+          {training.subLOs!.map((item: any) => (
+            <>
+              {courseIdList.includes(item.id) ? (
+                <li>
+                  <p>
+                    {
+                      selectedInstanceInfo[
+                        item.id as keyof typeof selectedInstanceInfo
+                      ]["name" as keyof typeof selectedInstanceInfo]
+                    }
+                    <span className={styles.dialogBoxColon}>:</span>
+                    {
+                      selectedInstanceInfo[
+                        item.id as keyof typeof selectedInstanceInfo
+                      ]["instanceName" as keyof typeof selectedInstanceInfo]
+                    }
+                  </p>
+                </li>
+              ) : (
+                <li>
+                  {(item.enrollment && training.enrollment) ||
+                  item.enrollment?.state === COMPLETED ? (
+                    <p>
+                      {item.localizedMetadata[0].name}&nbsp;<span>:</span>&nbsp;
+                      {item.enrollment.loInstance.localizedMetadata[0].name}
+                    </p>
+                  ) : (
+                    <p>
+                      {item.localizedMetadata[0].name}&nbsp;<span>:</span>&nbsp;
+                      Not Selected
+                    </p>
+                  )}
+                </li>
+              )}
+            </>
+          ))}
+        </ol>
+      </>
+    );
+  }
+
+  const flexLpEnrollmentConfirmationClickHandler = () => {
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.community.board.confirmationRequired",
+        defaultMessage: "Confirmation Required",
+      }),
+      dialogBoxMessageHandler(),
+      formatMessage({
+        id: "alm.overview.confirm",
+      }),
+      formatMessage({
+        id: "alm.overview.cancel",
+      }),
+      instanceEnrollmentHandler
+    );
   };
 
   const instanceSwitchConfirmationClickHandler = () => {
@@ -400,7 +614,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      instanceSwitchClickHandler
+      instanceUpdateClickHandler
     );
   };
 
@@ -505,7 +719,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     } else {
       storeActionInNonLoggedMode(ENROLL);
-      enrollmentClickHandler();
+      {
+        isFlexible ? flexLpEnrollmentConfirmationClickHandler() : enrollmentClickHandler();
+      }
     }
   };
 
@@ -517,7 +733,16 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if (isMultiEnrollmentEnabled) {
+    if(isFlexible){
+      
+      launchPlayerHandler({
+        id: training.subLOs[0].id,
+        moduleId: "",
+        trainingInstanceId: selectedInstanceInfo[training.subLOs[0].id as keyof typeof selectedInstanceInfo]["instanceId" as keyof typeof selectedInstanceInfo] ,
+      });
+
+    }
+    else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
         (newEnrollment && primaryEnrollment !== newEnrollment);
@@ -656,10 +881,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const childLpHasResource = () => {
-    let displayResource: any = false;
+    let displayResource: boolean = false;
     if (training.subLOs?.length) {
       const subLOs = training.subLOs;
-      displayResource = subLOs.map((item) => {
+      displayResource = subLOs.some((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
           item.loType === "learningProgram" &&
@@ -672,16 +897,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     return displayResource;
   };
 
-  // Job aids not supported in non-logged 
+  // Job aids not supported in non-logged
   const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
   const showResource =
     training.supplementaryResources?.length || childLpHasResource();
 
-  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline ? checkIfUnenrollmentDeadlinePassed(trainingInstance) : false;
+  const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
+    ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
+    : false;
 
   const canUnenroll =
-    ((enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-      isPendingApproval);
+    (enrollment &&
+      training.unenrollmentAllowed &&
+      !(enrollment?.progressPercent === 100)) ||
+    isPendingApproval;
   const showCertificationDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
@@ -946,7 +1175,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
-    //if LP has resources don't render resources from child lp
+    //if parent LP has resources don't render resources from child lp
     if (training?.supplementaryResources?.length) {
       return;
     }
@@ -1072,9 +1301,15 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const pendingApprovalMssgId = () => {
     if (hasSingleActiveInstance(training)) {
-      return "alm.overview.manager.approval.pending.singleInstance";
+      if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
+        return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
+      } else if (trainingInstance.state === RETIRED) {
+        return "alm.overview.manager.approval.pending.singleInstance";
+      } else {
+        return "alm.overview.manager.approval.pending";
+      }
     } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
-      return "alm.overview.manager.approval.pending.deadline.passed";
+      return "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance";
     } else if (trainingInstance.state === RETIRED) {
       return "alm.overview.manager.approval.pending.instance.retired";
     } else {
@@ -1116,104 +1351,139 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const isButtonDisabled = () => {
-    return action === "start" && isFirstModuleCrOrVc();
+    return (
+      (action === "start" && isFirstModuleCrOrVc()) || timeBetweenAttemptEnabled
+    );
   };
+
+  const extensionLocalizedMetadata = useMemo(() => {
+    if (!overviewExtension) {
+      return {} as any;
+    }
+    return getPreferredLocalizedMetadata(
+      overviewExtension.localizedMetadata,
+      locale
+    );
+  }, [overviewExtension, locale]);
+
+  const handleExtensionClick = (extension: PrimeExtension) => {
+    extension && isExtensionAllowed(extension) && setActiveExtension(extension);
+  };
+
+  const isEnrollExtensionAllowed =
+    enrollExtension && !isExtensionAllowed(enrollExtension) ? true : false;
+  const enrollButtonNotAvailableText =
+    !enrollment && isEnrollExtensionAllowed
+      ? formatMessage({
+          id: "alm.extension.feature.not.supported",
+          defaultMessage:
+            "This feature is currently not available on teams app, please login to ALM to access this feature.",
+        })
+      : "";
 
   return (
     <section className={styles.container}>
-      <div className={styles.actionContainer}>
-        {action === "registerInterest" && (
-          <button className={`almButton secondary ${styles.commonButton}`}>
-            {actionText}
-          </button>
-        )}
-        {(action === "enroll" || action === "updateEnrollment") && (
-          <button
-            className={`almButton primary ${styles.commonButton}`}
-            onClick={handleEnrollment}
-            disabled={isEnrollButtonDisabled || false}
-          >
-            {actionText}
-          </button>
-        )}
-        {(action === "start" ||
-          action === "continue" ||
-          action === "revisit") && (
-          <>
+      {enrollButtonNotAvailableText ? (
+        <div className={styles.actionContainer}>
+          <p>{enrollButtonNotAvailableText}</p>
+        </div>
+      ) : (
+        <div className={styles.actionContainer}>
+          {action === "registerInterest" && (
+            <button className={`almButton secondary ${styles.commonButton}`}>
+              {actionText}
+            </button>
+          )}
+          {(action === "enroll" || action === "updateEnrollment") && (
             <button
               className={`almButton primary ${styles.commonButton}`}
-              onClick={() => playerHandler()}
-              disabled={isButtonDisabled()}
+              onClick={handleEnrollment}
+              disabled={isEnrollButtonDisabled || false}
             >
               {actionText}
             </button>
-            {waitListText}
-          </>
-        )}
+          )}
+          {(action === "start" ||
+            action === "continue" ||
+            action === "revisit") && (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={() => playerHandler()}
+                disabled={isButtonDisabled()}
+              >
+                {actionText}
+              </button>
+              {waitListText}
+            </>
+          )}
 
-        {action === "addToCart" && (
-          <>
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={addToCart}
-              disabled={
-                !isTrainingSynced ||
-                !isSeatAvailable ||
-                hasEnrollmentDeadlinePassed
-              }
-            >
-              {actionText}
-            </button>
-            {trainingNotAvailableForPurchaseText}
-            {enrollmentDeadlinePassedText}
-            {seatsAvailableText}
-          </>
-        )}
-        {action === "pendingApproval" && (
-          <>
+          {action === "addToCart" && (
+            <>
+              <button
+                className={`almButton primary ${styles.commonButton}`}
+                onClick={addToCart}
+                disabled={
+                  !isTrainingSynced ||
+                  !isSeatAvailable ||
+                  hasEnrollmentDeadlinePassed
+                }
+              >
+                {actionText}
+              </button>
+              {trainingNotAvailableForPurchaseText}
+              {enrollmentDeadlinePassedText}
+              {seatsAvailableText}
+            </>
+          )}
+          {action === "pendingApproval" && (
+            <>
+              <button
+                className={`almButton secondary ${styles.commonButton}`}
+                disabled={true}
+              >
+                {actionText}
+              </button>
+              <div className={styles.mangerPendingApprovalText}>
+                {formatMessage({
+                  id: pendingApprovalMssgId(),
+                })}
+              </div>
+              {seatsAvailableText}
+            </>
+          )}
+
+          {action === "pendingAcceptance" && (
+            <>
+              <button
+                className={`almButton secondary ${styles.commonButton}`}
+                disabled={true}
+              >
+                {actionText}
+              </button>
+
+              {seatsAvailableText}
+            </>
+          )}
+          {action === "waiting" && (
             <button
               className={`almButton secondary ${styles.commonButton}`}
               disabled={true}
             >
               {actionText}
             </button>
-            <div className={styles.mangerPendingApprovalText}>
-              {formatMessage({
-                id: pendingApprovalMssgId(),
-              })}
-            </div>
-            {seatsAvailableText}
-          </>
-        )}
+          )}
+        </div>
+      )}
 
-        {action === "pendingAcceptance" && (
-          <>
-            <button
-              className={`almButton secondary ${styles.commonButton}`}
-              disabled={true}
-            >
-              {actionText}
-            </button>
-
-            {seatsAvailableText}
-          </>
-        )}
-        {action === "waiting" && (
-          <button
-            className={`almButton secondary ${styles.commonButton}`}
-            disabled={true}
-          >
-            {actionText}
-          </button>
-        )}
-      </div>
       {showPreviewButton && (
         <div
           className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}
         >
           <div className={styles.backgroundButton}>
             <button
-              className={`${styles.previewButton}`}
+              className={`${styles.previewButton} almButton secondary`}
+              disabled={!areAllInstancesSelectedHandler()}
               onClick={previewHandler}
             >
               {formatMessage({
@@ -1223,7 +1493,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.preBmSeperator}></div>
           <div className={styles.backgroundButton}>
-            <button className={` ${styles.previewButton}`} onClick={toggle}>
+            <button className={`${styles.previewButton} almButton secondary`} onClick={toggle}>
               {getBookMarkIcon}
               {getBookMarkStatusText}
             </button>
@@ -1565,6 +1835,28 @@ const PrimeTrainingPageMetaData: React.FC<{
             })}
           </div>
         </div>
+
+        {/* Extension Details */}
+        {overviewExtension && (
+          <div className={styles.commonContainer}>
+            <span aria-hidden="true" className={styles.sendIcon}>
+              <Link></Link>
+            </span>
+            <div className={styles.innerContainer}>
+              <label className={styles.label}>
+                {GetTranslation("alm.extension.overview.other.details")}
+              </label>
+              <div className={styles.subtleText}>
+                <a
+                  className={styles.allInstances}
+                  onClick={() => handleExtensionClick(overviewExtension)}
+                >
+                  {extensionLocalizedMetadata?.label}
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
         {/* JOB Aid container */}
         {showJobAids && (
           <div className={styles.commonContainer}>
@@ -1657,13 +1949,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* UnEnroll button container */}
       {canUnenroll && (
         <div className={styles.commonContainer}>
-          <span
-            aria-hidden="true"
-            className={styles.icon}
-            style={{ visibility: "hidden" }}
-          >
-            <Download />
-          </span>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}

@@ -343,12 +343,15 @@ class CommerceCustomHooks implements ICustomHooks {
     return null;
   }
 
-  async enrollToTraining(params: QueryParams = {}) {
+  async enrollToTraining(
+    params: QueryParams = {},
+    headers: Record<string, string> = {}
+  ) {
     if (redirectToLoginAndAbort()) {
       return;
     }
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.enrollToTraining(params);
+      return ALMCustomHooksInstance.enrollToTraining(params, headers);
     }
   }
   async unenrollFromTraining(enrollmentId: string) {

@@ -42,7 +42,10 @@ export default interface ICustomHooks {
     instanceId: string
   ): Promise<JsonApiResponse | null>;
   getFilters(): void;
-  enrollToTraining(params: QueryParams): Promise<JsonApiResponse | undefined>;
+  enrollToTraining(
+    params: QueryParams,
+    headers: Record<string, string>
+  ): Promise<JsonApiResponse | undefined>;
   unenrollFromTraining(enrollmentId: string): Promise<unknown | null>;
   addProductToCart(
     sku: string

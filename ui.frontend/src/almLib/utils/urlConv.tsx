@@ -72,7 +72,7 @@ const REACT_PARAMS_MAP ={
     "searchText":"searchText",
     "selectedCategories": "skillName",
     "selectedCities" : "cities",
-    "selectedListableCatalogIds":"catalogs",
+    "selectedListableCatalogIds":"catalogs"
 } as any;
 
 const dynamicFilters = ["tagName", "skillName", "cities", "catalogs"];

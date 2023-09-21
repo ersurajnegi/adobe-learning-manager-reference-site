@@ -9,25 +9,4 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
-
-.skillsDialog{
-    font-family: var(--prime-font-family);
-    font-weight: var(--prime-font-weight-400);
-    color: var(--prime-color-nc1);
-    background-color: var(--prime-color-nc4);
-    height: 80vh;
-    border: 6px solid rgba(204,204,204,.25);
-}
-.hrColor{
-    background-color: var(--prime-color-nc2);
-}
-.title{
-    justify-self: right;
-    padding-right: 10px;
-    padding-bottom: 0px;
-    padding-left: 0px;
-    color: var(--prime-color-nc3);
-    font-weight: var( --prime-font-weight-400); 
-    font-size: var(--prime-font-size-16);
-}
+export { default as ALMExtensionIframeDialog } from "./ALMExtensionIframeDialog"

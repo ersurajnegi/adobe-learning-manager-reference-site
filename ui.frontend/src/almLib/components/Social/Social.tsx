@@ -1,4 +1,8 @@
 
+/***
+ * 
+ * Please Do not use this Component.
+ */
 import {PrimeCommunityBoardList, useSocial } from "../..";
 import styles from "./styles/Social.module.css";
 
@@ -17,27 +21,26 @@ const SocialLearningPage = () => {
   const  {formatMessage} = useIntl();
   const {
     userFavBoards,
+    isLoading,
     fetchFollowers,
     fetchFavouriteBoards,
   } = useSocial();
+  const {skills , fetchSkills} = useSkills();
   const DEFAULT_SORT_VALUE = "-dateUpdated";
   const DEFAULT_SKILL = "";
-  const {skills , fetchSkills} = useSkills();
-  const [selectedSortFilter, setSelectedSortFilter] = useState( DEFAULT_SORT_VALUE);
-  const [isMyBoards , setIsMyBoards] = useState(true);
+
   const {
     fetchBoards,
-  } = useBoards(selectedSortFilter, DEFAULT_SKILL);
+  } = useBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL);
   useEffect(()=>{
-    fetchSkills(false ,"50");
+    fetchSkills();
     fetchFollowers();
     fetchFavouriteBoards();
     
   } ,[fetchSkills , fetchFollowers , fetchFavouriteBoards] );
 
   const loadMyBoards = (status:boolean) => {
-        setIsMyBoards(status);
-        fetchBoards(selectedSortFilter, DEFAULT_SKILL , status);
+        fetchBoards(DEFAULT_SORT_VALUE, DEFAULT_SKILL , status);
   };
   const infoClickHandler = () =>{
     const new_window= window.open("https://helpx.adobe.com/learning-manager/learners/feature-summary/social-learning-web-user.html","_BLANK");
@@ -59,8 +62,8 @@ const SocialLearningPage = () => {
           <div className={styles.bannerbg} >
             
             <div className={styles.bannerItems} >
-            <h1 className={styles.socialLearningHeading}>{formatMessage({id:"alm.social.text.socialLearning" , defaultMessage:"Social Learning"})}</h1>
-            <h4 className={styles.socialLearningMoto}>{formatMessage({id:"alm.social.text.socialLearningMotto" , defaultMessage:"Where learning becomes social.  Learn anywhere and share it here with your peers."})}</h4>
+            <h1 className={styles.socialLearningHeading}>{formatMessage({id:"alm.social.socialLearning" , defaultMessage:"Social Learning"})}</h1>
+            <h4 className={styles.socialLearningMoto}>{formatMessage({id:"alm.social.socialLearningMotto" , defaultMessage:"Where learning becomes social.  Learn anywhere and share it here with your peers."})}</h4>
             <button className={styles.infoButton} onClick={infoClickHandler}>{formatMessage({id:"alm.social.text.knowMore" , defaultMessage:"Know More"})}</button>
             </div>
           </div>
@@ -77,7 +80,7 @@ const SocialLearningPage = () => {
         </View>
         <View gridArea="centre" UNSAFE_className={styles.mainContainer}>
 
-         <PrimeCommunityBoardList selectedSortFilter={selectedSortFilter} setSelectedSortFilter={setSelectedSortFilter} isMyBoards={isMyBoards} />
+         <PrimeCommunityBoardList />
 
         </View>
         <View gridArea="right">

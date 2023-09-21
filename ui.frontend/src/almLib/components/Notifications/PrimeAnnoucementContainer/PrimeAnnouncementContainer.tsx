@@ -1,16 +1,24 @@
-import {Content, Heading ,Text, Flex, Header  } from "@adobe/react-spectrum";
-import { Dialog } from "@react-spectrum/dialog";
+import {
+  Content,
+  Heading,
+  Text,
+  Flex,
+  Header,
+  Provider,
+  defaultTheme,
+} from "@adobe/react-spectrum";
+import { Dialog, DialogContainer } from "@react-spectrum/dialog";
 import { useState } from "react";
-import styles from  "./PrimeAnnouncement.module.css"
+import styles from "./PrimeAnnouncement.module.css";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { useIntl } from "react-intl";
-import {Image , View , Grid} from '@adobe/react-spectrum'
+import { Image, View, Grid } from "@adobe/react-spectrum";
 import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { getALMConfig, getAccessToken } from "../../../utils/global";
-import Apos from "../../../assets/images/aposInv.svg"
-import{ IMAGE, VIDEO} from "../../../utils/constants"
-import Close from '@spectrum-icons/workflow/Close';
+import Apos from "../../../assets/images/aposInv.svg";
+import { VIDEO } from "../../../utils/constants";
+
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -23,98 +31,103 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-
 const PrimeAnnouncementContainer: React.FC<{
   notifications: PrimeUserNotification;
   setAnnouncementOpen: Function;
-}>= (props:any)=>{
-  const { locale ,formatMessage } = useIntl();
-  const notif = props.notifications as PrimeUserNotification
-  const ann = notif?.announcement as PrimeAnnouncement
-  const{description ,contentType, contentUrl, sentDate , contentId}= ann
+}> = (props: any) => {
+  const { locale, formatMessage } = useIntl();
+  const notif = props.notifications as PrimeUserNotification;
+  const ann = notif?.announcement as PrimeAnnouncement;
+  const { description, contentType, contentUrl, sentDate, contentId } = ann;
 
-  const assetId = notif?.modelIds[0]
+  const assetId = notif?.modelIds[0];
   const assetType = notif?.modelTypes[0];
 
   const config = getALMConfig();
   const token = getAccessToken();
 
-  const iframeSrc = `${config.almBaseURL }/app/videoplayer?videoId=${contentId}&context=formal&asset_id=${assetId}&asset_type=${assetType}&csrf_token=${token}&player_type=inline`;
-  
+  const iframeSrc = `${config.almBaseURL}/app/videoplayer?videoId=${contentId}&context=formal&asset_id=${assetId}&asset_type=${assetType}&csrf_token=${token}&player_type=inline`;
+
   const [isOpen, setOpen] = useState(true);
-  const clickHandler = ()=>{
+  const clickHandler = () => {
     setOpen(false);
     props?.setAnnouncementOpen(false);
-    
-  }
-  const handleKeyPress = (event : any)=>{
-    if(event.code==="Enter"){
+  };
+  const handleKeyPress = (event: any) => {
+    if (event.code === "Enter") {
       clickHandler();
     }
-  }
-  const videoHtml = 
-                      (contentType===VIDEO ?
-                       
-                      <iframe
-                        className={styles.primePostVideoIframe}
-                        src={iframeSrc}
-                        allow="autoplay"
-                        frameBorder="0"
-                        allowFullScreen={true}
-                        loading="lazy"
-                        title="primePostVideo"
-                        
-                      ></iframe>
-
-                      : <ALMLoader/>)
-
-  
-    return (
-
-        <div className={styles.mainBody}>
-          {isOpen && 
-          
-            <Dialog UNSAFE_className={styles.dialog} id="dialog">
-              <Header> <div className={styles.closeButton} onClick={clickHandler} tabIndex={0} role="button" onKeyPress={(e)=>{handleKeyPress(e)}}><Close/></div></Header>
-            <Content UNSAFE_className={styles.contentBody}>
-            <Heading UNSAFE_className={styles.heading}>
-              <Grid areas={[
-                
-              'first content second'
-              ]}
-              justifyContent="center"
-              columns={['1fr', '3fr' , 'auto']}
-              >
-                <View gridArea="first">
-                  <Image src={Apos} UNSAFE_className={styles.apos}></Image>
-                </View>
-                <View gridArea="content">
-                  <div className={styles.header}>
-                  <Text width={10} UNSAFE_className={styles.title}>{formatMessage({id:"alm.announcement.descriptionText", defaultMessage:description},{desc:description})}</Text>
-                  <div className={styles.subTitle}>{formatMessage({id:"alm.text.sentOn", defaultMessage:"Sent On "})}{modifyTimeDDMMYY(sentDate, locale)}</div>
-                  </div>
-                </View>
-                <View gridArea="second">
-                  <Image src={Apos} UNSAFE_className={styles.aposInv} ></Image>
-                </View>
-
-              </Grid>
-              
-
-
-            </Heading>
-              <Flex justifyContent="center">
-              { contentType===IMAGE &&<div className={styles.imageContainer}> <Image src={contentUrl}  objectFit={true}  /></div>}
-              { contentType===VIDEO&& videoHtml}
-              </Flex>
-            </Content>
-            </Dialog>
-     
-          }
-        </div>
-
+  };
+  const videoHtml =
+    contentType === VIDEO ? (
+      <iframe
+        className={styles.primePostVideoIframe}
+        src={iframeSrc}
+        allow="autoplay"
+        frameBorder="0"
+        allowFullScreen={true}
+        loading="lazy"
+        title="primePostVideo"
+      ></iframe>
+    ) : (
+      <ALMLoader />
     );
 
-}
+  return (
+    <Provider theme={defaultTheme}>
+      <DialogContainer
+        isDismissable
+        full
+        onDismiss={() => clickHandler()}
+        {...props}
+      >
+        {isOpen && (
+          <Dialog UNSAFE_className={styles.dialog}>
+            <Content UNSAFE_className={styles.contentBody}>
+              <Heading UNSAFE_className={styles.heading}>
+                <Grid
+                  areas={["first content second"]}
+                  justifyContent="center"
+                  columns={["1fr", "3fr", "auto"]}
+                >
+                  <View gridArea="first">
+                    <Image src={Apos} UNSAFE_className={styles.apos}></Image>
+                  </View>
+                  <View gridArea="content">
+                    <div className={styles.header}>
+                      <Text width={10} UNSAFE_className={styles.title}>
+                        {formatMessage(
+                          {
+                            id: "alm.announcement.descriptionText",
+                            defaultMessage: description,
+                          },
+                          { desc: description }
+                        )}
+                      </Text>
+                      <div className={styles.subTitle}>
+                        {formatMessage({
+                          id: "alm.text.sentOn",
+                          defaultMessage: "Sent On ",
+                        })}
+                        {modifyTimeDDMMYY(sentDate, locale)}
+                      </div>
+                    </div>
+                  </View>
+                  <View gridArea="second">
+                    <Image src={Apos} UNSAFE_className={styles.aposInv}></Image>
+                  </View>
+                </Grid>
+              </Heading>
+              <Flex justifyContent="center">
+                <Image src={contentUrl} objectFit={true} />
+                {contentType === VIDEO && videoHtml}
+              </Flex>
+            </Content>
+          </Dialog>
+        )}
+      </DialogContainer>
+    </Provider>
+  );
+};
 
 export default PrimeAnnouncementContainer;

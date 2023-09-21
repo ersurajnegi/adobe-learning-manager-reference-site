@@ -8,6 +8,8 @@ export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
 export const STARTED = "STARTED";
 
+export const SELF_ENROLL = "Self Enroll"
+
 export const COURSE = "course";
 export const CERTIFICATION = "certification";
 export const PREWORK = "Pre Work";
@@ -82,3 +84,4 @@ export const FAVOURITES = "favs";
 export const ANNOUNCEMENT="announcement";
 export const MYBOARDS = "MyBoards"
 
+export const FLEX_LP_COURSE_INFO = "flexLPCourseInfo";

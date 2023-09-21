@@ -15,11 +15,17 @@ import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
-import { PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import {
+  PrimeExtension,
+  PrimeLearningObjectResource,
+} from "../../../models/PrimeModels";
+import {
+  getALMAccount,
   getALMConfig,
   getALMObject,
+  getALMUser,
   getPathParams,
+  isExtensionAllowed,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
 import { getResourceBasedOnLocale } from "../../../utils/instance";
@@ -47,6 +53,14 @@ import {
   getParentPathStack,
 } from "../../../utils/hooks";
 import React from "react";
+import {
+  EXTENSION_LAUNCH_TYPE,
+  getExtension,
+  getExtensionAppUrl,
+  InvocationType,
+  openExtensionInNewTab,
+} from "../../../utils/native-extensibility";
+import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -84,6 +98,11 @@ const PrimeInstancePage = () => {
   const { formatMessage } = useIntl();
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
+  const [loInstanceExtension, setLoInstanceExtension] =
+    useState<PrimeExtension | null>(null);
+
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] =
+    useState<string>("");
   const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
   const {
     isLoading,
@@ -132,6 +151,7 @@ const PrimeInstancePage = () => {
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
 
+          item.completionDate = instance.completionDeadline;
           if (showLocationAndInstructor) {
             let [location, instructorsName] =
               getInstanceLocationAndInstructorsName(
@@ -157,9 +177,6 @@ const PrimeInstancePage = () => {
                 break;
               }
             }
-          } else {
-            // for Activity/SP Delivery Types
-            item.completionDate = instance.completionDeadline;
           }
           return item;
         })
@@ -167,6 +184,24 @@ const PrimeInstancePage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
+  useEffect(() => {
+    const getLoInstanceExtension = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        const extension = getExtension(
+          account.extensions,
+          training.extensionOverrides,
+          InvocationType.LEARNER_INSTANCE_ROW
+        );
+
+        extension &&
+          isExtensionAllowed(extension) &&
+          setLoInstanceExtension(extension);
+      }
+    };
+
+    training && training.id && getLoInstanceExtension();
+  }, [training]);
 
   const comparatorByProgressPercent = (
     a: { enrollment: { progressPercent: number } },
@@ -244,6 +279,32 @@ const PrimeInstancePage = () => {
     );
   };
 
+  const extensionClickHandler = async (loInstanceId: string, event: Event) => {
+    event && event.stopPropagation();
+    if (!loInstanceExtension) {
+      return;
+    }
+    const userResponse = await getALMUser();
+    const userId = userResponse?.user?.id;
+    let requestObj: any = {
+      userId,
+      loId: training?.id,
+      loInstanceId,
+      authToken: getALMObject().getAccessToken(),
+      locale,
+      invokePoint: loInstanceExtension.invocationType,
+    };
+    const launchType = loInstanceExtension.launchType;
+    if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
+      const url = getExtensionAppUrl(loInstanceExtension.url, requestObj);
+      setExtensionAppIframeUrl(url.href);
+    } else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {
+      openExtensionInNewTab(loInstanceExtension.url, requestObj);
+    }
+  };
+  const iframeCloseHandler = () => {
+    setExtensionAppIframeUrl("");
+  };
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -270,6 +331,24 @@ const PrimeInstancePage = () => {
                   </p>
                 </div>
               </div>
+
+              {/* Shown only in Mobile */}
+
+              <h2 className={styles.instancePageHeading}>
+                {training.localizedMetadata[0].name}
+              </h2>
+
+              <h2 className={styles.courseInfoHeader}>
+                <div className={styles.courseInfoHeaderBlock}>
+                  {GetTranslationsReplaced(
+                    headerLabelId(),
+                    {
+                      x: name,
+                    },
+                    true
+                  )}
+                </div>
+              </h2>
               <div className={styles.viewButtonBox}>
                 <button
                   className={
@@ -281,9 +360,7 @@ const PrimeInstancePage = () => {
                   tabIndex={0}
                   aria-label={GetTranslation("alm.instance.listView", true)}
                 >
-                  <span>
                     <ViewList />
-                  </span>
                 </button>
                 <button
                   className={
@@ -298,7 +375,7 @@ const PrimeInstancePage = () => {
                   <ClassicGridView />
                 </button>
               </div>
-            
+
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
                 <h3 className={styles.selectInstance}>
@@ -309,15 +386,6 @@ const PrimeInstancePage = () => {
                 </h3>
               </div>
 
-              <h2 className={styles.courseInfoHeader}>
-                {GetTranslationsReplaced(
-                  headerLabelId(),
-                  {
-                    x: name,
-                  },
-                  true
-                )}
-              </h2>
               {isListView() ? (
                 <>
                   {list!?.length > 0 && (
@@ -441,6 +509,9 @@ const PrimeInstancePage = () => {
                               showProgressBar={item.enrollment}
                               seatLimit={item.seatLimit}
                               seatsAvailable={item.seatsAvailable}
+                              extensionClickHandler={extensionClickHandler}
+                              extension={loInstanceExtension}
+                              instanceId={item.id}
                             />
                           ))}
                         </ul>
@@ -460,6 +531,9 @@ const PrimeInstancePage = () => {
                               locale={locale}
                               enrollment={item.enrollment}
                               showProgressBar={item.enrollment}
+                              extensionClickHandler={extensionClickHandler}
+                              extension={loInstanceExtension}
+                              instanceId={item.id}
                             />
                           ))}
                         </ul>
@@ -492,6 +566,9 @@ const PrimeInstancePage = () => {
                             seatLimit={item.seatLimit}
                             seatsAvailable={item.seatsAvailable}
                             cardBgStyle={cardBgStyle}
+                            extensionClickHandler={extensionClickHandler}
+                            extension={loInstanceExtension}
+                            instanceId={item.id}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -510,6 +587,9 @@ const PrimeInstancePage = () => {
                             enrollment={item.enrollment}
                             showProgressBar={item.enrollment}
                             cardBgStyle={cardBgStyle}
+                            extensionClickHandler={extensionClickHandler}
+                            extension={loInstanceExtension}
+                            instanceId={item.id}
                           />
                         )}
                       </li>
@@ -520,6 +600,20 @@ const PrimeInstancePage = () => {
             </section>
           </section>
         </div>
+        {loInstanceExtension && extensionAppIframeUrl?.length ? (
+          <ALMExtensionIframeDialog
+            href={extensionAppIframeUrl}
+            classes="extensionDialog"
+            onClose={iframeCloseHandler}
+            onProceed={iframeCloseHandler}
+            action={InvocationType.LEARNER_ENROLL}
+            width={`${loInstanceExtension.width}`}
+            height={`${loInstanceExtension.height}`}
+            extension={loInstanceExtension}
+          ></ALMExtensionIframeDialog>
+        ) : (
+          ""
+        )}
       </Provider>
     </ALMErrorBoundary>
   );
@@ -578,7 +672,7 @@ const getInstanceLocationAndInstructorsName = (
 
 const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
-  if (sortParam === "name" || sortParam === "location") {
+  if (sortParam === "name") {
     return sortOrder
       ? listCopy.sort((a: any, b: any) =>
           b[sortParam].localeCompare(a[sortParam])
@@ -588,16 +682,72 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
         );
   }
 
+  if (sortParam === "location") {
+    return sortOrder
+      ? listCopy.sort((a: any, b: any) =>
+          b[sortParam][0].localeCompare(a[sortParam][0])
+        )
+      : listCopy.sort((a: any, b: any) =>
+          a[sortParam][0].localeCompare(b[sortParam][0])
+        );
+  }
+
   if (sortParam === "completionDate" || sortParam === "startDate") {
     return sortOrder
       ? listCopy.sort((a, b) => {
-          const dateA = new Date(a[sortParam]);
-          const dateB = new Date(b[sortParam]);
+          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
+          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
+  
+          if (dateA === null && dateB === null) {
+            return 0;
+          } else if (dateA === null) {
+            return 1; 
+          } else if (dateB === null) {
+            return -1; 
+          }
           return dateA.getTime() - dateB.getTime();
         })
       : listCopy.sort((a, b) => {
-          const dateA = new Date(a[sortParam]);
-          const dateB = new Date(b[sortParam]);
+          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
+          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
+  
+          if (dateA === null && dateB === null) {
+            return 0;
+          } else if (dateA === null) {
+            return -1; 
+          } else if (dateB === null) {
+            return 1; 
+          }
+          return dateB.getTime() - dateA.getTime();
+        });
+  }
+
+  if (sortParam === "completionDate" || sortParam === "startDate") {
+    return sortOrder
+      ? listCopy.sort((a, b) => {
+          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
+          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
+
+          if (dateA === null && dateB === null) {
+            return 0;
+          } else if (dateA === null) {
+            return 1;
+          } else if (dateB === null) {
+            return -1;
+          }
+          return dateA.getTime() - dateB.getTime();
+        })
+      : listCopy.sort((a, b) => {
+          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
+          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
+
+          if (dateA === null && dateB === null) {
+            return 0;
+          } else if (dateA === null) {
+            return -1;
+          } else if (dateB === null) {
+            return 1;
+          }
           return dateB.getTime() - dateA.getTime();
         });
   }

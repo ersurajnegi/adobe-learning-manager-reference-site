@@ -11,30 +11,15 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.shareToSocialContainer{
-    margin-top: 0.5rem;
-    width: 75%;
-    background-color: var(--prime-color-white);
-    padding : 1rem;
-    border: 1px solid #dedede;
-    border-radius: 3px;
-    box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.1);
-
-}
-.icon{
-    width: 60px;
-    height: 60px;
-    margin: 2px;
-    background: url(https://cpcontentsdev.adobe.com/public/social-app/assets/svg_icons/learningmanager_toCopy-3a043f7d38e89aefdec0011c6f5016d9.svg);
-}
-.content{
-    font-size: 11px;
-    color: var(--prime-color-nc3)
-}
-.footer{
-    color: var(--prime-color-primary);
-    cursor : pointer
-}
 .title{
-    margin-top: 2rem;
+  margin: 0;
+}
+
+.iframe{
+  width: 100%;
+  height: calc(100% - 10px);
+  border: none;
+}
+.primeAlertDialogButton {
+  display: none !important;
 }

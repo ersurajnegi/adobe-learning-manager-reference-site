@@ -1,3 +1,7 @@
+/***
+ *
+ * Please Do not use this Component.
+ */
 import { Item, Picker, Provider, lightTheme } from "@adobe/react-spectrum";
 import styles from "./PrimeAuthorPage.module.css";
 import { useState } from "react";
@@ -86,7 +90,7 @@ const PrimeAuthorPage = (props: any) => {
       <div className={styles.dashboard}>
         <div className={styles.authorBox}>
           <div className={styles.profile}>
-            <img src={user.avatarUrl} />
+            <img className={styles.avatar} src={user.avatarUrl} alt="" />
             <div className={styles.about}>
               <span className={styles.authorName}>{user.name}</span>
               <span className={styles.designation}>
@@ -104,7 +108,7 @@ const PrimeAuthorPage = (props: any) => {
               className={styles.btn}
               onClick={() => window.history.back()}
             >
-              <img src={icon} className={styles.backIcon} />
+              <img src={icon} className={styles.backIcon} alt="" />
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>

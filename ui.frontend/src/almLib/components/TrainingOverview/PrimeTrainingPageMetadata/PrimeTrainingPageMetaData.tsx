@@ -153,6 +153,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateEnrollmentHandler,
   unEnrollmentHandler,
   jobAidClickHandler,
+  flexLpEnrollHandler,
   isPreviewEnabled,
   alternateLanguages,
   selectedInstanceInfo,
@@ -505,7 +506,11 @@ const PrimeTrainingPageMetaData: React.FC<{
             return;
           }
         }
-        enrollmentClickHandler(false);
+        const enrollRequestObj = flexLp();
+        await flexLpEnrollHandler({
+          allowMultiEnrollment: isMultiEnrollmentEnabled,
+          body: { enroll: enrollRequestObj },
+        });
       }
       catch(e){}
     } else {

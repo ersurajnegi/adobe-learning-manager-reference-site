@@ -29,7 +29,6 @@ governing permissions and limitations under the License.
 import {
   ActionButton,
   Provider,
-  lightTheme,
   Dialog,
   Heading,
   Divider,
@@ -42,7 +41,7 @@ import {
 } from "../../../utils/native-extensibility";
 import { PrimeExtension } from "../../../models";
 import { useIntl } from "react-intl";
-import { isScreenBelowDesktop } from "../../../utils/global";
+import { getALMConfig, getModalBackgroundColor, getModalTheme, isScreenBelowDesktop } from "../../../utils/global";
 
 const ALMExtensionIframeDialog: React.FC<{
   onClose: Function;
@@ -66,6 +65,7 @@ const ALMExtensionIframeDialog: React.FC<{
   } = props;
   const showDialog = useRef(false);
   const { locale } = useIntl();
+  const themeData = getALMConfig()?.themeData;
   useEffect(() => {
     if (!showDialog.current) {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
@@ -81,6 +81,9 @@ const ALMExtensionIframeDialog: React.FC<{
         parentElement.style.maxWidth = `${isMobileOrTableView ? 90 : width}%`;
         parentElement.style.height = `${isMobileOrTableView ? 90 : height}%`;
         parentElement.style.maxHeight = `${isMobileOrTableView ? 90 : height}%`;
+      }
+      if (themeData) {
+        parentElement.style.backgroundColor = getModalBackgroundColor(themeData.name)
       }
     }
   }, [showDialog, props]);
@@ -125,7 +128,7 @@ const ALMExtensionIframeDialog: React.FC<{
   }, [extension, locale]);
 
   return (
-    <Provider theme={lightTheme} colorScheme={"light"}>
+    <Provider theme={getModalTheme(themeData?.name)} colorScheme={"light"}>
       {extension && (
         <>
           <ActionButton

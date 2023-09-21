@@ -85,3 +85,9 @@ export const ANNOUNCEMENT="announcement";
 export const MYBOARDS = "MyBoards"
 
 export const FLEX_LP_COURSE_INFO = "flexLPCourseInfo";
+export const DEFAULT_THEME = "Default";
+export const CARNIVAL_THEME = "Carnival";
+export const WINTER_SKY_THEME = "Winter Sky";
+export const VIVID_THEME = "Vivid";
+export const PEBBLES_THEME = "Pebbles";
+export const AUTUMN_THEME = "Autumn";

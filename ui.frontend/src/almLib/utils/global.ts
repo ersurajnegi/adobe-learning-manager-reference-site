@@ -15,6 +15,8 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { convertUrlToEmber } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
+import { darkTheme, lightTheme } from "@adobe/react-spectrum";
+import { AUTUMN_THEME, CARNIVAL_THEME, DEFAULT_THEME, PEBBLES_THEME, VIVID_THEME, WINTER_SKY_THEME } from "./constants";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeThemeData {
@@ -326,4 +328,20 @@ export function isExtensionAllowed(extension: PrimeExtension) {
     typeof getALMObject().isExtensionAllowed === "function" &&
     getALMObject().isExtensionAllowed(extension);
 
+}
+
+export function getModalBackgroundColor(theme: string) {
+  switch (theme) {
+    case CARNIVAL_THEME:
+    case WINTER_SKY_THEME:
+      return "#F5F5F5";
+    case VIVID_THEME:
+      return "#232323";
+  }
+  return "#292929"
+}
+
+export function getModalTheme(theme: string) {
+  const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME]
+  return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }

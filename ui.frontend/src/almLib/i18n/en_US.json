@@ -245,6 +245,7 @@
   "alm.overview.course.minimum.criteria.label": "Learners must complete ${x} of ${y} ||MODULE|| to achieve ||COURSE||",
   "alm.overview.cannot.skip.ordered.module": "Cannot skip ||MODULE|| in an ordered ||COURSE||",
   "alm.overview.cannot.skip.prerequisite.module": "Cannot skip pre-requisite |||COURSE|||. Please complete all the pre-requisite |||COURSE||| before starting this ||COURSE||",
+  "alm.overview.complete.prerequisite.message": "Complete Pre requisites to proceed with this {loType}",
   "alm.overview.submissionPending.label": "Submission Pending",
   "alm.overview.module.uploadFile": "Upload File",
   "alm.overview.submissionAwaitingApproval.label": "Submission Awaiting Approval",

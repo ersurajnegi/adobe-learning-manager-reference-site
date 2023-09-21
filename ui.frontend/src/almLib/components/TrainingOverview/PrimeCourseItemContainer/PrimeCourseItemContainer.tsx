@@ -33,7 +33,7 @@ import {
 import { PrimeCourseOverview } from "../PrimeCourseOverview";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeCourseItemContainer.module.css";
-import { COMPLETED, CONTENT } from "../../../utils/constants";
+import { COMPLETED, CONTENT, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
   PrimeLearningObjectResource,
@@ -110,17 +110,18 @@ const PrimeCourseItemContainer: React.FC<{
     if (training.instances && training.instances.length) {
       Promise.all(
         training.instances.map(async (instance) => {
-          let item: any = {};
-          item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(
-            instance.localizedMetadata,
-            locale
-          )?.name;
-          item.enrollment = getEnrollment(training, instance);
-
-          return item;
+          if(instance.state !== RETIRED){
+            let item: any = {};
+            item.id = instance.id;
+            item.name = getPreferredLocalizedMetadata(
+              instance.localizedMetadata,
+              locale
+            )?.name;
+            item.enrollment = getEnrollment(training, instance);
+            return item;
+          }
         })
-      ).then((instanceList) => setInstanceList(instanceList));
+      ).then((instanceList) => setInstanceList(instanceList.filter(Boolean)));
     }
   };
 
@@ -274,6 +275,13 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
+  const getSelectedTrainingInstance = (selectedInstanceId : string) =>{
+      const instance =  training.instances.find((instance)=> {
+        return instance.id === selectedInstanceId
+      })
+    return instance || trainingInstance;
+  }
+
   return (
     <>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
@@ -361,7 +369,7 @@ const PrimeCourseItemContainer: React.FC<{
           {!isCollapsed ? (
             <PrimeCourseOverview
               training={training}
-              trainingInstance={trainingInstance}
+              trainingInstance={isFlexible ? getSelectedTrainingInstance(getSelectedKey()): trainingInstance}
               showDuration={false}
               showNotes={isEnrolled}
               launchPlayerHandler={launchPlayerHandler}

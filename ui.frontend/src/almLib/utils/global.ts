@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 
 import { PrimeAccount, PrimeExtension } from "../models/PrimeModels";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { convertToEmberParams } from "./urlConv";
+import { convertToLearnerDesktopParams } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 const _fontLoading = require("./fontLoading");
@@ -216,7 +216,7 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage({"data": convertToEmberParams(), "origin" : window.origin , 'href' : newurl, "type": "ALM_LEARNER"} , "*");
+  window.parent.postMessage({"data": convertToLearnerDesktopParams(), "origin" : window.origin , 'href' : newurl, "type": "ALM_LEARNER"} , "*");
 
 }
 

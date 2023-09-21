@@ -1,4 +1,4 @@
-const EMBER_PARAMS_MAP = {
+const LEARNER_DESKTOP_PARAMS_MAP = {
     "skillLevel": {
         "1" : "beginnerSelected=true",
         "2" : "intermediateSelected=true",
@@ -92,7 +92,7 @@ function getFormattedQp(key: string, value: string) {
     return `${key}=${value}&`
 }
 
-export function convertToEmberParams(){
+export function convertToLearnerDesktopParams(){
     const url = new URL(window.location.href); 
     const paramsList = url.search.split("&");
     const dataMap = {} as any;
@@ -115,12 +115,12 @@ export function convertToEmberParams(){
             for (const value of dataMap[key]) {
                 paramValue.push("\"" + value.toString() + "\"");
             }
-            emberQueryParams += getFormattedQp(EMBER_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
+            emberQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
         } else if (currentParam === "searchText") {
             emberQueryParams += getFormattedQp(currentParam, dataMap[key]);
         } else {
             for (const value of dataMap[key]) {
-                emberQueryParams += (EMBER_PARAMS_MAP[currentParam] && EMBER_PARAMS_MAP[currentParam][value]) ? `${EMBER_PARAMS_MAP[currentParam][value]}&` : ``;
+                emberQueryParams += (LEARNER_DESKTOP_PARAMS_MAP[currentParam] && LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]) ? `${LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]}&` : ``;
             }
         }
         

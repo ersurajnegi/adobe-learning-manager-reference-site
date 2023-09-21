@@ -29,12 +29,12 @@ export const useFilter = () => {
 
 
   const emptyFilterState = {} as FilterState;
-  const [emberParamsConverted, setEmberParamsConverted] = useState(false);
+  const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
   );
-  ///------------ Handling Ember URI conversion ------------
+  ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if(queryParams.instancePage){
     window.history.replaceState(null,'','/catalog/index?')
@@ -106,13 +106,13 @@ export const useFilter = () => {
     queryParams = convertToReactParams(queryParams);
     window.history.replaceState(null, 'null', convertJsonToUri(queryParams));
     updateURLParams(queryParams);
-    setEmberParamsConverted(true);
+    setLearnerDesktopParamsConverted(true);
     return queryParams;
   };
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    if (!emberParamsConverted && queryParams.isEmber === 'true'){
+    if (!learnerDesktopParamsConverted && queryParams.isEmber === 'true'){
       queryParams = getReactQueryParams(queryParams);
     }
     return { ...filtersFromState, ...queryParams };

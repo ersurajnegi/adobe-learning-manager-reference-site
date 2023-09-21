@@ -113,7 +113,7 @@ export function GetPlayerURl(
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
   const token = getToken();
-  const authKey = (primeConfig.csrfToken ? 'csrf' : 'access') + `_token=${token}`;  
+  const authKey = (primeConfig.csrfToken ? 'csrf_token' : 'access_token') + `=${token}`;  
   //to-do handle preview/guest
   let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {

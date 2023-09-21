@@ -31,7 +31,7 @@ const EMBER_PARAMS_MAP = {
     "tagName" : "selectedTags",
     "searchText":"searchText",
     "skillName": "selectedCategories",
-    "cities":"selectedCities=",
+    "cities":"selectedCities",
     "catalogs":"selectedListableCatalogIds",
    
 
@@ -95,13 +95,13 @@ function getFormattedQp(key: string, value: string) {
 export function convertToEmberParams(){
     const url = new URL(window.location.href); 
     const paramsList = url.search.split("&");
-    let dataMap = {} as any;
+    const dataMap = {} as any;
     if (paramsList.length === 0) {
         return EMPTY_STR;
     }
     for (const params of paramsList) {
-        let currentParam = decodeURIComponent(decodeURIComponent(params));
-        let [key, value] = currentParam.split("=");
+        const currentParam = decodeURIComponent(decodeURIComponent(params));
+        const [key, value] = currentParam.split("=");
         if (value) {
             dataMap[key] = value.split(",");
         }
@@ -111,7 +111,7 @@ export function convertToEmberParams(){
     for (const key in dataMap) {
         const currentParam = formatParam(key);
         if (dynamicFilters.indexOf(currentParam) > -1) {
-            let paramValue = []
+            const paramValue = []
             for (const value of dataMap[key]) {
                 paramValue.push("\"" + value.toString() + "\"");
             }
@@ -137,7 +137,7 @@ export function convertJsonToUri( obj : any){
 }
 export function convertToReactParams( params : any){
     const keys = Object.keys(params);
-    let dataMap = {} as any;
+    const dataMap = {} as any;
     for (const key of keys) {
         if (dynamicSelectedFilters.indexOf(key) > -1) {
             dataMap[REACT_PARAMS_MAP[key]] = formatString(params[key]);

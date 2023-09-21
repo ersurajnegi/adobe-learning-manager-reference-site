@@ -58,7 +58,7 @@ const PrimeCommunityObjectBody = (props: any) => {
   }
 
   const getTokenQp = () => {
-    return (csrfToken ? 'csrf' : 'access') + '_token';
+    return (csrfToken ? 'csrf_token' : 'access_token');
   }
 
   const getFormattedDescription = (description: string) => {

@@ -51,6 +51,7 @@ const PrimeInstanceItem = (props: any) => {
     seatsAvailable,
     extension,
     extensionClickHandler,
+    instanceId,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -287,7 +288,10 @@ const PrimeInstanceItem = (props: any) => {
           })}
         </button>
         {extension && (
-          <a className={styles.extensionLabel} onClick={extensionClickHandler}>
+          <a
+            className={styles.extensionLabel}
+            onClick={(event) => extensionClickHandler(instanceId, event)}
+          >
             {extensionLocalizedMetadata?.label}
           </a>
         )}

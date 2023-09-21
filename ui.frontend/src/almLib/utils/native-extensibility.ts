@@ -89,33 +89,39 @@ export function getExtensionWithinvocationType(
 
 export function getExtension(
     extensions: PrimeExtension[] = [],
-    associatedExtension: PrimeExtensionOverride[] | undefined,
+    overrideExtensions: PrimeExtensionOverride[] | undefined = [],
     invocationType: string,
     scope = EXTENSION_SCOPE_TYPE.ALL,
 ) {
-    //LO override extenstion not present -> get from account scope="all" and invocation Type -- Do Nothing
-    if (!associatedExtension || associatedExtension.length === 0) {
+    if (extensions.length === 0) {
+        return;
+    }
+
+    //if there is no associated Extension, then get enabled,IP and scope = ALL extension from Account
+    if (overrideExtensions.length === 0) {
         return getExtensionWithinvocationType(extensions, invocationType, scope);
     }
 
-    const overrideExtensionsWithScope = associatedExtension.filter((extension: PrimeExtensionOverride) => extension.scope === 'true');
+    //creating Map for extensions array for IP
+    const extensionMap = new Map<string, PrimeExtension>();
+    extensions.forEach((extension: PrimeExtension) => {
+        extension.invocationType === invocationType && extensionMap.set(extension.id, extension);
+    });
 
-    //lo override extension id present -> then check for lo override -> scope = false -> DO NOTHING
-    if (overrideExtensionsWithScope.length === 0) {
+
+    const filteredOverrideExtensions = overrideExtensions.filter((extension: PrimeExtensionOverride) => extensionMap.get(extension.id));
+    // This case will handle if nothing is overridden in author settings for LO.
+    if (filteredOverrideExtensions.length === 0) {
+        return getExtensionWithinvocationType(extensions, invocationType, scope);
+    }
+
+    const enabledExtensions = filteredOverrideExtensions.find((extension: PrimeExtensionOverride) => extension.enabled === 'true');
+
+    //LO override extenstion not present with scope as true, return nothing
+    if (!enabledExtensions) {
         return;
     }
-    //lo override extension id  present-> then check for lo override -> scope = true -> USE extension
-    let overrideExtensionsWithScopeObject: { [x: string]: PrimeExtensionOverride; } = {};
-    overrideExtensionsWithScope.forEach((extension: PrimeExtensionOverride) => {
-        overrideExtensionsWithScopeObject[extension.id] = extension;
-    });
-
-
-    return extensions.find((extension: PrimeExtension) => {
-        return overrideExtensionsWithScopeObject[extension.id]
-            && extension.invocationType === invocationType
-            && extension.defaultScope === scope;
-    });
+    return extensions.find((extension: PrimeExtension) => (enabledExtensions.id === extension.id && extension.invocationType === invocationType));
 }
 
 export function getExtensionWithId(
@@ -130,7 +136,7 @@ export function getExtensionWithId(
     });
 }
 
-export function isExtensionAllowed(
+export function isExtensionAllowedForLO(
     lo: PrimeLearningObject,
     loInstance: PrimeLearningObjectInstance
 ): boolean {

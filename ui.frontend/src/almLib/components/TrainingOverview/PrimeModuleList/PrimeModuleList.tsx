@@ -28,6 +28,7 @@ const PrimeModuleList: React.FC<{
   loResources: PrimeLearningObjectResource[];
   isPartOfLP?: boolean;
   isParentLOEnrolled?: boolean;
+  isParentFlexLP?: boolean;
   isContent?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
@@ -42,6 +43,7 @@ const PrimeModuleList: React.FC<{
     trainingInstance,
     isPartOfLP = false,
     isParentLOEnrolled = false,
+    isParentFlexLP = false,
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
@@ -107,6 +109,7 @@ const PrimeModuleList: React.FC<{
           updateFileSubmissionUrl={updateFileSubmissionUrl}
           isPartOfLP={isPartOfLP}
           isParentLOEnrolled={isParentLOEnrolled}
+          isParentFlexLP={isParentFlexLP}
           lastPlayingLoResourceId = {lastPlayingLoResourceId}
           setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
           timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}

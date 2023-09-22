@@ -41,6 +41,7 @@ const PrimeCourseOverview: React.FC<{
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
   isPartOfLP?: boolean;
+  isParentFlexLP?: boolean;
   showDuration?: boolean;
   showNotes: boolean;
   isPreviewEnabled: boolean;
@@ -78,6 +79,7 @@ const PrimeCourseOverview: React.FC<{
     isPartOfLP = false,
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
+    isParentFlexLP = false,
     updateFileSubmissionUrl,
     notes,
     updateNote,
@@ -216,6 +218,7 @@ const PrimeCourseOverview: React.FC<{
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                isParentFlexLP={isParentFlexLP}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -245,6 +248,7 @@ const PrimeCourseOverview: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
+            isParentFlexLP={isParentFlexLP}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -260,6 +264,7 @@ const PrimeCourseOverview: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isParentFlexLP={isParentFlexLP}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}

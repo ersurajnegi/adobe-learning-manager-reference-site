@@ -118,6 +118,7 @@ const PrimeModuleItem: React.FC<{
   updateFileSubmissionUrl: Function;
   isPartOfLP: boolean;
   isParentLOEnrolled: boolean;
+  isParentFlexLP: boolean;
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
@@ -132,6 +133,7 @@ const PrimeModuleItem: React.FC<{
     updateFileSubmissionUrl,
     isPartOfLP = false,
     isParentLOEnrolled = false,
+    isParentFlexLP = false,
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
@@ -292,7 +294,8 @@ const PrimeModuleItem: React.FC<{
     isEnrolled,
     formatMessage,
     locale,
-    showSessionTranscript
+    showSessionTranscript,
+    isParentFlexLP
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -996,7 +999,8 @@ const getSessionsTemplate = (
   isEnrolled: boolean,
   formatMessage: Function,
   locale: string,
-  showSessionTranscript: Function
+  showSessionTranscript: Function,
+  isParentFlexLP: boolean,
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1042,13 +1046,23 @@ const getSessionsTemplate = (
           </div>
         </div>
       )}
+      {!showSeatLimit && isClassroomOrVC && (
+        <div className={styles.metadata}>
+          <div className={styles.spectrumIcon}>
+            <Seat aria-hidden="true" />
+          </div>
+          <div className={styles.details}>
+            {GetTranslation("alm.overview.no.seat.limit",true)}
+          </div>
+        </div>
+      )}
       <div className={styles.metadata}>
         <div className={styles.spectrumIcon}>
           <User aria-hidden="true" />
         </div>
         <div className={styles.details}>{instructorNames}</div>
       </div>
-      {isVC && isEnrolled && (
+      {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>

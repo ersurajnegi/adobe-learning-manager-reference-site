@@ -377,6 +377,7 @@ const PrimeCourseItemContainer: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isParentFlexLP={isFlexible}
               notes={notes}
               updateNote={updateNote}
               deleteNote={deleteNote}

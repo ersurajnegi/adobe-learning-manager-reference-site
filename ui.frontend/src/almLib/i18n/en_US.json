@@ -159,6 +159,7 @@
   "alm.overview.vc.sessionRecordingInfoTranscripts": "Session Recordings Transcripts",
   "alm.overview.vc.sessionRecordingInfoTranscriptsName": "{{x}}_transcripts",
   "alm.overview.seat.limit": "{0} Seat Limit",
+  "alm.overview.no.seat.limit": "No Seat Limit",
   "alm.overview.certification.deadline": "{0} days from enrollment",
   "alm.overview.duration": "{0} Duration",
   "alm.overview.vc.date": "{0} to {1}",

@@ -352,7 +352,10 @@ governing permissions and limitations under the License.
   .bookMarkIcon {
     display: none;
   }
-  .crsStsButtonPreBookSection {
+  .preBmSeperator{
+    display: none;
+  }
+  .bookmarkContainer{
     display: none;
   }
   .previewButton {

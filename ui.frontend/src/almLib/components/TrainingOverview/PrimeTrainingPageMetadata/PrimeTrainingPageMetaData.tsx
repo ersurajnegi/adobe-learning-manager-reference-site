@@ -479,7 +479,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment) && launchPlayer) {
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
+        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY) || !arePrerequisiteEnforcedAndCompleted(training)) {
           return;
         }
         playerHandler(newEnrollment);
@@ -724,7 +724,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const alm = getALMObject();
 
   const handleEnrollment = async () => {
-    if (hasMultipleInstances && primaryEnrollment) {
+    if(isFlexible){
+      storeActionInNonLoggedMode(ENROLL);
+      flexLpEnrollmentConfirmationClickHandler();
+    }
+    else if (hasMultipleInstances && primaryEnrollment) {
       if (primaryEnrollment.state === WAITING) {
         updateEnrollmentConfirmationClickHandler();
       } else if (isInstanceSwitchEnabled) {
@@ -734,9 +738,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     } else {
       storeActionInNonLoggedMode(ENROLL);
-      {
-        isFlexible ? flexLpEnrollmentConfirmationClickHandler() : enrollmentClickHandler();
-      }
+      enrollmentClickHandler();
     }
   };
 
@@ -1508,7 +1510,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
           </div>
           <div className={styles.preBmSeperator}></div>
-          <div className={styles.backgroundButton}>
+          <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
             <button className={`${styles.previewButton} almButton secondary`} onClick={toggle}>
               {getBookMarkIcon}
               {getBookMarkStatusText}

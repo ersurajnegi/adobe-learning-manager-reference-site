@@ -656,7 +656,10 @@ const PrimeModuleItem: React.FC<{
   }
 
   const moduleLockedBetweenAttempt = ()=>{
-    
+
+    if(timeBetweenAttempts===0 || !timeBetweenAttempts){
+      return false;
+    }
     const lastAttemptEndTime = new Date(
       loResource.learnerAttemptInfo?.currentAttemptEndTime || loResource.learnerAttemptInfo?.lastAttemptEndTime || 0
     ).getTime() || 0;

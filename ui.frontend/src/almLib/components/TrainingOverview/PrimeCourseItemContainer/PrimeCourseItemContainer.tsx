@@ -362,7 +362,8 @@ const PrimeCourseItemContainer: React.FC<{
                     </>
                   )}
                 </span>
-                {isEnrolled && training.enrollment?.loInstance.id !== getSelectedKey() && <div className={styles.flexLPUpdate}>{GetTranslation("alm.training.flexlp.switch.instance",true)}</div>}
+                {isEnrolled && 
+                  (getSelectedKey()!=="" && training.enrollment?.loInstance.id !== getSelectedKey()) && <div className={styles.flexLPUpdate}>{GetTranslation("alm.training.flexlp.switch.instance",true)}</div>}
               </div>
             </>
           )}

@@ -34,6 +34,33 @@ export const convertSecondsToTimeText = (time: number) => {
   return `${hoursText} ${minsText}`;
 };
 
+// Time in hours mins seconds
+export const calculateSecondsToTime = (time: number) => {
+  if (!time || time === 0) {
+    return GetTranslationReplaced("alm.text.mins","0");
+  }
+  if (time === 1) {
+    return GetTranslation("alm.text.1sec");
+  }
+  if (time > 1 && time < 60) {
+    return GetTranslationReplaced("alm.text.secs",`${time}`);
+  }
+  if (time === 60) {
+    return GetTranslation("alm.text.1min");
+  }
+  if (time < 3600) {
+    return (time % 60)==0 ? GetTranslationReplaced("alm.text.mins",`${Math.floor(time / 60)}`) : GetTranslationReplaced("alm.text.mins",`${Math.floor(time / 60)}`)+" "+GetTranslationReplaced("alm.text.secs",`${(time % 60)}`);
+  }
+  const hours = Math.floor(time / 3600);
+  const hoursText = hours === 1 ? GetTranslation("alm.text.1hr") : GetTranslationReplaced("alm.text.hrs",`${hours}`);
+  const mins = Math.round((time % 3600) / 60);
+  const minsText = mins === 0 ? "" : mins === 1 ? GetTranslation("alm.text.1min") : GetTranslationReplaced("alm.text.mins",`${mins}`);
+  const secs = time % 3600;
+  const secsText = secs === 0 ? "" : secs === 1 ? GetTranslation("alm.text.1sec") : GetTranslationReplaced("alm.text.secs",`${secs}`);
+
+  return `${hoursText} ${minsText} ${secsText}`;
+};
+
 export const timeSince = (date: any) => {
   var seconds = Math.floor(
     (new Date().valueOf() - new Date(date).valueOf()) / 1000

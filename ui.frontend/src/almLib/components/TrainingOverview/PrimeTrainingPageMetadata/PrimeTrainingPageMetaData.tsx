@@ -821,7 +821,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showEnrollmentCount =
     !enrollment && enrollmentCount !== undefined ? true : false;
 
-  const showBadges = enrollment && badge?.badgeUrl;
+  const showBadges = badge?.badgeUrl;
 
   const showAuthors =
     showAuthorInfo === "true" &&

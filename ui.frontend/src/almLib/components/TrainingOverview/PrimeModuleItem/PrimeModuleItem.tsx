@@ -673,7 +673,14 @@ const PrimeModuleItem: React.FC<{
 
   const reattemptHandler = (event: any) => {
     event.stopPropagation();
-    if (!timeBetweenAttemptEnabled) {
+    if(moduleLockedBetweenAttempt()){
+      almAlert(
+        true,
+        GetTranslation("alm.mqa.module.locked.message"),
+        AlertType.error
+      );
+    }
+    else if (!timeBetweenAttemptEnabled) {
       isResetRequired = true;
       itemClickHandler(event);
       if (completionCriteria !== "PLAYER_CLOSE") {

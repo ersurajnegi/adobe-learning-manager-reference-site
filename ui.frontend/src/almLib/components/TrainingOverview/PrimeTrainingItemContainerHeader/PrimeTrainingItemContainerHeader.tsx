@@ -17,7 +17,7 @@ import {
   PrimeLearningObjectInstance,
 } from "../../../models/PrimeModels";
 import { COMPLETED } from "../../../utils/constants";
-import { convertSecondsToTimeText } from "../../../utils/dateTime";
+import { calculateSecondsToTime, convertSecondsToTimeText } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
@@ -131,7 +131,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata}>
         <div className={styles.metadataContents}>
-          <div className={styles.authorNames}>{loFormat}</div>
+          <div className={styles.authorNames}>{formatMessage({ id: `alm.text.${loType}`})}</div>
           {isprerequisiteLO && !loType ? (
             ""
           ) : authorNames.length ? (
@@ -147,7 +147,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : training.duration ? (
             <>
               <div className={styles.metadata__separator}></div>
-              <div>{convertSecondsToTimeText(training.duration)}</div>
+              <div>{calculateSecondsToTime(training.duration)}</div>
             </>
           ) : (
             ""

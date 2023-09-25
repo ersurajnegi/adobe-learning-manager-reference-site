@@ -1211,7 +1211,7 @@ export interface PrimeExtension {
   invocationType: string,
   launchType: string,
   url: string;
-  localizedMetadata: PrimeLocalizationMetadata[];
+  localizedMetadata: PrimeExtensionLocalizationMetadata[];
   width?: string;
   height?: string;
 }

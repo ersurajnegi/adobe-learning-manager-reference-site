@@ -192,7 +192,7 @@ const PrimeTrainingPage = (props: any) => {
                 });
                 flexLpEnrollHandler({ headers, body: { enroll } });
               } else {
-                enrollmentHandler({ headers });
+                enrollmentHandler({ headers, allowMultiEnrollment: training.multienrollmentEnabled });
               }
               return;
             }
@@ -454,7 +454,7 @@ const PrimeTrainingPage = (props: any) => {
     const headers = {
       "X-acap-extension-token": token,
     };
-    enrollmentHandler({ headers });
+    enrollmentHandler({ headers , allowMultiEnrollment: training.multienrollmentEnabled});
     if (trainingInstance && trainingInstance.isFlexible) {
       const lpCourseInstancesinfo =
         getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
@@ -465,7 +465,7 @@ const PrimeTrainingPage = (props: any) => {
       });
       flexLpEnrollHandler({ headers, body: { enroll } });
     } else {
-      enrollmentHandler({ headers });
+      enrollmentHandler({ headers, allowMultiEnrollment: training.multienrollmentEnabled });
     }
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);

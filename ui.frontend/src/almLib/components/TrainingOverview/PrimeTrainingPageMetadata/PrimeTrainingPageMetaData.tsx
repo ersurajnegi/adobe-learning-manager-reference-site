@@ -20,7 +20,6 @@ import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
 import UserGroup from "@spectrum-icons/workflow/UserGroup";
-import Link from "@spectrum-icons/workflow/Link";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { useEffect, useMemo, useState } from "react";
@@ -76,6 +75,7 @@ import {
 } from "../../../utils/hooks";
 import {
   DEFAULT_USER_SVG,
+  Extension_SVG,
   INSTANCE_ICON,
   LEARNER_BADGE_SVG,
 } from "../../../utils/inline_svg";
@@ -164,7 +164,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   waitlistPosition,
   setActiveExtension,
   timeBetweenAttemptEnabled,
-  areAllInstancesSelectedHandler
+  areAllInstancesSelectedHandler,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -232,7 +232,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseIdList = Object.keys(selectedInstanceInfo);
   const courseInfoList = Object.values(selectedInstanceInfo);
 
-  let showPreviewButton = 
+  let showPreviewButton =
     isPreviewEnabled && training.hasPreview && !isEnrolled;
   const showPriceDetails = isPricingEnabled && enrollment;
 
@@ -398,15 +398,18 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
-  const prerequisiteCompletionText = action === "start" && !arePrerequisiteEnforcedAndCompleted(training) && 
-    <p className={`${styles.label} ${styles.centerAlign}`}>
-      {formatMessage({
-        id: "alm.overview.complete.prerequisite.message",
-      },
-      { loType: training.loType }
-    )}
-    </p>;
-    
+  const prerequisiteCompletionText = action === "start" &&
+    !arePrerequisiteEnforcedAndCompleted(training) && (
+      <p className={`${styles.label} ${styles.centerAlign}`}>
+        {formatMessage(
+          {
+            id: "alm.overview.complete.prerequisite.message",
+          },
+          { loType: training.loType }
+        )}
+      </p>
+    );
+
   const actionText = useMemo(() => {
     if (action === "addToCart") {
       return formatMessage(
@@ -479,7 +482,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment) && launchPlayer) {
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY) || !arePrerequisiteEnforcedAndCompleted(training)) {
+        if (
+          isFirstModuleCrOrVc() ||
+          isFirstResourceType(ACTIVITY) ||
+          !arePrerequisiteEnforcedAndCompleted(training)
+        ) {
           return;
         }
         playerHandler(newEnrollment);
@@ -499,7 +506,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (action === "enroll") {
       try {
         const account = await getALMAccount();
-  
+
         if (account && isExtensionAllowedForLO(training, trainingInstance)) {
           const extension = getExtension(
             account.extensions,
@@ -521,8 +528,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           allowMultiEnrollment: isMultiEnrollmentEnabled,
           body: { enroll: enrollRequestObj },
         });
-      }
-      catch(e){}
+      } catch (e) {}
     } else {
       instanceUpdateClickHandler();
     }
@@ -724,11 +730,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const alm = getALMObject();
 
   const handleEnrollment = async () => {
-    if(isFlexible){
+    if (isFlexible) {
       storeActionInNonLoggedMode(ENROLL);
       flexLpEnrollmentConfirmationClickHandler();
-    }
-    else if (hasMultipleInstances && primaryEnrollment) {
+    } else if (hasMultipleInstances && primaryEnrollment) {
       if (primaryEnrollment.state === WAITING) {
         updateEnrollmentConfirmationClickHandler();
       } else if (isInstanceSwitchEnabled) {
@@ -750,16 +755,16 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if(isFlexible){
-      
+    if (isFlexible) {
       launchPlayerHandler({
         id: training.subLOs[0].id,
         moduleId: "",
-        trainingInstanceId: selectedInstanceInfo[training.subLOs[0].id as keyof typeof selectedInstanceInfo]["instanceId" as keyof typeof selectedInstanceInfo] ,
+        trainingInstanceId:
+          selectedInstanceInfo[
+            training.subLOs[0].id as keyof typeof selectedInstanceInfo
+          ]["instanceId" as keyof typeof selectedInstanceInfo],
       });
-
-    }
-    else if (isMultiEnrollmentEnabled) {
+    } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
         (newEnrollment && primaryEnrollment !== newEnrollment);
@@ -1369,7 +1374,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === "start" && (isFirstModuleCrOrVc() || !arePrerequisiteEnforcedAndCompleted(training))) || timeBetweenAttemptEnabled
+      (action === "start" &&
+        (isFirstModuleCrOrVc() ||
+          !arePrerequisiteEnforcedAndCompleted(training))) ||
+      timeBetweenAttemptEnabled
     );
   };
 
@@ -1510,8 +1518,13 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
           </div>
           <div className={styles.preBmSeperator}></div>
-          <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
-            <button className={`${styles.previewButton} almButton secondary`} onClick={toggle}>
+          <div
+            className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}
+          >
+            <button
+              className={`${styles.previewButton} almButton secondary`}
+              onClick={toggle}
+            >
               {getBookMarkIcon}
               {getBookMarkStatusText}
             </button>
@@ -1857,8 +1870,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Extension Details */}
         {overviewExtension && (
           <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.sendIcon}>
-              <Link></Link>
+            <span
+              aria-hidden="true"
+              className={styles.sendIcon + " " + styles.extensionIcon}
+            >
+              {Extension_SVG()}
             </span>
             <div className={styles.innerContainer}>
               <label className={styles.label}>

@@ -195,12 +195,7 @@ const PrimeModuleItem: React.FC<{
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
   const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
-  let isResetRequired = false;
-  if (multipleAttempt) {
-    if (completionCriteria === "PLAYER_CLOSE") {
-      isResetRequired = true;
-    }
-  }
+  let isResetRequired = true;
 
   const isModulePreviewAble =
     isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
@@ -614,7 +609,7 @@ const PrimeModuleItem: React.FC<{
     !learnerAttemptInfo?.currentAttemptEndTime
   ) {
     attemptsLeft = 1;
-    isResetRequired = true;
+    isResetRequired = false;
   }
 
   const moduleStopOnSuccessfulComplete = ()=>{
@@ -681,7 +676,6 @@ const PrimeModuleItem: React.FC<{
       );
     }
     else if (!timeBetweenAttemptEnabled) {
-      isResetRequired = true;
       itemClickHandler(event);
       if (completionCriteria !== "PLAYER_CLOSE") {
         isResetRequired = false;

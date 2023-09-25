@@ -345,3 +345,17 @@ export function getModalTheme(theme: string) {
   const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME]
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }
+
+export function addHttpsToHref(htmlString: string): string {
+  const anchorRegex = /<a\s+(?:[^>]*?\s+)?href=["']([^"']*)["']/gi;
+
+  const modifiedHTML = htmlString.replace(anchorRegex, (match, url) => {
+    if (!/^https?:\/\//i.test(url)) {
+      return match.replace(url, `https://${url}`);
+    } else {
+      return match;
+    }
+  });
+
+  return modifiedHTML;
+}

@@ -439,7 +439,7 @@ const PrimeTrainingPage = (props: any) => {
   const iframeCloseHandler = (event: any) => {
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
-    if (typeof event === "string") {
+    if (typeof event === "string" && event.length) {
       almAlert(
         true,
         `${formatMessage({

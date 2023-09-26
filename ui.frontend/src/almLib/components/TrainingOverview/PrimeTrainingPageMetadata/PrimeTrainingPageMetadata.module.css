@@ -345,6 +345,18 @@ governing permissions and limitations under the License.
   vertical-align: bottom;
 }
 
+.courseListInFlexLp{
+  margin-bottom: 15px;
+}
+
+.flexLpDialogList{
+  padding-left: 15px;
+}
+
+.notSelected {
+  color: #f9d171;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

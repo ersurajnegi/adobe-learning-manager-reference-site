@@ -321,4 +321,6 @@ governing permissions and limitations under the License.
   font-size: smaller;
   color: #e6a000;
   padding: 5px 0 0 60px;
+  margin-top: -25px;
+  margin-bottom: 25px;
 }

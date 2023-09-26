@@ -303,7 +303,6 @@ governing permissions and limitations under the License.
 
 .pageContainerBackground {
   max-width: var(--prime-container-max-width-desktop);
-  width: 1050px;
   margin: 0 auto;
   min-height: 750px;
 }

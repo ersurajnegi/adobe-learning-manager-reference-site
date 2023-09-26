@@ -244,7 +244,7 @@ governing permissions and limitations under the License.
 }
 
 .enrollmentCountButtonGroup{
-  margin-bottom: 30px;
+  margin-bottom: 0.5rem;
 }
 
 @media screen and (max-width: 1024px) {

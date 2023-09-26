@@ -177,6 +177,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const loType = training.loType;
   const subLOs = training.subLOs;
+  const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isPricingEnabled =
     training.price && getALMConfig().usageType === ADOBE_COMMERCE;
@@ -406,7 +407,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {
             id: "alm.overview.complete.prerequisite.message",
           },
-          { loType: training.loType }
+          { loType: loType }
         )}
       </p>
     );
@@ -558,44 +559,61 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </p>
         <hr></hr>
-        <ol>
-          {training.subLOs!.map((item: any) => (
-            <>
-              {courseIdList.includes(item.id) ? (
-                <li>
-                  <p>
-                    {
-                      selectedInstanceInfo[
-                        item.id as keyof typeof selectedInstanceInfo
-                      ]["name" as keyof typeof selectedInstanceInfo]
-                    }
-                    <span className={styles.dialogBoxColon}>:</span>
-                    {
-                      selectedInstanceInfo[
-                        item.id as keyof typeof selectedInstanceInfo
-                      ]["instanceName" as keyof typeof selectedInstanceInfo]
-                    }
-                  </p>
-                </li>
-              ) : (
-                <li>
-                  {(item.enrollment && training.enrollment) ||
-                  item.enrollment?.state === COMPLETED ? (
-                    <p>
-                      {item.localizedMetadata[0].name}&nbsp;<span>:</span>&nbsp;
-                      {item.enrollment.loInstance.localizedMetadata[0].name}
-                    </p>
+        <ol className={styles.flexLpDialogList}>
+          {sections.map((section, index) => {
+            const trainingIds = section.loIds;
+            const subLOsInsideLP = training.subLOs.filter(
+              (subLO) => trainingIds.indexOf(subLO.id) !== -1
+            );
+
+            subLOsInsideLP.sort(
+              (trainingId1, trainingId2) =>
+                trainingIds.indexOf(trainingId1.id) -
+                trainingIds.indexOf(trainingId2.id)
+            );
+                  
+            return subLOsInsideLP.map((item: any) => {
+              return (
+                <React.Fragment key={item.id}>
+                  {courseIdList.includes(item.id) ? (
+                    <li className={styles.courseListInFlexLp}>
+                      <b>
+                        {
+                          selectedInstanceInfo[
+                            item.id as keyof typeof selectedInstanceInfo
+                          ]["name" as keyof typeof selectedInstanceInfo]
+                        }
+                      </b>
+                      <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: {
+                        selectedInstanceInfo[
+                          item.id as keyof typeof selectedInstanceInfo
+                        ]["instanceName" as keyof typeof selectedInstanceInfo]
+                      }</p>
+                    </li>
                   ) : (
-                    <p>
-                      {item.localizedMetadata[0].name}&nbsp;<span>:</span>&nbsp;
-                      Not Selected
-                    </p>
+                    <li className={styles.courseListInFlexLp}>
+                      {(item.enrollment && training.enrollment) ||
+                      item.enrollment?.state === COMPLETED ? (
+                        <p>
+                          <b>{item.localizedMetadata[0].name}</b>
+                          <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: {item.enrollment.loInstance.localizedMetadata[0].name}</p>
+                        </p>
+                      ) : (
+                        <p>
+                          <b>{item.localizedMetadata[0].name}</b>
+                          <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: <span className={styles.notSelected}>
+                            {formatMessage({ id: "alm.overview.flexlp.dialog.noInstanceSelected" })}
+                          </span></p>
+                        </p>
+                      )}
+                    </li>
                   )}
-                </li>
-              )}
-            </>
-          ))}
-        </ol>
+                </React.Fragment>
+              );
+    });
+  })}
+</ol>
+
       </>
     );
   }
@@ -758,12 +776,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
     if (isFlexible) {
+      const launchSubLO = subLOs.find(subLO => {
+        return (!subLO.enrollment || (subLO.enrollment && subLO.enrollment.state !== COMPLETED));
+      });
+      const trainingId = launchSubLO?.id || subLOs[0].id;
       launchPlayerHandler({
-        id: training.subLOs[0].id,
+        id: trainingId,
         moduleId: "",
         trainingInstanceId:
           selectedInstanceInfo[
-            training.subLOs[0].id as keyof typeof selectedInstanceInfo
+            trainingId as keyof typeof selectedInstanceInfo
           ]["instanceId" as keyof typeof selectedInstanceInfo],
       });
     } else if (isMultiEnrollmentEnabled) {
@@ -906,8 +928,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const childLpHasResource = () => {
     let displayResource: boolean = false;
-    if (training.subLOs?.length) {
-      const subLOs = training.subLOs;
+    if (subLOs?.length) {
       displayResource = subLOs.some((item) => {
         //when the sub LO is a learing program only then we show the resources from a sub LO
         if (
@@ -1078,7 +1099,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [trainingInstance?.loResources]);
 
   const showMandatoryModulesCount =
-    training.loType === COURSE && mandatoryModulesCount > 0;
+    loType === COURSE && mandatoryModulesCount > 0;
 
   const showMinimumCompletion =
     training.loResourceCompletionCount &&
@@ -1092,7 +1113,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let value = "";
     let completionCount = training.loResourceCompletionCount;
 
-    if (training.loType === COURSE) {
+    if (loType === COURSE) {
       const totalCount = coreContentModules?.length;
       label = GetTranslationsReplaced(
         "alm.overview.course.minimum.criteria.label",
@@ -1103,8 +1124,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         true
       );
       value = `${completionCount}/${totalCount}`;
-    } else if (training.loType === CERTIFICATION) {
-      const totalCount = training.subLOs?.length;
+    } else if (loType === CERTIFICATION) {
+      const totalCount = subLOs?.length;
       if (totalCount) {
         label = GetTranslationsReplaced(
           "alm.overview.certification.minimum.criteria.label",
@@ -1121,18 +1142,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     training.loResourceCompletionCount,
-    training.loType,
-    training.subLOs?.length,
+    loType,
+    subLOs?.length,
     trainingInstance,
   ]);
 
   const coreContentCompleted = useMemo(() => {
     let value = "";
     //shown only for courses in classic
-    if (!isEnrolled || training.loType !== COURSE) {
+    if (!isEnrolled || loType !== COURSE) {
       return value;
     }
-    if (training.loType === COURSE) {
+    if (loType === COURSE) {
       const totalCount = coreContentModules?.length;
       let completionCount = 0;
       enrollment?.loResourceGrades?.forEach(
@@ -1150,24 +1171,24 @@ const PrimeTrainingPageMetaData: React.FC<{
     coreContentModules?.length,
     isEnrolled,
     enrollment?.loResourceGrades,
-    training.loType,
+    loType,
   ]);
   const trainingsCompleted = useMemo(() => {
     let value = "";
     if (
       !isEnrolled ||
-      (training.loType !== LEARNING_PROGRAM &&
-        training.loType !== CERTIFICATION)
+      (loType !== LEARNING_PROGRAM &&
+        loType !== CERTIFICATION)
     ) {
       return value;
     }
     if (
-      training.loType === LEARNING_PROGRAM ||
-      training.loType === CERTIFICATION
+      loType === LEARNING_PROGRAM ||
+      loType === CERTIFICATION
     ) {
-      const totalCount = training.subLOs?.length || 0;
+      const totalCount = subLOs?.length || 0;
       let completionCount = 0;
-      training.subLOs?.forEach((lo) => {
+      subLOs?.forEach((lo) => {
         if (lo.enrollment?.hasPassed) {
           completionCount += 1;
         }
@@ -1175,7 +1196,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       value = `${completionCount}/${totalCount}`;
     }
     return value;
-  }, [isEnrolled, training.loType, training.subLOs]);
+  }, [isEnrolled, loType, subLOs]);
 
   const renderResources = (training: PrimeLearningObject) => {
     return training?.supplementaryResources?.map((item) => {
@@ -1346,15 +1367,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const isLpOrCert = () => {
-    return training.subLOs && training.subLOs[0];
+    return subLOs && subLOs[0];
   };
 
   const hasFirstSubLoAsLP = () => {
-    return training.subLOs[0].loType === "learningProgram";
+    return subLOs[0].loType === "learningProgram";
   };
 
   const getModuleTypeOfFirstSubLo = () => {
-    let firstLoInstance = training.subLOs[0].instances[0];
+    let firstLoInstance = subLOs[0].instances[0];
     if (hasFirstSubLoAsLP()) {
       firstLoInstance = firstLoInstance.subLoInstances[0];
     }
@@ -1543,7 +1564,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
 
       {/* Enrollment information */}
-      {training.loType === COURSE && (
+      {loType === COURSE && (
         <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
       )}
 
@@ -1559,7 +1580,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             updateRating={updateRating}
             training={training}
             trainingInstance={trainingInstance}
-            loType={training.loType}
+            loType={loType}
           />
         </div>
       )}
@@ -1612,7 +1633,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
         {/* Instance Switch Container */}
         {(hasMultipleInstances || isAutoInstanceEnrolled) &&
-          training.loType === COURSE && (
+          loType === COURSE && (
             <div className={styles.commonContainer}>
               <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
               <div className={styles.innerContainer}>

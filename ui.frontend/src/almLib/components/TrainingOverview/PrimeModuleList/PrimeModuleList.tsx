@@ -65,6 +65,9 @@ const PrimeModuleList: React.FC<{
     const enrollment = getEnrollment(training, trainingInstance);
     
     if (!enrollment) {
+      if(index==0){
+        return false;
+      }
       return true;
     }
     const loResourceGrades = enrollment.loResourceGrades;

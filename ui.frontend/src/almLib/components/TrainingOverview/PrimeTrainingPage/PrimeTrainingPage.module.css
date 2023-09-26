@@ -269,6 +269,7 @@ img {
   background-color: transparent;
   right: 5px;
   bottom: 5px;
+  cursor: pointer;
 }
 
 .refresh svg {

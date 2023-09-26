@@ -101,7 +101,7 @@ export function GetPlayerURl(
   isMultienrolled: boolean,
   note_id: "",
   note_position: "",
-  isResetRequired: false
+  isResetRequired= false
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;

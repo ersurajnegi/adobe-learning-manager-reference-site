@@ -307,8 +307,8 @@ const PrimeCourseItemContainer: React.FC<{
               <div className={styles.line}></div>
               <div className={styles.line}></div>
               <div className={styles.dropdownGroup}>
-                <span className={styles.instanceLabel}>Instance</span>
-                <span>
+                <div className={styles.instanceLabel}>Instance</div>
+                <div>
                   {/* can check via flexLp */}
                   {state !== COMPLETED ? (
                     <>
@@ -361,8 +361,8 @@ const PrimeCourseItemContainer: React.FC<{
                       </Picker>
                     </>
                   )}
-                </span>
-                {isEnrolled && 
+                </div>
+                {isParentLOEnrolled && isEnrolled && 
                   (getSelectedKey()!=="" && training.enrollment?.loInstance.id !== getSelectedKey()) && <div className={styles.flexLPUpdate}>{GetTranslation("alm.training.flexlp.switch.instance",true)}</div>}
               </div>
             </>

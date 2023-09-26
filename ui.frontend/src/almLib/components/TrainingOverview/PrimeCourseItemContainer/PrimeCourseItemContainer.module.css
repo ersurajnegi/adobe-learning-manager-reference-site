@@ -312,6 +312,8 @@ governing permissions and limitations under the License.
 .dropdownGroup {
   margin-top: 11px;
   margin-bottom: 25px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .flexLPUpdate {

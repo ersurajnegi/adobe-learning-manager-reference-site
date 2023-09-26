@@ -480,7 +480,7 @@ const coursesInsideFlexLP=()=>{
 
   let coursesInsideFlexLP = 0;
   training.subLOs?.forEach((subLo)=>{
-    if(subLo.loType===COURSE && !hasSingleActiveInstance(subLo)){
+    if(subLo.loType===COURSE){
         coursesInsideFlexLP++;
     }
   })
@@ -582,6 +582,10 @@ const coursesInsideFlexLP=()=>{
                       )}
                       tabIndex={0}
                       onClick={setInstanceSelected}
+                      title={GetTranslation(
+                        "alm.training.flexlp.refreshArialLabel",
+                        true
+                      )}
                     >
                       <span className={styles.refresh}>
                         <Refresh />

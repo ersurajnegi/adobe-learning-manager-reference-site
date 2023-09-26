@@ -78,6 +78,7 @@ import {
   Extension_SVG,
   INSTANCE_ICON,
   LEARNER_BADGE_SVG,
+  Warning_ICON,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisiteEnforcedAndCompleted,
@@ -550,6 +551,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </p>
         <p className={styles.dialogBoxMessage}>
+        <span className={styles.warningIcon}>{Warning_ICON()}</span>
           {GetTranslation(
             "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage",
             true

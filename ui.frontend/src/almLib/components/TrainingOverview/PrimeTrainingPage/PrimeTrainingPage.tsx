@@ -75,7 +75,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
 import { useAccount } from "../../../hooks";
-import { PrimeExtension } from "../../../models";
+import { PrimeExtension, PrimeSections } from "../../../models";
 import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { RadioGroup, Radio } from "@adobe/react-spectrum";
@@ -129,6 +129,8 @@ const PrimeTrainingPage = (props: any) => {
     selectedInstanceInfo,
     flexLpEnrollHandler,
     setInstancesForFlexLPOnLoad,
+    setSelectedLoList,
+    selectedLoList
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -256,13 +258,17 @@ const PrimeTrainingPage = (props: any) => {
 
   const [showAll, setShowAll] = useState(true);
   const [selectedCourses, setSelectedCourses] = useState({} as any);
+  const [showUnselectedLOs, setShowUnselectedLOs] = useState(false);
 
   function coursesViewHandler(value: string) {
     if (value === "yes") {
       setSelectedCourses({});
+      setShowUnselectedLOs(false);
     } else {
       setSelectedCourses(selectedInstanceInfo);
+      setShowUnselectedLOs(true);
     }
+    setSelectedLoList(selectedInstanceInfo);
   }
 
   const areAllInstancesSelectedHandler = () => {
@@ -283,11 +289,13 @@ const PrimeTrainingPage = (props: any) => {
     ) as HTMLInputElement;
     if (radioButton2?.checked) {
       setSelectedCourses(selectedInstanceInfo);
+      setSelectedLoList(selectedInstanceInfo);
     }
   }
 
   function clearInstanceSelected() {
     setSelectedCourses({});
+    setShowUnselectedLOs(false);
   }
 
   const timeDuration = () => {
@@ -476,16 +484,46 @@ const PrimeTrainingPage = (props: any) => {
     return training.loType && training.isExternal && enrollment;
   };
 
-const coursesInsideFlexLP=()=>{
+  const coursesInsideFlexLP=()=>{
 
-  let coursesInsideFlexLP = 0;
-  training.subLOs?.forEach((subLo)=>{
-    if(subLo.loType===COURSE){
-        coursesInsideFlexLP++;
+    let coursesInsideFlexLP = 0;
+    training.subLOs?.forEach((subLo)=>{
+      if(subLo.loType===COURSE){
+          coursesInsideFlexLP++;
+      }
+    })
+    return coursesInsideFlexLP;
+  }
+
+  const isFullSectionSelected = (section: PrimeSections, index: number)=>{
+
+    if(!showUnselectedLOs){
+      return false;
     }
-  })
-  return coursesInsideFlexLP;
-}
+
+    const courseIdList = Object.keys(selectedLoList);
+    let allSelected = false;
+
+    if(courseIdList.length!==0){
+
+      allSelected = section.loIds.every((id)=>{
+
+        if(courseIdList.includes(id)){
+          return true;
+        }
+  
+        const subLo = training.subLOs.find((subLO) => subLO.id === id);
+  
+        if(subLo?.enrollment && subLo.enrollment.state!=COMPLETED){
+          return true;
+        }
+  
+      });
+
+    }
+    return allSelected;
+  }
+
 
   return (
     <ALMErrorBoundary>
@@ -728,6 +766,12 @@ const coursesInsideFlexLP=()=>{
               )}
               {loType === LEARNING_PROGRAM &&
                 sections.map((section, index) => {
+
+                  //Flex LP case - If all LO instances inside section is either selected or completed 
+                  const fullSectionSelected = isFullSectionSelected(section, index);
+                  if(fullSectionSelected){
+                    return;
+                  }
                   const trainingIds = section.loIds;
                   const { name } = getPreferredLocalizedMetadata(
                     section.localizedMetadata,

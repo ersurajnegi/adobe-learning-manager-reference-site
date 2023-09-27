@@ -14,6 +14,7 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
+import { findCoursesInsideNestedLP } from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 
@@ -55,6 +56,7 @@ const PrimeTrainingOverview: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
+  showUnselectedLOs: boolean;
 }> = (props) => {
   const {
     trainings,
@@ -77,7 +79,19 @@ const PrimeTrainingOverview: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    showUnselectedLOs
   } = props;
+
+  const allCoursesAreSelected=(training: PrimeLearningObject)=>{
+    if(!selectedInstanceInfo){
+      return false;
+    }
+      const allCourses=findCoursesInsideNestedLP(training);
+      const courseIdList = Object.keys(selectedInstanceInfo);
+      let allSelected = allCourses.every((subLO) => courseIdList.includes(subLO.id));
+    return allSelected;
+  }
+
   return (
     <>
       {trainings?.map((training) => {
@@ -111,6 +125,10 @@ const PrimeTrainingOverview: React.FC<{
             </>
           );
         } else if (loType === LEARNING_PROGRAM) {
+          
+          if(showUnselectedLOs && isFlexible && allCoursesAreSelected(training)){
+            return;
+          }
           return (
             <PrimeLPItemContainer
               key={training.id}
@@ -134,6 +152,7 @@ const PrimeTrainingOverview: React.FC<{
               downloadNotes={downloadNotes}
               sendNotesOnMail={sendNotesOnMail}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              showUnselectedLOs={showUnselectedLOs}
             ></PrimeLPItemContainer>
           );
         }

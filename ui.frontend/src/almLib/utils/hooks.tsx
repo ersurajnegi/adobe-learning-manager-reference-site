@@ -23,6 +23,7 @@ import {
   COURSE,
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
+  RETIRED,
   TRAINING_INSTANCE_ID_STR,
 } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
@@ -372,6 +373,35 @@ const getDuration = (
   return duration;
 };
 
+const findCoursesInsideNestedLP = (training: PrimeLearningObject): PrimeLearningObject[] => {
+  const result: PrimeLearningObject[] = [];
+
+  const findCourses = (subLO: PrimeLearningObject) => {
+    for (const sub of subLO.subLOs) {
+      if (sub.loType === COURSE) {
+        result.push(sub);
+      } else if (sub.loType === LEARNING_PROGRAM) {
+        findCourses(sub);
+      }
+    }
+  };
+
+  findCourses(training);
+
+  return result;
+};
+
+const findRetiredCoursesInsideFlexLP = (training: PrimeLearningObject): PrimeLearningObject[] => {
+
+  const allCourses = findCoursesInsideNestedLP(training);
+
+  const retiredCourses = allCourses.filter((lo) =>
+    lo.instances.every((instance) => instance.state === RETIRED)
+  );
+
+  return retiredCourses;
+}
+
 export {
   useCardIcon,
   useTrainingSkills,
@@ -395,5 +425,7 @@ export {
   clearParentLoDetails,
   getTrainingUrl,
   getLocalizedData,
-  getDuration
+  getDuration,
+  findCoursesInsideNestedLP,
+  findRetiredCoursesInsideFlexLP
 };

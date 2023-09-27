@@ -377,11 +377,13 @@ const findCoursesInsideNestedLP = (training: PrimeLearningObject): PrimeLearning
   const result: PrimeLearningObject[] = [];
 
   const findCourses = (subLO: PrimeLearningObject) => {
-    for (const sub of subLO.subLOs) {
-      if (sub.loType === COURSE) {
-        result.push(sub);
-      } else if (sub.loType === LEARNING_PROGRAM) {
-        findCourses(sub);
+    if (subLO.subLOs) { // Check if subLO has .subLOs
+      for (const sub of subLO.subLOs) {
+        if (sub.loType === COURSE) {
+          result.push(sub);
+        } else if (sub.loType === LEARNING_PROGRAM) {
+          findCourses(sub);
+        }
       }
     }
   };

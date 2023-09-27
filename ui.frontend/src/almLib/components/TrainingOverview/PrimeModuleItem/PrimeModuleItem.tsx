@@ -860,7 +860,7 @@ const PrimeModuleItem: React.FC<{
 
   return (
     <>
-      <li className={styles.container}>
+      <li className={`${styles.container} ${loResourceMandatory() ? styles.mandatoryModuleContainer: ``}`}>
         <div
           className={`${styles.headerContainer} ${
             isModuleClickable ? styles.cursor : ""

@@ -22,8 +22,8 @@ import {
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import {
-  filteredResource,
   filterLoReourcesBasedOnResourceType,
+  getDuration,
 } from "../../../utils/hooks";
 import {
   getPreferredLocalizedMetadata,
@@ -99,18 +99,6 @@ const PrimeCourseOverview: React.FC<{
   interface INotesByNamesAndId {
     [key: string]: INotesbyModuleName;
   }
-  const getDuration = (
-    learningObjectResources: PrimeLearningObjectResource[]
-  ) => {
-    let duration = 0;
-    learningObjectResources?.forEach((learningObjectResource) => {
-      const resource = filteredResource(learningObjectResource, locale);
-      const resDuration =
-        resource.authorDesiredDuration || resource.desiredDuration || 0;
-      duration += resDuration;
-    });
-    return duration;
-  };
 
   let moduleReources = filterLoReourcesBasedOnResourceType(
     trainingInstance,
@@ -126,7 +114,7 @@ const PrimeCourseOverview: React.FC<{
     PREWORK
   );
 
-  const contentModuleDuration = getDuration(moduleReources);
+  const contentModuleDuration = getDuration(moduleReources,locale);
 
   if (isPartOfLP) {
     moduleReources = [...preWorkResources, ...moduleReources];
@@ -136,7 +124,7 @@ const PrimeCourseOverview: React.FC<{
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   useEffect(() => {
     if (preWorkResources?.length) {
-      setPreWorkDuration(getDuration(preWorkResources));
+      setPreWorkDuration(getDuration(preWorkResources, locale));
     }
   }, [locale, preWorkResources]);
 

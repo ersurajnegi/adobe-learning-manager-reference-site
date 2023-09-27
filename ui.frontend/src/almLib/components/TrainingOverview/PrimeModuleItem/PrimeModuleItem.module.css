@@ -178,6 +178,10 @@ a.details {
   height: 10px;
 }
 
+.mandatoryModuleContainer {
+  box-shadow: -2px 0 0 0 #e61414;
+}
+
 .titleContainer {
   display: flex;
   justify-content: space-between;

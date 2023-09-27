@@ -19,11 +19,10 @@ import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
 } from "../../../models";
-import { getALMConfig } from "../../../utils/global";
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
-  filteredResource,
+  getDuration,
 } from "../../../utils/hooks";
 import { checkIsEnrolled } from "../../../utils/overview";
 import {
@@ -166,24 +165,11 @@ const PrimeCourseItemContainer: React.FC<{
   }
   const state = training.enrollment?.state;
 
-  const getDuration = (
-    learningObjectResources: PrimeLearningObjectResource[]
-  ) => {
-    let duration = 0;
-    learningObjectResources.forEach((learningObjectResource) => {
-      const resource = filteredResource(learningObjectResource, locale);
-      const resDuration =
-        resource.authorDesiredDuration || resource.desiredDuration || 0;
-      duration += resDuration;
-    });
-    return duration;
-  };
-
   let moduleReources = filterLoReourcesBasedOnResourceType(
     trainingInstance,
     CONTENT
   );
-  const contentModuleDuration = getDuration(moduleReources);
+  const contentModuleDuration = getDuration(moduleReources, locale);
 
   const filteredInstanceList = instanceList.filter((item: any) => {
     if (

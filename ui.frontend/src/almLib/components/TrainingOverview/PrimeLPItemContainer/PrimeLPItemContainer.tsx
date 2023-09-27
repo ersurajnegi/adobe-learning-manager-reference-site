@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { Button } from "@adobe/react-spectrum";
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeLearningObject,
@@ -20,7 +20,8 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
 } from "../../../models";
-import { filterTrainingInstance } from "../../../utils/hooks";
+import { COMPLETED, CONTENT } from "../../../utils/constants";
+import { filterLoReourcesBasedOnResourceType, filterTrainingInstance, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -87,6 +88,31 @@ const PrimeLPItemContainer: React.FC<{
 
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { locale } = useIntl();
+
+  useEffect(() => {
+    isFlexible && training.subLOs?.forEach((subLo)=>{
+          if(subLo.enrollment && subLo.enrollment.state === COMPLETED){
+
+            let moduleReources = filterLoReourcesBasedOnResourceType(
+              subLo.enrollment.loInstance,
+              CONTENT
+            );
+            const contentModuleDuration = getDuration(moduleReources, locale);
+            
+            sendInstanceId(
+              subLo.enrollment.loInstance.id,
+              subLo.id,
+              subLo.localizedMetadata[0].name,
+              false,
+              subLo.enrollment.loInstance.localizedMetadata[0].name,
+              contentModuleDuration,
+              true
+            );
+
+          }
+        })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const trainingInstance = filterTrainingInstance(training);
   const { name, description, overview, richTextOverview } =

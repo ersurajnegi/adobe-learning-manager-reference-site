@@ -491,7 +491,15 @@ const PrimeTrainingPage = (props: any) => {
       if(subLo.loType===COURSE){
           coursesInsideFlexLP++;
       }
-    })
+      else if(subLo.loType===LEARNING_PROGRAM && subLo.instances[0].isFlexible){
+        subLo.subLOs?.forEach((lo)=>{
+            if(lo.loType===COURSE){
+                coursesInsideFlexLP++;
+            }
+        });
+      }
+    }
+      )
     return coursesInsideFlexLP;
   }
 

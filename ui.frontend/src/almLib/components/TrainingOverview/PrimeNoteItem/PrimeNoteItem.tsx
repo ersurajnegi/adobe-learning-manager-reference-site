@@ -3,6 +3,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
+  PrimeLearningObjectResourceGrade,
   PrimeNote,
 } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
@@ -84,6 +85,14 @@ const PrimeNoteItem: React.FC<{
 
   const multipleAttempt = note.loResource?.multipleAttempt;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
+  const stopAttemptOnSuccessfulComplete = multipleAttempt?.stopAttemptOnSuccessfulComplete;
+  const filteredResourceGrades = trainingInstance.enrollment?.loResourceGrades.filter(
+    (loResourceGrade) => loResourceGrade.id.search(note.loResource.id) !== -1
+  );
+
+  const loResourceGrade = filteredResourceGrades?.length
+    ? filteredResourceGrades[0]
+    : ({} as PrimeLearningObjectResourceGrade);
 
   const moduleLockedBetweenAttempt = ()=>{
     const lastAttemptEndTime = new Date(
@@ -101,6 +110,11 @@ const PrimeNoteItem: React.FC<{
       note.loResource.learnerAttemptInfo &&
       moduleLockedBetweenAttempt()
     )){
+
+    // Case when module is completed
+    if(stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed){
+      return ;
+    }
       launchPlayerHandler({
         id: training.id,
         moduleId: note.loResource.id,

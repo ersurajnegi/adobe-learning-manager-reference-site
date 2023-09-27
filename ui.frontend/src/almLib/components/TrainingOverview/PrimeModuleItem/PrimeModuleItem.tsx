@@ -20,6 +20,8 @@ import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import Seat from "@spectrum-icons/workflow/Seat";
 import User from "@spectrum-icons/workflow/User";
 import Visibility from "@spectrum-icons/workflow/Visibility";
+import MovieCamera from "@spectrum-icons/workflow/MovieCamera";
+import RailBottom from "@spectrum-icons/workflow/RailBottom";
 import React, { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
@@ -1078,7 +1080,7 @@ const getSessionsTemplate = (
             <>
               <div className={styles.metadata}>
                 <div className={styles.spectrumIcon}>
-                  <Link aria-hidden="true" />
+                  <MovieCamera aria-hidden="true" />
                 </div>
                 <div className={styles.sessionRecordingInfo}>
                   <span>
@@ -1118,7 +1120,7 @@ const getSessionsTemplate = (
               {showSessionTranscript() && (
                 <div className={styles.metadata}>
                   <div className={styles.spectrumIcon}>
-                    <Link aria-hidden="true" />
+                    <RailBottom aria-hidden="true" />
                   </div>
                   <div className={styles.sessionRecordingInfo}>
                     <span>

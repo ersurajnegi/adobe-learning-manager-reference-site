@@ -87,6 +87,7 @@ export const useTrainingPage = (
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [selectedInstanceInfo, setSelectedInstanceInfo] = useState({} as any);
+  const [selectedLoList,setSelectedLoList ] = useState({} as any);
   const dispatch = useDispatch();
 
   const sendInstanceId = useCallback(
@@ -96,7 +97,8 @@ export const useTrainingPage = (
       courseName: string,
       isbuttonChange: boolean,
       instanceName: string,
-      contentModuleDuration: number
+      contentModuleDuration: number,
+      isCompleted= false,
     ) => {
       const temporary = { ...selectedInstanceInfo };
       temporary[courseId] = {
@@ -107,6 +109,19 @@ export const useTrainingPage = (
         courseDuration: contentModuleDuration,
       };
       setSelectedInstanceInfo({ ...temporary });
+
+      if(isCompleted){
+        // Initialisation - checking completed lists
+        const temp2 = {...selectedLoList};
+        temp2[courseId] = {
+          instanceId: selectedInstanceId,
+          name: courseName,
+          isbuttonChange: isbuttonChange,
+          instanceName: instanceName,
+          courseDuration: contentModuleDuration,
+        };
+        setSelectedLoList({ ...temp2 });
+      }
     },
     [selectedInstanceInfo]
   );
@@ -848,6 +863,8 @@ export const useTrainingPage = (
     sendInstanceId,
     selectedInstanceInfo,
     setInstancesForFlexLPOnLoad,
+    setSelectedLoList,
+    selectedLoList
   };
   //date create, published, duration
 };

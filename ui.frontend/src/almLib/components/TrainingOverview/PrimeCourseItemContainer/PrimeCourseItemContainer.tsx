@@ -259,7 +259,8 @@ const PrimeCourseItemContainer: React.FC<{
         name,
         false,
         training.enrollment.loInstance.localizedMetadata[0].name,
-        contentModuleDuration
+        contentModuleDuration,
+        true
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

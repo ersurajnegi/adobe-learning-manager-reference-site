@@ -776,10 +776,24 @@ const PrimeTrainingPageMetaData: React.FC<{
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
     if (isFlexible) {
-      const launchSubLO = subLOs.find(subLO => {
-        return (!subLO.enrollment || (subLO.enrollment && subLO.enrollment.state !== COMPLETED));
+      const sectionSubLOs = sections.map((section, index) => {
+        const trainingIds = section.loIds;
+      
+        // Filter sub-LOs based on trainingIds
+        const subLOsInsideLP = training.subLOs.filter((subLO) => trainingIds.indexOf(subLO.id) !== -1);
+      
+        // Sort sub-LOs based on their order in trainingIds
+        subLOsInsideLP.sort((subLO1, subLO2) =>
+          trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
+        );
+      
+        return subLOsInsideLP;
       });
-      const trainingId = launchSubLO?.id || subLOs[0].id;
+      
+      const launchSubLO = sectionSubLOs.find(subLO => {
+        return (!subLO[0].enrollment || (subLO[0].enrollment && subLO[0].enrollment.state !== COMPLETED));
+      });
+      const trainingId = (launchSubLO && launchSubLO[0].id) || subLOs[0].id;
       launchPlayerHandler({
         id: trainingId,
         moduleId: "",

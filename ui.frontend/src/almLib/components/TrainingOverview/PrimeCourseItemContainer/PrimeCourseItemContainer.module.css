@@ -109,6 +109,10 @@ governing permissions and limitations under the License.
   .headerWrapper {
     width: 100%;
   }
+
+  .picker{
+    width: 180px;
+  }
 }
 
 .collapsibleContainer {

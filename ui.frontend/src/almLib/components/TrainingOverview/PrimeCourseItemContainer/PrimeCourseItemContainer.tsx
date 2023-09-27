@@ -22,6 +22,7 @@ import {
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
+  findRetiredCoursesInsideFlexLP,
   getDuration,
 } from "../../../utils/hooks";
 import { checkIsEnrolled } from "../../../utils/overview";
@@ -289,7 +290,7 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             isFlexible={isFlexible}
           />
-          {isFlexible && (
+          {isFlexible && filteredInstanceList.length>0 && (
             <>
               <div className={styles.line}></div>
               <div className={styles.line}></div>
@@ -299,8 +300,9 @@ const PrimeCourseItemContainer: React.FC<{
                   {/* can check via flexLp */}
                   {state !== COMPLETED ? (
                     <>
-                      {isParentLOEnrolled && isEnrolled ? (
+                      {isEnrolled ? (
                         <Picker
+                          UNSAFE_className={styles.picker}
                           direction="top"
                           placeholder={enrolledInstanceName()}
                           onSelectionChange={(key: any) => {
@@ -315,6 +317,7 @@ const PrimeCourseItemContainer: React.FC<{
                         </Picker>
                       ) : (
                         <Picker
+                          UNSAFE_className={styles.picker}
                           direction="top"
                           placeholder={
                             !showModule
@@ -338,6 +341,7 @@ const PrimeCourseItemContainer: React.FC<{
                   ) : (
                     <>
                       <Picker
+                        UNSAFE_className={styles.picker}
                         placeholder={enrolledInstanceName()}
                         isDisabled
                         onSelectionChange={(key: any) =>

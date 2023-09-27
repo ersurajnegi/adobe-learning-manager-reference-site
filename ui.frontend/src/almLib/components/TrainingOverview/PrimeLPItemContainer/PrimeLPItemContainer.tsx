@@ -20,8 +20,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
 } from "../../../models";
-import { COMPLETED, CONTENT } from "../../../utils/constants";
-import { filterLoReourcesBasedOnResourceType, filterTrainingInstance, getDuration } from "../../../utils/hooks";
+import { filterTrainingInstance} from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -62,6 +61,7 @@ const PrimeLPItemContainer: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
+  showUnselectedLOs: boolean;
 }> = (props) => {
   const {
     training,
@@ -84,35 +84,11 @@ const PrimeLPItemContainer: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    showUnselectedLOs
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { locale } = useIntl();
-
-  useEffect(() => {
-    isFlexible && training.subLOs?.forEach((subLo)=>{
-          if(subLo.enrollment && subLo.enrollment.state === COMPLETED){
-
-            let moduleReources = filterLoReourcesBasedOnResourceType(
-              subLo.enrollment.loInstance,
-              CONTENT
-            );
-            const contentModuleDuration = getDuration(moduleReources, locale);
-            
-            sendInstanceId(
-              subLo.enrollment.loInstance.id,
-              subLo.id,
-              subLo.localizedMetadata[0].name,
-              false,
-              subLo.enrollment.loInstance.localizedMetadata[0].name,
-              contentModuleDuration,
-              true
-            );
-
-          }
-        })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const trainingInstance = filterTrainingInstance(training);
   const { name, description, overview, richTextOverview } =
@@ -152,6 +128,11 @@ const PrimeLPItemContainer: React.FC<{
         <ul className={styles.lpList}>
           {subLos.map((subLo) => {
             // There will only be list of courses inside nested LP
+            if(showUnselectedLOs && selectedInstanceInfo && selectedInstanceInfo[
+              subLo.id as keyof typeof selectedInstanceInfo
+            ]){
+              return;
+            }
             return (
               <div key={subLo.id} className={styles.lpListItemContainer}>
                 <PrimeCourseItemContainer

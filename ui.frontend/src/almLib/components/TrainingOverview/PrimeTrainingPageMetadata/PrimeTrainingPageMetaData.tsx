@@ -72,6 +72,7 @@ import {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
+  findCoursesInsideNestedLP,
 } from "../../../utils/hooks";
 import {
   DEFAULT_USER_SVG,
@@ -536,6 +537,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
+  const getAllCoursesInsideNestedLP = (subLOsInsideLP: PrimeLearningObject[])=>{
+
+    let allCourses: PrimeLearningObject[] = [];
+    subLOsInsideLP.forEach((lo) => {
+      if (lo.loType === LEARNING_PROGRAM) {
+        allCourses.push(...findCoursesInsideNestedLP(lo));
+      } else {
+        allCourses.push(lo);
+      }
+    });
+    return allCourses;
+  }
+
   function dialogBoxMessageHandler() {
     return (
       <>
@@ -571,8 +585,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                 trainingIds.indexOf(trainingId1.id) -
                 trainingIds.indexOf(trainingId2.id)
             );
-                  
-            return subLOsInsideLP.map((item: any) => {
+            const allCourses = getAllCoursesInsideNestedLP(subLOsInsideLP);
+            return allCourses.map((item: any) => {
               return (
                 <React.Fragment key={item.id}>
                   {courseIdList.includes(item.id) ? (

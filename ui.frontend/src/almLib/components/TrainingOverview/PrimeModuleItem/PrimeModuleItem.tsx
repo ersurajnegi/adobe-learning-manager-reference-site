@@ -1138,6 +1138,7 @@ const getSessionsTemplate = (
                               href={sessionRecordingInfo.transcriptUrl}
                               target="_blank"
                               rel="noreferrer"
+                              download
                             >
                               {GetTranslationReplaced(
                                 `alm.overview.vc.sessionRecordingInfoTranscriptsName`,

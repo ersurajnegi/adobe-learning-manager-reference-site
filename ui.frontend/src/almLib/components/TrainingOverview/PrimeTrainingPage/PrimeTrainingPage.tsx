@@ -36,7 +36,7 @@ import {
 } from "../../../utils/global";
 import {
   filterLoReourcesBasedOnResourceType,
-  findCoursesInsideNestedLP,
+  findCoursesInsideFlexLP,
   findRetiredCoursesInsideFlexLP,
   getDuration,
   getEnrolledInstancesCount,
@@ -328,6 +328,11 @@ const PrimeTrainingPage = (props: any) => {
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
 
+  //FLEX LP list initialisation
+  const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexible);
+  const coursesInsideFlexLPCount=allCoursesInsideFlexLP.length;
+  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexible);
+
   const startFileUpload = () => {
     (inputRef?.current as HTMLInputElement)?.click();
   };
@@ -488,59 +493,7 @@ const PrimeTrainingPage = (props: any) => {
   const showCertProof = () => {
     return training.loType && training.isExternal && enrollment;
   };
-
-    //FLEX LP list initialisation
-    const allCoursesInsideFlexLP = findCoursesInsideNestedLP(training);
-    const coursesInsideFlexLPCount=allCoursesInsideFlexLP.length;
-    const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training);
-
-    allCoursesInsideFlexLP.forEach((lo)=>{
-      if(!selectedInstanceInfo || !selectedInstanceInfo[
-        lo.id as keyof typeof selectedInstanceInfo
-      ]){
-
-        if(lo.enrollment){
-          let moduleReources = filterLoReourcesBasedOnResourceType(
-            lo.enrollment.loInstance,
-            CONTENT
-          );
-          const contentModuleDuration = getDuration(moduleReources, locale);
-            sendInstanceId(
-              lo.enrollment.loInstance.id,
-              lo.id,
-              lo.localizedMetadata[0].name,
-              false,
-              lo.enrollment.loInstance.localizedMetadata[0].name,
-              contentModuleDuration,
-              true
-            );
-
-        }
-
-      }
-    });
   
-    //FLEX LP list initialisation - retired courses
-    retiredCoursesInsideFlexLP.map((lo)=> {
-      if(!selectedInstanceInfo || !selectedInstanceInfo[
-        lo.id as keyof typeof selectedInstanceInfo
-      ]){
-        let moduleReources = filterLoReourcesBasedOnResourceType(
-          lo.instances[0],
-          CONTENT
-        );
-        const contentModuleDuration = getDuration(moduleReources, locale);
-          sendInstanceId(
-            lo.instances[0].id,
-            lo.id,
-            lo.localizedMetadata[0].name,
-            false,
-            lo.instances[0].localizedMetadata[0].id,
-            contentModuleDuration,
-            true
-          );
-      }
-    })
 
   const isFullSectionSelected = (section: PrimeSections, index: number)=>{
 
@@ -573,16 +526,6 @@ const PrimeTrainingPage = (props: any) => {
     return allSelected;
   }
 
-  const isTrainingFlexible =()=> {
-    
-    if(isFlexible){
-      return true;
-    }
-    return training.subLOs?.some((subLo) => {
-      return subLo.loType === LEARNING_PROGRAM && subLo.instances[0].isFlexible;
-    });
-  }
-
 
   return (
     <ALMErrorBoundary>
@@ -599,7 +542,7 @@ const PrimeTrainingPage = (props: any) => {
             training={training}
             updateBookMark={updateBookMark}
             instanceSummary={instanceSummary}
-            isFlexible={isTrainingFlexible()}
+            isFlexible={isFlexible}
           />
 
           <div className={styles.pageContainer}>
@@ -629,7 +572,7 @@ const PrimeTrainingPage = (props: any) => {
                   </>
                 )}
               </span>
-              {isTrainingFlexible() &&
+              {isFlexible &&
                 !areAllInstancesSelectedHandler() &&
                 !training.enrollment && (
                   <section className={styles.coursesViewMenu}>
@@ -776,7 +719,7 @@ const PrimeTrainingPage = (props: any) => {
                       isParentLOEnrolled={isEnrolled}
                       parentLoName={loName}
                       key={name}
-                      isFlexible={isTrainingFlexible()}
+                      isFlexible={isFlexible}
                     />
                   </section>
                 );
@@ -814,7 +757,7 @@ const PrimeTrainingPage = (props: any) => {
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
-                  isFlexible={isTrainingFlexible()}
+                  isFlexible={isFlexible}
                   notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
@@ -899,7 +842,7 @@ const PrimeTrainingPage = (props: any) => {
                         timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                         sendInstanceId={sendInstanceId}
                         selectedCourses={selectedCourses}
-                        isFlexible={isTrainingFlexible()}
+                        isFlexible={isFlexible}
                         selectedInstanceInfo={selectedInstanceInfo}
                         notes={notes}
                         updateNote={updateNote}
@@ -939,7 +882,7 @@ const PrimeTrainingPage = (props: any) => {
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 selectedInstanceInfo={selectedInstanceInfo}
                 flexLpEnrollHandler={flexLpEnrollHandler}
-                isFlexible={isTrainingFlexible()}
+                isFlexible={isFlexible}
                 areAllInstancesSelectedHandler={areAllInstancesSelectedHandler}
               />
             </div>

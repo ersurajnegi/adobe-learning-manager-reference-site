@@ -136,7 +136,7 @@ export const useTrainingPage = (
     if (training && training.enrollment) {
       const temporary = { ...selectedInstanceInfo };
       training.subLOs?.forEach((item: any) => {
-        if (item.enrollment) {
+        if (item.enrollment && item.loType === COURSE) {
           temporary[item.id] = {
             instanceId: item.enrollment?.loInstance.id,
             name: item.localizedMetadata[0].name,

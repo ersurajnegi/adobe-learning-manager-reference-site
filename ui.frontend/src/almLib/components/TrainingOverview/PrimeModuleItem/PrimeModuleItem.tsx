@@ -148,6 +148,7 @@ const PrimeModuleItem: React.FC<{
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
   const isPreworkModule = loResource.loResourceType === PREWORK;
+  const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   useEffect(() => {
     if (showCannotSkipDialog) {
@@ -191,7 +192,8 @@ const PrimeModuleItem: React.FC<{
   const multipleAttempt = loResource?.multipleAttempt;
   const maxAttemptCount = multipleAttempt?.maxAttemptCount;
   const infiniteAttempts = multipleAttempt?.infiniteAttempts;
-  const stopAttemptOnSuccessfulComplete = multipleAttempt?.stopAttemptOnSuccessfulComplete;
+  const stopAttemptOnSuccessfulComplete =
+    multipleAttempt?.stopAttemptOnSuccessfulComplete;
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
@@ -237,7 +239,28 @@ const PrimeModuleItem: React.FC<{
       setAttemptsDone(0);
     }
   }, [attemptsDone]);
-
+  function showReattemptButton() {
+    if (isPrimeUserLoggedIn) {
+      return (
+        <button
+          onClick={reattemptHandler}
+          className={
+            moduleLockedBetweenAttempt()
+              ? styles.reattemptButtonDisabled
+              : styles.reattemptButton
+          }
+          tabIndex={0}
+        >
+          <span className={styles.refresh}>
+            <Refresh />
+          </span>
+          <span className={styles.reattempt}>
+            {GetTranslation("alm.mqa.reattempt", true)}
+          </span>
+        </button>
+      );
+    }
+  }
   function timeComparison() {
     const lastAttemptDate = new Date(
       loResource.learnerAttemptInfo?.lastAttemptEndTime
@@ -326,7 +349,7 @@ const PrimeModuleItem: React.FC<{
       setTimeout(() => setShowCannotSkipDialog(false), 3000);
       return;
     }
-    const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
+
     if (isModulePreviewAble && !isPrimeUserLoggedIn) {
       storeActionInNonLoggedMode(PREVIEW);
       launchPlayerHandler();
@@ -334,13 +357,13 @@ const PrimeModuleItem: React.FC<{
     }
 
     // Case when no attempt is left
-    if(multipleAttempt && attemptsLeft <=0 && !infiniteAttempts){
-      return ;
+    if (multipleAttempt && attemptsLeft <= 0 && !infiniteAttempts) {
+      return;
     }
 
     // Case when module is completed
-    if(moduleStopOnSuccessfulComplete()){
-      return ;
+    if (moduleStopOnSuccessfulComplete()) {
+      return;
     }
     if (
       (isEnrolled && !isClassroomOrVC) ||
@@ -573,34 +596,58 @@ const PrimeModuleItem: React.FC<{
 
   // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
   let attemptsLeft =
-  (maxAttemptCount || 0) -
-  (learnerAttemptInfo?.currentAttemptNumber || learnerAttemptInfo?.attemptsFinishedCount || 0);
+    (maxAttemptCount || 0) -
+    (learnerAttemptInfo?.currentAttemptNumber ||
+      learnerAttemptInfo?.attemptsFinishedCount ||
+      0);
 
   if (infiniteAttempts) {
     attemptsLeft = 0;
   }
 
-  if (!infiniteAttempts && multipleAttempt?.attemptEndCriteria === 'COMPLETION') {
-
-    if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
+  if (
+    !infiniteAttempts &&
+    multipleAttempt?.attemptEndCriteria === "COMPLETION"
+  ) {
+    if (
+      loResourceGrade?.hasPassed &&
+      loResourceGrade?.progressPercent !== 100
+    ) {
       if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
+        attemptsLeft =
+          (maxAttemptCount || 0) -
+          (learnerAttemptInfo?.attemptsFinishedCount || 0);
       } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
+        attemptsLeft =
+          (maxAttemptCount || 0) -
+          (learnerAttemptInfo?.currentAttemptNumber || 0);
       }
-    } else if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
+    } else if (
+      loResourceGrade?.hasPassed &&
+      loResourceGrade?.progressPercent === 100
+    ) {
       attemptsLeft =
         (maxAttemptCount || 0) -
         (learnerAttemptInfo?.currentAttemptNumber ||
           learnerAttemptInfo?.attemptsFinishedCount ||
           0);
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
+    } else if (
+      !loResourceGrade?.hasPassed &&
+      loResourceGrade?.progressPercent !== 100
+    ) {
       if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
+        attemptsLeft =
+          (maxAttemptCount || 0) -
+          (learnerAttemptInfo?.attemptsFinishedCount || 0);
       } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
+        attemptsLeft =
+          (maxAttemptCount || 0) -
+          (learnerAttemptInfo?.currentAttemptNumber || 0);
       }
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
+    } else if (
+      !loResourceGrade?.hasPassed &&
+      loResourceGrade?.progressPercent === 100
+    ) {
       attemptsLeft =
         (maxAttemptCount || 0) -
         (learnerAttemptInfo?.currentAttemptNumber ||
@@ -619,12 +666,12 @@ const PrimeModuleItem: React.FC<{
     isResetRequired = false;
   }
 
-  const moduleStopOnSuccessfulComplete = ()=>{
+  const moduleStopOnSuccessfulComplete = () => {
     if (stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed) {
       return true;
     }
     return false;
-  }
+  };
 
   const resourceClickHandler = (event: any) => {
     if (
@@ -635,14 +682,12 @@ const PrimeModuleItem: React.FC<{
       )
     ) {
       itemClickHandler(event);
-    }
-    else{
+    } else {
       almAlert(
         true,
         GetTranslation("alm.mqa.module.locked.message"),
         AlertType.error
       );
-
     }
   };
 
@@ -657,32 +702,34 @@ const PrimeModuleItem: React.FC<{
     }
   }
 
-  const moduleLockedBetweenAttempt = ()=>{
-
-    if(timeBetweenAttempts===0 || !timeBetweenAttempts){
+  const moduleLockedBetweenAttempt = () => {
+    if (timeBetweenAttempts === 0 || !timeBetweenAttempts) {
       return false;
     }
-    const lastAttemptEndTime = new Date(
-      loResource.learnerAttemptInfo?.currentAttemptEndTime || loResource.learnerAttemptInfo?.lastAttemptEndTime || 0
-    ).getTime() || 0;
-    
-    const attemptStartTime = lastAttemptEndTime + timeBetweenAttempts * 60 * 1000;
-    
+    const lastAttemptEndTime =
+      new Date(
+        loResource.learnerAttemptInfo?.currentAttemptEndTime ||
+          loResource.learnerAttemptInfo?.lastAttemptEndTime ||
+          0
+      ).getTime() || 0;
+
+    const attemptStartTime =
+      lastAttemptEndTime + timeBetweenAttempts * 60 * 1000;
+
     const now = new Date().getTime();
-    
+
     return now < attemptStartTime;
   };
 
   const reattemptHandler = (event: any) => {
     event.stopPropagation();
-    if(moduleLockedBetweenAttempt()){
+    if (moduleLockedBetweenAttempt()) {
       almAlert(
         true,
         GetTranslation("alm.mqa.module.locked.message"),
         AlertType.error
       );
-    }
-    else if (!timeBetweenAttemptEnabled) {
+    } else if (!timeBetweenAttemptEnabled) {
       isResetRequired = true;
       itemClickHandler(event);
       if (completionCriteria === "COMPLETION") {
@@ -693,10 +740,7 @@ const PrimeModuleItem: React.FC<{
 
   const attemptDescription = () => {
     if (loResource.multipleAttemptEnabled) {
-      if (
-        gradeHasPassed() &&
-        stopAttemptOnSuccessfulComplete
-      ) {
+      if (gradeHasPassed() && stopAttemptOnSuccessfulComplete) {
         return (
           <span className={styles.attemptDescriptionContainer}>
             <span className={styles.completedRefresh}>
@@ -708,7 +752,7 @@ const PrimeModuleItem: React.FC<{
             {/* {setTimeBetweenAttemptEnabled(true)} */}
             {attemptDuration !== 0 && (
               <span className={styles.attemptsDuration}>
-                {isMobileScreen ? `| `:``}
+                {isMobileScreen ? `| ` : ``}
                 {GetTranslationReplaced(
                   "alm.mqa.attemptDuration",
                   attemptDuration.toString(),
@@ -729,7 +773,7 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.initialAttempts}>No Limit</span>
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| `:``}
+                  {isMobileScreen ? `| ` : ``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -742,25 +786,10 @@ const PrimeModuleItem: React.FC<{
         } else {
           return (
             <span className={styles.attemptDescriptionContainer}>
-              <button
-                onClick={reattemptHandler}
-                className={
-                  moduleLockedBetweenAttempt()
-                    ? styles.reattemptButtonDisabled
-                    : styles.reattemptButton
-                }
-                tabIndex={0}
-              >
-                <span className={styles.refresh}>
-                  <Refresh />
-                </span>
-                <span className={styles.reattempt}>
-                  {GetTranslation("alm.mqa.reattempt", true)}
-                </span>
-              </button>
+              {showReattemptButton()}
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| `:``}
+                  {isMobileScreen ? `| ` : ``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -785,7 +814,7 @@ const PrimeModuleItem: React.FC<{
                   </span>
                   {attemptDuration > 0 && (
                     <span className={styles.attemptsDuration}>
-                      {isMobileScreen ? `| `:``}
+                      {isMobileScreen ? `| ` : ``}
                       {GetTranslationReplaced(
                         "alm.mqa.attemptDuration",
                         attemptDuration.toString(),
@@ -822,7 +851,7 @@ const PrimeModuleItem: React.FC<{
                   </span>
                   {attemptDuration !== 0 && (
                     <span className={styles.attemptsDuration}>
-                      {isMobileScreen ? `| `:``}
+                      {isMobileScreen ? `| ` : ``}
                       {GetTranslationReplaced(
                         "alm.mqa.attemptDuration",
                         attemptDuration.toString(),
@@ -840,12 +869,10 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.attemptsDuration}>
                 {GetTranslation("alm.mqa.attempt", true)}
               </span>
-              <span className={styles.initialAttempts}>
-                {maxAttemptCount}
-              </span>
+              <span className={styles.initialAttempts}>{maxAttemptCount}</span>
               {attemptDuration !== 0 && (
                 <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| `:``}
+                  {isMobileScreen ? `| ` : ``}
                   {GetTranslationReplaced(
                     "alm.mqa.attemptDuration",
                     attemptDuration.toString(),
@@ -862,7 +889,11 @@ const PrimeModuleItem: React.FC<{
 
   return (
     <>
-      <li className={`${styles.container} ${loResourceMandatory() ? styles.mandatoryModuleContainer: ``}`}>
+      <li
+        className={`${styles.container} ${
+          loResourceMandatory() ? styles.mandatoryModuleContainer : ``
+        }`}
+      >
         <div
           className={`${styles.headerContainer} ${
             isModuleClickable ? styles.cursor : ""
@@ -950,7 +981,8 @@ const PrimeModuleItem: React.FC<{
                 {!isUploading &&
                   showFileSubmission() &&
                   getFileUploadSection(isClassroomOrVC, submissionState)}
-                {(isPartOfLP && isParentLOEnrolled || !isPartOfLP) && attemptDescription()}
+                {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
+                  attemptDescription()}
               </span>
               <span>{durationText}</span>
             </div>
@@ -1012,7 +1044,7 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
-  isParentFlexLP: boolean,
+  isParentFlexLP: boolean
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1064,7 +1096,7 @@ const getSessionsTemplate = (
             <Seat aria-hidden="true" />
           </div>
           <div className={styles.details}>
-            {GetTranslation("alm.overview.no.seat.limit",true)}
+            {GetTranslation("alm.overview.no.seat.limit", true)}
           </div>
         </div>
       )}

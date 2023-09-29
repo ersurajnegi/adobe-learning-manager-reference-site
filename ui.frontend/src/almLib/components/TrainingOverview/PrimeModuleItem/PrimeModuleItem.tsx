@@ -197,12 +197,8 @@ const PrimeModuleItem: React.FC<{
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
   const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
-  let isResetRequired = false;
-  if (multipleAttempt) {
-    if (completionCriteria === "PLAYER_CLOSE") {
-      isResetRequired = true;
-    }
-  }
+  // Reattempt By default is true
+  let isResetRequired = true;
 
   const isModulePreviewAble =
     isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
@@ -317,7 +313,7 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const itemClickHandler = (event: any) => {
+  const itemClickHandler = (event: any, isResetRequired = false) => {
     if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
@@ -683,11 +679,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
     else if (!timeBetweenAttemptEnabled) {
-      isResetRequired = true;
-      itemClickHandler(event);
-      if (completionCriteria === "COMPLETION") {
-        isResetRequired = false;
-      }
+      itemClickHandler(event, isResetRequired);
     }
   };
 

@@ -262,14 +262,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isTrainingFlexLP, setIsTrainingFlexLP] = useState(false);
 
   useEffect(()=>{
-    if (isFlexible) {
+    const childIsFlexLP = findFlexlpInsideLP(training);
+    if(childIsFlexLP){
+      setIsChildFlexLP(true);
       setIsTrainingFlexLP(true);
     }
-    else {
-      setIsChildFlexLP(true);
-      setIsTrainingFlexLP(findFlexlpInsideLP(training));
+    else if (isFlexible) {
+      setIsTrainingFlexLP(true);
     }
-
   },[])
 
   const action: string = useMemo(() => {
@@ -467,11 +467,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceUpdateClickHandler = () => {
-
-    if(isChildFlexLP){
-      return;
-    }
-
     const instanceEnrollmentList = isTrainingFlexLP
     ? { enroll: flexLp() }
     : {
@@ -786,6 +781,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const handleEnrollment = async () => {
     if (isTrainingFlexLP) {
+      if(isChildFlexLP){
+        almAlert(
+          true,
+          GetTranslation("alm.training.flexlp.no.support"),
+          AlertType.error
+        );
+        return;
+      }
       storeActionInNonLoggedMode(ENROLL);
       flexLpEnrollmentConfirmationClickHandler();
     } else if (hasMultipleInstances && primaryEnrollment) {

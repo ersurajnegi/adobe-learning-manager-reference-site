@@ -22,7 +22,6 @@ import {
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
-  findRetiredCoursesInsideFlexLP,
   getDuration,
 } from "../../../utils/hooks";
 import { checkIsEnrolled } from "../../../utils/overview";
@@ -252,6 +251,16 @@ const PrimeCourseItemContainer: React.FC<{
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(()=>{
+    if(!(
+      selectedInstanceInfo![
+        training?.id as keyof typeof selectedInstanceInfo
+      ] as any
+    )){
+      setShowModule("");
+    }
+  },[training.enrollment])
 
   const getSelectedKey = () => {
     return (

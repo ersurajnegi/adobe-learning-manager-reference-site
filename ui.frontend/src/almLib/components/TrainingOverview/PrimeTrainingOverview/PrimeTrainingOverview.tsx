@@ -14,7 +14,7 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { findCoursesInsideNestedLP } from "../../../utils/hooks";
+import { findCoursesInsideFlexLP } from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 
@@ -86,7 +86,7 @@ const PrimeTrainingOverview: React.FC<{
     if(!selectedInstanceInfo){
       return false;
     }
-      const allCourses=findCoursesInsideNestedLP(training);
+      const allCourses=findCoursesInsideFlexLP(training, isFlexible);
       const courseIdList = Object.keys(selectedInstanceInfo);
       let allSelected = allCourses.every((subLO) => courseIdList.includes(subLO.id));
     return allSelected;

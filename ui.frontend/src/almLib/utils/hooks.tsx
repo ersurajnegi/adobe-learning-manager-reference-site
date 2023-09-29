@@ -373,15 +373,15 @@ const getDuration = (
   return duration;
 };
 
-const findCoursesInsideNestedLP = (training: PrimeLearningObject): PrimeLearningObject[] => {
+const findCoursesInsideFlexLP = (training: PrimeLearningObject, isFlexible=true): PrimeLearningObject[] => {
   const result: PrimeLearningObject[] = [];
 
-  const findCourses = (subLO: PrimeLearningObject) => {
-    if (subLO.subLOs) { // Check if subLO has .subLOs
-      for (const sub of subLO.subLOs) {
+  const findCourses = (lp: PrimeLearningObject) => {
+    if (lp && lp.subLOs && isFlexible) { // Check if subLO has .subLOs
+      for (const sub of lp.subLOs) {
         if (sub.loType === COURSE) {
           result.push(sub);
-        } else if (sub.loType === LEARNING_PROGRAM) {
+        } else if (sub.loType === LEARNING_PROGRAM && sub.instances[0].isFlexible) {
           findCourses(sub);
         }
       }
@@ -393,9 +393,9 @@ const findCoursesInsideNestedLP = (training: PrimeLearningObject): PrimeLearning
   return result;
 };
 
-const findRetiredCoursesInsideFlexLP = (training: PrimeLearningObject): PrimeLearningObject[] => {
+const findRetiredCoursesInsideFlexLP = (training: PrimeLearningObject, isFlexible: boolean): PrimeLearningObject[] => {
 
-  const allCourses = findCoursesInsideNestedLP(training);
+  const allCourses = findCoursesInsideFlexLP(training, isFlexible);
 
   const retiredCourses = allCourses.filter((lo) =>
     lo.instances.every((instance) => instance.state === RETIRED)
@@ -403,6 +403,27 @@ const findRetiredCoursesInsideFlexLP = (training: PrimeLearningObject): PrimeLea
 
   return retiredCourses;
 }
+
+const findFlexlpInsideLP = (training: PrimeLearningObject): boolean => {
+
+  const findFlexLP = (lp: PrimeLearningObject): boolean => {
+    if (lp.subLOs) {
+      for (const sub of lp.subLOs) {
+        // assuming one instance only
+        if (sub.loType === LEARNING_PROGRAM && sub.instances[0].isFlexible) {
+          return true;
+        }
+        // Recursively search in sub-LO
+        if (findFlexLP(sub)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  return findFlexLP(training);
+};
 
 export {
   useCardIcon,
@@ -428,6 +449,7 @@ export {
   getTrainingUrl,
   getLocalizedData,
   getDuration,
-  findCoursesInsideNestedLP,
-  findRetiredCoursesInsideFlexLP
+  findCoursesInsideFlexLP,
+  findRetiredCoursesInsideFlexLP,
+  findFlexlpInsideLP
 };

@@ -72,7 +72,8 @@ import {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
-  findCoursesInsideNestedLP,
+  findCoursesInsideFlexLP,
+  findFlexlpInsideLP,
 } from "../../../utils/hooks";
 import {
   DEFAULT_USER_SVG,
@@ -257,6 +258,20 @@ const PrimeTrainingPageMetaData: React.FC<{
     return false;
   };
 
+  const [isChildFlexLP, setIsChildFlexLP] = useState(false);
+  const [isTrainingFlexLP, setIsTrainingFlexLP] = useState(false);
+
+  useEffect(()=>{
+    if (isFlexible) {
+      setIsTrainingFlexLP(true);
+    }
+    else {
+      setIsChildFlexLP(true);
+      setIsTrainingFlexLP(findFlexlpInsideLP(training));
+    }
+
+  },[])
+
   const action: string = useMemo(() => {
     if (enrollment) {
       if (enrollment.state === PENDING_APPROVAL) {
@@ -268,7 +283,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       } else if (
         enrollment.progressPercent >= 0 &&
         updationChecker() &&
-        isFlexible
+        isTrainingFlexLP
       ) {
         return "updateEnrollment";
       } else if (enrollment.state === STARTED) {
@@ -354,7 +369,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment?.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval ||
-    (isFlexible && courseIdList.length === 0);
+    (isTrainingFlexLP && courseIdList.length === 0);
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
@@ -452,17 +467,23 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceUpdateClickHandler = () => {
-    const instanceEnrollmentList = isFlexible
-      ? { enroll: flexLp() }
-      : {
-          enroll: {
-            [training.id]: trainingInstance.id,
-          },
-        };
+
+    if(isChildFlexLP){
+      return;
+    }
+
+    const instanceEnrollmentList = isTrainingFlexLP
+    ? { enroll: flexLp() }
+    : {
+        enroll: {
+          [training.id]: trainingInstance.id,
+        },
+      };
+    
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
       instanceEnrollList: instanceEnrollmentList,
-      isFlexLp: isFlexible,
+      isFlexLp: isTrainingFlexLP,
     });
   };
 
@@ -537,13 +558,13 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
-  const getAllCoursesInsideNestedLP = (subLOsInsideLP: PrimeLearningObject[])=>{
+  const getAllCoursesInsideFlexLP = (subLOsInsideLP: PrimeLearningObject[])=>{
 
     let allCourses: PrimeLearningObject[] = [];
     subLOsInsideLP.forEach((lo) => {
-      if (lo.loType === LEARNING_PROGRAM) {
-        allCourses.push(...findCoursesInsideNestedLP(lo));
-      } else {
+      if (lo.loType === LEARNING_PROGRAM && lo.instances[0].isFlexible) {
+        allCourses.push(...findCoursesInsideFlexLP(lo));
+      } else if(lo.loType === COURSE){
         allCourses.push(lo);
       }
     });
@@ -585,7 +606,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 trainingIds.indexOf(trainingId1.id) -
                 trainingIds.indexOf(trainingId2.id)
             );
-            const allCourses = getAllCoursesInsideNestedLP(subLOsInsideLP);
+            const allCourses = getAllCoursesInsideFlexLP(subLOsInsideLP);
             return allCourses.map((item: any) => {
               return (
                 <React.Fragment key={item.id}>
@@ -764,7 +785,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const alm = getALMObject();
 
   const handleEnrollment = async () => {
-    if (isFlexible) {
+    if (isTrainingFlexLP) {
       storeActionInNonLoggedMode(ENROLL);
       flexLpEnrollmentConfirmationClickHandler();
     } else if (hasMultipleInstances && primaryEnrollment) {
@@ -789,7 +810,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if (isFlexible) {
+    if (isTrainingFlexLP) {
       const sectionSubLOs = sections.map((section, index) => {
         const trainingIds = section.loIds;
       
@@ -808,13 +829,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         return (!subLO[0].enrollment || (subLO[0].enrollment && subLO[0].enrollment.state !== COMPLETED));
       });
       const trainingId = (launchSubLO && launchSubLO[0].id) || subLOs[0].id;
+      
+      const trainingInstanceId = (Object.keys(selectedInstanceInfo).length > 0 && selectedInstanceInfo[
+        trainingId as keyof typeof selectedInstanceInfo
+      ]["instanceId" as keyof typeof selectedInstanceInfo]) || (launchSubLO && launchSubLO[0].enrollment.loInstance.id) || subLOs[0].enrollment.loInstance.id;
+
       launchPlayerHandler({
         id: trainingId,
         moduleId: "",
-        trainingInstanceId:
-          selectedInstanceInfo[
-            trainingId as keyof typeof selectedInstanceInfo
-          ]["instanceId" as keyof typeof selectedInstanceInfo],
+        trainingInstanceId:trainingInstanceId,
       });
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =

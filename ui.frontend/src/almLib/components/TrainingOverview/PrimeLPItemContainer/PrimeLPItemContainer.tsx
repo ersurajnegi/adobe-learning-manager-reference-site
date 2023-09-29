@@ -20,7 +20,8 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
 } from "../../../models";
-import { filterTrainingInstance} from "../../../utils/hooks";
+import { CONTENT, LEARNING_PROGRAM } from "../../../utils/constants";
+import { filterLoReourcesBasedOnResourceType, filterTrainingInstance, findCoursesInsideFlexLP, findRetiredCoursesInsideFlexLP, getDuration} from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -100,6 +101,71 @@ const PrimeLPItemContainer: React.FC<{
     setIsCollapsed((prevState) => !prevState);
   };
   const subLos = training.subLOs;
+
+  const isFlexLP=()=>{
+    if(training.loType===LEARNING_PROGRAM){
+      return trainingInstance.isFlexible;
+    }
+    else if(isFlexible){
+      return true;
+    }
+    return false;
+  }
+
+  const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexible);
+  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexible);
+  
+  useEffect(() => {
+    allCoursesInsideFlexLP.forEach((lo) => {
+      if (!selectedInstanceInfo || !(
+        selectedInstanceInfo![
+          lo.id as keyof typeof selectedInstanceInfo
+        ] as any
+      )) {
+        if (lo.enrollment) {
+          let moduleResources = filterLoReourcesBasedOnResourceType(
+            lo.enrollment.loInstance,
+            CONTENT
+          );
+          const contentModuleDuration = getDuration(moduleResources, locale);
+          sendInstanceId(
+            lo.enrollment.loInstance.id,
+            lo.id,
+            lo.localizedMetadata[0].name,
+            false,
+            lo.enrollment.loInstance.localizedMetadata[0].name,
+            contentModuleDuration,
+            true
+          );
+        }
+      }
+    });
+
+    //FLEX LP list initialization - retired courses
+    retiredCoursesInsideFlexLP.forEach((lo) => {
+      if (!selectedInstanceInfo || !(
+        selectedInstanceInfo![
+          lo.id as keyof typeof selectedInstanceInfo
+        ] as any
+      )) {
+        let moduleResources = filterLoReourcesBasedOnResourceType(
+          lo.instances[0],
+          CONTENT
+        );
+        const contentModuleDuration = getDuration(moduleResources, locale);
+        sendInstanceId(
+          lo.instances[0].id,
+          lo.id,
+          lo.localizedMetadata[0].name,
+          false,
+          lo.instances[0].localizedMetadata[0].id,
+          contentModuleDuration,
+          true
+        );
+      }
+    });
+  },[]);
+  
   return (
     <li
       className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}
@@ -117,7 +183,7 @@ const PrimeLPItemContainer: React.FC<{
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
-        isFlexible={isFlexible}
+        isFlexible={isFlexLP()}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -147,7 +213,7 @@ const PrimeLPItemContainer: React.FC<{
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   sendInstanceId={sendInstanceId}
                   selectedCourses={selectedCourses}
-                  isFlexible={isFlexible}
+                  isFlexible={isFlexLP()}
                   selectedInstanceInfo={selectedInstanceInfo}
                   notes={notes}
                   updateNote={updateNote}

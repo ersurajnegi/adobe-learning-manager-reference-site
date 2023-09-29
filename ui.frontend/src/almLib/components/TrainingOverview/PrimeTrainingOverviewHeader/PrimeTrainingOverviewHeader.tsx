@@ -37,10 +37,7 @@ import {
   PrimeLoInstanceSummary,
 } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
-import {
-  COURSE,
-  LEARNING_PROGRAM,
-} from "../../../utils/constants";
+import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
 import {
   getLoId,
   getLoName,
@@ -118,7 +115,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         AlertType.success
       );
     }
-  }, [showCopiedUrlMsg , almAlert , formatMessage]);
+  }, [showCopiedUrlMsg, almAlert, formatMessage]);
 
   const handleClickOutside = (e: any) => {
     if (menuRef && menuRef.current && !menuRef.current.contains(e.target)) {
@@ -134,7 +131,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function copyURL() {
     let url = getTrainingUrl(window.location.href);
-   
+
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
@@ -230,7 +227,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const shareButtonDisplay = () => {
     return (
       <div>
-        <button className={`${styles.shareButton}`} onClick={shareHandler} aria-label={formatMessage({id:"alm.header.text.sharePop", defaultMessage:"share, menu pop-up"})} >
+        <button
+          className={`${styles.shareButton}`}
+          onClick={shareHandler}
+          aria-label={formatMessage({
+            id: "alm.header.text.sharePop",
+            defaultMessage: "share, menu pop-up",
+          })}
+        >
           <span aria-hidden="true" className={styles.shareIcon}>
             <Reply />
           </span>
@@ -400,16 +404,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               {getBookMarkIcon}
             </button>
             <div ref={menuRef} className={`${styles.xshare}`}>
-              {!showProgressBar && isFlexible ? (
-                <>
-                  <div className={styles.enrollmentCountButtonGroup}>
-                    {enrollmentCountButtonDisplay()}
-                  </div>
-                  {shareButtonDisplay()}
-                </>
-              ) : (
-                <>{shareButtonDisplay()}</>
-              )}
+              {shareButtonDisplay()}
             </div>
           </div>
         </div>

@@ -283,8 +283,11 @@ const PrimeModuleItem: React.FC<{
       ) {
         timeComparison();
       }
+      else{
+        setTimeBetweenAttemptEnabled(false);
+      }
     }
-  }, [loResource.id]);
+  }, [loResource]);
 
   const durationText = convertSecondsToTimeText(
     resource.authorDesiredDuration || resource.desiredDuration || 0

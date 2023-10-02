@@ -112,8 +112,8 @@ const PrimeLPItemContainer: React.FC<{
     return false;
   }
 
-  const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexible);
-  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexible);
+  const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexLP());
+  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexLP());
   
   useEffect(() => {
     allCoursesInsideFlexLP.forEach((lo) => {
@@ -122,7 +122,7 @@ const PrimeLPItemContainer: React.FC<{
           lo.id as keyof typeof selectedInstanceInfo
         ] as any
       )) {
-        if (lo.enrollment) {
+        if (lo.enrollment && isFlexLP()) {
           let moduleResources = filterLoReourcesBasedOnResourceType(
             lo.enrollment.loInstance,
             CONTENT

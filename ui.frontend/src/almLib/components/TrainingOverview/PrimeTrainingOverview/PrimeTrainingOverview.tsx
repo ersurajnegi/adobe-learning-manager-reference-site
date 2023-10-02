@@ -126,7 +126,9 @@ const PrimeTrainingOverview: React.FC<{
           );
         } else if (loType === LEARNING_PROGRAM) {
           
-          if(showUnselectedLOs && isFlexible && allCoursesAreSelected(training)){
+          if((showUnselectedLOs && isFlexible && allCoursesAreSelected(training)) || 
+              (showUnselectedLOs && !training.instances[0].isFlexible)){
+                // assuming one instance of LP
             return;
           }
           return (

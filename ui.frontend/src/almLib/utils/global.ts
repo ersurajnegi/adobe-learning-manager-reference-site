@@ -333,3 +333,12 @@ export function isExtensionAllowed(extension: PrimeExtension) {
     getALMObject().isExtensionAllowed(extension);
 
 }
+
+//Consumed Externally by Learner Web App
+export function sendEvent(type: string) {
+  if (window.parent[0]) {
+    window.parent[0].postMessage({
+      type: type,
+    }, "*");
+  }
+}

@@ -107,7 +107,7 @@ export function convertToLearnerDesktopParams(){
         }
     }
     
-    let emberQueryParams = EMPTY_STR;
+    let learnerDesktopQueryParams = EMPTY_STR;
     for (const key in dataMap) {
         const currentParam = formatParam(key);
         if (dynamicFilters.indexOf(currentParam) > -1) {
@@ -115,18 +115,18 @@ export function convertToLearnerDesktopParams(){
             for (const value of dataMap[key]) {
                 paramValue.push("\"" + value.toString() + "\"");
             }
-            emberQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
+            learnerDesktopQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
         } else if (currentParam === "searchText") {
-            emberQueryParams += getFormattedQp(currentParam, dataMap[key]);
+            learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
         } else {
             for (const value of dataMap[key]) {
-                emberQueryParams += (LEARNER_DESKTOP_PARAMS_MAP[currentParam] && LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]) ? `${LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]}&` : ``;
+                learnerDesktopQueryParams += (LEARNER_DESKTOP_PARAMS_MAP[currentParam] && LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]) ? `${LEARNER_DESKTOP_PARAMS_MAP[currentParam][value]}&` : ``;
             }
         }
         
 
     }
-    return encodeURI(emberQueryParams.slice(0,-1));
+    return encodeURI(learnerDesktopQueryParams.slice(0,-1));
 }
 export function convertJsonToUri( obj : any){
     let str = "";

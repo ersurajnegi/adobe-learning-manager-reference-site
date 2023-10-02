@@ -15,11 +15,13 @@ import {
   getCsrfToken,
   getWindowObject,
   redirectToLoginAndAbort,
+  sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
 // let currenttrainingId = "";
 
 export function LaunchPlayer(props: any) {
+  sendEvent("ALM_PLAYER_LAUNCH")
   if (redirectToLoginAndAbort()) {
     return;
   }
@@ -30,6 +32,7 @@ export function LaunchPlayer(props: any) {
       props.callBackFn &&
         typeof props.callBackFn == "function" &&
         props.callBackFn();
+        sendEvent("ALM_PLAYER_CLOSE")
     }
   };
   getWindowObject().addEventListener("message", ClosePlayer, false);

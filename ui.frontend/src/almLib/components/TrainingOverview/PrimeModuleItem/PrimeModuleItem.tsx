@@ -1162,11 +1162,11 @@ const getSessionsTemplate = (
                         sessionRecordingInfo.transcriptUrl && (
                           <span>
                             <a
-                              className={styles.details}
                               href={sessionRecordingInfo.transcriptUrl}
+                              download
+                              className={styles.details}
                               target="_blank"
                               rel="noreferrer"
-                              download
                             >
                               {GetTranslationReplaced(
                                 `alm.overview.vc.sessionRecordingInfoTranscriptsName`,

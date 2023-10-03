@@ -39,7 +39,7 @@ governing permissions and limitations under the License.
   width: 100%;
   display: flex !important;
   justify-content: center !important;
-
+  align-items: center;
 }
 
 .preBmSeperator {

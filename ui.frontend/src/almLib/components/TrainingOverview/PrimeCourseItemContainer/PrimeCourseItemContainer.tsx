@@ -103,7 +103,10 @@ const PrimeCourseItemContainer: React.FC<{
   const { locale } = useIntl();
   const [instanceList, setInstanceList] = useState([] as any[]);
 
-  const enrolledInstanceId = training.enrollment?.loInstance.id;
+  const enrolledInstanceId =
+    training.enrollment && training.enrollment.loInstance
+      ? training.enrollment.loInstance.id
+      : null;
 
   const createInstanceList = () => {
     if (training.instances && training.instances.length) {
@@ -124,8 +127,10 @@ const PrimeCourseItemContainer: React.FC<{
     }
   };
 
-  useEffect(createInstanceList, [
-    training.enrollment?.loInstance.id,
+  useEffect(() => {
+    createInstanceList();
+  }, [
+    enrolledInstanceId,
     training.instances.length,
     locale,
     training.loFormat,
@@ -155,7 +160,7 @@ const PrimeCourseItemContainer: React.FC<{
 
   function enrolledInstanceName() {
     let enrolledInstanceInfo = instanceList.find(
-      (item: any) => item.id === training.enrollment?.loInstance.id
+      (item: any) => item.id === enrolledInstanceId
     );
     if (!enrolledInstanceInfo) {
       return "";
@@ -172,23 +177,17 @@ const PrimeCourseItemContainer: React.FC<{
   const contentModuleDuration = getDuration(moduleReources, locale);
 
   const filteredInstanceList = instanceList.filter((item: any) => {
-    if (
-      !isEnrolled ||
-      !item.enrollment ||
-      training.enrollment?.loInstance.id === item.id
-    ) {
+    if (!isEnrolled || !item.enrollment || enrolledInstanceId === item.id) {
       return item;
     }
   });
 
   function sendInstanceIdHandler(key: any) {
     setIsCollapsed(false);
-    let selectedInstance = filteredInstanceList.find(
-      (item) => item.id === key
-    );
+    let selectedInstance = filteredInstanceList.find((item) => item.id === key);
 
     // If key is list index
-    if(!selectedInstance && key){
+    if (!selectedInstance && key) {
       selectedInstance = filteredInstanceList[parseInt(key)];
     }
 
@@ -252,15 +251,15 @@ const PrimeCourseItemContainer: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(()=>{
-    if(!(
-      selectedInstanceInfo![
+  useEffect(() => {
+    if (
+      !(selectedInstanceInfo![
         training?.id as keyof typeof selectedInstanceInfo
-      ] as any
-    )){
+      ] as any)
+    ) {
       setShowModule("");
     }
-  },[training.enrollment])
+  }, [training.enrollment]);
 
   const getSelectedKey = () => {
     return (
@@ -272,12 +271,12 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
-  const getSelectedTrainingInstance = (selectedInstanceId : string) =>{
-      const instance =  training.instances.find((instance)=> {
-        return instance.id === selectedInstanceId
-      })
+  const getSelectedTrainingInstance = (selectedInstanceId: string) => {
+    const instance = training.instances.find((instance) => {
+      return instance.id === selectedInstanceId;
+    });
     return instance || trainingInstance;
-  }
+  };
 
   return (
     <>
@@ -299,7 +298,7 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             isFlexible={isFlexible}
           />
-          {isFlexible && filteredInstanceList.length>0 && (
+          {isFlexible && filteredInstanceList.length > 0 && (
             <>
               <div className={styles.line}></div>
               <div className={styles.line}></div>
@@ -310,20 +309,45 @@ const PrimeCourseItemContainer: React.FC<{
                   {state !== COMPLETED ? (
                     <>
                       {isEnrolled ? (
-                        <Picker
-                          UNSAFE_className={styles.picker}
-                          direction="top"
-                          placeholder={enrolledInstanceName()}
-                          onSelectionChange={(key: any) => {
-                            sendInstanceIdHandler(key);
-                          }}
-                        >
-                          {filteredInstanceList!.map(
-                            (item: any, index: any) => (
-                              <Item key={index}>{item.name}</Item>
-                            )
-                          )}
-                        </Picker>
+                        training.enrollment.loInstance ? (
+                          <Picker
+                            UNSAFE_className={styles.picker}
+                            direction="top"
+                            placeholder={enrolledInstanceName()}
+                            onSelectionChange={(key: any) => {
+                              sendInstanceIdHandler(key);
+                            }}
+                          >
+                            {filteredInstanceList!.map(
+                              (item: any, index: any) => (
+                                <Item key={index}>{item.name}</Item>
+                              )
+                            )}
+                          </Picker>
+                        ) : (
+                          // Enrolled courses inside flex lp, for which instance not selected
+                          <Picker
+                            UNSAFE_className={styles.picker}
+                            direction="top"
+                            placeholder={
+                              !showModule
+                                ? GetTranslation(
+                                    "alm.training.flexlp.instanceChooseMessage",
+                                    true
+                                  )
+                                : showModule
+                            }
+                            onSelectionChange={(key: any) => {
+                              sendInstanceIdHandler(key);
+                            }}
+                          >
+                            {filteredInstanceList!.map(
+                              (item: any, index: any) => (
+                                <Item key={index}>{item.name}</Item>
+                              )
+                            )}
+                          </Picker>
+                        )
                       ) : (
                         <Picker
                           UNSAFE_className={styles.picker}
@@ -363,14 +387,28 @@ const PrimeCourseItemContainer: React.FC<{
                   )}
                 </div>
               </div>
-              {isParentLOEnrolled && isEnrolled && 
-                  (getSelectedKey()!=="" && training.enrollment?.loInstance.id !== getSelectedKey()) && <div className={styles.flexLPUpdate}>{GetTranslation("alm.training.flexlp.switch.instance",true)}</div>}
+              {isParentLOEnrolled &&
+                isEnrolled &&
+                getSelectedKey() !== "" &&
+                enrolledInstanceId &&
+                enrolledInstanceId !== getSelectedKey() && (
+                  <div className={styles.flexLPUpdate}>
+                    {GetTranslation(
+                      "alm.training.flexlp.switch.instance",
+                      true
+                    )}
+                  </div>
+                )}
             </>
           )}
           {!isCollapsed ? (
             <PrimeCourseOverview
               training={training}
-              trainingInstance={isFlexible ? getSelectedTrainingInstance(getSelectedKey()): trainingInstance}
+              trainingInstance={
+                isFlexible
+                  ? getSelectedTrainingInstance(getSelectedKey())
+                  : trainingInstance
+              }
               showDuration={false}
               showNotes={isEnrolled}
               launchPlayerHandler={launchPlayerHandler}

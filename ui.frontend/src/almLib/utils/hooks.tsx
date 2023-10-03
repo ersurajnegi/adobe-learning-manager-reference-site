@@ -186,12 +186,14 @@ const filterTrainingInstance = (
   }
 
   const trainingInstances = instances.filter((instance) => {
-    if (instanceId) {
-      return instance.id === instanceId;
-    } else if (primaryEnrollment) {
-      return instance.id === primaryEnrollment.loInstance.id;
-    } else {
-      return instance.isDefault; //&& instance.state == "Active";
+    if(instance){
+      if (instanceId) {
+        return instance.id === instanceId;
+      } else if (primaryEnrollment && primaryEnrollment.loInstance) {
+        return instance.id === primaryEnrollment.loInstance.id;
+      } else {
+        return instance.isDefault; //&& instance.state == "Active";
+      }
     }
   });
   return trainingInstances.length

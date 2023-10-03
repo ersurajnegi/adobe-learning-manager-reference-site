@@ -84,6 +84,7 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
+  const [refreshSelectedInstances, setRefreshSelectedInstances] = useState(false);
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [selectedInstanceInfo, setSelectedInstanceInfo] = useState({} as any);
@@ -136,7 +137,7 @@ export const useTrainingPage = (
     if (training && training.enrollment) {
       const temporary = { ...selectedInstanceInfo };
       training.subLOs?.forEach((item: any) => {
-        if (item.enrollment && item.loType === COURSE) {
+        if (item.enrollment && item.enrollment.loInstance && item.loType === COURSE) {
           temporary[item.id] = {
             instanceId: item.enrollment?.loInstance.id,
             name: item.localizedMetadata[0].name,
@@ -149,7 +150,7 @@ export const useTrainingPage = (
       setSelectedInstanceInfo({ ...temporary });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading]);
+  }, [isLoading, refreshSelectedInstances]);
 
   const [
     renderTrainingOverviewAttributes,
@@ -187,6 +188,7 @@ export const useTrainingPage = (
             isLoading: false,
             errorCode: "",
           });
+          setRefreshSelectedInstances((prevState) => !prevState);
         }
       } catch (error: any) {
         console.log("Error while loading training " + error);
@@ -356,7 +358,6 @@ export const useTrainingPage = (
       enrollmentId,
       instanceEnrollList,
       isFlexLp = false,
-      isSupplementaryLO = false,
     }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };

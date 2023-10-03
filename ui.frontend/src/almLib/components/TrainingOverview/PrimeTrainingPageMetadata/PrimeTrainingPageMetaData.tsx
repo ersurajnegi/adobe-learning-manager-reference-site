@@ -272,8 +272,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   },[])
 
+  // Enrolled courses inside flex lp, for which instance not selected
+  const courseInstanceNotSelected = primaryEnrollment && !primaryEnrollment.loInstance;
+
   const action: string = useMemo(() => {
-    if (enrollment) {
+    if(courseInstanceNotSelected){
+      return "start";
+    }
+    else if (enrollment) {
       if (enrollment.state === PENDING_APPROVAL) {
         return "pendingApproval";
       } else if (enrollment.state === PENDING_ACCEPTANCE) {
@@ -365,8 +371,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       isEnrollingToWaitlisted) ||
     (!isInstanceSwitchEnabled &&
       !isMultiEnrollmentEnabled &&
-      primaryEnrollment &&
-      primaryEnrollment?.loInstance.id !== trainingInstance.id &&
+      primaryEnrollment && primaryEnrollment.loInstance &&
+      primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval ||
     (isTrainingFlexLP && courseIdList.length === 0);
@@ -1328,6 +1334,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     </p>
   );
 
+  // Enrolled courses inside flex lp, for which instance not selected
+  const instanceNotSelectedInfoText = (
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      <span className={styles.warningIcon}>{Warning_ICON()}</span>
+      <span>{GetTranslation(`alm.overview.flexlp.course.instance.not.selected`,true)}</span>
+  </p>
+  )
+
   const navigateToEnrolledInstance = (
     <a
       className={`${styles.allInstances} ${styles.centerAlign}`}
@@ -1354,7 +1368,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const showEnrollmentInfoText = () => {
-    if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
+    if(courseInstanceNotSelected){
+      return (
+        <>{instanceNotSelectedInfoText}</>
+      )
+    }
+    else if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
       return (
         <>
           {pendingApprovalText}
@@ -1453,7 +1472,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       (action === "start" &&
         (isFirstModuleCrOrVc() ||
-          !arePrerequisiteEnforcedAndCompleted(training))) ||
+          !arePrerequisiteEnforcedAndCompleted(training)) || courseInstanceNotSelected) ||
       timeBetweenAttemptEnabled
     );
   };

@@ -573,8 +573,7 @@ const PrimeTrainingPage = (props: any) => {
                 )}
               </span>
               {isFlexible &&
-                !areAllInstancesSelectedHandler() &&
-                !training.enrollment && (
+                !areAllInstancesSelectedHandler() && (
                   <section className={styles.coursesViewMenu}>
                     <span className={styles.info}>
                       <Info />

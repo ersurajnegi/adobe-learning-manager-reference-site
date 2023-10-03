@@ -339,7 +339,7 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const itemClickHandler = (event: any, isResetRequired = false) => {
+  const itemClickHandler = (event: any) => {
     if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
@@ -602,6 +602,7 @@ const PrimeModuleItem: React.FC<{
 
   if (infiniteAttempts) {
     attemptsLeft = 0;
+    isResetRequired = false;
   }
 
   if (
@@ -729,8 +730,8 @@ const PrimeModuleItem: React.FC<{
         AlertType.error
       );
     }
-    else if (!timeBetweenAttemptEnabled) {
-      itemClickHandler(event, isResetRequired);
+    else {
+      itemClickHandler(event);
     }
   };
 

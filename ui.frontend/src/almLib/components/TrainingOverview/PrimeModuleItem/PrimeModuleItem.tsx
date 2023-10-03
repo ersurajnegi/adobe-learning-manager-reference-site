@@ -1166,7 +1166,6 @@ const getSessionsTemplate = (
                               href={sessionRecordingInfo.transcriptUrl}
                               download
                               className={styles.details}
-                              target="_blank"
                               rel="noreferrer"
                             >
                               {GetTranslationReplaced(

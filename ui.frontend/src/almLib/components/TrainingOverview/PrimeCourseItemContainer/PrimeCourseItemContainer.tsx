@@ -252,7 +252,7 @@ const PrimeCourseItemContainer: React.FC<{
   }, []);
 
   useEffect(() => {
-    if (
+    if (selectedInstanceInfo &&
       !(selectedInstanceInfo![
         training?.id as keyof typeof selectedInstanceInfo
       ] as any)

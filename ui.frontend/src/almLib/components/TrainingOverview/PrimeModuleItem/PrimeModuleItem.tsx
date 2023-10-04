@@ -56,6 +56,7 @@ import {
   getEnrollment,
   useResource,
 } from "../../../utils/hooks";
+import { checkIfLinkedInLearningCourse, getALMConfig, getALMObject, launchContentUrlInNewWindow } from "../../../utils/global";
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -368,6 +369,9 @@ const PrimeModuleItem: React.FC<{
       (isEnrolled && !isClassroomOrVC) ||
       (isModulePreviewAble && isPrimeUserLoggedIn)
     ) {
+      if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+        return launchContentUrlInNewWindow(training, loResource);
+      }
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       launchPlayerHandler({
         id: training.id,

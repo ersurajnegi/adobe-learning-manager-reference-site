@@ -58,11 +58,13 @@ import {
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
+  checkIfLinkedInLearningCourse,
   getALMAccount,
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
   isExtensionAllowed,
+  launchContentUrlInNewWindow,
   updateURLParams,
 } from "../../../utils/global";
 import {
@@ -514,6 +516,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         ) {
           return;
         }
+        if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+          return launchContentUrlInNewWindow(training, coreContentModules[0]);
+        }
         playerHandler(newEnrollment);
       }
     } catch (e) {
@@ -819,6 +824,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
+    if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+      return launchContentUrlInNewWindow(training, coreContentModules[0]);
+    }
     if (isTrainingFlexLP) {
       const sectionSubLOs = sections.map((section, index) => {
         const trainingIds = section.loIds;

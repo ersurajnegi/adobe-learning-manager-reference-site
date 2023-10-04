@@ -146,6 +146,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   selectedInstanceInfo: Object;
   isFlexible: boolean;
   areAllInstancesSelectedHandler: Function;
+  lastPlayingLoResourceId: string,
 }> = ({
   trainingInstance,
   skills,
@@ -170,6 +171,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setActiveExtension,
   timeBetweenAttemptEnabled,
   areAllInstancesSelectedHandler,
+  lastPlayingLoResourceId
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -821,6 +823,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     playerHandler();
   };
 
+  // MQA Case
+  const lastPlayedloResource = trainingInstance?.loResources?.find((loResource)=>{
+      return loResource.id === lastPlayingLoResourceId;
+  }) || (trainingInstance?.loResources && trainingInstance?.loResources[0]);
+
+  let resetAttemptForFirstModule = true;
+  const infiniteAttempts = lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
+  if (infiniteAttempts || !lastPlayedloResource?.multipleAttemptEnabled) {
+    resetAttemptForFirstModule = false;
+  }
+
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
@@ -865,9 +878,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         moduleId: "",
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
+        isResetRequired:resetAttemptForFirstModule,
       });
     } else {
-      launchPlayerHandler();
+      launchPlayerHandler({isResetRequired:resetAttemptForFirstModule});
     }
   };
 

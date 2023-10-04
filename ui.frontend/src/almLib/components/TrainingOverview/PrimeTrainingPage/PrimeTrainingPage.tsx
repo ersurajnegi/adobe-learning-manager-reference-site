@@ -883,6 +883,7 @@ const PrimeTrainingPage = (props: any) => {
                 flexLpEnrollHandler={flexLpEnrollHandler}
                 isFlexible={isFlexible}
                 areAllInstancesSelectedHandler={areAllInstancesSelectedHandler}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
               />
             </div>
           </div>

@@ -1169,6 +1169,11 @@ const getSessionsTemplate = (
                             <a
                               href={sessionRecordingInfo.transcriptUrl}
                               download
+                              target={
+                                getALMConfig().handleLinkedInContentExternally
+                                  ? ""
+                                  : "_blank"
+                              }
                               className={styles.details}
                               rel="noreferrer"
                             >

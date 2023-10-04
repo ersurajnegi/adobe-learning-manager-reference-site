@@ -56,7 +56,7 @@ import {
   getEnrollment,
   useResource,
 } from "../../../utils/hooks";
-import { checkIfLinkedInLearningCourse, getALMConfig, getALMObject, launchContentUrlInNewWindow } from "../../../utils/global";
+import { checkIfLinkedInLearningCourse, getALMConfig, launchContentUrlInNewWindow } from "../../../utils/global";
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,

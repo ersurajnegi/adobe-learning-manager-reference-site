@@ -608,7 +608,6 @@ const PrimeModuleItem: React.FC<{
 
   if (infiniteAttempts) {
     attemptsLeft = 0;
-    isResetRequired = false;
   }
 
   if (

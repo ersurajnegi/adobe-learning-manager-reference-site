@@ -797,7 +797,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       if(isChildFlexLP){
         almAlert(
           true,
-          GetTranslation("alm.training.flexlp.no.support"),
+          GetTranslation("alm.training.flexlp.no.support", true),
           AlertType.error
         );
         return;

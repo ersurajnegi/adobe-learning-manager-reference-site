@@ -340,7 +340,7 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const itemClickHandler = (event: any) => {
+  const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
     if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
@@ -373,12 +373,14 @@ const PrimeModuleItem: React.FC<{
         return launchContentUrlInNewWindow(training, loResource);
       }
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
+      let isResetReattemptRequired = reattemptButtonClicked ? isResetRequired : false;
+
       launchPlayerHandler({
         id: training.id,
         moduleId: loResource.id,
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
-        isResetRequired: isResetRequired,
+        isResetRequired: isResetReattemptRequired,
       });
     }
   };
@@ -735,7 +737,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
     else {
-      itemClickHandler(event);
+      itemClickHandler(event, true);
     }
   };
 

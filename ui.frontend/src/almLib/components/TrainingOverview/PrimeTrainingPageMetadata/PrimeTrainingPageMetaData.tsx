@@ -16,6 +16,7 @@ import Clock from "@spectrum-icons/workflow/Clock";
 import ClockCheck from "@spectrum-icons/workflow/ClockCheck";
 import Download from "@spectrum-icons/workflow/Download";
 import GlobeGrid from "@spectrum-icons/workflow/GlobeGrid";
+import Layers from "@spectrum-icons/workflow/Layers";
 import Money from "@spectrum-icons/workflow/Money";
 import PinOff from "@spectrum-icons/workflow/PinOff";
 import Send from "@spectrum-icons/workflow/Send";
@@ -146,7 +147,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   selectedInstanceInfo: Object;
   isFlexible: boolean;
   areAllInstancesSelectedHandler: Function;
-  lastPlayingLoResourceId: string,
+  lastPlayingLoResourceId: string;
 }> = ({
   trainingInstance,
   skills,
@@ -171,7 +172,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setActiveExtension,
   timeBetweenAttemptEnabled,
   areAllInstancesSelectedHandler,
-  lastPlayingLoResourceId
+  lastPlayingLoResourceId,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -265,25 +266,24 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isChildFlexLP, setIsChildFlexLP] = useState(false);
   const [isTrainingFlexLP, setIsTrainingFlexLP] = useState(false);
 
-  useEffect(()=>{
+  useEffect(() => {
     const childIsFlexLP = findFlexlpInsideLP(training);
-    if(childIsFlexLP){
+    if (childIsFlexLP) {
       setIsChildFlexLP(true);
       setIsTrainingFlexLP(true);
-    }
-    else if (isFlexible) {
+    } else if (isFlexible) {
       setIsTrainingFlexLP(true);
     }
-  },[])
+  }, []);
 
   // Enrolled courses inside flex lp, for which instance not selected
-  const courseInstanceNotSelected = primaryEnrollment && !primaryEnrollment.loInstance;
+  const courseInstanceNotSelected =
+    primaryEnrollment && !primaryEnrollment.loInstance;
 
   const action: string = useMemo(() => {
-    if(courseInstanceNotSelected){
+    if (courseInstanceNotSelected) {
       return "start";
-    }
-    else if (enrollment) {
+    } else if (enrollment) {
       if (enrollment.state === PENDING_APPROVAL) {
         return "pendingApproval";
       } else if (enrollment.state === PENDING_ACCEPTANCE) {
@@ -375,7 +375,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       isEnrollingToWaitlisted) ||
     (!isInstanceSwitchEnabled &&
       !isMultiEnrollmentEnabled &&
-      primaryEnrollment && primaryEnrollment.loInstance &&
+      primaryEnrollment &&
+      primaryEnrollment.loInstance &&
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval ||
@@ -478,13 +479,13 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const instanceUpdateClickHandler = () => {
     const instanceEnrollmentList = isTrainingFlexLP
-    ? { enroll: flexLp() }
-    : {
-        enroll: {
-          [training.id]: trainingInstance.id,
-        },
-      };
-    
+      ? { enroll: flexLp() }
+      : {
+          enroll: {
+            [training.id]: trainingInstance.id,
+          },
+        };
+
     updateEnrollmentHandler({
       enrollmentId: primaryEnrollment.id,
       instanceEnrollList: instanceEnrollmentList,
@@ -518,7 +519,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         ) {
           return;
         }
-        if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+        if (
+          checkIfLinkedInLearningCourse(training) &&
+          getALMConfig().handleLinkedInContentExternally
+        ) {
           return launchContentUrlInNewWindow(training, coreContentModules[0]);
         }
         playerHandler(newEnrollment);
@@ -566,18 +570,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
-  const getAllCoursesInsideFlexLP = (subLOsInsideLP: PrimeLearningObject[])=>{
-
+  const getAllCoursesInsideFlexLP = (subLOsInsideLP: PrimeLearningObject[]) => {
     let allCourses: PrimeLearningObject[] = [];
     subLOsInsideLP.forEach((lo) => {
       if (lo.loType === LEARNING_PROGRAM && lo.instances[0].isFlexible) {
         allCourses.push(...findCoursesInsideFlexLP(lo));
-      } else if(lo.loType === COURSE){
+      } else if (lo.loType === COURSE) {
         allCourses.push(lo);
       }
     });
     return allCourses;
-  }
+  };
 
   function dialogBoxMessageHandler() {
     return (
@@ -595,7 +598,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </p>
         <p className={styles.dialogBoxMessage}>
-        <span className={styles.warningIcon}>{Warning_ICON()}</span>
+          <span className={styles.warningIcon}>{Warning_ICON()}</span>
           {GetTranslation(
             "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage",
             true
@@ -627,11 +630,17 @@ const PrimeTrainingPageMetaData: React.FC<{
                           ]["name" as keyof typeof selectedInstanceInfo]
                         }
                       </b>
-                      <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: {
-                        selectedInstanceInfo[
-                          item.id as keyof typeof selectedInstanceInfo
-                        ]["instanceName" as keyof typeof selectedInstanceInfo]
-                      }</p>
+                      <p>
+                        {formatMessage({
+                          id: "alm.overview.flexlp.dialog.instance",
+                        })}
+                        :{" "}
+                        {
+                          selectedInstanceInfo[
+                            item.id as keyof typeof selectedInstanceInfo
+                          ]["instanceName" as keyof typeof selectedInstanceInfo]
+                        }
+                      </p>
                     </li>
                   ) : (
                     <li className={styles.courseListInFlexLp}>
@@ -639,24 +648,40 @@ const PrimeTrainingPageMetaData: React.FC<{
                       item.enrollment?.state === COMPLETED ? (
                         <p>
                           <b>{item.localizedMetadata[0].name}</b>
-                          <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: {item.enrollment.loInstance.localizedMetadata[0].name}</p>
+                          <p>
+                            {formatMessage({
+                              id: "alm.overview.flexlp.dialog.instance",
+                            })}
+                            :{" "}
+                            {
+                              item.enrollment.loInstance.localizedMetadata[0]
+                                .name
+                            }
+                          </p>
                         </p>
                       ) : (
                         <p>
                           <b>{item.localizedMetadata[0].name}</b>
-                          <p>{formatMessage({ id: "alm.overview.flexlp.dialog.instance" })}: <span className={styles.notSelected}>
-                            {formatMessage({ id: "alm.overview.flexlp.dialog.noInstanceSelected" })}
-                          </span></p>
+                          <p>
+                            {formatMessage({
+                              id: "alm.overview.flexlp.dialog.instance",
+                            })}
+                            :{" "}
+                            <span className={styles.notSelected}>
+                              {formatMessage({
+                                id: "alm.overview.flexlp.dialog.noInstanceSelected",
+                              })}
+                            </span>
+                          </p>
                         </p>
                       )}
                     </li>
                   )}
                 </React.Fragment>
               );
-    });
-  })}
-</ol>
-
+            });
+          })}
+        </ol>
       </>
     );
   }
@@ -794,7 +819,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const handleEnrollment = async () => {
     if (isTrainingFlexLP) {
-      if(isChildFlexLP){
+      if (isChildFlexLP) {
         almAlert(
           true,
           GetTranslation("alm.training.flexlp.no.support", true),
@@ -824,12 +849,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   // MQA Case
-  const lastPlayedloResource = trainingInstance?.loResources?.find((loResource)=>{
+  const lastPlayedloResource =
+    trainingInstance?.loResources?.find((loResource) => {
       return loResource.id === lastPlayingLoResourceId;
-  }) || (trainingInstance?.loResources && trainingInstance?.loResources[0]);
+    }) ||
+    (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
   let resetAttemptForFirstModule = true;
-  const infiniteAttempts = lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
+  const infiniteAttempts =
+    lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
   if (infiniteAttempts || !lastPlayedloResource?.multipleAttemptEnabled) {
     resetAttemptForFirstModule = false;
   }
@@ -837,37 +865,50 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (
     newEnrollment?: PrimeLearningObjectInstanceEnrollment
   ) => {
-    if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+    if (
+      checkIfLinkedInLearningCourse(training) &&
+      getALMConfig().handleLinkedInContentExternally
+    ) {
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
     if (isTrainingFlexLP) {
       const sectionSubLOs = sections.map((section, index) => {
         const trainingIds = section.loIds;
-      
+
         // Filter sub-LOs based on trainingIds
-        const subLOsInsideLP = training.subLOs.filter((subLO) => trainingIds.indexOf(subLO.id) !== -1);
-      
-        // Sort sub-LOs based on their order in trainingIds
-        subLOsInsideLP.sort((subLO1, subLO2) =>
-          trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
+        const subLOsInsideLP = training.subLOs.filter(
+          (subLO) => trainingIds.indexOf(subLO.id) !== -1
         );
-      
+
+        // Sort sub-LOs based on their order in trainingIds
+        subLOsInsideLP.sort(
+          (subLO1, subLO2) =>
+            trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
+        );
+
         return subLOsInsideLP;
       });
-      
-      const launchSubLO = sectionSubLOs.find(subLO => {
-        return (!subLO[0].enrollment || (subLO[0].enrollment && subLO[0].enrollment.state !== COMPLETED));
+
+      const launchSubLO = sectionSubLOs.find((subLO) => {
+        return (
+          !subLO[0].enrollment ||
+          (subLO[0].enrollment && subLO[0].enrollment.state !== COMPLETED)
+        );
       });
       const trainingId = (launchSubLO && launchSubLO[0].id) || subLOs[0].id;
-      
-      const trainingInstanceId = (Object.keys(selectedInstanceInfo).length > 0 && selectedInstanceInfo[
-        trainingId as keyof typeof selectedInstanceInfo
-      ]["instanceId" as keyof typeof selectedInstanceInfo]) || (launchSubLO && launchSubLO[0].enrollment.loInstance.id) || subLOs[0].enrollment.loInstance.id;
+
+      const trainingInstanceId =
+        (Object.keys(selectedInstanceInfo).length > 0 &&
+          selectedInstanceInfo[trainingId as keyof typeof selectedInstanceInfo][
+            "instanceId" as keyof typeof selectedInstanceInfo
+          ]) ||
+        (launchSubLO && launchSubLO[0].enrollment.loInstance.id) ||
+        subLOs[0].enrollment.loInstance.id;
 
       launchPlayerHandler({
         id: trainingId,
         moduleId: "",
-        trainingInstanceId:trainingInstanceId,
+        trainingInstanceId: trainingInstanceId,
       });
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
@@ -878,10 +919,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         moduleId: "",
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
-        isResetRequired:resetAttemptForFirstModule,
+        isResetRequired: resetAttemptForFirstModule,
       });
     } else {
-      launchPlayerHandler({isResetRequired:resetAttemptForFirstModule});
+      launchPlayerHandler({ isResetRequired: resetAttemptForFirstModule });
     }
   };
 
@@ -1259,15 +1300,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     let value = "";
     if (
       !isEnrolled ||
-      (loType !== LEARNING_PROGRAM &&
-        loType !== CERTIFICATION)
+      (loType !== LEARNING_PROGRAM && loType !== CERTIFICATION)
     ) {
       return value;
     }
-    if (
-      loType === LEARNING_PROGRAM ||
-      loType === CERTIFICATION
-    ) {
+    if (loType === LEARNING_PROGRAM || loType === CERTIFICATION) {
       const totalCount = subLOs?.length || 0;
       let completionCount = 0;
       subLOs?.forEach((lo) => {
@@ -1360,9 +1397,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const instanceNotSelectedInfoText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
       <span className={styles.warningIcon}>{Warning_ICON()}</span>
-      <span>{GetTranslation(`alm.overview.flexlp.course.instance.not.selected`,true)}</span>
-  </p>
-  )
+      <span>
+        {GetTranslation(
+          `alm.overview.flexlp.course.instance.not.selected`,
+          true
+        )}
+      </span>
+    </p>
+  );
 
   const navigateToEnrolledInstance = (
     <a
@@ -1390,12 +1432,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const showEnrollmentInfoText = () => {
-    if(courseInstanceNotSelected){
-      return (
-        <>{instanceNotSelectedInfoText}</>
-      )
-    }
-    else if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
+    if (courseInstanceNotSelected) {
+      return <>{instanceNotSelectedInfoText}</>;
+    } else if (isPendingApproval && enrollment?.state !== PENDING_APPROVAL) {
       return (
         <>
           {pendingApprovalText}
@@ -1494,7 +1533,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       (action === "start" &&
         (isFirstModuleCrOrVc() ||
-          !arePrerequisiteEnforcedAndCompleted(training)) || courseInstanceNotSelected) ||
+          !arePrerequisiteEnforcedAndCompleted(training))) ||
+      courseInstanceNotSelected ||
       timeBetweenAttemptEnabled
     );
   };
@@ -1992,7 +2032,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               aria-hidden="true"
               className={styles.sendIcon + " " + styles.extensionIcon}
             >
-              {Extension_SVG()}
+              <Layers />
             </span>
             <div className={styles.innerContainer}>
               <label className={styles.label}>

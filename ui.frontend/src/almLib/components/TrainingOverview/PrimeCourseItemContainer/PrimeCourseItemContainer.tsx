@@ -112,7 +112,7 @@ const PrimeCourseItemContainer: React.FC<{
     if (training.instances && training.instances.length) {
       Promise.all(
         training.instances.map(async (instance) => {
-          if(instance.state !== RETIRED){
+          if(instance.state !== RETIRED || (instance.state=== RETIRED && instance.enrollment)){
             let item: any = {};
             item.id = instance.id;
             item.name = getPreferredLocalizedMetadata(
@@ -308,7 +308,7 @@ const PrimeCourseItemContainer: React.FC<{
                   {/* can check via flexLp */}
                   {state !== COMPLETED ? (
                     <>
-                      {isEnrolled ? (
+                      {isEnrolled && isParentLOEnrolled ? (
                         training.enrollment.loInstance ? (
                           <Picker
                             UNSAFE_className={styles.picker}

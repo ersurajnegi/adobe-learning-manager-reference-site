@@ -644,8 +644,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                     </li>
                   ) : (
                     <li className={styles.courseListInFlexLp}>
-                      {(item.enrollment && training.enrollment) ||
-                      item.enrollment?.state === COMPLETED ? (
+                      {((item.enrollment && training.enrollment && item.enrollment.loInstance ) ||
+                      item.enrollment?.state === COMPLETED && item.enrollment.loInstance) ? (
                         <p>
                           <b>{item.localizedMetadata[0].name}</b>
                           <p>
@@ -888,22 +888,23 @@ const PrimeTrainingPageMetaData: React.FC<{
 
         return subLOsInsideLP;
       });
+      
+      let launchSubLO;
+      for (const subLO of sectionSubLOs[0]) {
+        if (
+          subLO.enrollment &&
+          subLO.enrollment.loInstance
+        ) {
+          launchSubLO = subLO;
+          break;
+        }
+      }
 
-      const launchSubLO = sectionSubLOs.find((subLO) => {
-        return (
-          !subLO[0].enrollment ||
-          (subLO[0].enrollment && subLO[0].enrollment.state !== COMPLETED)
-        );
-      });
-      const trainingId = (launchSubLO && launchSubLO[0].id) || subLOs[0].id;
-
-      const trainingInstanceId =
-        (Object.keys(selectedInstanceInfo).length > 0 &&
-          selectedInstanceInfo[trainingId as keyof typeof selectedInstanceInfo][
-            "instanceId" as keyof typeof selectedInstanceInfo
-          ]) ||
-        (launchSubLO && launchSubLO[0].enrollment.loInstance.id) ||
-        subLOs[0].enrollment.loInstance.id;
+      const trainingId = (launchSubLO && launchSubLO.id) || subLOs[0].id;
+      
+      const trainingInstanceId = (Object.keys(selectedInstanceInfo).length > 0 && selectedInstanceInfo[
+        trainingId as keyof typeof selectedInstanceInfo
+      ]["instanceId" as keyof typeof selectedInstanceInfo]) || (launchSubLO && launchSubLO.enrollment.loInstance.id) || subLOs[0].enrollment.loInstance.id;
 
       launchPlayerHandler({
         id: trainingId,

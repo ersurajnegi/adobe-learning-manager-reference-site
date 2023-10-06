@@ -84,9 +84,7 @@ governing permissions and limitations under the License.
 .sendIcon {
   margin-top: 8px;
 }
-.extensionIcon svg{
-  stroke-width: 1;
-}
+
 
 .icon,
 .instanceIcon {

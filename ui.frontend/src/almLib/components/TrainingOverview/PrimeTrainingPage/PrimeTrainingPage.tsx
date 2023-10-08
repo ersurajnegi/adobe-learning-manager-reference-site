@@ -516,7 +516,7 @@ const PrimeTrainingPage = (props: any) => {
             return subLO.id === id;
         });
   
-        if(subLo?.enrollment && subLo.enrollment.state!=COMPLETED){
+        if(subLo?.enrollment && subLo.enrollment.state!=COMPLETED && subLo.enrollment.loInstance){
           return true;
         }
   

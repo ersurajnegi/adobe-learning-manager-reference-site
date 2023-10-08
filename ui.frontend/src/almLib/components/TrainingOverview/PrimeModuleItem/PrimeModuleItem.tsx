@@ -362,7 +362,7 @@ const PrimeModuleItem: React.FC<{
     }
 
     // Case when module is completed
-    if (moduleStopOnSuccessfulComplete()) {
+    if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {
       return;
     }
     if (

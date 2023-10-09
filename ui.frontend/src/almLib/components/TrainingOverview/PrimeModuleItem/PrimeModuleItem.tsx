@@ -373,7 +373,10 @@ const PrimeModuleItem: React.FC<{
         return launchContentUrlInNewWindow(training, loResource);
       }
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-      let isResetReattemptRequired = reattemptButtonClicked ? isResetRequired : false;
+      const isResetReattemptRequired =
+      reattemptButtonClicked
+        ? isResetRequired
+        : !loResource.learnerAttemptInfo && !infiniteAttempts;
 
       launchPlayerHandler({
         id: training.id,

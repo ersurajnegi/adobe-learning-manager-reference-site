@@ -122,7 +122,7 @@ const PrimeLPItemContainer: React.FC<{
           lo.id as keyof typeof selectedInstanceInfo
         ] as any
       )) {
-        if (lo.enrollment && lo.enrollment.loInstance && isFlexLP()) {
+        if (lo.enrollment && lo.enrollment.loInstance && isFlexLP() && isParentLOEnrolled) {
           let moduleResources = filterLoReourcesBasedOnResourceType(
             lo.enrollment.loInstance,
             CONTENT

@@ -101,15 +101,18 @@ export const useTrainingPage = (
       contentModuleDuration: number,
       isCompleted= false,
     ) => {
-      const temporary = { ...selectedInstanceInfo };
-      temporary[courseId] = {
-        instanceId: selectedInstanceId,
-        name: courseName,
-        isbuttonChange: isbuttonChange,
-        instanceName: instanceName,
-        courseDuration: contentModuleDuration,
-      };
-      setSelectedInstanceInfo({ ...temporary });
+      setSelectedInstanceInfo((prevSelectedInstanceInfo: any) => {
+        return {
+          ...prevSelectedInstanceInfo,
+          [courseId]: {
+            instanceId: selectedInstanceId,
+            name: courseName,
+            isbuttonChange: isbuttonChange,
+            instanceName: instanceName,
+            courseDuration: contentModuleDuration,
+          },
+        };
+      });
 
       if(isCompleted){
         // Initialisation - checking completed lists

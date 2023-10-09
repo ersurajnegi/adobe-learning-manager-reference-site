@@ -262,6 +262,7 @@ const PrimeCourseItemContainer: React.FC<{
       ] as any)
     ) {
       setShowModule("");
+      setIsCollapsed(true);
     }
   }, [training.enrollment]);
 
@@ -431,10 +432,7 @@ const PrimeCourseItemContainer: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             />
           ) : null}
-          {(!isFlexible ||
-            showModule ||
-            isParentLOEnrolled ||
-            state === COMPLETED) && (
+          {(!isFlexible || showModule!=="" || getSelectedKey()!=="") && (
             <div className={styles.collapsibleContainer}>
               <Button variant="overBackground" isQuiet onPress={clickHandler}>
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}

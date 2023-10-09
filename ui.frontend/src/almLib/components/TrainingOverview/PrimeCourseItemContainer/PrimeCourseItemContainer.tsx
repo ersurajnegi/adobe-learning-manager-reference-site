@@ -268,7 +268,7 @@ const PrimeCourseItemContainer: React.FC<{
 
   const getSelectedKey = () => {
     return (
-      isParentLOEnrolled && (
+      (
         selectedInstanceInfo![
           training?.id as keyof typeof selectedInstanceInfo
         ] as any

@@ -1159,11 +1159,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         { training: GetTranslation(`alm.training.${loType}`, true) }
       )}
     </p>
-  ) : (
-    ""
-  );
-
-  const instanceSelectionRequiredForPurchase = isTrainingFlexLP && courseIdList.length === 0 ? (
+  ) : isTrainingFlexLP && courseIdList.length === 0 ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>
       {formatMessage(
         {
@@ -1629,7 +1625,6 @@ const PrimeTrainingPageMetaData: React.FC<{
               >
                 {actionText}
               </button>
-              {instanceSelectionRequiredForPurchase}
               {trainingNotAvailableForPurchaseText}
               {enrollmentDeadlinePassedText}
               {seatsAvailableText}

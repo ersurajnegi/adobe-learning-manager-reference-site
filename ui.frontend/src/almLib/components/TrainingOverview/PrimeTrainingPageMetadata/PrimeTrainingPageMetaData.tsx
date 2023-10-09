@@ -1163,6 +1163,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     ""
   );
 
+  const instanceSelectionRequiredForPurchase = isTrainingFlexLP && courseIdList.length === 0 ? (
+    <p className={`${styles.label} ${styles.centerAlign}`}>
+      {formatMessage(
+        {
+          id: "alm.flexlp.addToCart",
+        },
+      )}
+    </p>
+    ):(
+      ""
+    );
+
   const enrollmentDeadlinePassedText = hasEnrollmentDeadlinePassed ? (
     <p className={`${styles.errorText} ${styles.centerAlign}`}>
       {formatMessage({
@@ -1611,11 +1623,13 @@ const PrimeTrainingPageMetaData: React.FC<{
                 disabled={
                   !isTrainingSynced ||
                   !isSeatAvailable ||
-                  hasEnrollmentDeadlinePassed
+                  hasEnrollmentDeadlinePassed ||
+                  (isTrainingFlexLP && courseIdList.length === 0)
                 }
               >
                 {actionText}
               </button>
+              {instanceSelectionRequiredForPurchase}
               {trainingNotAvailableForPurchaseText}
               {enrollmentDeadlinePassedText}
               {seatsAvailableText}

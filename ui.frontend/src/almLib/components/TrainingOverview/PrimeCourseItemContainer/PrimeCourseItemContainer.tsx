@@ -248,6 +248,10 @@ const PrimeCourseItemContainer: React.FC<{
         true
       );
     }
+
+    if(isParentLOEnrolled && training.enrollment && training.enrollment.loInstance){
+      setIsCollapsed(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -263,7 +267,7 @@ const PrimeCourseItemContainer: React.FC<{
 
   const getSelectedKey = () => {
     return (
-      (
+      isParentLOEnrolled && (
         selectedInstanceInfo![
           training?.id as keyof typeof selectedInstanceInfo
         ] as any

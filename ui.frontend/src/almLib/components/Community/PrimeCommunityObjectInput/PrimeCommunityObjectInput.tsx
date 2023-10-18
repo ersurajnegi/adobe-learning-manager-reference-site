@@ -97,6 +97,19 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     }
   }, [props.defaultValue]);
 
+  const tooltipPlaceholder = "Please enter a link"; 
+  useEffect(() => {
+    document.addEventListener("click", function() {
+      const tooltipDiv = document.querySelector('.ql-tooltip[data-mode="link"]');
+      if (tooltipDiv) {
+          const inputElement = tooltipDiv.querySelector('input[data-link]');
+          if (inputElement && inputElement.getAttribute("placeholder")!== tooltipPlaceholder) {
+              inputElement.setAttribute("placeholder", tooltipPlaceholder);
+          }
+      }
+  });
+  })
+
   const handleEditorTextChange = (value: string) => {
     const charCount = stripHtmlTags(value).length;
     if (charCount <= objectTextLimit) {

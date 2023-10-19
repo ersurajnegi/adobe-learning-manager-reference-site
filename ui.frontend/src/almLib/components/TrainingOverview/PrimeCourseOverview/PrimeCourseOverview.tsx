@@ -129,7 +129,7 @@ const PrimeCourseOverview: React.FC<{
   }, [locale, preWorkResources]);
 
   const showTestout = testOutResources?.length !== 0;
-  const showTabs = showTestout || showNotes;
+  const showTabs = isPartOfLP ? false : showTestout || showNotes;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
   const filterNotesByModuleName = (notesList: PrimeNote[]) => {
     const notesbyModuleId = notesList.reduce(function (

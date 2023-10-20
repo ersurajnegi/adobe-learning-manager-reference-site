@@ -30,13 +30,6 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
       const primeBaseURL = window.ALM.ALMConfig["almBaseURL"];
       
       let primeApiURL = "";
-      // proxy primeApiURL to the AEM
-      // if (isProxyEnabled()) {
-      //   const aemBaseURL = window.location.origin;
-      //   primeApiURL = `${aemBaseURL}/primeapi/v2/`;
-      // } else {
-      //   primeApiURL = `${primeBaseURL}/primeapi/v2/`;
-      // }
 
       primeApiURL = `${primeBaseURL}/primeapi/v2/`;
 
@@ -214,6 +207,9 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   const isProfilePage = () =>
     window.location.pathname.includes(window.ALM.getALMConfig().profilePath);
 
+  const isExtensionAllowed = (extension) => {
+    return Boolean(extension);
+  };
   init();
 
   window.ALM.getALMConfig = getALMConfig;
@@ -231,7 +227,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   window.ALM.navigateToCommerceCartPage = navigateToCommerceCartPage;
   window.ALM.navigateToProfilePage = navigateToProfilePage;
   window.ALM.navigateToSignOutPage = navigateToSignOutPage;
-  window.ALM.navigateToCatalogPageFromCategory = navigateToCatalogPageFromCategory;
+  window.ALM.navigateToCatalogPageFromCategory =
+    navigateToCatalogPageFromCategory;
   window.ALM.navigateToCatalogPageForStates = navigateToCatalogPageForStates;
   window.ALM.updateCart = updateCart;
   window.ALM.isProxyEnabled = isProxyEnabled;
@@ -244,5 +241,6 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   window.ALM.isBoardDetailsPage = isBoardDetailsPage;
   window.ALM.isBoardsPage = isBoardsPage;
   window.ALM.isProfilePage = isProfilePage;
+  window.ALM.isExtensionAllowed = isExtensionAllowed;
   
 })(window, document, Granite, jQuery);

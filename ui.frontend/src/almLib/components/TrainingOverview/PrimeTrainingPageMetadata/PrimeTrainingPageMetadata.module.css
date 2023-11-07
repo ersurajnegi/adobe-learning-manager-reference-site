@@ -152,12 +152,15 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-600);
   padding-top: 5px;
 }
-.subtleText {
+.subtleText, .skillText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-nc5);
   overflow: hidden;
   padding-bottom: 5px;
   font-family: "source-sans-pro";
+}
+.skillText {
+  word-break: break-word;
 }
 .authorContainer {
   display: flex;

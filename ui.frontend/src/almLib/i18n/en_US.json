@@ -58,7 +58,7 @@
   "alm.catalog.filter": "Filter",
   "alm.catalog.filters": "Filters",
   "alm.instance.header.course.multienroll.label": "The ||COURSE|| ${x} has following ||COURSE|| |||INSTANCE|||. To retake this ||COURSE||, enroll on any available ||INSTANCE|| below.",
-  "alm.instance.switch.header.course.label": "The ||COURSE|| ${x}, has following ||COURSE|| |||INSTANCES|||. Click on 'View' to see further details. To switch to an alternate ||INSTANCE||, enroll to any available ||INSTANCE|| below.",
+  "alm.instance.switch.header.course.label": "The ||COURSE|| ${x}, has following ||COURSE|| |||INSTANCE|||. Click on 'View' to see further details. To switch to an alternate ||INSTANCE||, enroll to any available ||INSTANCE|| below.",
   "alm.instance.header.course.label": "The ||COURSE|| ${x}, has following ||COURSE|| variations. Click on 'View' to see further details.",
   "alm.instance.header.learningProgram.label": "The ||LEARNING_PATH|| ${x}, has following ||LEARNING_PATH|| variations. Click on 'View' to see further details.",
   "alm.instance.header.certification.label": "The ||CERTIFICATION|| ${x}, has following ||CERTIFICATION|| variations. Click on 'View' to see further details.",

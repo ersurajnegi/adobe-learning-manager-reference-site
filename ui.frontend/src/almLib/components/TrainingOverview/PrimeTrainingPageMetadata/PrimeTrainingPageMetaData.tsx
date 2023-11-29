@@ -631,9 +631,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                         }
                       </b>
                       <p>
-                        {formatMessage({
-                          id: "alm.overview.flexlp.dialog.instance",
-                        })}
+                        {GetTranslation("alm.overview.flexlp.dialog.instance", true)
+                        }
                         :{" "}
                         {
                           selectedInstanceInfo[
@@ -733,9 +732,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         id: "alm.community.board.confirmationRequired",
         defaultMessage: "Confirmation Required",
       }),
-      formatMessage({
-        id: "alm.multi.enrollment.confirmation",
-      }),
+      GetTranslation("alm.multi.enrollment.confirmation", true),
       formatMessage({
         id: "alm.overview.confirm",
       }),
@@ -751,9 +748,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.update.enrollment.confirmationRequired",
       }),
-      formatMessage({
-        id: "alm.update.enrollment.confirmationInfo",
-      }),
+      GetTranslation("alm.update.enrollment.confirmationInfo", true),
       formatMessage({
         id: "alm.overview.confirm",
       }),
@@ -997,9 +992,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return (
         <div
           dangerouslySetInnerHTML={{
-            __html: formatMessage({
-              id: "alm.overview.instance.multi.unenroll.confirmation",
-            }),
+            __html: GetTranslation("alm.overview.instance.multi.unenroll.confirmation", true),
           }}
         />
       );
@@ -1161,15 +1154,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     </p>
   ) : isTrainingFlexLP && courseIdList.length === 0 ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      {formatMessage(
-        {
-          id: "alm.flexlp.addToCart",
-        },
-      )}
+      {GetTranslation("alm.flexlp.addToCart", true)}
     </p>
-    ):(
-      ""
-    );
+  ) : (
+    ""
+  );
 
   const enrollmentDeadlinePassedText = hasEnrollmentDeadlinePassed ? (
     <p className={`${styles.errorText} ${styles.centerAlign}`}>
@@ -1434,9 +1423,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const pendingApprovalText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      {formatMessage({
-        id: "alm.overview.pending.approval",
-      })}
+      {GetTranslation("alm.overview.pending.approval", true)}
     </p>
   );
 
@@ -1492,14 +1479,23 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
         return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
       } else if (trainingInstance.state === RETIRED) {
-        return "alm.overview.manager.approval.pending.singleInstance";
+        return GetTranslation(
+          "alm.overview.manager.approval.pending.singleInstance",
+          true
+        );
       } else {
         return "alm.overview.manager.approval.pending";
       }
     } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
-      return "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance";
+      return GetTranslation(
+        "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance",
+        true
+      );
     } else if (trainingInstance.state === RETIRED) {
-      return "alm.overview.manager.approval.pending.instance.retired";
+      return GetTranslation(
+        "alm.overview.manager.approval.pending.instance.retired",
+        true
+      );
     } else {
       return "alm.overview.manager.approval.pending";
     }

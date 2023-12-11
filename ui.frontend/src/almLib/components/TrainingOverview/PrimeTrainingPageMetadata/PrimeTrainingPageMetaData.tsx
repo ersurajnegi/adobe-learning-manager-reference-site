@@ -631,8 +631,10 @@ const PrimeTrainingPageMetaData: React.FC<{
                         }
                       </b>
                       <p>
-                        {GetTranslation("alm.overview.flexlp.dialog.instance", true)
-                        }
+                        {GetTranslation(
+                          "alm.overview.flexlp.dialog.instance",
+                          true
+                        )}
                         :{" "}
                         {
                           selectedInstanceInfo[
@@ -643,14 +645,18 @@ const PrimeTrainingPageMetaData: React.FC<{
                     </li>
                   ) : (
                     <li className={styles.courseListInFlexLp}>
-                      {((item.enrollment && training.enrollment && item.enrollment.loInstance ) ||
-                      item.enrollment?.state === COMPLETED && item.enrollment.loInstance) ? (
+                      {(item.enrollment &&
+                        training.enrollment &&
+                        item.enrollment.loInstance) ||
+                      (item.enrollment?.state === COMPLETED &&
+                        item.enrollment.loInstance) ? (
                         <p>
                           <b>{item.localizedMetadata[0].name}</b>
                           <p>
-                            {formatMessage({
-                              id: "alm.overview.flexlp.dialog.instance",
-                            })}
+                            {GetTranslation(
+                              "alm.overview.flexlp.dialog.instance",
+                              true
+                            )}
                             :{" "}
                             {
                               item.enrollment.loInstance.localizedMetadata[0]
@@ -662,10 +668,10 @@ const PrimeTrainingPageMetaData: React.FC<{
                         <p>
                           <b>{item.localizedMetadata[0].name}</b>
                           <p>
-                            {formatMessage({
-                              id: "alm.overview.flexlp.dialog.instance",
-                            })}
-                            :{" "}
+                            {GetTranslation(
+                              "alm.overview.flexlp.dialog.instance",
+                              true
+                            )}:{" "}
                             <span className={styles.notSelected}>
                               {formatMessage({
                                 id: "alm.overview.flexlp.dialog.noInstanceSelected",
@@ -1382,12 +1388,9 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const enrollmentDisabledInfoText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      {formatMessage({
-        id:
-          primaryEnrollment?.state === COMPLETED
-            ? "alm.instance.completed"
-            : "alm.instance.enrolled",
-      })}
+      {primaryEnrollment?.state === COMPLETED
+        ? GetTranslation("alm.instance.completed", true)
+        : GetTranslation("alm.instance.enrolled", true)}
     </p>
   );
 

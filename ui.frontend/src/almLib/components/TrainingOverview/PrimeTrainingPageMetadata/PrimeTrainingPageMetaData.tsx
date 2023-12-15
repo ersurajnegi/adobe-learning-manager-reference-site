@@ -1389,8 +1389,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrollmentDisabledInfoText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
       {primaryEnrollment?.state === COMPLETED
-        ? GetTranslation("alm.instance.completed", true)
-        : GetTranslation("alm.instance.enrolled", true)}
+        ? GetTranslation(`alm.instance.completed`, true)
+        : GetTranslation(`alm.instance.enrolled`, true)}
     </p>
   );
 
@@ -1786,7 +1786,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 </label>
                 <label className={styles.instanceName}>
                   {isAutoInstanceEnrolled ? (
-                    GetTranslation("alm.text.autoInstance")
+                    GetTranslation(`alm.text.autoInstance`,true)
                   ) : (
                     <>
                       {trainingInstance.localizedMetadata[0].name}

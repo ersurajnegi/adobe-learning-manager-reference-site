@@ -483,6 +483,26 @@ const PrimeModuleItem: React.FC<{
     return isEnrolled && loResource.submissionEnabled;
   };
 
+  const formatChecklistStatus = (status: string) => {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  const showChecklistStatus = () => {
+    if (loResource.checklistEvaluationStatus) {
+      if (loResource.checklistEvaluationStatus === 'PENDING') {
+        return formatMessage({
+          id: "alm.overview.checklistReviewPending",
+          defaultMessage: "Reviewer evaluation is pending",
+        })
+      } else {
+        return formatMessage({
+          id: "alm.overview.checklistReviewComplete",
+          defaultMessage: "Reviewer evaluation is complete. Status -",
+        }) + ' ' + formatChecklistStatus(loResource.checklistEvaluationStatus.toLowerCase());
+      }
+    }
+  }
+
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
     switch (state) {
@@ -988,6 +1008,9 @@ const PrimeModuleItem: React.FC<{
                   getFileUploadSection(isClassroomOrVC, submissionState)}
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
+                <span className={styles.checklistStatus}>
+                  {showChecklistStatus()}
+                </span>
               </span>
               <span>{durationText}</span>
             </div>

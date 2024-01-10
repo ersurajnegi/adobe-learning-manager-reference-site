@@ -52,6 +52,10 @@ const PrimeModuleList: React.FC<{
     timeBetweenAttemptEnabled,
   } = props;
 
+  const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectResource) => {
+    return loResource.resourceSubType === 'CHECKLIST' && !loResource.isChecklistBlocking;
+  }
+
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
     index: number
@@ -87,6 +91,9 @@ const PrimeModuleList: React.FC<{
       filteredPreviousResourceGrade.length &&
       !filteredPreviousResourceGrade[0].hasPassed
     ) {
+      if (isNonBlockingChecklistModule(loResources[index - 1])) {
+        return loResources[index - 1].checklistEvaluationStatus === 'PENDING';
+      }
       return true;
     }
 

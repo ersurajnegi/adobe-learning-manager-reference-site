@@ -218,6 +218,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     </span>
   );
 
+  const isInstanceNotSelected = (
+    <div>
+      <div className={styles.selectCiMsg}>
+        {GetTranslation(`alm.training.flexlp.select.instance`, true)}
+      </div>
+      <div className={styles.scrollToSelectMsg}>
+        {GetTranslation(`alm.training.flexlp.no.instance`, true)}
+      </div>
+    </div>
+  );
+
   const isInstanceSwitchEnabled =
     training.instanceSwitchEnabled && primaryEnrollment?.state !== COMPLETED;
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
@@ -249,7 +260,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let flexLpObject = {} as any;
     for (let i = 0; i < courseIdList.length; i++) {
       flexLpObject[courseIdList[i] as keyof typeof flexLpObject] =
-        courseInfoList[i]["instanceId" as keyof typeof courseInfoList[0]];
+        courseInfoList[i]["instanceId" as keyof (typeof courseInfoList)[0]];
     }
     return flexLpObject;
   };
@@ -278,7 +289,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   // Enrolled courses inside flex lp, for which instance not selected
   const courseInstanceNotSelected =
-    primaryEnrollment && !primaryEnrollment.loInstance;
+    loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
+
+  const courseInstanceInsideFlexLPSelected =
+    isTrainingFlexLP &&
+    primaryEnrollment  &&
+    training.subLOs.some((lo) => {
+      return lo.enrollment.loInstance !== undefined;
+    });
 
   const action: string = useMemo(() => {
     if (courseInstanceNotSelected) {
@@ -1543,6 +1561,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         (isFirstModuleCrOrVc() ||
           !arePrerequisiteEnforcedAndCompleted(training))) ||
       courseInstanceNotSelected ||
+      !courseInstanceInsideFlexLPSelected ||
       timeBetweenAttemptEnabled
     );
   };
@@ -1698,6 +1717,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+
+      {!courseInstanceInsideFlexLPSelected &&
+      !updationChecker() &&
+      !courseInstanceNotSelected
+        ? isInstanceNotSelected
+        : ""}
+
       {!showPreviewButton && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle}>

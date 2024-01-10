@@ -374,6 +374,8 @@
   "alm.training.flexlp.refreshArialLabel":"Update Course List",
   "alm.training.flexlp.switch.instance":"To switch to the selected ||INSTANCE||, click Update on top",
   "alm.training.flexlp.no.support":"Enrollment is currently unavailable for this ||LEARNING_PATH||.",
+  "alm.training.flexlp.select.instance":"Select ||COURSE|| ||INSTANCE|| to start.",
+  "alm.training.flexlp.no.instance":"Scroll to each ||COURSE|| to select an ||INSTANCE||.",
   "alm.overview.flexlp.dialog.instance":"||INSTANCE||",
   "alm.overview.flexlp.dialog.noInstanceSelected":"Not Selected",
   "alm.overview.flexlp.course.instance.not.selected": "Cannot start ||COURSE|| as ||INSTANCE|| is not selected",

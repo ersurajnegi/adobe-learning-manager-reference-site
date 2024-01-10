@@ -39,6 +39,7 @@ import {
   CHANGE,
   CLASSROOM,
   ELEARNING,
+  PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
   PREVIEW,
@@ -489,7 +490,7 @@ const PrimeModuleItem: React.FC<{
 
   const showChecklistStatus = () => {
     if (loResource.checklistEvaluationStatus) {
-      if (loResource.checklistEvaluationStatus === 'PENDING') {
+      if (loResource.checklistEvaluationStatus === PENDING) {
         return formatMessage({
           id: "alm.overview.checklistReviewPending",
           defaultMessage: "Reviewer evaluation is pending",

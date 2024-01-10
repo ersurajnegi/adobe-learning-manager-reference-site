@@ -39,6 +39,7 @@ import {
   CHANGE,
   CLASSROOM,
   ELEARNING,
+  PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
   PREVIEW,
@@ -482,6 +483,26 @@ const PrimeModuleItem: React.FC<{
   const showFileSubmission = () => {
     return isEnrolled && loResource.submissionEnabled;
   };
+
+  const formatChecklistStatus = (status: string) => {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  const showChecklistStatus = () => {
+    if (loResource.checklistEvaluationStatus) {
+      if (loResource.checklistEvaluationStatus === PENDING) {
+        return formatMessage({
+          id: "alm.overview.checklistReviewPending",
+          defaultMessage: "Reviewer evaluation is pending",
+        })
+      } else {
+        return formatMessage({
+          id: "alm.overview.checklistReviewComplete",
+          defaultMessage: "Reviewer evaluation is complete. Status -",
+        }) + ' ' + formatChecklistStatus(loResource.checklistEvaluationStatus.toLowerCase());
+      }
+    }
+  }
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
@@ -988,6 +1009,9 @@ const PrimeModuleItem: React.FC<{
                   getFileUploadSection(isClassroomOrVC, submissionState)}
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
+                <span className={styles.checklistStatus}>
+                  {showChecklistStatus()}
+                </span>
               </span>
               <span>{durationText}</span>
             </div>

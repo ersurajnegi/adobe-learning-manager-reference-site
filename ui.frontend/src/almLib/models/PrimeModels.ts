@@ -485,6 +485,7 @@ export interface PrimeLearningObjectResource {
   resources: PrimeResource[];
   previewEnabled: boolean;
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
+  isChecklistBlocking: boolean;
 }
 
 export interface PrimeSessionRecordingInfo {

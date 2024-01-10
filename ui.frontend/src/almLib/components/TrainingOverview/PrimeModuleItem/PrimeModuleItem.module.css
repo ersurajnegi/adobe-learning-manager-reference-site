@@ -410,3 +410,8 @@ a.details {
 .attemptDescriptionContainer{
   position: relative;
 }
+
+.checklistStatus {
+  margin-left: 20px;
+  text-transform: capitalize;
+}

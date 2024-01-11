@@ -87,7 +87,7 @@ governing permissions and limitations under the License.
 
 .selectCiMsg,
 .scrollToSelectMsg {
-  font-size: 12px;
+  font-size: var(--prime-font-size-12);
   text-align: center;
 }
 

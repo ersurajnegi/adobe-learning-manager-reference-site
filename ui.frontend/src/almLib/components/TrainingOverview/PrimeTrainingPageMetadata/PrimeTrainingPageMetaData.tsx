@@ -292,9 +292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
 
   const courseInstanceInsideFlexLPSelected =
-    isTrainingFlexLP &&
-    primaryEnrollment  &&
-    training.subLOs.some((lo) => {
+    training.subLOs?.some((lo) => {
       return lo.enrollment.loInstance !== undefined;
     });
 
@@ -1561,7 +1559,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         (isFirstModuleCrOrVc() ||
           !arePrerequisiteEnforcedAndCompleted(training))) ||
       courseInstanceNotSelected ||
-      !courseInstanceInsideFlexLPSelected ||
+      (primaryEnrollment && isTrainingFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled
     );
   };
@@ -1718,7 +1716,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
 
-      {!courseInstanceInsideFlexLPSelected &&
+      {primaryEnrollment && isTrainingFlexLP && !courseInstanceInsideFlexLPSelected &&
       !updationChecker() &&
       !courseInstanceNotSelected
         ? isInstanceNotSelected

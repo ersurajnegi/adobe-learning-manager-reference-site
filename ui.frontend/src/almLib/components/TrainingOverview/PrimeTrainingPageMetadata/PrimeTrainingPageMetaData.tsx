@@ -293,7 +293,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const courseInstanceInsideFlexLPSelected =
     training.subLOs?.some((lo) => {
-      return lo.enrollment.loInstance !== undefined;
+      return lo.enrollment?.loInstance !== undefined;
     });
 
   const action: string = useMemo(() => {

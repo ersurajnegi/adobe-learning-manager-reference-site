@@ -15,8 +15,6 @@ import com.adobe.learning.core.services.GlobalConfigurationService;
 import com.adobe.learning.core.utils.Constants;
 import com.google.gson.JsonObject;
 import javax.servlet.Servlet;
-
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;

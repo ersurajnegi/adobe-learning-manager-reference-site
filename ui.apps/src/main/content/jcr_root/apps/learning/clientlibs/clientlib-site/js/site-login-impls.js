@@ -128,7 +128,6 @@
             const pathName = currentUrl.pathname;
             requestData["pagePath"] = pathName;
             requestData["currentUrl"] = currentUrl.href;
-            console.log(JSON.stringify(requestData))
             try {
                  const response = await this.makeAjaxRequest(REDIRECT_URL, "POST", requestData);
                  let jsonRes = JSON.parse(response.response) ;

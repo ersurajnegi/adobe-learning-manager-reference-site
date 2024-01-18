@@ -134,7 +134,7 @@
                         required="{Boolean}true"/>
                     <adminRefreshToken
                         cq:showOnCreate="{Boolean}true"
-                        granite:rel="aem-es adminTknLearnerTkn"
+                        granite:rel="aem-sites adminTknLearnerTkn"
                         jcr:primaryType="nt:unstructured"
                         sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
                         fieldDescription="Enter admin's admin scoped refresh token generated from Learning Manager account. Refer help section to learn more."

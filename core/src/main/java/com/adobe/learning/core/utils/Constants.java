@@ -59,6 +59,8 @@ public class Constants {
     public static final String CUSTOMER_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
     public static final String ADMIN_REFRESH_TOKEN = "adminRefreshToken";
+
+    public static final String PRIME_LOGIN_IMPLEMENTATION = "isALMLoginImplementation";
     static {
       MUTABLE_NAVIGATION_PATHS.put("trainingOverviewPath", "overview.html");
       MUTABLE_NAVIGATION_PATHS.put("catalogPath", "explore.html");

@@ -134,6 +134,7 @@
                  if (response && response.status==200 && jsonRes.isALMLoginImplementation === true) {
                       document.location.href = this.getCpOauthUrl()  ;
                  }
+                 await this.setAccessToken();
                  window.ALM.isALMLoggedIn = true;
                  window.ALM.getALMUser();
             } catch (error) {
@@ -160,6 +161,17 @@
             else {
                 return this.getAccessToken() ? true : false;
             }
+        }
+
+        async setAccessToken () {
+        try {
+              const resp = await this.makeAjaxRequest(PROXY_ALM_LOGIN_URL, "POST", {});
+              if (resp && resp.response && resp.status === 200)  {
+                  window.ALM.almAccessToken = resp.response.access_token;
+              } } catch (error) {
+                  console.error("Error in checking logged in");
+                  window.ALM.almAccessToken = "";
+              }
         }
 
         async handlePrimeLogIn() {

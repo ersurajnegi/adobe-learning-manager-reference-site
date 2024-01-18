@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 
 package com.adobe.learning.core.servlets;
+import com.adobe.learning.core.utils.Constants;
 import com.google.gson.JsonObject;
 import javax.servlet.Servlet;
 import javax.servlet.http.HttpServletResponse;
@@ -41,7 +42,7 @@ public class AlmAdminRefreshTokenLoginServlet extends SlingAllMethodsServlet {
     protected  void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) {
         try {
             JsonObject responseObject  = new JsonObject();
-            responseObject.addProperty("isALMLoginImplementation",true);
+            responseObject.addProperty(Constants.Config.PRIME_LOGIN_IMPLEMENTATION,true);
             response.getWriter().write(responseObject.toString());
             response.setStatus(HttpServletResponse.SC_OK);
         }

@@ -65,8 +65,8 @@ governing permissions and limitations under the License.
       if(usageOption === "aem-sites")
       {
           $(".adminTknLearnerTkn").attr("hidden",'');
-          $(".adminTknLearnerTkn").attr("disabled",'');
           $(".adminTknLearnerTkn").closest("div.coral-Form-fieldwrapper").attr("hidden",'');
+          $(".adminTknLearnerTkn").attr("disabled",'');
       }
     });
 

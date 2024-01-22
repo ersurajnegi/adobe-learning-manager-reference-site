@@ -89,13 +89,16 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
               ? "false"
                   .equals(jsonConfigs.get(Constants.Config.NOT_STORE_TOKEN_IN_COOKIE).getAsString())
               : true;
+      boolean useAdminRefreshToken =
+              jsonConfigs.get(Constants.Config.USE_ADMIN_RT_TO_LEARNER_AT) != null &&
+                     jsonConfigs.get(Constants.Config.USE_ADMIN_RT_TO_LEARNER_AT).getAsBoolean() ;
       String mode = request.getParameter("mode");
 
       if (AUTHOR_MODE.equals(mode)) {
         String refreshToken = "";
         String usageType = jsonConfigs.get(Constants.Config.USAGE_TYPE_NAME).getAsString();
         if (Constants.Config.SITES_USAGE.equals(usageType)) {
-          refreshToken =
+          refreshToken = useAdminRefreshToken ? jsonConfigs.get(Constants.Config.ADMIN_REFRESH_TOKEN).getAsString() :
               jsonConfigs.get(Constants.Config.SITES_AUTHOR_REFRESH_TOKEN_NAME).getAsString();
         } else {
           refreshToken =

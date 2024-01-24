@@ -87,7 +87,6 @@ import { RadioGroup, Radio } from "@adobe/react-spectrum";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
-  const { account } = useAccount();
   let trainingOverviewPath = config.trainingOverviewPath;
 
   let pathParams = getPathParams(trainingOverviewPath, [

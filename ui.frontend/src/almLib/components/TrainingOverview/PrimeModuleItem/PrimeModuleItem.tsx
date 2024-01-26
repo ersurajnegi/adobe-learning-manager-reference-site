@@ -61,7 +61,11 @@ import {
   getEnrollment,
   useResource,
 } from "../../../utils/hooks";
-import { checkIfLinkedInLearningCourse, getALMConfig, launchContentUrlInNewWindow } from "../../../utils/global";
+import {
+  checkIfLinkedInLearningCourse,
+  getALMConfig,
+  launchContentUrlInNewWindow,
+} from "../../../utils/global";
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -97,6 +101,8 @@ import {
 } from "../../../utils/uploadUtils";
 import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
+import { ALMTooltip } from "../../Common/ALMTooltip";
+import { useAccount } from "../../../hooks";
 interface ActionMap {
   Classroom: string;
 }
@@ -150,7 +156,7 @@ const PrimeModuleItem: React.FC<{
   const { formatMessage, locale } = useIntl();
 
   const [almAlert] = useAlert();
-
+  const { account } = useAccount();
   const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
@@ -289,8 +295,7 @@ const PrimeModuleItem: React.FC<{
         timeBetweenAttempts
       ) {
         timeComparison();
-      }
-      else{
+      } else {
         setTimeBetweenAttemptEnabled(false);
       }
     }
@@ -375,12 +380,14 @@ const PrimeModuleItem: React.FC<{
       (isEnrolled && !isClassroomOrVC) ||
       (isModulePreviewAble && isPrimeUserLoggedIn)
     ) {
-      if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
+      if (
+        checkIfLinkedInLearningCourse(training) &&
+        getALMConfig().handleLinkedInContentExternally
+      ) {
         return launchContentUrlInNewWindow(training, loResource);
       }
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-      const isResetReattemptRequired =
-      reattemptButtonClicked
+      const isResetReattemptRequired = reattemptButtonClicked
         ? isResetRequired
         : !loResource.learnerAttemptInfo && !infiniteAttempts;
 
@@ -480,9 +487,27 @@ const PrimeModuleItem: React.FC<{
   };
 
   const getSubmissionFileName = (url: any) => {
-    const urlWithoutParams = url?.split("?")[0];
-    let urlParts = urlWithoutParams?.split("/");
-    return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : "";
+    let fileUrl = url;
+    let fileNameToReturn = "";
+    if (fileUrl) {
+      let dummyUrl = new URL(fileUrl);
+      fileUrl = `${dummyUrl.origin}${dummyUrl.pathname}`;
+      // Extract filename from the URL
+      let fileNameWithExtension = decodeURI(fileUrl).substring(
+        fileUrl.lastIndexOf("/") + 1
+      );
+      if (fileNameWithExtension.length <= 15) {
+        return fileNameWithExtension;
+      }
+      let lastDotIndex = fileNameWithExtension.lastIndexOf(".");
+      let fileName = fileNameWithExtension.substring(0, lastDotIndex);
+      let extension = fileNameWithExtension.substring(lastDotIndex - 1);
+      // Trim filename to 15 characters
+      let trimmedFilename = fileName.substring(0, 15);
+      // Concatenate trimmed filename and extension
+      fileNameToReturn = trimmedFilename + "..." + extension;
+    }
+    return fileNameToReturn;
   };
 
   const showFileSubmission = () => {
@@ -491,7 +516,7 @@ const PrimeModuleItem: React.FC<{
 
   const formatChecklistStatus = (status: string) => {
     return status.charAt(0).toUpperCase() + status.slice(1);
-  }
+  };
 
   const isChecklistPassed = () => {
     return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === PASSED;
@@ -511,7 +536,7 @@ const PrimeModuleItem: React.FC<{
         return formatMessage({
           id: "alm.overview.checklistReviewPending",
           defaultMessage: "Reviewer evaluation is pending",
-        })
+        });
       } else {
         return (
           <span className={isChecklistPassed() ? styles.passStatus : styles.failStatus}>
@@ -525,10 +550,36 @@ const PrimeModuleItem: React.FC<{
         )
       }
     }
-  }
+  };
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
+    let fileNotAccessibleHtml;
+    if (loResource.isExpiredSubmission) {
+      fileNotAccessibleHtml = (
+        <>
+          <span className={styles.fileNotAccessible}>
+            {formatMessage({
+              id: "alm.overview.document.not.accessible.note",
+              defaultMessage: "Not Accessible",
+            })}
+          </span>
+          <span className={styles.fileNotAccessibleIcon}>
+            <ALMTooltip
+              message={formatMessage(
+                {
+                  id: "alm.overview.document.not.accessible.disclaimer",
+                  defaultMessage: `Document is not accessible after ${account.expireSubmissionDuration} days from last submission date`,
+                },
+                {
+                  days: account.expireSubmissionDuration,
+                }
+              )}
+            ></ALMTooltip>
+          </span>
+        </>
+      );
+    }
     switch (state) {
       case REJECTED:
         return (
@@ -538,8 +589,12 @@ const PrimeModuleItem: React.FC<{
                 id: "alm.overview.rejected.label",
                 defaultMessage: "Submission Rejected",
               })}
+              :{" "}
             </span>
-            : {getUploadedFileSection(hasSession, allowFileUpdate)}
+
+            {loResource.isExpiredSubmission
+              ? fileNotAccessibleHtml
+              : getUploadedFileSection(hasSession, allowFileUpdate)}
           </span>
         );
 
@@ -551,8 +606,12 @@ const PrimeModuleItem: React.FC<{
                 id: "alm.overview.submissionAwaitingApproval.label",
                 defaultMessage: "Submission Awaiting Approval",
               })}
+              :{" "}
             </span>
-            : {getUploadedFileSection(hasSession, allowFileUpdate)}
+
+            {loResource.isExpiredSubmission
+              ? fileNotAccessibleHtml
+              : getUploadedFileSection(hasSession, allowFileUpdate)}
           </span>
         );
       case APPROVED:
@@ -563,8 +622,12 @@ const PrimeModuleItem: React.FC<{
                 id: "alm.overview.approved.label",
                 defaultMessage: "Submission Approved",
               })}
+              :{" "}
             </span>
-            : {getUploadedFileSection(hasSession, !allowFileUpdate)}
+
+            {loResource.isExpiredSubmission
+              ? fileNotAccessibleHtml
+              : getUploadedFileSection(hasSession, !allowFileUpdate)}
           </span>
         );
       case PENDING_SUBMISSION:
@@ -575,7 +638,10 @@ const PrimeModuleItem: React.FC<{
               id: "alm.overview.submissionPending.label",
               defaultMessage: "Submission Pending",
             })}
-            : {getUploadFileSection(hasSession)}
+            :{" "}
+            {loResource.isExpiredSubmission
+              ? fileNotAccessibleHtml
+              : getUploadFileSection(hasSession)}
           </span>
         );
     }
@@ -781,8 +847,7 @@ const PrimeModuleItem: React.FC<{
         GetTranslation("alm.mqa.module.locked.message"),
         AlertType.error
       );
-    }
-    else {
+    } else {
       itemClickHandler(event, true);
     }
   };

@@ -57,6 +57,7 @@ export interface PrimeAccount {
   uiLocales: PrimeLocalizationMetadata[];
   enableECommerce: boolean;
   extensions: PrimeExtension[];
+  expireSubmissionDuration?: number;
 }
 
 export interface PrimeAccountTerminology {
@@ -486,6 +487,7 @@ export interface PrimeLearningObjectResource {
   previewEnabled: boolean;
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
   isChecklistBlocking: boolean;
+  isExpiredSubmission?: boolean;
 }
 
 export interface PrimeSessionRecordingInfo {

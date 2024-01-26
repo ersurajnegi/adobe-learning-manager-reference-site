@@ -376,6 +376,8 @@
   "alm.training.flexlp.refreshArialLabel": "Update Course List",
   "alm.training.flexlp.switch.instance": "To switch to the selected ||INSTANCE||, click Update on top",
   "alm.training.flexlp.no.support": "Enrollment is currently unavailable for this ||LEARNING_PATH||.",
+  "alm.training.flexlp.select.instance": "Select ||COURSE|| ||INSTANCE|| to start.",
+  "alm.training.flexlp.no.instance": "Scroll to each ||COURSE|| to select an ||INSTANCE||.",
   "alm.overview.flexlp.dialog.instance": "||INSTANCE||",
   "alm.overview.flexlp.dialog.noInstanceSelected": "Not Selected",
   "alm.overview.flexlp.course.instance.not.selected": "Cannot start ||COURSE|| as ||INSTANCE|| is not selected",
@@ -457,5 +459,7 @@
   "native.extension.enrollment.failed.custom.message": "The following response was received:<br>\"<strong>${x}.</strong>\" <br>",
   "native.extension.enrollment.failed.message": "Please try again after some time.",
   "alm.overview.checklistReviewPending": "Reviewer evaluation is pending",
-  "alm.overview.checklistReviewComplete": "Reviewer evaluation is complete. Status -"
+  "alm.overview.checklistReviewComplete": "Reviewer evaluation is complete. Status -",
+  "alm.overview.document.not.accessible.disclaimer": "Document is not accessible after {days} days from last submission date",
+  "alm.overview.document.not.accessible.note": "Not Accessible"
 }

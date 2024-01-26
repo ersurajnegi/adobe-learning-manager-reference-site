@@ -259,6 +259,10 @@ a.details {
     display: block;
   }
 }
+.fileNotAccessible{
+  color: var(--prime-color-nc5);
+}
+
 
 .fileSubmissionContainer {
   text-transform: none;

@@ -412,6 +412,38 @@ a.details {
 }
 
 .checklistStatus {
-  margin-left: 20px;
+  margin-left: 5px;
   text-transform: capitalize;
+}
+
+.passStatusIcon {
+  fill: var(--prime-success-color);
+}
+
+.failStatusIcon {
+  fill: var(--prime-error-color);
+}
+
+.passStatusIcon,
+.failStatusIcon {
+  width: 10px !important;
+  display: flex;
+  margin: 1px 5px;
+}
+
+.passStatus {
+  color: var(--prime-success-color);
+}
+
+.failStatus {
+  color: var(--prime-error-color);
+}
+
+.passStatus, 
+.failStatus {
+  display: flex;
+}
+
+.checklistFailInfo {
+  font-size: 12px;
 }

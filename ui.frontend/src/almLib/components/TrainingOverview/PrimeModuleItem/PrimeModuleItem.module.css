@@ -420,21 +420,6 @@ a.details {
   text-transform: capitalize;
 }
 
-.passStatusIcon {
-  fill: var(--prime-success-color);
-}
-
-.failStatusIcon {
-  fill: var(--prime-error-color);
-}
-
-.passStatusIcon,
-.failStatusIcon {
-  width: 10px !important;
-  display: flex;
-  margin: 1px 5px;
-}
-
 .passStatus {
   color: var(--prime-success-color);
 }
@@ -446,6 +431,9 @@ a.details {
 .passStatus, 
 .failStatus {
   display: flex;
+  margin-left: 5px;
+  font-weight: 600;
+  font-size: 13px;
 }
 
 .checklistFailInfo {

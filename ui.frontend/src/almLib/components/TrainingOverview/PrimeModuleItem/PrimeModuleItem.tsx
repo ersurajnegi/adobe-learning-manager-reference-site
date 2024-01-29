@@ -78,7 +78,6 @@ import {
   QUIZ_SVG,
   SCORM_SVG,
   SOCIAL_CANCEL_SVG,
-  STATUS_ICON,
   VIDEO_SVG,
   VIRTUAL_CLASSROOM_SVG,
   XLS_SVG,
@@ -406,9 +405,13 @@ const PrimeModuleItem: React.FC<{
     }
   };
 
+  const capitalizeFirstChar = (value: string) => {
+    return value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
+  }
+
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(`${loResource.resourceSubType !== CHECKLIST ? formatMap[loResource.resourceType] : formatMap[loResource.resourceSubType]}`, true)
+      ? GetTranslation(`${loResource.resourceSubType !== CHECKLIST ? formatMap[loResource.resourceType] : formatMap[capitalizeFirstChar(loResource.resourceSubType)]}`, true)
       : "";
 
   const gradeHasPassed = (): boolean => {
@@ -514,10 +517,6 @@ const PrimeModuleItem: React.FC<{
     return isEnrolled && loResource.submissionEnabled;
   };
 
-  const formatChecklistStatus = (status: string) => {
-    return status.charAt(0).toUpperCase() + status.slice(1);
-  };
-
   const isChecklistPassed = () => {
     return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === PASSED;
   }
@@ -540,12 +539,7 @@ const PrimeModuleItem: React.FC<{
       } else {
         return (
           <span className={isChecklistPassed() ? styles.passStatus : styles.failStatus}>
-            <span className={isChecklistPassed() ? styles.passStatusIcon : styles.failStatusIcon}>
-              {STATUS_ICON()}
-            </span>
-            <span>
-              {formatChecklistStatus(loResource.checklistEvaluationStatus.toLowerCase())}
-            </span>
+              {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
           </span>
         )
       }

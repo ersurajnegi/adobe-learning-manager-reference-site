@@ -52,7 +52,7 @@
   "alm.catalog.card.blended": "||BLENDED||",
   "alm.catalog.card.virtual.classroom": "||VIRTUAL_CLASSROOM||",
   "alm.catalog.card.classroom": "||CLASSROOM||",
-  "alm.catalog.card.checklistActivity": "CHECKLIST ||ACTIVITY||",
+  "alm.catalog.card.checklistActivity": "Checklist ||ACTIVITY||",
   "alm.catalog.card.noRating": "NR",
   "alm.catalog.card.progress.percent": "{0}% complete",
   "alm.catalog.card.due.date": "Due: {0}",

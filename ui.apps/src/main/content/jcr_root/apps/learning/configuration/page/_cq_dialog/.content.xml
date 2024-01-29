@@ -253,13 +253,19 @@
                     <useAdminRefreshToken
                         cq:showOnCreate="{Boolean}true"
                         jcr:primaryType="nt:unstructured"
-                        granite:rel="aem-sites"
+                        granite:rel="aem-sites useAdminRefreshToken-checkbox"
                         sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
                         name="./useAdminRefreshToken"
-                        text="Use Admin Refresh Token to generate Learner Token"
+                        text="Use custom authentication"
                         checked="false"
                         uncheckedValue="false"
                         value="true"/>
+                    <adminRefreshTokenHelpBtn
+                            cq:showOnCreate="{Boolean}true"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="granite/ui/components/coral/foundation/form/field"
+                            fieldLabel="Help"
+                            wrapperClass="useAdminRefreshToken-help-btn"/>
                     <embWidgetSection
                         jcr:primaryType="nt:unstructured"
                         sling:resourceType="granite/ui/components/coral/foundation/form/field"
@@ -321,6 +327,12 @@
                         sling:resourceType="granite/ui/components/foundation/form/hidden"
                         name="./configHelpURL"
                         value="https://helpx.adobe.com/captivate-prime/integrate-aem-captivate-prime.html"/>
+                    <adminRTToLearnerATHelpURL
+                            cq:showOnCreate="{Boolean}true"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="granite/ui/components/foundation/form/hidden"
+                            name="./adminRTtoLearnerATHelpURL"
+                            value="https://helpx.adobe.com/captivate-prime/integrate-aem-captivate-prime.html"/>
                     <configRdaTokenURL
                         cq:showOnCreate="{Boolean}true"
                         jcr:primaryType="nt:unstructured"

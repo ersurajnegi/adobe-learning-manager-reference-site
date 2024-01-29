@@ -35,10 +35,14 @@ import {
   PrimeResource,
 } from "../../../models/PrimeModels";
 import {
+  ACTIVITY,
   APPROVED,
   CHANGE,
+  CHECKLIST,
   CLASSROOM,
   ELEARNING,
+  FAILED,
+  PASSED,
   PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
@@ -401,9 +405,13 @@ const PrimeModuleItem: React.FC<{
     }
   };
 
+  const capitalizeFirstChar = (value: string) => {
+    return value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
+  }
+
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(`${formatMap[loResource.resourceType]}`, true)
+      ? GetTranslation(`${loResource.resourceSubType !== CHECKLIST ? formatMap[loResource.resourceType] : formatMap[capitalizeFirstChar(loResource.resourceSubType)]}`, true)
       : "";
 
   const gradeHasPassed = (): boolean => {
@@ -509,9 +517,17 @@ const PrimeModuleItem: React.FC<{
     return isEnrolled && loResource.submissionEnabled;
   };
 
-  const formatChecklistStatus = (status: string) => {
-    return status.charAt(0).toUpperCase() + status.slice(1);
-  };
+  const isChecklistPassed = () => {
+    return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === PASSED;
+  }
+
+  const isChecklistFailed = () => {
+    return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === FAILED;
+  }
+
+  const showChecklistFailInfo = () => {
+    return loResource.isChecklistBlocking && isChecklistFailed();
+  }
 
   const showChecklistStatus = () => {
     if (loResource.checklistEvaluationStatus) {
@@ -522,15 +538,10 @@ const PrimeModuleItem: React.FC<{
         });
       } else {
         return (
-          formatMessage({
-            id: "alm.overview.checklistReviewComplete",
-            defaultMessage: "Reviewer evaluation is complete. Status -",
-          }) +
-          " " +
-          formatChecklistStatus(
-            loResource.checklistEvaluationStatus.toLowerCase()
-          )
-        );
+          <span className={isChecklistPassed() ? styles.passStatus : styles.failStatus}>
+              {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
+          </span>
+        )
       }
     }
   };
@@ -1086,6 +1097,11 @@ const PrimeModuleItem: React.FC<{
               </span>
               <span>{durationText}</span>
             </div>
+            {showChecklistFailInfo() &&
+              <div className={styles.checklistFailInfo}>
+                {GetTranslation("alm.overview.checklistFailInfo", true)}
+              </div>
+            }
           </div>
         </div>
         <div className={styles.wrapperContainer}>

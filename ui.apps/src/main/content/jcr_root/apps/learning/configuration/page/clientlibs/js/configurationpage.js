@@ -27,6 +27,7 @@ governing permissions and limitations under the License.
   const USE_ADMIN_RT_LEARNER_AT_SEL = "coral-checkbox[name='./useAdminRefreshToken']";
   const SITE_MAP_TRAINING_PATH_SEL = "foundation-autocomplete[name='./sitemapTrainingPath']";
   const CONFIG_HELP_BTN_SEL = ".config-help-btn";
+  const ADMIN_RT_LEARNER_AT_CONFIG_HELP_BTN_SEL = ".useAdminRefreshToken-help-btn";
   const CONFIG_RDA_TOKEN_HEADING_SEL = ".config-rda-token-heading";
   const CONFIG_RDA_TOKEN_BTN_SEL = ".config-rda-token-btn";
 
@@ -61,12 +62,9 @@ governing permissions and limitations under the License.
         $("button." + usageOption).removeAttr("hidden");
         $("foundation-autocomplete." + usageOption).removeAttr("hidden");
       }
-
       if(usageOption === "aem-sites")
       {
-          $(".adminTknLearnerTkn").attr("hidden",'');
-          $(".adminTknLearnerTkn").closest("div.coral-Form-fieldwrapper").attr("hidden",'');
-          $(".adminTknLearnerTkn").attr("disabled",'');
+        $(".adminTknLearnerTkn").attr("disabled",'');
       }
     });
 
@@ -237,18 +235,12 @@ governing permissions and limitations under the License.
       const selectedUsageOption = $(USAGE_TYPE_INPUT_VALUE_SEL).attr("value");
       if (selectedUsageOption === "aem-sites") {
           if ($(USE_ADMIN_RT_LEARNER_AT_SEL).attr("checked") === 'checked') {
-              $(".adminTknLearnerTkn").removeAttr("hidden");
-              $(".adminTknLearnerTkn").closest("div.coral-Form-fieldwrapper").removeAttr("hidden");
               $(".adminTknLearnerTkn").removeAttr("disabled");
-              $(".authorTkn").attr("hidden", '');
-              $(".authorTkn").closest("div.coral-Form-fieldwrapper").attr("hidden", '');
               $(".authorTkn").attr("disabled", '');
+              $("input[name='./authorRefreshToken']").val('');
           } else {
-              $(".adminTknLearnerTkn").attr("hidden", '');
-              $(".adminTknLearnerTkn").closest("div.coral-Form-fieldwrapper").attr("hidden", '');
               $(".adminTknLearnerTkn").attr("disabled", '');
-              $(".authorTkn").removeAttr("hidden");
-              $(".authorTkn").closest("div.coral-Form-fieldwrapper").removeAttr("hidden");
+              $("input[name='./adminRefreshToken']").val('');
               $(".authorTkn").removeAttr("disabled");
           }
       }
@@ -261,6 +253,14 @@ governing permissions and limitations under the License.
       window.focus();
     }
   }
+
+  function openAdminRtToLearnerAtHelpxPage() {
+      const helpxURL = $("input[name='./adminRTtoLearnerATHelpURL']").val();
+      if (helpxURL) {
+        const newWindow = window.open(helpxURL, "_blank");
+        window.focus();
+      }
+    }
 
   function openRdaTokenPage() {
     const rdaFetchTokenURLConfig = $("input[name='./configRdaTokenURL']").val();
@@ -327,6 +327,7 @@ governing permissions and limitations under the License.
     $(CONFIG_FORM_CREATE_SEL).filter("button[type='submit']").off("click", handleSubmit).on("click", handleSubmit);
     $(NOMENCLATURE_BUTTON_SEL).off("click").on("click", () => fetchNomenclatureData());
     $(CONFIG_HELP_BTN_SEL).off("click").on("click", () => openHelpxPage());
+    $(ADMIN_RT_LEARNER_AT_CONFIG_HELP_BTN_SEL).off("click").on("click", () => openAdminRtToLearnerAtHelpxPage());
     $(CONFIG_RDA_TOKEN_BTN_SEL).off("click").on("click", () => openRdaTokenPage());
   });
 

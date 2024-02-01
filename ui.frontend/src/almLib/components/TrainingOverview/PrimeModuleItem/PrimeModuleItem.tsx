@@ -526,7 +526,7 @@ const PrimeModuleItem: React.FC<{
   }
 
   const showChecklistFailInfo = () => {
-    return loResource.isChecklistBlocking && isChecklistFailed();
+    return loResource.isChecklistMandatory && isChecklistFailed();
   }
 
   const showChecklistStatus = () => {

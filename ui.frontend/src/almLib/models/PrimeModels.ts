@@ -486,7 +486,7 @@ export interface PrimeLearningObjectResource {
   resources: PrimeResource[];
   previewEnabled: boolean;
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
-  isChecklistBlocking: boolean;
+  isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
 }
 

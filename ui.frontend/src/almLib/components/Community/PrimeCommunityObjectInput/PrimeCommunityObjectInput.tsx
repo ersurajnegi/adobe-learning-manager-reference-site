@@ -187,7 +187,6 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
           display:flex;
           z-index:2000;
           position:fixed !important;
-          top: 300px !important;
         }
         .ql-container.ql-snow {
           max-height: fit-content !important;

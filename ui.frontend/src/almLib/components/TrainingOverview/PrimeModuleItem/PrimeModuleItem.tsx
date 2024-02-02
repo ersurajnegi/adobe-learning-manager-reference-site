@@ -559,21 +559,23 @@ const PrimeModuleItem: React.FC<{
             })}
           </span>
           {account.expireSubmissionDuration &&
-            account.expireSubmissionDuration > 0 && (
-              <span className={styles.fileNotAccessibleIcon}>
-                <ALMTooltip
-                  message={formatMessage(
-                    {
-                      id: "alm.overview.document.not.accessible.disclaimer",
-                      defaultMessage: `Document is not accessible after ${account.expireSubmissionDuration} days from last submission date`,
-                    },
-                    {
-                      days: account.expireSubmissionDuration,
-                    }
-                  )}
-                ></ALMTooltip>
-              </span>
-            )}
+          account.expireSubmissionDuration > 0 ? (
+            <span className={styles.fileNotAccessibleIcon}>
+              <ALMTooltip
+                message={formatMessage(
+                  {
+                    id: "alm.overview.document.not.accessible.disclaimer",
+                    defaultMessage: `Document is not accessible after ${account.expireSubmissionDuration} days from last submission date`,
+                  },
+                  {
+                    days: account.expireSubmissionDuration,
+                  }
+                )}
+              ></ALMTooltip>
+            </span>
+          ) : (
+            ""
+          )}
         </>
       );
     }

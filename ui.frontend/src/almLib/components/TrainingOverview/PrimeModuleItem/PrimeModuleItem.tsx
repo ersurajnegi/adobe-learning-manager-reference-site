@@ -629,7 +629,7 @@ const PrimeModuleItem: React.FC<{
 
               {fileNotAccessibleHtml}
             </span>
-            {getUploadedFileSection(hasSession, allowFileUpdate)}
+            {getUploadedFileSection(hasSession, !allowFileUpdate)}
           </>
         );
       case PENDING_SUBMISSION:
@@ -641,9 +641,8 @@ const PrimeModuleItem: React.FC<{
                 id: "alm.overview.submissionPending.label",
                 defaultMessage: "Submission Pending",
               })}
-              : {fileNotAccessibleHtml}
             </span>
-            {getUploadedFileSection(hasSession, allowFileUpdate)}
+            {getUploadFileSection(hasSession)}
           </>
         );
     }

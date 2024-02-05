@@ -548,14 +548,14 @@ const PrimeModuleItem: React.FC<{
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
-    let fileNotAccessibleHtml;
+    let fileNotAccessibleHtml = <></>;
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
         <>
           <span className={styles.fileNotAccessible}>
             {formatMessage({
               id: "alm.overview.document.not.accessible.note",
-              defaultMessage: "Not Accessible",
+              defaultMessage: "Last submission not accessible",
             })}
           </span>
           {account.expireSubmissionDuration &&
@@ -582,66 +582,69 @@ const PrimeModuleItem: React.FC<{
     switch (state) {
       case REJECTED:
         return (
-          <span className={styles.fileSubmissionContainer}>
-            <span className={styles.fileRejected}>
-              {formatMessage({
-                id: "alm.overview.rejected.label",
-                defaultMessage: "Submission Rejected",
-              })}
-              :{" "}
-            </span>
+          <>
+            <span className={styles.fileSubmissionContainer}>
+              <span className={styles.fileRejected}>
+                {formatMessage({
+                  id: "alm.overview.rejected.label",
+                  defaultMessage: "Submission Rejected",
+                })}
+                :{" "}
+              </span>
 
-            {loResource.isExpiredSubmission
-              ? fileNotAccessibleHtml
-              : getUploadedFileSection(hasSession, allowFileUpdate)}
-          </span>
+              {fileNotAccessibleHtml}
+            </span>
+            {getUploadedFileSection(hasSession, allowFileUpdate)}
+          </>
         );
 
       case PENDING_APPROVAL:
         return (
-          <span className={styles.fileSubmissionContainer}>
-            <span className={styles.fileAwaitingApproval}>
-              {formatMessage({
-                id: "alm.overview.submissionAwaitingApproval.label",
-                defaultMessage: "Submission Awaiting Approval",
-              })}
-              :{" "}
-            </span>
+          <>
+            <span className={styles.fileSubmissionContainer}>
+              <span className={styles.fileAwaitingApproval}>
+                {formatMessage({
+                  id: "alm.overview.submissionAwaitingApproval.label",
+                  defaultMessage: "Submission Awaiting Approval",
+                })}
+                :{" "}
+              </span>
 
-            {loResource.isExpiredSubmission
-              ? fileNotAccessibleHtml
-              : getUploadedFileSection(hasSession, allowFileUpdate)}
-          </span>
+              {fileNotAccessibleHtml}
+            </span>
+            {getUploadedFileSection(hasSession, allowFileUpdate)}
+          </>
         );
       case APPROVED:
         return (
-          <span className={styles.fileSubmissionContainer}>
-            <span className={styles.fileApproved}>
-              {formatMessage({
-                id: "alm.overview.approved.label",
-                defaultMessage: "Submission Approved",
-              })}
-              :{" "}
-            </span>
+          <>
+            <span className={styles.fileSubmissionContainer}>
+              <span className={styles.fileApproved}>
+                {formatMessage({
+                  id: "alm.overview.approved.label",
+                  defaultMessage: "Submission Approved",
+                })}
+                :{" "}
+              </span>
 
-            {loResource.isExpiredSubmission
-              ? fileNotAccessibleHtml
-              : getUploadedFileSection(hasSession, !allowFileUpdate)}
-          </span>
+              {fileNotAccessibleHtml}
+            </span>
+            {getUploadedFileSection(hasSession, allowFileUpdate)}
+          </>
         );
       case PENDING_SUBMISSION:
       default:
         return (
-          <span className={styles.fileSubmissionContainer}>
-            {formatMessage({
-              id: "alm.overview.submissionPending.label",
-              defaultMessage: "Submission Pending",
-            })}
-            :{" "}
-            {loResource.isExpiredSubmission
-              ? fileNotAccessibleHtml
-              : getUploadFileSection(hasSession)}
-          </span>
+          <>
+            <span className={styles.fileSubmissionContainer}>
+              {formatMessage({
+                id: "alm.overview.submissionPending.label",
+                defaultMessage: "Submission Pending",
+              })}
+              : {fileNotAccessibleHtml}
+            </span>
+            {getUploadedFileSection(hasSession, allowFileUpdate)}
+          </>
         );
     }
   };

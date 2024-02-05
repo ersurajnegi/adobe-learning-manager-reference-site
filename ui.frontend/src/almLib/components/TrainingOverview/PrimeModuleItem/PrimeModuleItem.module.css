@@ -281,7 +281,6 @@ a.details {
 .uploadButton {
   background: none;
   border: none;
-  padding-bottom: 12px;
   font-size: 11px;
   color: #4283d0;
 }
@@ -438,4 +437,7 @@ a.details {
 
 .checklistFailInfo {
   font-size: 12px;
+}
+.fileNotAccessibleIcon{
+  margin-right: 25px;
 }

@@ -100,15 +100,12 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   const tooltipPlaceholder = "Please enter a link"; 
   useEffect(() => {
     document.addEventListener("click", function() {
-      const tooltipDiv = document.querySelector('.ql-tooltip[data-mode="link"]');
-      if (tooltipDiv) {
-          const inputElement = tooltipDiv.querySelector('input[data-link]');
-          if (inputElement && inputElement.getAttribute("placeholder")!== tooltipPlaceholder) {
-              inputElement.setAttribute("placeholder", tooltipPlaceholder);
-          }
+      const tooltipInputElement = document.querySelector('.ql-tooltip input[placeholder="https://quilljs.com"]');
+      if (tooltipInputElement) {
+        tooltipInputElement.setAttribute("placeholder", tooltipPlaceholder);
       }
   });
-  })
+  },[])
 
   const handleEditorTextChange = (value: string) => {
     const charCount = stripHtmlTags(value).length;
@@ -186,7 +183,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         .ql-tooltip {
           display:flex;
           z-index:2000;
-          position:fixed !important;
+          position:${props.concisedToolbarOptions ? 'absolute':'fixed'} !important;
         }
         .ql-container.ql-snow {
           max-height: fit-content !important;

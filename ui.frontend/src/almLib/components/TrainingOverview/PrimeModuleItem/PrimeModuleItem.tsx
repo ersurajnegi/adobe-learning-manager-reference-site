@@ -514,7 +514,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showFileSubmission = () => {
-    return isEnrolled && loResource.submissionEnabled;
+    return isEnrolled && loResource.submissionEnabled && canPlay;
   };
 
   const isChecklistPassed = () => {
@@ -1098,9 +1098,11 @@ const PrimeModuleItem: React.FC<{
                   getFileUploadSection(isClassroomOrVC, submissionState)}
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
-                <span className={styles.checklistStatus}>
-                  {showChecklistStatus()}
-                </span>
+                {canPlay &&
+                  <span className={styles.checklistStatus}>
+                    {showChecklistStatus()}
+                  </span>
+                }
               </span>
               <span>{durationText}</span>
             </div>

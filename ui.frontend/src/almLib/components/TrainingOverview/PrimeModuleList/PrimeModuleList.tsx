@@ -53,7 +53,7 @@ const PrimeModuleList: React.FC<{
   } = props;
 
   const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectResource) => {
-    return loResource.resourceSubType === CHECKLIST && !loResource.isChecklistBlocking;
+    return loResource.resourceSubType === CHECKLIST && !loResource.isChecklistMandatory;
   }
 
   const isModuleLocked = (

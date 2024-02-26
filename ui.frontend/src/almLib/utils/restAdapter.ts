@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { getALMObject, redirectToLoginAndAbort } from "./global";
+import { getALMConfig, getALMObject, redirectToLoginAndAbort } from "./global";
 export type QueryParams = Record<
   string,
   string | number | boolean | Array<any>
@@ -64,16 +64,24 @@ export class RestAdapter {
   public static ajax(options: IRestAdapterAjaxOptions): Promise<unknown> {
     return new Promise(function (resolve, reject) {
       const xhr = new XMLHttpRequest();
+      if (getALMConfig().csrfToken) {
+        let location = new URL(options.url);
+        let urlSearchParams = new URLSearchParams(location.search);
+        urlSearchParams.set('csrf_token', getALMObject().getCsrfToken());
+        options.url = options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
+      }
       xhr.open(options.method, getUrl(options.url, options.params));
       if (getALMObject().isPrimeUserLoggedIn()) {
         xhr.withCredentials =
           options.withCredentials === undefined
             ? true
             : options.withCredentials;
-        xhr.setRequestHeader(
-          "Authorization",
-          `oauth ${getALMObject().getAccessToken()}`
-        );
+        if (getALMConfig().accessToken) {
+          xhr.setRequestHeader(
+            "Authorization",
+            `oauth ${getALMObject().getAccessToken()}`
+          );
+        }
       }
 
       for (const header in options.headers) {

@@ -12,8 +12,8 @@ governing permissions and limitations under the License.
 
 import { PrimeAccount, PrimeExtension, PrimeLearningObject, PrimeLearningObjectResource } from "../models/PrimeModels";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { convertUrlToEmber } from "./urlConv";
 import { RestAdapter } from "./restAdapter";
+import { convertToLearnerDesktopParams } from "./urlConv";
 import { setThemeVariables } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
@@ -37,6 +37,7 @@ export interface PrimeConfig {
   primeCdnTrainingBaseEndpoint: string;
   esBaseUrl: string;
   accessToken: string;
+  csrfToken: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -76,6 +77,7 @@ export interface ALM {
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
+  getCsrfToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -114,6 +116,10 @@ export function getALMConfig(): PrimeConfig {
 
 export function getAccessToken(): string {
   return getALMObject().getAccessToken();
+}
+
+export function getCsrfToken(): string {
+  return getALMObject().getCsrfToken();
 }
 
 export function getCommerceToken(): string {
@@ -214,7 +220,7 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage({"data":convertUrlToEmber(), "origin" : window.origin , 'href' : newurl} , "*");
+  window.parent.postMessage({"data": convertToLearnerDesktopParams(), "origin" : window.origin , 'href' : newurl, "type": "ALM_LEARNER"} , "*");
 
 }
 
@@ -374,4 +380,13 @@ export const launchContentUrlInNewWindow = async (training: PrimeLearningObject,
 
 export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some((author: string) => author.toLowerCase() === 'linkedin learning');
+}
+  
+//Consumed Externally by Learner Web App
+export function sendEvent(type: string) {
+  if (window.parent[0]) {
+    window.parent[0].postMessage({
+      type: type,
+    }, "*");
+  }
 }

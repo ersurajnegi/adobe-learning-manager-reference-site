@@ -12,13 +12,16 @@ governing permissions and limitations under the License.
 import {
   getAccessToken,
   getALMConfig,
+  getCsrfToken,
   getWindowObject,
   redirectToLoginAndAbort,
+  sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
 // let currenttrainingId = "";
 
 export function LaunchPlayer(props: any) {
+  sendEvent("ALM_PLAYER_LAUNCH")
   if (redirectToLoginAndAbort()) {
     return;
   }
@@ -29,6 +32,7 @@ export function LaunchPlayer(props: any) {
       props.callBackFn &&
         typeof props.callBackFn == "function" &&
         props.callBackFn();
+        sendEvent("ALM_PLAYER_CLOSE")
     }
   };
   getWindowObject().addEventListener("message", ClosePlayer, false);
@@ -94,6 +98,10 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
+export function getToken() {
+  return getALMConfig().csrfToken ? getCsrfToken() : getAccessToken();
+}
+
 export function GetPlayerURl(
   trainingId = "",
   moduleId = "",
@@ -107,8 +115,8 @@ export function GetPlayerURl(
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
-  const accessToken = getAccessToken();
-  const authKey = `access_token=${accessToken}`;
+  const token = getToken();
+  const authKey = (primeConfig.csrfToken ? 'csrf_token' : 'access_token') + `=${token}`;  
   //to-do handle preview/guest
   let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {

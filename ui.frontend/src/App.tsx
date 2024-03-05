@@ -28,6 +28,7 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
+  ALMLayout,
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -80,6 +81,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.footerContainer}>
             <ALMFooter />
+          </Portal>
+          <Portal selector={mountingPoints.layoutContainer}>
+            <ALMLayout />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

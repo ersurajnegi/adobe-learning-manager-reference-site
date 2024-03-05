@@ -1,0 +1,657 @@
+import {
+  GetPrimeWindow,
+  GetPrimeObj,
+  GetPrimeDisableLinks,
+  GetPrimeDisableSocialWidgetLink,
+  GetPrimeDisableLeaderBoardWidgetLink,
+} from './windowWrapper';
+import { ScrollDirectionEnum, EmptyPromise, Attributes } from './common';
+import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
+export const COURSE = 'course';
+export const LEARNING_PROGRAM = 'learningProgram';
+export const CERTIFICATION = 'certification';
+export const SELF_ENROLL = 'Self Enroll';
+
+export function interpolateTemplateAndMap(
+  template: string,
+  params: Record<string, string | number | boolean>
+): any {
+  const names = Object.keys(params);
+  const vals = Object.values(params);
+  return new Function(...names, `return \`${template}\`;`)(...vals);
+}
+export { }
+export function interpolateTemplate(
+  template: string,
+  keys: string[] | IterableIterator<string> | Set<string>,
+  values: string[] | IterableIterator<string> | Set<string>
+): any {
+  return new Function(...keys, `return \`${template}\`;`)(...values);
+}
+
+const TEMPLATE_PATTERN = /\$\{(.*?)\}/g;
+export function getTemplateVariables(templateString: string): string[] {
+  return [...(<any>templateString).matchAll(TEMPLATE_PATTERN)].map(el => {
+    return el[1];
+  });
+}
+
+export function AreSetsEqual<T>(a: Set<T>, b: Set<T>): boolean {
+  return a.size === b.size && [...a].every(value => b.has(value));
+}
+
+export function ensureSlashAtEnd(str: string): string {
+  if (str.substr(-1) != '/') {
+    str = str + '/';
+  }
+  return str;
+}
+
+export function randomIdGenerator(): string {
+  return (Date.now() + Math.random()).toString(36).replace('.', '');
+}
+
+/* bit is from 0 -- so isBitSet(2,1) ==> true */
+export function isBitSet(num: number, bit: number): boolean {
+  return (num >> bit) % 2 != 0;
+}
+export function forceNumberIfDefined(num: number | string | undefined): number | undefined {
+  if (num !== undefined) {
+    const retval = parseInt(<string>num, 10); //this will convert string or number or even decimal to int
+    if (!isNaN(retval)) {
+      return retval;
+    }
+  }
+  return undefined;
+}
+export function fixWidgetAttributes(attr?: Attributes): void {
+  if (attr) {
+    attr.numCards = forceNumberIfDefined(attr.numCards);
+    attr.numRows = forceNumberIfDefined(attr.numRows);
+    attr.numStrips = forceNumberIfDefined(attr.numStrips);
+    if (attr.disableLinks === undefined) {
+      attr.disableLinks = GetPrimeDisableLinks();
+    }
+    if (attr.disableSocialWidgetLink === undefined) {
+      attr.disableSocialWidgetLink = GetPrimeDisableSocialWidgetLink();
+    }
+    if (attr.disableLeaderBoardWidgetLink === undefined) {
+      attr.disableLeaderBoardWidgetLink = GetPrimeDisableLeaderBoardWidgetLink();
+    }
+  }
+}
+export function addHtmlStrAttributeIfNotEmpty(
+  attribute: string,
+  valToCheck: string | boolean | number,
+  addAttributeAlone?: boolean
+): string {
+  return valToCheck ? attribute + "='" + valToCheck + "'" : addAttributeAlone ? attribute : '';
+}
+
+export function getEpochMillis(): number {
+  return Date.now();
+}
+const MILLIS_IN_HOUR = 60 * 60 * 1000; // milliseconds in an hour
+export function getRoundedHourMillis(): number {
+  return Math.ceil(Date.now() / MILLIS_IN_HOUR) * MILLIS_IN_HOUR;
+}
+
+export function ShuffleArray<T>(arr: T[], seed: number): T[] {
+  let currentIndex = arr.length,
+    temporaryValue,
+    randomIndex;
+  seed = seed || 1;
+  const random = function () {
+    const x = Math.sin(seed++) * 10000;
+    return x - Math.floor(x);
+  };
+  // While there remain elements to shuffle...
+  while (0 !== currentIndex) {
+    // Pick a remaining element...
+    randomIndex = Math.floor(random() * currentIndex);
+    currentIndex -= 1;
+    // And swap it with the current element.
+    temporaryValue = arr[currentIndex];
+    arr[currentIndex] = arr[randomIndex];
+    arr[randomIndex] = temporaryValue;
+  }
+  return arr;
+}
+
+export function SpliceArrayIntoChunks<T>(arr: T[], chunk: number): T[][] {
+  const retval: T[][] = [];
+  for (let ii = 0, jj = arr.length; ii < jj; ii += chunk) {
+    const temparray = arr.slice(ii, ii + chunk);
+    if (temparray.length > 0) {
+      retval.push(temparray);
+    }
+  }
+  return retval;
+}
+
+export function JoinArrayChunks<T>(arr: T[][]): T[] {
+  const retval: T[] = [];
+  for (let ii = 0; ii < arr.length; ++ii) {
+    retval.push(...arr[ii]);
+  }
+  return retval;
+}
+
+export function GetFormattedDate(dateStr: string, getUserLocale: string) {
+  const date = new Date(dateStr);
+  const dateTimeFormat = new Intl.DateTimeFormat(getUserLocale, { month: 'short', day: '2-digit' });
+  let month, day;
+  dateTimeFormat.formatToParts(date).forEach(elem => {
+    if (elem.type === 'month') {
+      month = elem.value;
+    } else if (elem.type === 'day') {
+      day = elem.value;
+    }
+  });
+  //chinese needs space in between the characters
+  if (getUserLocale == 'zh-CN') {
+    return `${month} 月 ${day} 日`;
+  } else if (getUserLocale == 'ja-JP') {
+    return `${month}月${day}日`;
+  }
+  return `${day} ${month}`;
+}
+
+export function GetFormattedDateForCompliance(dateStr: string, getUserLocale: string) {
+  const date = new Date(dateStr);
+  const dateTimeFormat = new Intl.DateTimeFormat(getUserLocale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  let month, day, year;
+  dateTimeFormat.formatToParts(date).forEach(elem => {
+    if (elem.type === 'month') {
+      month = elem.value;
+    } else if (elem.type === 'day') {
+      day = elem.value;
+    } else if (elem.type === 'year') {
+      year = elem.value;
+    }
+  });
+
+  //chinese needs space in between the characters
+  if (getUserLocale == 'zh-CN') {
+    return `${month} 月 ${day} 日 ${year}`;
+  } else if (getUserLocale == 'ja-JP') {
+    return `${month}月${day}日 ${year}`;
+  }
+  return `${day} ${month} ${year}`;
+}
+
+export function GetFormattedSessionTimeForCalendar(
+  sDate: string,
+  eDate: string,
+  getUserLocale: string
+) {
+  const locale = getUserLocale;
+
+  if (locale === 'zh-CN') {
+    const startDate = new Date(sDate);
+    const startDateTimeFormat = startDate.toLocaleTimeString(locale ? locale : [], {
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    });
+
+    const endDate = new Date(eDate);
+    const endDateTimeFormat = endDate.toLocaleTimeString(locale ? locale : [], {
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    });
+    return `${startDateTimeFormat} - ${endDateTimeFormat}`;
+  }
+
+  const startDate = new Date(sDate);
+  const startDateTimeFormat = startDate.toLocaleTimeString(locale ? locale : [], {
+    hour: 'numeric',
+    minute: 'numeric',
+  });
+
+  const endDate = new Date(eDate);
+  const endDateTimeFormat = endDate.toLocaleTimeString(locale ? locale : [], {
+    hour: 'numeric',
+    minute: 'numeric',
+  });
+
+  if (locale === 'ja-JP' || locale === 'ko-KR') {
+    return `${startDateTimeFormat} ~ ${endDateTimeFormat}`;
+  } else if (locale === 'de-DE') {
+    return `${startDateTimeFormat}-${endDateTimeFormat} Uhr`;
+  } else if (locale === 'fr-FR') {
+    return (startDateTimeFormat + ' - ' + endDateTimeFormat).replace(/\b(?::00|:)\b/gi, 'h');
+  } else if (locale === 'nl-NL') {
+    return (startDateTimeFormat + ' - ' + endDateTimeFormat).replace(/\b(?::)\b/gi, '.');
+  } else if (locale === 'pt-BR') {
+    let time = (startDateTimeFormat + ' às ' + endDateTimeFormat).replace(/\b(?::00|:)\b/gi, 'h');
+    time = startDate.getHours() >= 12 ? 'Das ' + time : 'Da ' + time;
+    return time;
+  } else if (locale === 'nb-NO') {
+    return `${startDateTimeFormat} til ${endDateTimeFormat}`;
+  }
+  return `${startDateTimeFormat} - ${endDateTimeFormat}`;
+}
+
+function getPerfNow() {
+  return window.performance.now();
+}
+export function ShallowClone<T>(arr: Array<T>): Array<T> {
+  return arr.slice(0);
+}
+export function TransformToUpperCase(str: string, getUserLocale: string): string {
+  return str.toLocaleUpperCase(getUserLocale ? getUserLocale : '');
+}
+
+export async function SleepPromise(sleepMs: number): Promise<unknown> {
+  return new Promise(function (resolve) {
+    setTimeout(function () {
+      resolve(undefined);
+    }, sleepMs);
+  });
+}
+
+export function sliceArrayIntoChunks(arr: any[], chunkSize: number): any[][] {
+  const retval: any[][] = [];
+  for (let ii = 0; ii < arr.length; ii += chunkSize) {
+    const arrChunk = arr.slice(ii, ii + chunkSize);
+    if (arrChunk.length > 0) {
+      retval.push(arrChunk);
+    }
+  }
+  return retval;
+}
+
+export function GetJsonParsedIfNeeded<T>(jsonOrjsonStr: T | string): T {
+  if (typeof jsonOrjsonStr === 'string') {
+    return JSON.parse(jsonOrjsonStr);
+  }
+  return jsonOrjsonStr;
+}
+
+export function AddToArrIfDefined<T>(arr: T[], el: any, transformFunc?: (anyEl: any) => T) {
+  if (el !== undefined) {
+    if (transformFunc) {
+      arr.push(transformFunc(el));
+    } else {
+      arr.push(el);
+    }
+  }
+}
+
+export function IsAnyUrl(url: string | undefined): boolean {
+  return url ? url.includes('://') : false;
+}
+
+export function GetWinLocation(wnd: Window): string | null {
+  try {
+    return wnd.location.href;
+  } catch (ex) {
+    console.log(ex);
+  }
+  return null;
+}
+
+export function GetQueryParam(urlStr: string | null, queryParam: string): string | null {
+  try {
+    if (urlStr) {
+      const url: URL = new URL(urlStr);
+      return url.searchParams.get(queryParam);
+    }
+  } catch (ex) {
+    console.log(ex);
+  }
+  return null;
+}
+
+export function URLDecodeString(encodedStr: string | null): string | null {
+  if (encodedStr) {
+    return decodeURIComponent(encodedStr);
+  }
+  return null;
+}
+
+/////Empty Promise///////////////
+export function GetEmptyPromise(): EmptyPromise<unknown> {
+  let resolveFunc: (val?: unknown) => void;
+  let rejectFunc: (val?: unknown) => void;
+  const retval: EmptyPromise<unknown> = <any>new Promise((resolve, reject) => {
+    resolveFunc = resolve;
+    rejectFunc = reject;
+  });
+  retval.resolve = (val?: any) => {
+    resolveFunc(val);
+    return retval;
+  };
+  retval.reject = (val?: any) => {
+    rejectFunc(val);
+    return retval;
+  };
+  return retval;
+}
+/////Empty Promise///////////////
+
+/////////////DOM Utils////////////////////
+export interface IPulseEventsImplementer {
+  onPulseEvent(pulseEvent: PulseEventEnum): void;
+}
+
+//can be made better
+export const enum PulseEventEnum {
+  ON_START = 1,
+  ON_TIMER = 2,
+  ON_END = 4,
+  ON_LONG_TIMER = 8,
+}
+export class PulseEmitter {
+  private idx_lxpv: number;
+  private impl_lxpv: IPulseEventsImplementer;
+  private pulseEvents_lxpv: PulseEventEnum;
+  private suppressEndTillAnotherPulse_lxpv!: boolean;
+  private longTimerCount_lxpv = 0;
+  private transientInfo_lxpv: any;
+  private startSent_lxpv = false;
+
+  constructor(
+    impl: IPulseEventsImplementer,
+    pulseEvents: PulseEventEnum,
+    transientInfo: any,
+    pulseIntervalMs = 1000
+  ) {
+    this.idx_lxpv = GetPrimeWindow().setInterval(() => {
+      this.onTimer_lxpv();
+    }, pulseIntervalMs);
+    this.impl_lxpv = impl;
+    this.pulseEvents_lxpv = pulseEvents;
+    this.suppressEnd();
+    this.transientInfo_lxpv = transientInfo;
+  }
+  public destroy(): void {
+    clearInterval(this.idx_lxpv);
+    this.idx_lxpv = -1;
+    this.impl_lxpv = <any>null;
+  }
+  /** suppressEndTillAnotherPulse */
+  public suppressEnd(): void {
+    this.suppressEndTillAnotherPulse_lxpv = true;
+  }
+  public transientInfo(): any {
+    return this.transientInfo_lxpv;
+  }
+  private onTimer_lxpv(): void {
+    if (!this.startSent_lxpv) {
+      this.startSent_lxpv = true;
+      this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_START);
+    }
+    // console.log("onTimer");
+    if (this.pulseEvents_lxpv | PulseEventEnum.ON_END) {
+      if (!this.suppressEndTillAnotherPulse_lxpv) {
+        this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_END);
+        this.destroy();
+        return;
+      }
+      this.suppressEndTillAnotherPulse_lxpv = false;
+    }
+
+    this.longTimerCount_lxpv++;
+    if (this.pulseEvents_lxpv | PulseEventEnum.ON_TIMER) {
+      this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_TIMER);
+    }
+
+    if (this.longTimerCount_lxpv == 10) {
+      if (this.pulseEvents_lxpv | PulseEventEnum.ON_LONG_TIMER) {
+        this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_LONG_TIMER);
+      }
+    }
+  }
+}
+
+export class SmoothScroller {
+  private timeStart_lxpv!: number;
+  private startPosition_lxpv!: number;
+  private endPosition_lxpv!: number;
+  private timeToScrollMs_lxpv!: number;
+  private propToUse_lxpv!: string;
+  private resolveFunc_lxpv: any;
+  private ticking_lxpv = false;
+  private timeEnd_lxpv!: number;
+  private deltaChange_lxpv!: number;
+  private scrollingFunc_lxpv!: (
+    current: number,
+    duration: number,
+    posDelta: number,
+    posStart: number
+  ) => number;
+
+  constructor(private el_lxpv: any) { }
+
+  public scroll(
+    scrollDirection: ScrollDirectionEnum,
+    endPosition: number,
+    timeToScrollMs: number,
+    linearScrolling: boolean
+  ): Promise<unknown> {
+    this.abort();
+    this.endPosition_lxpv = endPosition;
+    this.timeToScrollMs_lxpv = timeToScrollMs;
+    this.timeStart_lxpv = getPerfNow();
+    this.timeEnd_lxpv = this.timeStart_lxpv + timeToScrollMs;
+    switch (scrollDirection) {
+      case ScrollDirectionEnum.LEFT:
+      case ScrollDirectionEnum.RIGHT:
+        this.propToUse_lxpv = 'scrollLeft';
+        break;
+      case ScrollDirectionEnum.TOP:
+      case ScrollDirectionEnum.BOTTOM:
+        this.propToUse_lxpv = 'scrollTop';
+        break;
+    }
+    this.startPosition_lxpv = this.el_lxpv[this.propToUse_lxpv];
+    this.deltaChange_lxpv = endPosition - this.startPosition_lxpv;
+    this.scrollingFunc_lxpv = linearScrolling
+      ? SmoothScroller.linear_lxpv
+      : SmoothScroller.quadratic_lxpv;
+
+    const that = this;
+    this.ticking_lxpv = true;
+    this.scrollIt_lxpv();
+    return new Promise(function (resolve) {
+      that.resolveFunc_lxpv = resolve;
+    });
+  }
+
+  private static linear_lxpv(
+    current: number,
+    duration: number,
+    posDelta: number,
+    posStart: number
+  ) {
+    return (current / duration) * posDelta + posStart;
+  }
+  private static quadratic_lxpv(
+    current: number,
+    duration: number,
+    posDelta: number,
+    posStart: number
+  ) {
+    let r = current / (duration / 2);
+    if (r < 1) {
+      return (posDelta / 2) * r * r + posStart;
+    }
+    r--;
+    return (-posDelta / 2) * (r * (r - 2) - 1) + posStart;
+  }
+  public abort(): void {
+    this.ticking_lxpv = false;
+  }
+  private scrollIt_lxpv() {
+    window.requestAnimationFrame(() => {
+      if (this.ticking_lxpv) {
+        const ticker = getPerfNow();
+        if (this.timeEnd_lxpv > ticker) {
+          const current = ticker - this.timeStart_lxpv;
+          this.el_lxpv[this.propToUse_lxpv] = this.scrollingFunc_lxpv(
+            current,
+            this.timeToScrollMs_lxpv,
+            this.deltaChange_lxpv,
+            this.startPosition_lxpv
+          );
+          //console.log(this.el[this._propToUse], this.endPosition);
+        } else {
+          this.el_lxpv[this.propToUse_lxpv] = this.endPosition_lxpv;
+          this.ticking_lxpv = false;
+          //console.log("done",this.el[this._propToUse], this.endPosition);
+          this.resolveFunc_lxpv();
+        }
+        this.scrollIt_lxpv();
+      }
+    });
+  }
+}
+
+export function LoadScript(
+  parentEl: HTMLElement,
+  scriptSrc: string,
+  async: boolean
+): EmptyPromise<unknown> {
+  const scriptToInclude = document.createElement('script');
+  scriptToInclude.src = scriptSrc;
+  const loadedPromise = GetEmptyPromise();
+  scriptToInclude.onload = function () {
+    loadedPromise.resolve();
+  };
+  scriptToInclude.onerror = function () {
+    loadedPromise.reject();
+  };
+  scriptToInclude.async = async;
+  parentEl.append(scriptToInclude);
+  return loadedPromise;
+}
+/////////////DOM Utils////////////////////
+
+////Storage Utils///
+const ENABLE_BASIC_OFFLINE = false;
+const CACHE_PURGE_TIME_MS = 15 * 60 * 1000;
+const PRIME_STORAGE_KEY = '_prime';
+const PRIME_STORAGE_DATA_KEY = '_prime_data';
+function getDataFromStorageObj(
+  sessionUid: string,
+  createIfNotExist: boolean
+): Record<string, any> | null {
+  try {
+    const storageKey = localStorage.getItem(PRIME_STORAGE_KEY);
+    let storageKeyObj = undefined;
+    if (storageKey) {
+      storageKeyObj = JSON.parse(storageKey);
+    }
+    const currentEpoch = getEpochMillis();
+    if (
+      storageKeyObj &&
+      sessionUid === storageKeyObj['uid'] &&
+      currentEpoch - storageKeyObj['tstamp'] < CACHE_PURGE_TIME_MS
+    ) {
+      const storageData = localStorage.getItem(PRIME_STORAGE_DATA_KEY);
+      if (storageData) {
+        return JSON.parse(storageData);
+      }
+    }
+
+    {
+      if (createIfNotExist) {
+        const storageKeyObj: Record<string, string | number> = {};
+        storageKeyObj['uid'] = sessionUid;
+        storageKeyObj['tstamp'] = getEpochMillis();
+        localStorage.setItem(PRIME_STORAGE_KEY, JSON.stringify(storageKeyObj));
+        return {};
+      } else {
+        console.log('deleting cache', sessionUid, storageKeyObj, currentEpoch);
+        localStorage.removeItem(PRIME_STORAGE_KEY);
+        localStorage.removeItem(PRIME_STORAGE_DATA_KEY);
+      }
+    }
+    console.log('cache not found');
+  } catch (ex) {
+    console.log('cache threw not found', ex);
+  }
+  return null;
+}
+export function getCachedData(sessionUid: string | undefined, key: string): string | null {
+  if (ENABLE_BASIC_OFFLINE && sessionUid != undefined) {
+    const storageDataObj = getDataFromStorageObj(sessionUid, false);
+    if (storageDataObj) {
+      return storageDataObj[key];
+    }
+  }
+  return null;
+}
+export function setCachedData(sessionUid: string | undefined, key: string, val: any): void {
+  try {
+    if (ENABLE_BASIC_OFFLINE && sessionUid != undefined) {
+      let storageDataObj = getDataFromStorageObj(sessionUid, true);
+      storageDataObj = storageDataObj || {};
+      storageDataObj[key] = val;
+      localStorage.setItem(PRIME_STORAGE_DATA_KEY, JSON.stringify(storageDataObj));
+    }
+  } catch (ex) {
+    console.log('storeCache------ failed');
+  }
+}
+////Storage Utils///
+
+function isMobile() {
+  let isMobile = false;
+  try {
+    isMobile = window.matchMedia('only screen and (max-width: 760px)').matches;
+  } catch (ex) {
+    console.log(ex);
+  }
+  return isMobile;
+}
+export function CalculateIfTablet(): boolean {
+  let isTab = false;
+  try {
+    isTab = window.matchMedia('only screen and (min-width: 768px) and (max-width: 1024px)').matches;
+  } catch (ex) {
+    console.log(ex);
+  }
+  return isTab;
+}
+export function CalcualteIfMobile(): void {
+  GetPrimeObj().commonConfig.isMobile = isMobile();
+}
+
+export function GetTrimmedValues(elements: string) {
+  const trimmedValues: string[] = [];
+  elements.split(',').forEach(element => {
+    trimmedValues.push(element.trim());
+  });
+  return trimmedValues.toString();
+}
+
+export async function setNativeExtensionToken(configObj: any) {
+  if (configObj?.auth?.csrfToken && configObj?.auth?.nativeExtensionToken) {
+    GetPrimeWindow().nativeExtensionToken = configObj.auth.nativeExtensionToken;
+    console.log('Native Extension Token Set : ', GetPrimeWindow().nativeExtensionToken);
+  }
+}
+
+export function isExtensionAllowed(
+  lo: PrimeLearningObject,
+  loInstance: PrimeLearningObjectInstance
+): boolean {
+  if (
+    (lo.loType === COURSE && lo.enrollmentType !== SELF_ENROLL) ||
+    (lo.loType === CERTIFICATION && loInstance?.validity) ||
+    (lo.loType === LEARNING_PROGRAM && lo.enrollmentType !== SELF_ENROLL)
+  ) {
+    return false;
+  }
+
+  return true;
+}

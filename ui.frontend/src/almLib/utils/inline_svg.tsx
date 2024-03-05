@@ -821,3 +821,101 @@ export function Warning_ICON(){
     </svg>
   )
 }
+
+export function CARD_LOADING_SVG() {
+  return (
+    <svg
+      width="100px"
+      height="110px"
+      viewBox="0 0 100 110"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <rect id="a" x="1" y="1" width="100" height="115" rx="3.648" />
+      </defs>
+      <g fill="none" fill-rule="evenodd">
+        <g transform="translate(1 -1)">
+          <use fill="#000" filter="url(#filter-2)" />
+          <use fill="#FFF" />
+        </g>
+        <path
+          d="M77.696 76.304a1.824 1.824 0 01.15 3.642l-.15.006H9.6a1.824 1.824 0 01-.15-3.642l.15-.006h68.096zM43.8 103.4a1.824 1.824 0 01.15 3.642l-.15.006H9.448a1.824 1.824 0 01-.15-3.642l.15-.006H43.8z"
+          fill="#D9D9D9"
+          fill-rule="nonzero"
+        />
+        <path
+          d="M43.952 86.336a1.824 1.824 0 01.15 3.642l-.15.006H9.6a1.824 1.824 0 01-.15-3.642l.15-.006h34.352zm41.192 0a1.824 1.824 0 01.15 3.642l-.15.006H50.792a1.824 1.824 0 01-.15-3.642l.15-.006h34.352z"
+          fill="#F0F0F0"
+          fill-rule="nonzero"
+        />
+        <path
+          d="M7.65 2h87.7A3.65 3.65 0 0199 5.65V63H4V5.65A3.65 3.65 0 017.65 2z"
+          fill="#EDEDED"
+        />
+      </g>
+    </svg>
+  );
+}
+
+export function CUSTOM_CARD_LOADING_SVG() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="280"
+      height="110"
+      viewBox="0 0 280 110"
+    >
+      <rect
+        id="Rectangle_68"
+        data-name="Rectangle 68"
+        width="280"
+        height="110"
+        rx="10"
+        fill="#ddd"
+      />
+      <path
+        id="Rectangle_69"
+        data-name="Rectangle 69"
+        d="M0,0H280a0,0,0,0,1,0,0V11a9,9,0,0,1-9,9H9a9,9,0,0,1-9-9V0A0,0,0,0,1,0,0Z"
+        transform="translate(0 90)"
+        fill="#F4F4F4"
+      />
+      <rect
+        id="Rectangle_70"
+        data-name="Rectangle 70"
+        width="41"
+        height="41"
+        rx="3"
+        transform="translate(225 14)"
+        fill="#F4F4F4"
+      />
+      <rect
+        id="Rectangle_71"
+        data-name="Rectangle 71"
+        width="98"
+        height="13"
+        rx="6.5"
+        transform="translate(12 11)"
+        fill="#F4F4F4"
+      />
+      <rect
+        id="Rectangle_72"
+        data-name="Rectangle 72"
+        width="195"
+        height="11"
+        rx="5.5"
+        transform="translate(12 31)"
+        fill="#F4F4F4"
+      />
+      <rect
+        id="Rectangle_73"
+        data-name="Rectangle 73"
+        width="129"
+        height="11"
+        rx="5.5"
+        transform="translate(12 48)"
+        fill="#F4F4F4"
+      />
+    </svg>
+  );
+}

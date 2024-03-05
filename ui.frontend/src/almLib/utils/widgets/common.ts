@@ -1,0 +1,320 @@
+// import { TemplateResult } from 'lit-html';
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../models/PrimeModels';
+import { WidgetCEHelperBase } from './base/WidgetCEHelperBase';
+import { GetPrimeObj } from './windowWrapper';
+// import {APIWidgetStore} from './utils/APIStore';
+const storeCache: Record<WidgetType, APIWidgetStore> = <any>{};
+export function APIStoreInit(): void {
+    GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
+}
+export function GetStore(storeType: WidgetType): APIWidgetStore {
+    let store = storeCache[storeType];
+    if (!store) {
+        //create it
+        store = new APIWidgetStore();
+        storeCache[storeType] = store;
+    }
+    return store;
+}
+
+export class APIWidgetStore {
+    private cache_lxpv: any = {};
+
+    public put(obj: any): void {
+        if (!this.cache_lxpv[obj['type']]) {
+            this.cache_lxpv[obj['type']] = {};
+        }
+        this.cache_lxpv[obj['type']][obj['id']] = obj;
+    }
+    public get(type: string, id: string): any {
+        if (!this.cache_lxpv[type]) {
+            this.cache_lxpv[type] = {};
+        }
+        return this.cache_lxpv[type][id];
+    }
+}
+export class JsonApiDataRef {
+    constructor(public type: string, public id: string) { }
+}
+export interface EmptyPromise<T> extends Promise<T> {
+    resolve(val?: unknown): void;
+    reject(val?: unknown): void;
+}
+
+export interface CommonConfig {
+    captivateHostName: string;
+    customizationUrl: string;
+    _contentsHostName: string;
+    _contentsParentPath: string;
+    primeapiPrefix: string;
+    ignoreHigherOrderLOEnrollment: boolean;
+    emitPageLinkEvents: string | boolean;
+    emitPlayerLaunchEvent: boolean;
+    sessionUid?: string;
+    isMobile: boolean;
+    fixedWidth?: boolean;
+    disableLinks?: boolean;
+    emitL1FeedbackLaunchEvent?: boolean;
+    locale?: string;
+    disableLeaderBoardWidgetLink?: boolean;
+    disableSocialWidgetLink?: boolean;
+    hideSkillInterestViewUpdate?: boolean;
+    isLoadedInsideApp?: boolean;
+    notAllowedExtensionTypes?: string[];
+}
+
+export interface Auth {
+    csrfToken?: string;
+    accessToken?: string;
+    nativeExtensionToken?: string;
+}
+
+export interface IThemeData {
+    primaryColor: string;
+    secondaryColor: string;
+    background: string;
+    darkMode: string;
+    tileColors: string[];
+    customization: string;
+    globalCssText: string;
+    componentCssText: Record<string, string>;
+    fontNames: string;
+    cardLayout: CustomCardLayout;
+}
+
+export interface CustomCardLayout {
+    cardLayoutName: string;
+    cardPrimaryColor: string;
+    cardSecondaryColor: string;
+    startedStateTextColor: string;
+    continueStateTextColor: string;
+    revisitStateTextColor: string;
+    startedStateColor: string;
+    continueStateColor: string;
+    revisitedStateColor: string;
+    textPrimaryColor: string;
+    textSecondaryColor: string;
+    navIconColor: string;
+}
+
+export interface CardProperties {
+    height: number;
+    showActionElement: boolean;
+    cardLoadingImage: any;
+    cardLayoutName: string;
+    cardPrimaryColor: string;
+    cardSecondaryColor: string;
+    startedStateTextColor: string;
+    continueStateTextColor: string;
+    revisitStateTextColor: string;
+    startedStateColor: string;
+    continueStateColor: string;
+    revisitedStateColor: string;
+    textPrimaryColor: string;
+    textSecondaryColor: string;
+    navIconColor: string;
+}
+
+export interface Attributes {
+    size?: string;
+    link?: string;
+    _providedNumCards?: number;
+    numCards?: number;
+    layoutConfig?: string;
+    layoutMode?: string;
+    learningObject?: PrimeLearningObject;
+    displayLayout?: string;
+    widgetOverrides?: Record<string, Attributes>;
+    sort?: string;
+    numRows?: number;
+    numStrips?: number;
+    hideExploreSkills?: boolean;
+    disableLinks?: boolean;
+    catalogIds?: number[] | string;
+    heading?: string;
+    skillName?: string[] | string;
+    tagName?: string[] | string;
+    loTypes?: string[] | string;
+    preferredSortPartitionOrder?: string[] | string;
+    learnerState?: string[] | string;
+    view?: string;
+    stripNum?: number;
+    learningObjectId?: string;
+    learningObjectInstanceId?: string;
+    disableLeaderBoardWidgetLink?: boolean;
+    disableSocialWidgetLink?: boolean;
+    showL1Feedback?: boolean;
+    hideSkillInterestViewUpdate?: boolean;
+    enableAnnouncementRecoUGWLink?: boolean;
+    recommendationConfig?: any;
+    headingClass?: string;
+    seeAllLink?: string;
+    headerAriaLabel?: string;
+    ignoreStrip?: string[] | string;
+}
+
+export interface Dimensions {
+    width?: number;
+    height?: number;
+}
+
+export interface WidgetLayoutAttributes {
+    id?: string;
+    width?: number;
+    height?: number;
+    isFullRow?: boolean;
+    // headerEnabled?: boolean;
+    flexibleWidth?: boolean;
+    canInit?: boolean;
+    isRoot?: boolean;
+}
+
+export interface Widget {
+    widgetRef: string;
+    querySelector?: string;
+    attributes?: Attributes;
+    layoutAttributes?: WidgetLayoutAttributes;
+}
+
+export interface ExternalConfig {
+    auth: Auth;
+    commonConfig: CommonConfig;
+    widgetConfig: Widget;
+    theme: IThemeData;
+    pageLocale: string;
+}
+
+export interface Prime {
+    auth: Auth;
+    commonConfig: CommonConfig;
+    _dummyLocale: any;
+    _dummyTranslationsUsed: string;
+    _dummyThemes: any;
+    _dummyCurrentUserUsed: PrimeUser;
+    _dummyCurrentAccountUsed: PrimeAccount;
+    _dummyCustomElMap: Record<string, WidgetCEHelperBase>;
+    _dummystore: Record<WidgetType, APIWidgetStore>;
+    _dummyManifestUsed: Record<string, string>;
+    _playerLaunchTimeStamp: number;
+    _cardProperties: CardProperties;
+}
+
+export const enum WidgetType {
+    NONE = 0,
+    COMMON = 1,
+    MASTHEAD,
+    MYLEARNING,
+    SOCIAL,
+    CALENDAR,
+    COMPLIANCE,
+    GAMIFICATION,
+    ADMIN_RECO,
+    AOI_RECO,
+    TRENDING_RECO,
+    CATALOG_BROWSER,
+    PRIME_SKILLS,
+    LAYOUT,
+    AOI_RECO_LAYOUT,
+    FOOTER,
+    EMBED_WIDGET,
+    CATALOG,
+    SEARCH,
+    BOOKMARKS,
+    L1_FEEDBACK_WRAPPER,
+    PRL_WIZARD,
+    PRL_CHIPS,
+    LEVEL_SELECTOR,
+    RECOMMENDATIONS,
+    RECOMMENDATIONS_STRIP,
+    DISCOVERY_RECO,
+}
+
+export enum PrimeEvent {
+    FORCE_RELAYOUT = 'FORCE_RELAYOUT',
+    PLAYER_LAUNCH = 'PLAYER_LAUNCH',
+    PLAYER_CLOSE = 'PLAYER_CLOSE',
+    L1_FEEDBACK_LAUNCHED = 'L1_FEEDBACK_LAUNCHED',
+    L1_FEEDBACK_CLOSED = 'L1_FEEDBACK_CLOSED',
+    L1_FEEDBACK_DIALOG_LAUNCHED = 'L1_FEEDBACK_DIALOG_LAUNCHED',
+    L1_FEEDBACK_DIALOG_CLOSED = 'L1_FEEDBACK_DIALOG_CLOSED',
+    MODAL_DIALOG_LAUNCHED = 'MODAL_DIALOG_LAUNCHED',
+    MODAL_DIALOG_CLOSED = 'MODAL_DIALOG_CLOSED',
+    HANDLE_L1_FEEDBACK = 'HANDLE_L1_FEEDBACK',
+    KEYBOARD_SHORTCUTS = 'KEYBOARD_SHORTCUTS',
+    LOAD_EXTRA_STRIPS = 'LOAD_EXTRA_STRIPS',
+    HIDE_EXTRA_STRIPS = 'HIDE_EXTRA_STRIPS',
+    PRL_DIALOG_LAUNCHED = 'PRL_DIALOG_LAUNCHED',
+    PRL_DIALOG_CLOSED = 'PRL_DIALOG_CLOSED',
+    FLYOVER_NOTIFICATIONS_LAUNCHED = 'FLYOVER_NOTIFICATIONS_LAUNCHED',
+    FLYOVER_NOTIFICATIONS_CLOSED = 'FLYOVER_NOTIFICATIONS_CLOSED',
+    ADD_WIDGETS = 'ADD_WIDGETS',
+    CONFIG_LOADED = 'CONFIG_LOADED',
+}
+
+export interface IPrimeLayoutEngine {
+    doLayout(el: HTMLElement, force: boolean, addLeftPadding: boolean): Dimensions;
+    focusFirstFocusableElement(widgetRef: string): void;
+    addWidgetAtPosition(widgets: Array<Widget>, refWidget: string, position: string): void;
+}
+export const enum FlyoverNotficationStatus {
+    SUCCESS = 'SUCCESS',
+    ERROR = 'ERROR',
+    WARNING = 'WARNING',
+}
+
+export const enum ScrollDirectionEnum {
+    LEFT = 0,
+    TOP,
+    RIGHT,
+    BOTTOM,
+}
+export interface PrimeEventTarget extends EventTarget {
+    addEventListener<K extends keyof WindowEventMap>(
+        type: K,
+        listener: (this: Window, ev: WindowEventMap[K]) => any,
+        options?: boolean | AddEventListenerOptions
+    ): void;
+    removeEventListener<K extends keyof WindowEventMap>(
+        type: K,
+        listener: (this: Window, ev: WindowEventMap[K]) => any,
+        options?: boolean | EventListenerOptions
+    ): void;
+}
+
+export interface PrimeWindow extends PrimeEventTarget {
+    nativeExtensionToken: any;
+    readonly innerHeight: number;
+    readonly innerWidth: number;
+    location: Location;
+    readonly frameElement: Element;
+    readonly top: Window;
+    readonly screen: Screen;
+    videojs(id: any, options?: any, ready?: () => void): any;
+    open(
+        url?: string | undefined,
+        target?: string | undefined,
+        features?: string | undefined,
+        replace?: boolean | undefined
+    ): Window | null;
+    onload: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+    requestAnimationFrame(callback: FrameRequestCallback): number;
+    setInterval(handler: TimerHandler, timeout?: number, ...args: any[]): number;
+    setTimeout(handler: TimerHandler, timeout?: number, ...args: any[]): number;
+}
+
+export interface ComplianceData {
+    [key: string]: {
+        name: string;
+        count: number;
+        color: string;
+        pathData: string;
+    };
+}
+
+export const ADVANCED = 'ADVANCED';
+export const GET = 'GET';
+export const POST = 'POST';
+export const ALL_DEADLINES = 'ALL';
+export const OVERDUE = 'OVERDUE';
+export const UPCOMING = 'UPCOMING';
+export const ONTRACK = 'ONTRACK';

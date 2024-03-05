@@ -34,6 +34,82 @@ import {
 import "./almLib/utils/global";
 import "./App.css";
 
+
+const widgetConfig: any = {
+  widgetRef: "com.adobe.captivateprime.layout",
+  attributes: {
+    layoutConfig: JSON.stringify({
+      layoutMode: "row",
+      widgets: [
+        //[{ widgetRef: "com.adobe.captivateprime.masthead", attributes: { size: "large" } }],
+        [
+          // { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
+          { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+          {
+            widgetRef: "com.adobe.captivateprime.calendar",
+            attributes: { numCards: "1" },
+          },
+          {
+            widgetRef: "com.adobe.captivateprime.compliance",
+            attributes: { numCards: "1" },
+          },
+          { widgetRef: "com.adobe.captivateprime.leaderboard" },
+          { widgetRef: "com.adobe.captivateprime.social" },
+        ],
+        [
+          {
+            widgetRef: "com.adobe.captivateprime.lostrip.catalog",
+            attributes: { catalogIds: [32440], sort: "-date" },
+          },
+        ],
+        // [{ widgetRef: "com.adobe.captivateprime.calendar", attributes: { numCards: "2" } }, { widgetRef: "com.adobe.captivateprime.compliance", attributes: { numCards: "1" } }, { widgetRef: "com.adobe.captivateprime.leaderboard" }, { widgetRef: "com.adobe.captivateprime.social" }],
+        [
+          {
+            widgetRef: "com.adobe.captivateprime.lostrip.trending",
+            attributes: { numStrips: 2 },
+          },
+        ],
+        [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
+        [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
+        // [{ widgetRef: "com.adobe.captivateprime.footer" }],
+      ],
+    }),
+  },
+};
+
+const test = [
+  //[{ widgetRef: "com.adobe.captivateprime.masthead", attributes: { size: "large" } }],
+  [
+    // { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
+    { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+    {
+      widgetRef: "com.adobe.captivateprime.calendar",
+      attributes: { numCards: "1" },
+    },
+    {
+      widgetRef: "com.adobe.captivateprime.compliance",
+      attributes: { numCards: "1" },
+    },
+    { widgetRef: "com.adobe.captivateprime.leaderboard" },
+    { widgetRef: "com.adobe.captivateprime.social" },
+  ],
+  [
+    {
+      widgetRef: "com.adobe.captivateprime.lostrip.catalog",
+      attributes: { catalogIds: [32440], sort: "-date" },
+    },
+  ],
+  // [{ widgetRef: "com.adobe.captivateprime.calendar", attributes: { numCards: "2" } }, { widgetRef: "com.adobe.captivateprime.compliance", attributes: { numCards: "1" } }, { widgetRef: "com.adobe.captivateprime.leaderboard" }, { widgetRef: "com.adobe.captivateprime.social" }],
+  [
+    {
+      widgetRef: "com.adobe.captivateprime.lostrip.trending",
+      attributes: { numStrips: 2 },
+    },
+  ],
+  [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
+  [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
+  // [{ widgetRef: "com.adobe.captivateprime.footer" }],
+];
 const App = (props: any) => {
   // const { mountingPoints } = config;
   //store.subscribe(() => console.log(store.getState()));
@@ -83,7 +159,7 @@ const App = (props: any) => {
             <ALMFooter />
           </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
-            <ALMLayout />
+            <ALMLayout widgets_lxpv={test} />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

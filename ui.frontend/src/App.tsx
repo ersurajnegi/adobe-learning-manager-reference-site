@@ -28,88 +28,112 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
-  ALMLayout,
+  ALMLOCard,
 } from "./almLib";
 
 import "./almLib/utils/global";
 import "./App.css";
-
+import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
+import { WinInit } from "./almLib/utils/widgets/windowWrapper";
 
 const widgetConfig: any = {
   widgetRef: "com.adobe.captivateprime.layout",
   attributes: {
+    // widgetOverrides: {
+    //   ["com.adobe.captivateprime.masthead"]: {
+    //     size: "small",
+    //   },
+    // },
     layoutConfig: JSON.stringify({
       layoutMode: "row",
       widgets: [
-        //[{ widgetRef: "com.adobe.captivateprime.masthead", attributes: { size: "large" } }],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.masthead",
+        //     attributes: { size: "large" },
+        //   },
+        // ],
         [
-          // { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
+          { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
           { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
           {
             widgetRef: "com.adobe.captivateprime.calendar",
-            attributes: { numCards: "1" },
+            attributes: { numCards: "2" },
           },
           {
             widgetRef: "com.adobe.captivateprime.compliance",
-            attributes: { numCards: "1" },
+            attributes: { numCards: "2" },
           },
           { widgetRef: "com.adobe.captivateprime.leaderboard" },
           { widgetRef: "com.adobe.captivateprime.social" },
         ],
-        [
-          {
-            widgetRef: "com.adobe.captivateprime.lostrip.catalog",
-            attributes: { catalogIds: [32440], sort: "-date" },
-          },
-        ],
-        // [{ widgetRef: "com.adobe.captivateprime.calendar", attributes: { numCards: "2" } }, { widgetRef: "com.adobe.captivateprime.compliance", attributes: { numCards: "1" } }, { widgetRef: "com.adobe.captivateprime.leaderboard" }, { widgetRef: "com.adobe.captivateprime.social" }],
-        [
-          {
-            widgetRef: "com.adobe.captivateprime.lostrip.trending",
-            attributes: { numStrips: 2 },
-          },
-        ],
-        [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
-        [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.lostrip.catalog",
+        //     attributes: { catalogIds: [32440], sort: "-date" },
+        //   },
+        // ],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.calendar",
+        //     attributes: { numCards: "2" },
+        //   },
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.compliance",
+        //     attributes: { numCards: "1" },
+        //   },
+        //   { widgetRef: "com.adobe.captivateprime.leaderboard" },
+        //   { widgetRef: "com.adobe.captivateprime.social" },
+        // ],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.lostrip.trending",
+        //     attributes: { numStrips: 2 },
+        //   },
+        // ],
+        // [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
+        // [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
         // [{ widgetRef: "com.adobe.captivateprime.footer" }],
       ],
     }),
   },
 };
+const configToUse = JSON.stringify({
+  auth: {
+    accessToken: "cc6e0139b1a066a33ca70df335143e40",
+    //csrfToken: "8ef309d760434ddea85755175f5a9402",
+  },
+  commonConfig: {
+    captivateHostName: "https://captivateprimestage1.adobe.com",
+    //captivateHostName: "https://elearningstage1.cpdomaintest.in",
+    emitPageClickEvents: false,
+  },
+  theme: {
+    primaryColor: "#2676ff",
+    secondaryColor: "#0091ff",
+    background: "#efefef",
+    darkMode: false,
+    customization: `{
+          "cardLayout": {
+              "cardLayoutName": "Custom1",
+              "cardPrimaryColor": "#376BA4",
+              "cardSecondaryColor": "#F98EB0",
+              "startedStateTextColor": "#ffffff",
+              "continueStateTextColor": "#ffffff",
+              "revisitStateTextColor": "#ffffff",
+              "startedStateColor": "#a0a0a0",
+              "continueStateColor": "#f9a122",
+              "revisitedStateColor": "#7fbc64",
+              "textPrimaryColor": "#ffffff",
+              "textSecondaryColor": "#d93f3f",
+              "navIconColor": "#a0a0a0"
+        }}`,
+    //customization: `{"globalCssText":"@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","fontNames": "Grandstander","cardLayout": {"cardLayoutName": "Custom1","cardPrimaryColor": "#376BA4","cardSecondaryColor": "#F98EB0","startedStateTextColor": "#ffffff","continueStateTextColor": "#ffffff","revisitStateTextColor": "#ffffff","startedStateColor": "#a0a0a0","continueStateColor": "#f9a122","revisitedStateColor": "#7fbc64","textPrimaryColor": "#ffffff","textSecondaryColor": "#d93f3f","navIconColor": "#a0a0a0"}}`,
+  },
+  widgetConfig: widgetConfig,
+});
 
-const test = [
-  //[{ widgetRef: "com.adobe.captivateprime.masthead", attributes: { size: "large" } }],
-  [
-    // { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
-    { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
-    {
-      widgetRef: "com.adobe.captivateprime.calendar",
-      attributes: { numCards: "1" },
-    },
-    {
-      widgetRef: "com.adobe.captivateprime.compliance",
-      attributes: { numCards: "1" },
-    },
-    { widgetRef: "com.adobe.captivateprime.leaderboard" },
-    { widgetRef: "com.adobe.captivateprime.social" },
-  ],
-  [
-    {
-      widgetRef: "com.adobe.captivateprime.lostrip.catalog",
-      attributes: { catalogIds: [32440], sort: "-date" },
-    },
-  ],
-  // [{ widgetRef: "com.adobe.captivateprime.calendar", attributes: { numCards: "2" } }, { widgetRef: "com.adobe.captivateprime.compliance", attributes: { numCards: "1" } }, { widgetRef: "com.adobe.captivateprime.leaderboard" }, { widgetRef: "com.adobe.captivateprime.social" }],
-  [
-    {
-      widgetRef: "com.adobe.captivateprime.lostrip.trending",
-      attributes: { numStrips: 2 },
-    },
-  ],
-  [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
-  [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
-  // [{ widgetRef: "com.adobe.captivateprime.footer" }],
-];
+WinInit(JSON.parse(configToUse));
 const App = (props: any) => {
   // const { mountingPoints } = config;
   //store.subscribe(() => console.log(store.getState()));
@@ -159,7 +183,7 @@ const App = (props: any) => {
             <ALMFooter />
           </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
-            <ALMLayout widgets_lxpv={test} />
+            <ALMPrimeWidgets widgetConfig={widgetConfig} />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

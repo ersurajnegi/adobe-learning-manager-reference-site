@@ -1,0 +1,552 @@
+.primelxp-locard-ce {
+    padding: 0 10px;
+    width: 280px;
+    height: 320px;
+    display: flex;
+  }
+  .primelxp-card-container {
+    padding: 12px;
+    width: 100%;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .primelxp-custom-card-container {
+    width: 200px;
+    height: 70px;
+    padding-right: 5px;
+    display: table-cell;
+  }
+  .primelxp-custom-card-meta-details-bottom {
+    width: 41px;
+    height: 15px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    /* color: ${unsafeCSS(textSecondaryColor)};
+    background-color: ${unsafeCSS(cardSecondaryColor)};
+    border-radius: 0px 0px 3px 3px; */
+  }
+  .primelxp-custom-card-meta-details-top {
+    width: 41px;
+    height: 15px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    /* color: ${unsafeCSS(textSecondaryColor)};
+    background-color: ${unsafeCSS(cardSecondaryColor)};
+    border-radius: 3px 3px 0px 0px; */
+    padding: 3px 0;
+  }
+  .primelxp-custom-card-separator {
+    border: 0.5px solid rgba(255, 255, 255, 0.5);
+    display: table-cell;
+  }
+  .primelxp-custom-card-separator-horizontal {
+    /* border: 0.5px solid ${unsafeCSS(cardPrimaryColor)}; */
+  }
+  .primelxp-custom-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: 0px;
+    /* color: ${unsafeCSS(textPrimaryColor)}; */
+    overflow: hidden;
+    white-space: initial;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    display: -webkit-inline-box;
+    padding: 0;
+    text-align: left;
+  }
+  .primelxp-title-container {
+    display: flex;
+  }
+  .primelxp-title {
+    font-size: 18px;
+    line-height: 1.22;
+    letter-spacing: normal;
+    color: var(--lxp-nc0);
+    overflow: hidden;
+    white-space: initial;
+    height: 44px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-inline-box;
+    padding: 0;
+    text-align: left;
+    text-decoration: none;
+    flex-grow: 1;
+  }
+  .primelxp-loCard-custom,
+  .primelxp-loCard {
+    /* width: ${CARD_WIDTH}px;
+    height: ${cardHeight}px; */
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    position: relative;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.16);
+    background-color: var(--lxp-nc4);
+  }
+  .primelxp-loCard * {
+    box-sizing: border-box;
+  }
+  .primelxp-loCard-custom {
+    border-radius: 10px;
+    /* background-color: ${unsafeCSS(cardPrimaryColor)}; */
+  }
+  .primelxp-loPrice {
+    margin-top: 40%;
+    background: white;
+    width: fit-content;
+    margin-left: 10px;
+    border-radius: 10px;
+    padding: 0px 10px;
+    font-weight: 750;
+  }
+  .primelxp-skill {
+    line-height: normal;
+    letter-spacing: normal;
+    color: var(--lxp-nc1);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    height: 19px;
+    margin-top: 4px;
+  }
+  .primelxp-metaData {
+    line-height: normal;
+    letter-spacing: normal;
+    color: var(--lxp-nc1);
+    font-size: 13px;
+    margin-top: 4px;
+    display: flex;
+    width: 100%;
+  }
+  .primelxp-buttonText {
+    display: flex;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: center;
+    color: var(--lxp-pc);
+    outline: 0;
+    padding: 0;
+  }
+  .primelxp-loCard button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+  .primelxp-button:focus-within {
+    outline: 1px solid var(--lxp-pc);
+  }
+  .primelxp-loHeader {
+    /* width: ${CARD_WIDTH}px; */
+    height: 150px;
+    border-radius: 4px 4px 0px 0px;
+    display: block;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .primelxp-loImg {
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+  .primelxp-expandedImg {
+    background-size: cover !important;
+  }
+  .primelxp-emptyCard {
+    /* width: ${CARD_WIDTH}px;
+    height: ${CARD_HEIGHT}px; */
+    background-color: var(--lxp-nc3);
+    display: flex;
+    text-align: center;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.16);
+  }
+  .primelxp-emptyText {
+    padding: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1.22;
+    letter-spacing: normal;
+    color: #59565d;
+    margin: auto;
+    justify-content: center;
+  }
+  .primelxp-locard-a {
+    text-decoration: none;
+    color: var(--lxp-pc);
+    white-space: pre-wrap;
+  }
+  .primelxp-progressBar {
+    width: 100px;
+    height: 0.4rem;
+    margin-top: 5px;
+    -moz-border-radius: 0.5rem;
+    -webkit-border-radius: 0.5rem;
+    border: solid 0.1px var(--lxp-nc1);
+    background-color: var(--lxp-nc3);
+    display: block;
+    border-radius: 0.5rem;
+  }
+  .primelxp-progressText {
+    font-size: 13px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    color: var(--lxp-nc1);
+    display: none;
+  }
+  .primelxp-authorName {
+    max-width: 85%;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .primelxp-duration {
+    max-width: 30%;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .primelxp-datePublished {
+    min-width: 15%;
+    display: inline-block;
+  }
+  .primelxp-oval {
+    width: 5px;
+    height: 5px;
+    margin: 1px 5px;
+    border-radius: 50%;
+    background-color: var(--lxp-nc1);
+    display: inline-block;
+  }
+  .primelxp-button {
+    height: 28px;
+    border-radius: 16px;
+    border: solid 2px var(--lxp-pc);
+    background-color: var(--lxp-nc4);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: auto;
+  }
+  .primelxp-button-my-learning {
+    min-width: 50%;
+  }
+  .primelxp-button:hover {
+    background-color: var(--lxp-pc);
+  }
+  .primelxp-button > .primelxp-buttonText {
+    color: var(--lxp-pc);
+  }
+  .primelxp-button:hover > .primelxp-buttonText {
+    color: var(--lxp-nc4);
+  }
+  .primelxp-recoReason {
+    font-size: 12px;
+    line-height: 1.33;
+    letter-spacing: normal;
+    color: var(--lxp-nc0);
+    display: inline-block;
+    padding-top: 5px;
+    width: 100%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .primelxp-recoReason.prl-recommendation {
+    display: flex;
+    align-items: center;
+  }
+  .primelxp-recoReason.prl-recommendation svg {
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .primelxp-recoReason.prl-recommendation .primelxp-criteria-name {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .primelxp-recoReason.prl-recommendation .primelxp-locard-a {
+    margin-left: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .primelxp-recoReason > .primelxp-recoReason-group {
+    text-decoration: none;
+    color: var(--lxp-pc);
+  }
+  .primelxp-loCard-reco:focus-within
+    > .primelxp-card-container
+    > .primelxp-locard-footer
+    > .primelxp-recoReason,
+  .primelxp-custom-card-description {
+    font-size: 11px;
+    line-height: 1.46;
+    letter-spacing: normal;
+    /* color: ${unsafeCSS(textPrimaryColor)}; */
+    overflow: hidden;
+    white-space: initial;
+    height: 31px;
+    padding-top: 10px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+  }
+  .primelxp-locard-footer {
+    display: flex;
+    align-items: flex-end;
+    margin-top: auto;
+    justify-content: flex-end;
+  }
+  .primelxp-loCard-reco .primelxp-locard-footer .primelxp-viewButton {
+    flex-grow: 1;
+  }
+  .primelxp-loCard-reco .primelxp-locard-footer .primelxp-show-more {
+    margin-left: 8px;
+  }
+  .primelxp-custom-card-metadata {
+    width: 43px;
+    height: 41px;
+    display: table-cell;
+    line-height: 1.4;
+    padding-left: 10px;
+  }
+  .primelxp-custom-card-action {
+    font-size: 12px;
+    height: 20px;
+    width: 100%;
+    border: 0;
+    text-align: center;
+    line-height: 1.6;
+    border-radius: 0px 0px 9px 9px;
+    cursor: pointer;
+  }
+  .primelxp-enrollIcon {
+    cursor: pointer;
+    overflow: visible;
+    padding: 0px;
+  }
+  .primelxp-enrollIcon svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--lxp-sc);
+    margin: 4px 0 -4px 4px;
+  }
+  .primelxp-topRow {
+    width: 25px;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    align-items: flex-start;
+  }
+  .primelxp-locard-loader {
+    border: 3px solid var(--lxp-nc4);
+    border-radius: 50%;
+    border-top: 3px solid var(--lxp-sc);
+    width: 10px;
+    height: 10px;
+    float: right;
+    margin-top: 3px;
+    -webkit-animation: lo-card-spin 1s linear infinite;
+    animation: lo-card-spin 1s linear infinite;
+  }
+  @-webkit-keyframes lo-card-spin {
+    0% {
+      -webkit-transform: rotate(0deg);
+    }
+    100% {
+      -webkit-transform: rotate(360deg);
+    }
+  }
+  @keyframes lo-card-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .primelxp-locard-error,
+  .primelxp-locard-enrolled {
+    display: none;
+    position: relative;
+  }
+  .primelxp-locard-enrolled svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    fill: var(--lxp-sc);
+  }
+  .primelxp-locard-error svg {
+    width: 27px;
+    height: 27px;
+    margin-right: -5px;
+  }
+  .primelxp-progress {
+    display: inline-block;
+    width: 100%;
+  }
+  .primelxp-star-rating-container {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+  }
+  .primelxp-star-avg-rating {
+    width: fit-content;
+    height: 18px;
+    padding-left: 4px;
+    border-radius: 15px;
+    box-shadow: 1px 1px 3px #0000004d;
+    background: #ffffff 0% 0% no-repeat padding-box;
+    display: flex;
+    align-items: center;
+  }
+  .primelxp-star-rating {
+    display: inline-block;
+  }
+  .primelxp-star-ratings-count {
+    color: var(--lxp-nc0);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0px 7px;
+    display: inline-block;
+  }
+  .primelxp-not-rated {
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.45);
+    position: absolute;
+    font-size: 12px;
+    top: 12px;
+    right: 12px;
+    color: var(--lxp-nc4);
+    display: inline-flex;
+    min-width: 30px;
+    height: 30px;
+    justify-content: center;
+    align-items: center;
+  }
+  .primelxp-custom-card-xofy {
+    padding: 0 5px;
+    border-radius: 3px;
+    height: 41px;
+    /* background-color: ${unsafeCSS(cardSecondaryColor)}; */
+  }
+  .primelxp-custom-card-locompleted {
+    width: 42px;
+    height: 36px;
+    word-break: break-word;
+    font-size: 8px;
+    white-space: initial;
+    padding-top: 5px;
+    text-align: center;
+    margin-bottom: -20px;
+    /* color: ${unsafeCSS(textPrimaryColor)}; */
+  }
+  .primelxp-pull-up-card {
+    position: absolute;
+    background-color: var(--lxp-nc4);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    border-radius: 10px 10px 0 0;
+    animation-name: slideUp;
+    animation-duration: 0.2s;
+    animation-timing-function: ease-out;
+    line-height: normal;
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(100%);
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .primelxp-pull-up-card.primelxp-more-option {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 55%;
+  }
+  .primelxp-pull-up-card.primelxp-more-option .primelxp-top-section {
+    display: flex;
+    flex-direction: column;
+  }
+  .primelxp-pull-up-card.primelxp-undo-card {
+    height: 95%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+  .primelxp-pull-up-card .primelxp-close-more-menu {
+    position: absolute;
+    top: -8px;
+    right: 12px;
+  }
+  .primelxp-pull-up-card .primelxp-action-btn {
+    display: flex;
+    align-items: center;
+    height: 35px;
+    border-top: 1px solid var(--lxp-nc2);
+  }
+  .primelxp-pull-up-card .primelxp-action-btn.primelxp-no-top-border {
+    border-top: none;
+  }
+  .primelxp-pull-up-card .primelxp-action-btn .primelxp-action-icon {
+    display: inline-flex;
+    width: 20px;
+  }
+  .primelxp-pull-up-card .primelxp-viewButton {
+    margin-top: 12px;
+  }
+  .primelxp-parameters-list {
+    letter-spacing: normal;
+    overflow: hidden;
+    white-space: initial;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-inline-box;
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: normal;
+    word-break: break-word;
+  }
+  .primelxp-pull-up-card .primelxp-loname {
+    overflow: hidden;
+    white-space: initial;
+    height: 44px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-inline-box;
+    text-align: center;
+  }
+  .primelxp-pull-up-card .primelxp-action-performed {
+    font-weight: bold;
+  }
+  .primelxp-pull-up-card .primelxp-undoMsg {
+    margin-top: 16px;
+    text-align: center;
+    word-break: break-word;
+    white-space: initial;
+  }
+  .primelxp-pull-up-card .primelxp-undoMsg a {
+    text-decoration: underline;
+    color: var(--lxp-pc);
+    cursor: pointer;
+  }
+  .primelxp-parameters-heading {
+    color: var(--lxp-nc1);
+    font-size: 14px;
+  }

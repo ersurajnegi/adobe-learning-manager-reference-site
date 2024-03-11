@@ -4,6 +4,7 @@ import {
   GetPrimeDisableLinks,
   GetPrimeDisableSocialWidgetLink,
   GetPrimeDisableLeaderBoardWidgetLink,
+  IsFlexibleWidth,
 } from './windowWrapper';
 import { ScrollDirectionEnum, EmptyPromise, Attributes } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
@@ -11,6 +12,13 @@ export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
 export const SELF_ENROLL = 'Self Enroll';
+
+export const WIDGET_REF_MAP = {
+  "com.adobe.captivateprime.calendar": "com.adobe.captivateprime.calendar",
+  "com.adobe.captivateprime.compliance": "com.adobe.captivateprime.compliance",
+  "com.adobe.captivateprime.leaderboard": "com.adobe.captivateprime.leaderboard",
+  "com.adobe.captivateprime.social": "com.adobe.captivateprime.social"
+}
 
 export function interpolateTemplateAndMap(
   template: string,
@@ -654,4 +662,25 @@ export function isExtensionAllowed(
   }
 
   return true;
+}
+
+
+export function getMaxCards(widgetRef: string): number {
+  if (widgetRef === WIDGET_REF_MAP["com.adobe.captivateprime.calendar"]
+    || widgetRef === WIDGET_REF_MAP["com.adobe.captivateprime.compliance"]) {
+    if (GetPrimeObj().commonConfig.isMobile && IsFlexibleWidth()) return 1;
+    return 2;
+  }
+
+  if (widgetRef === WIDGET_REF_MAP["com.adobe.captivateprime.leaderboard"]
+    || widgetRef === WIDGET_REF_MAP["com.adobe.captivateprime.social"]) {
+    return 1;
+  }
+
+  return -1
+}
+
+export function getMinCards(widgetRef: string): number {
+
+  return 1
 }

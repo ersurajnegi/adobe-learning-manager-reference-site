@@ -1,49 +1,20 @@
-/**
-Copyright 2021 Adobe. All rights reserved.
-This file is licensed to you under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License. You may obtain a copy
-of the License at http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software distributed under
-the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
-OF ANY KIND, either express or implied. See the License for the specific language
-governing permissions and limitations under the License.
-*/
+import { ReactElement, useEffect } from "react";
+import { Dimensions, Widget } from "../../../utils/widgets/common";
 import {
-  Button,
-  lightTheme,
-  ProgressBar,
-  Provider,
-} from "@adobe/react-spectrum";
-import Edit from "@spectrum-icons/workflow/Edit";
-import { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import store from "../../../../store/APIStore";
-import { useProfile } from "../../../hooks";
-import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
-import { cancelUploadFile } from "../../../utils/uploadUtils";
-import ALMBackButton from "../../Common/ALMBackButton/ALMBackButton";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import styles from "./ALMLayout.module.css";
-import {
-  GetCustomElement,
-  GetPrimeWindow,
-} from "../../../utils/widgets/windowWrapper";
-import {
-  Widget,
-  IPrimeLayoutEngine,
-  Dimensions,
-} from "../../../utils/widgets/common";
-import {
+  AreSetsEqual,
   ShallowClone,
   fixWidgetAttributes,
-  AreSetsEqual,
+  getMaxCards,
+  getMinCards,
 } from "../../../utils/widgets/utils";
 import {
-  // PrimeComponentBase,
-  TEMP_CARD_WIDTH_INCLUDING_PADDING,
   DEFAULT_MAX_CARDS,
+  TEMP_CARD_WIDTH_INCLUDING_PADDING,
 } from "../../../utils/widgets/base/PrimeComponentBase";
+import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
+import { render } from "react-dom";
+import { ALMLOCard } from "../ALMLOCard";
+import React from "react";
 
 interface WidgetSizeDetails {
   widget_lxpv: Widget;
@@ -68,81 +39,81 @@ const topRowPadding = 30;
 const RECOMMENDATIONS_WIDGET_REF = "com.adobe.captivateprime.recommendations";
 let parentWindow: Window = window;
 
-const ALMLayout: React.FC<{
-  widgets_lxpv: any;
-}> = ({ widgets_lxpv }) => {
-  console.log(widgets_lxpv);
-  let availableCards_lxpv = 0;
-  // private availableCardsForFullRowStrip: number = 0;
-  let flexibleWidth_lxpv = 0;
-  let paddedWidth_lxpv = 0;
-  let leftPadding_lxpv = 0;
-  let lastKnownAvailableWidth_lxpv = 0;
-  let lastKnownMaxCardsPossible_lxpv = 0;
-  let widgetsToRender_lxpv = new Set<string>();
-  // let idToElementMap_lxpv: Record<string, any> = {};
-
-  const [idToElementMap_lxpv, setIdToElementMap_lxpv] = useState<
-    Record<string, any>
-  >({});
-
-  const { formatMessage } = useIntl();
-  const [test, setTest] = useState(0);
-
-  // constructor(private widgets_lxpv: Widget[][]) {
-  //   for (let ii = 0; ii < widgets_lxpv.length; ++ii) {
-  //     for (let jj = 0; jj < widgets_lxpv[ii].length; ++jj) {
-  //       this.addWidgetsConfigToMap_lxpv(widgets_lxpv[ii][jj]);
-  //     }
-  //   }
-  // }
-
-  useEffect(() => {
-    // const widgets =JSON.parse(widgets_lxpv.attributes.layoutConfig)
-    for (let ii = 0; ii < widgets_lxpv.length; ++ii) {
-      for (let jj = 0; jj < widgets_lxpv[ii].length; ++jj) {
-        // addWidgetsConfigToMap_lxpv(widgets_lxpv[ii][jj]);
-      }
-    }
-  }, []);
-  function addWidgetsConfigToMap_lxpv(widget: Widget) {
-    fixWidgetAttributes(widget.attributes);
-    if (widget.attributes?.numCards) {
-      widget.attributes!._providedNumCards = widget.attributes!.numCards;
-    }
-    const customEl = GetCustomElement(widget.widgetRef);
-    const el: any = document.createElement(customEl.customElementName());
-    el.widget = widget;
-    el.id = widget.layoutAttributes!.id!;
-    idToElementMap_lxpv[el.id] = el;
+let availableCards_lxpv = 0;
+let flexibleWidth_lxpv = 0;
+let paddedWidth_lxpv = 0;
+let leftPadding_lxpv = 0;
+let lastKnownAvailableWidth_lxpv = 0;
+let lastKnownMaxCardsPossible_lxpv = 0;
+let widgetsToRender_lxpv = new Set<string>();
+let idToElementMap_lxpv: Record<string, any> = {};
+let layoutConfig: any;
+let widgets: any;
+const ALMSimpleRowLayoutEngine: React.FC<{
+  config: any;
+  doRelayout: boolean;
+}> = ({ config, doRelayout }) => {
+  console.log("Nwgi", config);
+  if (!layoutConfig) {
+    layoutConfig = config;
+    widgets = layoutConfig && layoutConfig.widgets ? layoutConfig.widgets : [];
   }
 
-  function addWidgetAtPosition(
+  useEffect(() => {
+    for (let ii = 0; ii < widgets.length; ++ii) {
+      for (let jj = 0; jj < widgets[ii].length; ++jj) {
+        addWidgetsConfigToMap_lxpv(widgets[ii][jj]);
+      }
+    }
+    doLayout(document.querySelector(".prime-widgets__container")!, true, true);
+  }, []);
+  useEffect(() => {
+    //do relayout based on resize
+    doLayout(document.querySelector(".prime-widgets__container")!, true, true);
+    debugger;
+  }, [doRelayout]);
+
+  const addWidgetsConfigToMap_lxpv = (widget: Widget) => {
+    fixWidgetAttributes(widget.attributes);
+    widget.attributes!._providedNumCards = widget.attributes!.numCards;
+    // const customEl = GetCustomElement(widget.widgetRef);
+    //this is where the components are created
+    // const el: HTMLElement = document.createElement(customEl.customElementName());
+    // (<any>el).widget = widget;
+    // el.id = widget.layoutAttributes!.id!;
+    // idToElementMap_lxpv[widget.layoutAttributes!.id!] = el;
+
+    // const el: HTMLElement = document.createElement(ALMLOCard as HTMLElement);
+    const el: any = React.createElement(ALMLOCard, {}, null);
+    // el.id = widget.layoutAttributes!.id!;
+    idToElementMap_lxpv[widget.layoutAttributes!.id!] = el;
+    //NEGI:TODO - Components are added to DOM here
+  };
+
+  const addWidgetAtPosition = (
     widgetsToAdd: Array<Widget>,
     refWidget: string,
     position = "before"
-  ) {
-    const indexOfReferenceWidget = widgets_lxpv.findIndex(
+  ) => {
+    const indexOfReferenceWidget = widgets.findIndex(
       (widget: Widget[]) => refWidget === widget[0].widgetRef
     );
 
-    let indexToAdd = refWidget
-      ? indexOfReferenceWidget
-      : widgets_lxpv.length - 1;
+    let indexToAdd = refWidget ? indexOfReferenceWidget : widgets.length - 1;
     if (position === "after") {
       indexToAdd += 1;
     }
 
     widgetsToAdd.forEach((widget: Widget, index) => {
       addWidgetsConfigToMap_lxpv(widget);
-      widgets_lxpv.splice(indexToAdd + index, 0, [widget]);
+      widgets.splice(indexToAdd + index, 0, [widget]);
     });
-  }
+  };
 
-  function addRowWidgetsToRenderList_lxpv(
+  const addRowWidgetsToRenderList_lxpv = (
     widgetRowAndSize: WidgetRowAndSize,
     layoutDiv: HTMLElement
-  ) {
+  ) => {
     //console.log(widgetRowAndSize);
     const length = widgetRowAndSize.widgetList_lxpv.length;
     if (length === 1) {
@@ -178,10 +149,11 @@ const ALMLayout: React.FC<{
       divEl.style.marginBottom = "-30px";
 
       const elId = widget.layoutAttributes!.id!;
-      // const el: PrimeComponentBase = this.idToElementMap_lxpv[elId];
+      //NEGI: TODO loading the component again
       const el: any = idToElementMap_lxpv[elId];
-      divEl.appendChild(el);
-      layoutDiv.appendChild(divEl);
+      // divEl.appendChild(el);
+      // render(el, divEl);
+      // layoutDiv.appendChild(divEl);
       if (el.propertyUpdated) el.propertyUpdated();
       //layoutWidgets.push(html`<div class="primelxp-layout-row" style="padding-left: ${leftPadding}px; width:${widget.layoutAttributes!.width}px">${customEl.getHTML(widget)}</div>`);
     } else {
@@ -210,19 +182,21 @@ const ALMLayout: React.FC<{
         widget.layoutAttributes!.width =
           TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.attributes!.numCards;
         widget.layoutAttributes!.isFullRow = false;
-        const elId = widget.layoutAttributes!.id!;
+        const elId = widget.layoutAttributes?.id!;
+        ////NEGI: TODO loading the component again may be we can render the
         const el: any = idToElementMap_lxpv[elId];
-        // const el: PrimeComponentBase = this.idToElementMap_lxpv[elId];
-        divEl.appendChild(el);
+        // divEl.appendChild(el);
+        // render(el, divEl);
         if (el.propertyUpdated) el.propertyUpdated();
       }
+
       layoutDiv.appendChild(divEl);
     }
-  }
+  };
 
-  function getReflownWidgetRowAndSizes_lxpv(
+  const getReflownWidgetRowAndSizes_lxpv = (
     widgetRowAndSize: WidgetRowAndSize
-  ): WidgetRowAndSize[] {
+  ): WidgetRowAndSize[] => {
     const retval: WidgetRowAndSize[] = [];
 
     const widgetList = widgetRowAndSize.widgetList_lxpv;
@@ -230,7 +204,6 @@ const ALMLayout: React.FC<{
     for (let ii = 0; ii < widgetList.length; ++ii) {
       widgetSizeDetails.push(getWidgetSizeDetails_lxpv(widgetList[ii]));
     }
-
     //console.log("getReflownWidgetRowAndSizes initial", widgetSizeDetails);
     //remove entries which are of zero size
     for (let ii = widgetSizeDetails.length - 1; ii >= 0; ii--) {
@@ -241,11 +214,11 @@ const ALMLayout: React.FC<{
     if (widgetSizeDetails.length == 0) {
       return retval;
     }
-
     //Try to break from left to right
     //For now doing a simpler approach of expanding
     //as much as possible
     const remainingWidgetSizeDetails = ShallowClone(widgetSizeDetails);
+
     do {
       let currentAvailableSpace = availableCards_lxpv;
 
@@ -308,20 +281,24 @@ const ALMLayout: React.FC<{
 
     //console.log("getReflownWidgetRowAndSizes final", widgetSizeDetails, retval);
     return retval;
-  }
+  };
 
-  function getWidgetSizeDetails_lxpv(widget: Widget) {
-    const retval: WidgetSizeDetails = {} as any;
-    const customEl = GetCustomElement(widget.widgetRef);
+  const getWidgetSizeDetails_lxpv = (widget: Widget): WidgetSizeDetails => {
+    const retval: any = {};
+    // const customEl = GetCustomElement(widget.widgetRef);
     retval.widget_lxpv = widget;
-    retval.minSize_lxpv = customEl.minCards();
-    retval.needTopPaddingWhenFullRow_lxpv =
-      customEl.needTopPaddingWhenFullRow();
+    // retval.minSize_lxpv = customEl.minCards();
+    retval.minSize_lxpv = getMinCards(widget.widgetRef);
+    retval.needTopPaddingWhenFullRow_lxpv = true;
     const providedNumCards = widget.attributes!._providedNumCards;
-    const numCards = providedNumCards || customEl.minCards();
-    if (customEl.canInit(widget)) {
+    // const numCards = providedNumCards || customEl.minCards();
+    const numCards = providedNumCards || getMinCards(widget.widgetRef);
+    //NEGI: TODO
+    // if (customEl.canInit(widget)) {
+    if (1 == 1) {
       retval.cardSize_lxpv = numCards;
-      const customElMaxCards = customEl.maxCards();
+      // const customElMaxCards = customEl.maxCards();
+      const customElMaxCards = getMaxCards(widget.widgetRef);
       let maxCards = providedNumCards
         ? Math.min(providedNumCards, customElMaxCards)
         : customElMaxCards;
@@ -334,7 +311,8 @@ const ALMLayout: React.FC<{
           retval.cardSize_lxpv = maxCards;
         }
       }
-      widget.layoutAttributes!.flexibleWidth = customEl.isFullRow();
+      // widget.layoutAttributes!.flexibleWidth = customEl.isFullRow();
+      widget.layoutAttributes!.flexibleWidth = false;
       retval.maxSize_lxpv = maxCards;
     } else {
       retval.minSize_lxpv = 0;
@@ -343,11 +321,11 @@ const ALMLayout: React.FC<{
     }
     //console.log("getWidgetSizeDetails", widget);
     return retval;
-  }
+  };
 
-  function calculateCardSizeForARow_lxpv(
+  const calculateCardSizeForARow_lxpv = (
     widgetsInARow: Widget[]
-  ): WidgetRowAndSize[] {
+  ): WidgetRowAndSize[] => {
     if (widgetsInARow.length == 1) {
       const widget = widgetsInARow[0];
       const widgetSizeDetails = getWidgetSizeDetails_lxpv(widget);
@@ -472,21 +450,13 @@ const ALMLayout: React.FC<{
         cardSizes_lxpv: cardSizes,
       },
     ];
-  }
+  };
 
-  function focusFirstFocusableElement(widgetRef: string) {
-    for (const key in idToElementMap_lxpv) {
-      const primeCompBase = idToElementMap_lxpv[key];
-      if (primeCompBase.widget.widgetRef == widgetRef) {
-        primeCompBase.focusFirstFocusableElement();
-      }
-    }
-  }
-  function doLayout(
+  const doLayout = (
     parentEl: HTMLElement,
     force: boolean,
     addLeftPadding: boolean
-  ): Dimensions {
+  ): Dimensions => {
     //for now taking the entire width, but this should change
     //TODO:r should use clientWidth
     console.log("doing a Relayout dummy");
@@ -530,24 +500,25 @@ const ALMLayout: React.FC<{
     // console.log("doing a Relayout this.flexibleWidth", this.flexibleWidth_lxpv, maxCardsPossiblePerRow, this.paddedWidth_lxpv);
     availableCards_lxpv = maxCardsPossiblePerRow;
     // let layoutWidgets:TemplateResult[] = [];
-    parentEl.innerHTML = "";
+    // parentEl.innerHTML = ""; //negi
     const widgetsToRender = new Set<string>();
     const widgetsForSkipLists: { [key: string]: string } = {};
-    for (let ii = 0; ii < widgets_lxpv.length; ++ii) {
+    for (let ii = 0; ii < widgets.length; ++ii) {
       const widgetRowAndSizes: WidgetRowAndSize[] =
-        calculateCardSizeForARow_lxpv(widgets_lxpv[ii]);
+        calculateCardSizeForARow_lxpv(widgets[ii]);
+      console.error("widgetRowAndSizes", widgetRowAndSizes);
       widgetRowAndSizes.forEach((el) => {
         const widgetList = el.widgetList_lxpv;
         const cardSizes = el.cardSizes_lxpv;
         for (let i = 0; i < cardSizes.length; i++) {
           const currWidget = widgetList[i];
           if (cardSizes[i] > 0) {
-            const customEl = GetCustomElement(currWidget.widgetRef);
-            widgetsForSkipLists[currWidget.widgetRef] =
-              customEl.getTranslatedSkipLinkMsg();
+            // const customEl = GetCustomElement(currWidget.widgetRef);
+            // widgetsForSkipLists[currWidget.widgetRef] = customEl.getTranslatedSkipLinkMsg();
             widgetsToRender.add(currWidget.widgetRef);
           }
         }
+        //NEGI: TODO NEED to see if we can pass current component parent or not
         addRowWidgetsToRenderList_lxpv(el, parentEl);
       });
     }
@@ -566,16 +537,32 @@ const ALMLayout: React.FC<{
         lastKnownMaxCardsPossible_lxpv * TEMP_CARD_WIDTH_INCLUDING_PADDING +
         2 * MIN_LEFT_RIGHT_BOX_PADDING,
     };
-  }
+  };
 
+  const onResize = (force?: boolean): Dimensions | undefined => {
+    let addLeftPadding = true;
+    //NEGI
+    // if (
+    //   widget?.widgetRef == "com.adobe.captivateprime.lostrip.myinterestLayout"
+    // ) {
+    //   addLeftPadding = false;
+    // }
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    //NEGI: TODO
+    // const diemnsions = this.layoutEngine_lxpv.doLayout(this, force || false, addLeftPadding);
+    // if (force) {
+    //   window.scrollTo(scrollX, scrollY);
+    // }
+    // return diemnsions;
+    return;
+  };
+  console.log("Update layoutConfig : ", layoutConfig);
   return (
-    <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
-        <div className={styles.pageContainer}>Hello from Layout {test}</div>
-        <button onClick={() => setTest(Math.random())}>Click</button>
-      </Provider>
-    </ALMErrorBoundary>
+    <>
+      <p></p>Hi from ALMSimpleRowLayoutEngine
+    </>
   );
 };
 
-export default ALMLayout;
+export default ALMSimpleRowLayoutEngine;

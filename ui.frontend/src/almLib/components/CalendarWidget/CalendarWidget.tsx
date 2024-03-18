@@ -842,7 +842,7 @@ const CalendarWidget = (props: any) => {
           className="primelxp-sr-only"
           aria-label={GetTranslation("cw.aria.label.calendar.body")}
         ></div>
-        <div className="primelxp-container">
+        <div >
           <h2 className="primelxp-calendar-header" role="presentation">
             <button
               tabIndex={0}

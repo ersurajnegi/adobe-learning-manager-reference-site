@@ -34,7 +34,7 @@ import {
 import "./almLib/utils/global";
 import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
-import { WinInit } from "./almLib/utils/widgets/windowWrapper";
+import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
 
 const widgetConfig: any = {
   widgetRef: "com.adobe.captivateprime.layout",
@@ -50,57 +50,63 @@ const widgetConfig: any = {
         // [
         //   {
         //     widgetRef: "com.adobe.captivateprime.masthead",
-        //     attributes: { size: "large" },
+        //     attributes: {
+        //       size: "large",
+        //     },
         //   },
         // ],
         [
-          { widgetRef: "com.adobe.captivateprime.lostrip.mylearning" },
-          { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+          {
+            widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
+          },
+        ],
+        [
           {
             widgetRef: "com.adobe.captivateprime.calendar",
-            attributes: { numCards: "2" },
+            attributes: {
+              numCards: 1,
+            },
+          },
+          {
+            widgetRef: "com.adobe.captivateprime.leaderboard",
+          },
+          {
+            widgetRef: "com.adobe.captivateprime.social",
           },
           {
             widgetRef: "com.adobe.captivateprime.compliance",
-            attributes: { numCards: "2" },
+            attributes: {
+              numCards: 1,
+            },
           },
-          { widgetRef: "com.adobe.captivateprime.leaderboard" },
-          { widgetRef: "com.adobe.captivateprime.social" },
         ],
         // [
         //   {
-        //     widgetRef: "com.adobe.captivateprime.lostrip.catalog",
-        //     attributes: { catalogIds: [32440], sort: "-date" },
+        //     widgetRef: "com.adobe.captivateprime.recommendations",
         //   },
         // ],
         // [
         //   {
-        //     widgetRef: "com.adobe.captivateprime.calendar",
-        //     attributes: { numCards: "2" },
+        //     widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
         //   },
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.compliance",
-        //     attributes: { numCards: "1" },
-        //   },
-        //   { widgetRef: "com.adobe.captivateprime.leaderboard" },
-        //   { widgetRef: "com.adobe.captivateprime.social" },
         // ],
         // [
         //   {
-        //     widgetRef: "com.adobe.captivateprime.lostrip.trending",
-        //     attributes: { numStrips: 2 },
+        //     widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
         //   },
         // ],
-        // [{ widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog" }],
-        // [{ widgetRef: "com.adobe.captivateprime.lostrip.myinterest" }],
-        // [{ widgetRef: "com.adobe.captivateprime.footer" }],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.footer",
+        //   },
+        // ],
       ],
     }),
   },
 };
 const configToUse = JSON.stringify({
   auth: {
-    accessToken: "cc6e0139b1a066a33ca70df335143e40",
+    accessToken: "1be5e8ea8382de493d92833e973926fd",
     //csrfToken: "8ef309d760434ddea85755175f5a9402",
   },
   commonConfig: {
@@ -134,6 +140,9 @@ const configToUse = JSON.stringify({
 });
 
 WinInit(JSON.parse(configToUse));
+const prime = GetPrimeObj();
+const commonConfig = prime.commonConfig;
+commonConfig.primeapiPrefix = commonConfig.primeapiPrefix || "/primeapi/v2";
 const App = (props: any) => {
   // const { mountingPoints } = config;
   //store.subscribe(() => console.log(store.getState()));

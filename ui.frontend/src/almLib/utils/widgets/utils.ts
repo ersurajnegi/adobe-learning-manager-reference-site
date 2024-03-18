@@ -5,9 +5,12 @@ import {
   GetPrimeDisableSocialWidgetLink,
   GetPrimeDisableLeaderBoardWidgetLink,
   IsFlexibleWidth,
+  GetPrimeAccount,
 } from './windowWrapper';
-import { ScrollDirectionEnum, EmptyPromise, Attributes } from './common';
+import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
+import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
+import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink } from './base/EventHandlingBase';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -18,6 +21,14 @@ export const WIDGET_REF_MAP = {
   "com.adobe.captivateprime.compliance": "com.adobe.captivateprime.compliance",
   "com.adobe.captivateprime.leaderboard": "com.adobe.captivateprime.leaderboard",
   "com.adobe.captivateprime.social": "com.adobe.captivateprime.social"
+}
+
+export const WIDGET_REF_MAP_NAME = {
+  CALENDAR: "com.adobe.captivateprime.calendar",
+  COMPLAINCE: "com.adobe.captivateprime.compliance",
+  LEADERBOARD: "com.adobe.captivateprime.leaderboard",
+  SOCIAL: "com.adobe.captivateprime.social",
+  MYLEARNING: "com.adobe.captivateprime.lostrip.mylearning",
 }
 
 export function interpolateTemplateAndMap(
@@ -683,4 +694,286 @@ export function getMaxCards(widgetRef: string): number {
 export function getMinCards(widgetRef: string): number {
 
   return 1
+}
+
+export interface IPrimeStripHeading {
+  name: string;
+  link?: string;
+  needPaddedHeading?: boolean;
+  automationid: string;
+  headingClass?: string;
+  seeAllLink?: string;
+  headerAriaLabel?: string;
+}
+export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
+  const orgName = GetPrimeAccount()?.name;
+  let name = '';
+  let link: string | undefined;
+  let seeAllLink: string | undefined;
+  let needPaddedHeading = false;
+  let automationid = '';
+  let headingClass: string | undefined = '';
+  let headerAriaLabel: string | undefined = '';
+  switch (widget.widgetRef) {
+    case WidgetType.ADMIN_RECO:
+      //Negi
+      // name = GetTranslationReplaced('adminReco', orgName);
+      name = "Recommended by {{OrgName}}";
+      automationid = 'primelxp-adminreco';
+      link = GetAllCatalogGroupFilterLink();
+      if (
+        widget.attributes!.enableAnnouncementRecoUGWLink &&
+        GetPrimeAccount()?.filterPanelSetting!.groups
+      ) {
+        seeAllLink = GetAllCatalogGroupFilterLink();
+      }
+      break;
+    case WidgetType.MYLEARNING:
+      //NEGI
+      // name = GetTranslation('myLearning', true);
+      name = "||MY_LEARNING|| List";
+      link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
+      automationid = 'primelxp-mylearning';
+      break;
+    case WidgetType.BOOKMARKS:
+      //NEGI
+      // name = GetTranslation('myBookmarks', true);
+      name = "Saved By Me";
+      link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
+      automationid = 'primelxp-myBookmarks';
+      break;
+    //Negi
+    // case WidgetType.SEARCH:
+    //   name = query
+    //     ? this.numberOfResults_lxpv
+    //       ? GetTranslationsReplaced('numSearchResultMessage', {
+    //         num: this.numberOfResults_lxpv,
+    //         query: query,
+    //       })
+    //       : GetTranslation('noSearchResultsMessage')
+    //     : GetTranslation('text.catalog', true);
+    //   automationid = 'primelxp-search';
+    //   break;
+    case WidgetType.TRENDING_RECO:
+      // name = GetTranslation('trending');
+      name = "Recommended based on peer activity";
+      link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
+      automationid = 'primelxp-trending';
+      break;
+      // case WidgetType.DISCOVERY_RECO:
+      //   name = GetTranslation('text.trending.in.your.network');
+      //   link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
+      //   automationid = `primelxp-discovery-strip-${name}`;
+      //   break;
+      // case WidgetType.AOI_RECO:
+      //   name = GetTranslation('yourInterest');
+      //   const stripNum = this.widget_lxpv.attributes?.stripNum;
+      //   if (this.widget_lxpv.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && this.skillName_lxpv) {
+      //     name += ' - ' + this.skillName_lxpv;
+      //   }
+      //   link = `${GetSkillsPageLink()}?mode=view`;
+      //   needPaddedHeading = true;
+      //   const forceHideExploreSkills = this.widget_lxpv.attributes!.hideExploreSkills === true;
+      //   this.showAOIExploreLinks_lxpv = GetPrimeAccount().exploreSkills && !forceHideExploreSkills;
+      //   if (this.widget_lxpv.attributes!.disableLinks) {
+      //     this.showAOIExploreLinks_lxpv = false;
+      //   }
+      //   automationid = stripNum ? AOI_STRIP + '-' + stripNum : AOI_STRIP;
+      //   break;
+      // case WidgetType.CATALOG:
+      //   name = this.widget_lxpv.attributes!.heading || '';
+      //   const sortToUse = this.widget_lxpv.attributes?.sort || 'name';
+      //   if (sortToUse == 'progress') {
+      //     link = `${GetCatalogPageLink()}`;
+      //   } else {
+      //     link = `${GetCatalogPageLink()}?selectedSortOption=${sortToUse}`;
+      //   }
+      //   automationid = 'primelxp-catalog';
+      //   break;
+      // case WidgetType.RECOMMENDATIONS_STRIP:
+      //   name = this.widget_lxpv.attributes!.heading || '';
+      //   headerAriaLabel = this.widget_lxpv.attributes?.headerAriaLabel || '';
+      //   link = this.widget_lxpv.attributes!.link;
+      //   if (
+      //     GetPrimeAccount().recommendationAccountType === 'CPENEW' &&
+      //     !GetPrimeAccount().prlCriteria.enabled
+      //   ) {
+      //     seeAllLink = '';
+      //     this.widget_lxpv.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
+      //       !GetPrimeObj().commonConfig.isMobile &&
+      //       GetPrimeAccount().exploreSkills
+      //       ? (this.showAOIExploreLinks_lxpv = true)
+      //       : (this.showAOIExploreLinks_lxpv = false);
+      //   } else {
+      //     seeAllLink = link;
+      //     this.showAOIExploreLinks_lxpv = false;
+      //   }
+
+      needPaddedHeading = true;
+      headingClass = widget.attributes?.headingClass;
+      automationid = `primelxp-recommendation-strip-${name}`;
+      break;
+  }
+  // this.widgetName_lxpv = name;
+  return {
+    name: name,
+    link: link,
+    seeAllLink: seeAllLink,
+    needPaddedHeading: needPaddedHeading,
+    headingClass: headingClass,
+    automationid: automationid,
+    headerAriaLabel,
+  };
+}
+
+const MIN_LEFT_RIGHT_BOX_PADDING = 5;
+const topRowPadding = 30;
+
+export const TEMP_CARD_WIDTH_INCLUDING_PADDING = 300; //TODO:r 300 is the hack
+export const LEFT_RIGHT_PADDING = 5;
+export const DEFAULT_WIDGET_PROP = 'widget';
+export function getCurrentWindowWidth() {
+  let innerWidth = GetPrimeWindow().innerWidth;
+  let availableWidth = innerWidth - 2 * MIN_LEFT_RIGHT_BOX_PADDING;
+  // const availableWidth = GetPrimeWindow().innerWidth;
+  if (availableWidth < TEMP_CARD_WIDTH_INCLUDING_PADDING + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {
+    const cardsToShowWhenSizeIsTooSmall = DEFAULT_MAX_CARDS;
+    availableWidth = cardsToShowWhenSizeIsTooSmall * TEMP_CARD_WIDTH_INCLUDING_PADDING;
+    innerWidth = availableWidth + 2 * MIN_LEFT_RIGHT_BOX_PADDING;
+  }
+
+  let maxCardsPossiblePerRow = Math.floor(availableWidth / TEMP_CARD_WIDTH_INCLUDING_PADDING);
+
+  if (maxCardsPossiblePerRow > DEFAULT_MAX_CARDS) {
+    maxCardsPossiblePerRow = DEFAULT_MAX_CARDS;
+  }
+
+  let parentContainerWidth = '';
+  let isMobile = false;
+
+  if (availableWidth < 600) {
+    parentContainerWidth = '100%';
+    isMobile = true;
+  } else if (availableWidth < 900) {
+    parentContainerWidth = '600px';
+  } else if (availableWidth < 1200) {
+    parentContainerWidth = '900px';
+  } else if (availableWidth < 1500) {
+    parentContainerWidth = '1200px';
+  } else if (availableWidth > 1500) {
+    parentContainerWidth = '1500px';
+  }
+
+  return {
+    parentContainerWidth,
+    isMobile,
+    maxCardsPossiblePerRow,
+    innerWidth,
+    availableWidth
+  }
+}
+
+export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any) {
+  let { parentContainerWidth, maxCardsPossiblePerRow, isMobile } = getCurrentWindowWidth();
+
+
+  layoutConfigObj.widgets.forEach((widgets: any) => {
+    let test: any = { parentContainerWidth, maxCardsPossiblePerRow };
+    widgets.forEach((widget: any, index: number) => {
+      widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      //if Mobile always show 1 card
+      if (isMobile
+        // || GetPrimeObj().commonConfig.isMobile
+      ) {
+        widget.layoutAttributes.cardsToShow = 1;
+        //Other widgets will hundred percent width
+        if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
+          // widget.layoutAttributes.width = "300px";
+          widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
+        } else {
+          widget.layoutAttributes.width = "100%";
+        }
+
+      } else {
+
+        //This means My learning is not full row and need to accomodate with other flexi wide widgets
+        if (widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1) {
+          const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
+          widget.layoutAttributes.cardsToShow = numberCount || 1;
+          // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
+          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
+        }
+        else {
+          widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
+          // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
+        }
+
+      }
+    });
+    test.widgets = widgets;
+    layoutConfig.widgets.push(test);
+  });
+  layoutConfig.layoutMode = layoutConfigObj.layoutMode;
+  // console.log(layoutConfigObj);
+}
+export function updateWidgetsForLayout(layoutConfig: any) {
+
+  let { parentContainerWidth, isMobile, maxCardsPossiblePerRow } = getCurrentWindowWidth();
+
+  layoutConfig.widgets.forEach((config: any) => {
+    config.parentContainerWidth = parentContainerWidth;
+    config.maxCardsPossiblePerRow = maxCardsPossiblePerRow;
+    config.widgets.forEach((widget: any, index: number) => {
+      widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      //if Mobile always show 1 card
+      if (isMobile
+        // || GetPrimeObj().commonConfig.isMobile
+      ) {
+        widget.layoutAttributes.cardsToShow = 1;
+        //Other widgets will hundred percent width
+        if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
+          // widget.layoutAttributes.width = "300px";
+          widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
+        } else {
+          widget.layoutAttributes.width = "100%";
+        }
+
+      } else {
+
+        //This means My learning is not full row and need to accomodate with other flexi wide widgets
+        if (widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && config.widgets.length > 1) {
+          const numberCount = getMyLearningCardsCount(config.widgets, maxCardsPossiblePerRow, index);
+          widget.layoutAttributes.cardsToShow = numberCount || 1;
+          // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
+          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
+        }
+        else {
+          widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
+          // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
+        }
+
+      }
+    });
+  });
+
+  console.log(layoutConfig);
+}
+
+export function getMyLearningCardsCount(widgets: any[], maxCardsPossiblePerRow: number, currentWidgetIndex: number): number {
+  let totalCards = 0;
+  widgets.forEach((widget: any, index: number) => {
+    if (index != currentWidgetIndex) {
+      totalCards += widget.attributes?.numCards || 1;
+    }
+  });
+
+  if (totalCards < maxCardsPossiblePerRow) {
+    return maxCardsPossiblePerRow - totalCards;
+  } else if (totalCards = maxCardsPossiblePerRow) {
+    return totalCards;
+  }
+
+  return 1;
 }

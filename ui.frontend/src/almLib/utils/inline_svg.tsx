@@ -781,6 +781,8 @@ export function SOCIAL_NO_PREVIEW() {
   );
 }
 
+
+
 export function ReAttempt_SVG(){
   return(
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="40" height="40" >
@@ -916,6 +918,32 @@ export function CUSTOM_CARD_LOADING_SVG() {
         transform="translate(12 48)"
         fill="#F4F4F4"
       />
+    </svg>
+  );
+}
+
+export function LEFT_ARROW_SVG() {
+  return (
+    <svg
+      width="10px"
+      height="16px"
+      viewBox="0 0 10 16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M9.88 14.12L3.773 8 9.88 1.88 8 0 0 8l8 8z" />
+    </svg>
+  );
+}
+
+export function RIGHT_ARROW_SVG() {
+  return (
+    <svg
+      width="10px"
+      height="16px"
+      viewBox="0 0 10 16"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 14.12L6.107 8 0 1.88 1.88 0l8 8-8 8z" />
     </svg>
   );
 }

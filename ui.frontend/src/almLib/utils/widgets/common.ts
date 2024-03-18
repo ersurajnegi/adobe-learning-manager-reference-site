@@ -167,6 +167,7 @@ export interface WidgetLayoutAttributes {
     flexibleWidth?: boolean;
     canInit?: boolean;
     isRoot?: boolean;
+    leftPadding?: number;
 }
 
 export interface Widget {
@@ -202,31 +203,32 @@ export interface Prime {
 export const enum WidgetType {
     NONE = 0,
     COMMON = 1,
-    MASTHEAD,
-    MYLEARNING,
-    SOCIAL,
-    CALENDAR,
-    COMPLIANCE,
-    GAMIFICATION,
-    ADMIN_RECO,
-    AOI_RECO,
-    TRENDING_RECO,
-    CATALOG_BROWSER,
-    PRIME_SKILLS,
-    LAYOUT,
-    AOI_RECO_LAYOUT,
-    FOOTER,
-    EMBED_WIDGET,
-    CATALOG,
-    SEARCH,
-    BOOKMARKS,
-    L1_FEEDBACK_WRAPPER,
-    PRL_WIZARD,
-    PRL_CHIPS,
-    LEVEL_SELECTOR,
-    RECOMMENDATIONS,
-    RECOMMENDATIONS_STRIP,
-    DISCOVERY_RECO,
+    MASTHEAD = 2,
+    MYLEARNING = "com.adobe.captivateprime.lostrip.mylearning",
+    SOCIAL = "com.adobe.captivateprime.social",
+    CALENDAR = "com.adobe.captivateprime.calendar",
+    COMPLIANCE = "com.adobe.captivateprime.compliance",
+    GAMIFICATION = "com.adobe.captivateprime.leaderboard",
+    ADMIN_RECO = "com.adobe.captivateprime.lostrip.adminreco",
+    AOI_RECO = "com.adobe.captivateprime.lostrip.myinterest",
+    TRENDING_RECO = "com.adobe.captivateprime.lostrip.trending",
+    CATALOG_BROWSER = "com.adobe.captivateprime.lostrip.browsecatalog",
+    PRIME_SKILLS = "com.adobe.captivateprime.primeskills",
+    // LAYOUT = "com.adobe.captivateprime.lostrip.test",
+    LEADERBOARD = "com.adobe.captivateprime.leaderboard",
+    AOI_RECO_LAYOUT = "com.adobe.captivateprime.lostrip.myinterestLayout",
+    FOOTER = "com.adobe.captivateprime.footer",
+    EMBED_WIDGET = "com.adobe.captivateprime.embed-widget",
+    CATALOG = "com.adobe.captivateprime.lostrip.catalog",
+    SEARCH = "com.adobe.captivateprime.lostrip.search",
+    BOOKMARKS = "com.adobe.captivateprime.lostrip.mybookmarks",
+    L1_FEEDBACK_WRAPPER = "com.adobe.captivateprime.l1FeedbackWrapper",
+    PRL_WIZARD = "com.adobe.captivateprime.prlWizard",
+    PRL_CHIPS = "com.adobe.captivateprime.prlChips",
+    LEVEL_SELECTOR = "com.adobe.captivateprime.lostrip.test",
+    RECOMMENDATIONS = "com.adobe.captivateprime.lostrip.test",
+    RECOMMENDATIONS_STRIP = "com.adobe.captivateprime.lostrip.reco",
+    DISCOVERY_RECO = "com.adobe.captivateprime.lostrip.discovery",
 }
 
 export enum PrimeEvent {
@@ -318,3 +320,6 @@ export const ALL_DEADLINES = 'ALL';
 export const OVERDUE = 'OVERDUE';
 export const UPCOMING = 'UPCOMING';
 export const ONTRACK = 'ONTRACK';
+export const AOI_STRIP = 'primelxp-aoi';
+export const AOI_VIEW_TYPE_INDIVIDUAL = 'individual';
+export const AOI_VIEW_TYPE_CONSOLIDATED = 'consolidated';

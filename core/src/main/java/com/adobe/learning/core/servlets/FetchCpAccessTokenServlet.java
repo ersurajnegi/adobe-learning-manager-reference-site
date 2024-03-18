@@ -110,7 +110,7 @@ public class FetchCpAccessTokenServlet extends SlingAllMethodsServlet {
         Pair<String, Integer> accessTokenResp =
             tokenService.getAccessToken(almURL, clientId, clientSecret, refreshToken);
 
-        if (Constants.Config.COMMERCE_USAGE.equals(usageType)) {
+        if (Constants.Config.COMMERCE_USAGE.equals(usageType) || useAdminRefreshToken) {
           String email = getALMUserEmail(almURL, accessTokenResp.getLeft());
           if (StringUtils.isBlank(email)) {
             LOGGER.error("CPPrime:: Exception in fetching ALM User");

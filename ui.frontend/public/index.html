@@ -53,7 +53,7 @@
           if('sessionStorage' in window){
             this.storage = new NamespacedSessionStorage(sessionStorage, this.key);
           }
-          
+
         }
         _getKey(key) {
           return `${this.key}__${key}`;
@@ -66,7 +66,7 @@
           } catch (error) {
             item = window[this._getKey(name)] || null;
           }
-          
+
           if (!item) {
             return undefined;
           }
@@ -82,16 +82,16 @@
         setItem(name, value, ttl) {
           const timeStored = Date.now();
           const valueToStore =  JSON.stringify({
-              value: JSON.stringify(value),
-              timeStored,
-              ttl,
-            })
-            try {
-              this.storage.setItem(name, valueToStore);
-            } catch (error) {
-              window[this._getKey(name)] = valueToStore;
-            }
-          
+            value: JSON.stringify(value),
+            timeStored,
+            ttl,
+          })
+          try {
+            this.storage.setItem(name, valueToStore);
+          } catch (error) {
+            window[this._getKey(name)] = valueToStore;
+          }
+
         }
         removeItem(name) {
           try {
@@ -99,7 +99,7 @@
           } catch (error) {
             window[this._getKey(name)] = null;
           }
-          
+
         }
       }
     </script>
@@ -137,7 +137,6 @@
 
       const getAccessToken = () => {
         return "XXXXXX";
-        // return "b9e1945a881994633176fbce2c67db30";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -356,8 +355,8 @@
       }
 
       function isExtensionAllowed(extension){
-       return Boolean(extension)
-      //  return extension && extension.launchType === "IN_APP"
+        return Boolean(extension)
+        //  return extension && extension.launchType === "IN_APP"
       }
 
       window.ALM = window.ALM || {};
@@ -394,27 +393,27 @@
     <!-- <div class="instance__container"></div> -->
     <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
     <div
-    class="catalog__container"
-    data-show-filters="true"
-    data-show-search="true"
-    data-catalogs="true"
-    data-lo-types="true"
-    data-skill-name="true"
-    data-lo-format="true"
-    data-duration="true"
-    data-price="true"
-    data-skills-level="true"
-    data-learner-state="true"
-    data-tag-name="true"
-    data-skill-level="true"
-    data-cities="true"
-  ></div>
+      class="catalog__container"
+      data-show-filters="true"
+      data-show-search="true"
+      data-catalogs="true"
+      data-lo-types="true"
+      data-skill-name="true"
+      data-lo-format="true"
+      data-duration="true"
+      data-price="true"
+      data-skills-level="true"
+      data-learner-state="true"
+      data-tag-name="true"
+      data-skill-level="true"
+      data-cities="true"
+    ></div>
 
-  
-    <!-- <div class="badges__container"></div>
+
+   <!-- <div class="badges__container"></div>
     <div class="author__container"></div> -->
 
-    <!-- <div class="profile__container"></div> -->
+<!-- <div class="profile__container"></div> -->
     <!-- /* 
     <div class="skills__container"></div>
     <div
@@ -427,7 +426,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-     
+
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->
@@ -436,6 +435,7 @@
     <!-- <div class="notification__container"></div> -->
     <!--/* <div class="boards__container"></div> */-->
     <!--/* <div id="root1"></div> */-->
+    <div class="calendar_widget_container"></div>
     <!--
      This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
@@ -443,6 +443,6 @@
       The build step will place the bundled scripts into the <body> tag.
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
-    --> 
+    -->
   </body>
 </html>

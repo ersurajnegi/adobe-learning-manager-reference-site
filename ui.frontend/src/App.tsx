@@ -35,6 +35,7 @@ import "./almLib/utils/global";
 import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
 import { WinInit } from "./almLib/utils/widgets/windowWrapper";
+import { CalendarWidget } from "./almLib/components/CalendarWidget";
 
 const widgetConfig: any = {
   widgetRef: "com.adobe.captivateprime.layout",
@@ -181,6 +182,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.footerContainer}>
             <ALMFooter />
+          </Portal>
+          <Portal selector={mountingPoints.calendarWidgetContainer}>
+            <CalendarWidget numCards={2} />
           </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets widgetConfig={widgetConfig} />

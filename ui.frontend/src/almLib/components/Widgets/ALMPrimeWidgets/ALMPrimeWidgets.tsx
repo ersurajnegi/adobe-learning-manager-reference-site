@@ -43,6 +43,8 @@ import {
   AreSetsEqual,
   randomIdGenerator,
   GetJsonParsedIfNeeded,
+  updateWidgetsForLayout,
+  generateWidgetsForLayout,
 } from "../../../utils/widgets/utils";
 import {
   // PrimeComponentBase,
@@ -51,6 +53,7 @@ import {
 } from "../../../utils/widgets/base/PrimeComponentBase";
 import { ApplyWidgetOverrides } from "../../../utils/widgets/base/PrimeInjectables";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
+import { debounce } from "../../../utils/catalog";
 
 // interface WidgetSizeDetails {
 //   widget_lxpv: Widget;
@@ -83,6 +86,12 @@ export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
 
 const elementIdPrefix = "layout-" + randomIdGenerator() + "-";
+
+let finalLayoutConfig = {
+  layoutMode: "",
+  widgets: [],
+};
+
 const ALMPrimeWidgets: React.FC<{
   widgetConfig: Widget;
 }> = ({ widgetConfig }) => {
@@ -93,14 +102,7 @@ const ALMPrimeWidgets: React.FC<{
   const layoutConfigObj: any = GetJsonParsedIfNeeded(
     widget?.attributes?.layoutConfig || ""
   );
-  // private elementIdPrefix!: string;
-  // const [elementIdPrefix, setelementIdPrefix] = useState<string>("");
 
-  // private layoutEngine_lxpv!: IPrimeLayoutEngine;
-
-  // private keyDownShortcutsBind_lxpv = (event: any) => this.keydownShortcuts_lxpv(event);
-
-  // private extraStripList_lxpv: Array<any> = [];
   const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<any>>(
     []
   );
@@ -111,16 +113,6 @@ const ALMPrimeWidgets: React.FC<{
   // private shouldScrollPosition_lxpv = false;
   const [shouldScrollPosition_lxpv, setShouldScrollPosition_lxpv] =
     useState(false);
-
-  // public connectedCallback(): void {
-  //   debugger;
-  //   super.connectedCallback();
-  //   InitRootCssProps(this);
-  //   document.addEventListener('keydown', this.keyDownShortcutsBind_lxpv);
-  //   document.addEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, this.loadMoreStrips_lxpv.bind(this));
-  //   document.addEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, this.hideExtraStrips_lxpv.bind(this));
-  //   document.addEventListener(PrimeEvent.ADD_WIDGETS, this.addStrips_lxpv.bind(this));
-  // }
 
   useEffect(() => {
     // InitRootCssProps(this);
@@ -139,17 +131,21 @@ const ALMPrimeWidgets: React.FC<{
     onInit_lxpv();
     // setInitDone_lxpv(true);
 
-    GetPrimeWindow().addEventListener("resize", () => {
-      // console.log("resize called");
-      setTimeout(() => {
-        setDoRelayout((value) => !value);
-        // updateRootElement();
-        // if (rootEl && rootEl.onResize) {
-        //   CalcualteIfMobile();
-        //   SendDimensionsToParent(rootEl.onResize());
-        // }
-      }, 100);
-    });
+    GetPrimeWindow().addEventListener(
+      "resize",
+      debounce(() => {
+        console.log("resize called");
+        setTimeout(() => {
+          updateLayoutConfig();
+          setDoRelayout((value) => !value);
+          // updateRootElement();
+          // if (rootEl && rootEl.onResize) {
+          //   CalcualteIfMobile();
+          //   SendDimensionsToParent(rootEl.onResize());
+          // }
+        }, 100);
+      }, 100)
+    );
   }, []);
 
   const updateDimensionsAndScroll_lxpv = () => {
@@ -383,11 +379,18 @@ const ALMPrimeWidgets: React.FC<{
         );
       }
     }
+    generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
+    console.log(finalLayoutConfig);
+    // debugger;
     dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
     setWidgetConfig(dummyWidget);
     setInitDone_lxpv(true);
     // this.layoutEngine_lxpv = new SimpleRowLayoutEngine(layoutWidgetConfig);
     return onResizeInternal_lxpv();
+  };
+
+  const updateLayoutConfig = () => {
+    updateWidgetsForLayout(finalLayoutConfig);
   };
   const updateWidgetConfiguration_lxpv = (
     elementIdPrefix: string,
@@ -405,17 +408,53 @@ const ALMPrimeWidgets: React.FC<{
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
-        <div className={styles.pageContainer}>Hello from Layout {test} new</div>
-        <button onClick={() => setTest(Math.random())}>Click</button>
-        {initDone_lxpv && (
+        {/* {initDone_lxpv && (
           <ALMSimpleRowLayoutEngine
             config={layoutConfigObj}
             doRelayout={doRelayout}
           />
-        )}
+        )} */}
+        {initDone_lxpv &&
+          finalLayoutConfig.widgets.map((row: any, index: number) => {
+            return (
+              <div className="primelxp-layout-row">
+                <ParentContainer widget={row} key={index} />{" "}
+              </div>
+            );
+          })}
       </Provider>
     </ALMErrorBoundary>
   );
 };
 
 export default ALMPrimeWidgets;
+
+const ParentContainer = function (props: any) {
+  const { parentContainerWidth } = props.widget;
+  useEffect(() => {
+    console.log("ParentContainer");
+  }, []);
+  return (
+    <div className="primelxp-container" style={{ width: parentContainerWidth }}>
+      {props.widget.widgets.map((widget: any, index: number) => {
+        return <Child widget={widget} key={index} />;
+      })}
+    </div>
+  );
+};
+
+const Child = function (props: any) {
+  const { layoutAttributes } = props.widget;
+  const { widget } = props;
+  useEffect(() => {
+    console.log("Child");
+  }, []);
+  console.log("rendering child  ");
+  return (
+    <div style={{ width: layoutAttributes.width }} className="child">
+      <section className="primelxp-widget">
+        {widget.widgetRef} : {layoutAttributes?.width}
+      </section>
+    </div>
+  );
+};

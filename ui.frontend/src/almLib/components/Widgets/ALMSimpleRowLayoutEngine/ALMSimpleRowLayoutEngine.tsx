@@ -12,9 +12,10 @@ import {
   TEMP_CARD_WIDTH_INCLUDING_PADDING,
 } from "../../../utils/widgets/base/PrimeComponentBase";
 import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
-import { render } from "react-dom";
+import ReactDOM, { render } from "react-dom";
 import { ALMLOCard } from "../ALMLOCard";
 import React from "react";
+import { ALMPrimeStrip } from "../ALMPrimeStrip";
 
 interface WidgetSizeDetails {
   widget_lxpv: Widget;
@@ -38,7 +39,7 @@ const MIN_LEFT_RIGHT_BOX_PADDING = 5;
 const topRowPadding = 30;
 const RECOMMENDATIONS_WIDGET_REF = "com.adobe.captivateprime.recommendations";
 let parentWindow: Window = window;
-
+let testNegi = 100;
 let availableCards_lxpv = 0;
 let flexibleWidth_lxpv = 0;
 let paddedWidth_lxpv = 0;
@@ -49,16 +50,21 @@ let widgetsToRender_lxpv = new Set<string>();
 let idToElementMap_lxpv: Record<string, any> = {};
 let layoutConfig: any;
 let widgets: any;
+(parentWindow as any).primeCache = {};
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
   doRelayout: boolean;
 }> = ({ config, doRelayout }) => {
-  console.log("Nwgi", config);
+  // console.log("Negi", config);
   if (!layoutConfig) {
     layoutConfig = config;
     widgets = layoutConfig && layoutConfig.widgets ? layoutConfig.widgets : [];
   }
 
+  const [doRefresh, setDoRefresh] = React.useState(false);
+  const [widgetRowAndSizes, setWidgetRowAndSizes] = React.useState<
+    WidgetRowAndSize[][]
+  >([]);
   useEffect(() => {
     for (let ii = 0; ii < widgets.length; ++ii) {
       for (let jj = 0; jj < widgets[ii].length; ++jj) {
@@ -70,7 +76,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   useEffect(() => {
     //do relayout based on resize
     doLayout(document.querySelector(".prime-widgets__container")!, true, true);
-    debugger;
+    // debugger;
   }, [doRelayout]);
 
   const addWidgetsConfigToMap_lxpv = (widget: Widget) => {
@@ -84,9 +90,9 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     // idToElementMap_lxpv[widget.layoutAttributes!.id!] = el;
 
     // const el: HTMLElement = document.createElement(ALMLOCard as HTMLElement);
-    const el: any = React.createElement(ALMLOCard, {}, null);
+    // const el: any = React.createElement(ALMLOCard, {}, null);
     // el.id = widget.layoutAttributes!.id!;
-    idToElementMap_lxpv[widget.layoutAttributes!.id!] = el;
+    // idToElementMap_lxpv[widget.layoutAttributes!.id!] = el;
     //NEGI:TODO - Components are added to DOM here
   };
 
@@ -110,15 +116,29 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     });
   };
 
+  const negiTest = (widget: any, element: HTMLElement): any => {
+    if ((window as any).primeCache[widget.widgetRef]) {
+      return (window as any).primeCache[widget.widgetRef];
+    }
+
+    // const element1 = ReactDOM.render(
+    //   <ALMLOCard key={widget.layoutAttributes?.id} widget={widget} />,
+    //   element
+    // );
+
+    // (window as any).primeCache[widget.widgetRef] = element1;
+    // return element1;
+  };
+
   const addRowWidgetsToRenderList_lxpv = (
     widgetRowAndSize: WidgetRowAndSize,
     layoutDiv: HTMLElement
   ) => {
     //console.log(widgetRowAndSize);
+    debugger;
     const length = widgetRowAndSize.widgetList_lxpv.length;
     if (length === 1) {
       const widget = widgetRowAndSize.widgetList_lxpv[0];
-      const widgetSizeDetails = widgetRowAndSize.widgetSizeDetailsArr_lxpv[0];
       widget.attributes!.numCards = widgetRowAndSize.cardSizes_lxpv[0];
       //let customEl = GetCustomElement(widget.widgetRef);
       let leftPadding = leftPadding_lxpv;
@@ -131,30 +151,34 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         leftPadding = 0;
         widget.layoutAttributes!.width = flexibleWidth_lxpv;
       }
+      widget.layoutAttributes!.leftPadding = leftPadding;
+      const widgetSizeDetails = widgetRowAndSize.widgetSizeDetailsArr_lxpv[0];
       //console.log("while rendering", widget);
-      const divEl = document.createElement("div");
-      divEl.className = "primelxp-layout-row";
-      divEl.style.paddingLeft = `${leftPadding}px`;
-      divEl.style.paddingRight = `${leftPadding}px`;
-      divEl.style.paddingTop = `${
-        widgetSizeDetails.needTopPaddingWhenFullRow_lxpv ? topRowPadding : 0
-      }px`;
-      divEl.style.width = `${widget.layoutAttributes!.width}px"`;
-      if (widget.widgetRef == RECOMMENDATIONS_WIDGET_REF) {
-        divEl.style.marginTop = "-50px";
-      } else {
-        divEl.style.overflow = "scroll hidden";
-      }
-      divEl.style.paddingBottom = "50px";
-      divEl.style.marginBottom = "-30px";
+      // const divEl = document.createElement("div");
+      // divEl.className = "primelxp-layout-row";
+      // divEl.style.paddingLeft = `${leftPadding}px`;
+      // divEl.style.paddingRight = `${leftPadding}px`;
+      // divEl.style.paddingTop = `${
+      //   widgetSizeDetails.needTopPaddingWhenFullRow_lxpv ? topRowPadding : 0
+      // }px`;
+      // divEl.style.width = `${widget.layoutAttributes!.width}px"`;
+      // if (widget.widgetRef == RECOMMENDATIONS_WIDGET_REF) {
+      //   divEl.style.marginTop = "-50px";
+      // } else {
+      //   divEl.style.overflow = "scroll hidden";
+      // }
+      // divEl.style.paddingBottom = "50px";
+      // divEl.style.marginBottom = "-30px";
 
-      const elId = widget.layoutAttributes!.id!;
+      // const elId = widget.layoutAttributes!.id!;
+      // const element = negiTest(widget);
+      // layoutDiv.appendChild(divEl);
       //NEGI: TODO loading the component again
-      const el: any = idToElementMap_lxpv[elId];
+      //const el: any = idToElementMap_lxpv[elId];
       // divEl.appendChild(el);
       // render(el, divEl);
       // layoutDiv.appendChild(divEl);
-      if (el.propertyUpdated) el.propertyUpdated();
+      // if (el.propertyUpdated) el.propertyUpdated();
       //layoutWidgets.push(html`<div class="primelxp-layout-row" style="padding-left: ${leftPadding}px; width:${widget.layoutAttributes!.width}px">${customEl.getHTML(widget)}</div>`);
     } else {
       //by this time we should have the card sizes determined
@@ -185,12 +209,17 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         const elId = widget.layoutAttributes?.id!;
         ////NEGI: TODO loading the component again may be we can render the
         const el: any = idToElementMap_lxpv[elId];
+
+        const element = negiTest(widget, layoutDiv);
+
+        // layoutDiv.appendChild(divEl);
         // divEl.appendChild(el);
         // render(el, divEl);
-        if (el.propertyUpdated) el.propertyUpdated();
+        // if (el.propertyUpdated) el.propertyUpdated();
       }
 
-      layoutDiv.appendChild(divEl);
+      // layoutDiv.appendChild(divEl);
+      setDoRefresh((value) => !value);
     }
   };
 
@@ -459,7 +488,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   ): Dimensions => {
     //for now taking the entire width, but this should change
     //TODO:r should use clientWidth
-    console.log("doing a Relayout dummy");
+    // console.log("doing a Relayout dummy");
 
     let innerWidth = GetPrimeWindow().innerWidth;
     let availableWidth = innerWidth - 2 * MIN_LEFT_RIGHT_BOX_PADDING;
@@ -479,7 +508,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
           2 * MIN_LEFT_RIGHT_BOX_PADDING,
       }; //nothing to do
     }
-    console.log("doing a Relayout", availableWidth, innerWidth);
+    // console.log("doing a Relayout", availableWidth, innerWidth);
     let maxCardsPossiblePerRow = Math.floor(
       availableWidth / TEMP_CARD_WIDTH_INCLUDING_PADDING
     );
@@ -503,10 +532,11 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     // parentEl.innerHTML = ""; //negi
     const widgetsToRender = new Set<string>();
     const widgetsForSkipLists: { [key: string]: string } = {};
+    let widgetRowAndSizesToRender: WidgetRowAndSize[][] = [];
     for (let ii = 0; ii < widgets.length; ++ii) {
       const widgetRowAndSizes: WidgetRowAndSize[] =
         calculateCardSizeForARow_lxpv(widgets[ii]);
-      console.error("widgetRowAndSizes", widgetRowAndSizes);
+      // console.error("widgetRowAndSizes", widgetRowAndSizes);
       widgetRowAndSizes.forEach((el) => {
         const widgetList = el.widgetList_lxpv;
         const cardSizes = el.cardSizes_lxpv;
@@ -521,6 +551,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         //NEGI: TODO NEED to see if we can pass current component parent or not
         addRowWidgetsToRenderList_lxpv(el, parentEl);
       });
+      widgetRowAndSizesToRender.push(widgetRowAndSizes);
     }
     if (!AreSetsEqual(widgetsToRender, widgetsToRender_lxpv)) {
       widgetsToRender_lxpv = widgetsToRender;
@@ -532,6 +563,9 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     }
     lastKnownAvailableWidth_lxpv = availableWidth;
     lastKnownMaxCardsPossible_lxpv = maxCardsPossiblePerRow;
+
+    setWidgetRowAndSizes(widgetRowAndSizesToRender);
+    setDoRefresh((value) => !value);
     return {
       width:
         lastKnownMaxCardsPossible_lxpv * TEMP_CARD_WIDTH_INCLUDING_PADDING +
@@ -557,10 +591,87 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     // return diemnsions;
     return;
   };
-  console.log("Update layoutConfig : ", layoutConfig);
+  // console.log("Update layoutConfig : ", layoutConfig);
+  // console.log("test : ", testNegi);
+
+  // const ChangesTest = (widget: any): any => {
+  //   debugger;
+  //   if ((parentWindow as any).primeCache[widget.widgetRef]) {
+  //     return (parentWindow as any).primeCache[widget.widgetRef];
+  //   }
+  //   const test = (
+  //     <ALMPrimeStrip widget={widget} key={widget.layoutAttributes?.id} />
+  //   );
+  //   (parentWindow as any).primeCache[widget.widgetRef] = test;
+  //   return test;
+  // };
+  // console.log("paddedWidth_lxpv : ", paddedWidth_lxpv);
+  console.log("widgetRowAndSizes : ", widgetRowAndSizes);
+  const getComponentToRender = (
+    widgetRowAndSize: WidgetRowAndSize,
+    widget: Widget
+  ) => {
+    const length = widgetRowAndSize.widgetList_lxpv.length;
+    if (length === 1) {
+      const widgetTemp = widgetRowAndSize.widgetList_lxpv[0];
+      const widgetSizeDetails = widgetRowAndSize.widgetSizeDetailsArr_lxpv[0];
+      const styleTemp: any = {
+        paddingLeft: `${widgetTemp.layoutAttributes?.leftPadding}px`,
+        paddingRight: `${widgetTemp.layoutAttributes?.leftPadding}px`,
+        paddingTop: `${
+          widgetSizeDetails.needTopPaddingWhenFullRow_lxpv ? topRowPadding : 0
+        }px`,
+        // width: `${widgetTemp.layoutAttributes?.width}px`,
+      };
+
+      if (widget.widgetRef == RECOMMENDATIONS_WIDGET_REF) {
+        styleTemp.marginTop = "-50px";
+      } else {
+        styleTemp.overflow = "scroll hidden";
+      }
+      styleTemp.paddingBottom = "50px";
+      styleTemp.marginBottom = "-30px";
+
+      return (
+        <div className="primelxp-layout-row" style={styleTemp}>
+          <ALMPrimeStrip
+            widget={widget}
+            key={widget.layoutAttributes?.id}
+            doRefresh={doRefresh}
+          />
+        </div>
+      );
+    } else return "";
+  };
   return (
     <>
-      <p></p>Hi from ALMSimpleRowLayoutEngine
+      {widgetRowAndSizes.map((widgetRowAndSizeRowArray: WidgetRowAndSize[]) => {
+        return widgetRowAndSizeRowArray.map(
+          (widgetRowAndSizeRow: WidgetRowAndSize, index: number) => {
+            return (
+              <>
+                {widgetRowAndSizeRow.widgetList_lxpv.map((widget: Widget) => {
+                  return getComponentToRender(widgetRowAndSizeRow, widget);
+                })}
+              </>
+            );
+          }
+        );
+      })}
+
+      {/* {widgetRowAndSizes.map((widgetRowAndSizeRowArray: WidgetRowAndSize[]) => {
+        return widgetRowAndSizeRowArray.map(
+          (widgetRowAndSizeRow: WidgetRowAndSize, index: number) => {
+            return (
+              <div>
+                {widgetRowAndSizeRow.widgetList_lxpv.map((widget: Widget) => {
+                  return getComponentToRender(widgetRowAndSizeRow, widget);
+                })}
+              </div>
+            );
+          }
+        );
+      })} */}
     </>
   );
 };

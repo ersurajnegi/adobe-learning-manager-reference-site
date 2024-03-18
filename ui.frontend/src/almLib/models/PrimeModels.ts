@@ -50,7 +50,7 @@ export interface PrimeAccount {
   type: string;
   accountTerminologies: PrimeAccountTerminology[];
   contentLocales: PrimeLocalizationMetadata[];
-  filterPanelSetting: object;
+  filterPanelSetting: PrimeAccountFilterPanelSetting;
   gamificationLevels: PrimeGamificationLevel[];
   learnerHelpLinks: PrimeHelpLink[];
   timeZones: PrimeTimeZone[];
@@ -58,6 +58,31 @@ export interface PrimeAccount {
   enableECommerce: boolean;
   extensions: PrimeExtension[];
   expireSubmissionDuration?: number;
+  prlCriteria: PRLCriteria;
+}
+
+export interface PrimeAccountFilterPanelSetting {
+  catalog: boolean;
+  cities: boolean;
+  duration: boolean;
+  format: boolean;
+  price: boolean;
+  priceRange: boolean;
+  skill: boolean;
+  skillLevel: boolean;
+  tag: boolean;
+  type: boolean;
+  groups: boolean;
+}
+
+export interface PRLCriteria {
+  enabled: boolean;
+  products: PRLCriteriaAttributes;
+  roles: PRLCriteriaAttributes;
+}
+export interface PRLCriteriaAttributes {
+  enabled: boolean;
+  levelsEnabled: boolean;
 }
 
 export interface PrimeAccountTerminology {
@@ -1229,4 +1254,10 @@ export interface PrimeExtensionLocalizationMetadata {
   locale: string;
   name: string;
   label: string;
+}
+
+export interface PrimeRecommendations {
+  id: string;
+  levels?: Array<string>;
+  name: string;
 }

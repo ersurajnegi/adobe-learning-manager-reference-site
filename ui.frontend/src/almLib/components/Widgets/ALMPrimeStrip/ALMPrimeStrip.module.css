@@ -1,0 +1,223 @@
+
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+@import "../../../styles/variables.css";
+
+.primelxp-container {
+    margin: auto;
+    text-align: left;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    overflow: 'scroll hidden';
+}
+.primelxp-container-header {
+    position: sticky;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.primelxp-container-header h2 {
+    padding: 0;
+    margin: 0;
+}
+.primelxp-container-header-left,
+.primelxp-container-header-right {
+    display: flex;
+    align-items: center;
+}
+.primelxp-container-header-left {
+    margin-right: 12px;
+}
+.primelxp-container-header-left .primelxp-header-links {
+    position: relative;
+    bottom: 3px;
+}
+.primelxp-container-header-right {
+    flex-shrink: 0;
+    position: relative;
+    bottom: 7px;
+}
+.primelxp-search-field {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    height: 40px;
+    width: 50%;
+    position: sticky;
+    left: 25%;
+    border-radius: 20px;
+    border: 1px solid #6e6e6e;
+    box-sizing: border-box;
+    padding: 5px;
+}
+.primelxp-search-input {
+    border-radius: 25px;
+    width: 100%;
+    border: transparent;
+    outline: none;
+}
+.primelxp-search-input:-internal-autofill-selected {
+    background-color: transparent;
+}
+.primelxp-search-clear {
+    background: transparent;
+    border: transparent;
+}
+.primelxp-nav-icon {
+    vertical-align: bottom;
+    cursor: pointer;
+    margin-top: 5px;
+    background: none;
+    border: none;
+}
+
+.primelxp-nav-icon svg {
+    display: block;
+    fill: var(--lxp-nc0);
+}
+
+.primelxp-nav-icon-custom {
+    width: 22px;
+    height: 22px;
+    padding-left: 5px;
+    background: var(--lxp-nc4);
+    border-radius: 50%;
+    margin-left: 10px;
+    z-index: 3;
+    cursor: pointer !important;
+    border: 1px solid var(--lxp-nc1);
+    opacity: 0.6;
+}
+
+.primelxp-nav-icon-custom:hover,
+.primelxp-nav-icon-custom:focus-within {
+    opacity: 1;
+}
+
+.primelxp-nav-icon-custom svg {
+    /* fill: ${unsafeCSS(GetPrimeObj()._cardProperties.navIconColor)} !important; */
+}
+
+.primelxp-container-name {
+    text-decoration: none;
+    font-size: 22px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.36;
+    letter-spacing: -0.5px;
+    overflow: hidden;
+    white-space: initial;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-inline-box;
+    word-break: break-word;
+}
+.primelxp-prl-recommendation-heading {
+    font-weight: normal;
+}
+.primelxp-prl-recommendation-heading span {
+    font-weight: 600;
+}
+.primelxp-container-nav-icons {
+    float: right;
+    display: inline-flex;
+}
+.primelxp-strip-card-container {
+    scroll-snap-type: none;
+    overflow-x: scroll;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    width: 100%;
+    padding: 40px 0 50px 0px;
+    margin: -20px 0 -40px 0;
+    white-space: nowrap;
+    line-height: 0;
+    display: inline-flex;
+}
+.primelxp-strip-card-container-page {
+    display: inline-block;
+    position: relative;
+}
+.primelxp-strip-card-container-page-row {
+    position: relative;
+}
+.primelxp-strip-card-container-page ul {
+    padding: 0px;
+    margin: 0px;
+    display: flex;
+}
+
+.primelxp-strip-card-container-page li {
+    display: inline-block;
+    list-style: none;
+    padding: 0px;
+    margin: 0px;
+}
+.primelxp-strip-no-results {
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -25px 0 0 -25px;
+}
+.primelxp-strip-card-container::-webkit-scrollbar {
+    display: none; /* Safari and Chrome */
+}
+.primelxp-nav-icon-disabled {
+    opacity: 0.7;
+    pointer-events: none;
+}
+.primelxp-nav-icon-hidden {
+    /* opacity: ${isVividTheme() ? 0.6 : 0.2}; */
+    pointer-events: none;
+    outline: 0;
+}
+.primelxp-skillLink {
+    margin: 0 2px;
+    text-decoration: none;
+    position: relative;
+}
+.primelxp-showmore-button {
+    min-width: 94px;
+    height: 32px;
+    border: none;
+    border-radius: 16px;
+    font-weight: bold;
+    letter-spacing: normal;
+    text-align: center;
+    cursor: pointer;
+    color: var(--lxp-pc);
+    background-color: var(--lxp-nc4);
+    z-index: 3;
+    border: 0.1rem solid #306eb5;
+}
+
+.primelxp-showmore-button:hover {
+    background: #306eb5;
+    color: #fff;
+}
+
+.primelxp-showmore-button-div {
+    float: right;
+    display: inline-flex;
+}
+.primelxp-see-all {
+    cursor: pointer;
+    color: var(--lxp-pc);
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+      

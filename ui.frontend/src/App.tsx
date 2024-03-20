@@ -29,6 +29,7 @@ import {
   ALMNavigationBar,
   ALMFooter,
   ALMLOCard,
+  ALMCompliance
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -198,6 +199,9 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets widgetConfig={widgetConfig} />
           </Portal>
+          {/* <Portal selector={mountingPoints.complianceWidgetContainer}>
+            <ALMCompliance />
+          </Portal> */}
         </AppContextProvider>
       </CommerceContextProvider>
     </IntlProvider>

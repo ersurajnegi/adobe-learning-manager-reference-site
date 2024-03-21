@@ -5,7 +5,7 @@ import { IThemeData, CustomCardLayout, CardProperties } from './common';
 import { AddToArrIfDefined, GetTrimmedValues } from './utils';
 import { AddStyleToHead } from './base/PrimeBaseUtils';
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from '../inline_svg';
-import { getALMAccount } from "../global";
+import { getALMAccount, getALMConfig } from "../global";
 
 interface PrimeThemeData {
   id: string;
@@ -324,14 +324,30 @@ export function GetCustomCardLayout() {
 }
 
 export function GetTileColor(idToUseWithNumber: string): string {
-  const cardLayout = GetCustomCardLayout();
-  if (cardLayout && cardLayout.cardPrimaryColor) {
-    return cardLayout.cardPrimaryColor;
-  }
-  return theme.tileColors_lxpv[getId(idToUseWithNumber)];
+
+    // navya - need to check
+    
+    // const cardLayout = GetCustomCardLayout();
+    // if (cardLayout && cardLayout.cardPrimaryColor) {
+    //     return cardLayout.cardPrimaryColor;
+    // }
+    // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
+    
+    const theme = getALMConfig().themeData;
+    const themeColors = theme
+      ? themesMap[theme.name]
+      : themesMap["Prime Default"];
+    return themeColors[getId(idToUseWithNumber)]
 }
-export function GetDefaultTileImageFromString(idToUseWithNumber: string): Promise<string>  {
-  return GetDefaultTileImage(getId(idToUseWithNumber));
+
+// navya - need to check
+// export function GetDefaultTileImageFromString(idToUseWithNumber: string): Promise<string>  {
+//   return GetDefaultTileImage(getId(idToUseWithNumber));
+// }
+
+export function GetDefaultTileImageFromString(idToUseWithNumber: string): string  {
+  // return GetDefaultTileImage(getId(idToUseWithNumber));
+  return `https://cpcontents.adobe.com/public/images/default_card_icons/${getId(idToUseWithNumber)}.svg`;
 }
 export function GetTileColorUsingIdx(position: number, reverse?: boolean): string {
   const idx = position % 12;

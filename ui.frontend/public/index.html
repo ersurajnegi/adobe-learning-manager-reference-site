@@ -129,6 +129,7 @@
         commerceSignInPath: "signIn",
         commerceURL: "xxxx",
         commerceStoreName: "xxx",
+        accessToken:"XXXXXX"
       };
 
       const isPrimeUserLoggedIn = () => {
@@ -187,6 +188,11 @@
         let url = getUrl(badgesPath);
         window.location = url;
       }
+
+      const navigateToCatalogPage = () => {
+          let { catalogPath } = getALMConfig();
+          window.location = catalogPath;
+        };
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -369,6 +375,7 @@
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
       window.ALM.navigateToBadgesPage = navigateToBadgesPage;
+      window.ALM.navigateToCatalogPage = navigateToCatalogPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -435,7 +442,10 @@
     <!-- <div class="notification__container"></div> -->
     <!--/* <div class="boards__container"></div> */-->
     <!--/* <div id="root1"></div> */-->
-    <div class="calendar_widget_container"></div>
+
+    <!-- <div class="calendar_widget_container"></div> -->
+    <!-- <div class="compliance__widget__container"></div> -->
+    
     <!--
      This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

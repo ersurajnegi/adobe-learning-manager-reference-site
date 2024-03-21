@@ -110,7 +110,7 @@ export abstract class WidgetCEHelperBase {
     return this._skipLinkMsg ? GetTranslation(this._skipLinkMsg) || this._skipLinkMsg : '';
   }
   public getDimensionDetails(_widget: Widget): IWidgetCEDimensionRequirements {
-    _widget;
+    // _widget;
     return this._dimensions;
   }
   public minCards(): number {

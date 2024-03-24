@@ -29,11 +29,13 @@ import {
   ALMNavigationBar,
   ALMFooter,
   ALMLOCard,
+  ALMCompliance
 } from "./almLib";
 
 import "./almLib/utils/global";
 import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
+import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
 
 const widgetConfig: any = {
@@ -191,9 +193,15 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.footerContainer}>
             <ALMFooter />
           </Portal>
+          <Portal selector={mountingPoints.calendarWidgetContainer}>
+            <CalendarWidget numCards={2} />
+          </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets widgetConfig={widgetConfig} />
           </Portal>
+          {/* <Portal selector={mountingPoints.complianceWidgetContainer}>
+            <ALMCompliance />
+          </Portal> */}
         </AppContextProvider>
       </CommerceContextProvider>
     </IntlProvider>

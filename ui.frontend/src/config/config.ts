@@ -28,6 +28,8 @@ const mountingPoints = {
   categoryBrowserContainer: ".categoryBrowser__container",
   footerContainer: ".footer__container",
   layoutContainer: ".prime-widgets__container",
+  calendarWidgetContainer: ".calendar_widget_container",
+  complianceWidgetContainer:".compliance__widget__container",
 };
 
 (window as any).ALM = (window as any).ALM || {};

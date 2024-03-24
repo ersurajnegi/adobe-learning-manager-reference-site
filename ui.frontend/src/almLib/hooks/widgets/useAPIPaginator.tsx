@@ -299,6 +299,7 @@ export const useAPIPaginator = (
     options.params["page[limit]"] = options.pageLimit;
 
     let runningPromise;
+    setState((prevState) => ({ ...prevState, fetchingData_lxpv: true }));
     if (options.method == "POST") {
       runningPromise = RestAdapter.ajax({
         ...options,
@@ -351,12 +352,6 @@ export const useAPIPaginator = (
     }
     maxStripCount = response?.meta?.maxStripCount || 5;
 
-    // setState((prevState) => ({
-    //   ...prevState,
-    //   fetchingData_lxpv: false,
-    //   options_lxpv: { ...options },
-    // }));
-
     setState((prevState) => ({
       ...prevState,
       fetchingData_lxpv: false,
@@ -368,7 +363,9 @@ export const useAPIPaginator = (
       cursorBased_lxpv: cursorBased,
       learningObjectList_lxpv: [
         ...prevState.learningObjectList_lxpv,
-        ...(parsedResponse.learningObjectList || []),
+        ...(parsedResponse.learningObjectList ||
+          parsedResponse.recommendationList ||
+          []),
       ],
       maxStripCount_lxpv: maxStripCount,
     }));

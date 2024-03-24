@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { Widget, WidgetType } from "../../../utils/widgets/common";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  PrimeEvent,
+  ScrollDirectionEnum,
+  Widget,
+  WidgetType,
+} from "../../../utils/widgets/common";
 import {
   GetPrimeAccount,
   GetPrimeObj,
@@ -8,8 +13,11 @@ import {
 } from "../../../utils/widgets/windowWrapper";
 import {
   PulseEmitter,
+  PulseEventEnum,
   SmoothScroller,
   getHeading,
+  isPrimeLearningObject,
+  sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
 import { ALMLOCard } from "../ALMLOCard";
@@ -19,6 +27,7 @@ import {
   RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
+import { PrimeLearningObject } from "../../../models";
 
 const CARD_SIZE = 280;
 const MYINTEREST_RECO_WIDGET_REF =
@@ -93,16 +102,6 @@ const primeStripElementMap: Record<
   new (widget: Widget, renderee: IPrimeStripRenderee) => IPrimeStripRenderer
 > = {};
 //Negi
-// export function RegisterPrimeStripElement(
-//   widgetRef: string,
-//   primeStripRenderer: new (widget: Widget, renderee: IPrimeStripRenderee) => IPrimeStripRenderer
-// ): void {
-//   primeStripElementMap[widgetRef] = primeStripRenderer;
-// }
-
-// export function isSkillInterestViewUpdate_lxpv(): boolean {
-//   return !GetPrimeObj().commonConfig.hideSkillInterestViewUpdate;
-// }
 
 const nameId_lxpv = "cb-name";
 const leftArrowId_lxpv = "cb-leftNav";
@@ -113,10 +112,11 @@ const ALMPrimeStrip: React.FC<{
   widget: Widget;
   doRefresh: boolean;
 }> = ({ widget, doRefresh }) => {
-  console.log("ALMPrimeStrip widget", doRefresh);
+  // console.log("ALMPrimeStrip widget", doRefresh);
   const [elementsToRender, setElementsToRender] = useState<
     Array<any | PseudoElement>
   >([]);
+  const rollContainer_lxpv = useRef<HTMLDivElement>(null);
   const {
     options_lxpv,
     currentOffset_lxpv,
@@ -158,7 +158,7 @@ const ALMPrimeStrip: React.FC<{
     totalKnownItems_lxpv: -1,
     loadingItemsNeeded_lxpv: 0, //at max = itemsPerPage
     noResultsItemsNeeded_lxpv: GetPrimeObj().commonConfig.isMobile ? 2 : 5,
-    rollContainer_lxpv: undefined as HTMLElement | undefined,
+    // rollContainer_lxpv: undefined as HTMLElement | undefined,
     leftNav_lxpv: undefined as HTMLElement | undefined,
     rightNav_lxpv: undefined as HTMLElement | undefined,
     apiPagintor_lxpv: undefined as any | undefined,
@@ -190,7 +190,7 @@ const ALMPrimeStrip: React.FC<{
     totalKnownItems_lxpv,
     loadingItemsNeeded_lxpv,
     noResultsItemsNeeded_lxpv,
-    rollContainer_lxpv,
+    // rollContainer_lxpv,
     leftNav_lxpv,
     rightNav_lxpv,
     apiPagintor_lxpv,
@@ -199,9 +199,21 @@ const ALMPrimeStrip: React.FC<{
     isSmoothScrolling_lxpv,
     maxScrollWidthAvailable_lxpv,
   } = state;
+
+  // const [pulseEmitter, setPulseEmitter] = useState<PulseEmitter | undefined>(
+  //   new PulseEmitter(
+  //     PulseEventEnum.ON_START | PulseEventEnum.ON_TIMER | PulseEventEnum.ON_END,
+  //     this.rollContainer_lxpv.scrollLeft,
+  //     40
+  //   )
+  // );
+  useEffect(() => {
+    console.log("HELLO SURAJ from ALMPrimeStrip widget");
+  }, []);
   useEffect(() => {
     fetchMore();
   }, []);
+
   useEffect(() => {
     let headingForStrip: any;
     if (!heading) {
@@ -219,39 +231,16 @@ const ALMPrimeStrip: React.FC<{
       heading: headingForStrip,
       lastUpdated: lastUpdated_lxpv,
     }));
-    onResizeInternal();
+    // onResizeInternal();
   }, [widget]);
-  useEffect(() => {
-    onResizeInternal();
-  }, [doRefresh]);
-  const getStripMetaInfo = (widget: Widget): IPrimeStripElementMeta => {
-    let numRows = widget.attributes?.numRows;
-    if (!numRows) {
-      //NEGI
-      if (
-        widget.widgetRef == WidgetType.TRENDING_RECO ||
-        widget.widgetRef == WidgetType.DISCOVERY_RECO
-      )
-        numRows = 2;
-      else numRows = 1;
 
-      numRows = 1;
-    }
-
-    const retval: IPrimeStripElementMeta = {
-      numRows: numRows,
-      itemsPerRow: widget.attributes?.numCards || DEFAULT_MAX_CARDS,
-      heightPerRow: GetPrimeObj()?._cardProperties?.height || CARD_HEIGHT,
-    };
-    return retval;
-  };
-
-  const onResizeInternal = () => {
+  const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
     const stripMetaInfo = getStripMetaInfo(widget);
     const numRows = stripMetaInfo.numRows || 1;
 
-    let numCardsToConsider = widget?.attributes?.numCards || DEFAULT_MAX_CARDS;
+    let numCardsToConsider =
+      (widget?.layoutAttributes as any)?.cardsToShow || DEFAULT_MAX_CARDS;
 
     if (IsFlexibleWidth()) {
       const isMobile = GetPrimeObj().commonConfig.isMobile;
@@ -260,7 +249,7 @@ const ALMPrimeStrip: React.FC<{
       }
     }
 
-    const availableWidth = widget?.layoutAttributes?.width;
+    const availableWidth = widget?.layoutAttributes?.widthInNumber;
     let enableArrows = true;
     if (
       availableWidth &&
@@ -294,28 +283,132 @@ const ALMPrimeStrip: React.FC<{
       enableArrows,
     }));
     // updateTotalItems();
-  };
+  }, [doRefresh]);
+  useEffect(() => {
+    onResizeInternal();
+  }, [doRefresh]);
 
-  const getItemOffsetLeft_lxpv = (
-    firstVisibleItemPosition: number,
-    smoothScrolling: boolean
-  ): number => {
-    //get the page which contains it
+  const pageTemplate = useCallback(
+    (rowsArrByPage: any[][], _pageIdx: number) => {
+      if (
+        learningObjectList_lxpv.length &&
+        widget.attributes?.stripNum &&
+        widget.attributes?.stripNum > 1
+      ) {
+        return null;
+      }
+
+      return (
+        <div
+          className="primelxp-strip-card-container-page"
+          style={{ width: cardContainerWidth, height: containerHeight }}
+          data-page-index={_pageIdx}
+        >
+          {rowsArrByPage.map((rowArr, _rowIdx) => {
+            return (
+              <div
+                className="primelxp-strip-card-container-page-row"
+                style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
+              >
+                <ul>
+                  {rowArr.map((element, idx) => {
+                    return (
+                      <li
+                        className="primelxp-strip-card-container-page-row-card"
+                        key={
+                          isPrimeLearningObject(element.learningObject_lxpv)
+                            ? (
+                                element.learningObject_lxpv as PrimeLearningObject
+                              ).id
+                            : idx
+                        }
+                        data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
+                      >
+                        <div className="primelxp-loCard">
+                          <div>{element.id}</div>
+                          {/* <div>{element.learningObject?.dateCreated}</div>
+                          <div>
+                            LO CARD {_pageIdx + "_" + _rowIdx + "_" + idx}
+                          </div> */}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      );
+    },
+    [learningObjectList_lxpv.length, cardContainerWidth, containerHeight]
+  );
+  const getRowArrsByPageArr = useCallback(() => {
+    const rowArrsByPageArr: any[][][] = [];
     const itemsPerRow = itemsPerPage / numRows;
-    const pageIdx = Math.floor(firstVisibleItemPosition / itemsPerPage);
-    let smoothScrollingPartialCards = 0;
-    if (smoothScrolling) {
-      //find the nearest card
-      smoothScrollingPartialCards = firstVisibleItemPosition % itemsPerRow;
-      //console.log("smoothScrollingPartialCards", smoothScrollingPartialCards);
-    }
-    return (
-      (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
-      CARD_WIDTH_INCLUDING_PADDING
+    const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(
+      learningObjectList_lxpv,
+      itemsPerPage
     );
+    for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
+      const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
+        pageSlicedElementsArr[ii],
+        itemsPerRow
+      );
+      rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
+    }
+    // console.log(
+    //   "ALMPrimeStrip widget",
+    //   rowArrsByPageArr,
+    //   itemsPerPage,
+    //   numRows
+    // );
+    return rowArrsByPageArr;
+  }, [itemsPerPage, numRows, learningObjectList_lxpv.length]);
 
-    // return (this.rollContainer.querySelector(`div[data-page-index="${pageIdx}"]`) as HTMLElement).offsetLeft;
+  const getStripMetaInfo = (widget: Widget): IPrimeStripElementMeta => {
+    let numRows = widget.attributes?.numStrips;
+    // let numRows = widget.attributes?.numStrips;
+    if (!numRows) {
+      //NEGI
+      if (
+        widget.widgetRef == WidgetType.TRENDING_RECO ||
+        widget.widgetRef == WidgetType.DISCOVERY_RECO
+      )
+        numRows = 2;
+      else numRows = 1;
+
+      numRows = 1;
+    }
+
+    const retval: IPrimeStripElementMeta = {
+      numRows: numRows,
+      itemsPerRow:
+        widget.attributes?.numCards ||
+        widget.layoutAttributes?.cardsToShow ||
+        DEFAULT_MAX_CARDS,
+      heightPerRow: GetPrimeObj()?._cardProperties?.height || CARD_HEIGHT,
+    };
+    return retval;
   };
+
+  const fetchIfNeeded_lxpv = useCallback(
+    (firstVisibleItemPosition: number) => {
+      if (
+        !fetchingData_lxpv &&
+        learningObjectList_lxpv.length &&
+        learningObjectList_lxpv.length - firstVisibleItemPosition <
+          itemsPerPage * 2
+      ) {
+        fetchMore();
+      }
+    },
+    [itemsPerPage, learningObjectList_lxpv.length, fetchingData_lxpv]
+  );
+
+  useEffect(() => {
+    fetchIfNeeded_lxpv(firstVisibleItemPosition_lxpv);
+  }, [learningObjectList_lxpv.length]);
   const resetSearch_lxpv = () => {
     //Negi
     // (this.shadowRoot?.getElementById('search-input') as HTMLInputElement).value = '';
@@ -335,6 +428,145 @@ const ALMPrimeStrip: React.FC<{
     return retval;
   };
 
+  const onPulseEvent = (pulseEvent: PulseEventEnum): void => {
+    switch (pulseEvent) {
+      case PulseEventEnum.ON_START:
+      case PulseEventEnum.ON_LONG_TIMER:
+      case PulseEventEnum.ON_TIMER: {
+        // this.scollLeftPosition_lxpv = this.rollContainer_lxpv.scrollLeft;
+        // const firstVisibleItemPosition = this.getFirstVisibleItemAfterSwipe_lxpv(
+        //   this.scollLeftPosition_lxpv
+        // );
+        // this.fetchIfNeeded_lxpv(firstVisibleItemPosition);
+        // this.updateNavIcons_lxpv();
+        break;
+      }
+      case PulseEventEnum.ON_END: {
+        // const currentScrollLeft = this.rollContainer_lxpv.scrollLeft;
+        // // const startingScrollLeft = this.pulseEmitter!.transientInfo();
+        // // const rightScroll:boolean = currentScrollLeft - startingScrollLeft > 0;
+        // const firstVisibleItemPosition = this.getFirstVisibleItemAfterSwipe_lxpv(currentScrollLeft);
+        // this.pulseEmitter_lxpv = undefined;
+        // // this.doScroll_lxpv(firstVisibleItemPosition, true, SNAP_SCROLL_TIME);
+        // //console.log("scroll done",currentScrollLeft, this.firstVisibleItemPosition);
+        // //snap to some position
+        break;
+      }
+    }
+  };
+
+  const rollAPage_lxpv = useCallback(
+    (right: boolean) => {
+      let firstVisibleItemPosition = firstVisibleItemPosition_lxpv;
+      if (right) {
+        firstVisibleItemPosition += itemsPerPage;
+        //Negi
+        fetchIfNeeded_lxpv(firstVisibleItemPosition);
+      } else {
+        firstVisibleItemPosition -= itemsPerPage;
+      }
+      if (firstVisibleItemPosition < 0) firstVisibleItemPosition = 0;
+      if (firstVisibleItemPosition >= learningObjectList_lxpv.length - 1) {
+        firstVisibleItemPosition = learningObjectList_lxpv.length - 1;
+      }
+      doScroll_lxpv(firstVisibleItemPosition, false, ROLL_SCROLL_TIME);
+    },
+    [
+      firstVisibleItemPosition_lxpv,
+      itemsPerPage,
+      learningObjectList_lxpv.length,
+      fetchIfNeeded_lxpv,
+    ]
+  );
+  const doScroll_lxpv = useCallback(
+    (
+      firstVisibleItemPosition: number,
+      smoothScrolling: boolean,
+      scrollTime: number
+    ) => {
+      const positionToUse = getItemOffsetLeft_lxpv(
+        firstVisibleItemPosition,
+        smoothScrolling,
+        itemsPerPage,
+        numRows
+      );
+      //console.log("doScroll: ", positionToUse, firstVisibleItemPosition);
+      // this.firstVisibleItemPosition_lxpv = firstVisibleItemPosition;
+      //NEGI
+      // updateNavIcons_lxpv(positionToUse);
+      scrollContainer_lxpv(positionToUse, scrollTime);
+      setState((prevState) => ({
+        ...prevState,
+        firstVisibleItemPosition_lxpv: firstVisibleItemPosition,
+      }));
+    },
+    [itemsPerPage, numRows]
+  );
+
+  const getItemOffsetLeft_lxpv = useCallback(
+    (
+      firstVisibleItemPosition: number,
+      smoothScrolling: boolean,
+      itemsPerPage: number,
+      numRows: number
+    ): number => {
+      //get the page which contains it
+      const itemsPerRow = itemsPerPage / numRows;
+      const pageIdx = Math.floor(firstVisibleItemPosition / itemsPerPage);
+      let smoothScrollingPartialCards = 0;
+      if (smoothScrolling) {
+        //find the nearest card
+        smoothScrollingPartialCards = firstVisibleItemPosition % itemsPerRow;
+        //console.log("smoothScrollingPartialCards", smoothScrollingPartialCards);
+      }
+      return (
+        (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
+        CARD_WIDTH_INCLUDING_PADDING
+      );
+
+      // return (this.rollContainer.querySelector(`div[data-page-index="${pageIdx}"]`) as HTMLElement).offsetLeft;
+    },
+    [itemsPerPage, numRows]
+  );
+
+  const scrollContainer_lxpv = (positionToUse: number, scrollTime: number) => {
+    if (positionToUse != rollContainer_lxpv.current?.scrollLeft) {
+      rollContainer_lxpv.current?.scrollTo({
+        // top: 100,
+        left: positionToUse,
+        behavior: "smooth",
+      });
+      //console.log("scrollContainer scrolling to", positionToUse, "from ", this.rollContainer.scrollLeft);
+      // this.scollLeftPosition_lxpv = positionToUse;
+      // scollLeftPosition_lxpv = positionToUse;
+      // // this.scollLeftPosition_lxpv;
+      // // this.isSmoothScrolling_lxpv = true;
+      // isSmoothScrolling_lxpv = true;
+      // this.smoothScroller_lxpv
+      //   .scroll(ScrollDirectionEnum.LEFT, positionToUse, scrollTime, false)
+      //   .then(() => {
+      //     this.isSmoothScrolling_lxpv = false;
+      //     //console.log("scrolling complete: expected:", positionToUse, " current: ", this.rollContainer.scrollLeft);
+      //   });
+    }
+  };
+
+  const onScroll_lxpv = useCallback(
+    (event: any) => {
+      // console.log(event.target.scrollLeft);
+      if (fetchingData_lxpv) return;
+
+      //NEGI: need tocheck when to call api for next set
+      if (
+        (learningObjectList_lxpv.length - (itemsPerPage + 2)) *
+          CARD_WIDTH_INCLUDING_PADDING <
+        event.target.scrollLeft
+      ) {
+        fetchMore();
+      }
+    },
+    [itemsPerPage, learningObjectList_lxpv.length, fetchingData_lxpv]
+  );
   const setNavVisibility_lxpv = (
     leftNavVisibilityStr: string,
     rightNavVisbilityStr: string,
@@ -400,74 +632,6 @@ const ALMPrimeStrip: React.FC<{
     }
     return GetPrimeObj()._cardProperties.showActionElement;
   };
-  // const updateElementsToRender_lxpv = () => {
-  //   // const elements = renderer_lxpv.current.getElements();
-  //   //negi
-  //   const elements = learningObjectList_lxpv;
-  //   if (!hasMoreResults()) {
-  //     let extraElements = [];
-  //     if (requireActionElementsPerRow() && !widget.attributes?.disableLinks) {
-  //       const totalElements = elements.length;
-  //       let numElementsInLastPage = totalElements % itemsPerPage;
-  //       const numGaps = itemsPerPage - numElementsInLastPage;
-  //       const itemsPerRow = itemsPerPage / numRows;
-  //       if (numGaps === 0) {
-  //         numElementsInLastPage = 0;
-  //       }
-  //       extraElements = Array(itemsPerPage).fill({ isDummy: true });
-  //       for (let ii = 0; ii < numRows; ++ii) {
-  //         if (numElementsInLastPage < itemsPerRow * (ii + 1)) {
-  //           if (numElementsInLastPage + itemsPerRow > itemsPerRow * (ii + 1)) {
-  //             extraElements[numElementsInLastPage] = {
-  //               isActionElement: true,
-  //               actionElementRowNum: ii,
-  //             };
-  //           } else {
-  //             extraElements[ii * itemsPerRow] = {
-  //               isActionElement: true,
-  //               actionElementRowNum: ii,
-  //             };
-  //           }
-  //         }
-  //       }
-  //       if (numGaps !== 0) {
-  //         extraElements.splice(0, numElementsInLastPage);
-  //       }
-  //     }
-  //     const stripNum = widget.attributes?.stripNum;
-  //     //NEGI
-  //       const stripCount = maxStripCount_lxpv || 0;
-  //       if (
-  //         elements.length === 0 &&
-  //         (widget.attributes?.disableLinks ||
-  //           (widget.widgetRef === MYINTEREST_RECO_WIDGET_REF &&
-  //             stripNum &&
-  //             stripNum > 1 &&
-  //             stripNum !== 5 &&
-  //             stripNum !== stripCount &&
-  //             (stripNum !== 2 || (stripNum === 2 && stripCount === 0))))
-  //       ) {
-  //         extraElements = new Array(
-  //           widget.attributes?.numCards || noResultsItemsNeeded_lxpv
-  //         ).fill({ hasNoResults: true });
-  //       }
-  //       if (widget.widgetRef === MYBOOKMARK_WIDGET_REF){
-  //         elements_lxpv.current = elements;
-  //       }
-  //       else elements_lxpv.current = elements.concat(extraElements);
-  //       elementsToRender_lxpv.current = elements_lxpv.current;
-  //     } else {
-  //       elements_lxpv.current = elements;
-  //       elementsToRender_lxpv.current = elements.concat(
-  //         loadingElements_lxpv.current
-  //       );
-  //     }
-  //     if (rollContainer_lxpv.current) {
-  //       maxScrollWidthAvailable_lxpv.current =
-  //         rollContainer_lxpv.current.scrollWidth;
-  //     }
-  //   }
-  // };
 
   const containerHeadWithIconsHtml_lxpv = (setCustomNavIconColor: boolean) => {
     let headerStyle: any = {};
@@ -590,7 +754,7 @@ const ALMPrimeStrip: React.FC<{
             // aria-label={GetTranslation('text.leftNavigation')}
             aria-disabled={leftArrowPseudoVisible ? "false" : "true"}
             tabIndex={leftArrowPseudoVisible ? 0 : -1}
-            // onClick={() => rollAPage_lxpv(false)}
+            onClick={() => rollAPage_lxpv(false)}
           >
             {LEFT_ARROW_SVG()}
           </button>
@@ -624,7 +788,7 @@ const ALMPrimeStrip: React.FC<{
             aria-label="text.rightNavigation"
             aria-disabled={rightArrowPseudoVisible ? "false" : "true"}
             tabIndex={rightArrowPseudoVisible ? 0 : -1}
-            // onClick={() => rollAPage_lxpv(true)}
+            onClick={() => rollAPage_lxpv(true)}
           >
             {RIGHT_ARROW_SVG()}
           </button>
@@ -639,34 +803,35 @@ const ALMPrimeStrip: React.FC<{
   }
 
   let removeSpacing = false;
-  // if (this.renderer_lxpv.hasCustomCards && this.renderer_lxpv.hasCustomCards()) {
-  //   const customCard = GetPrimeObj()._cardProperties;
-  //   if (!this.heading_lxpv.name) {
-  //     removeSpacing = true;
-  //   }
-  //   if (customCard.navIconColor) {
-  //     setCustomNavIconColor = true;
-  //   }
-  // }
 
-  // const ChangesTest = (widget: any): any => {
-  //   // if ((window as any).primeCache[widget.widgetRef]) {
-  //   //   return (window as any).primeCache[widget.widgetRef];
-  //   // }
-  //   const test = (
-  //     <ALMLOCard key={widget.layoutAttributes?.id} widget={widget} />
-  //   );
-  //   // (window as any).primeCache[widget.widgetRef] = test;
-  //   return test;
-  // };
+  //NEGI
+  // let setCustomNavIconColor = false;
+  //   let removeSpacing = false;
+  //   if (this.renderer_lxpv.hasCustomCards && this.renderer_lxpv.hasCustomCards()) {
+  //     const customCard = GetPrimeObj()._cardProperties;
+  //     if (!this.heading_lxpv.name) {
+  //       removeSpacing = true;
+  //     }
+  //     if (customCard.navIconColor) {
+  //       setCustomNavIconColor = true;
+  //     }
+  //   }
+  // if (
+  //   learningObjectList_lxpv.length &&
+  //   // hasNoResults &&
+  //   widget.attributes?.stripNum &&
+  //   widget.attributes?.stripNum > 1
+  // ) {
+  //   return null;
+  // }
+  console.log("re render ALMPrimeStrip widget");
   return (
     <>
-      hi TOTAL ITEMS : {learningObjectList_lxpv.length}
+      {learningObjectList_lxpv.length}
       <section
-        className="primelxp-container"
         // style="width: ${this.containerWidth_lxpv};${removeLeftMargin ? 'margin-left: 0' : ''}"
         style={{
-          width: containerWidth,
+          width: widget?.layoutAttributes?.parentContainerWidth,
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",
         }}
@@ -678,6 +843,8 @@ const ALMPrimeStrip: React.FC<{
           id={cardContainerId_lxpv}
           data-automationid={cardContainerId_lxpv}
           className="primelxp-strip-card-container"
+          ref={rollContainer_lxpv}
+          onScroll={onScroll_lxpv}
           // style="${removeSpacing ? 'margin : 0px; padding: 0px;' : ''};height: ${this.containerHeight_lxpv}"
           style={{
             margin: removeSpacing ? "0px" : "",
@@ -685,6 +852,9 @@ const ALMPrimeStrip: React.FC<{
             height: containerHeight,
           }}
         >
+          {getRowArrsByPageArr().map((rowArrs, _pageIdx) =>
+            pageTemplate(rowArrs, _pageIdx)
+          )}
           {/* ${rowArrsByPageArr.map((rowArrs, _pageIdx) => this.getPageTemplate_lxpv(rowArrs, _pageIdx))}
         ${setCustomNavIconColor ? this.getNavIcons_lxpv(true) : ''} */}
         </div>

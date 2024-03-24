@@ -168,6 +168,9 @@ export interface WidgetLayoutAttributes {
     canInit?: boolean;
     isRoot?: boolean;
     leftPadding?: number;
+    cardsToShow?: number;
+    widthInNumber?: number;
+    parentContainerWidth?: number;
 }
 
 export interface Widget {

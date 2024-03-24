@@ -97,7 +97,7 @@ const ALMPrimeWidgets: React.FC<{
 }> = ({ widgetConfig }) => {
   const { formatMessage } = useIntl();
   const [widget, setWidgetConfig] = useState<Widget | null>(() => widgetConfig);
-  const [doRelayout, setDoRelayout] = useState(false);
+  const [doRefresh, setDoRefresh] = useState(false);
   // console.log(JSON.parse(widget?.attributes?.layoutConfig || ""));
   const layoutConfigObj: any = GetJsonParsedIfNeeded(
     widget?.attributes?.layoutConfig || ""
@@ -137,7 +137,7 @@ const ALMPrimeWidgets: React.FC<{
         console.log("resize called");
         setTimeout(() => {
           updateLayoutConfig();
-          setDoRelayout((value) => !value);
+          setDoRefresh((value) => !value);
           // updateRootElement();
           // if (rootEl && rootEl.onResize) {
           //   CalcualteIfMobile();
@@ -198,33 +198,13 @@ const ALMPrimeWidgets: React.FC<{
     //   event.detail.refWidget,
     //   event.detail.position
     // );
+    // (finalLayoutConfig.widgets[1] as any).widgets.unshift(
+    //   event.detail.strips[0]
+    // );
+    // setDoRefresh((value) => !value);
     // this.onResizeInternal_lxpv(true);
-    onResizeInternal_lxpv(true);
+    // onResizeInternal_lxpv(true);
   };
-
-  // protected shouldUpdate(changedProperties: PropertyValues): boolean {
-  //   changedProperties.forEach((_oldval: any, propName: any) => {
-  //     //console.log(`${propName} changed. oldValue: ${_oldval}`);
-  //     if (propName == 'widget') {
-  //       if (_oldval == undefined) {
-  //         //console.log("calling init", this.widget);
-  //         this.initDone_lxpv = true;
-  //         this.onInit_lxpv();
-  //         //force a proper rerender so that dimensions are sent to parent correctly
-  //         if (this.widget.layoutAttributes && this.widget.layoutAttributes.isRoot) {
-  //           PrimeDispatchEvent(this, PrimeEvent.FORCE_RELAYOUT, false);
-  //         }
-  //       }
-  //       this.onResizeInternal_lxpv();
-  //     }
-  //   });
-  //   return true;
-  // }
-  // protected updated(): void {
-  //   if (this.shouldScrollPosition_lxpv) {
-  //     document.querySelector('[automationId="primelxp-aoi-2"]')?.scrollIntoView();
-  //   }
-  // }
 
   const onResizeInternal_lxpv = (isForce?: boolean): Dimensions | undefined => {
     if (initDone_lxpv) {
@@ -380,7 +360,6 @@ const ALMPrimeWidgets: React.FC<{
       }
     }
     generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
-    console.log(finalLayoutConfig);
     // debugger;
     dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
     setWidgetConfig(dummyWidget);
@@ -405,23 +384,16 @@ const ALMPrimeWidgets: React.FC<{
     return widget;
   };
   const [test, setTest] = useState(0);
+  // console.log("finalLayoutConfig", finalLayoutConfig);
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
-        {/* {initDone_lxpv && (
+        {initDone_lxpv && (
           <ALMSimpleRowLayoutEngine
-            config={layoutConfigObj}
-            doRelayout={doRelayout}
+            config={finalLayoutConfig}
+            doRefresh={doRefresh}
           />
-        )} */}
-        {initDone_lxpv &&
-          finalLayoutConfig.widgets.map((row: any, index: number) => {
-            return (
-              <div className="primelxp-layout-row">
-                <ParentContainer widget={row} key={index} />{" "}
-              </div>
-            );
-          })}
+        )}
       </Provider>
     </ALMErrorBoundary>
   );
@@ -429,32 +401,32 @@ const ALMPrimeWidgets: React.FC<{
 
 export default ALMPrimeWidgets;
 
-const ParentContainer = function (props: any) {
-  const { parentContainerWidth } = props.widget;
-  useEffect(() => {
-    console.log("ParentContainer");
-  }, []);
-  return (
-    <div className="primelxp-container" style={{ width: parentContainerWidth }}>
-      {props.widget.widgets.map((widget: any, index: number) => {
-        return <Child widget={widget} key={index} />;
-      })}
-    </div>
-  );
-};
+// const ParentContainer = function (props: any) {
+//   const { parentContainerWidth } = props.widget;
+//   useEffect(() => {
+//     console.log("ParentContainer");
+//   }, []);
+//   return (
+//     <div className="primelxp-container" style={{ width: parentContainerWidth }}>
+//       {props.widget.widgets.map((widget: any, index: number) => {
+//         return <Child widget={widget} key={index} />;
+//       })}
+//     </div>
+//   );
+// };
 
-const Child = function (props: any) {
-  const { layoutAttributes } = props.widget;
-  const { widget } = props;
-  useEffect(() => {
-    console.log("Child");
-  }, []);
-  console.log("rendering child  ");
-  return (
-    <div style={{ width: layoutAttributes.width }} className="child">
-      <section className="primelxp-widget">
-        {widget.widgetRef} : {layoutAttributes?.width}
-      </section>
-    </div>
-  );
-};
+// const Child = function (props: any) {
+//   const { layoutAttributes } = props.widget;
+//   const { widget } = props;
+//   useEffect(() => {
+//     console.log("Child");
+//   }, []);
+//   console.log("rendering child  ");
+//   return (
+//     <div style={{ width: layoutAttributes.width }} className="child">
+//       <section className="primelxp-widget">
+//         {widget.widgetRef} : {layoutAttributes?.width}
+//       </section>
+//     </div>
+//   );
+// };

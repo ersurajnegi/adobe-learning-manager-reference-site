@@ -1214,6 +1214,7 @@ export interface JsonApiResponse {
   resourceIdentifier: PrimeResourceIdentifier;
   resourceIdentifierList: PrimeResourceIdentifier[];
   links?: JsonApiResponseLinks;
+
 }
 
 export interface JsonApiResponseLinks {
@@ -1260,4 +1261,20 @@ export interface PrimeRecommendations {
   id: string;
   levels?: Array<string>;
   name: string;
+}
+
+export interface PRLCriteriaAttributes {
+  enabled: boolean;
+  levelsEnabled: boolean;
+}
+export interface PrimeUserRecommendationPreferences {
+  id: string;
+  type?: string;
+  products?: Array<PrimeRecommendations>;
+  roles?: Array<PrimeRecommendations>;
+  skills?: Array<PrimeRecommendations>;
+}
+
+export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
+  stripType: string;
 }

@@ -370,7 +370,7 @@ export const enum PulseEventEnum {
 }
 export class PulseEmitter {
   private idx_lxpv: number;
-  private impl_lxpv: IPulseEventsImplementer;
+  private impl_lxpv: IPulseEventsImplementer | undefined;
   private pulseEvents_lxpv: PulseEventEnum;
   private suppressEndTillAnotherPulse_lxpv!: boolean;
   private longTimerCount_lxpv = 0;
@@ -378,7 +378,7 @@ export class PulseEmitter {
   private startSent_lxpv = false;
 
   constructor(
-    impl: IPulseEventsImplementer,
+    // impl: IPulseEventsImplementer,
     pulseEvents: PulseEventEnum,
     transientInfo: any,
     pulseIntervalMs = 1000
@@ -386,7 +386,7 @@ export class PulseEmitter {
     this.idx_lxpv = GetPrimeWindow().setInterval(() => {
       this.onTimer_lxpv();
     }, pulseIntervalMs);
-    this.impl_lxpv = impl;
+    // this.impl_lxpv = impl;
     this.pulseEvents_lxpv = pulseEvents;
     this.suppressEnd();
     this.transientInfo_lxpv = transientInfo;
@@ -406,12 +406,12 @@ export class PulseEmitter {
   private onTimer_lxpv(): void {
     if (!this.startSent_lxpv) {
       this.startSent_lxpv = true;
-      this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_START);
+      this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_START);
     }
     // console.log("onTimer");
     if (this.pulseEvents_lxpv | PulseEventEnum.ON_END) {
       if (!this.suppressEndTillAnotherPulse_lxpv) {
-        this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_END);
+        this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_END);
         this.destroy();
         return;
       }
@@ -420,12 +420,12 @@ export class PulseEmitter {
 
     this.longTimerCount_lxpv++;
     if (this.pulseEvents_lxpv | PulseEventEnum.ON_TIMER) {
-      this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_TIMER);
+      this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_TIMER);
     }
 
     if (this.longTimerCount_lxpv == 10) {
       if (this.pulseEvents_lxpv | PulseEventEnum.ON_LONG_TIMER) {
-        this.impl_lxpv.onPulseEvent(PulseEventEnum.ON_LONG_TIMER);
+        this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_LONG_TIMER);
       }
     }
   }
@@ -718,7 +718,7 @@ export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
     case WidgetType.ADMIN_RECO:
       //Negi
       // name = GetTranslationReplaced('adminReco', orgName);
-      name = "Recommended by {{OrgName}}";
+      name = `Recommended by ${orgName}`;
       automationid = 'primelxp-adminreco';
       link = GetAllCatalogGroupFilterLink();
       if (
@@ -790,24 +790,24 @@ export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
       //   }
       //   automationid = 'primelxp-catalog';
       //   break;
-      // case WidgetType.RECOMMENDATIONS_STRIP:
-      //   name = this.widget_lxpv.attributes!.heading || '';
-      //   headerAriaLabel = this.widget_lxpv.attributes?.headerAriaLabel || '';
-      //   link = this.widget_lxpv.attributes!.link;
-      //   if (
-      //     GetPrimeAccount().recommendationAccountType === 'CPENEW' &&
-      //     !GetPrimeAccount().prlCriteria.enabled
-      //   ) {
-      //     seeAllLink = '';
-      //     this.widget_lxpv.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
-      //       !GetPrimeObj().commonConfig.isMobile &&
-      //       GetPrimeAccount().exploreSkills
-      //       ? (this.showAOIExploreLinks_lxpv = true)
-      //       : (this.showAOIExploreLinks_lxpv = false);
-      //   } else {
-      //     seeAllLink = link;
-      //     this.showAOIExploreLinks_lxpv = false;
-      //   }
+    case WidgetType.RECOMMENDATIONS_STRIP:
+      name = widget.attributes!.heading || '';
+      headerAriaLabel = widget.attributes?.headerAriaLabel || '';
+      link = widget.attributes!.link;
+      if (
+        GetPrimeAccount().recommendationAccountType === 'CPENEW' &&
+        !GetPrimeAccount().prlCriteria.enabled
+      ) {
+        seeAllLink = '';
+        // widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
+        //   !GetPrimeObj().commonConfig.isMobile &&
+        //   GetPrimeAccount().exploreSkills
+        //   ? (this.showAOIExploreLinks_lxpv = true)
+        //   : (this.showAOIExploreLinks_lxpv = false);
+      } else {
+        seeAllLink = link;
+        // this.showAOIExploreLinks_lxpv = false;
+      }
 
       needPaddedHeading = true;
       headingClass = widget.attributes?.headingClass;
@@ -890,10 +890,14 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
         if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
           // widget.layoutAttributes.width = "300px";
           widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          widget.layoutAttributes.isFullRow = false;
+
         } else {
           widget.layoutAttributes.width = "100%";
+          widget.layoutAttributes.isFullRow = true;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
         }
-
       } else {
 
         //This means My learning is not full row and need to accomodate with other flexi wide widgets
@@ -902,11 +906,24 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
           widget.layoutAttributes.cardsToShow = numberCount || 1;
           // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
           widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount;
+          widget.layoutAttributes.isFullRow = false;
         }
         else {
           widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
           // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
           widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow;
+
+          //except for calendar, compliance, leaderboard and social, rest all will be full row
+          if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
+            widget.layoutAttributes.isFullRow = false;
+          }
+          else {
+            widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
+            widget.layoutAttributes.isFullRow = true;
+          }
+
         }
 
       }
@@ -935,8 +952,12 @@ export function updateWidgetsForLayout(layoutConfig: any) {
         if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
           // widget.layoutAttributes.width = "300px";
           widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          widget.layoutAttributes.isFullRow = false;
         } else {
           widget.layoutAttributes.width = "100%";
+          widget.layoutAttributes.isFullRow = true;
+          // widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
         }
 
       } else {
@@ -947,11 +968,23 @@ export function updateWidgetsForLayout(layoutConfig: any) {
           widget.layoutAttributes.cardsToShow = numberCount || 1;
           // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
           widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount;
+          widget.layoutAttributes.isFullRow = false;
         }
         else {
           widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
           // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
           widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow;
+          //except for calendar, compliance, leaderboard and social, rest all will be full row
+          if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
+
+            widget.layoutAttributes.isFullRow = false;
+          }
+          else {
+            widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
+            widget.layoutAttributes.isFullRow = true;
+          }
         }
 
       }
@@ -977,3 +1010,10 @@ export function getMyLearningCardsCount(widgets: any[], maxCardsPossiblePerRow: 
 
   return 1;
 }
+
+
+export function isPrimeLearningObject(object: PrimeLearningObject): object is PrimeLearningObject {
+  if (object && (object as PrimeLearningObject).id) return true;
+  return false;
+}
+

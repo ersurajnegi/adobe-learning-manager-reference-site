@@ -108,7 +108,6 @@ export function RegisterCustomElement(widgetRef: string, customElement: WidgetCE
     customElementMap[widgetRef] = customElement;
 }
 export function GetCustomElement(widgetRef: string): WidgetCEHelperBase {
-    debugger;
     const ceHelper = customElementMap[widgetRef];
     if (!ceHelper) {
         throw 'unknown widget type' + widgetRef;

@@ -29,11 +29,11 @@ import {
   ALMNavigationBar,
   ALMFooter,
   ALMLayout,
+  PrlPreferenceSection,
 } from "./almLib";
 
 import "./almLib/utils/global";
 import "./App.css";
-
 
 const widgetConfig: any = {
   widgetRef: "com.adobe.captivateprime.layout",
@@ -160,6 +160,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMLayout widgets_lxpv={test} />
+          </Portal>
+          <Portal selector={mountingPoints.userRecommendationsContainer}>
+            <PrlPreferenceSection />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

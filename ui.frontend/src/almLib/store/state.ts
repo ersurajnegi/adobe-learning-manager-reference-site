@@ -18,6 +18,8 @@ import { UserSkillInterestState } from "./reducers/userSkillInterest";
 import { SkillState } from "./reducers/skill";
 import { SearchState } from "./reducers/search";
 import { BadgeState } from "./reducers/badge";
+import { UserRecommendationPreferenceState } from "./reducers/userRecommendationPreference";
+import { RecommendationState } from "./reducers/recommendation";
 export interface Authentication {
   accessToken: string;
 }
@@ -34,4 +36,6 @@ export interface State {
   userSkillInterest: UserSkillInterestState;
   skill: SkillState;
   search: SearchState;
+  userRecommendationPreference: UserRecommendationPreferenceState;
+  recommendation: RecommendationState;
 }

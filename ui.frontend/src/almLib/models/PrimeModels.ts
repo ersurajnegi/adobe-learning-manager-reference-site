@@ -58,6 +58,7 @@ export interface PrimeAccount {
   enableECommerce: boolean;
   extensions: PrimeExtension[];
   expireSubmissionDuration?: number;
+  prlCriteria: PrlCriteria;
 }
 
 export interface PrimeAccountTerminology {
@@ -326,12 +327,12 @@ export interface PrimeJob {
 }
 
 export interface PrimeStatus {
-  code: string
-  data: PrimeUrl
+  code: string;
+  data: PrimeUrl;
 }
 
 export interface PrimeUrl {
-  s3Url: string
+  s3Url: string;
 }
 
 export interface PrimeLearnerAttemptInfo {
@@ -455,7 +456,7 @@ export interface MultipleAttempt {
   timeBetweenAttempts: number;
 }
 
-export interface LearnerAttemptInfo{
+export interface LearnerAttemptInfo {
   currentAttemptStartTime: string;
   currentAttemptEndTime: string;
   attemptsFinishedCount: number;
@@ -1036,6 +1037,19 @@ export interface PrimeUserSkillInterest {
   userSkills: PrimeUserSkill[];
 }
 
+export interface PrimeUserRecommendationPreference {
+  id: string;
+  type: string;
+  products: PrimeUserRecommendationCriteria[];
+  roles: PrimeUserRecommendationCriteria[];
+}
+
+export interface PrimeUserRecommendationCriteria {
+  id: string;
+  name: string;
+  levels: string[];
+}
+
 export interface PrimeUserStat {
   id: string;
   _transient: any;
@@ -1136,6 +1150,8 @@ export interface JsonApiResponse {
   ratingList: PrimeRating[];
   recommendation: PrimeRecommendation;
   recommendationList: PrimeRecommendation[];
+  recommendationProductList: PrimeRecommendationCriteria[];
+  recommendationRoleList: PrimeRecommendationCriteria[];
   reply: PrimeReply;
   replyList: PrimeReply[];
   reportAbuse: PrimeReportAbuse;
@@ -1183,6 +1199,7 @@ export interface JsonApiResponse {
   userSkill: PrimeUserSkill;
   userSkillList: PrimeUserSkill[];
   userSkillInterest: PrimeUserSkillInterest;
+  userRecommendationPreferences: PrimeUserRecommendationPreference;
   userSkillInterestList: PrimeUserSkillInterest[];
   userStat: PrimeUserStat;
   userStatList: PrimeUserStat[];
@@ -1209,10 +1226,10 @@ export interface MaxPrice {
 }
 
 export interface PrimeExtension {
-  defaultScope: string,
-  id: string,
-  invocationType: string,
-  launchType: string,
+  defaultScope: string;
+  id: string;
+  invocationType: string;
+  launchType: string;
   url: string;
   localizedMetadata: PrimeExtensionLocalizationMetadata[];
   width?: string;
@@ -1229,4 +1246,21 @@ export interface PrimeExtensionLocalizationMetadata {
   locale: string;
   name: string;
   label: string;
+}
+
+export interface PrlCriteria {
+  enabled: boolean;
+  products: Criteria;
+  roles: Criteria;
+}
+
+export interface Criteria {
+  enabled: boolean;
+  levelsEnabled: boolean;
+}
+
+export interface PrimeRecommendationCriteria {
+  id: string;
+  type: string;
+  name: string;
 }

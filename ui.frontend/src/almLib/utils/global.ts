@@ -390,3 +390,7 @@ export function sendEvent(type: string) {
     }, "*");
   }
 }
+
+export function isEmptyJson(json: any) {
+  return json && JSON.stringify(json) === "{}";
+}

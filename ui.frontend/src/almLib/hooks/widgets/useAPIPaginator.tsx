@@ -266,6 +266,7 @@ export const useAPIPaginator = (
     fetchingData_lxpv: false,
     learningObjectList_lxpv: [] as PrimeLearningObject[],
     maxStripCount_lxpv: 5,
+    skillName_lxpv: "",
   });
   const {
     options_lxpv,
@@ -350,7 +351,9 @@ export const useAPIPaginator = (
         currentOffset = url.searchParams.get("page[offset]")!;
       }
     }
-    maxStripCount = response?.meta?.maxStripCount || 5;
+    const meta = (parsedResponse as any)?.meta || {};
+    maxStripCount = meta.stripCount || 5;
+    const skillName = meta.skillName || "";
 
     setState((prevState) => ({
       ...prevState,
@@ -368,6 +371,7 @@ export const useAPIPaginator = (
           []),
       ],
       maxStripCount_lxpv: maxStripCount,
+      skillName_lxpv: skillName,
     }));
   };
   const hasMoreResults = (): boolean => {

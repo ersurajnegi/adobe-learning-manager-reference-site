@@ -12,11 +12,15 @@ import {
   IsFlexibleWidth,
 } from "../../../utils/widgets/windowWrapper";
 import {
+  BASE_AOI_STRIP_COUNT,
+  IPrimeStripHeading,
+  MAX_AOI_STRIP_COUNT,
   PulseEmitter,
   PulseEventEnum,
   SmoothScroller,
   getHeading,
   isPrimeLearningObject,
+  isSkillInterestViewUpdate_lxpv,
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
@@ -28,6 +32,7 @@ import {
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
 import { PrimeLearningObject } from "../../../models";
+import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
 
 const CARD_SIZE = 280;
 const MYINTEREST_RECO_WIDGET_REF =
@@ -57,50 +62,12 @@ export interface PseudoElement {
   actionElementRowNum: number;
   paddedHeading: boolean;
 }
-
-export interface IPrimeStripHeading {
-  name: string;
-  link?: string;
-  needPaddedHeading?: boolean;
-  automationid: string;
-  headingClass?: string;
-  seeAllLink?: string;
-  headerAriaLabel?: string;
-}
 export interface IPrimeStripElementMeta {
   numRows?: number;
   itemsPerRow: number;
   heightPerRow: number;
 }
 
-export interface IPrimeStripRenderer {
-  // new (widget: Widget, renderee: IPrimeStripRenderee): IPrimeStripRenderer;
-  getHeading(query: string): IPrimeStripHeading;
-  //NEGI
-  // getApiPaginator(query: string): JsonApiPaginator;
-  getTemplateToRender(
-    element: any | PseudoElement,
-    idToUse?: string,
-    _rowIdx?: number
-  ): "";
-  requireActionElementsPerRow(): boolean;
-  getElements(): any[];
-  getStripMetaInfo(): IPrimeStripElementMeta;
-  firstUpdated?(cardsHolder: HTMLElement): void;
-  hasCustomCards?(): boolean;
-  getMaxStripCount?(): number;
-  areAOILinksEnabled?(): boolean;
-  onUpdate?(onUpdateCallback: () => void): void;
-}
-export interface IPrimeStripRenderee {
-  getRootElement(): HTMLElement;
-  updateTotalItems(): void;
-}
-
-const primeStripElementMap: Record<
-  string,
-  new (widget: Widget, renderee: IPrimeStripRenderee) => IPrimeStripRenderer
-> = {};
 //Negi
 
 const nameId_lxpv = "cb-name";
@@ -111,7 +78,8 @@ const cardContainerId_lxpv = "cb-cardHolder";
 const ALMPrimeStrip: React.FC<{
   widget: Widget;
   doRefresh: boolean;
-}> = ({ widget, doRefresh }) => {
+  aoiStripCount?: number;
+}> = ({ widget, doRefresh, aoiStripCount }) => {
   // console.log("ALMPrimeStrip widget", doRefresh);
   const [elementsToRender, setElementsToRender] = useState<
     Array<any | PseudoElement>
@@ -131,6 +99,7 @@ const ALMPrimeStrip: React.FC<{
     fetchingData_lxpv,
     learningObjectList_lxpv,
     maxStripCount_lxpv,
+    skillName_lxpv,
     hasMoreResults,
     fetchMore,
   } = useAPIPaginator(widget);
@@ -152,7 +121,6 @@ const ALMPrimeStrip: React.FC<{
     scrollLeftPosition: 0,
     enableArrows: true,
     cardContainerWidth: "",
-    renderer: undefined as IPrimeStripRenderer | undefined,
     searchString: "",
     firstVisibleItemPosition_lxpv: 0,
     totalKnownItems_lxpv: -1,
@@ -184,13 +152,11 @@ const ALMPrimeStrip: React.FC<{
     scrollLeftPosition,
     enableArrows,
     cardContainerWidth,
-    renderer,
     searchString,
     firstVisibleItemPosition_lxpv,
     totalKnownItems_lxpv,
     loadingItemsNeeded_lxpv,
     noResultsItemsNeeded_lxpv,
-    // rollContainer_lxpv,
     leftNav_lxpv,
     rightNav_lxpv,
     apiPagintor_lxpv,
@@ -200,13 +166,6 @@ const ALMPrimeStrip: React.FC<{
     maxScrollWidthAvailable_lxpv,
   } = state;
 
-  // const [pulseEmitter, setPulseEmitter] = useState<PulseEmitter | undefined>(
-  //   new PulseEmitter(
-  //     PulseEventEnum.ON_START | PulseEventEnum.ON_TIMER | PulseEventEnum.ON_END,
-  //     this.rollContainer_lxpv.scrollLeft,
-  //     40
-  //   )
-  // );
   useEffect(() => {
     console.log("HELLO SURAJ from ALMPrimeStrip widget");
   }, []);
@@ -216,8 +175,10 @@ const ALMPrimeStrip: React.FC<{
 
   useEffect(() => {
     let headingForStrip: any;
-    if (!heading) {
-      headingForStrip = getHeading(widget, searchString);
+    if (!heading || skillName_lxpv) {
+      headingForStrip = getHeading(widget, searchString, {
+        skillName: skillName_lxpv,
+      });
       if (headingForStrip && widget.attributes!.disableLinks) {
         headingForStrip.current.link = undefined;
         headingForStrip.current.seeAllLink = undefined;
@@ -232,7 +193,7 @@ const ALMPrimeStrip: React.FC<{
       lastUpdated: lastUpdated_lxpv,
     }));
     // onResizeInternal();
-  }, [widget]);
+  }, [widget, skillName_lxpv]);
 
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
@@ -290,13 +251,14 @@ const ALMPrimeStrip: React.FC<{
 
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number) => {
-      if (
-        learningObjectList_lxpv.length &&
-        widget.attributes?.stripNum &&
-        widget.attributes?.stripNum > 1
-      ) {
-        return null;
-      }
+      //NEGI
+      // if (
+      //   learningObjectList_lxpv.length &&
+      //   widget.attributes?.stripNum &&
+      //   widget.attributes?.stripNum > 1
+      // ) {
+      //   return null;
+      // }
 
       return (
         <div
@@ -536,18 +498,6 @@ const ALMPrimeStrip: React.FC<{
         left: positionToUse,
         behavior: "smooth",
       });
-      //console.log("scrollContainer scrolling to", positionToUse, "from ", this.rollContainer.scrollLeft);
-      // this.scollLeftPosition_lxpv = positionToUse;
-      // scollLeftPosition_lxpv = positionToUse;
-      // // this.scollLeftPosition_lxpv;
-      // // this.isSmoothScrolling_lxpv = true;
-      // isSmoothScrolling_lxpv = true;
-      // this.smoothScroller_lxpv
-      //   .scroll(ScrollDirectionEnum.LEFT, positionToUse, scrollTime, false)
-      //   .then(() => {
-      //     this.isSmoothScrolling_lxpv = false;
-      //     //console.log("scrolling complete: expected:", positionToUse, " current: ", this.rollContainer.scrollLeft);
-      //   });
     }
   };
 
@@ -650,9 +600,6 @@ const ALMPrimeStrip: React.FC<{
       }
     }
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
-    function CLOSE_ICON_SVG(): import("react").ReactNode {
-      throw new Error("Function not implemented.");
-    }
 
     return (
       <div>
@@ -670,7 +617,8 @@ const ALMPrimeStrip: React.FC<{
               className="primelxp-search-clear"
               onClick={resetSearch_lxpv}
             >
-              {CLOSE_ICON_SVG()}
+              {/* Negi */}
+              {/* {CLOSE_ICON_SVG()} */}
             </button>
           </div>
         ) : null}
@@ -824,7 +772,136 @@ const ALMPrimeStrip: React.FC<{
   // ) {
   //   return null;
   // }
-  console.log("re render ALMPrimeStrip widget");
+
+  const getFooterTemplate = useCallback(() => {
+    const stripNum = widget.attributes?.stripNum;
+    const maxStripCount = maxStripCount_lxpv;
+    if (
+      stripNum &&
+      (stripNum == BASE_AOI_STRIP_COUNT ||
+        (stripNum == 1 && maxStripCount == 1)) &&
+      aoiStripCount === 0
+    ) {
+      return (
+        <div id="primelxp-container-footer-strip2">
+          {heading?.showAOIExploreLinks && isSkillInterestViewUpdate_lxpv() ? (
+            <span>
+              <a
+                href="#"
+                data-automationid="primelxp-view-skills"
+                data-reflink="${GetSkillsPageLink()}?mode=view"
+                className="primelxp-skillLink"
+                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
+              >
+                {/* ${GetTranslation("lo.strip.view")} */}
+                lo.strip.view
+              </a>
+              /
+              <a
+                href="#"
+                data-automationid="primelxp-update-skills"
+                data-reflink="${GetSkillsPageLink()}?mode=update"
+                className="primelxp-skillLink"
+                // style="color:${GetThemePrimaryColor()};"
+              >
+                {/* ${GetTranslation("lo.strip.update")} */}
+                lo.strip.update
+              </a>
+            </span>
+          ) : (
+            ""
+          )}
+          {maxStripCount > 2 ? (
+            <div className="primelxp-showmore-button-div">
+              <button
+                id="primelxp-aoi-strip-showmore-button"
+                data-automationid="primelxp-aoi-strip-showmore-button"
+                className="primelxp-showmore-button"
+                // @click="${this.loadMoreAoistrips}"
+                onClick={loadMoreAoiStrips}
+              >
+                <span>
+                  {/* ${GetTranslation("lo.strip.showMore")} */}
+                  "lo.strip.showMore"
+                </span>
+              </button>
+            </div>
+          ) : (
+            ""
+          )}
+        </div>
+      );
+    }
+    if (
+      stripNum &&
+      stripNum > 2 &&
+      (stripNum == maxStripCount || stripNum == MAX_AOI_STRIP_COUNT) &&
+      aoiStripCount &&
+      aoiStripCount > 0
+    ) {
+      return (
+        <div className="primelxp-container-footer-strip5">
+          {isSkillInterestViewUpdate_lxpv() ? (
+            <span>
+              <a
+                href="#"
+                data-automationid="primelxp-view-skills"
+                data-reflink="${GetSkillsPageLink()}?mode=view"
+                className="primelxp-skillLink"
+                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
+              >
+                {/* ${GetTranslation('lo.strip.view')} */}
+                'lo.strip.view'
+              </a>
+              /
+              <a
+                href="#"
+                data-automationid="primelxp-update-skills"
+                data-reflink="${GetSkillsPageLink()}?mode=update"
+                className="primelxp-skillLink"
+                // style="color:${GetThemePrimaryColor()};"
+              >
+                {/* ${GetTranslation('lo.strip.update')} */}
+                'lo.strip.update'
+              </a>
+            </span>
+          ) : (
+            ""
+          )}
+          <div className="primelxp-showmore-button-div">
+            <button
+              id="primelxp-aoi-strip-showmore-button"
+              data-automationid="primelxp-aoi-strip-showmore-button"
+              className="primelxp-showmore-button"
+              onClick={loadLessAoistrips}
+            >
+              <span>
+                lo.strip.showLess
+                {/* ${GetTranslation('lo.strip.showLess')} */}
+              </span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+  }, [maxStripCount_lxpv, heading, aoiStripCount]);
+
+  const loadMoreAoiStrips = useCallback(() => {
+    const stripCount = maxStripCount_lxpv || 0;
+    const eventDetail = {
+      maxStripCount: stripCount,
+    };
+    PrimeDispatchEvent(
+      document,
+      PrimeEvent.LOAD_EXTRA_STRIPS,
+      false,
+      eventDetail
+    );
+  }, [maxStripCount_lxpv]);
+
+  const loadLessAoistrips = (): void => {
+    PrimeDispatchEvent(document, PrimeEvent.HIDE_EXTRA_STRIPS, false);
+  };
   return (
     <>
       {learningObjectList_lxpv.length}
@@ -858,7 +935,7 @@ const ALMPrimeStrip: React.FC<{
           {/* ${rowArrsByPageArr.map((rowArrs, _pageIdx) => this.getPageTemplate_lxpv(rowArrs, _pageIdx))}
         ${setCustomNavIconColor ? this.getNavIcons_lxpv(true) : ''} */}
         </div>
-        {/* ${this.containerFooterHtml_lxpv()} */}
+        {getFooterTemplate()}
       </section>
     </>
     // <div

@@ -7,14 +7,17 @@ import {
   IsFlexibleWidth,
   GetPrimeAccount,
 } from './windowWrapper';
-import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType } from './common';
+import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
-import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink } from './base/EventHandlingBase';
+import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink } from './base/EventHandlingBase';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
 export const SELF_ENROLL = 'Self Enroll';
+const MYINTEREST_RECO_WIDGET_REF = 'com.adobe.captivateprime.lostrip.myinterest';
+export const MAX_AOI_STRIP_COUNT = 5;
+export const BASE_AOI_STRIP_COUNT = 2;
 
 export const WIDGET_REF_MAP = {
   "com.adobe.captivateprime.calendar": "com.adobe.captivateprime.calendar",
@@ -704,8 +707,10 @@ export interface IPrimeStripHeading {
   headingClass?: string;
   seeAllLink?: string;
   headerAriaLabel?: string;
+  showAOIExploreLinks?: boolean;
+
 }
-export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
+export function getHeading(widget: Widget, query?: string, extraDetails?: any): IPrimeStripHeading {
   const orgName = GetPrimeAccount()?.name;
   let name = '';
   let link: string | undefined;
@@ -714,6 +719,7 @@ export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
   let automationid = '';
   let headingClass: string | undefined = '';
   let headerAriaLabel: string | undefined = '';
+  let showAOIExploreLinks: boolean = false;
   switch (widget.widgetRef) {
     case WidgetType.ADMIN_RECO:
       //Negi
@@ -765,21 +771,25 @@ export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
       //   link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
       //   automationid = `primelxp-discovery-strip-${name}`;
       //   break;
-      // case WidgetType.AOI_RECO:
-      //   name = GetTranslation('yourInterest');
-      //   const stripNum = this.widget_lxpv.attributes?.stripNum;
-      //   if (this.widget_lxpv.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && this.skillName_lxpv) {
-      //     name += ' - ' + this.skillName_lxpv;
-      //   }
-      //   link = `${GetSkillsPageLink()}?mode=view`;
-      //   needPaddedHeading = true;
-      //   const forceHideExploreSkills = this.widget_lxpv.attributes!.hideExploreSkills === true;
-      //   this.showAOIExploreLinks_lxpv = GetPrimeAccount().exploreSkills && !forceHideExploreSkills;
-      //   if (this.widget_lxpv.attributes!.disableLinks) {
-      //     this.showAOIExploreLinks_lxpv = false;
-      //   }
-      //   automationid = stripNum ? AOI_STRIP + '-' + stripNum : AOI_STRIP;
-      //   break;
+    case WidgetType.AOI_RECO:
+      //Negi
+      // name = GetTranslation('yourInterest');
+      name = "Recommended based on your areas of interest";
+
+      const stripNum = widget.attributes?.stripNum;
+      if (widget.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && extraDetails && extraDetails.skillName) {
+        name += ' - ' + extraDetails.skillName;
+      }
+      link = `${GetSkillsPageLink()}?mode=view`;
+      needPaddedHeading = true;
+      const forceHideExploreSkills = widget.attributes!.hideExploreSkills === true;
+      // NEGI
+      showAOIExploreLinks = GetPrimeAccount().exploreSkills && !forceHideExploreSkills;
+      if (widget.attributes!.disableLinks) {
+        showAOIExploreLinks = false;
+      }
+      automationid = stripNum ? AOI_STRIP + '-' + stripNum : AOI_STRIP;
+      break;
       // case WidgetType.CATALOG:
       //   name = this.widget_lxpv.attributes!.heading || '';
       //   const sortToUse = this.widget_lxpv.attributes?.sort || 'name';
@@ -816,13 +826,14 @@ export function getHeading(widget: Widget, query?: string): IPrimeStripHeading {
   }
   // this.widgetName_lxpv = name;
   return {
-    name: name,
-    link: link,
-    seeAllLink: seeAllLink,
-    needPaddedHeading: needPaddedHeading,
-    headingClass: headingClass,
-    automationid: automationid,
+    name,
+    link,
+    seeAllLink,
+    needPaddedHeading,
+    headingClass,
+    automationid,
     headerAriaLabel,
+    showAOIExploreLinks
   };
 }
 
@@ -877,10 +888,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
   let { parentContainerWidth, maxCardsPossiblePerRow, isMobile } = getCurrentWindowWidth();
 
 
-  layoutConfigObj.widgets.forEach((widgets: any) => {
-    let test: any = { parentContainerWidth, maxCardsPossiblePerRow };
+  layoutConfigObj.widgets.forEach((widgets: any,) => {
+    let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };
     widgets.forEach((widget: any, index: number) => {
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];
       //if Mobile always show 1 card
       if (isMobile
         // || GetPrimeObj().commonConfig.isMobile
@@ -928,8 +940,8 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
 
       }
     });
-    test.widgets = widgets;
-    layoutConfig.widgets.push(test);
+    widgetRow.widgets = widgets;
+    layoutConfig.widgets.push(widgetRow);
   });
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
   // console.log(layoutConfigObj);
@@ -1017,3 +1029,7 @@ export function isPrimeLearningObject(object: PrimeLearningObject): object is Pr
   return false;
 }
 
+
+export function isSkillInterestViewUpdate_lxpv(): boolean {
+  return !GetPrimeObj().commonConfig.hideSkillInterestViewUpdate;
+}

@@ -104,12 +104,13 @@
       }
     </script>
     <script>
+      // console.log("HELLO")
       const ALMConfig = {
         almBaseURL: "https://captivateprimestage1.adobe.com",
         primeApiURL: "https://captivateprimestage1.adobe.com/primeapi/v2/",
         locale: "en-US",
         cdnBaseUrl: "https://cpcontentsdev.adobe.com",
-        usageType: "aem-commerce",
+        usageType: "aem-sites",
         accountData: "{}",
         esBaseUrl:
           "https://primeapps-stage.adobe.com/almsearch/api/v1/stage1/7319/237fa1c8-591f-4904-aa6f-07578c3be5a2",
@@ -137,7 +138,8 @@
       };
 
       const getAccessToken = () => {
-        return "XXXXXX";
+        return "06d4c957fd9fc94485827829be32b59b";
+        // return "b9e1945a881994633176fbce2c67db30";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -237,6 +239,7 @@
             const userStr = JSON.stringify(user);
             console.log("set user");
             window.ALM.storage.setItem("user", userStr, 1800);
+         
             return userStr;
           } else {
             console.error("User call failed!!");
@@ -326,6 +329,11 @@
         console.log("login to prime");
       }
 
+      // const PRIME_USAGE_TYPE = "aem-sites";
+      // const ES_USAGE_TYPE = "aem-es";
+      // const COMMERCE_USAGE_TYPE = "aem-commerce";
+      // const DEFAULT_USAGE = "aem-default";
+      // const CURRENT_USAGE_TYPE = DEFAULT_USAGE;
       function handleLogIn() {
         let { commerceSignInPath } = getALMConfig();
         window.location.pathname = commerceSignInPath;
@@ -364,7 +372,7 @@
         return Boolean(extension)
         //  return extension && extension.launchType === "IN_APP"
       }
-
+      // console.log("HELLOP")
       window.ALM = window.ALM || {};
       window.ALM.ALMConfig = ALMConfig; //window.ALM.ALMConfig || primeConfig;
       window.ALM.getALMConfig = getALMConfig;
@@ -399,22 +407,23 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
     <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
-    <div
-      class="catalog__container"
-      data-show-filters="true"
-      data-show-search="true"
-      data-catalogs="true"
-      data-lo-types="true"
-      data-skill-name="true"
-      data-lo-format="true"
-      data-duration="true"
-      data-price="true"
-      data-skills-level="true"
-      data-learner-state="true"
-      data-tag-name="true"
-      data-skill-level="true"
-      data-cities="true"
-    ></div>
+    <!-- <div
+    class="catalog__container"
+    data-show-filters="true"
+    data-test="1"
+    data-show-search="true"
+    data-catalogs="true"
+    data-lo-types="true"
+    data-skill-name="true"
+    data-lo-format="true"
+    data-duration="true"
+    data-price="true"
+    data-skills-level="true"
+    data-learner-state="true"
+    data-tag-name="true"
+    data-skill-level="true"
+    data-cities="true"
+  ></div> -->
 
 
    <!-- <div class="badges__container"></div>
@@ -433,7 +442,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-
+     <div class="prime-widgets__container"></div>
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->

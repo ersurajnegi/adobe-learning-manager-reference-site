@@ -55,7 +55,8 @@ let widgets: any;
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
   doRefresh: boolean;
-}> = ({ config, doRefresh }) => {
+  aoiStripCount: any;
+}> = ({ config, doRefresh, aoiStripCount }) => {
   const getComponentTemplate = useCallback(
     (widget: any) => {
       switch (widget.widgetRef) {
@@ -68,7 +69,13 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case "com.adobe.captivateprime.lostrip.mybookmarks":
         case "com.adobe.captivateprime.lostrip.trending":
         case "com.adobe.captivateprime.lostrip.myinterest":
-          return <ALMPrimeStrip widget={widget} doRefresh={doRefresh} />;
+          return (
+            <ALMPrimeStrip
+              widget={widget}
+              doRefresh={doRefresh}
+              aoiStripCount={aoiStripCount}
+            />
+          );
 
         case "com.adobe.captivateprime.calendar":
           return <div>Calendar</div>;
@@ -92,13 +99,13 @@ const ALMSimpleRowLayoutEngine: React.FC<{
           return <div>default</div>;
       }
     },
-    [doRefresh]
+    [doRefresh, aoiStripCount]
   );
   return config.widgets.map((widgetRow: any, index: number) => {
     return (
       <section
         className="primelxp-container"
-        key={index}
+        key={widgetRow.id}
         style={{ width: widgetRow.parentContainerWidth }}
       >
         {widgetRow.widgets.map((widget: any, innerIndex: any) => {

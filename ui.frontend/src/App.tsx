@@ -57,58 +57,36 @@ const widgetConfig: any = {
         //     },
         //   },
         // ],
+        // [
+        //   {
+        //     widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
+        //   },
+        // ],
         [
           {
-            widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
-          },
-        ],
-        [
-          {
-            widgetRef: "com.adobe.captivateprime.calendar",
+            widgetRef: "com.adobe.captivateprime.recommendations",
             attributes: {
-              numCards: 1,
-            },
-          },
-          {
-            widgetRef: "com.adobe.captivateprime.leaderboard",
-          },
-          {
-            widgetRef: "com.adobe.captivateprime.social",
-          },
-          {
-            widgetRef: "com.adobe.captivateprime.compliance",
-            attributes: {
-              numCards: 1,
+              view: "individual",
             },
           },
         ],
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.recommendations",
-        //   },
-        // ],
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
-        //   },
-        // ],
         // [
         //   {
         //     widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
         //   },
         // ],
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.footer",
-        //   },
-        // ],
+        [
+          {
+            widgetRef: "com.adobe.captivateprime.footer",
+          },
+        ],
       ],
     }),
   },
 };
 const configToUse = JSON.stringify({
   auth: {
-    accessToken: "1be5e8ea8382de493d92833e973926fd",
+    accessToken: "06d4c957fd9fc94485827829be32b59b",
     //csrfToken: "8ef309d760434ddea85755175f5a9402",
   },
   commonConfig: {
@@ -153,7 +131,7 @@ const App = (props: any) => {
       <div id="alertDialog"></div>
       <CommerceContextProvider>
         <AppContextProvider>
-          <Portal selector={mountingPoints.notificationContainer}>
+          {/* <Portal selector={mountingPoints.notificationContainer}>
             <PrimeNotificationContainer />
           </Portal>
 
@@ -196,6 +174,7 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.calendarWidgetContainer}>
             <CalendarWidget numCards={2} />
           </Portal>
+          </Portal> */}
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets widgetConfig={widgetConfig} />
           </Portal>

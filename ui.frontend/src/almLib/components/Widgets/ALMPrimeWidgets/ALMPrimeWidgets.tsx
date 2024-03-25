@@ -16,7 +16,13 @@ import {
   Provider,
 } from "@adobe/react-spectrum";
 import Edit from "@spectrum-icons/workflow/Edit";
-import { useEffect, useRef, useState } from "react";
+import {
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { useProfile } from "../../../hooks";
@@ -29,6 +35,7 @@ import {
   GetCustomElement,
   GetPrimeAccount,
   GetPrimeWindow,
+  SetUserAccount,
 } from "../../../utils/widgets/windowWrapper";
 import {
   Widget,
@@ -54,6 +61,7 @@ import {
 import { ApplyWidgetOverrides } from "../../../utils/widgets/base/PrimeInjectables";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
+import { getALMUser } from "../../../utils/global";
 
 // interface WidgetSizeDetails {
 //   widget_lxpv: Widget;
@@ -103,7 +111,7 @@ const ALMPrimeWidgets: React.FC<{
     widget?.attributes?.layoutConfig || ""
   );
 
-  const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<any>>(
+  const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>(
     []
   );
 
@@ -118,14 +126,7 @@ const ALMPrimeWidgets: React.FC<{
     // InitRootCssProps(this);
 
     document.addEventListener("keydown", keydownShortcuts_lxpv);
-    document.addEventListener(
-      PrimeEvent.LOAD_EXTRA_STRIPS,
-      loadMoreStrips_lxpv
-    );
-    document.addEventListener(
-      PrimeEvent.HIDE_EXTRA_STRIPS,
-      hideExtraStrips_lxpv
-    );
+
     document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
 
     onInit_lxpv();
@@ -148,6 +149,27 @@ const ALMPrimeWidgets: React.FC<{
     );
   }, []);
 
+  useEffect(() => {
+    document.addEventListener(
+      PrimeEvent.LOAD_EXTRA_STRIPS,
+      loadMoreStrips_lxpv
+    );
+    document.addEventListener(
+      PrimeEvent.HIDE_EXTRA_STRIPS,
+      hideExtraStrips_lxpv
+    );
+    return () => {
+      document.removeEventListener(
+        PrimeEvent.LOAD_EXTRA_STRIPS,
+        loadMoreStrips_lxpv
+      );
+      document.removeEventListener(
+        PrimeEvent.HIDE_EXTRA_STRIPS,
+        hideExtraStrips_lxpv
+      );
+    };
+  }, [extraStripList_lxpv.length]);
+
   const updateDimensionsAndScroll_lxpv = () => {
     // SendDimensionsToParent(configureWidgets_lxpv());
     //this.shouldScrollPosition_lxpv = true;
@@ -155,6 +177,10 @@ const ALMPrimeWidgets: React.FC<{
   };
 
   const loadMoreStrips_lxpv = (event: Event) => {
+    const eventDetail = (event as CustomEvent).detail;
+    if (!eventDetail || (eventDetail && !eventDetail.maxStripCount)) {
+      return;
+    }
     const aoiIframe = document.querySelector("#aoiIframe") as HTMLIFrameElement;
     console.log("aoiIframe " + aoiIframe);
     if (aoiIframe && aoiIframe.contentWindow) {
@@ -162,35 +188,76 @@ const ALMPrimeWidgets: React.FC<{
         aoiIframe.contentWindow.document.getElementsByTagName("body")[0];
       elmnt.style.overflowY = "hidden";
     }
-    // this.extraStripList_lxpv = [];
-    setExtraStripList_lxpv([]);
-    const eventDetail = (event as CustomEvent).detail;
+
     let maxStripCount = eventDetail.maxStripCount;
     if (maxStripCount > MAX_AOI_STRIP_COUNT) {
       maxStripCount = MAX_AOI_STRIP_COUNT;
     }
-    const extraStripList = [];
+    let extraStripList: Widget[] = [];
     for (let i = BASE_AOI_STRIP_COUNT + 1; i <= maxStripCount; i++) {
-      const widget = [
-        {
-          widgetRef: MYINTEREST_RECO_WIDGET_REF,
-          attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },
+      const widget: Widget = {
+        widgetRef: MYINTEREST_RECO_WIDGET_REF,
+        attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },
+        layoutAttributes: {
+          id: `${elementIdPrefix}${AOI_VIEW_TYPE_INDIVIDUAL}-${i}`,
         },
-      ];
-      // this.extraStripList_lxpv.push(widget);
+      };
       extraStripList.push(widget);
     }
-    setExtraStripList_lxpv(extraStripList);
-    // this.updateDimensionsAndScroll_lxpv();
+
+    const extraStripListIndex: SetStateAction<number[]> = [];
+    if (extraStripList.length > 0) {
+      finalLayoutConfig.widgets.some((item: any, index: number) => {
+        const returnVal = item.widgets.some((element: Widget) => {
+          if (
+            element.widgetRef === MYINTEREST_RECO_WIDGET_REF &&
+            element.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL &&
+            element.attributes?.stripNum === 2
+          ) {
+            extraStripList = extraStripList.map((strip: Widget) => {
+              strip.layoutAttributes = {
+                ...element.layoutAttributes,
+                id: strip.layoutAttributes?.id,
+              };
+              return strip;
+            });
+            return true;
+          }
+        });
+        if (returnVal) {
+          const currenntWidget: any = finalLayoutConfig.widgets[index];
+          extraStripList.forEach((strip, innerIndex: number) => {
+            const widget = {
+              ...currenntWidget,
+              widgets: [strip] as never[],
+              id: randomIdGenerator(),
+            };
+            finalLayoutConfig.widgets.splice(
+              index + 1 + innerIndex,
+              0,
+              widget as never
+            );
+            extraStripListIndex.push(index + 1 + innerIndex);
+          });
+          return true;
+        }
+      });
+    }
+    setDoRefresh((value) => !value);
+    setExtraStripList_lxpv(extraStripListIndex);
     updateDimensionsAndScroll_lxpv();
   };
 
-  const hideExtraStrips_lxpv = () => {
-    // this.extraStripList_lxpv = [];
+  const hideExtraStrips_lxpv = useCallback(() => {
+    finalLayoutConfig.widgets.splice(
+      extraStripList_lxpv[0],
+      extraStripList_lxpv.length
+    );
     setExtraStripList_lxpv([]);
+    setDoRefresh((value) => !value);
     // this.updateDimensionsAndScroll_lxpv();
     updateDimensionsAndScroll_lxpv();
-  };
+  }, [extraStripList_lxpv]);
 
   const addStrips_lxpv = (event: any) => {
     // this.layoutEngine_lxpv.addWidgetAtPosition(
@@ -324,7 +391,7 @@ const ALMPrimeWidgets: React.FC<{
     return widgets;
   };
 
-  const configureWidgets_lxpv = () => {
+  const configureWidgets_lxpv = async () => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
     let pageSetting = dummyWidget?.attributes!.layoutConfig;
     if (!pageSetting) {
@@ -341,12 +408,12 @@ const ALMPrimeWidgets: React.FC<{
 
     const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
     let currentWidgetCount = 0;
-    if (extraStripList_lxpv.length > 0) {
-      const index = getIndexForInsert_lxpv(layoutWidgetConfig, true);
-      if (index) {
-        layoutWidgetConfig.splice(index, 0, ...extraStripList_lxpv);
-      }
-    }
+    // if (extraStripList_lxpv.length > 0) {
+    //   const index = getIndexForInsert_lxpv(layoutWidgetConfig, true);
+    //   if (index) {
+    //     layoutWidgetConfig.splice(index, 0, ...extraStripList_lxpv);
+    //   }
+    // }
 
     for (let ii = 0; ii < layoutWidgetConfig.length; ++ii) {
       const rowWidgets = layoutWidgetConfig[ii];
@@ -363,6 +430,9 @@ const ALMPrimeWidgets: React.FC<{
     // debugger;
     dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
     setWidgetConfig(dummyWidget);
+    //NEGI for widgets, will remove thiis
+    const response = await getALMUser();
+    SetUserAccount(response?.user!, response?.user?.account!);
     setInitDone_lxpv(true);
     // this.layoutEngine_lxpv = new SimpleRowLayoutEngine(layoutWidgetConfig);
     return onResizeInternal_lxpv();
@@ -384,7 +454,7 @@ const ALMPrimeWidgets: React.FC<{
     return widget;
   };
   const [test, setTest] = useState(0);
-  // console.log("finalLayoutConfig", finalLayoutConfig);
+  // console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -392,6 +462,7 @@ const ALMPrimeWidgets: React.FC<{
           <ALMSimpleRowLayoutEngine
             config={finalLayoutConfig}
             doRefresh={doRefresh}
+            aoiStripCount={extraStripList_lxpv.length}
           />
         )}
       </Provider>

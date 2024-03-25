@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeRecommendationCriteria } from "../../../models";
+import { PrimeUserRecommendationCriteria } from "../../../models";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import styles from "./PrlChips.module.css";
 import { isEmptyJson } from "../../../utils/global";
 
 const PrlChips = (props: any) => {
-  const toggleSelection = (item: PrimeRecommendationCriteria) => {
+  const toggleSelection = (item: PrimeUserRecommendationCriteria) => {
     isItemSelected(item.id) ? props.onRemove(item) : props.onAdd(item);
   };
 
@@ -24,7 +24,7 @@ const PrlChips = (props: any) => {
   };
 
   const getCriteriaButton = (
-    item: PrimeRecommendationCriteria,
+    item: PrimeUserRecommendationCriteria,
     isSelected: boolean
   ) => {
     return (
@@ -51,7 +51,7 @@ const PrlChips = (props: any) => {
         aria-label={props.radioGroupAriaLabel || ""}
       >
         {!isEmptyJson(props.options) &&
-          props.options?.map((item: PrimeRecommendationCriteria) => {
+          props.options?.map((item: PrimeUserRecommendationCriteria) => {
             return getCriteriaButton(item, isItemSelected(item.id));
           })}
       </div>

@@ -18,7 +18,7 @@ import {
 } from "../../utils/constants";
 import PrlPreference from "./PrlPreference/PrlPreference";
 import { useRecommendations } from "../../hooks/profile/useRecommendations";
-import { PrlCriteria } from "../../models";
+import { PRLCriteria } from "../../models";
 import styles from "./PrlPreferenceSection.module.css";
 
 const PrlPreferenceSection = () => {
@@ -34,7 +34,7 @@ const PrlPreferenceSection = () => {
   } = useRecommendations();
 
   const [isSavingObj, setIsSavingObj] = useState({} as any);
-  const [prlCriteria, setPrlCriteria] = useState({} as PrlCriteria);
+  const [prlCriteria, setPrlCriteria] = useState({} as PRLCriteria);
   const [userRecommendationPreference, setUserRecommendationPreference] =
     useState(items);
 

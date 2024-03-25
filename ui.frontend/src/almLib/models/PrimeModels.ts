@@ -50,7 +50,7 @@ export interface PrimeAccount {
   type: string;
   accountTerminologies: PrimeAccountTerminology[];
   contentLocales: PrimeLocalizationMetadata[];
-  filterPanelSetting: object;
+  filterPanelSetting: PrimeAccountFilterPanelSetting;
   gamificationLevels: PrimeGamificationLevel[];
   learnerHelpLinks: PrimeHelpLink[];
   timeZones: PrimeTimeZone[];
@@ -58,7 +58,31 @@ export interface PrimeAccount {
   enableECommerce: boolean;
   extensions: PrimeExtension[];
   expireSubmissionDuration?: number;
-  prlCriteria: PrlCriteria;
+  prlCriteria: PRLCriteria;
+}
+
+export interface PrimeAccountFilterPanelSetting {
+  catalog: boolean;
+  cities: boolean;
+  duration: boolean;
+  format: boolean;
+  price: boolean;
+  priceRange: boolean;
+  skill: boolean;
+  skillLevel: boolean;
+  tag: boolean;
+  type: boolean;
+  groups: boolean;
+}
+
+export interface PRLCriteria {
+  enabled: boolean;
+  products: PRLCriteriaAttributes;
+  roles: PRLCriteriaAttributes;
+}
+export interface PRLCriteriaAttributes {
+  enabled: boolean;
+  levelsEnabled: boolean;
 }
 
 export interface PrimeAccountTerminology {
@@ -1150,8 +1174,8 @@ export interface JsonApiResponse {
   ratingList: PrimeRating[];
   recommendation: PrimeRecommendation;
   recommendationList: PrimeRecommendation[];
-  recommendationProductList: PrimeRecommendationCriteria[];
-  recommendationRoleList: PrimeRecommendationCriteria[];
+  recommendationProductList: PrimeUserRecommendationCriteria[];
+  recommendationRoleList: PrimeUserRecommendationCriteria[];
   reply: PrimeReply;
   replyList: PrimeReply[];
   reportAbuse: PrimeReportAbuse;
@@ -1248,19 +1272,24 @@ export interface PrimeExtensionLocalizationMetadata {
   label: string;
 }
 
-export interface PrlCriteria {
-  enabled: boolean;
-  products: Criteria;
-  roles: Criteria;
+export interface PrimeRecommendations {
+  id: string;
+  levels?: Array<string>;
+  name: string;
 }
 
-export interface Criteria {
+export interface PRLCriteriaAttributes {
   enabled: boolean;
   levelsEnabled: boolean;
 }
-
-export interface PrimeRecommendationCriteria {
+export interface PrimeUserRecommendationPreferences {
   id: string;
-  type: string;
-  name: string;
+  type?: string;
+  products?: Array<PrimeRecommendations>;
+  roles?: Array<PrimeRecommendations>;
+  skills?: Array<PrimeRecommendations>;
+}
+
+export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
+  stripType: string;
 }

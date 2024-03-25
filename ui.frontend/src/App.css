@@ -43,3 +43,648 @@ html {
   text-align: left;
   margin-bottom: 10px;
 }
+
+
+
+/* EMbeddeable widgets css starts */
+/* ALMPRIME Strip css starts */
+
+
+.primelxp-container {
+  margin: auto;
+  text-align: left;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  overflow: 'scroll hidden';
+}
+.primelxp-container-header {
+  position: sticky;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.primelxp-container-header h2 {
+  padding: 0;
+  margin: 0;
+}
+.primelxp-container-header-left,
+.primelxp-container-header-right {
+  display: flex;
+  align-items: center;
+}
+.primelxp-container-header-left {
+  margin-right: 12px;
+}
+.primelxp-container-header-left .primelxp-header-links {
+  position: relative;
+  bottom: 3px;
+}
+.primelxp-container-header-right {
+  flex-shrink: 0;
+  position: relative;
+  bottom: 7px;
+}
+.primelxp-search-field {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  height: 40px;
+  width: 50%;
+  position: sticky;
+  left: 25%;
+  border-radius: 20px;
+  border: 1px solid #6e6e6e;
+  box-sizing: border-box;
+  padding: 5px;
+}
+.primelxp-search-input {
+  border-radius: 25px;
+  width: 100%;
+  border: transparent;
+  outline: none;
+}
+.primelxp-search-input:-internal-autofill-selected {
+  background-color: transparent;
+}
+.primelxp-search-clear {
+  background: transparent;
+  border: transparent;
+}
+.primelxp-nav-icon {
+  vertical-align: bottom;
+  cursor: pointer;
+  margin-top: 5px;
+  background: none;
+  border: none;
+}
+
+.primelxp-nav-icon svg {
+  display: block;
+  fill: var(--lxp-nc0);
+}
+
+.primelxp-nav-icon-custom {
+  width: 22px;
+  height: 22px;
+  padding-left: 5px;
+  background: var(--lxp-nc4);
+  border-radius: 50%;
+  margin-left: 10px;
+  z-index: 3;
+  cursor: pointer !important;
+  border: 1px solid var(--lxp-nc1);
+  opacity: 0.6;
+}
+
+.primelxp-nav-icon-custom:hover,
+.primelxp-nav-icon-custom:focus-within {
+  opacity: 1;
+}
+
+.primelxp-nav-icon-custom svg {
+  /* fill: ${unsafeCSS(GetPrimeObj()._cardProperties.navIconColor)} !important; */
+}
+
+.primelxp-container-name {
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.36;
+  letter-spacing: -0.5px;
+  overflow: hidden;
+  white-space: initial;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-inline-box;
+  word-break: break-word;
+}
+.primelxp-prl-recommendation-heading {
+  font-weight: normal;
+}
+.primelxp-prl-recommendation-heading span {
+  font-weight: 600;
+}
+.primelxp-container-nav-icons {
+  float: right;
+  display: inline-flex;
+}
+.primelxp-strip-card-container {
+  scroll-snap-type: none;
+  overflow-x: scroll;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  width: 100%;
+  padding: 40px 0 50px 0px;
+  margin: -20px 0 -40px 0;
+  white-space: nowrap;
+  line-height: 0;
+  /* NEGI */
+  /* display: inline-flex; */
+}
+.primelxp-strip-card-container-page {
+  display: inline-block;
+  position: relative;
+}
+.primelxp-strip-card-container-page-row {
+  position: relative;
+}
+.primelxp-strip-card-container-page ul {
+  padding: 0px;
+  margin: 0px;
+  display: flex;
+}
+
+.primelxp-strip-card-container-page li {
+  display: inline-block;
+  list-style: none;
+  padding: 0px;
+  margin: 0px;
+}
+.primelxp-strip-no-results {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -25px 0 0 -25px;
+}
+.primelxp-strip-card-container::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+.primelxp-nav-icon-disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+.primelxp-nav-icon-hidden {
+  /* opacity: ${isVividTheme() ? 0.6 : 0.2}; */
+  pointer-events: none;
+  outline: 0;
+}
+.primelxp-skillLink {
+  margin: 0 2px;
+  text-decoration: none;
+  position: relative;
+}
+.primelxp-showmore-button {
+  min-width: 94px;
+  height: 32px;
+  border: none;
+  border-radius: 16px;
+  font-weight: bold;
+  letter-spacing: normal;
+  text-align: center;
+  cursor: pointer;
+  color: var(--lxp-pc);
+  background-color: var(--lxp-nc4);
+  z-index: 3;
+  border: 0.1rem solid #306eb5;
+}
+
+.primelxp-showmore-button:hover {
+  background: #306eb5;
+  color: #fff;
+}
+
+.primelxp-showmore-button-div {
+  float: right;
+  display: inline-flex;
+}
+.primelxp-see-all {
+  cursor: pointer;
+  color: var(--lxp-pc);
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+    
+/* ALMPRIME Strip css ends */
+
+
+.primelxp-container{
+  /* border: 1px solid red; */
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  box-shadow: 1px 1px;
+}
+
+.child{
+  border: 1px solid black;
+}
+.primelxp-widget{
+  width: 280px;
+    height: 50px;
+    
+}
+
+/* Compliance Widget Starts here */
+
+/* var(--lxp-nc0) -> lightGray, black
+var(--lxp-nc3) -> lightGray */
+
+.primelxp_p_x_10 {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+:host,
+.primelxp_compliance_ce {
+  padding: 10px;
+  display: flex;
+}
+.primelxp_compliance_widget * {
+  box-sizing: border-box;
+}
+
+.primelxp_compliance_empty_body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding-bottom: 0;
+  height: 100%;
+}
+.primelxp_compliance_empty_img {
+  width: 50px;
+  height: 54px;
+}
+.primelxp_compliance_empty_body_string {
+  font-size: 14px;
+  color: var(--lxp-nc1);
+  text-align: center;
+}
+
+.primelxp_compliance_more_enrollments {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding-bottom: 0;
+  height: 100%;
+  font-size: 14px;
+}
+
+.primelxp_compliance_more_enrollments_img {
+  width: 70px;
+  height: 60px;
+}
+.primelxp_compliance-more-enrollments-string {
+  font-size: 14px;
+  color: var(--lxp-nc1);
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  max-width: 250px;
+}
+
+.primelxp_compliance-more-enrollments-string p {
+  margin: 0;
+}
+
+.primelxp_my-learning {
+  padding: 10px 0;
+  color: #5281ca;
+  cursor: pointer;
+  background: 0;
+  border: 0;
+}
+
+.primelxp_compliance-sessionListView-button {
+  padding: 0px;
+  border: 0px;
+  background: none;
+  cursor: pointer;
+  width: 15px;
+}
+
+.primelxp_compliance-arrow {
+  border-right: 2px solid;
+  border-right-color: #5281ca;
+  border-top: 2px solid;
+  border-top-color: #5281ca;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  display: inline-block;
+  height: 7px;
+  width: 7px;
+  margin-left: 3px;
+}
+
+.primelxp_compliance_widget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.16);
+  background-color: var(--lxp-nc4);
+}
+
+.primelxp_compliance_container,
+.primelxp_compliance-filter-container,
+.primelxp_compliance_detail_container_style {
+  height: 100%;
+  padding-top: 20px;
+  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.primelxp_compliance_container_header {
+  font-size: 14px;
+  justify-content: center;
+  display: flex;
+  font-weight: 700;
+  margin: 0;
+}
+
+.primelxp_cpw_separator {
+  width: 1px;
+  height: calc(100% - 20px);
+  border: solid 0.5px;
+  border-color: lightGray;
+}
+
+.primelxp_compliance_detail_header {
+  display: flex;
+  margin-bottom: 20px;
+  margin-left: 4px;
+  align-items: center;
+}
+
+.primelxp_compliance_detail_header_title {
+  width: auto;
+  font-size: 14px;
+  font-weight: 700;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: center;
+  color: lightGray;
+}
+
+.primelxp_compliance_buttons {
+  height: 42%;
+  padding: 5px 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.primelxp_compliance_buttons button {
+  font-size: 12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  padding: 0px 10px;
+  align-items: center;
+  margin: 2px 10px;
+  border-radius: 5px;
+}
+
+.primelxp_compliance_buttons button:hover {
+  background: lightGray 0% 0% no-repeat padding-box;
+}
+
+.primelxp_compliance_button_text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  padding: 5px 0px;
+}
+
+.primelxp_selected {
+  background: lightGray 0% 0% no-repeat padding-box !important;
+}
+
+.primelxp_compliance_option_icon {
+  height: 15px;
+  width: 15px;
+  margin-right: 10px;
+}
+
+.primelxp_compliance_donut_style {
+  height: 50%;
+  align-items: center;
+  display: flex;
+}
+
+.primelxp_compliance-slice {
+  cursor: pointer;
+}
+
+.primelxp_compliance_donut_text {
+  font-size: 10px;
+}
+
+.primelxp_compliance_donut_text tspan:nth-child(2) {
+  font-weight: bold;
+}
+
+.primelxp_compliance_detail_body_style {
+  overflow-y: auto;
+  flex-grow: 1;
+  padding-left: 10px;
+}
+
+.primelxp_compliance_detail_body_style::-webkit-scrollbar {
+  width: 6px;
+}
+.primelxp_compliance_detail_body_style::-webkit-scrollbar-thumb {
+  background: lightGray 0% 0% no-repeat padding-box;
+  border-radius: 5px;
+  border: 1px solid lightGray;
+}
+
+.primelxp_cpw_lo_detail {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.primelxp_cpw_lo_detail:not(:first-child) {
+  padding-top: 17px;
+}
+
+.primelxp_cpw_lo_image_container {
+  width: 64px;
+  height: 64px;
+  border-radius: 3px;
+}
+
+.primelxp_cpw_overflow_ellipsis {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.primelxp_course_details {
+  color: var(--lxp-nc1);
+  padding-bottom: 3.5px;
+  display: block;
+  max-width: 150px;
+}
+
+.primelxp_dueDate_container {
+  display: flex !important;
+}
+
+.primelxp_enrollment_dueDate {
+  padding-right: 5px;
+}
+
+.primelxp_compliance_deadline_icon {
+  align-items: center;
+  display: flex;
+}
+
+.primelxp_cpw_lo_defaultImg_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.primelxp_cpw_lo_image_img {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.primelxp_cpw_lo_defaultImg {
+  width: 80%;
+}
+
+.primelxp_cpw_progressBar {
+  width: 160px;
+  height: 4px;
+  -moz-border-radius: 8px;
+  -webkit-border-radius: 8px;
+  border: solid 0.1px var(--lxp-nc1);
+  background-color: lightGray;
+  display: block;
+  border-radius: 8px;
+}
+
+.primelxp_progressPercent {
+  height: 100%;
+  background-color: blue;
+  border-radius: 8px;
+}
+
+.primelxp_cpw_lo_description_container {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  width: calc(100% - 64px);
+  padding-left: 8px;
+}
+
+.primelxp_loName {
+  color: #5281ca;
+  cursor: pointer;
+  font-size: 12px;
+  background: 0;
+  border: 0;
+  padding: 0;
+  max-width: 160px;
+  margin: 0;
+}
+
+.primelxp_compliance_left_arrow {
+  border-left: 1.5px solid;
+  border-left-color: lightGray;
+  border-top: 1.5px solid;
+  border-top-color: lightGray;
+  width: 6px;
+  height: 6px;
+  transform: rotate(-45deg);
+}
+
+.primelxp_compliance_right_arrow{
+  border-right: 2px solid;
+  border-right-color: #5281ca;
+  border-top: 2px solid;
+  border-top-color: #5281ca;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  display: inline-block;
+  height: 6px;
+  width: 6px;
+  margin-left: 3px;
+}
+
+.primelxp_cpw_lo_link {
+  padding-right: 3px;
+  border: 0;
+  background: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: #5281ca;
+  width: 15px;
+  height: 15px;
+}
+.primelxp_smooth-transition {
+  transition: transform 0.5s ease;
+}
+
+/* Compliance Widget ends here */
+
+.primelxp-loCard-custom, .primelxp-loCard {
+  /* width: 280px; NEGI*/
+  width: 300px;
+  padding: 0 10px;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  border-radius: 4px;
+  /* box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 10px 1px; */
+  background-color: var(--lxp-nc4);
+}
+
+/* recommendations css starts */
+
+.primelxp-recommendations {
+  clear: both;
+  margin: 30px 0 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.primelxp-recommendations .primelxp-load-more {
+  color: var(--lxp-pc);
+  cursor: pointer;
+  background: none;
+  border: none;
+  z-index: 1;
+  font-size: 16px;
+}
+.primelxp-recommendations .primelxp-load-more svg {
+  fill: var(--lxp-pc);
+}
+.primelxp-skillLink-reco {
+  margin: 0 2px;
+  text-decoration: none;
+  position: relative;
+}
+/* recommendations css ends */
+
+/* EMbeddeable widgets css ends */
+
+
+
+

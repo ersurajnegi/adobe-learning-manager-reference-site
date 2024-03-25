@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  PrimeRecommendationCriteria,
+  PrimeUserRecommendationCriteria,
   PrimeUserRecommendationPreference,
 } from "../../models/PrimeModels";
 import {
@@ -83,8 +83,10 @@ export const useRecommendations = () => {
       } catch (e) {
         dispatch(
           isProducts(type)
-            ? loadRecommendationProducts([] as PrimeRecommendationCriteria[])
-            : loadRecommendationRoles([] as PrimeRecommendationCriteria[])
+            ? loadRecommendationProducts(
+                [] as PrimeUserRecommendationCriteria[]
+              )
+            : loadRecommendationRoles([] as PrimeUserRecommendationCriteria[])
         );
         console.log("Error while loading recommendation criterias " + e);
       }

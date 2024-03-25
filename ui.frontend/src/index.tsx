@@ -22,6 +22,7 @@ window.onload = async () => {
   // if (getALMObject().isPrimeUserLoggedIn()) {
   //   await getALMUser();
   // }
+
   await init();
   const root = document.createElement("div");
   root.id = "root";

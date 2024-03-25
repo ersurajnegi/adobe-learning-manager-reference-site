@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
-import { PrimeRecommendationCriteria } from "../../../models";
+import { PrimeUserRecommendationCriteria } from "../../../models";
 import { ADVANCED } from "../../../utils/widgets/common";
 import { PrlChips } from "../PrlChips";
 import { PrlLevelSelector } from "../PrlLevelSelector";
@@ -31,7 +31,7 @@ const PrlPreference = (props: any) => {
     }
   }, [props]);
 
-  const addSelected = (item: PrimeRecommendationCriteria) => {
+  const addSelected = (item: PrimeUserRecommendationCriteria) => {
     setUpdatedSelectedCriteria([
       ...updatedSelectedCriteria,
       {
@@ -41,7 +41,7 @@ const PrlPreference = (props: any) => {
       },
     ]);
   };
-  const removeSelected = (item: PrimeRecommendationCriteria) => {
+  const removeSelected = (item: PrimeUserRecommendationCriteria) => {
     setUpdatedSelectedCriteria(
       updatedSelectedCriteria.filter((criteria: any) => criteria.id !== item.id)
     );
@@ -90,7 +90,7 @@ const PrlPreference = (props: any) => {
               selectedOptions={
                 new Map(
                   updatedSelectedCriteria.map(
-                    (obj: PrimeRecommendationCriteria) => [obj.id, obj.name]
+                    (obj: PrimeUserRecommendationCriteria) => [obj.id, obj.name]
                   )
                 )
               }

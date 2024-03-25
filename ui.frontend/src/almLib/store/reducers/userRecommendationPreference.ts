@@ -18,14 +18,14 @@ import {
 } from "../actions/user/actionTypes";
 import {
   PrimeData,
-  PrimeRecommendationCriteria,
+  PrimeUserRecommendationCriteria,
   PrimeUserRecommendationPreference,
 } from "../../models/PrimeModels";
 
 export interface UserRecommendationPreferenceState {
   items: PrimeUserRecommendationPreference;
-  products: PrimeRecommendationCriteria[];
-  roles: PrimeRecommendationCriteria[];
+  products: PrimeUserRecommendationCriteria[];
+  roles: PrimeUserRecommendationCriteria[];
   levels: PrimeData;
   next: string;
 }
@@ -55,8 +55,8 @@ const next: Reducer<string, AnyAction> = (
   }
 };
 
-const products: Reducer<PrimeRecommendationCriteria[], AnyAction> = (
-  state: PrimeRecommendationCriteria[] | undefined,
+const products: Reducer<PrimeUserRecommendationCriteria[], AnyAction> = (
+  state: PrimeUserRecommendationCriteria[] | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {
@@ -67,8 +67,8 @@ const products: Reducer<PrimeRecommendationCriteria[], AnyAction> = (
   }
 };
 
-const roles: Reducer<PrimeRecommendationCriteria[], AnyAction> = (
-  state: PrimeRecommendationCriteria[] | undefined,
+const roles: Reducer<PrimeUserRecommendationCriteria[], AnyAction> = (
+  state: PrimeUserRecommendationCriteria[] | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {

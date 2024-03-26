@@ -31,12 +31,7 @@ import { cancelUploadFile } from "../../../utils/uploadUtils";
 import ALMBackButton from "../../Common/ALMBackButton/ALMBackButton";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import styles from "./ALMPrimeWidgets.module.css";
-import {
-  GetCustomElement,
-  GetPrimeAccount,
-  GetPrimeWindow,
-  SetUserAccount,
-} from "../../../utils/widgets/windowWrapper";
+import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   Widget,
   IPrimeLayoutEngine,
@@ -52,16 +47,16 @@ import {
   GetJsonParsedIfNeeded,
   updateWidgetsForLayout,
   generateWidgetsForLayout,
+  ApplyWidgetOverrides,
 } from "../../../utils/widgets/utils";
 import {
   // PrimeComponentBase,
   TEMP_CARD_WIDTH_INCLUDING_PADDING,
   DEFAULT_MAX_CARDS,
 } from "../../../utils/widgets/base/PrimeComponentBase";
-import { ApplyWidgetOverrides } from "../../../utils/widgets/base/PrimeInjectables";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
-import { getALMUser } from "../../../utils/global";
+import { getALMUser, getWidgetConfig } from "../../../utils/global";
 
 // interface WidgetSizeDetails {
 //   widget_lxpv: Widget;
@@ -101,10 +96,16 @@ let finalLayoutConfig = {
 };
 
 const ALMPrimeWidgets: React.FC<{
-  widgetConfig: Widget;
+  widgetConfig?: Widget;
 }> = ({ widgetConfig }) => {
   const { formatMessage } = useIntl();
-  const [widget, setWidgetConfig] = useState<Widget | null>(() => widgetConfig);
+  const [widget, setWidgetConfig] = useState<Widget | undefined>(() => {
+    if (widgetConfig) {
+      return widgetConfig;
+    }
+    const config = getWidgetConfig();
+    return config?.pageSetting;
+  });
   const [doRefresh, setDoRefresh] = useState(false);
   // console.log(JSON.parse(widget?.attributes?.layoutConfig || ""));
   const layoutConfigObj: any = GetJsonParsedIfNeeded(
@@ -114,24 +115,17 @@ const ALMPrimeWidgets: React.FC<{
   const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>(
     []
   );
-
-  // private initDone_lxpv = false;
   const [initDone_lxpv, setInitDone_lxpv] = useState(false);
 
-  // private shouldScrollPosition_lxpv = false;
-  const [shouldScrollPosition_lxpv, setShouldScrollPosition_lxpv] =
-    useState(false);
+  // // private shouldScrollPosition_lxpv = false;
+  // const [shouldScrollPosition_lxpv, setShouldScrollPosition_lxpv] =
+  //   useState(false);
 
   useEffect(() => {
     // InitRootCssProps(this);
-
     document.addEventListener("keydown", keydownShortcuts_lxpv);
-
     document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
-
     onInit_lxpv();
-    // setInitDone_lxpv(true);
-
     GetPrimeWindow().addEventListener(
       "resize",
       debounce(() => {
@@ -169,11 +163,64 @@ const ALMPrimeWidgets: React.FC<{
       );
     };
   }, [extraStripList_lxpv.length]);
+  const onInit_lxpv = () => {
+    configureWidgets_lxpv();
+    // AddStyleToHead(PrimeWidgets.staticStyles().cssText, 'primeWidgets');
+  };
+
+  const configureWidgets_lxpv = async () => {
+    const dummyWidget = JSON.parse(JSON.stringify(widget));
+    let pageSetting = dummyWidget?.attributes!.layoutConfig;
+
+    const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
+
+    let layoutWidgetConfig = layoutConfigObj["widgets"];
+    const test = addBookmarkswidget_lxpv(layoutWidgetConfig);
+    if (test && test.length > 0) {
+      layoutWidgetConfig = test;
+    }
+
+    const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
+    let currentWidgetCount = 0;
+
+    for (let ii = 0; ii < layoutWidgetConfig.length; ++ii) {
+      const rowWidgets = layoutWidgetConfig[ii];
+      for (let jj = 0; jj < rowWidgets.length; ++jj) {
+        rowWidgets[jj] = updateWidgetConfiguration_lxpv(
+          elementIdPrefix,
+          currentWidgetCount++,
+          rowWidgets[jj],
+          widgetOverrides
+        );
+      }
+    }
+    generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
+    dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
+    setWidgetConfig(dummyWidget);
+    setInitDone_lxpv(true);
+    return onResizeInternal_lxpv();
+  };
+
+  const updateLayoutConfig = () => {
+    updateWidgetsForLayout(finalLayoutConfig);
+  };
+  const updateWidgetConfiguration_lxpv = (
+    elementIdPrefix: string,
+    currentWidgetIndex: number,
+    widget: Widget,
+    widgetOverrides: Record<string, Attributes>
+  ) => {
+    ApplyWidgetOverrides(widget, widgetOverrides[widget.widgetRef]);
+    widget.layoutAttributes = widget.layoutAttributes || {};
+    const id = elementIdPrefix + currentWidgetIndex;
+    widget.layoutAttributes!.id = id;
+    return widget;
+  };
 
   const updateDimensionsAndScroll_lxpv = () => {
     // SendDimensionsToParent(configureWidgets_lxpv());
     //this.shouldScrollPosition_lxpv = true;
-    setShouldScrollPosition_lxpv(true);
+    // setShouldScrollPosition_lxpv(true);
   };
 
   const loadMoreStrips_lxpv = (event: Event) => {
@@ -283,14 +330,6 @@ const ALMPrimeWidgets: React.FC<{
     return undefined;
   };
 
-  const onInit_lxpv = () => {
-    // this.elementIdPrefix = 'layout-' + randomIdGenerator() + '-';
-
-    // this.configureWidgets_lxpv();
-    configureWidgets_lxpv();
-    // AddStyleToHead(PrimeWidgets.staticStyles().cssText, 'primeWidgets');
-  };
-
   const onResize = (force?: boolean): Dimensions | undefined => {
     let addLeftPadding = true;
     if (
@@ -391,70 +430,7 @@ const ALMPrimeWidgets: React.FC<{
     return widgets;
   };
 
-  const configureWidgets_lxpv = async () => {
-    const dummyWidget = JSON.parse(JSON.stringify(widget));
-    let pageSetting = dummyWidget?.attributes!.layoutConfig;
-    if (!pageSetting) {
-      pageSetting = GetPrimeAccount().pageSetting;
-    }
-    const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
-
-    let layoutWidgetConfig = layoutConfigObj["widgets"];
-    //NEGI: TODO
-    const test = addBookmarkswidget_lxpv(layoutWidgetConfig);
-    if (test && test.length > 0) {
-      layoutWidgetConfig = test;
-    }
-
-    const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
-    let currentWidgetCount = 0;
-    // if (extraStripList_lxpv.length > 0) {
-    //   const index = getIndexForInsert_lxpv(layoutWidgetConfig, true);
-    //   if (index) {
-    //     layoutWidgetConfig.splice(index, 0, ...extraStripList_lxpv);
-    //   }
-    // }
-
-    for (let ii = 0; ii < layoutWidgetConfig.length; ++ii) {
-      const rowWidgets = layoutWidgetConfig[ii];
-      for (let jj = 0; jj < rowWidgets.length; ++jj) {
-        rowWidgets[jj] = updateWidgetConfiguration_lxpv(
-          elementIdPrefix,
-          currentWidgetCount++,
-          rowWidgets[jj],
-          widgetOverrides
-        );
-      }
-    }
-    generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
-    // debugger;
-    dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
-    setWidgetConfig(dummyWidget);
-    //NEGI for widgets, will remove thiis
-    const response = await getALMUser();
-    SetUserAccount(response?.user!, response?.user?.account!);
-    setInitDone_lxpv(true);
-    // this.layoutEngine_lxpv = new SimpleRowLayoutEngine(layoutWidgetConfig);
-    return onResizeInternal_lxpv();
-  };
-
-  const updateLayoutConfig = () => {
-    updateWidgetsForLayout(finalLayoutConfig);
-  };
-  const updateWidgetConfiguration_lxpv = (
-    elementIdPrefix: string,
-    currentWidgetIndex: number,
-    widget: Widget,
-    widgetOverrides: Record<string, Attributes>
-  ) => {
-    ApplyWidgetOverrides(widget, widgetOverrides[widget.widgetRef]);
-    widget.layoutAttributes = widget.layoutAttributes || {};
-    const id = elementIdPrefix + currentWidgetIndex;
-    widget.layoutAttributes!.id = id;
-    return widget;
-  };
-  const [test, setTest] = useState(0);
-  // console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
+  console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>

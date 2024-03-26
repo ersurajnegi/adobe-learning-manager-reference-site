@@ -1,4 +1,4 @@
-import { GetPrimeObj, GetPrimeContentsHostName, GetPrimeAccount } from './windowWrapper';
+import { GetPrimeObj, GetPrimeContentsHostName } from './windowWrapper';
 import { IThemeData, CustomCardLayout, CardProperties } from './common';
 // import { AddStyleToHead } from '../base/PrimeBaseUtils';
 // import { CSSResult, unsafeCSS } from 'lit-element';

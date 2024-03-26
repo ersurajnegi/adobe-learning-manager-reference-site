@@ -10,6 +10,7 @@ import {
 } from '../translationService';
 import { CalcualteIfMobile, setNativeExtensionToken } from './utils';
 import { PrimeAccount, PrimeUser } from '../../models/PrimeModels';
+import { getWidgetConfig } from '../global';
 
 const customElementMap: Record<string, WidgetCEHelperBase> = {};
 
@@ -35,12 +36,12 @@ export function GetPrimeObj(): Prime {
 
 let _user!: PrimeUser;
 let _account!: PrimeAccount;
-export function GetPrimeAccount(): PrimeAccount {
-  return _account;
-}
-export function GetPrimeUser(): PrimeUser {
-  return _user;
-}
+// export function GetPrimeAccount(): PrimeAccount {
+//   return _account;
+// }
+// export function GetPrimeUser(): PrimeUser {
+//   return _user;
+// }
 export function SetUserAccount(user: PrimeUser, account: PrimeAccount): void {
   _user = user;
   _account = account;
@@ -88,7 +89,7 @@ export function ShouldEmitEventLinks(): boolean {
   return GetPrimeObj().commonConfig.emitPageLinkEvents !== 'false';
 }
 export function IsFlexibleWidth(): boolean {
-  return !prime.commonConfig.fixedWidth;
+  return getWidgetConfig()?.fixedWidth || false;
 }
 
 export function WinInit(configObj: any): void {

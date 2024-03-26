@@ -80,6 +80,7 @@ export interface IThemeData {
     componentCssText: Record<string, string>;
     fontNames: string;
     cardLayout: CustomCardLayout;
+    customizationUrl?: string;
 }
 
 export interface CustomCardLayout {
@@ -123,7 +124,7 @@ export interface Attributes {
     layoutConfig?: string;
     layoutMode?: string;
     learningObject?: PrimeLearningObject;
-    displayLayout?: string;
+    displayType?: string;
     widgetOverrides?: Record<string, Attributes>;
     sort?: string;
     numRows?: number;

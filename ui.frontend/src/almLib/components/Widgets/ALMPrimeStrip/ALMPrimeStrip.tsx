@@ -6,8 +6,6 @@ import {
   WidgetType,
 } from "../../../utils/widgets/common";
 import {
-  GetPrimeAccount,
-  GetPrimeObj,
   GetPrimeWindow,
   IsFlexibleWidth,
 } from "../../../utils/widgets/windowWrapper";
@@ -33,6 +31,7 @@ import {
 } from "../../../utils/inline_svg";
 import { PrimeLearningObject } from "../../../models";
 import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
+import { getALMConfig, getWidgetConfig } from "../../../utils/global";
 
 const CARD_SIZE = 280;
 const MYINTEREST_RECO_WIDGET_REF =
@@ -41,7 +40,7 @@ const MYBOOKMARK_WIDGET_REF = "com.adobe.captivateprime.lostrip.mybookmarks";
 
 export const HEADING_HEIGHT = 20;
 export const CARD_WIDTH = 280;
-export const CARD_HEIGHT = GetPrimeObj()?._cardProperties?.height || 320;
+export const CARD_HEIGHT = getALMConfig()?._cardProperties?.height || 320;
 export const LEFT_RIGHT_PADDDING = 10;
 export const CARD_WIDTH_INCLUDING_PADDING: number =
   CARD_WIDTH + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
@@ -125,7 +124,7 @@ const ALMPrimeStrip: React.FC<{
     firstVisibleItemPosition_lxpv: 0,
     totalKnownItems_lxpv: -1,
     loadingItemsNeeded_lxpv: 0, //at max = itemsPerPage
-    noResultsItemsNeeded_lxpv: GetPrimeObj().commonConfig.isMobile ? 2 : 5,
+    noResultsItemsNeeded_lxpv: getWidgetConfig()?.isMobile ? 2 : 5,
     // rollContainer_lxpv: undefined as HTMLElement | undefined,
     leftNav_lxpv: undefined as HTMLElement | undefined,
     rightNav_lxpv: undefined as HTMLElement | undefined,
@@ -174,24 +173,27 @@ const ALMPrimeStrip: React.FC<{
   }, []);
 
   useEffect(() => {
-    let headingForStrip: any;
-    if (!heading || skillName_lxpv) {
-      headingForStrip = getHeading(widget, searchString, {
-        skillName: skillName_lxpv,
-      });
-      if (headingForStrip && widget.attributes!.disableLinks) {
-        headingForStrip.current.link = undefined;
-        headingForStrip.current.seeAllLink = undefined;
+    async function fetchHeadingInfo() {
+      let headingForStrip: any;
+      if (!heading || skillName_lxpv) {
+        headingForStrip = await getHeading(widget, searchString, {
+          skillName: skillName_lxpv,
+        });
+        if (headingForStrip && widget.attributes!.disableLinks) {
+          headingForStrip.current.link = undefined;
+          headingForStrip.current.seeAllLink = undefined;
+        }
+        //NEGI
+        // this.setAttribute('automationid', headingForStrip?.current.automationid);
       }
-      //NEGI
-      // this.setAttribute('automationid', headingForStrip?.current.automationid);
+      const lastUpdated_lxpv = new Date();
+      setState((prevState) => ({
+        ...prevState,
+        heading: headingForStrip,
+        lastUpdated: lastUpdated_lxpv,
+      }));
     }
-    const lastUpdated_lxpv = new Date();
-    setState((prevState) => ({
-      ...prevState,
-      heading: headingForStrip,
-      lastUpdated: lastUpdated_lxpv,
-    }));
+    fetchHeadingInfo();
     // onResizeInternal();
   }, [widget, skillName_lxpv]);
 
@@ -204,7 +206,7 @@ const ALMPrimeStrip: React.FC<{
       (widget?.layoutAttributes as any)?.cardsToShow || DEFAULT_MAX_CARDS;
 
     if (IsFlexibleWidth()) {
-      const isMobile = GetPrimeObj().commonConfig.isMobile;
+      const isMobile = getWidgetConfig()?.isMobile;
       if (isMobile && widget?.layoutAttributes?.isFullRow) {
         numCardsToConsider = 2;
       }
@@ -349,7 +351,7 @@ const ALMPrimeStrip: React.FC<{
         widget.attributes?.numCards ||
         widget.layoutAttributes?.cardsToShow ||
         DEFAULT_MAX_CARDS,
-      heightPerRow: GetPrimeObj()?._cardProperties?.height || CARD_HEIGHT,
+      heightPerRow: getALMConfig()?._cardProperties?.height || CARD_HEIGHT,
     };
     return retval;
   };
@@ -571,17 +573,17 @@ const ALMPrimeStrip: React.FC<{
     }));
   };
 
-  const requireActionElementsPerRow = (): boolean => {
-    const account = GetPrimeAccount();
-    const prlLive = account.prlCriteria?.enabled;
-    if (
-      (widget.widgetRef == WidgetType.RECOMMENDATIONS_STRIP && prlLive) ||
-      widget.widgetRef == WidgetType.ADMIN_RECO
-    ) {
-      return false;
-    }
-    return GetPrimeObj()._cardProperties.showActionElement;
-  };
+  // const requireActionElementsPerRow = (): boolean => {
+  //   const account = GetPrimeAccount();
+  //   const prlLive = account.prlCriteria?.enabled;
+  //   if (
+  //     (widget.widgetRef == WidgetType.RECOMMENDATIONS_STRIP && prlLive) ||
+  //     widget.widgetRef == WidgetType.ADMIN_RECO
+  //   ) {
+  //     return false;
+  //   }
+  //   return getALMConfig()._cardProperties.showActionElement;
+  // };
 
   const containerHeadWithIconsHtml_lxpv = (setCustomNavIconColor: boolean) => {
     let headerStyle: any = {};
@@ -908,6 +910,7 @@ const ALMPrimeStrip: React.FC<{
       <section
         // style="width: ${this.containerWidth_lxpv};${removeLeftMargin ? 'margin-left: 0' : ''}"
         style={{
+          //might have to change this width to widget's width
           width: widget?.layoutAttributes?.parentContainerWidth,
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",

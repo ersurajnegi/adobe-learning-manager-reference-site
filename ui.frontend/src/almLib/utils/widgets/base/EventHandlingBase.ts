@@ -2,8 +2,6 @@ import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
 import {
   GetPrimeHostName,
-  GetPrimeAccount,
-  GetPrimeUser,
   GetPrimeAuth,
   GetPrimeWindow,
   GetPrimeEmitEventLinks,
@@ -53,20 +51,20 @@ export function PrimeLogEvent(eventName: string, eventProps?: any) {
     console.log('lepEx', ex);
   }
 }
-export function PrimeLogInit() {
-  //Init with hostname and csrf/oauth token
-  try {
-    const lepClientLog = (window as any)['lepclientlog'];
-    if (lepClientLog) {
-      lepClientLog.setHostNameAndAccount(GetPrimeHostName(), GetPrimeAccount().id);
-      const auth = GetPrimeAuth();
-      lepClientLog.setCsrfToken(auth.csrfToken);
-      lepClientLog.setOAuthToken(auth.accessToken);
-    }
-  } catch (ex) {
-    console.log('lepEx', ex);
-  }
-}
+// export function PrimeLogInit() {
+//   //Init with hostname and csrf/oauth token
+//   try {
+//     const lepClientLog = (window as any)['lepclientlog'];
+//     if (lepClientLog) {
+//       lepClientLog.setHostNameAndAccount(GetPrimeHostName(), GetPrimeAccount().id);
+//       const auth = GetPrimeAuth();
+//       lepClientLog.setCsrfToken(auth.csrfToken);
+//       lepClientLog.setOAuthToken(auth.accessToken);
+//     }
+//   } catch (ex) {
+//     console.log('lepEx', ex);
+//   }
+// }
 
 const __primeLinks: Record<string, PrimeLink> = {};
 function addToPrimeLinksMap(primeLink: PrimeLink): string {
@@ -95,42 +93,42 @@ export function SetUpLinkHooks(parentWindow: Window, widgetParentEl: Element) {
   _widgetParentEl.addEventListener('click', onLinkClick);
 }
 
-export function SendLinkEvent(refLink_lxpv: string | null) {
-  if (refLink_lxpv) {
-    const url = new URL(refLink_lxpv);
-    const primeLink = __primeLinks[url.protocol + url.pathname];
-    const searchParams = url.searchParams;
-    const keys = new Set(searchParams.keys());
-    keys.add('accountId');
-    keys.add('userId');
-    // let values = [...searchParams.values()];
-    //Negi: changed it
-    let values = Array.from(searchParams.values())
-    for (let ii = 0; ii < values.length; ++ii) {
-      values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
-    }
-    values.push(GetPrimeAccount().id);
-    values.push(GetPrimeUser().id);
+// export function SendLinkEvent(refLink_lxpv: string | null) {
+//   if (refLink_lxpv) {
+//     const url = new URL(refLink_lxpv);
+//     const primeLink = __primeLinks[url.protocol + url.pathname];
+//     const searchParams = url.searchParams;
+//     const keys = new Set(searchParams.keys());
+//     keys.add('accountId');
+//     keys.add('userId');
+//     // let values = [...searchParams.values()];
+//     //Negi: changed it
+//     let values = Array.from(searchParams.values())
+//     for (let ii = 0; ii < values.length; ++ii) {
+//       values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
+//     }
+//     values.push(GetPrimeAccount().id);
+//     values.push(GetPrimeUser().id);
 
-    // Have to encode the values because the desktopLink_lxpv is encoded
-    values = values.map(v => encodeURIComponent(v));
+//     // Have to encode the values because the desktopLink_lxpv is encoded
+//     values = values.map(v => encodeURIComponent(v));
 
-    const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
-    // if(!PrimeLink || url.hash || !AreSetsEqual(keys, PrimeLink._PrimeLinkParams!)) {
-    //     throw new Error("unknown link or incorrect params" + refLink_lxpv);
-    // }
+//     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
+//     // if(!PrimeLink || url.hash || !AreSetsEqual(keys, PrimeLink._PrimeLinkParams!)) {
+//     //     throw new Error("unknown link or incorrect params" + refLink_lxpv);
+//     // }
 
-    //send to parent window
-    if (ShouldEmitEventLinks()) {
-      SendMessageToParent(
-        { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
-        GetPrimeEmitEventLinks()
-      );
-    } else {
-      window.location.href = GetPrimeHostName() + interpolatedPath;
-    }
-  }
-}
+//     //send to parent window
+//     if (ShouldEmitEventLinks()) {
+//       SendMessageToParent(
+//         { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
+//         GetPrimeEmitEventLinks()
+//       );
+//     } else {
+//       window.location.href = GetPrimeHostName() + interpolatedPath;
+//     }
+//   }
+// }
 export function SendMessageToParent(msg: any, target: string) {
   //TODO:r do we have to secure it?
   let wndToUse = _parentWindow;
@@ -165,7 +163,7 @@ function onLinkClick(evt: Event) {
           const refLink_lxpv = targetElement.getAttribute('data-reflink');
           if (refLink_lxpv) {
             evt.preventDefault();
-            SendLinkEvent(refLink_lxpv);
+            // SendLinkEvent(refLink_lxpv);
             break;
           }
         }

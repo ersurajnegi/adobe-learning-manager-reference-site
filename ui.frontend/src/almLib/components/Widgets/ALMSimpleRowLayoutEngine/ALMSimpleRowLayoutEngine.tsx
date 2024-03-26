@@ -58,7 +58,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   aoiStripCount: any;
 }> = ({ config, doRefresh, aoiStripCount }) => {
   const getComponentTemplate = useCallback(
-    (widget: any) => {
+    (widget: Widget) => {
       switch (widget.widgetRef) {
         case "com.adobe.captivateprime.masthead":
           return <div>Masthead</div>;
@@ -78,11 +78,37 @@ const ALMSimpleRowLayoutEngine: React.FC<{
           );
 
         case "com.adobe.captivateprime.calendar":
-          return <div>Calendar</div>;
+          return (
+            <div
+              style={{ width: widget.layoutAttributes?.width, height: "280px" }}
+            >
+              Calendar
+            </div>
+          );
         case "com.adobe.captivateprime.leaderboard":
-          return <div>leaderboard</div>;
+          return (
+            <div
+              style={{ width: widget.layoutAttributes?.width, height: "280px" }}
+            >
+              leaderboard
+            </div>
+          );
+        case "com.adobe.captivateprime.social":
+          return (
+            <div
+              style={{ width: widget.layoutAttributes?.width, height: "280px" }}
+            >
+              Social
+            </div>
+          );
         case "com.adobe.captivateprime.compliance":
-          return <div>compliance</div>;
+          return (
+            <div
+              style={{ width: widget.layoutAttributes?.width, height: "280px" }}
+            >
+              compliance
+            </div>
+          );
         case "com.adobe.captivateprime.recommendations": {
           return (
             <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />
@@ -113,7 +139,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             <div
               // style={{ width: widget?.layoutAttributes?.width }}
               key={widget?.layoutAttributes.id}
-              style={{ width: "100%" }}
+              // style={{ width: "100%" }}
             >
               {getComponentTemplate(widget)}
             </div>

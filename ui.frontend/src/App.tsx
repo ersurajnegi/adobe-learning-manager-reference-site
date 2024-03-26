@@ -37,95 +37,7 @@ import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
-
-const widgetConfig: any = {
-  widgetRef: "com.adobe.captivateprime.layout",
-  attributes: {
-    // widgetOverrides: {
-    //   ["com.adobe.captivateprime.masthead"]: {
-    //     size: "small",
-    //   },
-    // },
-    layoutConfig: JSON.stringify({
-      layoutMode: "row",
-      widgets: [
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.masthead",
-        //     attributes: {
-        //       size: "large",
-        //     },
-        //   },
-        // ],
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
-        //   },
-        // ],
-        [
-          {
-            widgetRef: "com.adobe.captivateprime.recommendations",
-            attributes: {
-              view: "individual",
-            },
-          },
-        ],
-        // [
-        //   {
-        //     widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
-        //   },
-        // ],
-        [
-          {
-            widgetRef: "com.adobe.captivateprime.footer",
-          },
-        ],
-      ],
-    }),
-  },
-};
-const configToUse = JSON.stringify({
-  auth: {
-    accessToken: "06d4c957fd9fc94485827829be32b59b",
-    //csrfToken: "8ef309d760434ddea85755175f5a9402",
-  },
-  commonConfig: {
-    captivateHostName: "https://captivateprimestage1.adobe.com",
-    //captivateHostName: "https://elearningstage1.cpdomaintest.in",
-    emitPageClickEvents: false,
-  },
-  theme: {
-    primaryColor: "#2676ff",
-    secondaryColor: "#0091ff",
-    background: "#efefef",
-    darkMode: false,
-    customization: `{
-          "cardLayout": {
-              "cardLayoutName": "Custom1",
-              "cardPrimaryColor": "#376BA4",
-              "cardSecondaryColor": "#F98EB0",
-              "startedStateTextColor": "#ffffff",
-              "continueStateTextColor": "#ffffff",
-              "revisitStateTextColor": "#ffffff",
-              "startedStateColor": "#a0a0a0",
-              "continueStateColor": "#f9a122",
-              "revisitedStateColor": "#7fbc64",
-              "textPrimaryColor": "#ffffff",
-              "textSecondaryColor": "#d93f3f",
-              "navIconColor": "#a0a0a0"
-        }}`,
-    //customization: `{"globalCssText":"@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","fontNames": "Grandstander","cardLayout": {"cardLayoutName": "Custom1","cardPrimaryColor": "#376BA4","cardSecondaryColor": "#F98EB0","startedStateTextColor": "#ffffff","continueStateTextColor": "#ffffff","revisitStateTextColor": "#ffffff","startedStateColor": "#a0a0a0","continueStateColor": "#f9a122","revisitedStateColor": "#7fbc64","textPrimaryColor": "#ffffff","textSecondaryColor": "#d93f3f","navIconColor": "#a0a0a0"}}`,
-  },
-  widgetConfig: widgetConfig,
-});
-
-WinInit(JSON.parse(configToUse));
-const prime = GetPrimeObj();
-const commonConfig = prime.commonConfig;
-commonConfig.primeapiPrefix = commonConfig.primeapiPrefix || "/primeapi/v2";
 const App = (props: any) => {
-  // const { mountingPoints } = config;
-  //store.subscribe(() => console.log(store.getState()));
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>
       <div id="alertDialog"></div>
@@ -176,7 +88,7 @@ const App = (props: any) => {
           </Portal>
           </Portal> */}
           <Portal selector={mountingPoints.layoutContainer}>
-            <ALMPrimeWidgets widgetConfig={widgetConfig} />
+            <ALMPrimeWidgets />
           </Portal>
           {/* <Portal selector={mountingPoints.complianceWidgetContainer}>
             <ALMCompliance />

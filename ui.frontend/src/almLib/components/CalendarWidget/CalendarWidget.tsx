@@ -32,10 +32,7 @@ import {
   GetLPPageLink,
   GetShowCourseInstancePreviewPageLink,
 } from "../../utils/widgets/base/EventHandlingBase";
-import {
-  GetPrimeAccount,
-  GetPrimeUser,
-} from "../../utils/widgets/windowWrapper";
+
 
 //hook - look for prime config in url/ send message to parent for the config
 

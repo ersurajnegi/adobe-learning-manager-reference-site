@@ -5,12 +5,13 @@ import {
   GetPrimeDisableSocialWidgetLink,
   GetPrimeDisableLeaderBoardWidgetLink,
   IsFlexibleWidth,
-  GetPrimeAccount,
 } from './windowWrapper';
-import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP } from './common';
+import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
 import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink } from './base/EventHandlingBase';
+import { getALMAccount, getWidgetConfig } from '../global';
+import { RestAdapter } from '../restAdapter';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -710,8 +711,9 @@ export interface IPrimeStripHeading {
   showAOIExploreLinks?: boolean;
 
 }
-export function getHeading(widget: Widget, query?: string, extraDetails?: any): IPrimeStripHeading {
-  const orgName = GetPrimeAccount()?.name;
+export async function getHeading(widget: Widget, query?: string, extraDetails?: any): Promise<IPrimeStripHeading> {
+  const account = await getALMAccount();
+  const orgName = account?.name;
   let name = '';
   let link: string | undefined;
   let seeAllLink: string | undefined;
@@ -729,7 +731,7 @@ export function getHeading(widget: Widget, query?: string, extraDetails?: any): 
       link = GetAllCatalogGroupFilterLink();
       if (
         widget.attributes!.enableAnnouncementRecoUGWLink &&
-        GetPrimeAccount()?.filterPanelSetting!.groups
+        account?.filterPanelSetting!.groups
       ) {
         seeAllLink = GetAllCatalogGroupFilterLink();
       }
@@ -784,7 +786,7 @@ export function getHeading(widget: Widget, query?: string, extraDetails?: any): 
       needPaddedHeading = true;
       const forceHideExploreSkills = widget.attributes!.hideExploreSkills === true;
       // NEGI
-      showAOIExploreLinks = GetPrimeAccount().exploreSkills && !forceHideExploreSkills;
+      showAOIExploreLinks = account.exploreSkills && !forceHideExploreSkills;
       if (widget.attributes!.disableLinks) {
         showAOIExploreLinks = false;
       }
@@ -805,8 +807,8 @@ export function getHeading(widget: Widget, query?: string, extraDetails?: any): 
       headerAriaLabel = widget.attributes?.headerAriaLabel || '';
       link = widget.attributes!.link;
       if (
-        GetPrimeAccount().recommendationAccountType === 'CPENEW' &&
-        !GetPrimeAccount().prlCriteria.enabled
+        account.recommendationAccountType === 'CPENEW' &&
+        !account.prlCriteria.enabled
       ) {
         seeAllLink = '';
         // widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
@@ -1031,5 +1033,56 @@ export function isPrimeLearningObject(object: PrimeLearningObject): object is Pr
 
 
 export function isSkillInterestViewUpdate_lxpv(): boolean {
-  return !GetPrimeObj().commonConfig.hideSkillInterestViewUpdate;
+  return !getWidgetConfig()?.hideSkillInterestViewUpdate;
+}
+
+export function ApplyWidgetOverrides(widget: Widget, widgetOverride: Attributes | undefined) {
+  widget.attributes = widget.attributes || {};
+  if (widgetOverride) {
+    for (const key in widgetOverride) {
+      const widgetAttributes: any = widget.attributes!;
+      widgetAttributes[key] = (<any>widgetOverride)[key];
+    }
+  }
+}
+
+export async function ApplyInjectables(
+  injectablesUrl: string | undefined,
+  currentThemeData: IThemeData
+): Promise<IThemeData> {
+  currentThemeData = currentThemeData || {};
+  const customization = currentThemeData.customization;
+  if (customization) {
+    try {
+      const customizationJson = JSON.parse(currentThemeData.customization);
+      currentThemeData = { ...currentThemeData, ...customizationJson };
+    } catch (e) {
+      console.log(`Error occured while parsing the customization object:: ${e}`);
+    }
+  }
+
+  if (injectablesUrl && IsAnyUrl(injectablesUrl)) {
+    try {
+      const response: string = <string>await RestAdapter.get({
+        url: injectablesUrl,
+      });
+      if (response) {
+        const parsedInjectables: ExternalConfig = JSON.parse(response);
+        if (parsedInjectables) {
+          const themeData: IThemeData = parsedInjectables.theme;
+          if (themeData) {
+            //for now shallow merge is good enough
+            return { ...currentThemeData, ...themeData };
+            // currentThemeData.tileColors = themeData.tileColors;
+            // currentThemeData.globalCssText = themeData.globalCssText;
+            // currentThemeData.componentCssText = themeData.componentCssText;
+            // currentThemeData.fontNames = themeData.fontNames;
+          }
+        }
+      }
+    } catch (ex) {
+      console.log('injectablesUrl:', ex);
+    }
+  }
+  return Promise.resolve(currentThemeData);
 }

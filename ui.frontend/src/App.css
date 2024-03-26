@@ -178,12 +178,12 @@ html {
   -ms-overflow-style: none;
   scrollbar-width: none;
   width: 100%;
-  padding: 40px 0 50px 0px;
-  margin: -20px 0 -40px 0;
+  padding: 40px 0 50px 0px; 
+  /* margin: -20px 0 -40px 0; */
   white-space: nowrap;
   line-height: 0;
   /* NEGI */
-  /* display: inline-flex; */
+  display: inline-flex;
 }
 .primelxp-strip-card-container-page {
   display: inline-block;

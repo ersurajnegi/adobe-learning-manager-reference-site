@@ -4,9 +4,7 @@ import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../../utils/translationService";
 import { GetSkillsPageLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { Widget, WidgetType } from "../../../utils/widgets/common";
-import { GetThemePrimaryColor } from "../../../utils/widgets/themes";
 import {
-  GetPrimeUser,
   GetPrimeApiBasePath,
   GetPrimeObj,
   SetUserAccount,
@@ -19,8 +17,8 @@ import {
 } from "../../../models";
 import { makeStripsConfig } from "./recommendations.helper";
 import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
-import { RestAdapter } from "../../../utils/widgets/base/reastAdapter";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
+import { RestAdapter } from "../../../utils/restAdapter";
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;

@@ -25,24 +25,26 @@ import {
   PrimeLearningObject,
   PrimeRecommendations,
 } from "../../models";
-import {
-  GetPrimeAccount,
-  GetPrimeApiBasePath,
-  GetPrimeObj,
-} from "../../utils/widgets/windowWrapper";
+import { GetPrimeObj } from "../../utils/widgets/windowWrapper";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+
+import {
+  getALMAccount,
+  getALMConfig,
+  getWidgetConfig,
+} from "../../utils/global";
 import {
   IRestAdapterAjaxOptions,
   QueryParams,
   RestAdapter,
-} from "../../utils/widgets/base/reastAdapter";
+} from "../../utils/restAdapter";
 // export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }
 
-const getApiOptions = (query: string, widget: Widget) => {
+const getApiOptions = async (query: string, widget: Widget) => {
   let params: QueryParams = {};
   let body: QueryParams = {};
   let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
@@ -122,7 +124,7 @@ const getApiOptions = (query: string, widget: Widget) => {
         "skills.skillLevel.skill",
       ];
       params["filter.ignoreHigherOrderLOEnrollment"] =
-        GetPrimeObj().commonConfig.ignoreHigherOrderLOEnrollment || false;
+        getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
       if (catalogIds) {
         params["filter.catalogIds"] = Array.isArray(catalogIds)
           ? catalogIds.toString()
@@ -219,9 +221,10 @@ const getApiOptions = (query: string, widget: Widget) => {
       body["filter.externalCertifications"] = false;
       body["filter.enrollmentType"] = ["SELF_ENROLL", "AUTO_ENROLL"];
       params["include"] = "instances";
+      const account = await getALMAccount();
       if (
-        GetPrimeAccount().recommendationAccountType != "CPENEW" ||
-        GetPrimeAccount().prlCriteria.enabled
+        account.recommendationAccountType != "CPENEW" ||
+        account.prlCriteria.enabled
       ) {
         params["enforcedFields[learningObject]"] =
           "products,roles,extensionOverrides";
@@ -238,7 +241,7 @@ const getApiOptions = (query: string, widget: Widget) => {
   }
 
   return {
-    url: `${GetPrimeApiBasePath()}${endpoint}`,
+    url: `${getALMConfig().primeApiURL}${endpoint}`,
     params: params,
     body: JSON.stringify(body),
     method,
@@ -284,11 +287,11 @@ export const useAPIPaginator = (
     maxStripCount_lxpv,
   } = state;
 
-  const fetchMore = () => {
+  const fetchMore = async () => {
     if (!hasMoreResults() || fetchingData_lxpv) {
       return;
     }
-    let apiOptions = getApiOptions("", widget);
+    let apiOptions = await getApiOptions("", widget);
     let options = { ...options_lxpv, ...apiOptions };
 
     if (currentCursor_lxpv) {

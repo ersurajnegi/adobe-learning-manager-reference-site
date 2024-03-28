@@ -485,3 +485,17 @@ export function sendEvent(type: string) {
     }, "*");
   }
 }
+
+export function GetPrimeEmitEventLinks(): string {
+  return <string>getWidgetConfig()?.emitPageLinkEvents;
+}
+export function ShouldEmitEventLinks(): boolean {
+  if (!getWidgetConfig()?.emitPageLinkEvents) {
+    return true;
+  }
+  return getWidgetConfig()?.emitPageLinkEvents !== 'false';
+}
+export function IsFlexibleWidth(): boolean {
+  return getWidgetConfig()?.fixedWidth || false;
+}
+

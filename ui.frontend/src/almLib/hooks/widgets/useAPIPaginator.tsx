@@ -256,72 +256,72 @@ export const useAPIPaginator = (
   // maxItemToFetch: number | undefined
 ) => {
   const [state, setState] = useState({
-    options_lxpv: {} as IRestAdapterAjaxOptions,
-    currentOffset_lxpv: null as string | null,
-    currentCursor_lxpv: null as string | null,
-    pageLimit_lxpv: 10,
-    cursorBased_lxpv: undefined as boolean | undefined,
-    fetchedAll_lxpv: false,
-    callFailed_lxpv: false,
-    callee_lxpv: {} as IJsonApiPaginatee,
-    maxItemToFetch_lxpv: undefined as number | undefined,
-    totalFetched_lxpv: 0,
-    fetchingData_lxpv: false,
-    learningObjectList_lxpv: [] as PrimeLearningObject[],
-    maxStripCount_lxpv: 5,
-    skillName_lxpv: "",
+    options: {} as IRestAdapterAjaxOptions,
+    currentOffset: null as string | null,
+    currentCursor: null as string | null,
+    pageLimit: 10,
+    cursorBased: undefined as boolean | undefined,
+    fetchedAll: false,
+    callFailed: false,
+    callee: {} as IJsonApiPaginatee,
+    maxItemToFetch: undefined as number | undefined,
+    totalFetched: 0,
+    fetchingData: false,
+    learningObjectList: [] as PrimeLearningObject[],
+    maxStripCount: 5,
+    skillName: "",
   });
   const {
-    options_lxpv,
-    currentOffset_lxpv,
-    currentCursor_lxpv,
-    pageLimit_lxpv,
-    cursorBased_lxpv,
-    fetchedAll_lxpv,
-    callFailed_lxpv,
-    callee_lxpv,
-    maxItemToFetch_lxpv,
-    totalFetched_lxpv,
-    fetchingData_lxpv,
-    learningObjectList_lxpv,
-    maxStripCount_lxpv,
+    options,
+    currentOffset,
+    currentCursor,
+    pageLimit,
+    cursorBased,
+    fetchedAll,
+    callFailed,
+    callee,
+    maxItemToFetch,
+    totalFetched,
+    fetchingData,
+    learningObjectList,
+    maxStripCount,
   } = state;
 
   const fetchMore = async () => {
-    if (!hasMoreResults() || fetchingData_lxpv) {
+    if (!hasMoreResults() || fetchingData) {
       return;
     }
     let apiOptions = await getApiOptions("", widget);
-    let options = { ...options_lxpv, ...apiOptions };
+    let tempOptions = { ...options, ...apiOptions };
 
-    if (currentCursor_lxpv) {
-      options.params["page[cursor]"] = currentCursor_lxpv;
-    } else if (currentOffset_lxpv) {
-      options.params["page[offset]"] = currentOffset_lxpv;
+    if (currentCursor) {
+      tempOptions.params["page[cursor]"] = currentCursor;
+    } else if (currentOffset) {
+      tempOptions.params["page[offset]"] = currentOffset;
     }
 
-    options.params["page[limit]"] = options.pageLimit;
+    tempOptions.params["page[limit]"] = tempOptions.pageLimit;
 
     let runningPromise;
-    setState((prevState) => ({ ...prevState, fetchingData_lxpv: true }));
-    if (options.method == "POST") {
+    setState((prevState) => ({ ...prevState, fetchingData: true }));
+    if (tempOptions.method == "POST") {
       runningPromise = RestAdapter.ajax({
-        ...options,
+        ...tempOptions,
         headers: { "content-type": "application/vnd.api+json" },
       });
     } else {
-      runningPromise = RestAdapter.get(options);
+      runningPromise = RestAdapter.get(tempOptions);
     }
 
     runningPromise
       .then((response) => {
-        parseResponse(response, options);
+        parseResponse(response, tempOptions);
       })
       .catch((reason) => {
         console.log("Result fetching failed", reason);
-        setState((prevState) => ({ ...prevState, callFailed_lxpv: true })); //failure case, end further fetching
+        setState((prevState) => ({ ...prevState, callFailed: true })); //failure case, end further fetching
         const dummyResponse = { data: [] };
-        parseResponse(dummyResponse, options);
+        parseResponse(dummyResponse, tempOptions);
       });
   };
 
@@ -329,56 +329,53 @@ export const useAPIPaginator = (
     const parsedResponse: JsonApiResponse = JsonApiParse(response);
     const links = parsedResponse.links;
     const nextLink = links?.next;
-    let totalFetched = totalFetched_lxpv + pageLimit_lxpv;
-    let fetchedAll = fetchedAll_lxpv;
-    let currentCursor = currentCursor_lxpv;
-    let currentOffset = currentOffset_lxpv;
-    let cursorBased = cursorBased_lxpv;
-    let maxStripCount = maxStripCount_lxpv;
+    let tempTotalFetched = totalFetched + pageLimit;
+    let tempFetchedAll = fetchedAll;
+    let tempCurrentCursor = currentCursor;
+    let tempCurrentOffset = currentOffset;
+    let tempCursorBased = cursorBased;
+    let tempMaxStripCount = maxStripCount;
 
-    if (
-      !nextLink ||
-      (maxItemToFetch_lxpv && totalFetched >= maxItemToFetch_lxpv)
-    ) {
-      fetchedAll = true;
+    if (!nextLink || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
+      tempFetchedAll = true;
     } else {
       const url = new URL(nextLink);
 
-      if (cursorBased === undefined) {
-        cursorBased = url.searchParams.get("page[cursor]") ? true : false;
+      if (tempCursorBased === undefined) {
+        tempCursorBased = url.searchParams.get("page[cursor]") ? true : false;
       }
 
-      if (cursorBased) {
-        currentCursor = url.searchParams.get("page[cursor]");
+      if (tempCursorBased) {
+        tempCurrentCursor = url.searchParams.get("page[cursor]");
       } else {
-        currentOffset = url.searchParams.get("page[offset]")!;
+        tempCurrentOffset = url.searchParams.get("page[offset]")!;
       }
     }
     const meta = (parsedResponse as any)?.meta || {};
-    maxStripCount = meta.stripCount || 5;
+    tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
 
     setState((prevState) => ({
       ...prevState,
-      fetchingData_lxpv: false,
-      options_lxpv: { ...options },
-      totalFetched_lxpv: totalFetched,
-      fetchedAll_lxpv: fetchedAll,
-      currentCursor_lxpv: currentCursor,
-      currentOffset_lxpv: currentOffset,
-      cursorBased_lxpv: cursorBased,
-      learningObjectList_lxpv: [
-        ...prevState.learningObjectList_lxpv,
+      fetchingData: false,
+      options: { ...options },
+      totalFetched: tempTotalFetched,
+      fetchedAll: tempFetchedAll,
+      currentCursor: tempCurrentCursor,
+      currentOffset: tempCurrentOffset,
+      cursorBased: tempCursorBased,
+      learningObjectList: [
+        ...prevState.learningObjectList,
         ...(parsedResponse.learningObjectList ||
           parsedResponse.recommendationList ||
           []),
       ],
-      maxStripCount_lxpv: maxStripCount,
-      skillName_lxpv: skillName,
+      maxStripCount: tempMaxStripCount,
+      skillName: skillName,
     }));
   };
   const hasMoreResults = (): boolean => {
-    return !fetchedAll_lxpv;
+    return !fetchedAll;
   };
 
   return { ...state, fetchMore, hasMoreResults };

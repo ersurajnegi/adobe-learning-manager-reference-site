@@ -18,7 +18,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { ALL_DEADLINES, ExternalConfig, ONTRACK, OVERDUE, UPCOMING, Widget } from "../../utils/widgets/common";
 import { GetDefaultTileImageFromString, GetTileColor } from "../../utils/widgets/themes";
 import { GetQueryParam, GetWinLocation, URLDecodeString } from "../../utils/widgets/utils";
-import { GetPrimeObj, IsFlexibleWidth, WinInit } from "../../utils/widgets/windowWrapper";
+import { GetPrimeObj, WinInit } from "../../utils/widgets/windowWrapper";
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: 'COMPLIANCE',

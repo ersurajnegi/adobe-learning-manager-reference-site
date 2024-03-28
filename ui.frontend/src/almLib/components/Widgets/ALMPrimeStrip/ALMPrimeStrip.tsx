@@ -1,28 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CARD_HEIGHT_UPDATED,
   PrimeEvent,
-  ScrollDirectionEnum,
   Widget,
   WidgetType,
 } from "../../../utils/widgets/common";
-import {
-  GetPrimeWindow,
-  IsFlexibleWidth,
-} from "../../../utils/widgets/windowWrapper";
+import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   BASE_AOI_STRIP_COUNT,
   IPrimeStripHeading,
   MAX_AOI_STRIP_COUNT,
-  PulseEmitter,
-  PulseEventEnum,
-  SmoothScroller,
   getHeading,
+  handleLinkClick,
   isPrimeLearningObject,
-  isSkillInterestViewUpdate_lxpv,
+  isSkillInterestViewUpdate,
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
-import { ALMLOCard } from "../ALMLOCard";
 import { useAPIPaginator } from "../../../hooks";
 import {
   LEFT_ARROW_SVG,
@@ -30,9 +24,17 @@ import {
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
 import { PrimeLearningObject } from "../../../models";
-import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
-import { getALMConfig, getWidgetConfig } from "../../../utils/global";
-
+import {
+  GetSkillsPageLink,
+  PrimeDispatchEvent,
+} from "../../../utils/widgets/base/EventHandlingBase";
+import {
+  IsFlexibleWidth,
+  getALMConfig,
+  getWidgetConfig,
+} from "../../../utils/global";
+import styles from "./ALMPrimeStrip.module.css";
+import { GetTranslation } from "../../../utils/translationService";
 const CARD_SIZE = 280;
 const MYINTEREST_RECO_WIDGET_REF =
   "com.adobe.captivateprime.lostrip.myinterest";
@@ -40,7 +42,8 @@ const MYBOOKMARK_WIDGET_REF = "com.adobe.captivateprime.lostrip.mybookmarks";
 
 export const HEADING_HEIGHT = 20;
 export const CARD_WIDTH = 280;
-export const CARD_HEIGHT = getALMConfig()?._cardProperties?.height || 320;
+export const CARD_HEIGHT =
+  getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const LEFT_RIGHT_PADDDING = 10;
 export const CARD_WIDTH_INCLUDING_PADDING: number =
   CARD_WIDTH + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
@@ -69,10 +72,10 @@ export interface IPrimeStripElementMeta {
 
 //Negi
 
-const nameId_lxpv = "cb-name";
-const leftArrowId_lxpv = "cb-leftNav";
-const rightArrowId_lxpv = "cb-rightNav";
-const cardContainerId_lxpv = "cb-cardHolder";
+const nameId = "cb-name";
+const leftArrowId = "cb-leftNav";
+const rightArrowId = "cb-rightNav";
+const cardContainerId = "cb-cardHolder";
 
 const ALMPrimeStrip: React.FC<{
   widget: Widget;
@@ -83,22 +86,22 @@ const ALMPrimeStrip: React.FC<{
   const [elementsToRender, setElementsToRender] = useState<
     Array<any | PseudoElement>
   >([]);
-  const rollContainer_lxpv = useRef<HTMLDivElement>(null);
+  const rollContainer = useRef<HTMLDivElement>(null);
   const {
-    options_lxpv,
-    currentOffset_lxpv,
-    currentCursor_lxpv,
-    pageLimit_lxpv,
-    cursorBased_lxpv,
-    fetchedAll_lxpv,
-    callFailed_lxpv,
-    callee_lxpv,
-    maxItemToFetch_lxpv,
-    totalFetched_lxpv,
-    fetchingData_lxpv,
-    learningObjectList_lxpv,
-    maxStripCount_lxpv,
-    skillName_lxpv,
+    options,
+    currentOffset,
+    currentCursor,
+    pageLimit,
+    cursorBased,
+    fetchedAll,
+    callFailed,
+    callee,
+    maxItemToFetch,
+    totalFetched,
+    fetchingData,
+    learningObjectList,
+    maxStripCount,
+    skillName,
     hasMoreResults,
     fetchMore,
   } = useAPIPaginator(widget);
@@ -121,18 +124,17 @@ const ALMPrimeStrip: React.FC<{
     enableArrows: true,
     cardContainerWidth: "",
     searchString: "",
-    firstVisibleItemPosition_lxpv: 0,
-    totalKnownItems_lxpv: -1,
-    loadingItemsNeeded_lxpv: 0, //at max = itemsPerPage
-    noResultsItemsNeeded_lxpv: getWidgetConfig()?.isMobile ? 2 : 5,
-    // rollContainer_lxpv: undefined as HTMLElement | undefined,
-    leftNav_lxpv: undefined as HTMLElement | undefined,
-    rightNav_lxpv: undefined as HTMLElement | undefined,
-    apiPagintor_lxpv: undefined as any | undefined,
-    pulseEmitter_lxpv: undefined as PulseEmitter | undefined,
-    smoothScroller_lxpv: undefined as SmoothScroller | undefined,
-    isSmoothScrolling_lxpv: false,
-    maxScrollWidthAvailable_lxpv: Number.POSITIVE_INFINITY, //caching this instead of querying dom
+    firstVisibleItemPosition: 0,
+    totalKnownItems: -1,
+    loadingItemsNeeded: 0, //at max = itemsPerPage
+    noResultsItemsNeeded: getWidgetConfig()?.isMobile ? 2 : 5,
+    // rollContainer: undefined as HTMLElement | undefined,
+    leftNav: undefined as HTMLElement | undefined,
+    rightNav: undefined as HTMLElement | undefined,
+    apiPagintor: undefined as any | undefined,
+
+    isSmoothScrolling: false,
+    maxScrollWidthAvailable: Number.POSITIVE_INFINITY, //caching this instead of querying dom
   });
   const {
     leftArrowPseudoVisible,
@@ -152,17 +154,7 @@ const ALMPrimeStrip: React.FC<{
     enableArrows,
     cardContainerWidth,
     searchString,
-    firstVisibleItemPosition_lxpv,
-    totalKnownItems_lxpv,
-    loadingItemsNeeded_lxpv,
-    noResultsItemsNeeded_lxpv,
-    leftNav_lxpv,
-    rightNav_lxpv,
-    apiPagintor_lxpv,
-    pulseEmitter_lxpv,
-    smoothScroller_lxpv,
-    isSmoothScrolling_lxpv,
-    maxScrollWidthAvailable_lxpv,
+    firstVisibleItemPosition,
   } = state;
 
   useEffect(() => {
@@ -175,9 +167,9 @@ const ALMPrimeStrip: React.FC<{
   useEffect(() => {
     async function fetchHeadingInfo() {
       let headingForStrip: any;
-      if (!heading || skillName_lxpv) {
+      if (!heading || skillName) {
         headingForStrip = await getHeading(widget, searchString, {
-          skillName: skillName_lxpv,
+          skillName: skillName,
         });
         if (headingForStrip && widget.attributes!.disableLinks) {
           headingForStrip.current.link = undefined;
@@ -186,17 +178,17 @@ const ALMPrimeStrip: React.FC<{
         //NEGI
         // this.setAttribute('automationid', headingForStrip?.current.automationid);
       }
-      const lastUpdated_lxpv = new Date();
+      const lastUpdated = new Date();
       setState((prevState) => ({
         ...prevState,
         heading: headingForStrip,
-        lastUpdated: lastUpdated_lxpv,
+        lastUpdated: lastUpdated,
       }));
     }
     fetchHeadingInfo();
     // onResizeInternal();
-  }, [widget, skillName_lxpv]);
-
+  }, [widget, skillName]);
+  console.log("Heading : ", heading);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
     const stripMetaInfo = getStripMetaInfo(widget);
@@ -255,7 +247,7 @@ const ALMPrimeStrip: React.FC<{
     (rowsArrByPage: any[][], _pageIdx: number) => {
       //NEGI
       // if (
-      //   learningObjectList_lxpv.length &&
+      //   learningObjectList.length &&
       //   widget.attributes?.stripNum &&
       //   widget.attributes?.stripNum > 1
       // ) {
@@ -264,32 +256,38 @@ const ALMPrimeStrip: React.FC<{
 
       return (
         <div
-          className="primelxp-strip-card-container-page"
+          className={styles.stripCardContainerPage}
           style={{ width: cardContainerWidth, height: containerHeight }}
           data-page-index={_pageIdx}
         >
           {rowsArrByPage.map((rowArr, _rowIdx) => {
             return (
               <div
-                className="primelxp-strip-card-container-page-row"
+                className={styles.stripCardContainerPageRow}
                 style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
               >
                 <ul>
                   {rowArr.map((element, idx) => {
                     return (
                       <li
-                        className="primelxp-strip-card-container-page-row-card"
                         key={
-                          isPrimeLearningObject(element.learningObject_lxpv)
-                            ? (
-                                element.learningObject_lxpv as PrimeLearningObject
-                              ).id
+                          isPrimeLearningObject(element.learningObject)
+                            ? (element.learningObject as PrimeLearningObject).id
                             : idx
                         }
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
+                        {/* this will move to the card component */}
                         <div className="primelxp-loCard">
-                          <div>{element.id}</div>
+                          <div
+                            style={{
+                              boxShadow: "rgba(0, 0, 0, 0.16) 0px 2px 10px 1px",
+                              // width: "100%",
+                              // height: "100%",
+                            }}
+                          >
+                            <p>{element.id}</p>
+                          </div>
                           {/* <div>{element.learningObject?.dateCreated}</div>
                           <div>
                             LO CARD {_pageIdx + "_" + _rowIdx + "_" + idx}
@@ -305,13 +303,13 @@ const ALMPrimeStrip: React.FC<{
         </div>
       );
     },
-    [learningObjectList_lxpv.length, cardContainerWidth, containerHeight]
+    [learningObjectList.length, cardContainerWidth, containerHeight]
   );
   const getRowArrsByPageArr = useCallback(() => {
     const rowArrsByPageArr: any[][][] = [];
     const itemsPerRow = itemsPerPage / numRows;
     const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(
-      learningObjectList_lxpv,
+      learningObjectList,
       itemsPerPage
     );
     for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
@@ -328,7 +326,7 @@ const ALMPrimeStrip: React.FC<{
     //   numRows
     // );
     return rowArrsByPageArr;
-  }, [itemsPerPage, numRows, learningObjectList_lxpv.length]);
+  }, [itemsPerPage, numRows, learningObjectList.length]);
 
   const getStripMetaInfo = (widget: Widget): IPrimeStripElementMeta => {
     let numRows = widget.attributes?.numStrips;
@@ -356,32 +354,29 @@ const ALMPrimeStrip: React.FC<{
     return retval;
   };
 
-  const fetchIfNeeded_lxpv = useCallback(
+  const fetchIfNeeded = useCallback(
     (firstVisibleItemPosition: number) => {
       if (
-        !fetchingData_lxpv &&
-        learningObjectList_lxpv.length &&
-        learningObjectList_lxpv.length - firstVisibleItemPosition <
-          itemsPerPage * 2
+        !fetchingData &&
+        learningObjectList.length &&
+        learningObjectList.length - firstVisibleItemPosition < itemsPerPage * 2
       ) {
         fetchMore();
       }
     },
-    [itemsPerPage, learningObjectList_lxpv.length, fetchingData_lxpv]
+    [itemsPerPage, learningObjectList.length, fetchingData]
   );
 
   useEffect(() => {
-    fetchIfNeeded_lxpv(firstVisibleItemPosition_lxpv);
-  }, [learningObjectList_lxpv.length]);
-  const resetSearch_lxpv = () => {
+    fetchIfNeeded(firstVisibleItemPosition);
+  }, [learningObjectList.length]);
+  const resetSearch = () => {
     //Negi
     // (this.shadowRoot?.getElementById('search-input') as HTMLInputElement).value = '';
     // this.onInit();
   };
 
-  const getFirstVisibleItemAfterSwipe_lxpv = (
-    offsetLeftToUse: number
-  ): number => {
+  const getFirstVisibleItemAfterSwipe = (offsetLeftToUse: number): number => {
     //get the page which contains it
     const itemsPerRow = itemsPerPage / numRows;
     const oneItemWidth = CARD_WIDTH_INCLUDING_PADDING;
@@ -392,82 +387,55 @@ const ALMPrimeStrip: React.FC<{
     return retval;
   };
 
-  const onPulseEvent = (pulseEvent: PulseEventEnum): void => {
-    switch (pulseEvent) {
-      case PulseEventEnum.ON_START:
-      case PulseEventEnum.ON_LONG_TIMER:
-      case PulseEventEnum.ON_TIMER: {
-        // this.scollLeftPosition_lxpv = this.rollContainer_lxpv.scrollLeft;
-        // const firstVisibleItemPosition = this.getFirstVisibleItemAfterSwipe_lxpv(
-        //   this.scollLeftPosition_lxpv
-        // );
-        // this.fetchIfNeeded_lxpv(firstVisibleItemPosition);
-        // this.updateNavIcons_lxpv();
-        break;
-      }
-      case PulseEventEnum.ON_END: {
-        // const currentScrollLeft = this.rollContainer_lxpv.scrollLeft;
-        // // const startingScrollLeft = this.pulseEmitter!.transientInfo();
-        // // const rightScroll:boolean = currentScrollLeft - startingScrollLeft > 0;
-        // const firstVisibleItemPosition = this.getFirstVisibleItemAfterSwipe_lxpv(currentScrollLeft);
-        // this.pulseEmitter_lxpv = undefined;
-        // // this.doScroll_lxpv(firstVisibleItemPosition, true, SNAP_SCROLL_TIME);
-        // //console.log("scroll done",currentScrollLeft, this.firstVisibleItemPosition);
-        // //snap to some position
-        break;
-      }
-    }
-  };
-
-  const rollAPage_lxpv = useCallback(
+  const rollAPage = useCallback(
     (right: boolean) => {
-      let firstVisibleItemPosition = firstVisibleItemPosition_lxpv;
+      let firstVisibleItemPosition_local = firstVisibleItemPosition;
       if (right) {
-        firstVisibleItemPosition += itemsPerPage;
+        firstVisibleItemPosition_local += itemsPerPage;
         //Negi
-        fetchIfNeeded_lxpv(firstVisibleItemPosition);
+        fetchIfNeeded(firstVisibleItemPosition);
       } else {
-        firstVisibleItemPosition -= itemsPerPage;
+        firstVisibleItemPosition_local -= itemsPerPage;
       }
-      if (firstVisibleItemPosition < 0) firstVisibleItemPosition = 0;
-      if (firstVisibleItemPosition >= learningObjectList_lxpv.length - 1) {
-        firstVisibleItemPosition = learningObjectList_lxpv.length - 1;
+      if (firstVisibleItemPosition < 0) firstVisibleItemPosition_local = 0;
+      if (firstVisibleItemPosition >= learningObjectList.length - 1) {
+        firstVisibleItemPosition_local = learningObjectList.length - 1;
       }
-      doScroll_lxpv(firstVisibleItemPosition, false, ROLL_SCROLL_TIME);
+      doScroll(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
     },
     [
-      firstVisibleItemPosition_lxpv,
+      firstVisibleItemPosition,
       itemsPerPage,
-      learningObjectList_lxpv.length,
-      fetchIfNeeded_lxpv,
+      learningObjectList.length,
+      fetchIfNeeded,
     ]
   );
-  const doScroll_lxpv = useCallback(
+  const doScroll = useCallback(
     (
       firstVisibleItemPosition: number,
       smoothScrolling: boolean,
       scrollTime: number
     ) => {
-      const positionToUse = getItemOffsetLeft_lxpv(
+      const positionToUse = getItemOffsetLeft(
         firstVisibleItemPosition,
         smoothScrolling,
         itemsPerPage,
         numRows
       );
       //console.log("doScroll: ", positionToUse, firstVisibleItemPosition);
-      // this.firstVisibleItemPosition_lxpv = firstVisibleItemPosition;
+      // this.firstVisibleItemPosition = firstVisibleItemPosition;
       //NEGI
-      // updateNavIcons_lxpv(positionToUse);
-      scrollContainer_lxpv(positionToUse, scrollTime);
+      // updateNavIcons(positionToUse);
+      scrollContainer(positionToUse, scrollTime);
       setState((prevState) => ({
         ...prevState,
-        firstVisibleItemPosition_lxpv: firstVisibleItemPosition,
+        firstVisibleItemPosition: firstVisibleItemPosition,
       }));
     },
     [itemsPerPage, numRows]
   );
 
-  const getItemOffsetLeft_lxpv = useCallback(
+  const getItemOffsetLeft = useCallback(
     (
       firstVisibleItemPosition: number,
       smoothScrolling: boolean,
@@ -493,9 +461,9 @@ const ALMPrimeStrip: React.FC<{
     [itemsPerPage, numRows]
   );
 
-  const scrollContainer_lxpv = (positionToUse: number, scrollTime: number) => {
-    if (positionToUse != rollContainer_lxpv.current?.scrollLeft) {
-      rollContainer_lxpv.current?.scrollTo({
+  const scrollContainer = (positionToUse: number, scrollTime: number) => {
+    if (positionToUse != rollContainer.current?.scrollLeft) {
+      rollContainer.current?.scrollTo({
         // top: 100,
         left: positionToUse,
         behavior: "smooth",
@@ -503,31 +471,31 @@ const ALMPrimeStrip: React.FC<{
     }
   };
 
-  const onScroll_lxpv = useCallback(
+  const onScroll = useCallback(
     (event: any) => {
       // console.log(event.target.scrollLeft);
-      if (fetchingData_lxpv) return;
+      if (fetchingData) return;
 
       //NEGI: need tocheck when to call api for next set
       if (
-        (learningObjectList_lxpv.length - (itemsPerPage + 2)) *
+        (learningObjectList.length - (itemsPerPage + 2)) *
           CARD_WIDTH_INCLUDING_PADDING <
         event.target.scrollLeft
       ) {
         fetchMore();
       }
     },
-    [itemsPerPage, learningObjectList_lxpv.length, fetchingData_lxpv]
+    [itemsPerPage, learningObjectList.length, fetchingData]
   );
-  const setNavVisibility_lxpv = (
+  const setNavVisibility = (
     leftNavVisibilityStr: string,
     rightNavVisbilityStr: string,
     rightNavDisabled: boolean,
     loadingItemsNeeded: number
   ): void => {
-    // this.rightArrowVisible_lxpv = rightNavVisbilityStr;
+    // this.rightArrowVisible = rightNavVisbilityStr;
     let rightArrowVisible = rightNavVisbilityStr;
-    // this.rightArrowPseudoVisible_lxpv = true;
+    // this.rightArrowPseudoVisible = true;
     let rightArrowPseudoVisible = true;
 
     if (enableArrows) {
@@ -538,11 +506,11 @@ const ALMPrimeStrip: React.FC<{
     } else {
       rightArrowVisible = "none";
     }
-    // this.rightArrowDisabled_lxpv = rightNavDisabled;
+    // this.rightArrowDisabled = rightNavDisabled;
     let rightArrowDisabled = rightNavDisabled;
 
-    // this.leftArrowVisible_lxpv = leftNavVisibilityStr;
-    // this.leftArrowPseudoVisible_lxpv = true;
+    // this.leftArrowVisible = leftNavVisibilityStr;
+    // this.leftArrowPseudoVisible = true;
     let leftArrowVisible = leftNavVisibilityStr;
     let leftArrowPseudoVisible = true;
     if (enableArrows) {
@@ -553,15 +521,15 @@ const ALMPrimeStrip: React.FC<{
     } else {
       leftArrowVisible = "none";
     }
-    // if (this.loadingElements_lxpv.length != loadingItemsNeeded && loadingItemsNeeded) {
+    // if (this.loadingElements.length != loadingItemsNeeded && loadingItemsNeeded) {
     if (loadingElements.length != loadingItemsNeeded && loadingItemsNeeded) {
-      // this.loadingElements_lxpv = new Array(loadingItemsNeeded).fill({isLoading: true});
-      // this.updateElementsToRender_lxpv();
+      // this.loadingElements = new Array(loadingItemsNeeded).fill({isLoading: true});
+      // this.updateElementsToRender();
       let loadingElements = new Array(loadingItemsNeeded).fill({
         isLoading: true,
       });
       //Negi
-      // updateElementsToRender_lxpv();
+      // updateElementsToRender();
     }
     setState((prevState) => ({
       ...prevState,
@@ -585,7 +553,7 @@ const ALMPrimeStrip: React.FC<{
   //   return getALMConfig()._cardProperties.showActionElement;
   // };
 
-  const containerHeadWithIconsHtml_lxpv = (setCustomNavIconColor: boolean) => {
+  const containerHeadWithIconsHtml = (setCustomNavIconColor: boolean) => {
     let headerStyle: any = {};
     if (heading?.name) {
       headerStyle.padding = `0 ${LEFT_RIGHT_PADDDING}px;`;
@@ -605,20 +573,18 @@ const ALMPrimeStrip: React.FC<{
 
     return (
       <div>
+        {/* NEGI: This is for Search */}
         {heading?.automationid === "primelxp-search" ? (
-          <div className="primelxp-search-field">
+          <div className={styles.searchField}>
             {SEARCH_ICON_SVG()}
             <input
-              className="primelxp-search-input"
+              className={styles.searchInput}
               id="search-input"
               data-automationid="search-input"
               // placeholder={GetTranslation('catalog.search', true)}
               // onInput={onInit}
             />
-            <button
-              className="primelxp-search-clear"
-              onClick={resetSearch_lxpv}
-            >
+            <button className={styles.searchClear} onClick={resetSearch}>
               {/* Negi */}
               {/* {CLOSE_ICON_SVG()} */}
             </button>
@@ -626,42 +592,43 @@ const ALMPrimeStrip: React.FC<{
         ) : null}
         {/* NEGI: Check below commented code */}
         {!setCustomNavIconColor || heading?.name ? (
-          <div className="primelxp-container-header" style={headerStyle}>
-            <div className="primelxp-container-header-left">
+          <div className={styles.stripHeader} style={headerStyle}>
+            <div className={styles.stripHeaderLeft}>
               <h2>
+                {learningObjectList.length}
                 <a
                   href="#"
-                  className={`primelxp-container-name ${heading?.headingClass}`}
+                  className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
-                  // id={PrimeStrip.nameId_lxpv}
+                  // id={PrimeStrip.nameId}
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
-                    // color: GetThemeNeutralColor0(),
                     cursor: heading?.link ? "pointer" : undefined,
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
+                  onClick={(event) => handleLinkClick(event,heading?.link)}
                 />
               </h2>
               {/* //NEGI */}
               {/* {heading?.needPaddedHeading && showViewUpdate
-        ? renderer_lxpv.getTemplateToRender({ paddedHeading: true })
+        ? renderer.getTemplateToRender({ paddedHeading: true })
         : null} */}
             </div>
-            <div className="primelxp-container-header-right">
+            <div className={styles.stripHeaderRight}>
               {heading?.seeAllLink ? (
                 <span
-                  className="primelxp-see-all"
+                  className={styles.seeAll}
                   tabIndex={0}
                   role="button"
-                  // id={`${PrimeStrip.nameId_lxpv}-see-all`}
+                  // id={`${PrimeStrip.nameId}-see-all`}
                   // aria-label={GetTranslation('text.seeAll')}
                 >
                   {/* NEGI */}
                   {/* {GetTranslation('text.seeAll')} */}
                 </span>
               ) : null}
-              {!setCustomNavIconColor ? getNavIcons_lxpv(false) : null}
+              {!setCustomNavIconColor ? getNavIcons(false) : null}
             </div>
           </div>
         ) : null}
@@ -669,18 +636,18 @@ const ALMPrimeStrip: React.FC<{
     );
   };
 
-  const getNavIcons_lxpv = (isCustom: boolean) => {
+  const getNavIcons = (isCustom: boolean) => {
     if (!isCustom) {
       return (
         <div className="primelxp-container-nav-icons">
-          {getNavButtons_lxpv(false)}
+          {getNavButtons(false)}
         </div>
       );
     }
-    return getNavButtons_lxpv(true);
+    return getNavButtons(true);
   };
 
-  const getNavButtons_lxpv = (isCustom: boolean) => {
+  const getNavButtons = (isCustom: boolean) => {
     return (
       <>
         <div
@@ -691,8 +658,8 @@ const ALMPrimeStrip: React.FC<{
           }
         >
           <button
-            id={leftArrowId_lxpv}
-            data-automationid={leftArrowId_lxpv}
+            id={leftArrowId}
+            data-automationid={leftArrowId}
             className={`primelxp-nav-icon ${
               leftArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
             } ${isCustom ? "primelxp-nav-icon-custom" : ""}`}
@@ -704,7 +671,7 @@ const ALMPrimeStrip: React.FC<{
             // aria-label={GetTranslation('text.leftNavigation')}
             aria-disabled={leftArrowPseudoVisible ? "false" : "true"}
             tabIndex={leftArrowPseudoVisible ? 0 : -1}
-            onClick={() => rollAPage_lxpv(false)}
+            onClick={() => rollAPage(false)}
           >
             {LEFT_ARROW_SVG()}
           </button>
@@ -721,8 +688,8 @@ const ALMPrimeStrip: React.FC<{
           }
         >
           <button
-            id={rightArrowId_lxpv}
-            data-automationid={rightArrowId_lxpv}
+            id={rightArrowId}
+            data-automationid={rightArrowId}
             className={`primelxp-nav-icon ${
               rightArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
             } ${rightArrowDisabled ? "primelxp-nav-icon-disabled" : ""} ${
@@ -738,7 +705,7 @@ const ALMPrimeStrip: React.FC<{
             aria-label="text.rightNavigation"
             aria-disabled={rightArrowPseudoVisible ? "false" : "true"}
             tabIndex={rightArrowPseudoVisible ? 0 : -1}
-            onClick={() => rollAPage_lxpv(true)}
+            onClick={() => rollAPage(true)}
           >
             {RIGHT_ARROW_SVG()}
           </button>
@@ -754,71 +721,53 @@ const ALMPrimeStrip: React.FC<{
 
   let removeSpacing = false;
 
-  //NEGI
-  // let setCustomNavIconColor = false;
-  //   let removeSpacing = false;
-  //   if (this.renderer_lxpv.hasCustomCards && this.renderer_lxpv.hasCustomCards()) {
-  //     const customCard = GetPrimeObj()._cardProperties;
-  //     if (!this.heading_lxpv.name) {
-  //       removeSpacing = true;
-  //     }
-  //     if (customCard.navIconColor) {
-  //       setCustomNavIconColor = true;
-  //     }
-  //   }
-  // if (
-  //   learningObjectList_lxpv.length &&
-  //   // hasNoResults &&
-  //   widget.attributes?.stripNum &&
-  //   widget.attributes?.stripNum > 1
-  // ) {
-  //   return null;
-  // }
-
   const getFooterTemplate = useCallback(() => {
     const stripNum = widget.attributes?.stripNum;
-    const maxStripCount = maxStripCount_lxpv;
+    const stipCount = maxStripCount;
     if (
       stripNum &&
-      (stripNum == BASE_AOI_STRIP_COUNT ||
-        (stripNum == 1 && maxStripCount == 1)) &&
+      (stripNum == BASE_AOI_STRIP_COUNT || (stripNum == 1 && stipCount == 1)) &&
       aoiStripCount === 0
     ) {
       return (
         <div id="primelxp-container-footer-strip2">
-          {heading?.showAOIExploreLinks && isSkillInterestViewUpdate_lxpv() ? (
+          {heading?.showAOIExploreLinks && isSkillInterestViewUpdate() ? (
             <span>
               <a
                 href="#"
                 data-automationid="primelxp-view-skills"
-                data-reflink="${GetSkillsPageLink()}?mode=view"
-                className="primelxp-skillLink"
+                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
+                onClick={(event: any) => {
+                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
+                }}
+                className={styles.skillLink}
                 // style="color:${GetThemePrimaryColor()};margin-left:20px;"
               >
-                {/* ${GetTranslation("lo.strip.view")} */}
-                lo.strip.view
+                ${GetTranslation("lo.strip.view")}
               </a>
               /
               <a
                 href="#"
                 data-automationid="primelxp-update-skills"
-                data-reflink="${GetSkillsPageLink()}?mode=update"
-                className="primelxp-skillLink"
+                // data-reflink={`${GetSkillsPageLink()}?mode=update`}
+                onClick={(event: any) => {
+                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
+                }}
+                className={styles.skillLink}
                 // style="color:${GetThemePrimaryColor()};"
               >
-                {/* ${GetTranslation("lo.strip.update")} */}
-                lo.strip.update
+                ${GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (
             ""
           )}
-          {maxStripCount > 2 ? (
-            <div className="primelxp-showmore-button-div">
+          {stipCount > 2 ? (
+            <div className={styles.showMoreButtonDiv}>
               <button
                 id="primelxp-aoi-strip-showmore-button"
                 data-automationid="primelxp-aoi-strip-showmore-button"
-                className="primelxp-showmore-button"
+                className={styles.showMoreButton}
                 // @click="${this.loadMoreAoistrips}"
                 onClick={loadMoreAoiStrips}
               >
@@ -837,44 +786,48 @@ const ALMPrimeStrip: React.FC<{
     if (
       stripNum &&
       stripNum > 2 &&
-      (stripNum == maxStripCount || stripNum == MAX_AOI_STRIP_COUNT) &&
+      (stripNum == stipCount || stripNum == MAX_AOI_STRIP_COUNT) &&
       aoiStripCount &&
       aoiStripCount > 0
     ) {
       return (
         <div className="primelxp-container-footer-strip5">
-          {isSkillInterestViewUpdate_lxpv() ? (
+          {isSkillInterestViewUpdate() ? (
             <span>
               <a
                 href="#"
                 data-automationid="primelxp-view-skills"
-                data-reflink="${GetSkillsPageLink()}?mode=view"
-                className="primelxp-skillLink"
+                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
+                className={styles.skillLink}
+                onClick={(event: any) => {
+                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
+                }}
                 // style="color:${GetThemePrimaryColor()};margin-left:20px;"
               >
-                {/* ${GetTranslation('lo.strip.view')} */}
-                'lo.strip.view'
+                ${GetTranslation('lo.strip.view')}
               </a>
               /
               <a
                 href="#"
                 data-automationid="primelxp-update-skills"
-                data-reflink="${GetSkillsPageLink()}?mode=update"
-                className="primelxp-skillLink"
+                // data-reflink={`${GetSkillsPageLink()}?mode=update`}
+                className={styles.skillLink}
+                onClick={(event: any) => {
+                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
+                }}
                 // style="color:${GetThemePrimaryColor()};"
               >
-                {/* ${GetTranslation('lo.strip.update')} */}
-                'lo.strip.update'
+                ${GetTranslation('lo.strip.update')}
               </a>
             </span>
           ) : (
             ""
           )}
-          <div className="primelxp-showmore-button-div">
+          <div className={styles.showMoreButtonDiv}>
             <button
               id="primelxp-aoi-strip-showmore-button"
               data-automationid="primelxp-aoi-strip-showmore-button"
-              className="primelxp-showmore-button"
+              className={styles.showMoreButton}
               onClick={loadLessAoistrips}
             >
               <span>
@@ -886,10 +839,10 @@ const ALMPrimeStrip: React.FC<{
         </div>
       );
     }
-  }, [maxStripCount_lxpv, heading, aoiStripCount]);
+  }, [maxStripCount, heading, aoiStripCount]);
 
   const loadMoreAoiStrips = useCallback(() => {
-    const stripCount = maxStripCount_lxpv || 0;
+    const stripCount = maxStripCount || 0;
     const eventDetail = {
       maxStripCount: stripCount,
     };
@@ -899,33 +852,32 @@ const ALMPrimeStrip: React.FC<{
       false,
       eventDetail
     );
-  }, [maxStripCount_lxpv]);
+  }, [maxStripCount]);
 
   const loadLessAoistrips = (): void => {
     PrimeDispatchEvent(document, PrimeEvent.HIDE_EXTRA_STRIPS, false);
   };
   return (
     <>
-      {learningObjectList_lxpv.length}
       <section
-        // style="width: ${this.containerWidth_lxpv};${removeLeftMargin ? 'margin-left: 0' : ''}"
+        // style="width: ${this.containerWidth};${removeLeftMargin ? 'margin-left: 0' : ''}"
         style={{
           //might have to change this width to widget's width
-          width: widget?.layoutAttributes?.parentContainerWidth,
+          //width: widget?.layoutAttributes?.parentContainerWidth,
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",
         }}
         role="region"
-        aria-labelledby="${PrimeStrip.nameId_lxpv}"
+        aria-labelledby="${PrimeStrip.nameId}"
       >
-        {containerHeadWithIconsHtml_lxpv(false)}
+        {containerHeadWithIconsHtml(false)}
         <div
-          id={cardContainerId_lxpv}
-          data-automationid={cardContainerId_lxpv}
-          className="primelxp-strip-card-container"
-          ref={rollContainer_lxpv}
-          onScroll={onScroll_lxpv}
-          // style="${removeSpacing ? 'margin : 0px; padding: 0px;' : ''};height: ${this.containerHeight_lxpv}"
+          id={cardContainerId}
+          data-automationid={cardContainerId}
+          className={styles.stripCardContainer}
+          ref={rollContainer}
+          onScroll={onScroll}
+          // style="${removeSpacing ? 'margin : 0px; padding: 0px;' : ''};height: ${this.containerHeight}"
           style={{
             margin: removeSpacing ? "0px" : "",
             padding: removeSpacing ? "0px" : "",
@@ -935,22 +887,10 @@ const ALMPrimeStrip: React.FC<{
           {getRowArrsByPageArr().map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx)
           )}
-          {/* ${rowArrsByPageArr.map((rowArrs, _pageIdx) => this.getPageTemplate_lxpv(rowArrs, _pageIdx))}
-        ${setCustomNavIconColor ? this.getNavIcons_lxpv(true) : ''} */}
         </div>
         {getFooterTemplate()}
       </section>
     </>
-    // <div
-    //   className="primelxp-layout-row"
-    //   style={{
-    //     padding: "30px 28px 50px",
-    //     overflow: "scroll hidden",
-    //     marginBottom: "-30px",
-    //   }}
-    // >
-    //   {/* {widget?.widgetList_lxpv} */}
-    // </div>
   );
 };
 

@@ -4,14 +4,14 @@ import {
   GetPrimeDisableLinks,
   GetPrimeDisableSocialWidgetLink,
   GetPrimeDisableLeaderBoardWidgetLink,
-  IsFlexibleWidth,
 } from './windowWrapper';
 import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
-import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink } from './base/EventHandlingBase';
-import { getALMAccount, getWidgetConfig } from '../global';
+import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
+import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
+import { GetTranslation, GetTranslationReplaced } from '../translationService';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -372,171 +372,6 @@ export const enum PulseEventEnum {
   ON_END = 4,
   ON_LONG_TIMER = 8,
 }
-export class PulseEmitter {
-  private idx_lxpv: number;
-  private impl_lxpv: IPulseEventsImplementer | undefined;
-  private pulseEvents_lxpv: PulseEventEnum;
-  private suppressEndTillAnotherPulse_lxpv!: boolean;
-  private longTimerCount_lxpv = 0;
-  private transientInfo_lxpv: any;
-  private startSent_lxpv = false;
-
-  constructor(
-    // impl: IPulseEventsImplementer,
-    pulseEvents: PulseEventEnum,
-    transientInfo: any,
-    pulseIntervalMs = 1000
-  ) {
-    this.idx_lxpv = GetPrimeWindow().setInterval(() => {
-      this.onTimer_lxpv();
-    }, pulseIntervalMs);
-    // this.impl_lxpv = impl;
-    this.pulseEvents_lxpv = pulseEvents;
-    this.suppressEnd();
-    this.transientInfo_lxpv = transientInfo;
-  }
-  public destroy(): void {
-    clearInterval(this.idx_lxpv);
-    this.idx_lxpv = -1;
-    this.impl_lxpv = <any>null;
-  }
-  /** suppressEndTillAnotherPulse */
-  public suppressEnd(): void {
-    this.suppressEndTillAnotherPulse_lxpv = true;
-  }
-  public transientInfo(): any {
-    return this.transientInfo_lxpv;
-  }
-  private onTimer_lxpv(): void {
-    if (!this.startSent_lxpv) {
-      this.startSent_lxpv = true;
-      this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_START);
-    }
-    // console.log("onTimer");
-    if (this.pulseEvents_lxpv | PulseEventEnum.ON_END) {
-      if (!this.suppressEndTillAnotherPulse_lxpv) {
-        this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_END);
-        this.destroy();
-        return;
-      }
-      this.suppressEndTillAnotherPulse_lxpv = false;
-    }
-
-    this.longTimerCount_lxpv++;
-    if (this.pulseEvents_lxpv | PulseEventEnum.ON_TIMER) {
-      this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_TIMER);
-    }
-
-    if (this.longTimerCount_lxpv == 10) {
-      if (this.pulseEvents_lxpv | PulseEventEnum.ON_LONG_TIMER) {
-        this.impl_lxpv?.onPulseEvent(PulseEventEnum.ON_LONG_TIMER);
-      }
-    }
-  }
-}
-
-export class SmoothScroller {
-  private timeStart_lxpv!: number;
-  private startPosition_lxpv!: number;
-  private endPosition_lxpv!: number;
-  private timeToScrollMs_lxpv!: number;
-  private propToUse_lxpv!: string;
-  private resolveFunc_lxpv: any;
-  private ticking_lxpv = false;
-  private timeEnd_lxpv!: number;
-  private deltaChange_lxpv!: number;
-  private scrollingFunc_lxpv!: (
-    current: number,
-    duration: number,
-    posDelta: number,
-    posStart: number
-  ) => number;
-
-  constructor(private el_lxpv: any) { }
-
-  public scroll(
-    scrollDirection: ScrollDirectionEnum,
-    endPosition: number,
-    timeToScrollMs: number,
-    linearScrolling: boolean
-  ): Promise<unknown> {
-    this.abort();
-    this.endPosition_lxpv = endPosition;
-    this.timeToScrollMs_lxpv = timeToScrollMs;
-    this.timeStart_lxpv = getPerfNow();
-    this.timeEnd_lxpv = this.timeStart_lxpv + timeToScrollMs;
-    switch (scrollDirection) {
-      case ScrollDirectionEnum.LEFT:
-      case ScrollDirectionEnum.RIGHT:
-        this.propToUse_lxpv = 'scrollLeft';
-        break;
-      case ScrollDirectionEnum.TOP:
-      case ScrollDirectionEnum.BOTTOM:
-        this.propToUse_lxpv = 'scrollTop';
-        break;
-    }
-    this.startPosition_lxpv = this.el_lxpv[this.propToUse_lxpv];
-    this.deltaChange_lxpv = endPosition - this.startPosition_lxpv;
-    this.scrollingFunc_lxpv = linearScrolling
-      ? SmoothScroller.linear_lxpv
-      : SmoothScroller.quadratic_lxpv;
-
-    const that = this;
-    this.ticking_lxpv = true;
-    this.scrollIt_lxpv();
-    return new Promise(function (resolve) {
-      that.resolveFunc_lxpv = resolve;
-    });
-  }
-
-  private static linear_lxpv(
-    current: number,
-    duration: number,
-    posDelta: number,
-    posStart: number
-  ) {
-    return (current / duration) * posDelta + posStart;
-  }
-  private static quadratic_lxpv(
-    current: number,
-    duration: number,
-    posDelta: number,
-    posStart: number
-  ) {
-    let r = current / (duration / 2);
-    if (r < 1) {
-      return (posDelta / 2) * r * r + posStart;
-    }
-    r--;
-    return (-posDelta / 2) * (r * (r - 2) - 1) + posStart;
-  }
-  public abort(): void {
-    this.ticking_lxpv = false;
-  }
-  private scrollIt_lxpv() {
-    window.requestAnimationFrame(() => {
-      if (this.ticking_lxpv) {
-        const ticker = getPerfNow();
-        if (this.timeEnd_lxpv > ticker) {
-          const current = ticker - this.timeStart_lxpv;
-          this.el_lxpv[this.propToUse_lxpv] = this.scrollingFunc_lxpv(
-            current,
-            this.timeToScrollMs_lxpv,
-            this.deltaChange_lxpv,
-            this.startPosition_lxpv
-          );
-          //console.log(this.el[this._propToUse], this.endPosition);
-        } else {
-          this.el_lxpv[this.propToUse_lxpv] = this.endPosition_lxpv;
-          this.ticking_lxpv = false;
-          //console.log("done",this.el[this._propToUse], this.endPosition);
-          this.resolveFunc_lxpv();
-        }
-        this.scrollIt_lxpv();
-      }
-    });
-  }
-}
 
 export function LoadScript(
   parentEl: HTMLElement,
@@ -695,6 +530,7 @@ export function getMaxCards(widgetRef: string): number {
   return -1
 }
 
+
 export function getMinCards(widgetRef: string): number {
 
   return 1
@@ -725,8 +561,7 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
   switch (widget.widgetRef) {
     case WidgetType.ADMIN_RECO:
       //Negi
-      // name = GetTranslationReplaced('adminReco', orgName);
-      name = `Recommended by ${orgName}`;
+      name = GetTranslationReplaced('adminReco', orgName);
       automationid = 'primelxp-adminreco';
       link = GetAllCatalogGroupFilterLink();
       if (
@@ -737,25 +572,21 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       }
       break;
     case WidgetType.MYLEARNING:
-      //NEGI
-      // name = GetTranslation('myLearning', true);
-      name = "||MY_LEARNING|| List";
+      name = GetTranslation('myLearning', true);
       link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
       automationid = 'primelxp-mylearning';
       break;
     case WidgetType.BOOKMARKS:
-      //NEGI
-      // name = GetTranslation('myBookmarks', true);
-      name = "Saved By Me";
+      name = GetTranslation('myBookmarks', true);
       link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
       automationid = 'primelxp-myBookmarks';
       break;
     //Negi
     // case WidgetType.SEARCH:
     //   name = query
-    //     ? this.numberOfResults_lxpv
+    //     ? this.numberOfResults
     //       ? GetTranslationsReplaced('numSearchResultMessage', {
-    //         num: this.numberOfResults_lxpv,
+    //         num: this.numberOfResults,
     //         query: query,
     //       })
     //       : GetTranslation('noSearchResultsMessage')
@@ -763,21 +594,18 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
     //   automationid = 'primelxp-search';
     //   break;
     case WidgetType.TRENDING_RECO:
-      // name = GetTranslation('trending');
-      name = "Recommended based on peer activity";
+      name = GetTranslation('trending');
       link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
       automationid = 'primelxp-trending';
       break;
-      // case WidgetType.DISCOVERY_RECO:
-      //   name = GetTranslation('text.trending.in.your.network');
-      //   link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
-      //   automationid = `primelxp-discovery-strip-${name}`;
-      //   break;
+    case WidgetType.DISCOVERY_RECO:
+      name = GetTranslation('text.trending.in.your.network');
+      link = `${GetCatalogPageLink()}?selectedSortOption=-date`;
+      automationid = `primelxp-discovery-strip-${name}`;
+      break;
     case WidgetType.AOI_RECO:
       //Negi
-      // name = GetTranslation('yourInterest');
-      name = "Recommended based on your areas of interest";
-
+      name = GetTranslation('yourInterest');
       const stripNum = widget.attributes?.stripNum;
       if (widget.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && extraDetails && extraDetails.skillName) {
         name += ' - ' + extraDetails.skillName;
@@ -792,16 +620,16 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       }
       automationid = stripNum ? AOI_STRIP + '-' + stripNum : AOI_STRIP;
       break;
-      // case WidgetType.CATALOG:
-      //   name = this.widget_lxpv.attributes!.heading || '';
-      //   const sortToUse = this.widget_lxpv.attributes?.sort || 'name';
-      //   if (sortToUse == 'progress') {
-      //     link = `${GetCatalogPageLink()}`;
-      //   } else {
-      //     link = `${GetCatalogPageLink()}?selectedSortOption=${sortToUse}`;
-      //   }
-      //   automationid = 'primelxp-catalog';
-      //   break;
+    case WidgetType.CATALOG:
+      name = widget.attributes!.heading || '';
+      const sortToUse = widget.attributes?.sort || 'name';
+      if (sortToUse == 'progress') {
+        link = `${GetCatalogPageLink()}`;
+      } else {
+        link = `${GetCatalogPageLink()}?selectedSortOption=${sortToUse}`;
+      }
+      automationid = 'primelxp-catalog';
+      break;
     case WidgetType.RECOMMENDATIONS_STRIP:
       name = widget.attributes!.heading || '';
       headerAriaLabel = widget.attributes?.headerAriaLabel || '';
@@ -811,14 +639,14 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
         !account.prlCriteria.enabled
       ) {
         seeAllLink = '';
-        // widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
-        //   !GetPrimeObj().commonConfig.isMobile &&
-        //   GetPrimeAccount().exploreSkills
-        //   ? (this.showAOIExploreLinks_lxpv = true)
-        //   : (this.showAOIExploreLinks_lxpv = false);
+        widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
+          !getWidgetConfig()?.isMobile &&
+          account?.exploreSkills
+          ? (showAOIExploreLinks = true)
+          : (showAOIExploreLinks = false);
       } else {
         seeAllLink = link;
-        // this.showAOIExploreLinks_lxpv = false;
+        // this.showAOIExploreLinks = false;
       }
 
       needPaddedHeading = true;
@@ -826,7 +654,7 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       automationid = `primelxp-recommendation-strip-${name}`;
       break;
   }
-  // this.widgetName_lxpv = name;
+  // this.widgetName = name;
   return {
     name,
     link,
@@ -1032,7 +860,7 @@ export function isPrimeLearningObject(object: PrimeLearningObject): object is Pr
 }
 
 
-export function isSkillInterestViewUpdate_lxpv(): boolean {
+export function isSkillInterestViewUpdate(): boolean {
   return !getWidgetConfig()?.hideSkillInterestViewUpdate;
 }
 
@@ -1085,4 +913,13 @@ export async function ApplyInjectables(
     }
   }
   return Promise.resolve(currentThemeData);
+}
+
+
+
+export const handleLinkClick = (event: any, link?: string) => {
+  event && event.stopPropagation();
+  if (link) {
+    SendLinkEvent(link);
+  }
 }

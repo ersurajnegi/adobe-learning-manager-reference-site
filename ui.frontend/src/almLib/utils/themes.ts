@@ -1,7 +1,7 @@
 import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import { AddStyleToHead } from "./widgets/base/PrimeBaseUtils";
-import { CardProperties, IThemeData } from "./widgets/common";
+import { CARD_HEIGHT_UPDATED, CardProperties, IThemeData } from "./widgets/common";
 import { GetTrimmedValues } from "./widgets/utils";
 
 export const defaultTheme = [
@@ -182,27 +182,27 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   const config = getALMConfig()
   config.themeData = theme;
   config._cardProperties = GetCardProperties();
-  // GetPrimeObj()._dummyThemes = theme; //used only for debugging purposes
   InitFromPrimeTheme();
-  cssVariablesFromThems(theme);
+  intiCssVariablesFromThems(theme);
+  setCssVariable("--prime-card-height", config._cardProperties.height + 'px');
 }
-const setColor = (attribute: string, color: string) => {
+const setCssVariable = (attribute: string, color: string) => {
   document.documentElement.style.setProperty(attribute, color);
 };
-function cssVariablesFromThems(theme: PrimeTheme) {
+function intiCssVariablesFromThems(theme: PrimeTheme) {
   const { neutralColors, brandColor, primaryColor, secondaryColor, tileColors, sidebarColor, sidebarIconColor } = theme;
 
-  setColor("--prime-color-primary", primaryColor);
-  setColor("--prime-icon-color", sidebarIconColor);
-  setColor("--prime-brand-color", brandColor);
-  setColor("--prime-color-secondary", secondaryColor);
-  setColor("--prime-color-sidebarColor", sidebarColor);
+  setCssVariable("--prime-color-primary", primaryColor);
+  setCssVariable("--prime-icon-color", sidebarIconColor);
+  setCssVariable("--prime-brand-color", brandColor);
+  setCssVariable("--prime-color-secondary", secondaryColor);
+  setCssVariable("--prime-color-sidebarColor", sidebarColor);
 
   neutralColors.forEach((color, index) => {
-    setColor(`${"--prime-color-nc"}${index + 1}`, color);
+    setCssVariable(`${"--prime-color-nc"}${index + 1}`, color);
   });
   tileColors.forEach((color, index) => {
-    setColor(`${"--prime-tile-"}${index + 1}`, color);
+    setCssVariable(`${"--prime-tile-"}${index + 1}`, color);
   });
 
 }
@@ -227,9 +227,9 @@ export function InitFromPrimeTheme() {
 //   const primaryColor = themesData.widgetPrimaryColor;
 //   const sidebarIconColor = themesData.sidebarIconColor;
 //   const brandColor = themesData.brandColor;
-//   setColor("--prime-color-primary", primaryColor);
-//   setColor("--prime-icon-color", sidebarIconColor);
-//   setColor("--prime-brand-color", brandColor);
+//   setCssVariable("--prime-color-primary", primaryColor);
+//   setCssVariable("--prime-icon-color", sidebarIconColor);
+//   setCssVariable("--prime-brand-color", brandColor);
 // };
 function GetCardProperties(): CardProperties {
   if (theme && theme.themeOverrides.cardLayout) {
@@ -244,7 +244,7 @@ function GetCardProperties(): CardProperties {
     }
   }
   return {
-    height: 320,
+    height: CARD_HEIGHT_UPDATED,
     showActionElement: true,
     cardLoadingImage: CARD_LOADING_SVG(),
   } as CardProperties;

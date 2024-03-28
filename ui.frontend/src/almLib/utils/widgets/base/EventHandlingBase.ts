@@ -1,11 +1,11 @@
+import { PrimeUser } from '../../../models';
+import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
 import {
   GetPrimeHostName,
   GetPrimeAuth,
   GetPrimeWindow,
-  GetPrimeEmitEventLinks,
-  ShouldEmitEventLinks,
 } from '../windowWrapper';
 
 let _parentWindow: Window;
@@ -86,56 +86,57 @@ function addToPrimeLinksMap(primeLink: PrimeLink): string {
   return primeLink.refLink_lxpv;
 }
 
-export function SetUpLinkHooks(parentWindow: Window, widgetParentEl: Element) {
-  _parentWindow = parentWindow;
-  _widgetParentEl = widgetParentEl;
+// export function SetUpLinkHooks(parentWindow: Window, widgetParentEl: Element) {
+//   _parentWindow = parentWindow;
+//   _widgetParentEl = widgetParentEl;
 
-  _widgetParentEl.addEventListener('click', onLinkClick);
-}
-
-// export function SendLinkEvent(refLink_lxpv: string | null) {
-//   if (refLink_lxpv) {
-//     const url = new URL(refLink_lxpv);
-//     const primeLink = __primeLinks[url.protocol + url.pathname];
-//     const searchParams = url.searchParams;
-//     const keys = new Set(searchParams.keys());
-//     keys.add('accountId');
-//     keys.add('userId');
-//     // let values = [...searchParams.values()];
-//     //Negi: changed it
-//     let values = Array.from(searchParams.values())
-//     for (let ii = 0; ii < values.length; ++ii) {
-//       values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
-//     }
-//     values.push(GetPrimeAccount().id);
-//     values.push(GetPrimeUser().id);
-
-//     // Have to encode the values because the desktopLink_lxpv is encoded
-//     values = values.map(v => encodeURIComponent(v));
-
-//     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
-//     // if(!PrimeLink || url.hash || !AreSetsEqual(keys, PrimeLink._PrimeLinkParams!)) {
-//     //     throw new Error("unknown link or incorrect params" + refLink_lxpv);
-//     // }
-
-//     //send to parent window
-//     if (ShouldEmitEventLinks()) {
-//       SendMessageToParent(
-//         { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
-//         GetPrimeEmitEventLinks()
-//       );
-//     } else {
-//       window.location.href = GetPrimeHostName() + interpolatedPath;
-//     }
-//   }
+//   _widgetParentEl.addEventListener('click', onLinkClick);
 // }
+
+export async function SendLinkEvent(refLink_lxpv: string | null) {
+  if (refLink_lxpv) {
+    const url = new URL(refLink_lxpv);
+    const primeLink = __primeLinks[url.protocol + url.pathname];
+    const searchParams = url.searchParams;
+    const keys = new Set(searchParams.keys());
+    keys.add('accountId');
+    keys.add('userId');
+    // let values = [...searchParams.values()];
+    //Negi: changed it
+    let values = Array.from(searchParams.values())
+    for (let ii = 0; ii < values.length; ++ii) {
+      values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
+    }
+    const userResponse = await getALMUser();
+    values.push(userResponse?.user?.account.id!);
+    values.push(userResponse?.user.id!);
+
+    // Have to encode the values because the desktopLink_lxpv is encoded
+    values = values.map(v => encodeURIComponent(v));
+
+    const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
+
+    //send to parent window
+    if (ShouldEmitEventLinks()) {
+      SendMessageToParent(
+        { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
+        GetPrimeEmitEventLinks()
+      );
+    }
+    // else {
+    //   //NEGI: Handle redirections here.
+    //   window.location.href = GetPrimeHostName() + interpolatedPath;
+    // }
+  }
+}
 export function SendMessageToParent(msg: any, target: string) {
   //TODO:r do we have to secure it?
-  let wndToUse = _parentWindow;
-  if (target == 'top') {
-    wndToUse = GetPrimeWindow().top;
-  }
+  let wndToUse = getWindowObject();
+  // if (target == 'top') {
+  //   wndToUse = wndToUse.top;
+  // }
   if (wndToUse) {
+    console.log('sending message', msg);
     wndToUse.postMessage(msg, '*');
   } else {
     console.log('cant send message', msg);

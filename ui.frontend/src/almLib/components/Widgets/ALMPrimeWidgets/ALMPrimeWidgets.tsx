@@ -58,29 +58,6 @@ import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
 import { getALMUser, getWidgetConfig } from "../../../utils/global";
 
-// interface WidgetSizeDetails {
-//   widget_lxpv: Widget;
-//   cardSize_lxpv: number;
-//   minSize_lxpv: number;
-//   maxSize_lxpv: number;
-//   isFlexible_lxpv: boolean;
-//   needTopPaddingWhenFullRow_lxpv: boolean;
-//   isPreferred_lxpv: boolean;
-// }
-// interface WidgetRowAndSize {
-//   widgetList_lxpv: Widget[];
-//   widgetSizeDetailsArr_lxpv: WidgetSizeDetails[];
-//   cardSizes_lxpv: number[];
-//   minCardSizes_lxpv?: number[];
-//   maxCardSizes_lxpv?: number[];
-//   flexibleWidgetIds_lxpv?: number[];
-//   preferredWidgetIds_lxpv?: number[];
-// }
-// const MIN_LEFT_RIGHT_BOX_PADDING = 5;
-// const topRowPadding = 30;
-// const RECOMMENDATIONS_WIDGET_REF = "com.adobe.captivateprime.recommendations";
-// let parentWindow: Window = window;
-
 export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
 const MYINTEREST_RECO_WIDGET_REF =
   "com.adobe.captivateprime.lostrip.myinterest";
@@ -432,48 +409,19 @@ const ALMPrimeWidgets: React.FC<{
 
   console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
   return (
-    <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
-        {initDone_lxpv && (
+    <>
+      {initDone_lxpv && (
+        <div className={styles.container}>
           <ALMSimpleRowLayoutEngine
             config={finalLayoutConfig}
             doRefresh={doRefresh}
             aoiStripCount={extraStripList_lxpv.length}
           />
-        )}
-      </Provider>
-    </ALMErrorBoundary>
+        </div>
+      )}
+    </>
   );
 };
 
 export default ALMPrimeWidgets;
 
-// const ParentContainer = function (props: any) {
-//   const { parentContainerWidth } = props.widget;
-//   useEffect(() => {
-//     console.log("ParentContainer");
-//   }, []);
-//   return (
-//     <div className="primelxp-container" style={{ width: parentContainerWidth }}>
-//       {props.widget.widgets.map((widget: any, index: number) => {
-//         return <Child widget={widget} key={index} />;
-//       })}
-//     </div>
-//   );
-// };
-
-// const Child = function (props: any) {
-//   const { layoutAttributes } = props.widget;
-//   const { widget } = props;
-//   useEffect(() => {
-//     console.log("Child");
-//   }, []);
-//   console.log("rendering child  ");
-//   return (
-//     <div style={{ width: layoutAttributes.width }} className="child">
-//       <section className="primelxp-widget">
-//         {widget.widgetRef} : {layoutAttributes?.width}
-//       </section>
-//     </div>
-//   );
-// };

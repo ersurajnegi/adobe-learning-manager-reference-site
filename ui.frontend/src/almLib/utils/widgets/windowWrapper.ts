@@ -82,15 +82,15 @@ export function GetPrimeContentsHostName(): string {
   // return prime.commonConfig._contentsHostName;
   return "https://localhost:8080/";
 }
-export function GetPrimeEmitEventLinks(): string {
-  return <string>GetPrimeObj().commonConfig.emitPageLinkEvents;
-}
-export function ShouldEmitEventLinks(): boolean {
-  return GetPrimeObj().commonConfig.emitPageLinkEvents !== 'false';
-}
-export function IsFlexibleWidth(): boolean {
-  return getWidgetConfig()?.fixedWidth || false;
-}
+// export function GetPrimeEmitEventLinks(): string {
+//   return <string>GetPrimeObj().commonConfig.emitPageLinkEvents;
+// }
+// export function ShouldEmitEventLinks(): boolean {
+//   return GetPrimeObj().commonConfig.emitPageLinkEvents !== 'false';
+// }
+// export function IsFlexibleWidth(): boolean {
+//   return getWidgetConfig()?.fixedWidth || false;
+// }
 
 export function WinInit(configObj: any): void {
   if (

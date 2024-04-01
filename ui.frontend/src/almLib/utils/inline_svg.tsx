@@ -895,8 +895,8 @@ export function Warning_ICON() {
 export function CARD_LOADING_SVG() {
   return (
     <svg
-      width="100px"
-      height="110px"
+      width="284px"
+      height="304px"
       viewBox="0 0 100 110"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -1293,3 +1293,20 @@ export function DOWN_ARROW_FILLED() {
     </svg>
   );
 }
+
+export function ADD_BUTTON_SVG() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M8 0a8 8 0 100 16A8 8 0 008 0zm5 8.5a.5.5 0 01-.5.5H9v3.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V9H3.5a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5H7V3.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5V7h3.5a.5.5 0 01.5.5v1z"
+        fill-rule="nonzero"
+      />
+    </svg>
+  );
+}
+

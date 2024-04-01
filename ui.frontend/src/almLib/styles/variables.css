@@ -41,13 +41,13 @@ governing permissions and limitations under the License.
   --prime-font-size-24: 24px;
   --prime-font-size-28: 28px;
 
-  --prime-font-weight-400: 400;
-
+  
   --prime-color-primary: #0265dc;
-
+  
+  --prime-font-weight-400: 400;
   --prime-font-weight-600: 600;
   --prime-font-weight-700: 700;
-
+  
   --prime-container-max-width-mobile: 100%;
   --prime-container-max-width-tablet: 930px;
   --prime-container-max-width-desktop: 1084px;

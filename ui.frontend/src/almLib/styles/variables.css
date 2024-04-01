@@ -42,7 +42,7 @@ governing permissions and limitations under the License.
 
   --prime-font-weight-400: 400;
 
-  --prime-color-primary: #306eb5;
+  --prime-color-primary: #0265DC;
 
   --prime-font-weight-600: 600;
   --prime-font-weight-700: 700;
@@ -53,10 +53,11 @@ governing permissions and limitations under the License.
   --prime-container-max-width-above-desktop: 1084px;
   --prime-container-width: 90%;
 
-  --prime-font-family:"source-sans-pro";
+  --prime-card-neutral-color: #909090;
+  --prime-font-family:"adobe-clean";
 }
 
 body {
   margin: 0;
-  font-family: "source-sans-pro" !important;
+  font-family: var(--prime-font-family) !important;
 }

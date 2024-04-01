@@ -1,4 +1,8 @@
-import { PrimeThemeData } from "./global";
+import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
+import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
+import { AddStyleToHead } from "./widgets/base/PrimeBaseUtils";
+import { CARD_HEIGHT_UPDATED, CARD_WIDTH_UPDATED, CardProperties, IThemeData } from "./widgets/common";
+import { GetTrimmedValues } from "./widgets/utils";
 
 export const defaultTheme = [
   "#455d88",
@@ -90,15 +94,161 @@ export const themesMap: { [key: string]: Array<string> } = {
   ],
 };
 
-const setColor = (attribute: string, color: string) => {
+
+
+
+let theme: PrimeTheme;
+const primeThemesMap: { [key: string]: PrimeThemeColors } = {
+  Autumn: {
+    backgroundColor: '#454545',
+    color: '#c7c7c7',
+    subtleText: '#8f8f8f',
+    textAreaBorder: '#787878',
+    textAreaBackground: '#161616',
+  },
+  Carnival: {
+    backgroundColor: '#f5f5f5',
+    color: '#4a4a4a',
+    subtleText: '#939393',
+    textAreaBorder: '#bcbcbc',
+    textAreaBackground: '#fff',
+  },
+  'Prime Default': {
+    backgroundColor: '#292929',
+    color: '#bfbfbf',
+    subtleText: '#7f7f7f',
+    textAreaBorder: '#565656',
+    textAreaBackground: '#161616',
+  },
+  Pebbles: {
+    backgroundColor: '#454545',
+    color: '#c7c7c7',
+    subtleText: '#8f8f8f',
+    textAreaBorder: '#787878',
+    textAreaBackground: '#161616',
+  },
+  'Winter Sky': {
+    backgroundColor: '#f5f5f5',
+    color: '#4A4A4A',
+    subtleText: '#939393',
+    textAreaBorder: '#bcbcbc',
+    textAreaBackground: '#fff',
+  },
+  Vivid: {
+    backgroundColor: '#232323',
+    color: '#ECECEC',
+    subtleText: '#ECECEC',
+    textAreaBorder: '#707070',
+    textAreaBackground: '#161616',
+  },
+};
+export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeData): void {
+  themeDataOverrides = themeDataOverrides || {};
+  const themeData: PrimeThemeData = JSON.parse(themeDataStr);
+  const tileColors =
+    themeDataOverrides.tileColors || themesMap[themeData.name] || themesMap['Prime Default'];
+  const primeThemeColors = primeThemesMap[themeData.name] || primeThemesMap['Prime Default'];
+
+  const primaryColor = themeDataOverrides.primaryColor || themeData.widgetPrimaryColor || '#0265DC';
+  const secondaryColor =
+    themeDataOverrides.secondaryColor || themeData.sidebarIconColor || '#0091ff';
+  let neutralColors =
+    themeData && themeData.name == 'Vivid'
+      ? ['#2a2b2c', '#757575', '#757575', '#ededed', '#ffffff']
+      : ['#2e2f30', '#858585', '#d6d6d6', '#ededed', '#ffffff'];
+  let backgroundColor = '#efefef';
+  const darkMode = themeDataOverrides.darkMode || false;
+  if (darkMode) {
+    neutralColors = ['#ffffff', '#e9e9e9', '#c9c9c9', '#8e8e8e', '#2e2f30'];
+    backgroundColor = '#000000';
+  }
+  if (themeDataOverrides.background) {
+    document.body.style.background = themeDataOverrides.background;
+  } else {
+    document.body.style.backgroundColor = backgroundColor;
+  }
+  theme = {
+    name: themeData.name,
+    tileColors,
+    primaryColor,
+    secondaryColor,
+    neutralColors,
+    themeOverrides: themeDataOverrides,
+    primeThemeColors,
+    sidebarColor: themeData.sidebarColor,
+    sidebarIconColor: themeData.sidebarIconColor,
+    brandColor: themeData.brandColor
+  };
+  const config = getALMConfig()
+  config.themeData = theme;
+  config._cardProperties = GetCardProperties();
+  InitFromPrimeTheme();
+  intiCssVariablesFromThems(theme);
+  setCssVariable("--prime-card-height", config._cardProperties.height + 'px');
+  setCssVariable("--prime-card-width", config._cardProperties.width + 'px');
+}
+const setCssVariable = (attribute: string, color: string) => {
   document.documentElement.style.setProperty(attribute, color);
 };
+function intiCssVariablesFromThems(theme: PrimeTheme) {
+  const { neutralColors, brandColor, primaryColor, secondaryColor, tileColors, sidebarColor, sidebarIconColor } = theme;
 
-export const setThemeVariables = (themesData: PrimeThemeData) => {
-  const primaryColor = themesData.widgetPrimaryColor;
-  const sidebarIconColor = themesData.sidebarIconColor;
-  const brandColor = themesData.brandColor;
-  setColor("--prime-color-primary", primaryColor);
-  setColor("--prime-icon-color", sidebarIconColor);
-  setColor("--prime-brand-color", brandColor);
-};
+  setCssVariable("--prime-color-primary", primaryColor);
+  setCssVariable("--prime-icon-color", sidebarIconColor);
+  setCssVariable("--prime-brand-color", brandColor);
+  setCssVariable("--prime-color-secondary", secondaryColor);
+  setCssVariable("--prime-color-sidebarColor", sidebarColor);
+
+  neutralColors.forEach((color, index) => {
+    setCssVariable(`${"--prime-color-nc"}${index + 1}`, color);
+  });
+  tileColors.forEach((color, index) => {
+    setCssVariable(`${"--prime-tile-"}${index + 1}`, color);
+  });
+
+}
+export function InitFromPrimeTheme() {
+  theme = getALMConfig().themeData;
+  if (theme.themeOverrides.globalCssText) {
+    AddStyleToHead(theme.themeOverrides.globalCssText, 'global');
+  }
+  let fontNames = theme.themeOverrides.fontNames;
+  if (fontNames) {
+    if (!Array.isArray(fontNames)) {
+      fontNames = GetTrimmedValues(fontNames);
+    } else {
+      fontNames = fontNames[0];
+    }
+  }
+  theme.themeOverrides.fontNames = fontNames || 'adobe-clean';
+  theme.themeOverrides.componentCssText = theme.themeOverrides.componentCssText || {};
+}
+
+// export const setThemeVariables = (themesData: PrimeThemeData) => {
+//   const primaryColor = themesData.widgetPrimaryColor;
+//   const sidebarIconColor = themesData.sidebarIconColor;
+//   const brandColor = themesData.brandColor;
+//   setCssVariable("--prime-color-primary", primaryColor);
+//   setCssVariable("--prime-icon-color", sidebarIconColor);
+//   setCssVariable("--prime-brand-color", brandColor);
+// };
+function GetCardProperties(): CardProperties {
+  if (theme && theme.themeOverrides.cardLayout) {
+    const cardLayout = theme.themeOverrides.cardLayout;
+    if (cardLayout.cardLayoutName == 'compact') {
+      return {
+        height: 110,
+        showActionElement: false,
+        cardLoadingImage: CUSTOM_CARD_LOADING_SVG(),
+        width: CARD_WIDTH_UPDATED,
+        ...cardLayout,
+      } as CardProperties;
+    }
+  }
+  return {
+    height: CARD_HEIGHT_UPDATED,
+    width: CARD_WIDTH_UPDATED,
+    showActionElement: true,
+    cardLoadingImage: CARD_LOADING_SVG(),
+  } as CardProperties;
+}

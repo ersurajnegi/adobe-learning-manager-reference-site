@@ -50,10 +50,12 @@
       class BrowserPersistence {
         constructor() {
           this.key = "ALM_BROWSER_PERSISTENCE";
-          if('sessionStorage' in window){
-            this.storage = new NamespacedSessionStorage(sessionStorage, this.key);
+          if ("sessionStorage" in window) {
+            this.storage = new NamespacedSessionStorage(
+              sessionStorage,
+              this.key
+            );
           }
-          
         }
         _getKey(key) {
           return `${this.key}__${key}`;
@@ -66,7 +68,7 @@
           } catch (error) {
             item = window[this._getKey(name)] || null;
           }
-          
+
           if (!item) {
             return undefined;
           }
@@ -81,17 +83,16 @@
         }
         setItem(name, value, ttl) {
           const timeStored = Date.now();
-          const valueToStore =  JSON.stringify({
-              value: JSON.stringify(value),
-              timeStored,
-              ttl,
-            })
-            try {
-              this.storage.setItem(name, valueToStore);
-            } catch (error) {
-              window[this._getKey(name)] = valueToStore;
-            }
-          
+          const valueToStore = JSON.stringify({
+            value: JSON.stringify(value),
+            timeStored,
+            ttl,
+          });
+          try {
+            this.storage.setItem(name, valueToStore);
+          } catch (error) {
+            window[this._getKey(name)] = valueToStore;
+          }
         }
         removeItem(name) {
           try {
@@ -99,17 +100,110 @@
           } catch (error) {
             window[this._getKey(name)] = null;
           }
-          
         }
       }
     </script>
     <script>
+      // console.log("HELLO")
+      const pageSetting = {
+        widgetRef: "com.adobe.captivateprime.layout",
+        attributes: {
+          widgetOverrides: {
+            ["com.adobe.captivateprime.masthead"]: {
+              size: "small",
+            },
+            ["com.adobe.captivateprime.compliance"]:{
+              size: "medium",
+            }
+          },
+          layoutConfig: JSON.stringify({
+            layoutMode: "row",
+            widgets: [
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.masthead",
+                  attributes: {
+                    size: "large",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
+                },
+              ],
+              [
+               
+                {
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.compliance",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 2,
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
+                  attributes: {
+                    view: "individual",
+                    stripNum: 1,
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
+                  attributes: {
+                    view: "individual",
+                    stripNum: 2,
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.trending",
+                  attributes: {
+                    numStrips: 2,
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.footer",
+                },
+              ],
+            ],
+          }),
+        },
+      };
       const ALMConfig = {
         almBaseURL: "https://captivateprimestage1.adobe.com",
         primeApiURL: "https://captivateprimestage1.adobe.com/primeapi/v2/",
         locale: "en-US",
         cdnBaseUrl: "https://cpcontentsdev.adobe.com",
-        usageType: "aem-commerce",
+        usageType: "aem-sites",
         accountData: "{}",
         esBaseUrl:
           "https://primeapps-stage.adobe.com/almsearch/api/v1/stage1/7319/237fa1c8-591f-4904-aa6f-07578c3be5a2",
@@ -129,6 +223,35 @@
         commerceSignInPath: "signIn",
         commerceURL: "xxxx",
         commerceStoreName: "xxx",
+        accessToken: "XXXXXX",
+        widgetConfig: {
+          // displayType:'DESKTOP_HOME_PG',
+          pageSetting: pageSetting,
+          emitPageClickEvents: true,
+          customizationUrl: "",
+        },
+        theme: {
+            primaryColor: "#2676ff",
+            secondaryColor: "#0091ff",
+            background: "#efefef",
+            darkMode: false,
+            customization: `{
+            "cardLayout": {
+                "cardLayoutName": "Custom1",
+                "cardPrimaryColor": "#376BA4",
+                "cardSecondaryColor": "#F98EB0",
+                "startedStateTextColor": "#ffffff",
+                "continueStateTextColor": "#ffffff",
+                "revisitStateTextColor": "#ffffff",
+                "startedStateColor": "#a0a0a0",
+                "continueStateColor": "#f9a122",
+                "revisitedStateColor": "#7fbc64",
+                "textPrimaryColor": "#ffffff",
+                "textSecondaryColor": "#d93f3f",
+                "navIconColor": "#a0a0a0"
+          }}`,
+            //customization: `{"globalCssText":"@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","fontNames": "Grandstander","cardLayout": {"cardLayoutName": "Custom1","cardPrimaryColor": "#376BA4","cardSecondaryColor": "#F98EB0","startedStateTextColor": "#ffffff","continueStateTextColor": "#ffffff","revisitStateTextColor": "#ffffff","startedStateColor": "#a0a0a0","continueStateColor": "#f9a122","revisitedStateColor": "#7fbc64","textPrimaryColor": "#ffffff","textSecondaryColor": "#d93f3f","navIconColor": "#a0a0a0"}}`,
+          },
       };
 
       const isPrimeUserLoggedIn = () => {
@@ -136,7 +259,7 @@
       };
 
       const getAccessToken = () => {
-        return "XXXXXX";
+        return "9c1ebf48ee69861c8650304f377d703b";
         // return "b9e1945a881994633176fbce2c67db30";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
@@ -154,7 +277,7 @@
 
       const navigateToTrainingOverviewPage = (
         trainingId,
-        trainingInstanceId = "",
+        trainingInstanceId = ""
       ) => {
         let { trainingOverviewPath } = getALMConfig();
         trainingOverviewPath = getUrl(trainingOverviewPath, {
@@ -168,9 +291,7 @@
         window.location = trainingOverviewPath;
       };
 
-      const navigateToInstancePage = (
-        trainingId,
-      ) => {
+      const navigateToInstancePage = (trainingId) => {
         let { instancePath } = getALMConfig();
         let url = getUrl(instancePath, { trainingId: trainingId });
         window.location = url;
@@ -187,7 +308,12 @@
         let { badgesPath } = getALMConfig();
         let url = getUrl(badgesPath);
         window.location = url;
-      }
+      };
+
+      const navigateToCatalogPage = () => {
+        let { catalogPath } = getALMConfig();
+        window.location = catalogPath;
+      };
 
       const getUrlWithQueryParams = (urlStr, params) => {
         const url = new URL(urlStr);
@@ -204,7 +330,7 @@
         return urlStr;
       };
 
-      async function getALMUser() {
+      async function getALMUser(displayType) {
         if (!window.ALM.isPrimeUserLoggedIn()) {
           window.ALM.storage.removeItem("user");
           return;
@@ -216,7 +342,10 @@
         }
         console.log("Fetch user");
         const primeApiURL = window.ALM.ALMConfig.primeApiURL;
-        const userUrl = `${primeApiURL}/user?include=account&enforcedFields[account]=extensions`;
+        let userUrl = `${primeApiURL}/user?include=account&enforcedFields[account]=extensions`;
+        if(displayType){
+          userUrl = `${userUrl}&filter.displayType=${displayType}`;
+        }
         const headers = {
           Accept: "application/vnd.api+json",
           Authorization: `oauth ${getAccessToken()}`,
@@ -232,6 +361,7 @@
             const userStr = JSON.stringify(user);
             console.log("set user");
             window.ALM.storage.setItem("user", userStr, 1800);
+
             return userStr;
           } else {
             console.error("User call failed!!");
@@ -321,6 +451,11 @@
         console.log("login to prime");
       }
 
+      // const PRIME_USAGE_TYPE = "aem-sites";
+      // const ES_USAGE_TYPE = "aem-es";
+      // const COMMERCE_USAGE_TYPE = "aem-commerce";
+      // const DEFAULT_USAGE = "aem-default";
+      // const CURRENT_USAGE_TYPE = DEFAULT_USAGE;
       function handleLogIn() {
         let { commerceSignInPath } = getALMConfig();
         window.location.pathname = commerceSignInPath;
@@ -355,11 +490,11 @@
         window.ALM.storage.removeItem("COMMERCE_FILTERS");
       }
 
-      function isExtensionAllowed(extension){
-       return Boolean(extension)
-      //  return extension && extension.launchType === "IN_APP"
+      function isExtensionAllowed(extension) {
+        return Boolean(extension);
+        //  return extension && extension.launchType === "IN_APP"
       }
-
+      // console.log("HELLOP")
       window.ALM = window.ALM || {};
       window.ALM.ALMConfig = ALMConfig; //window.ALM.ALMConfig || primeConfig;
       window.ALM.getALMConfig = getALMConfig;
@@ -370,6 +505,7 @@
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
       window.ALM.navigateToBadgesPage = navigateToBadgesPage;
+      window.ALM.navigateToCatalogPage = navigateToCatalogPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;
       window.ALM.getCommerceToken = getCommerceToken;
@@ -386,6 +522,7 @@
       // if (isPrimeUserLoggedIn()) {
       //   getALMUser();
       // }
+      window.isLocal = true;
     </script>
     <title>React App</title>
   </head>
@@ -393,9 +530,10 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
     <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
-    <div
+    <!-- <div
     class="catalog__container"
     data-show-filters="true"
+    data-test="1"
     data-show-search="true"
     data-catalogs="true"
     data-lo-types="true"
@@ -408,9 +546,8 @@
     data-tag-name="true"
     data-skill-level="true"
     data-cities="true"
-  ></div>
+  ></div> -->
 
-  
     <!-- <div class="badges__container"></div>
     <div class="author__container"></div> -->
 
@@ -427,7 +564,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-     
+    <div class="prime-widgets__container"></div>
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->
@@ -436,6 +573,10 @@
     <!-- <div class="notification__container"></div> -->
     <!--/* <div class="boards__container"></div> */-->
     <!--/* <div id="root1"></div> */-->
+
+    <!-- <div class="calendar_widget_container"></div> -->
+    <!-- <div class="compliance__widget__container"></div> -->
+
     <!--
      This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
@@ -443,6 +584,6 @@
       The build step will place the bundled scripts into the <body> tag.
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
-    --> 
+    -->
   </body>
 </html>

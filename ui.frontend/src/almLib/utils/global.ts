@@ -11,15 +11,37 @@ governing permissions and limitations under the License.
 */
 
 import { PrimeAccount, PrimeExtension, PrimeLearningObject, PrimeLearningObjectResource } from "../models/PrimeModels";
-import { JsonApiParse } from "./jsonAPIAdapter";
 import { RestAdapter } from "./restAdapter";
 import { convertToLearnerDesktopParams } from "./urlConv";
-import { setThemeVariables } from "./themes";
+import { InitThemeData } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import { AUTUMN_THEME, CARNIVAL_THEME, DEFAULT_THEME, PEBBLES_THEME, VIVID_THEME, WINTER_SKY_THEME } from "./constants";
+import { CardProperties, IThemeData, Widget } from "./widgets/common";
+import { JsonApiParse } from "./jsonAPIAdapter";
+import { ApplyInjectables } from "./widgets/utils";
 const _fontLoading = require("./fontLoading");
 
+export interface PrimeTheme {
+  tileColors: Array<string>;
+  primaryColor: string;
+  secondaryColor: string;
+  neutralColors: Array<string>;
+  themeOverrides: IThemeData;
+  primeThemeColors?: PrimeThemeColors;
+  name: string;
+  sidebarColor: string;
+  sidebarIconColor: string;
+  brandColor: string;
+}
+
+export interface PrimeThemeColors {
+  backgroundColor: string;
+  color: string;
+  subtleText: string;
+  textAreaBorder: string;
+  textAreaBackground: string;
+}
 export interface PrimeThemeData {
   id: string;
   name: string;
@@ -59,12 +81,37 @@ export interface PrimeConfig {
   mountingPoints: {
     [key: string]: string;
   };
-  themeData: PrimeThemeData;
+  themeData: PrimeTheme;
   hideBackButton: boolean;
   hideSearchInput: boolean;
   handleShareExternally: boolean;
   handleLinkedInContentExternally: boolean;
   useConfigLocale: boolean;
+  widgetConfig?: WidgetConfig;
+  theme: IThemeData;
+  _cardProperties: CardProperties;
+}
+
+export interface WidgetConfig {
+  displayType?: string;
+  pageSetting: Widget;
+  customizationUrl?: string;
+  // _contentsHostName: string;
+  // _contentsParentPath: string;
+  ignoreHigherOrderLOEnrollment?: boolean;
+  emitPageLinkEvents?: string | boolean;
+  emitPlayerLaunchEvent?: boolean;
+  sessionUid?: string;
+  isMobile?: boolean;
+  fixedWidth?: boolean;
+  disableLinks?: boolean;
+  emitL1FeedbackLaunchEvent?: boolean;
+  locale?: string;
+  disableLeaderBoardWidgetLink?: boolean;
+  disableSocialWidgetLink?: boolean;
+  hideSkillInterestViewUpdate?: boolean;
+  isLoadedInsideApp?: boolean;
+  notAllowedExtensionTypes?: string[];
 }
 
 export interface ALM {
@@ -74,6 +121,7 @@ export interface ALM {
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
   navigateToBadgesPage: Function;
+  navigateToCatalogPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -92,6 +140,7 @@ export interface ALM {
   storage: any;
   themeData: PrimeThemeData;
   isExtensionAllowed: Function;
+  getWidgetConfig: Function;
 }
 
 export function getWindowObject() {
@@ -125,16 +174,19 @@ export function getCsrfToken(): string {
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
+export function getWidgetConfig(): WidgetConfig | undefined {
+  return getALMConfig().widgetConfig || undefined;
+}
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   let paramsMap: {
     [key: string]: string;
   } = {};
-  
+
   const currentUrl = getWindowObject().location;
   const pathname = currentUrl.pathname.indexOf(pagePath) > -1
-      ? currentUrl.pathname
-      : currentUrl.hash;
+    ? currentUrl.pathname
+    : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
@@ -155,8 +207,8 @@ export function getQueryParamsFromUrl() {
   return Object.fromEntries(params.entries());
 }
 
-export const getALMUser = async () => {
-  const response = await getALMObject().getALMUser();
+export const getALMUser = async (displayType?: string) => {
+  const response = await getALMObject().getALMUser(displayType);
   if (response) {
     return JsonApiParse(response);
   }
@@ -220,13 +272,13 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage({"data": convertToLearnerDesktopParams(), "origin" : window.origin , 'href' : newurl, "type": "ALM_LEARNER"} , "*");
+  window.parent.postMessage({ "data": convertToLearnerDesktopParams(), "origin": window.origin, 'href': newurl, "type": "ALM_LEARNER" }, "*");
 
 }
 
-export const getALMAccount = async () => {
+export const getALMAccount = async (displayType?: string) => {
   if (getALMObject().isPrimeUserLoggedIn()) {
-    const response = await getALMUser();
+    const response = await getALMUser(displayType);
     return response?.user?.account || ({} as PrimeAccount);
   }
 
@@ -236,23 +288,66 @@ export const getALMAccount = async () => {
   return account;
 };
 
+const getALMAccountInternal = async (displayType?: string) => {
+  let url = `${getALMConfig().primeApiURL}/account`
+  if (displayType) {
+    url += `?displayType=${displayType}`
+  }
+  let data: any = await RestAdapter.ajax({
+    url,
+    method: "GET",
+  });
+  data = JsonApiParse(data);
+  return data.account as PrimeAccount;
+}
+
+export const getComputedDisplayType = async (): Promise<string> => {
+  let displayType = "DESKTOP_HOME_PG";
+
+  const widgetConfig = getWidgetConfig();
+  //checking for widgets
+  if (widgetConfig) {
+    //if we get displayType from widgetConfig
+    if (widgetConfig.displayType) {
+      displayType = widgetConfig.displayType;
+    }
+    else {
+      const account = await getALMAccountInternal(displayType);
+      if (account?.prlCriteria?.enabled) {
+        displayType = "DESKTOP_HOME_PRL_PG";
+      } else if (account?.recommendationAccountType === 'CPENEW') {
+        displayType = 'DESKTOP_HOME_CPENEW_PG';
+      }
+    }
+    widgetConfig.displayType = displayType;
+  }
+
+  return displayType
+}
+
 export const init = async () => {
   let account: PrimeAccount | undefined;
+  let displayType = await getComputedDisplayType();
   if (!getALMObject().isPrimeUserLoggedIn()) {
-    account = await getALMAccount();
-    const accountTerminologies = account.accountTerminologies;
+    account = await getALMAccount(displayType);
+    const accountTerminologies = account?.accountTerminologies;
     SetupAccountTerminologies(accountTerminologies);
   } else {
-    const response = await getALMUser();
+    const response = await getALMUser(displayType);
     account = response?.user?.account;
     SetupAccountTerminologies(account?.accountTerminologies);
   }
   const themeData = account?.themeData;
-  if (themeData) {
-    const primeThemeData = JSON.parse(themeData) as PrimeThemeData;
-    getALMConfig().themeData = primeThemeData;
-    setThemeVariables(primeThemeData);
+  if (account && themeData) {
+    const configObj = getALMConfig();
+    const themeOverrides = await ApplyInjectables(
+      configObj.widgetConfig?.customizationUrl,
+      configObj.theme as IThemeData
+    );
+    InitThemeData(account.themeData, themeOverrides);
   }
+
+
 };
 init();
 
@@ -381,7 +476,7 @@ export const launchContentUrlInNewWindow = async (training: PrimeLearningObject,
 export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some((author: string) => author.toLowerCase() === 'linkedin learning');
 }
-  
+
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string) {
   if (window.parent[0]) {
@@ -390,3 +485,17 @@ export function sendEvent(type: string) {
     }, "*");
   }
 }
+
+export function GetPrimeEmitEventLinks(): string {
+  return <string>getWidgetConfig()?.emitPageLinkEvents;
+}
+export function ShouldEmitEventLinks(): boolean {
+  if (!getWidgetConfig()?.emitPageLinkEvents) {
+    return true;
+  }
+  return getWidgetConfig()?.emitPageLinkEvents !== 'false';
+}
+export function IsFlexibleWidth(): boolean {
+  return getWidgetConfig()?.fixedWidth || false;
+}
+

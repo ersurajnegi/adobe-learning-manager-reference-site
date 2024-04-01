@@ -1,0 +1,427 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import {
+  Button,
+  lightTheme,
+  ProgressBar,
+  Provider,
+} from "@adobe/react-spectrum";
+import Edit from "@spectrum-icons/workflow/Edit";
+import {
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useIntl } from "react-intl";
+import store from "../../../../store/APIStore";
+import { useProfile } from "../../../hooks";
+import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
+import { cancelUploadFile } from "../../../utils/uploadUtils";
+import ALMBackButton from "../../Common/ALMBackButton/ALMBackButton";
+import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
+import styles from "./ALMPrimeWidgets.module.css";
+import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
+import {
+  Widget,
+  IPrimeLayoutEngine,
+  Dimensions,
+  PrimeEvent,
+  Attributes,
+} from "../../../utils/widgets/common";
+import {
+  ShallowClone,
+  fixWidgetAttributes,
+  AreSetsEqual,
+  randomIdGenerator,
+  GetJsonParsedIfNeeded,
+  updateWidgetsForLayout,
+  generateWidgetsForLayout,
+  ApplyWidgetOverrides,
+} from "../../../utils/widgets/utils";
+import {
+  // PrimeComponentBase,
+  TEMP_CARD_WIDTH_INCLUDING_PADDING,
+  DEFAULT_MAX_CARDS,
+} from "../../../utils/widgets/base/PrimeComponentBase";
+import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
+import { debounce } from "../../../utils/catalog";
+import { getALMUser, getWidgetConfig } from "../../../utils/global";
+
+export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
+const MYINTEREST_RECO_WIDGET_REF =
+  "com.adobe.captivateprime.lostrip.myinterest";
+const AOI_VIEW_TYPE_INDIVIDUAL = "individual";
+export const MAX_AOI_STRIP_COUNT = 5;
+export const BASE_AOI_STRIP_COUNT = 2;
+
+const elementIdPrefix = "layout-" + randomIdGenerator() + "-";
+
+let finalLayoutConfig = {
+  layoutMode: "",
+  widgets: [],
+};
+
+const ALMPrimeWidgets: React.FC<{
+  widgetConfig?: Widget;
+}> = ({ widgetConfig }) => {
+  const { formatMessage } = useIntl();
+  const [widget, setWidgetConfig] = useState<Widget | undefined>(() => {
+    if (widgetConfig) {
+      return widgetConfig;
+    }
+    const config = getWidgetConfig();
+    return config?.pageSetting;
+  });
+  const [doRefresh, setDoRefresh] = useState(false);
+  // console.log(JSON.parse(widget?.attributes?.layoutConfig || ""));
+  const layoutConfigObj: any = GetJsonParsedIfNeeded(
+    widget?.attributes?.layoutConfig || ""
+  );
+
+  const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>(
+    []
+  );
+  const [initDone_lxpv, setInitDone_lxpv] = useState(false);
+
+  // // private shouldScrollPosition_lxpv = false;
+  // const [shouldScrollPosition_lxpv, setShouldScrollPosition_lxpv] =
+  //   useState(false);
+
+  useEffect(() => {
+    // InitRootCssProps(this);
+    document.addEventListener("keydown", keydownShortcuts_lxpv);
+    document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
+    onInit_lxpv();
+    GetPrimeWindow().addEventListener(
+      "resize",
+      debounce(() => {
+        console.log("resize called");
+        setTimeout(() => {
+          updateLayoutConfig();
+          setDoRefresh((value) => !value);
+          // updateRootElement();
+          // if (rootEl && rootEl.onResize) {
+          //   CalcualteIfMobile();
+          //   SendDimensionsToParent(rootEl.onResize());
+          // }
+        }, 100);
+      }, 100)
+    );
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener(
+      PrimeEvent.LOAD_EXTRA_STRIPS,
+      loadMoreStrips_lxpv
+    );
+    document.addEventListener(
+      PrimeEvent.HIDE_EXTRA_STRIPS,
+      hideExtraStrips_lxpv
+    );
+    return () => {
+      document.removeEventListener(
+        PrimeEvent.LOAD_EXTRA_STRIPS,
+        loadMoreStrips_lxpv
+      );
+      document.removeEventListener(
+        PrimeEvent.HIDE_EXTRA_STRIPS,
+        hideExtraStrips_lxpv
+      );
+    };
+  }, [extraStripList_lxpv.length]);
+  const onInit_lxpv = () => {
+    configureWidgets_lxpv();
+    // AddStyleToHead(PrimeWidgets.staticStyles().cssText, 'primeWidgets');
+  };
+
+  const configureWidgets_lxpv = async () => {
+    const dummyWidget = JSON.parse(JSON.stringify(widget));
+    let pageSetting = dummyWidget?.attributes!.layoutConfig;
+
+    const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
+
+    let layoutWidgetConfig = layoutConfigObj["widgets"];
+    const test = addBookmarkswidget_lxpv(layoutWidgetConfig);
+    if (test && test.length > 0) {
+      layoutWidgetConfig = test;
+    }
+
+    const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
+    let currentWidgetCount = 0;
+
+    for (let ii = 0; ii < layoutWidgetConfig.length; ++ii) {
+      const rowWidgets = layoutWidgetConfig[ii];
+      for (let jj = 0; jj < rowWidgets.length; ++jj) {
+        rowWidgets[jj] = updateWidgetConfiguration_lxpv(
+          elementIdPrefix,
+          currentWidgetCount++,
+          rowWidgets[jj],
+          widgetOverrides
+        );
+      }
+    }
+    generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
+    dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
+    setWidgetConfig(dummyWidget);
+    setInitDone_lxpv(true);
+    return onResizeInternal_lxpv();
+  };
+
+  const updateLayoutConfig = () => {
+    updateWidgetsForLayout(finalLayoutConfig);
+  };
+  const updateWidgetConfiguration_lxpv = (
+    elementIdPrefix: string,
+    currentWidgetIndex: number,
+    widget: Widget,
+    widgetOverrides: Record<string, Attributes>
+  ) => {
+    ApplyWidgetOverrides(widget, widgetOverrides[widget.widgetRef]);
+    widget.layoutAttributes = widget.layoutAttributes || {};
+    const id = elementIdPrefix + currentWidgetIndex;
+    widget.layoutAttributes!.id = id;
+    return widget;
+  };
+
+  const updateDimensionsAndScroll_lxpv = () => {
+    // SendDimensionsToParent(configureWidgets_lxpv());
+    //this.shouldScrollPosition_lxpv = true;
+    // setShouldScrollPosition_lxpv(true);
+  };
+
+  const loadMoreStrips_lxpv = (event: Event) => {
+    const eventDetail = (event as CustomEvent).detail;
+    if (!eventDetail || (eventDetail && !eventDetail.maxStripCount)) {
+      return;
+    }
+    const aoiIframe = document.querySelector("#aoiIframe") as HTMLIFrameElement;
+    console.log("aoiIframe " + aoiIframe);
+    if (aoiIframe && aoiIframe.contentWindow) {
+      const elmnt =
+        aoiIframe.contentWindow.document.getElementsByTagName("body")[0];
+      elmnt.style.overflowY = "hidden";
+    }
+
+    let maxStripCount = eventDetail.maxStripCount;
+    if (maxStripCount > MAX_AOI_STRIP_COUNT) {
+      maxStripCount = MAX_AOI_STRIP_COUNT;
+    }
+    let extraStripList: Widget[] = [];
+    for (let i = BASE_AOI_STRIP_COUNT + 1; i <= maxStripCount; i++) {
+      const widget: Widget = {
+        widgetRef: MYINTEREST_RECO_WIDGET_REF,
+        attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },
+        layoutAttributes: {
+          id: `${elementIdPrefix}${AOI_VIEW_TYPE_INDIVIDUAL}-${i}`,
+        },
+      };
+      extraStripList.push(widget);
+    }
+
+    const extraStripListIndex: SetStateAction<number[]> = [];
+    if (extraStripList.length > 0) {
+      finalLayoutConfig.widgets.some((item: any, index: number) => {
+        const returnVal = item.widgets.some((element: Widget) => {
+          if (
+            element.widgetRef === MYINTEREST_RECO_WIDGET_REF &&
+            element.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL &&
+            element.attributes?.stripNum === 2
+          ) {
+            extraStripList = extraStripList.map((strip: Widget) => {
+              strip.layoutAttributes = {
+                ...element.layoutAttributes,
+                id: strip.layoutAttributes?.id,
+              };
+              return strip;
+            });
+            return true;
+          }
+        });
+        if (returnVal) {
+          const currenntWidget: any = finalLayoutConfig.widgets[index];
+          extraStripList.forEach((strip, innerIndex: number) => {
+            const widget = {
+              ...currenntWidget,
+              widgets: [strip] as never[],
+              id: randomIdGenerator(),
+            };
+            finalLayoutConfig.widgets.splice(
+              index + 1 + innerIndex,
+              0,
+              widget as never
+            );
+            extraStripListIndex.push(index + 1 + innerIndex);
+          });
+          return true;
+        }
+      });
+    }
+    setDoRefresh((value) => !value);
+    setExtraStripList_lxpv(extraStripListIndex);
+    updateDimensionsAndScroll_lxpv();
+  };
+
+  const hideExtraStrips_lxpv = useCallback(() => {
+    finalLayoutConfig.widgets.splice(
+      extraStripList_lxpv[0],
+      extraStripList_lxpv.length
+    );
+    setExtraStripList_lxpv([]);
+    setDoRefresh((value) => !value);
+    // this.updateDimensionsAndScroll_lxpv();
+    updateDimensionsAndScroll_lxpv();
+  }, [extraStripList_lxpv]);
+
+  const addStrips_lxpv = (event: any) => {
+    // this.layoutEngine_lxpv.addWidgetAtPosition(
+    //   event.detail.strips,
+    //   event.detail.refWidget,
+    //   event.detail.position
+    // );
+    // (finalLayoutConfig.widgets[1] as any).widgets.unshift(
+    //   event.detail.strips[0]
+    // );
+    // setDoRefresh((value) => !value);
+    // this.onResizeInternal_lxpv(true);
+    // onResizeInternal_lxpv(true);
+  };
+
+  const onResizeInternal_lxpv = (isForce?: boolean): Dimensions | undefined => {
+    if (initDone_lxpv) {
+      // const retval = this.onResize(isForce);
+      const retval = onResize(isForce);
+      // this.requestUpdate();
+      return retval;
+    }
+    return undefined;
+  };
+
+  const onResize = (force?: boolean): Dimensions | undefined => {
+    let addLeftPadding = true;
+    if (
+      widget?.widgetRef == "com.adobe.captivateprime.lostrip.myinterestLayout"
+    ) {
+      addLeftPadding = false;
+    }
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    //NEGI: TODO
+    // const diemnsions = this.layoutEngine_lxpv.doLayout(this, force || false, addLeftPadding);
+
+    if (force) {
+      window.scrollTo(scrollX, scrollY);
+    }
+    // return diemnsions;
+    return;
+  };
+
+  const focusFirstFocusableElement = (widgetRef: string) => {
+    // return this.layoutEngine_lxpv.focusFirstFocusableElement(widgetRef);
+  };
+
+  const keydownShortcuts_lxpv = (event: any) => {
+    const isAltPressed = event.altKey;
+    const key = event.which || event.keyCode;
+    if (isAltPressed && key > 48 && key < 53) {
+      event.preventDefault();
+      // SendMessageToParent(
+      //   JSON.parse(JSON.stringify({type: PrimeEvent.KEYBOARD_SHORTCUTS, key: key})),
+      //   GetPrimeEmitEventLinks()
+      // );
+    }
+  };
+
+  const getIndexForInsert_lxpv = (
+    layoutWidgetConfig: [],
+    aoiLoadMore: boolean
+  ) => {
+    if (aoiLoadMore) {
+      const aoiWidgetIndex = layoutWidgetConfig.findIndex(
+        (
+          x: [
+            {
+              widgetRef: string;
+              attributes: { view: string; stripNum: string };
+            }
+          ]
+        ) =>
+          x[0].widgetRef == MYINTEREST_RECO_WIDGET_REF &&
+          x[0].attributes.view == "individual" &&
+          x[0].attributes.stripNum == "2"
+      );
+      return aoiWidgetIndex + 1;
+    }
+    return null;
+  };
+
+  const addBookmarkswidget_lxpv = (
+    widgets: Array<Array<{ widgetRef: string }>>
+  ) => {
+    const bookmarkWidgetIndex = widgets.findIndex((wl) =>
+      wl.find(
+        (w) => w.widgetRef === "com.adobe.captivateprime.lostrip.mybookmarks"
+      )
+    );
+    if (bookmarkWidgetIndex >= 0) {
+      return;
+    }
+    // find mylearning widget
+    const myLearningWidetIndex = widgets.findIndex((wl) =>
+      wl.find(
+        (w) => w.widgetRef === "com.adobe.captivateprime.lostrip.mylearning"
+      )
+    );
+    if (myLearningWidetIndex < 0) {
+      return;
+    }
+    // find Social, calendar or gamification
+    const rowWidgetsIndex = widgets.findIndex((wl) =>
+      wl.find(
+        (w) =>
+          w.widgetRef === "com.adobe.captivateprime.calendar" ||
+          w.widgetRef === "com.adobe.captivateprime.leaderboard" ||
+          w.widgetRef === "com.adobe.captivateprime.social" ||
+          w.widgetRef === "com.adobe.captivateprime.compliance"
+      )
+    );
+    if (rowWidgetsIndex >= 0) {
+      widgets.splice(rowWidgetsIndex + 1, 0, [
+        { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+      ]);
+    } else {
+      widgets.splice(myLearningWidetIndex + 1, 0, [
+        { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+      ]);
+    }
+    return widgets;
+  };
+
+  // console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
+  return (
+    <>
+      {initDone_lxpv && (
+        <div className={styles.container}>
+          <ALMSimpleRowLayoutEngine
+            config={finalLayoutConfig}
+            doRefresh={doRefresh}
+            aoiStripCount={extraStripList_lxpv.length}
+          />
+        </div>
+      )}
+    </>
+  );
+};
+
+export default ALMPrimeWidgets;
+

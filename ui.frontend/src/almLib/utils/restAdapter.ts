@@ -76,7 +76,7 @@ export class RestAdapter {
           options.withCredentials === undefined
             ? true
             : options.withCredentials;
-        if (getALMConfig().accessToken) {
+        if (getALMObject().getAccessToken()) {
           xhr.setRequestHeader(
             "Authorization",
             `oauth ${getALMObject().getAccessToken()}`

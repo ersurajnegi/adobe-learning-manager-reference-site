@@ -26,7 +26,7 @@ import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingOverviewHeader.module.css";
-import Reply from "@spectrum-icons/workflow/Reply";
+import { SHARE_ICON } from "../../../utils/inline_svg";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
 import Close from "@spectrum-icons/workflow/Close";
@@ -237,10 +237,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             defaultMessage: "share, menu pop-up",
           })}
         >
-          <span aria-hidden="true" className={styles.shareIcon}>
-            <Reply />
+          <span aria-hidden="true">{SHARE_ICON()}</span>
+          <span className={styles.shareText}>
+            {GetTranslation("alm.text.share")}
           </span>
-          {GetTranslation("alm.text.share")}
         </button>
         {!showShareMenu && (
           <button
@@ -252,7 +252,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             onClick={shareHandler}
           >
             <span aria-hidden="true" className={styles.xshareIcon}>
-              <Reply />
+              {SHARE_ICON()}
             </span>
           </button>
         )}

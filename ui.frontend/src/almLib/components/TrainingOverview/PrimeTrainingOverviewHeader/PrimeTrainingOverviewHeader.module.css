@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
 }
 .icon svg,
 .shareIcon svg {
-  stroke: var(--prime-color-white);
+  stroke: var(--prime-color-nc9);
   fill: transparent;
   width: 13px;
   height: 15px;
@@ -71,20 +71,24 @@ governing permissions and limitations under the License.
   margin-top: 8px;
 }
 .shareButton {
-  border: 0.1rem solid var(--prime-color-nc4);
-  background-color: transparent;
+  border: 1.8px solid var(--prime-color-nc9);
+  background-color: var(--prime-color-nc7);
+  display: flex;
   align-items: center;
+  justify-content: center;
   min-width: 280px !important;
-  border-radius: 24px;
+  border-radius: 40px;
   font-size: var(--prime-font-size-14);
   font-weight: 400;
   min-height: 30px;
   color: var(--prime-color-white);
   cursor: pointer;
   padding: 0 10px;
-  font-family: "source-sans-pro";
 }
-
+.shareText {
+  color: var(--prime-color-nc9);
+  padding-left: 2px;
+}
 .enrollmentCountButton {
   border: 0.1rem solid var(--prime-color-nc4);
   background-color: var(--prime-color-white);

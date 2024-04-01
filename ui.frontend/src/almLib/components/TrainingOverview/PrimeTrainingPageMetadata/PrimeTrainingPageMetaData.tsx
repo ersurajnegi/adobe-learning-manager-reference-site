@@ -29,6 +29,7 @@ import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { InstanceBadge, Skill } from "../../../models/custom";
+import { MODULE_COMPLETION_STATUS } from "../../../utils/inline_svg";
 import {
   PrimeExtension,
   PrimeLearningObject,
@@ -988,10 +989,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
-  //show only if not enrolled
-  const showEnrollmentCount =
-    !enrollment && enrollmentCount !== undefined ? true : false;
-
   const showBadges = badge?.badgeUrl;
 
   const showAuthors =
@@ -1295,7 +1292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   ]);
 
   const coreContentCompleted = useMemo(() => {
-    let value = "";
+    let value;
     //shown only for courses in classic
     if (!isEnrolled || loType !== COURSE) {
       return value;
@@ -1311,7 +1308,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       );
 
-      value = `${completionCount}/${totalCount || 0}`;
+      value = completionCount;
     }
     return value;
   }, [
@@ -1594,7 +1591,53 @@ const PrimeTrainingPageMetaData: React.FC<{
             "This feature is currently not available on teams app, please login to ALM to access this feature.",
         })
       : "";
+  const showCoreContent = isEnrolled && coreContentModules;
+  const showCompletionStatus = () => {
+    const totalCount = coreContentModules?.length;
+    return (
+      <div>
+        {showMandatoryModulesCount && (
+          <div>
+            <div className={styles.bodyHeader}>
+              {GetTranslation("alm.minimum.module.required", true)}{" "}
+            </div>
+            <div className={styles.bodyText}>
+              {formatMessage(
+                { id: "alm.modules.required" },
+                {
+                  minimumRequired: mandatoryModulesCount,
+                  totalModules: totalCount,
+                }
+              )}
+              <ALMTooltip
+                message={GetTranslation(
+                  "alm.text.required.modules.tooltip",
+                  true
+                )}
+              ></ALMTooltip>
+            </div>
+          </div>
+        )}
 
+        {showCoreContent && (
+          <div>
+            <div className={styles.bodyHeader}>
+              {GetTranslation("alm.catalog.card.complete.label", true)}{" "}
+            </div>
+            <div className={styles.bodyText}>
+              {formatMessage(
+                { id: "alm.modules.required" },
+                {
+                  minimumRequired: coreContentCompleted,
+                  totalModules: totalCount,
+                }
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
   return (
     <section className={styles.container}>
       {enrollButtonNotAvailableText ? (
@@ -1761,6 +1804,20 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       <section className={styles.borderContainer}>
+        <div>
+          {showCompletionStatus() && (
+            <div className={styles.headerContainer}>
+              {MODULE_COMPLETION_STATUS()}
+              <div className={styles.headerText}>
+                {GetTranslation("alm.module.completion.status", true)}
+              </div>
+            </div>
+          )}
+
+          {/* Render the result of showCompletionStatus() */}
+          {showCompletionStatus()}
+        </div>
+
         {showPriceDetails && (
           <div className={styles.commonContainer}>
             <span aria-hidden="true" className={styles.icon}>
@@ -1868,78 +1925,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* Minimum Completion Criteria container */}
-        {showMinimumCompletion && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.minimumCriteria}>
-              {minimumCriteria.value}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.subtleText}>
-                {formatMessage({
-                  id: "alm.overview.minimum.completion.criteria",
-                  defaultMessage: "Minimum Completion Criteria",
-                })}
-              </label>
-              <ALMTooltip message={minimumCriteria.label}></ALMTooltip>
-            </div>
-          </div>
-        )}
-
-        {/* Trainings Completed container */}
-        {isEnrolled && trainingsCompleted && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.minimumCriteria}>
-              {trainingsCompleted}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.subtleText}>
-                {formatMessage({
-                  id: "alm.overview.qminimum.completion.criteria",
-                  defaultMessage: "Trainings Completed",
-                })}
-              </label>
-            </div>
-          </div>
-        )}
-
-        {/* Mandatory Modules container */}
-        {showMandatoryModulesCount && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.mandatory}>
-              {mandatoryModulesCount}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.subtleText}>
-                {GetTranslation("alm.text.required.modules", true)}
-              </label>
-              <ALMTooltip
-                message={GetTranslation(
-                  "alm.text.required.modules.tooltip",
-                  true
-                )}
-              ></ALMTooltip>
-            </div>
-          </div>
-        )}
-
-        {/* CORE content completed container */}
-        {isEnrolled && coreContentCompleted && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.minimumCriteria}>
-              {coreContentCompleted}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.subtleText}>
-                {formatMessage({
-                  id: "alm.overview.course.core.completed",
-                  defaultMessage: "Core Content Completed",
-                })}
-              </label>
-            </div>
-          </div>
-        )}
-
         {/* Certificate Type container */}
         {isCertification && (
           <div className={styles.commonContainer}>
@@ -1987,26 +1972,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* enrollment container */}
-        {showEnrollmentCount && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <UserGroup />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage(
-                  {
-                    id: "alm.overview.enrollment.count",
-                  },
-                  {
-                    0: enrollmentCount,
-                  }
-                )}
-              </label>
-            </div>
-          </div>
-        )}
         {/* Badge Container */}
         {showBadges && (
           <div className={styles.commonContainer}>

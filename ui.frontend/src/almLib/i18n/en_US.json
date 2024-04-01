@@ -139,7 +139,7 @@
   "alm.overview.unenrollment.confirmationYes": "Yes",
   "alm.overview.unenrollment.confirmationNo": "No",
   "alm.overview.unenrollment.confirmationRequired": "Confirmation Required",
-  "alm.overview.enrollment.count": "{0} enrollment(s)",
+  "alm.overview.enrollment.count": "{0} Enrollments",
   "alm.overview.certification.validity": "Validity",
   "alm.certification.type": "Perpetual",
   "alm.overview.certification.durationTime": "{0} months",
@@ -318,7 +318,7 @@
   "alm.text.share": "Share",
   "alm.text.shareUrl": "Share URL",
   "alm.text.shareViaEmail": "E-mail",
-  "alm.text.ratings": "Rating(s)",
+  "alm.text.ratings": "ratings",
   "alm.text.training": "{training} - {subject}",
   "alm.text.trainingLink": "{training} Link - {shareUrlLink}",
   "alm.text.author(s)": "Author(s)",
@@ -756,5 +756,8 @@
   "text.search.skills": "Search |||SKILL|||",
   "alm.card.published.date": "Published on ",
   "alm.card.due.date": "Due on ",
-  "alm.card.by.author": "by {0}"
+  "alm.card.by.author": "by {0}",
+  "alm.module.completion.status": "Completion status",
+  "alm.minimum.module.required": "Minimum required",
+  "alm.modules.required": "{minimumRequired} out of {totalModules} |||MODULE|||"
 }

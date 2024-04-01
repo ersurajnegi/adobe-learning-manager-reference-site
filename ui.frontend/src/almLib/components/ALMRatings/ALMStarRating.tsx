@@ -3,8 +3,10 @@ import {
   EMPTY_STAR_SVG,
   FULL_STAR_SVG,
   HALF_STAR_SVG,
+  AVG_RATING_STAR,
 } from "../../utils/inline_svg";
 import styles from "./ALMStarRating.module.css";
+import { GetTranslation } from "../../utils/translationService";
 import { useIntl } from "react-intl";
 
 interface ratingProps {
@@ -59,8 +61,8 @@ const ALMRatingsComponent = (props: ratingProps) => {
         setNumEmptyStars(numEmptyStars - Math.floor(avgRating) - halfStar);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps 
-  }, [avgRating, ratingGiven ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [avgRating, ratingGiven]);
 
   useEffect(() => {
     const template = [];
@@ -86,41 +88,45 @@ const ALMRatingsComponent = (props: ratingProps) => {
   }, [numFullStars, numHalfStars, numEmptyStars]);
 
   const avgRatingStars = () => {
-    return template.map((star) => {
-      let i = 0;
+    if (avgRating !== undefined && avgRating !== null) {
       return (
-        <div className={styles.starRating} key={i++}>
-          <span>{star}</span>
+        <div className={styles.starRating}>
+          {AVG_RATING_STAR()}
+          <span className={styles.averageRatingCount}>
+            {avgRating}/{5}
+          </span>
         </div>
       );
-    });
+    }
   };
 
   const avgRatingRender = () => {
     return (
-      <div
-        title={formatMessage(
-          { id: "alm.text.avgRatingLabel" },
-          {
-            averageRating: avgRating,
-            ratingsCount: ratingsCount,
-          }
-        )}
-        role="img"
-        className={styles.overviewAvgRating}
-        aria-label={formatMessage(
-          { id: "alm.text.avgRatingLabel" },
-          {
-            averageRating: avgRating,
-            ratingsCount: ratingsCount,
-          }
-        )}
-      >
-        <div aria-hidden="true">
-          {avgRatingStars()}
-          <p className={styles.averageRatingCount}>{ratingsCount}</p>
-        </div>
+      // <div
+      //   title={formatMessage(
+      //     { id: "alm.text.avgRatingLabel" },
+      //     {
+      //       averageRating: avgRating,
+      //       ratingsCount: ratingsCount,
+      //     }
+      //   )}
+      //   role="img"
+      //   className={styles.overviewAvgRating}
+      //   aria-label={formatMessage(
+      //     { id: "alm.text.avgRatingLabel" },
+      //     {
+      //       averageRating: avgRating,
+      //       ratingsCount: ratingsCount,
+      //     }
+      //   )}
+      // >
+      <div className={styles.starRating} aria-hidden="true">
+        {avgRatingStars()}
+        <p className={styles.averageRatingCount}>
+          ({ratingsCount} {GetTranslation("alm.text.ratings")})
+        </p>
       </div>
+      // </div>
     );
   };
 

@@ -407,7 +407,7 @@ const ALMPrimeWidgets: React.FC<{
     return widgets;
   };
 
-  console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
+  // console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
   return (
     <>
       {initDone_lxpv && (

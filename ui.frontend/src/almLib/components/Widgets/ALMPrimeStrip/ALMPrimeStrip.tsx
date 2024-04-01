@@ -35,7 +35,8 @@ import {
 } from "../../../utils/global";
 import styles from "./ALMPrimeStrip.module.css";
 import { GetTranslation } from "../../../utils/translationService";
-const CARD_SIZE = 280;
+import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
+
 const MYINTEREST_RECO_WIDGET_REF =
   "com.adobe.captivateprime.lostrip.myinterest";
 const MYBOOKMARK_WIDGET_REF = "com.adobe.captivateprime.lostrip.mybookmarks";
@@ -158,9 +159,6 @@ const ALMPrimeStrip: React.FC<{
   } = state;
 
   useEffect(() => {
-    console.log("HELLO SURAJ from ALMPrimeStrip widget");
-  }, []);
-  useEffect(() => {
     fetchMore();
   }, []);
 
@@ -188,7 +186,6 @@ const ALMPrimeStrip: React.FC<{
     fetchHeadingInfo();
     // onResizeInternal();
   }, [widget, skillName]);
-  console.log("Heading : ", heading);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
     const stripMetaInfo = getStripMetaInfo(widget);
@@ -279,15 +276,9 @@ const ALMPrimeStrip: React.FC<{
                       >
                         {/* this will move to the card component */}
                         <div className="primelxp-loCard">
-                          <div
-                            style={{
-                              boxShadow: "rgba(0, 0, 0, 0.16) 0px 2px 10px 1px",
-                              // width: "100%",
-                              // height: "100%",
-                            }}
-                          >
-                            <p>{element.id}</p>
-                          </div>
+                          <PrimeTrainingCardV2
+                            training={element}
+                          ></PrimeTrainingCardV2>
                           {/* <div>{element.learningObject?.dateCreated}</div>
                           <div>
                             LO CARD {_pageIdx + "_" + _rowIdx + "_" + idx}
@@ -319,12 +310,6 @@ const ALMPrimeStrip: React.FC<{
       );
       rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
     }
-    // console.log(
-    //   "ALMPrimeStrip widget",
-    //   rowArrsByPageArr,
-    //   itemsPerPage,
-    //   numRows
-    // );
     return rowArrsByPageArr;
   }, [itemsPerPage, numRows, learningObjectList.length]);
 
@@ -607,7 +592,7 @@ const ALMPrimeStrip: React.FC<{
                     cursor: heading?.link ? "pointer" : undefined,
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
-                  onClick={(event) => handleLinkClick(event,heading?.link)}
+                  onClick={(event) => handleLinkClick(event, heading?.link)}
                 />
               </h2>
               {/* //NEGI */}
@@ -804,7 +789,7 @@ const ALMPrimeStrip: React.FC<{
                 }}
                 // style="color:${GetThemePrimaryColor()};margin-left:20px;"
               >
-                ${GetTranslation('lo.strip.view')}
+                ${GetTranslation("lo.strip.view")}
               </a>
               /
               <a
@@ -817,7 +802,7 @@ const ALMPrimeStrip: React.FC<{
                 }}
                 // style="color:${GetThemePrimaryColor()};"
               >
-                ${GetTranslation('lo.strip.update')}
+                ${GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (

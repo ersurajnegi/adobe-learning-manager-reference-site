@@ -5,6 +5,7 @@ import { GetPrimeObj } from './windowWrapper';
 // import {APIWidgetStore} from './utils/APIStore';
 const storeCache: Record<WidgetType, APIWidgetStore> = <any>{};
 export const CARD_HEIGHT_UPDATED = 304;
+export const CARD_WIDTH_UPDATED = 308;
 export function APIStoreInit(): void {
     GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
 }
@@ -115,6 +116,7 @@ export interface CardProperties {
     textPrimaryColor: string;
     textSecondaryColor: string;
     navIconColor: string;
+    width: number;
 }
 
 export interface Attributes {
@@ -264,7 +266,7 @@ export interface PrimeWindow extends PrimeEventTarget {
     readonly innerHeight: number;
     readonly innerWidth: number;
     location: Location;
-    readonly frameElement: Element;
+    readonly frameElement: Element;    
     readonly top: Window;
     readonly screen: Screen;
     videojs(id: any, options?: any, ready?: () => void): any;

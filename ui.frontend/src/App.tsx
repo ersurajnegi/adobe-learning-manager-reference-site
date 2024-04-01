@@ -43,7 +43,7 @@ const App = (props: any) => {
       <div id="alertDialog"></div>
       <CommerceContextProvider>
         <AppContextProvider>
-          {/* <Portal selector={mountingPoints.notificationContainer}>
+          <Portal selector={mountingPoints.notificationContainer}>
             <PrimeNotificationContainer />
           </Portal>
 
@@ -86,7 +86,7 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.calendarWidgetContainer}>
             <CalendarWidget numCards={2} />
           </Portal>
-          </Portal> */}
+
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets />
           </Portal>

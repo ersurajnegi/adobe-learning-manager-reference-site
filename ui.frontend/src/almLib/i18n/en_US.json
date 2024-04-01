@@ -55,7 +55,8 @@
   "alm.catalog.card.checklistActivity": "Checklist ||ACTIVITY||",
   "alm.catalog.card.noRating": "NR",
   "alm.catalog.card.progress.percent": "{0}% complete",
-  "alm.catalog.card.due.date": "Due: {0}",
+  "alm.catalog.card.published.date": "Published on {0}",
+  "alm.catalog.card.due.date": "Due on {0}",
   "alm.catalog.filter": "Filter",
   "alm.catalog.filters": "Filters",
   "alm.instance.header.course.multienroll.label": "The ||COURSE|| ${x} has following ||COURSE|| |||INSTANCE|||. To retake this ||COURSE||, enroll on any available ||INSTANCE|| below.",
@@ -752,5 +753,8 @@
   "heading.your.areas.interest": "Your areas of interest",
   "text.count.more": "+ ${count} more",
   "text.skill": "||SKILL||",
-  "text.search.skills": "Search |||SKILL|||"
+  "text.search.skills": "Search |||SKILL|||",
+  "alm.card.published.date": "Published on ",
+  "alm.card.due.date": "Due on ",
+  "alm.card.by.author": "by {0}"
 }

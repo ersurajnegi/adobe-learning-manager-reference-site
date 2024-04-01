@@ -1,7 +1,7 @@
 import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import { AddStyleToHead } from "./widgets/base/PrimeBaseUtils";
-import { CARD_HEIGHT_UPDATED, CardProperties, IThemeData } from "./widgets/common";
+import { CARD_HEIGHT_UPDATED, CARD_WIDTH_UPDATED, CardProperties, IThemeData } from "./widgets/common";
 import { GetTrimmedValues } from "./widgets/utils";
 
 export const defaultTheme = [
@@ -149,7 +149,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
     themeDataOverrides.tileColors || themesMap[themeData.name] || themesMap['Prime Default'];
   const primeThemeColors = primeThemesMap[themeData.name] || primeThemesMap['Prime Default'];
 
-  const primaryColor = themeDataOverrides.primaryColor || themeData.widgetPrimaryColor || '#2676ff';
+  const primaryColor = themeDataOverrides.primaryColor || themeData.widgetPrimaryColor || '#0265DC';
   const secondaryColor =
     themeDataOverrides.secondaryColor || themeData.sidebarIconColor || '#0091ff';
   let neutralColors =
@@ -185,6 +185,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   InitFromPrimeTheme();
   intiCssVariablesFromThems(theme);
   setCssVariable("--prime-card-height", config._cardProperties.height + 'px');
+  setCssVariable("--prime-card-width", config._cardProperties.width + 'px');
 }
 const setCssVariable = (attribute: string, color: string) => {
   document.documentElement.style.setProperty(attribute, color);
@@ -239,12 +240,14 @@ function GetCardProperties(): CardProperties {
         height: 110,
         showActionElement: false,
         cardLoadingImage: CUSTOM_CARD_LOADING_SVG(),
+        width: CARD_WIDTH_UPDATED,
         ...cardLayout,
       } as CardProperties;
     }
   }
   return {
     height: CARD_HEIGHT_UPDATED,
+    width: CARD_WIDTH_UPDATED,
     showActionElement: true,
     cardLoadingImage: CARD_LOADING_SVG(),
   } as CardProperties;

@@ -510,7 +510,7 @@ var(--lxp-nc3) -> lightGray */
 
 .primelxp-loCard-custom, .primelxp-loCard {
   /* width: 280px; NEGI*/
-  width: 300px;
+  width: var(--prime-card-width);
   padding: 0 10px;
   height: var(--prime-card-height);
   display: flex;

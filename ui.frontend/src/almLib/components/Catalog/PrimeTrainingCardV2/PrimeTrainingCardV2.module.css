@@ -218,12 +218,11 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-700);
   line-height: 15.02px;
   text-align: right;
+  padding-left: 2px;
 }
 .titleContainer{
   display: flex;
   justify-content: space-between;
-  /* align-items: center; */
-  /* height: 44px; */
 }
 .title{
   margin: 0;
@@ -378,6 +377,7 @@ governing permissions and limitations under the License.
   margin-left: 5px;
   color: var(--prime-color-primary);
   cursor: pointer;
+  display: inline-block;
 }
 
 

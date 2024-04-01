@@ -895,8 +895,8 @@ export function Warning_ICON() {
 export function CARD_LOADING_SVG() {
   return (
     <svg
-      width="100px"
-      height="110px"
+      width="284px"
+      height="304px"
       viewBox="0 0 100 110"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -1294,7 +1294,6 @@ export function DOWN_ARROW_FILLED() {
   );
 }
 
-
 export function ADD_BUTTON_SVG() {
   return (
     <svg
@@ -1310,3 +1309,4 @@ export function ADD_BUTTON_SVG() {
     </svg>
   );
 }
+

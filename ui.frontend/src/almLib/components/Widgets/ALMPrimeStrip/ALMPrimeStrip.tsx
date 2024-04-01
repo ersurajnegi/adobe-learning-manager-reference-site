@@ -20,6 +20,7 @@ import {
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
 import { useAPIPaginator } from "../../../hooks";
 import {
+  CARD_LOADING_SVG,
   LEFT_ARROW_SVG,
   RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
@@ -241,6 +242,49 @@ const ALMPrimeStrip: React.FC<{
     onResizeInternal();
   }, [doRefresh]);
 
+  const getLoadingCards = useCallback(() => {
+    const arr = getRowArrsByPageArr(
+      Array.from({ length: itemsPerPage * numRows })
+    );
+
+    return arr.map((rowArrs, _pageIdx) => {
+      return (
+        <div
+          className={styles.stripCardContainerPage}
+          style={{
+            width: cardContainerWidth,
+            height: containerHeight,
+          }}
+          data-page-index={_pageIdx}
+        >
+          {rowArrs.map((rowArr, _rowIdx) => {
+            return (
+              <div
+                className={styles.stripCardContainerPageRow}
+                style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
+                key={_pageIdx + "_" + _rowIdx}
+              >
+                <ul>
+                  {rowArr.map((element, idx) => {
+                    return (
+                      <li
+                        key={_pageIdx + "_" + _rowIdx + "_" + idx}
+                        data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
+                      >
+                        <div className={styles.emptyCard}>
+                          {getALMConfig()._cardProperties.cardLoadingImage}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      );
+    });
+  }, [itemsPerPage, numRows]);
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetType) => {
       //NEGI
@@ -283,7 +327,7 @@ const ALMPrimeStrip: React.FC<{
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
                         {/* this will move to the card component */}
-                        <div className="primelxp-loCard">
+                        <div className={styles.loCard}>
                           <PrimeTrainingCardV2
                             training={
                               isPrimeLearningObject(element.learningObject)
@@ -304,22 +348,25 @@ const ALMPrimeStrip: React.FC<{
     },
     [learningObjectList.length, cardContainerWidth, containerHeight]
   );
-  const getRowArrsByPageArr = useCallback(() => {
-    const rowArrsByPageArr: any[][][] = [];
-    const itemsPerRow = itemsPerPage / numRows;
-    const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(
-      learningObjectList,
-      itemsPerPage
-    );
-    for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
-      const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
-        pageSlicedElementsArr[ii],
-        itemsPerRow
+  const getRowArrsByPageArr = useCallback(
+    (learningObjectList) => {
+      const rowArrsByPageArr: any[][][] = [];
+      const itemsPerRow = itemsPerPage / numRows;
+      const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(
+        learningObjectList,
+        itemsPerPage
       );
-      rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
-    }
-    return rowArrsByPageArr;
-  }, [itemsPerPage, numRows, learningObjectList.length]);
+      for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
+        const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
+          pageSlicedElementsArr[ii],
+          itemsPerRow
+        );
+        rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
+      }
+      return rowArrsByPageArr;
+    },
+    [itemsPerPage, numRows, learningObjectList.length]
+  );
 
   const getStripMetaInfo = (widget: Widget): IPrimeStripElementMeta => {
     let numRows = widget.attributes?.numStrips;
@@ -583,7 +630,6 @@ const ALMPrimeStrip: React.FC<{
           <div className={styles.stripHeader} style={headerStyle}>
             <div className={styles.stripHeaderLeft}>
               <h2>
-                {learningObjectList.length}
                 <a
                   href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
@@ -871,9 +917,10 @@ const ALMPrimeStrip: React.FC<{
             height: containerHeight,
           }}
         >
-          {getRowArrsByPageArr().map((rowArrs, _pageIdx) =>
+          {getRowArrsByPageArr(learningObjectList).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)
           )}
+          {fetchingData && getLoadingCards()}
         </div>
         {getFooterTemplate()}
       </section>

@@ -84,7 +84,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   let menuRef = useRef<HTMLInputElement>(null);
   const showRating = useCanShowRating(training);
   const enrollmentCount = instanceSummary?.enrollmentCount;
-
+  //show only if not enrolled
+  const showEnrollmentCount =
+    !enrollment && enrollmentCount !== undefined ? true : false;
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
       return format ? GetTranslation(`${formatMap[format]}`, true) : "";
@@ -204,10 +206,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       );
     }
   };
-
+  const shouldShowRating = useCanShowRating(training);
   const enrollmentCountButtonDisplay = () => {
     return (
-      <button tabIndex={-1} className={`${styles.enrollmentCountButton}`}>
+      showEnrollmentCount && (
         <span className={styles.enrollmentLabel}>
           <label className={styles.label}>
             {formatMessage(
@@ -220,7 +222,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             )}
           </label>
         </span>
-      </button>
+      )
     );
   };
 
@@ -352,7 +354,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           <div className={styles.left}>
             <div className={styles.formatMobile}>{formatLabel}</div>
             <div className={styles.titleBlock}>
-              <div className={styles.avgRatingOverviewMobile}>
+              <div
+                className={styles.avgRatingOverviewMobile}
+                data-automationid="avgRating-mobile"
+              >
                 {displayAvgStarRating()}
               </div>
               <div className={styles.breadcrumbDesktop}>
@@ -392,12 +397,19 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             )}
           </div>
           <div className={styles.right}>
-            {useCanShowRating(training) && avgRating !== 0 && (
-              <div className={styles.avgRatingOverview}>
-                {displayAvgStarRating()}
-                <p className={styles.ratingText}>
-                  {GetTranslation("alm.text.ratings")}
-                </p>
+            {(displayAvgStarRating() || enrollmentCountButtonDisplay()) && (
+              <div className={styles.ratingAndEnrollment}>
+                {shouldShowRating && avgRating !== 0 && (
+                  <div data-automationid="avgRating">
+                    {displayAvgStarRating()}{" "}
+                  </div>
+                )}
+                {displayAvgStarRating() &&
+                  enrollmentCountButtonDisplay() &&
+                  " | "}{" "}
+                <div data-automationid="enrollmentCount">
+                  {enrollmentCountButtonDisplay()}
+                </div>
               </div>
             )}
             <button className={styles.bookMark} onClick={toggle}>

@@ -24,7 +24,7 @@ governing permissions and limitations under the License.
   --prime-color-nc5: #8f8f8f;
   --prime-color-nc6: #ddd;
   --prime-color-nc7: #efefef;
-
+  --prime-color-nc8: #323232;
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
 
@@ -42,7 +42,7 @@ governing permissions and limitations under the License.
 
   --prime-font-weight-400: 400;
 
-  --prime-color-primary: #0265DC;
+  --prime-color-primary: #0265dc;
 
   --prime-font-weight-600: 600;
   --prime-font-weight-700: 700;
@@ -54,7 +54,7 @@ governing permissions and limitations under the License.
   --prime-container-width: 90%;
 
   --prime-card-neutral-color: #909090;
-  --prime-font-family:"adobe-clean";
+  --prime-font-family: "adobe-clean";
 }
 
 body {

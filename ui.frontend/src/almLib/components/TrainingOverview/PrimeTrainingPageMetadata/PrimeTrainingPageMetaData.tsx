@@ -988,10 +988,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
-  //show only if not enrolled
-  const showEnrollmentCount =
-    !enrollment && enrollmentCount !== undefined ? true : false;
-
   const showBadges = badge?.badgeUrl;
 
   const showAuthors =
@@ -1987,26 +1983,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* enrollment container */}
-        {showEnrollmentCount && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <UserGroup />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage(
-                  {
-                    id: "alm.overview.enrollment.count",
-                  },
-                  {
-                    0: enrollmentCount,
-                  }
-                )}
-              </label>
-            </div>
-          </div>
-        )}
         {/* Badge Container */}
         {showBadges && (
           <div className={styles.commonContainer}>

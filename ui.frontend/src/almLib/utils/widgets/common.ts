@@ -182,6 +182,7 @@ export interface Widget {
     querySelector?: string;
     attributes?: Attributes;
     layoutAttributes?: WidgetLayoutAttributes;
+    type?: WidgetType;
 }
 
 export interface ExternalConfig {

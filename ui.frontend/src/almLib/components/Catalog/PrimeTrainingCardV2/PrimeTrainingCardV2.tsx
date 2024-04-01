@@ -17,15 +17,20 @@ import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import Cancel from "@spectrum-icons/workflow/Cancel";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
 } from "../../../models/PrimeModels";
 import { JOBAID } from "../../../utils/constants";
-import { modifyTimeDDMMYY } from "../../../utils/dateTime";
+import {
+  convertSecondsToTimeText,
+  modifyTimeDDMMYY,
+} from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
 import {
+  ADD_BUTTON_SVG,
   CALENDAR_ICON_SVG,
   SEND_SVG,
   SKILLS_SVG,
@@ -42,6 +47,11 @@ import styles from "./PrimeTrainingCardV2.module.css";
 import { useTrainingPage } from "../../../hooks";
 import { useJobAids } from "../../../hooks/useJobAids";
 import { useCanShowRating } from "../../../utils/hooks";
+
+const UNDO_ACTIONS = {
+  unSaved: "unSaved",
+  dontRecommend: "dontRecommend",
+};
 
 const PrimeTrainingCardV2: React.FC<{
   training: PrimeLearningObject;
@@ -76,6 +86,7 @@ const PrimeTrainingCardV2: React.FC<{
     unEnrollmentHandler,
     jobAidClickHandler
   );
+  const [undoContainerType, setUndoContainerType] = useState("");
 
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
@@ -88,7 +99,7 @@ const PrimeTrainingCardV2: React.FC<{
   const dueDateorPublishedDate = useMemo(() => {
     let dateText = "";
     let translationKey = "";
-    if (enrollment) {
+    if (!enrollment) {
       translationKey = "alm.card.published.date";
       dateText = training?.datePublished;
     } else {
@@ -103,26 +114,38 @@ const PrimeTrainingCardV2: React.FC<{
         translationKey = "alm.card.due.date";
       }
     }
-    if (dateText) {
-      // return GetTranslationReplaced(
-      //   translationKey,
-      //   modifyTimeDDMMYY(dateText, locale)
-      // );
-      return {
-        translationKey,
-        value: modifyTimeDDMMYY(dateText, locale),
-      };
-    }
-    return {};
+    return dateText
+      ? {
+          translationKey,
+          value: modifyTimeDDMMYY(dateText, locale),
+        }
+      : {};
   }, [enrollment]);
-
   return (
     <div className={styles.card}>
-      <div className={styles.upper}>
+      <div
+        className={`${styles.upper} ${undoContainerType ? styles.hidden : ""}`}
+        aria-hidden={undoContainerType ? true : false}
+      >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
           <div className={styles.loFormat}>{fomatLabel}</div>
-          <div className={styles.actionIcon}>{CALENDAR_ICON_SVG()}</div>
-
+          {!enrollment?.id && (
+            <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
+          )}
+          <div
+            className={`${styles.duration}  ${
+              enrollment?.id ? styles.enrolled : ""
+            }`}
+          >
+            {convertSecondsToTimeText(training.duration)}
+          </div>
+          {enrollment?.id && (
+            <ProgressBar
+              showValueLabel={false}
+              value={enrollment.progressPercent}
+              UNSAFE_className={styles.progressBar}
+            />
+          )}
           <div className={styles.imageFlipContainer}>
             {/* Matching Parameters starts */}
             {/* <h4 className={styles.matchingParamsHeader}>Matching Parameters</h4>
@@ -150,7 +173,10 @@ const PrimeTrainingCardV2: React.FC<{
           </div>
         </div>
       </div>
-      <div className={styles.lower}>
+      <div
+        className={`${styles.lower} ${undoContainerType ? styles.hidden : ""}`}
+        aria-hidden={undoContainerType ? true : false}
+      >
         {/* SKILLS Row starts */}
         <div className={styles.skillsContainer}>
           <div className={styles.skills}>
@@ -168,8 +194,15 @@ const PrimeTrainingCardV2: React.FC<{
         <div className={styles.titleContainer}>
           <h2 className={styles.title}>{name}</h2>
           <div className={styles.saveUnsaveContainer}>
-            <BookmarkSingleOutline />
-            {/* <BookmarkSingle/> */}
+            {training.isBookmarked ? (
+              <span>
+                <BookmarkSingle />
+              </span>
+            ) : (
+              <span>
+                <BookmarkSingleOutline />
+              </span>
+            )}
           </div>
         </div>
         {/* Title Row Ends */}
@@ -187,15 +220,59 @@ const PrimeTrainingCardV2: React.FC<{
         {/* Author Row Ends */}
         {/* Recommend reason row starts */}
         <div className={styles.recoContainer}>
-          <span className={styles.recoReason}></span>
+          <span className={styles.recoReason}>
+            Recommended for your designation
+          </span>
         </div>
         {/* Recommend reason row ends */}
         {/* Action Button starts */}
         <div className={styles.actionContainer}>
           <button className={styles.actionButton}>Start</button>
+          <button
+            className={styles.actionDontRecommend}
+            onClick={() => setUndoContainerType(UNDO_ACTIONS.unSaved)}
+          >
+            <Cancel />
+          </button>
         </div>
         {/* Action Button ends */}
       </div>
+      {/* Undo section starts */}
+      <div
+        className={`${styles.undoContainer} ${
+          undoContainerType ? styles.show : ""
+        }`}
+      >
+        <div className={styles.upperUndoContainer}>
+          <h2>"{name}"</h2>
+          <span>
+            {formatMessage({
+              id:
+                undoContainerType === UNDO_ACTIONS.unSaved
+                  ? "text.unsaved"
+                  : "text.removed",
+            })}
+          </span>
+        </div>
+        <div className={styles.lowerUndoContainer}>
+          <p>
+            {formatMessage({
+              id:
+                undoContainerType === UNDO_ACTIONS.unSaved
+                  ? "text.unsaveByMistake"
+                  : "text.removedByMistake",
+            })}
+            <a
+              className={styles.undo}
+              tabIndex={0}
+              onClick={() => setUndoContainerType("")}
+            >
+              {formatMessage({ id: "action.undo" })}
+            </a>
+          </p>
+        </div>
+      </div>
+      {/* Undo section ends */}
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CARD_HEIGHT_UPDATED,
+  CARD_WIDTH_UPDATED,
   PrimeEvent,
   Widget,
   WidgetType,
@@ -42,12 +43,12 @@ const MYINTEREST_RECO_WIDGET_REF =
 const MYBOOKMARK_WIDGET_REF = "com.adobe.captivateprime.lostrip.mybookmarks";
 
 export const HEADING_HEIGHT = 20;
-export const CARD_WIDTH = 280;
+
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const LEFT_RIGHT_PADDDING = 10;
-export const CARD_WIDTH_INCLUDING_PADDING: number =
-  CARD_WIDTH + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
+// export const CARD_WIDTH_INCLUDING_PADDING: number =
+//   CARD_WIDTH_UPDATED + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
 
 const ROLL_SCROLL_TIME = 1000;
 const SNAP_SCROLL_TIME = 100;
@@ -201,15 +202,16 @@ const ALMPrimeStrip: React.FC<{
       }
     }
 
-    const availableWidth = widget?.layoutAttributes?.widthInNumber;
-    let enableArrows = true;
-    if (
-      availableWidth &&
-      availableWidth < numCardsToConsider * CARD_WIDTH_INCLUDING_PADDING
-    ) {
-      // setState(prevState => ({ ...prevState, enableArrows: false }));
-      enableArrows = false;
-    }
+    //NEGI
+    // const availableWidth = widget?.layoutAttributes?.parentContainerWidth;
+    // let enableArrows = true;
+    // if (
+    //   availableWidth &&
+    //   availableWidth < numCardsToConsider * CARD_WIDTH_INCLUDING_PADDING
+    // ) {
+    //   // setState(prevState => ({ ...prevState, enableArrows: false }));
+    //   enableArrows = false;
+    // }
     // else {
     //   setState(prevState => ({ ...prevState, enableArrows: true }));
     // }
@@ -218,10 +220,9 @@ const ALMPrimeStrip: React.FC<{
     const containerWidth =
       Math.min(
         GetPrimeWindow().innerWidth,
-        numCardsToConsider * CARD_WIDTH_INCLUDING_PADDING
+        numCardsToConsider * CARD_WIDTH_UPDATED
       ) + "px";
-    const cardContainerWidth =
-      numCardsToConsider * CARD_WIDTH_INCLUDING_PADDING + "px";
+    const cardContainerWidth = numCardsToConsider * CARD_WIDTH_UPDATED + "px";
     const containerHeight = numRows * stripMetaInfo.heightPerRow;
     const containerHeightPx = containerHeight + (numRows - 1) * 20 + "px";
 
@@ -241,7 +242,7 @@ const ALMPrimeStrip: React.FC<{
   }, [doRefresh]);
 
   const pageTemplate = useCallback(
-    (rowsArrByPage: any[][], _pageIdx: number) => {
+    (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetType) => {
       //NEGI
       // if (
       //   learningObjectList.length &&
@@ -254,7 +255,10 @@ const ALMPrimeStrip: React.FC<{
       return (
         <div
           className={styles.stripCardContainerPage}
-          style={{ width: cardContainerWidth, height: containerHeight }}
+          style={{
+            width: cardContainerWidth,
+            height: containerHeight,
+          }}
           data-page-index={_pageIdx}
         >
           {rowsArrByPage.map((rowArr, _rowIdx) => {
@@ -262,6 +266,7 @@ const ALMPrimeStrip: React.FC<{
               <div
                 className={styles.stripCardContainerPageRow}
                 style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
+                key={_pageIdx + "_" + _rowIdx}
               >
                 <ul>
                   {rowArr.map((element, idx) => {
@@ -269,20 +274,23 @@ const ALMPrimeStrip: React.FC<{
                       <li
                         key={
                           isPrimeLearningObject(element.learningObject)
-                            ? (element.learningObject as PrimeLearningObject).id
-                            : idx
+                            ? `${
+                                (element.learningObject as PrimeLearningObject)
+                                  .id
+                              }_${widgetType}`
+                            : `${element.id}_${widgetType}`
                         }
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
                         {/* this will move to the card component */}
                         <div className="primelxp-loCard">
                           <PrimeTrainingCardV2
-                            training={element}
+                            training={
+                              isPrimeLearningObject(element.learningObject)
+                                ? (element.learningObject as PrimeLearningObject)
+                                : element
+                            }
                           ></PrimeTrainingCardV2>
-                          {/* <div>{element.learningObject?.dateCreated}</div>
-                          <div>
-                            LO CARD {_pageIdx + "_" + _rowIdx + "_" + idx}
-                          </div> */}
                         </div>
                       </li>
                     );
@@ -364,7 +372,7 @@ const ALMPrimeStrip: React.FC<{
   const getFirstVisibleItemAfterSwipe = (offsetLeftToUse: number): number => {
     //get the page which contains it
     const itemsPerRow = itemsPerPage / numRows;
-    const oneItemWidth = CARD_WIDTH_INCLUDING_PADDING;
+    const oneItemWidth = CARD_WIDTH_UPDATED;
     const numItems = Math.round(offsetLeftToUse / oneItemWidth);
     const numPages = Math.floor(numItems / itemsPerRow);
     const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
@@ -407,10 +415,6 @@ const ALMPrimeStrip: React.FC<{
         itemsPerPage,
         numRows
       );
-      //console.log("doScroll: ", positionToUse, firstVisibleItemPosition);
-      // this.firstVisibleItemPosition = firstVisibleItemPosition;
-      //NEGI
-      // updateNavIcons(positionToUse);
       scrollContainer(positionToUse, scrollTime);
       setState((prevState) => ({
         ...prevState,
@@ -438,7 +442,7 @@ const ALMPrimeStrip: React.FC<{
       }
       return (
         (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
-        CARD_WIDTH_INCLUDING_PADDING
+        CARD_WIDTH_UPDATED
       );
 
       // return (this.rollContainer.querySelector(`div[data-page-index="${pageIdx}"]`) as HTMLElement).offsetLeft;
@@ -463,8 +467,7 @@ const ALMPrimeStrip: React.FC<{
 
       //NEGI: need tocheck when to call api for next set
       if (
-        (learningObjectList.length - (itemsPerPage + 2)) *
-          CARD_WIDTH_INCLUDING_PADDING <
+        (learningObjectList.length - (itemsPerPage + 2)) * CARD_WIDTH_UPDATED <
         event.target.scrollLeft
       ) {
         fetchMore();
@@ -541,7 +544,7 @@ const ALMPrimeStrip: React.FC<{
   const containerHeadWithIconsHtml = (setCustomNavIconColor: boolean) => {
     let headerStyle: any = {};
     if (heading?.name) {
-      headerStyle.padding = `0 ${LEFT_RIGHT_PADDDING}px;`;
+      headerStyle.padding = `0 ${LEFT_RIGHT_PADDDING}px`;
     }
 
     let showViewUpdate = true;
@@ -653,6 +656,7 @@ const ALMPrimeStrip: React.FC<{
                 ? { display: "none" }
                 : { display: state.leftArrowVisible }
             }
+            disabled={firstVisibleItemPosition == 0}
             // aria-label={GetTranslation('text.leftNavigation')}
             aria-disabled={leftArrowPseudoVisible ? "false" : "true"}
             tabIndex={leftArrowPseudoVisible ? 0 : -1}
@@ -842,13 +846,11 @@ const ALMPrimeStrip: React.FC<{
   const loadLessAoistrips = (): void => {
     PrimeDispatchEvent(document, PrimeEvent.HIDE_EXTRA_STRIPS, false);
   };
+
   return (
     <>
       <section
-        // style="width: ${this.containerWidth};${removeLeftMargin ? 'margin-left: 0' : ''}"
         style={{
-          //might have to change this width to widget's width
-          //width: widget?.layoutAttributes?.parentContainerWidth,
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",
         }}
@@ -870,7 +872,7 @@ const ALMPrimeStrip: React.FC<{
           }}
         >
           {getRowArrsByPageArr().map((rowArrs, _pageIdx) =>
-            pageTemplate(rowArrs, _pageIdx)
+            pageTemplate(rowArrs, _pageIdx, widget.type!)
           )}
         </div>
         {getFooterTemplate()}

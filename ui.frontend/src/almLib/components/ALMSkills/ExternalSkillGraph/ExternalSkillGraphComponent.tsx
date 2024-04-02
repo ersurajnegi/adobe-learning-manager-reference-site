@@ -18,7 +18,7 @@ import { GetTranslation } from "../../../utils/translationService";
 import SpriteText from "three-spritetext";
 import styles from "./ExternalSkillGraphComponent.module.css";
 import { getALMAccount, getALMConfig } from "../../../utils/global";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import loadingImage from "../../../assets/images/LoadingButton.gif";
 import { RESET_ICON_SVG } from "../../../utils/inline_svg";
 const TWEEN = require("@tweenjs/tween.js").default;
@@ -102,21 +102,24 @@ const ExternalSkillGraphComponent = (props: any) => {
   let geometry = new SphereGeometry(50, 30, 30);
   let projector: any, INTERSECTED: any;
 
+  const GRAPH_AREA = useRef(null);
+  const skillInputElement = useRef(null);
+  const searchBoxElement = useRef(null);
+  const accountSpecificCheckboxElement = useRef(null);
+  const loaderElement = useRef(null);
+
   useEffect(() => {
     if (renderer) {
       renderer.setSize(width, height);
       renderer.domElement.id = "3dgraph";
-      document.getElementById("graph-area")?.appendChild(renderer.domElement);
+      (GRAPH_AREA.current as any).appendChild(renderer.domElement);
       fetchGraphData(ALL_ACCOUNTS, FIRST_LOAD);
 
       if (selectedNodes.length === 0) {
         showNoInterestSelectedMessage();
       }
 
-      let accountSpecificCheckbox = document.getElementById(
-        "accountSpecificCheckbox"
-      );
-      accountSpecificCheckbox?.addEventListener(
+      (accountSpecificCheckboxElement.current as any)?.addEventListener(
         "click",
         handleAccountSpecificCheckboxClick
       );
@@ -128,8 +131,10 @@ const ExternalSkillGraphComponent = (props: any) => {
         }
       });
 
-      let skillInputElement = document.getElementById("skillInput");
-      skillInputElement?.addEventListener("input", handleSkillInput);
+      (skillInputElement.current as any).addEventListener(
+        "input",
+        handleSkillInput
+      );
 
       //removing a selected node
       let skillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
@@ -207,7 +212,7 @@ const ExternalSkillGraphComponent = (props: any) => {
     renderer = new WebGLRenderer();
     renderer.setSize(width, height);
     renderer.domElement.id = "3dgraph";
-    document.getElementById("graph-area")?.appendChild(renderer.domElement);
+    (GRAPH_AREA.current as any).appendChild(renderer.domElement);
     controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.075; // friction
@@ -772,7 +777,6 @@ const ExternalSkillGraphComponent = (props: any) => {
   function showResetGraphIcon() {
     if (userExploreWorkflow === false) {
       userExploreWorkflow = true;
-      let graphAreaElement = document.getElementById("graph-area");
       let resetButton = document.createElement("button");
       resetButton.className = styles.resetGraph;
       resetButton.setAttribute(
@@ -780,7 +784,7 @@ const ExternalSkillGraphComponent = (props: any) => {
         GetTranslation("alm.showAllSkillsMessage", true)
       );
       resetButton.innerHTML = RESET_ICON_SVG();
-      graphAreaElement?.appendChild(resetButton);
+      (GRAPH_AREA.current as any).appendChild(resetButton);
       resetButton.addEventListener("click", handleResetButtonClick);
     }
   }
@@ -927,20 +931,14 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function clearSearchInput() {
-    let searchInputElement = document.getElementById(
-      "skillInput"
-    ) as HTMLInputElement;
-    if (isNotNullAndUndefined(searchInputElement)) {
-      searchInputElement.value = "";
+    if (isNotNullAndUndefined(skillInputElement.current)) {
+      (skillInputElement.current as any).value = "";
     }
   }
 
   function getSearchInputValue() {
-    let searchInputElement = document.getElementById(
-      "skillInput"
-    ) as HTMLInputElement;
-    if (isNotNullAndUndefined(searchInputElement)) {
-      return searchInputElement.value;
+    if (isNotNullAndUndefined(skillInputElement.current)) {
+      return (skillInputElement.current as any).value;
     }
     return "";
   }
@@ -958,10 +956,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function setSearchInputValue(element: HTMLElement) {
-    let skillInputElement = document.getElementById(
-      "skillInput"
-    ) as HTMLInputElement;
-    skillInputElement.value = element.innerHTML;
+    (skillInputElement.current as any).value = element.innerHTML;
   }
 
   function handleKeydown(event: any) {
@@ -1002,12 +997,10 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function showTypeahead() {
-    let searchElement = document.getElementById("searchBox") as HTMLElement;
     let typeaheadElement = document.createElement("div");
     typeaheadElement.id = "typeahead";
     typeaheadElement.className = styles.typeahead;
-    searchElement.appendChild(typeaheadElement);
-    searchElement.addEventListener("keydown", handleKeydown);
+    (searchBoxElement.current as any).appendChild(typeaheadElement);
     currentFocus = -1;
   }
 
@@ -1137,11 +1130,6 @@ const ExternalSkillGraphComponent = (props: any) => {
   function hideTypeahead() {
     let suggestionElement = document.querySelector(`.${styles.suggestion}`);
     let typeaheadElement = document.getElementById("typeahead");
-    let searchElement = document.getElementById("searchBox");
-
-    if (isNotNullAndUndefined(searchElement)) {
-      searchElement?.removeEventListener("keydown", {} as any);
-    }
     if (isNotNullAndUndefined(suggestionElement)) {
       suggestionElement?.remove();
     }
@@ -1159,16 +1147,16 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function showLoader() {
-    let loaderElement = document.getElementById("loader");
-    if (loaderElement) {
-      loaderElement.className = `${styles.loader} ${styles.visible}`;
+    if (loaderElement.current) {
+      (
+        loaderElement.current as any
+      ).className = `${styles.loader} ${styles.visible}`;
     }
   }
 
   function hideLoader() {
-    let loaderElement = document.getElementById("loader");
     if (loaderElement) {
-      loaderElement.className = styles.loader;
+      (loaderElement.current as any).className = styles.loader;
     }
   }
 
@@ -1324,18 +1312,13 @@ const ExternalSkillGraphComponent = (props: any) => {
     cancelAnimationFrame(frameId);
     clearGraph();
     clearSelectedNodes();
-    ALL_ACCOUNTS = !(
-      document.getElementById("accountSpecificCheckbox") as HTMLInputElement
-    ).checked;
+    ALL_ACCOUNTS = !(accountSpecificCheckboxElement.current as any).checked;
     fetchGraphData(ALL_ACCOUNTS, !FIRST_LOAD);
     initGraphComponents();
   }
 
   async function handleSkillInput() {
-    let skillInputElement = document.getElementById(
-      "skillInput"
-    ) as HTMLInputElement;
-    let value = skillInputElement.value;
+    let value = (skillInputElement.current as any).value;
     if (
       isNullOrUndefined(value) ||
       isEmptyString(value) ||
@@ -1356,6 +1339,8 @@ const ExternalSkillGraphComponent = (props: any) => {
             id="searchBox"
             role="search"
             aria-label={GetTranslation("alm.skillSearchPlaceholder", true)}
+            ref={searchBoxElement}
+            onKeyDown={handleKeydown}
           >
             <input
               type="search"
@@ -1364,15 +1349,17 @@ const ExternalSkillGraphComponent = (props: any) => {
               className={styles.skillInput}
               autoComplete="off"
               placeholder={GetTranslation("alm.skillSearchPlaceholder", true)}
+              ref={skillInputElement}
             />
           </span>
           <span className={styles.graphHeading}>
             {GetTranslation("alm.skillMapHeading", true)}
           </span>
         </div>
-        <div id="loader" className={styles.loader}></div>
+        <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div
           id="graph-area"
+          ref={GRAPH_AREA}
           className={styles.graphArea}
           automation-id="graph-area"
         ></div>
@@ -1383,6 +1370,7 @@ const ExternalSkillGraphComponent = (props: any) => {
               automation-id="accountSpecificCheckbox"
               className={styles.accountSpecificCheckbox}
               type="checkbox"
+              ref={accountSpecificCheckboxElement}
             />
             <span className={styles.setting} automation-id="showExternalSkills">
               {GetTranslation("alm.externalSkillCheckboxLabel", true)}

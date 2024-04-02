@@ -419,6 +419,8 @@ export interface PrimeLearningObject {
   loResourceCompletionCount: number;
   isBookmarked: boolean;
   extensionOverrides?: PrimeExtensionOverride[];
+  products: Array<PrimeRecommendations>;
+  roles: Array<PrimeRecommendations>;
   // price?: {
   //   currency: string;
   //   value: number;

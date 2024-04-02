@@ -4,12 +4,12 @@ import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../../utils/translationService";
 import { GetSkillsPageLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { Widget, WidgetType } from "../../../utils/widgets/common";
+import styles from "./ALMPrimeRecommendations.module.css";
 import {
-  GetPrimeApiBasePath,
-  GetPrimeObj,
-  SetUserAccount,
-} from "../../../utils/widgets/windowWrapper";
-import { getALMUser } from "../../../utils/global";
+  getALMConfig,
+  getALMUser,
+  getWidgetConfig,
+} from "../../../utils/global";
 import {
   PrimeAccount,
   PrimeRecommendationCriteriaStrip,
@@ -19,6 +19,7 @@ import { makeStripsConfig } from "./recommendations.helper";
 import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { RestAdapter } from "../../../utils/restAdapter";
+import { handleLinkClick } from "../../../utils/widgets/utils";
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;
@@ -43,8 +44,6 @@ const ALMPrimeRecommendations: React.FC<{
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
-      //NEGI for widgets, will remove thiis
-      SetUserAccount(response?.user!, response?.user?.account!);
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
     })();
@@ -113,7 +112,9 @@ const ALMPrimeRecommendations: React.FC<{
   }, [user, account]);
 
   const getRecommendationStrips = (userId: string) => {
-    const url = `${GetPrimeApiBasePath()}/users/${userId}/recommendationStrips`;
+    const url = `${
+      getALMConfig().primeApiURL
+    }/users/${userId}/recommendationStrips`;
     return RestAdapter.ajax({
       url,
       method: "GET",
@@ -146,9 +147,8 @@ const ALMPrimeRecommendations: React.FC<{
       return "";
     }
     return (
-      <button className="primelxp-load-more" onClick={handleLoadMore}>
-        {/* {GetTranslation('viewMore')}  */}
-        View More
+      <button className={styles.loadMoreButton} onClick={handleLoadMore}>
+        {GetTranslation("viewMore")}
         {DOWN_ARROW_FILLED()}
       </button>
     );
@@ -160,7 +160,7 @@ const ALMPrimeRecommendations: React.FC<{
       !account.prlCriteria.enabled
     ) {
       widget.attributes?.view === "individual" &&
-      !GetPrimeObj().commonConfig.isMobile &&
+      !getWidgetConfig()?.isMobile &&
       account.exploreSkills
         ? (showSkillInterestViewUpdate = true)
         : (showSkillInterestViewUpdate = false);
@@ -168,49 +168,58 @@ const ALMPrimeRecommendations: React.FC<{
 
     return (
       showSkillInterestViewUpdate &&
-      !GetPrimeObj().commonConfig.hideSkillInterestViewUpdate
+      !getWidgetConfig()?.hideSkillInterestViewUpdate
     );
   }, [account, user, widget.attributes?.view]);
 
+  // console.log(
+  //   "allRecommendationCriteriaStripList : ",
+  //   allRecommendationCriteriaStripList
+  // );
   return (
     <>
       {recommendationCriteriaStripList.map((strip: any, index: number) => {
         return (
-          <ALMPrimeStrip
-            widget={strip}
-            doRefresh={doRefreshState}
-            key={index}
-          />
+          <div key={index} className={styles.recoStripContainer}>
+            <ALMPrimeStrip
+              widget={strip}
+              doRefresh={doRefreshState}
+              account={account!}
+              user={user!}
+            />
+          </div>
         );
       })}
-      <div>
+      <div className={styles.extraActionContainer}>
         {showSkillInterestViewUpdate() && (
           <span>
             <a
-              href="#"
+              href="javascript:void(0)"
               data-automationid="primelxp-view-skills"
-              data-reflink={`${GetSkillsPageLink()}?mode=view`}
-              className="primelxp-skillLink-reco"
-              // style={{ color: GetThemePrimaryColor(), marginLeft: "20px" }}
+              className={styles.skillLinkReco}
+              onClick={(event) =>
+                handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`)
+              }
             >
               {GetTranslation("lo.strip.view")}
-              "lo.strip.view"
             </a>
             /
             <a
-              href="#"
+              href="javascript:void(0)"
               data-automationid="primelxp-update-skills"
-              data-reflink={`${GetSkillsPageLink()}?mode=update`}
-              className="primelxp-skillLink-reco"
-              // style={{ color: GetThemePrimaryColor() }}
+              className={styles.skillLinkReco}
+              onClick={(event) =>
+                handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`)
+              }
             >
               {GetTranslation("lo.strip.update")}
-              "lo.strip.update"
             </a>
           </span>
         )}
         {allRecommendationCriteriaStripList.length > 0 && (
-          <div className="primelxp-recommendations">{renderLoadMore()}</div>
+          <div className={styles.loadMoreButtonContainer}>
+            {renderLoadMore()}
+          </div>
         )}
       </div>
     </>

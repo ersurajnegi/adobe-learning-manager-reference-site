@@ -270,6 +270,7 @@ export const useAPIPaginator = (
     learningObjectList: [] as PrimeLearningObject[],
     maxStripCount: 5,
     skillName: "",
+    firstFetchDone: false,
   });
   const {
     options,
@@ -282,6 +283,7 @@ export const useAPIPaginator = (
     totalFetched,
     fetchingData,
     maxStripCount,
+    firstFetchDone,
   } = state;
 
   const fetchMore = async () => {
@@ -369,6 +371,7 @@ export const useAPIPaginator = (
       ],
       maxStripCount: tempMaxStripCount,
       skillName: skillName,
+      firstFetchDone: !firstFetchDone || true,
     }));
   };
   const hasMoreResults = (): boolean => {

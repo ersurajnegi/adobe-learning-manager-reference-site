@@ -923,3 +923,10 @@ export const handleLinkClick = (event: any, link?: string) => {
     SendLinkEvent(link);
   }
 }
+
+export const handleKeyDownEvent = (event: any, link?: string) => {
+  event && event.stopPropagation();
+  if (event.key === "Enter") {
+    handleLinkClick(event, link);
+  }
+}

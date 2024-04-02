@@ -9,54 +9,26 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  Button,
-  lightTheme,
-  ProgressBar,
-  Provider,
-} from "@adobe/react-spectrum";
-import Edit from "@spectrum-icons/workflow/Edit";
-import {
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { useIntl } from "react-intl";
-import store from "../../../../store/APIStore";
-import { useProfile } from "../../../hooks";
-import { SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
-import { cancelUploadFile } from "../../../utils/uploadUtils";
-import ALMBackButton from "../../Common/ALMBackButton/ALMBackButton";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
+import { SetStateAction, useCallback, useEffect, useState } from "react";
 import styles from "./ALMPrimeWidgets.module.css";
 import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   Widget,
-  IPrimeLayoutEngine,
   Dimensions,
   PrimeEvent,
   Attributes,
 } from "../../../utils/widgets/common";
 import {
-  ShallowClone,
-  fixWidgetAttributes,
-  AreSetsEqual,
   randomIdGenerator,
   GetJsonParsedIfNeeded,
   updateWidgetsForLayout,
   generateWidgetsForLayout,
   ApplyWidgetOverrides,
 } from "../../../utils/widgets/utils";
-import {
-  // PrimeComponentBase,
-  TEMP_CARD_WIDTH_INCLUDING_PADDING,
-  DEFAULT_MAX_CARDS,
-} from "../../../utils/widgets/base/PrimeComponentBase";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
 import { getALMUser, getWidgetConfig } from "../../../utils/global";
+import { PrimeAccount, PrimeUser } from "../../../models";
 
 export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
 const MYINTEREST_RECO_WIDGET_REF =
@@ -75,7 +47,6 @@ let finalLayoutConfig = {
 const ALMPrimeWidgets: React.FC<{
   widgetConfig?: Widget;
 }> = ({ widgetConfig }) => {
-  const { formatMessage } = useIntl();
   const [widget, setWidgetConfig] = useState<Widget | undefined>(() => {
     if (widgetConfig) {
       return widgetConfig;
@@ -83,41 +54,36 @@ const ALMPrimeWidgets: React.FC<{
     const config = getWidgetConfig();
     return config?.pageSetting;
   });
+  const [user, setUser] = useState(null as PrimeUser | null);
+  const [account, setAccount] = useState(null as PrimeAccount | null);
   const [doRefresh, setDoRefresh] = useState(false);
-  // console.log(JSON.parse(widget?.attributes?.layoutConfig || ""));
-  const layoutConfigObj: any = GetJsonParsedIfNeeded(
-    widget?.attributes?.layoutConfig || ""
-  );
 
   const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>(
     []
   );
   const [initDone_lxpv, setInitDone_lxpv] = useState(false);
 
-  // // private shouldScrollPosition_lxpv = false;
-  // const [shouldScrollPosition_lxpv, setShouldScrollPosition_lxpv] =
-  //   useState(false);
-
   useEffect(() => {
     // InitRootCssProps(this);
-    document.addEventListener("keydown", keydownShortcuts_lxpv);
-    document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
-    onInit_lxpv();
-    GetPrimeWindow().addEventListener(
-      "resize",
-      debounce(() => {
-        console.log("resize called");
-        setTimeout(() => {
-          updateLayoutConfig();
-          setDoRefresh((value) => !value);
-          // updateRootElement();
-          // if (rootEl && rootEl.onResize) {
-          //   CalcualteIfMobile();
-          //   SendDimensionsToParent(rootEl.onResize());
-          // }
-        }, 100);
-      }, 100)
-    );
+    const init = async () => {
+      document.addEventListener("keydown", keydownShortcuts_lxpv);
+      document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
+      const response = await getALMUser();
+      setAccount(response?.user?.account || ({} as PrimeAccount));
+      setUser(response?.user || ({} as PrimeUser));
+      configureWidgets_lxpv();
+      GetPrimeWindow().addEventListener(
+        "resize",
+        debounce(() => {
+          console.log("resize called");
+          setTimeout(() => {
+            updateLayoutConfig();
+            setDoRefresh((value) => !value);
+          }, 100);
+        }, 100)
+      );
+    };
+    init();
   }, []);
 
   useEffect(() => {
@@ -140,10 +106,6 @@ const ALMPrimeWidgets: React.FC<{
       );
     };
   }, [extraStripList_lxpv.length]);
-  const onInit_lxpv = () => {
-    configureWidgets_lxpv();
-    // AddStyleToHead(PrimeWidgets.staticStyles().cssText, 'primeWidgets');
-  };
 
   const configureWidgets_lxpv = async () => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
@@ -326,10 +288,6 @@ const ALMPrimeWidgets: React.FC<{
     return;
   };
 
-  const focusFirstFocusableElement = (widgetRef: string) => {
-    // return this.layoutEngine_lxpv.focusFirstFocusableElement(widgetRef);
-  };
-
   const keydownShortcuts_lxpv = (event: any) => {
     const isAltPressed = event.altKey;
     const key = event.which || event.keyCode;
@@ -340,29 +298,6 @@ const ALMPrimeWidgets: React.FC<{
       //   GetPrimeEmitEventLinks()
       // );
     }
-  };
-
-  const getIndexForInsert_lxpv = (
-    layoutWidgetConfig: [],
-    aoiLoadMore: boolean
-  ) => {
-    if (aoiLoadMore) {
-      const aoiWidgetIndex = layoutWidgetConfig.findIndex(
-        (
-          x: [
-            {
-              widgetRef: string;
-              attributes: { view: string; stripNum: string };
-            }
-          ]
-        ) =>
-          x[0].widgetRef == MYINTEREST_RECO_WIDGET_REF &&
-          x[0].attributes.view == "individual" &&
-          x[0].attributes.stripNum == "2"
-      );
-      return aoiWidgetIndex + 1;
-    }
-    return null;
   };
 
   const addBookmarkswidget_lxpv = (
@@ -407,7 +342,7 @@ const ALMPrimeWidgets: React.FC<{
     return widgets;
   };
 
-  // console.log("finalLayoutConfig", finalLayoutConfig, extraStripList_lxpv);
+  // console.log("finalLayoutConfig", finalLayoutConfig);
   return (
     <>
       {initDone_lxpv && (
@@ -416,6 +351,8 @@ const ALMPrimeWidgets: React.FC<{
             config={finalLayoutConfig}
             doRefresh={doRefresh}
             aoiStripCount={extraStripList_lxpv.length}
+            account={account!}
+            user={user!}
           />
         </div>
       )}

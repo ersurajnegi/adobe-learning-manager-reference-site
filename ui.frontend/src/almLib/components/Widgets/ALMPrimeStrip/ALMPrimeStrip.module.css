@@ -78,7 +78,11 @@ governing permissions and limitations under the License.
 }
 .stripHeader h2 {
   padding: 0;
-  margin: 0;
+  margin: 0 0 16px 0;
+  font-size: var(--prime-font-size-20);
+  font-weight: 700;
+  line-height: var(--prime-font-size-24);
+  text-align: left;
 }
 .stripHeaderLeft,
 .stripHeaderRight {
@@ -99,23 +103,18 @@ governing permissions and limitations under the License.
 }
 .stripContainerName {
     text-decoration: none;
-    font-size: 22px;
-    font-weight: 600;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: 1.36;
-    letter-spacing: -0.5px;
     overflow: hidden;
     white-space: initial;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     display: -webkit-inline-box;
     word-break: break-word;
+    color: #222222;
   }
 
 .seeAll {
     cursor: pointer;
-    color: var(--lxp-pc);
+    color: var(--prime-color-primary);
     margin-right: 4px;
     flex-shrink: 0;
 }

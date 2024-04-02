@@ -6,12 +6,15 @@ import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
 
 import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
+import { PrimeAccount, PrimeUser } from "../../../models";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
   doRefresh: boolean;
   aoiStripCount: any;
-}> = ({ config, doRefresh, aoiStripCount }) => {
+  account: PrimeAccount;
+  user: PrimeUser;
+}> = ({ config, doRefresh, aoiStripCount, account, user }) => {
   const getComponentTemplate = useCallback(
     (widget: Widget) => {
       switch (widget.widgetRef) {
@@ -33,14 +36,18 @@ const ALMSimpleRowLayoutEngine: React.FC<{
               widget={widget}
               doRefresh={doRefresh}
               aoiStripCount={aoiStripCount}
+              account={account}
+              user={user}
             />
           );
 
         case "com.adobe.captivateprime.calendar":
           return (
             <div className={styles.singleWidgetContainer}>
-              
-              <CalendarWidget widget={widget} doRefresh={doRefresh}></CalendarWidget>
+              <CalendarWidget
+                widget={widget}
+                doRefresh={doRefresh}
+              ></CalendarWidget>
             </div>
           );
         case "com.adobe.captivateprime.leaderboard":

@@ -12,6 +12,7 @@ import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink
 import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
+import { getALMObject, getALMUser } from '../global';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -923,3 +924,10 @@ export const handleLinkClick = (event: any, link?: string) => {
     SendLinkEvent(link);
   }
 }
+export async function getUserId() {
+  if (!getALMObject().isPrimeUserLoggedIn()) {
+    return;
+  }
+  const userResponse = await getALMUser();
+  return userResponse?.user?.id;
+};

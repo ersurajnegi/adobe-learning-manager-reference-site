@@ -37,7 +37,7 @@ code {
 }
 
 /* to be moved - calendar widget css starts */
-.primelxp-p-x-20 {
+/* .primelxp-p-x-20 {
   padding-right: 20px;
   padding-left: 20px;
 }
@@ -498,5 +498,5 @@ span.primelxp-calendar-day-double:hover {
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 12px;
-}
+} */
 /* Calendar widget CSS ends */

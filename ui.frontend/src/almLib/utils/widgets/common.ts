@@ -4,6 +4,7 @@ import { WidgetCEHelperBase } from './base/WidgetCEHelperBase';
 import { GetPrimeObj } from './windowWrapper';
 // import {APIWidgetStore} from './utils/APIStore';
 const storeCache: Record<WidgetType, APIWidgetStore> = <any>{};
+export const WIDGET_HEIGHT = 345;
 export const CARD_HEIGHT_UPDATED = 304;
 export const CARD_WIDTH_UPDATED = 308;
 export const CARD_WIDTH_EXCLUDING_PADDING = CARD_WIDTH_UPDATED-20;

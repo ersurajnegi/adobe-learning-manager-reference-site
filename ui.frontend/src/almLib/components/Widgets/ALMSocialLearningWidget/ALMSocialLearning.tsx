@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 import styles from "./ALMSocialLearning.module.css";
 import {DEFAULT_USER_AVATAR_SVG} from '../../../utils/inline_svg';
 import {GetAllBoardsPageLink, GetPostsLink, SendLinkEvent} from '../../../utils/widgets/base/EventHandlingBase';
-import {CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, CARD_WIDTH_UPDATED, Widget, WidgetType} from '../../../utils/widgets/common';
+import {CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, CARD_WIDTH_UPDATED, WIDGET_HEIGHT, Widget} from '../../../utils/widgets/common';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -120,7 +120,7 @@ const ALMSocialLearning: React.FC<{
 
   return (
   <div className='primelxp-social-learning-widget'
-       style={{width:`${CARD_WIDTH_EXCLUDING_PADDING}px`}}
+       style={{width:`${CARD_WIDTH_EXCLUDING_PADDING}px`, height:`${WIDGET_HEIGHT}px`}}
        data-automationid="socialContainer">
     <h2
       id="primelxp-socialHeader"

@@ -6,6 +6,7 @@ import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
 
 import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
+import { ALMSocialLearning } from "../ALMSocialLearningWidget";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -52,7 +53,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case "com.adobe.captivateprime.social":
           return (
             <div className={styles.singleWidgetContainer}>
-              {/* LOAD SOCIAL COMPONENT HERE */}
+              <ALMSocialLearning widget={widget}/>
             </div>
           );
         case "com.adobe.captivateprime.compliance":

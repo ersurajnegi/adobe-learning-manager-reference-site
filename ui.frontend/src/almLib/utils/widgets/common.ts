@@ -6,6 +6,7 @@ import { GetPrimeObj } from './windowWrapper';
 const storeCache: Record<WidgetType, APIWidgetStore> = <any>{};
 export const CARD_HEIGHT_UPDATED = 304;
 export const CARD_WIDTH_UPDATED = 308;
+export const CARD_WIDTH_EXCLUDING_PADDING = CARD_WIDTH_UPDATED-20;
 export function APIStoreInit(): void {
     GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
 }

@@ -13,13 +13,14 @@ import { useState } from "react";
 import { useIntl } from "react-intl";
 import { PrimeLearningObject } from "../../../models/PrimeModels";
 import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
-import { PrimeTrainingCard } from "../PrimeTrainingCard";
+
 import { PrimeTrainingList } from "../PrimeTrainingList";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
 import { getALMObject } from "../../../utils/global";
+import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;

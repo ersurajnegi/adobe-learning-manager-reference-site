@@ -278,12 +278,9 @@ export const useAPIPaginator = (
     pageLimit,
     cursorBased,
     fetchedAll,
-    callFailed,
-    callee,
     maxItemToFetch,
     totalFetched,
     fetchingData,
-    learningObjectList,
     maxStripCount,
   } = state;
 

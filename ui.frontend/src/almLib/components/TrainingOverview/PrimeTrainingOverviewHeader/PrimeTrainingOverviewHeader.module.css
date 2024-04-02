@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
 }
 .icon svg,
 .shareIcon svg {
-  stroke: var(--prime-color-white);
+  stroke: var(--prime-color-nc9);
   fill: transparent;
   width: 13px;
   height: 15px;
@@ -71,20 +71,24 @@ governing permissions and limitations under the License.
   margin-top: 8px;
 }
 .shareButton {
-  border: 0.1rem solid var(--prime-color-nc4);
-  background-color: transparent;
+  border: 1.8px solid var(--prime-color-nc9);
+  background-color: var(--prime-color-nc7);
+  display: flex;
   align-items: center;
+  justify-content: center;
   min-width: 280px !important;
-  border-radius: 24px;
+  border-radius: 40px;
   font-size: var(--prime-font-size-14);
   font-weight: 400;
   min-height: 30px;
   color: var(--prime-color-white);
   cursor: pointer;
   padding: 0 10px;
-  font-family: "source-sans-pro";
 }
-
+.shareText {
+  color: var(--prime-color-nc9);
+  padding-left: 2px;
+}
 .enrollmentCountButton {
   border: 0.1rem solid var(--prime-color-nc4);
   background-color: var(--prime-color-white);
@@ -174,9 +178,9 @@ governing permissions and limitations under the License.
   margin-top: 2px;
 }
 
-.avgRatingOverview {
+.ratingAndEnrollment {
   min-width: 280px;
-  padding: 0 10px;
+  padding: 4px 11px 6px 16px;
   display: flex;
   justify-content: center;
   background: var(--prime-color-white);
@@ -192,7 +196,8 @@ governing permissions and limitations under the License.
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
 }
-.share, .disableShareInTeamsMobile  {
+.share,
+.disableShareInTeamsMobile {
   display: none;
 }
 .box {
@@ -221,7 +226,7 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   text-decoration: none;
 }
-.breadcrumbLink:hover  {
+.breadcrumbLink:hover {
   text-decoration: underline;
 }
 .breadcrumbArrow {
@@ -240,11 +245,13 @@ governing permissions and limitations under the License.
   word-break: keep-all;
 }
 
-.enrollmentLabel{
-  color: var(--prime-color-black);
+.enrollmentLabel {
+  color: var(--prime-color-nc8);
+  padding: 4px;
+  font-weight: 600;
 }
 
-.enrollmentCountButtonGroup{
+.enrollmentCountButtonGroup {
   margin-bottom: 0.5rem;
 }
 
@@ -281,7 +288,8 @@ governing permissions and limitations under the License.
   .shareButton {
     display: none;
   }
-  .share, .disableShareInTeamsMobile {
+  .share,
+  .disableShareInTeamsMobile {
     display: block;
     height: 3rem;
     width: 3rem;
@@ -416,7 +424,7 @@ governing permissions and limitations under the License.
     text-overflow: ellipsis;
     text-decoration: none;
   }
-  
+
   .breadcrumbArrow {
     color: var(--prime-color-black);
     padding-right: 5px;
@@ -431,7 +439,7 @@ governing permissions and limitations under the License.
     color: var(--prime-color-black);
   }
 
-  .enrollmentCountButtonGroup{
+  .enrollmentCountButtonGroup {
     display: none;
   }
 }

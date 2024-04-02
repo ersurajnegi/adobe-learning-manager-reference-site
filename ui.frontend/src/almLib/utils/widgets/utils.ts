@@ -5,7 +5,7 @@ import {
   GetPrimeDisableSocialWidgetLink,
   GetPrimeDisableLeaderBoardWidgetLink,
 } from './windowWrapper';
-import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData } from './common';
+import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
 import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
@@ -670,20 +670,20 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
 const MIN_LEFT_RIGHT_BOX_PADDING = 5;
 const topRowPadding = 30;
 
-export const TEMP_CARD_WIDTH_INCLUDING_PADDING = 300; //TODO:r 300 is the hack
+// export const CARD_WIDTH_UPDATED = 300; //TODO:r 300 is the hack
 export const LEFT_RIGHT_PADDING = 5;
 export const DEFAULT_WIDGET_PROP = 'widget';
 export function getCurrentWindowWidth() {
   let innerWidth = GetPrimeWindow().innerWidth;
   let availableWidth = innerWidth - 2 * MIN_LEFT_RIGHT_BOX_PADDING;
   // const availableWidth = GetPrimeWindow().innerWidth;
-  if (availableWidth < TEMP_CARD_WIDTH_INCLUDING_PADDING + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {
+  if (availableWidth < CARD_WIDTH_UPDATED + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {
     const cardsToShowWhenSizeIsTooSmall = DEFAULT_MAX_CARDS;
-    availableWidth = cardsToShowWhenSizeIsTooSmall * TEMP_CARD_WIDTH_INCLUDING_PADDING;
+    availableWidth = cardsToShowWhenSizeIsTooSmall * CARD_WIDTH_UPDATED;
     innerWidth = availableWidth + 2 * MIN_LEFT_RIGHT_BOX_PADDING;
   }
 
-  let maxCardsPossiblePerRow = Math.floor(availableWidth / TEMP_CARD_WIDTH_INCLUDING_PADDING);
+  let maxCardsPossiblePerRow = Math.floor(availableWidth / CARD_WIDTH_UPDATED);
 
   if (maxCardsPossiblePerRow > DEFAULT_MAX_CARDS) {
     maxCardsPossiblePerRow = DEFAULT_MAX_CARDS;
@@ -696,13 +696,13 @@ export function getCurrentWindowWidth() {
     parentContainerWidth = '100%';
     isMobile = true;
   } else if (availableWidth < 900) {
-    parentContainerWidth = '600px';
+    parentContainerWidth = `${CARD_WIDTH_UPDATED * 2}px`;
   } else if (availableWidth < 1200) {
-    parentContainerWidth = '900px';
+    parentContainerWidth = `${CARD_WIDTH_UPDATED * 3}px`;
   } else if (availableWidth < 1500) {
-    parentContainerWidth = '1200px';
+    parentContainerWidth = `${CARD_WIDTH_UPDATED * 4}px`;
   } else if (availableWidth > 1500) {
-    parentContainerWidth = '1500px';
+    parentContainerWidth = `${CARD_WIDTH_UPDATED * 5}px`;
   }
 
   return {
@@ -731,14 +731,14 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
         //Other widgets will hundred percent width
         if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
           // widget.layoutAttributes.width = "300px";
-          widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
           widget.layoutAttributes.isFullRow = false;
 
         } else {
           widget.layoutAttributes.width = "100%";
           widget.layoutAttributes.isFullRow = true;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
         }
       } else {
 
@@ -747,15 +747,15 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
           const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
           widget.layoutAttributes.cardsToShow = numberCount || 1;
           // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
-          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount;
+          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * numberCount)}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * numberCount;
           widget.layoutAttributes.isFullRow = false;
         }
         else {
           widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
           // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow;
+          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
 
           //except for calendar, compliance, leaderboard and social, rest all will be full row
           if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
@@ -793,13 +793,13 @@ export function updateWidgetsForLayout(layoutConfig: any) {
         //Other widgets will hundred percent width
         if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
           // widget.layoutAttributes.width = "300px";
-          widget.layoutAttributes.width = `${TEMP_CARD_WIDTH_INCLUDING_PADDING}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
           widget.layoutAttributes.isFullRow = false;
         } else {
           widget.layoutAttributes.width = "100%";
           widget.layoutAttributes.isFullRow = true;
-          // widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING;
+          // widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
         }
 
       } else {
@@ -809,15 +809,15 @@ export function updateWidgetsForLayout(layoutConfig: any) {
           const numberCount = getMyLearningCardsCount(config.widgets, maxCardsPossiblePerRow, index);
           widget.layoutAttributes.cardsToShow = numberCount || 1;
           // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
-          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount)}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * numberCount;
+          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * numberCount)}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * numberCount;
           widget.layoutAttributes.isFullRow = false;
         }
         else {
           widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
           // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.width = `${(TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.widthInNumber = TEMP_CARD_WIDTH_INCLUDING_PADDING * widget.layoutAttributes.cardsToShow;
+          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow)}px`;
+          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
           //except for calendar, compliance, leaderboard and social, rest all will be full row
           if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
 

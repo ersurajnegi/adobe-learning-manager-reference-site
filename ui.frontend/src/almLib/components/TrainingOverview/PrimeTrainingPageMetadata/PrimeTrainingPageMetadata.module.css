@@ -193,7 +193,30 @@ governing permissions and limitations under the License.
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
+.headerText {
+  color: var(--prime-color-nc3);
+  font-weight: 400;
+  font-size: var(--prime-font-size-12);
+  padding-left: 8px;
+}
+.headerContainer {
+  display: flex;
+  align-items: center;
+}
+.bodyHeader {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-nc3);
+  font-weight: 400;
+  padding-left: 28px;
+  padding-top: 8px;
+}
+.bodyText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-nc1);
+  font-weight: 400;
+  padding-left: 28px;
+  padding-top: 4px;
+}
 .resourceName {
   display: flex;
   flex-direction: column;
@@ -287,8 +310,8 @@ governing permissions and limitations under the License.
 
 .borderContainer {
   border: 1px solid #cacaca;
-  border-radius: 4px;
-  padding: 5px;
+  border-radius: 12px;
+  padding: 12px;
   background: #fff;
   min-width: 280px !important;
 }

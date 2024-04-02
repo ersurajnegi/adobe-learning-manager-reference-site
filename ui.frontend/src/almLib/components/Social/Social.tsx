@@ -14,7 +14,7 @@ import { useEffect, useState} from "react";
 import { ALMLoader } from "../Common/ALMLoader";
 import { useBoards } from "../../hooks/community";
 import { Grid, View } from "@adobe/react-spectrum";
-import { useSkills } from "../../hooks/community/useSkills";
+import { useSkills } from "../../hooks/profile/useSkills";
 import { useIntl } from "react-intl";
 
 const SocialLearningPage = () => {

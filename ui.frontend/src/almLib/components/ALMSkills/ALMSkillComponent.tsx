@@ -9,14 +9,34 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
-import { useSkills } from "../../hooks/community/useSkills";
-import { useUserSkillInterest } from "../../hooks/community/useUserSkillInterest";
+import { useSkills } from "../../hooks/profile/useSkills";
+import { useUserSkillInterest } from "../../hooks/profile/useUserSkillInterest";
 import { GetTranslation } from "../../utils/translationService";
-import styles from "./ALMSkillComponent.module.css";
+import { getALMAccount, isEmptyJson } from "../../utils/global";
+import {
+  ADMIN_ASSIGN,
+  EDIT,
+  EXTERNAL,
+  GENERAL,
+  INTERNAL,
+  LO_ENROLL,
+  SKILL,
+  USER_SELECTED,
+  VIEW,
+} from "../../utils/constants";
+import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
+import { ALMLoader } from "../Common/ALMLoader";
+import Search from "@spectrum-icons/workflow/Search";
+import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
+import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 
-const ALMSkillComponent = (props: any) => {
+import styles from "./ALMSkillComponent.module.css";
+import { PrimeSkill, PrimeUserSkillInterest } from "../../models";
+import { PrlPreferenceSection } from "../PrlPreferenceSection";
+
+const ALMSkillComponent = () => {
   const { formatMessage } = useIntl();
   const {
     items,
@@ -26,12 +46,62 @@ const ALMSkillComponent = (props: any) => {
     loadMoreUserSkillInterest,
     hasMoreItems,
   } = useUserSkillInterest();
-  const { skills, fetchSkills, hasMoreSkills, loadMoreSkills } = useSkills();
-  const [mode, setMode] = useState("view");
-  const [selectedInterest, setSelectedInterest] = useState([] as any);
-  const generalSkill = "general";
+  const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } =
+    useSkills();
+  const [mode, setMode] = useState(VIEW);
+  const [selectedInterest, setSelectedInterest] = useState([] as string[]);
+  const [isPrlEnabled, setIsPrlEnabled] = useState(false);
+  const [showTabs, setShowTabs] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(INTERNAL);
+  const [selectedExternalInterest, setSelectedExternalInterest] = useState([]);
+  const [showLoader, setShowLoader] = useState(false);
+  const [internalSkillInterestIds, setInternalSkillInterestIds] = useState(
+    [] as string[]
+  );
+  const [filteredSkills, setFilteredSkills] = useState([] as PrimeSkill[]);
+  const [collapseInterests, setCollapseInterests] = useState(false);
 
-  const removeFocus_lxpv = (event: Event) => {
+  const ALM_BUTTON = "almButton";
+  const PRIMARY = "primary";
+  const SECONDARY = "secondary";
+  const SKILL_NAME = "skillName";
+  const SKILL_INPUT = "skillInput";
+  const ENTER = "Enter";
+
+  useEffect(() => {
+    const getAccount = async () => {
+      const account = await getALMAccount();
+      if (account) {
+        setIsPrlEnabled(account.prlCriteria?.enabled);
+        setCollapseInterests(account.prlCriteria?.enabled);
+        setShowTabs(
+          !account.prlCriteria?.enabled && account.enableExternalSkills
+        );
+      }
+    };
+    getAccount();
+  }, []);
+
+  useEffect(() => {
+    if (!isEmptyJson(items) && isInternalTab()) {
+      const internalSkillInterestIds: string[] = [];
+      items.map((item) => {
+        internalSkillInterestIds.push(item.skill.id);
+      });
+      setInternalSkillInterestIds(internalSkillInterestIds);
+    }
+  }, [items]);
+
+  useEffect(() => {
+    if (!isEmptyJson(skills)) {
+      let filteredSkills = skills?.filter((skill) => {
+        return internalSkillInterestIds.indexOf(skill.id) === -1;
+      });
+      setFilteredSkills(filteredSkills);
+    }
+  }, [skills]);
+
+  const removeFocus = (event: Event) => {
     const currentSkill = event.target as HTMLElement;
     if (currentSkill) {
       currentSkill.blur();
@@ -46,7 +116,7 @@ const ALMSkillComponent = (props: any) => {
     await loadMoreSkills();
   };
 
-  const toggleSkillSelection = (node: any) => {
+  const toggleSkillSelection = (node: HTMLElement) => {
     const skillId = node.id.split("skill-")[1];
     let selectedSkills = selectedInterest;
     if (selectedSkills.indexOf(skillId) > -1) {
@@ -80,89 +150,102 @@ const ALMSkillComponent = (props: any) => {
 
   const editSkillInterest = async () => {
     await fetchSkills();
-    setMode("edit");
+    setMode(EDIT);
+    setSelectedTab(INTERNAL);
     scrollToSkillsSection();
   };
 
   const saveSkillInterest = async () => {
-    if (selectedInterest.length !== 0) {
-      await saveUserSkillInterest(selectedInterest);
-      await fetchUserSkillInterest();
+    const selectedInterestArr = [...selectedInterest];
+    selectedExternalInterest.map((externalInterest) => {
+      selectedInterestArr.push(`${EXTERNAL}:${externalInterest}`);
+    });
+    if (selectedInterestArr.length !== 0) {
+      await saveUserSkillInterest(selectedInterestArr);
     }
-    discardSelection();
+    loadDefaultState(true);
   };
 
-  const discardSelection = () => {
+  const loadDefaultState = async (apiReload = false) => {
+    if (apiReload) {
+      await fetchUserSkillInterest(INTERNAL);
+    }
     clearSelectedSkills();
-    setMode("view");
+    setMode(VIEW);
+    setSelectedTab(INTERNAL);
     scrollToSkillsSection();
   };
 
   const noSkillInterestPresent = () => {
     return (
-      !items ||
-      !items.length ||
-      items.length === 0 ||
-      (items.length === 1 && items[0].skill.name.toLowerCase() === generalSkill)
+      items?.length === 0 ||
+      (items?.length === 1 && items[0].skill.name.toLowerCase() === GENERAL)
     );
   };
 
   const noSkillPresent = () => {
     return (
-      !skills ||
-      !skills.length ||
-      skills.length === 0 ||
-      (skills.length === 1 && skills[0].name.toLowerCase() === generalSkill)
+      filteredSkills?.length === 0 ||
+      (filteredSkills?.length === 1 &&
+        filteredSkills[0].name.toLowerCase() === GENERAL)
     );
   };
 
-  const removeSkillInterest = async (skillId: any) => {
+  const removeSkillInterest = async (skillId: string) => {
     await removeUserSkillInterest(skillId);
   };
 
-  const getSkillLevelName = (levelId: any) => {
-    if (levelId === "1")
-      return formatMessage({
-        id: "alm.profile.skillLevel.beginner",
-        defaultMessage: "Beginner",
-      });
-    else if (levelId === "2")
-      return formatMessage({
-        id: "alm.profile.skillLevel.intermediate",
-        defaultMessage: "Intermediate",
-      });
-    else if (levelId === "3")
-      return formatMessage({
-        id: "alm.profile.skillLevel.advanced",
-        defaultMessage: "Advanced",
-      });
-    else return "";
+  const getSkillLevelName = (levelId: string) => {
+    switch (levelId) {
+      case "1":
+        return formatMessage({
+          id: "alm.profile.skillLevel.beginner",
+          defaultMessage: "Beginner",
+        });
+      case "2":
+        return formatMessage({
+          id: "alm.profile.skillLevel.intermediate",
+          defaultMessage: "Intermediate",
+        });
+      case "3":
+        return formatMessage({
+          id: "alm.profile.skillLevel.advanced",
+          defaultMessage: "Advanced",
+        });
+      default:
+        return "";
+    }
   };
 
-  const getFormattedSourceString = (source: any) => {
-    if (source === "ADMIN_ASSIGN")
-      return formatMessage({
-        id: "alm.profile.skills.adminAssign",
-        defaultMessage: "Added by Admin",
-      });
-    else if (source === "LO_ENROLL")
-      return formatMessage({
-        id: "alm.profile.skills.loEnroll",
-        defaultMessage: "Added based on your learnings",
-      });
-    else if (source === "USER_SELECTED")
-      return formatMessage({
-        id: "alm.profile.skills.selfAssigned",
-        defaultMessage: "Self Assigned",
-      });
-    else return "";
+  const getFormattedSourceString = (source: string) => {
+    switch (source) {
+      case ADMIN_ASSIGN:
+        return formatMessage({
+          id: "alm.profile.skills.adminAssign",
+          defaultMessage: "Added by Admin",
+        });
+      case LO_ENROLL:
+        return formatMessage({
+          id: "alm.profile.skills.loEnroll",
+          defaultMessage: "Added based on your learnings",
+        });
+      case USER_SELECTED:
+        return formatMessage({
+          id: "alm.profile.skills.selfAssigned",
+          defaultMessage: "Self Assigned",
+        });
+      default:
+        return "";
+    }
   };
-  const getCreditsPercent = (a: any, b: any) => {
+  const getCreditsPercent = (a: number, b: number) => {
     const percent = (a * 100) / b > 100 ? 100 : (a * 100) / b;
     return " " + Math.round((percent + Number.EPSILON) * 100) / 100;
   };
 
-  const populateUserSkillInterestLevelData = (userSkillInterest: any) => {
+  const populateUserSkillInterestLevelData = (
+    userSkillInterest: PrimeUserSkillInterest
+  ) => {
     let pointsObject = {};
     let pointsArray = [];
     if (userSkillInterest.userSkills) {
@@ -184,9 +267,80 @@ const ALMSkillComponent = (props: any) => {
     return pointsArray;
   };
 
-  return (
-    <>
-      <section id="skills-section" className={styles.skillsArea}>
+  const isViewMode = () => {
+    return mode === VIEW;
+  };
+
+  const isEditMode = () => {
+    return mode === EDIT;
+  };
+
+  const isInternalTab = () => {
+    return selectedTab === INTERNAL;
+  };
+
+  const isExternalTab = () => {
+    return selectedTab === EXTERNAL;
+  };
+
+  const clearSelectedInterest = () => {
+    setSelectedInterest([]);
+    setSelectedExternalInterest([]);
+  };
+  const handleClickOnTab = async (tab: string) => {
+    if (selectedTab === tab) {
+      // dont do anything is click on same tab
+      return;
+    }
+    setSelectedTab(tab);
+    if (mode === EDIT) {
+      if (tab === INTERNAL && filteredSkills.length === 0) {
+        await fetchSkills();
+      }
+    } else {
+      clearSelectedInterest();
+      await fetchUserSkillInterest(tab);
+    }
+  };
+
+  const getTabMenu = () => {
+    return (
+      <>
+        <ul role="tablist" className={styles.skillsTabRow}>
+          <li
+            tabIndex={0}
+            role="tab"
+            aria-selected="true"
+            id="internal-skills-tab"
+            // automationid="internal-skills-tab"
+            className={
+              isInternalTab() ? styles.activeSkillTab : styles.skillTab
+            }
+            onClick={() => handleClickOnTab(INTERNAL)}
+          >
+            {GetTranslation("alm.adminDefinedSkills", true)}
+          </li>
+          <li
+            tabIndex={-1}
+            role="tab"
+            aria-selected="false"
+            id="external-skills-tab"
+            // automationid="external-skills-tab"
+            className={
+              isExternalTab() ? styles.activeSkillTab : styles.skillTab
+            }
+            onClick={() => handleClickOnTab(EXTERNAL)}
+          >
+            {GetTranslation("alm.industryAlignedSkills", true)}
+          </li>
+        </ul>
+      </>
+    );
+  };
+
+  const getHeaderSection = () => {
+    return (
+      <>
         <div className={styles.skillsHeading}>
           {formatMessage({
             id: "alm.profile.skills.areasOfInterest",
@@ -201,15 +355,19 @@ const ALMSkillComponent = (props: any) => {
               "Select areas of interest. You will see recommendations based on your interest.",
           })}
         </div>
-        {/* {!items &&
-                    <ALMLoader></ALMLoader>
-                } */}
-        {mode === "view" && items?.length > 0 && (
+      </>
+    );
+  };
+
+  const getViewModeSection = () => {
+    return (
+      <>
+        {items?.length > 0 && (
           <div className={styles.skillsContainer}>
             {items
               .filter(
                 (skillInterest) =>
-                  skillInterest.skill.name.toLowerCase() !== generalSkill
+                  skillInterest.skill.name.toLowerCase() !== GENERAL
               )
               .map((skillInterest) => {
                 const id = skillInterest.skill.id;
@@ -226,7 +384,7 @@ const ALMSkillComponent = (props: any) => {
                       handleClickOnSkillBox(event);
                     }}
                     onMouseLeave={(event: any) => {
-                      removeFocus_lxpv(event);
+                      removeFocus(event);
                     }}
                   >
                     <span className={styles.skillName}>
@@ -286,7 +444,7 @@ const ALMSkillComponent = (props: any) => {
               })}
           </div>
         )}
-        {mode === "view" && hasMoreItems && (
+        {hasMoreItems && (
           <button
             className={styles.showMoreButton}
             onClick={loadMoreUserSkillInterest}
@@ -297,91 +455,216 @@ const ALMSkillComponent = (props: any) => {
             })}
           </button>
         )}
-        {mode === "view" && noSkillInterestPresent() && (
-          <div className={styles.skillsContainer}>
-            <span>
-              {GetTranslation("alm.profile.skills.noSkillInterest", true)}
+        {noSkillInterestPresent() &&
+          getNoSkillSection("alm.profile.skills.noSkillInterest")}
+      </>
+    );
+  };
+
+  const getNoSkillSection = (key: string) => {
+    return (
+      <>
+        <div className={styles.skillsContainer}>
+          <span>{GetTranslation(key, true)}</span>
+        </div>
+      </>
+    );
+  };
+
+  const enterKeyPressed = (event: any) => {
+    return event.key === ENTER || event.keyCode === 13;
+  };
+
+  const handleSearchInput = async (event: any) => {
+    if (enterKeyPressed(event)) {
+      if (event.target.value && event.target.value !== "") {
+        setShowLoader(true);
+        await searchSkill(event.target.value);
+        setShowLoader(false);
+      } else {
+        fetchSkills();
+      }
+    }
+  };
+
+  const getLoader = () => {
+    return showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />;
+  };
+  const getSkillSearchSection = () => {
+    return (
+      <>
+        <span
+          className={styles.search}
+          id="searchBox"
+          role="search"
+          aria-label={GetTranslation("alm.skillSearchPlaceholder", true)}
+        >
+          <input
+            id={SKILL_INPUT}
+            automation-id={SKILL_INPUT}
+            className={styles.skillInput}
+            autoComplete="off"
+            onKeyUp={handleSearchInput}
+            placeholder={GetTranslation("alm.skillSearchPlaceholder", true)}
+          />
+          <span className={styles.searchIcon}>
+            <Search />
+          </span>
+        </span>
+        {getLoader()}
+      </>
+    );
+  };
+
+  const getEditModeSection = () => {
+    return (
+      <>
+        {isInternalTab() && (
+          <>
+            {filteredSkills?.length > 0 && (
+              <>
+                {getSkillSearchSection()}
+                <div className={styles.skillsContainer}>
+                  {filteredSkills
+                    .filter((skill) => skill.name.toLowerCase() !== GENERAL)
+                    .map((skill: PrimeSkill) => (
+                      <button
+                        key={skill.id}
+                        className={styles.skillBoxSelectable}
+                        tabIndex={0}
+                        id={`${SKILL.toLowerCase()}-${skill.id}`}
+                        aria-labelledby={`${SKILL_NAME}-${skill.id}`}
+                        onClick={(event: any) => {
+                          handleClickOnSkillBox(event);
+                        }}
+                        onMouseLeave={(event: any) => {
+                          removeFocus(event);
+                        }}
+                        aria-pressed={false}
+                      >
+                        <span className={styles.skillNameSelectable}>
+                          {skill.name}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              </>
+            )}
+            {hasMoreSkills &&
+              getButton(
+                styles.showMoreButton,
+                "alm.profile.skills.viewMore",
+                "View more",
+                loadMoreSkillsHandler
+              )}
+            {noSkillPresent() &&
+              getNoSkillSection("alm.profile.skills.noSkill")}
+          </>
+        )}
+        {isExternalTab() && (
+          <ExternalSkillGraphComponent
+            setSelectedExternalInterest={setSelectedExternalInterest}
+          />
+        )}
+      </>
+    );
+  };
+
+  const getButton = (
+    className: string,
+    key: string,
+    value: string,
+    handler: any
+  ) => {
+    return (
+      <>
+        <button className={className} onClick={handler}>
+          {formatMessage({
+            id: key,
+            defaultMessage: value,
+          })}
+        </button>
+      </>
+    );
+  };
+
+  const getActionButtons = () => {
+    return (
+      <>
+        <div className={styles.modifyInterest}>
+          {isViewMode() &&
+            !isPrlEnabled &&
+            getButton(
+              `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
+              "alm.profile.skills.modifyInterest",
+              "Modify Interest",
+              editSkillInterest
+            )}
+          {isEditMode() && (
+            <>
+              {getButton(
+                `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
+                "alm.profile.skills.addInterest",
+                "Add Interest",
+                saveSkillInterest
+              )}
+              {getButton(
+                `${ALM_BUTTON} ${SECONDARY} ${styles.actionButton}`,
+                "alm.profile.skills.cancel",
+                "Cancel",
+                () => loadDefaultState()
+              )}
+            </>
+          )}
+        </div>
+      </>
+    );
+  };
+
+  const showInterestHeader = () => {
+    return (
+      <div className={styles.skillHeading}>
+        {GetTranslation("alm.community.board.skills", true)}
+        <div className={styles.skillIcons}>
+          {collapseInterests && (
+            <span
+              onClick={() => {
+                setCollapseInterests(false);
+              }}
+            >
+              <ChevronDown />
             </span>
-          </div>
-        )}
-        {mode === "view" && (
-          <div className={styles.modifyInterest}>
-            <button
-              className={`almButton primary ${styles.actionButton}`}
-              onClick={editSkillInterest}
+          )}
+          {!collapseInterests && (
+            <span
+              onClick={() => {
+                setCollapseInterests(true);
+              }}
             >
-              {formatMessage({
-                id: "alm.profile.skills.modifyInterest",
-                defaultMessage: "Modify Interest",
-              })}
-            </button>
-          </div>
-        )}
-        {mode === "edit" && skills?.length > 0 && (
-          <div className={styles.skillsContainer}>
-            {skills
-              .filter((skill) => skill.name.toLowerCase() !== generalSkill)
-              .map((skill: any) => (
-                <button
-                  className={styles.skillBoxSelectable}
-                  tabIndex={0}
-                  id={"skill-" + skill.id}
-                  aria-labelledby={"skillName-" + skill.id}
-                  onClick={(event: any) => {
-                    handleClickOnSkillBox(event);
-                  }}
-                  onMouseLeave={(event: any) => {
-                    removeFocus_lxpv(event);
-                  }}
-                  aria-pressed={false}
-                >
-                  <span className={styles.skillNameSelectable}>
-                    {skill.name}
-                  </span>
-                </button>
-              ))}
-          </div>
-        )}
-        {mode === "edit" && hasMoreSkills && (
-          <button
-            className={styles.showMoreButton}
-            onClick={loadMoreSkillsHandler}
-          >
-            {formatMessage({
-              id: "alm.profile.skills.viewMore",
-              defaultMessage: "View more",
-            })}
-          </button>
-        )}
-        {mode === "edit" && noSkillPresent() && (
-          <div className={styles.skillsContainer}>
-            <span>
-              {GetTranslation("alm.profile.skills.noSkill", true)}
+              <ChevronUp />
             </span>
-          </div>
-        )}
-        {mode === "edit" && (
-          <div className={styles.modifyInterest}>
-            <button
-              className={`almButton primary ${styles.actionButton}`}
-              onClick={saveSkillInterest}
-            >
-              {formatMessage({
-                id: "alm.profile.skills.addInterest",
-                defaultMessage: "Add Interest",
-              })}
-            </button>
-            <button
-              className={`almButton secondary ${styles.actionButton}`}
-              onClick={discardSelection}
-            >
-              {formatMessage({
-                id: "alm.profile.skills.cancel",
-                defaultMessage: "Cancel",
-              })}
-            </button>
-          </div>
-        )}
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <section id="skills-section" className={styles.skillsArea}>
+        {getHeaderSection()}
+        <PrlPreferenceSection />
+        <section id="interests-section" className={styles.interestsArea}>
+          {isPrlEnabled && showInterestHeader()}
+          {!collapseInterests && (
+            <>
+              {showTabs && getTabMenu()}
+              {isViewMode() && getViewModeSection()}
+              {isEditMode() && getEditModeSection()}
+              {getActionButtons()}
+            </>
+          )}
+        </section>
       </section>
     </>
   );

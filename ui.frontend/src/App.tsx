@@ -28,6 +28,7 @@ import {
   ALMCategoryBrowser,
   ALMNavigationBar,
   ALMFooter,
+  PrlPreferenceSection,
   ALMLOCard,
   ALMCompliance
 } from "./almLib";
@@ -86,7 +87,9 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.calendarWidgetContainer}>
             <CalendarWidget numCards={2} />
           </Portal>
-
+          <Portal selector={mountingPoints.userRecommendationsContainer}>
+            <PrlPreferenceSection />
+          </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets />
           </Portal>

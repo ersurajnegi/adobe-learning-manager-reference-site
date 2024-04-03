@@ -144,10 +144,10 @@
   "alm.certification.type": "Perpetual",
   "alm.overview.certification.durationTime": "{0} months",
   "alm.overview.certification.type": "Type",
-  "alm.overview.enrollment.deadline": "Enrollment - ",
-  "alm.overview.completion.deadline": "Completion - ",
-  "alm.overview.unenrollment.deadline": "Unenrollment - ",
-  "alm.overview.deadline": "Deadline(s)",
+  "alm.overview.enrollment.deadline": "Enrollment",
+  "alm.overview.completion.deadline": "Completion",
+  "alm.overview.unenrollment.deadline": "Unenrollment",
+  "alm.overview.deadline": "Deadlines",
   "alm.overview.qminimum.completion.criteria": "Trainings Completed",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "|||LEARNER||| must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
@@ -321,7 +321,7 @@
   "alm.text.ratings": "ratings",
   "alm.text.training": "{training} - {subject}",
   "alm.text.trainingLink": "{training} Link - {shareUrlLink}",
-  "alm.text.author(s)": "Author(s)",
+  "alm.text.author(s)": "Authored by",
   "alm.text.save": "Save",
   "alm.text.saved": "Saved",
   "alm.text.noRating.listView": "Rating : NR",
@@ -759,5 +759,6 @@
   "alm.card.by.author": "by {0}",
   "alm.module.completion.status": "Completion status",
   "alm.minimum.module.required": "Minimum required",
-  "alm.modules.required": "{minimumRequired} out of {totalModules} |||MODULE|||"
+  "alm.modules.required": "{minimumRequired} out of {totalModules} |||MODULE|||",
+  "alm.related.Los": "Related |||COURSE|||"
 }

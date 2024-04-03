@@ -29,7 +29,18 @@ import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { InstanceBadge, Skill } from "../../../models/custom";
-import { MODULE_COMPLETION_STATUS } from "../../../utils/inline_svg";
+import {
+  MODULE_COMPLETION_STATUS,
+  CERTIFICATION_TYPE,
+  CERTIFICATION_VALIDITY,
+  CALENDAR_ICON,
+  INSTANCES_ICON,
+  BADGES_RECIEVED,
+  LO_SKILLS,
+  LO_AUTHORS,
+  LO_JOBAID,
+  LO_RESOURCES,
+} from "../../../utils/inline_svg";
 import {
   PrimeExtension,
   PrimeLearningObject,
@@ -101,6 +112,7 @@ import {
 import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
+import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
 import {
@@ -149,6 +161,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isFlexible: boolean;
   areAllInstancesSelectedHandler: Function;
   lastPlayingLoResourceId: string;
+  relatedLoList: PrimeLearningObject[];
 }> = ({
   trainingInstance,
   skills,
@@ -174,6 +187,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   timeBetweenAttemptEnabled,
   areAllInstancesSelectedHandler,
   lastPlayingLoResourceId,
+  relatedLoList,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -1103,8 +1117,19 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrollmentDeadlineContainer =
     enrollmentDeadline && showEnrollmentDeadline ? (
       <>
-        <div className={styles.subtleText}>
+        <div
+          className={styles.bodyHeader}
+          data-automationId={GetTranslation(`alm.overview.enrollment.deadline`)}
+        >
           {GetTranslation(`alm.overview.enrollment.deadline`)}
+        </div>
+        <div
+          className={styles.bodyText}
+          data-automationId={modifyTime(
+            trainingInstance.enrollmentDeadline,
+            locale
+          )}
+        >
           {modifyTime(trainingInstance.enrollmentDeadline, locale)}
         </div>
       </>
@@ -1113,23 +1138,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const completionDeadlineContainer = completionDeadline ? (
-    <div className={styles.subtleText}>
-      {GetTranslation(`alm.overview.completion.deadline`)}
-      {/* <div className={styles.label}> */}
-      {loType === CERTIFICATION
-        ? !showCertificationDeadline
-          ? formatMessage(
-              {
-                id: "alm.overview.certification.deadline",
-              },
-              {
-                0: trainingInstance?.completionDeadline?.slice(0, -1),
-              }
-            )
-          : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
-        : modifyTime(trainingInstance.completionDeadline, locale)}
-      {/* </div> */}
-    </div>
+    <>
+      <div className={styles.bodyHeader}>
+        {GetTranslation(`alm.overview.completion.deadline`)}
+      </div>
+      <div className={styles.bodyText}>
+        {loType === CERTIFICATION
+          ? !showCertificationDeadline
+            ? formatMessage(
+                {
+                  id: "alm.overview.certification.deadline",
+                },
+                {
+                  0: trainingInstance?.completionDeadline?.slice(0, -1),
+                }
+              )
+            : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
+          : modifyTime(trainingInstance.completionDeadline, locale)}
+      </div>
+    </>
   ) : (
     ""
   );
@@ -1137,11 +1164,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   const unenrollmentDeadlineContainer =
     unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll ? (
       <>
-        <div className={styles.subtleText}>
+        <div className={styles.bodyHeader}>
           {formatMessage({
             id: "alm.overview.unenrollment.deadline",
             defaultMessage: "Unenrollment - ",
           })}
+        </div>
+        <div className={styles.bodyText}>
           {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
         </div>
       </>
@@ -1205,28 +1234,24 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       <>
         {primaryEnrollment && isInstanceSwitchEnabled && (
-          <div>
-            <label className={styles.subtleText}>
-              {GetTranslation(`alm.instance.switch.detail`, true)}
-            </label>
+          <div className={styles.instancesText}>
+            {GetTranslation(`alm.instance.switch.detail`, true)}
             <ALMTooltip message={progressMessage}></ALMTooltip>
           </div>
         )}
         {primaryEnrollment &&
           isMultiEnrollmentEnabled &&
           !isEnrollButtonDisabled && (
-            <div>
-              <label className={styles.subtleText}>
-                {enrollment
-                  ? GetTranslation(
-                      `alm.multi.enrollment.enrolled.instance.detail`,
-                      true
-                    )
-                  : GetTranslation(
-                      `alm.multi.enrollment.unenrolled.instance.detail`,
-                      true
-                    )}
-              </label>
+            <div className={styles.instancesText}>
+              {enrollment
+                ? GetTranslation(
+                    `alm.multi.enrollment.enrolled.instance.detail`,
+                    true
+                  )
+                : GetTranslation(
+                    `alm.multi.enrollment.unenrolled.instance.detail`,
+                    true
+                  )}
             </div>
           )}
       </>
@@ -1594,48 +1619,295 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showCoreContent = isEnrolled && coreContentModules;
   const showCompletionStatus = () => {
     const totalCount = coreContentModules?.length;
+    const mandatoryModules = showMandatoryModulesCount && (
+      <div>
+        <div
+          className={styles.bodyHeader}
+          data-automationId={GetTranslation(
+            "alm.minimum.module.required",
+            true
+          )}
+        >
+          {GetTranslation("alm.minimum.module.required", true)}{" "}
+        </div>
+        <div
+          className={styles.bodyText}
+          data-automationId={formatMessage(
+            { id: "alm.modules.required" },
+            {
+              minimumRequired: mandatoryModulesCount,
+              totalModules: totalCount,
+            }
+          )}
+        >
+          {formatMessage(
+            { id: "alm.modules.required" },
+            {
+              minimumRequired: mandatoryModulesCount,
+              totalModules: totalCount,
+            }
+          )}
+          <ALMTooltip
+            message={GetTranslation("alm.text.required.modules.tooltip", true)}
+          ></ALMTooltip>
+        </div>
+      </div>
+    );
+    const coreContent = showCoreContent && (
+      <div>
+        <div
+          className={styles.bodyHeader}
+          data-automationId={GetTranslation(
+            "alm.catalog.card.complete.label",
+            true
+          )}
+        >
+          {GetTranslation("alm.catalog.card.complete.label", true)}{" "}
+        </div>
+        <div
+          className={styles.bodyText}
+          data-automationId={formatMessage(
+            { id: "alm.modules.required" },
+            {
+              minimumRequired: coreContentCompleted,
+              totalModules: totalCount,
+            }
+          )}
+        >
+          {formatMessage(
+            { id: "alm.modules.required" },
+            {
+              minimumRequired: coreContentCompleted,
+              totalModules: totalCount,
+            }
+          )}
+        </div>
+      </div>
+    );
+    // Return null if neither mandatoryModules nor coreContent is available
+    if (!mandatoryModules && !coreContent) {
+      return null;
+    }
+
     return (
       <div>
-        {showMandatoryModulesCount && (
-          <div>
-            <div className={styles.bodyHeader}>
-              {GetTranslation("alm.minimum.module.required", true)}{" "}
-            </div>
-            <div className={styles.bodyText}>
-              {formatMessage(
-                { id: "alm.modules.required" },
-                {
-                  minimumRequired: mandatoryModulesCount,
-                  totalModules: totalCount,
-                }
-              )}
-              <ALMTooltip
-                message={GetTranslation(
-                  "alm.text.required.modules.tooltip",
-                  true
-                )}
-              ></ALMTooltip>
-            </div>
-          </div>
-        )}
-
-        {showCoreContent && (
-          <div>
-            <div className={styles.bodyHeader}>
-              {GetTranslation("alm.catalog.card.complete.label", true)}{" "}
-            </div>
-            <div className={styles.bodyText}>
-              {formatMessage(
-                { id: "alm.modules.required" },
-                {
-                  minimumRequired: coreContentCompleted,
-                  totalModules: totalCount,
-                }
-              )}
-            </div>
-          </div>
-        )}
+        {mandatoryModules}
+        {coreContent}
       </div>
+    );
+  };
+  const showTypeOfCertification = () => {
+    return (
+      <div>
+        <div className={styles.headerContainer}>
+          <div className={styles.metadataIcons}>{CERTIFICATION_TYPE()}</div>
+          <div className={styles.headerText}>
+            {GetTranslation("alm.overview.certification.type", true)}
+          </div>
+        </div>
+        <div className={styles.bodyText}>
+          {trainingInstance?.validity ? "Recurring" : "Non Recurring"}
+        </div>
+      </div>
+    );
+  };
+  const showValidityOfCertification = () => {
+    return (
+      <div>
+        <div className={styles.headerContainer}>
+          <div className={styles.metadataIcons}>{CERTIFICATION_VALIDITY()}</div>
+          <div className={styles.headerText}>
+            {GetTranslation("alm.overview.certification.validity", true)}
+          </div>
+        </div>
+        <div className={styles.bodyText}>
+          {trainingInstance?.validity
+            ? formatMessage(
+                { id: "alm.overview.certification.durationTime" },
+                { 0: trainingInstance?.validity?.slice(0, -1) }
+              )
+            : formatMessage({
+                id: "alm.certification.type",
+                defaultMessage: "Perpetual",
+              })}
+        </div>
+      </div>
+    );
+  };
+  const showInstanceConfiguration = () => {
+    return (
+      (hasMultipleInstances || isAutoInstanceEnrolled) &&
+      loType === COURSE && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            <div className={styles.metadataIcons}> {INSTANCES_ICON()}</div>
+            <div className={styles.headerText}>
+              {GetTranslation(`alm.instance.details`, true)}
+            </div>
+          </div>
+          <div className={styles.bodyText}>
+            {isAutoInstanceEnrolled ? (
+              GetTranslation(`alm.text.autoInstance`, true)
+            ) : (
+              <>
+                {trainingInstance.localizedMetadata[0].name}
+                <a
+                  className={styles.allInstances}
+                  onClick={viewAllInstanceHandler}
+                >
+                  {GetTranslation(`alm.instances`, true)}
+                </a>
+              </>
+            )}
+          </div>
+          {!isPrimaryEnrollmentWaitlisted && showInstanceContainerDetail()}
+        </div>
+      )
+    );
+  };
+
+  const showBadgeContainer = () => {
+    return (
+      showBadges && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            <div className={styles.metadataIcons}>{BADGES_RECIEVED()}</div>
+            <div className={styles.headerText}>
+              {GetTranslation(`alm.overview.badge`, true)}
+            </div>
+          </div>
+          <div className={styles.bodyText}>
+            {
+              <img
+                src={badge.badgeUrl}
+                alt="badge"
+                width={"35px"}
+                height={"35px"}
+              />
+            }
+          </div>
+        </div>
+      )
+    );
+  };
+  const showLOSkills = () => {
+    return (
+      <div className={styles.paddingSeperator}>
+        <div className={styles.headerContainer}>
+          <div className={styles.metadataIcons}>{LO_SKILLS()}</div>
+          <div className={styles.headerText}>
+            {GetTranslation(
+              `alm.overview.skills.achieve.level.${loType}`,
+              true
+            )}
+          </div>
+        </div>
+        {filteredSkills?.map((skill) => {
+          return (
+            <div className={styles.bodyText} key={skill.name}>
+              {skill.name} -{" "}
+              <span className={styles.headerText}>
+                {skill.levelName}
+                {formatMessage(
+                  { id: "alm.training.skill.credits" },
+                  { x: skill.credits }
+                )}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+  const showAuthorDetails = () => {
+    return (
+      showAuthors && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            <div className={styles.metadataIcons}>{LO_AUTHORS()}</div>
+            <div className={styles.headerText}>
+              {GetTranslation("alm.text.author(s)")}
+            </div>
+          </div>
+          {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
+            return (
+              <div
+                className={styles.authorHeader}
+                key={`authors-${legacyAuthorName}`}
+              >
+                <span className={styles.cpauthorcircle}>
+                  {DEFAULT_USER_SVG()}
+                </span>
+                <p className={styles.authorNames}>{legacyAuthorName}</p>
+              </div>
+            );
+          })}
+          {training.authors?.map((author) => {
+            return (
+              <div key={author.id}>
+                <div className={styles.authorHeader}>
+                  <span aria-hidden="true">
+                    <img src={author.avatarUrl} aria-hidden="true" alt="" />
+                  </span>
+                  <p className={styles.authorNames}>{author.name}</p>
+                </div>
+                {/* <p className={styles.authorName}>{author.bio}</p> */}
+              </div>
+            );
+          })}
+        </div>
+      )
+    );
+  };
+  const showJobAidsForLO = () => {
+    return (
+      showJobAids && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            <div className={styles.metadataIcons}>{LO_JOBAID()}</div>
+            <div className={styles.headerText}>
+              {GetTranslation("alm.training.jobAid", true)}
+            </div>
+          </div>
+          <div className={styles.bodyText}>
+            {training.supplementaryLOs.map((item) => {
+              return item.instances[0].loResources.map((loResource) => {
+                return loResource.resources.map((resource) => (
+                  <PrimeTrainingPageExtraJobAid
+                    resource={resource}
+                    training={item}
+                    enrollmentHandler={enrollmentHandler}
+                    key={item.id}
+                    unEnrollmentHandler={unEnrollmentHandler}
+                    jobAidClickHandler={jobAidClickHandler}
+                  />
+                ));
+              });
+            })}
+          </div>
+        </div>
+      )
+    );
+  };
+  const showLOResources = () => {
+    return (
+      showResource && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            {LO_RESOURCES()}
+            <div className={styles.headerText}>
+              {formatMessage({
+                id: "alm.text.resources",
+                defaultMessage: "Resources",
+              })}
+              <div style={{ display: "grid" }}>
+                {renderResources(training)}
+                {renderResourcesFromChildLP(training)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )
     );
   };
   return (
@@ -1741,7 +2013,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         >
           <div className={styles.backgroundButton}>
             <button
-              className={`${styles.previewButton} almButton secondary`}
+              className={`${styles.previewButton} almButton primary`}
               disabled={!areAllInstancesSelectedHandler()}
               onClick={previewHandler}
             >
@@ -1755,7 +2027,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}
           >
             <button
-              className={`${styles.previewButton} almButton secondary`}
+              className={`${styles.previewButton} almButton primary`}
               onClick={toggle}
             >
               {getBookMarkIcon}
@@ -1803,8 +2075,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           />
         </div>
       )}
-      <section className={styles.borderContainer}>
-        <div>
+      <section
+        className={[
+          styles.borderContainer,
+          styles.paddingSeperatorForBorderContainer,
+        ].join(" ")}
+      >
+        <div className={styles.paddingSeperator}>
           {showCompletionStatus() && (
             <div className={styles.headerContainer}>
               {MODULE_COMPLETION_STATUS()}
@@ -1813,11 +2090,52 @@ const PrimeTrainingPageMetaData: React.FC<{
               </div>
             </div>
           )}
-
-          {/* Render the result of showCompletionStatus() */}
           {showCompletionStatus()}
         </div>
+        {/* Certificate Type container */}
+        {isCertification && (
+          <div className={styles.paddingSeperator}>
+            {" "}
+            {showTypeOfCertification()}{" "}
+          </div>
+        )}
+        {/* Certificate Validity container */}
 
+        {isCertification && (
+          <div className={styles.paddingSeperator}>
+            {" "}
+            {showValidityOfCertification()}{" "}
+          </div>
+        )}
+        {/*Deadline container */}
+
+        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              {CALENDAR_ICON()}
+              <div className={styles.headerText}>
+                {GetTranslation("alm.overview.deadline", true)}
+              </div>
+            </div>
+            {enrollmentDeadlineContainer}
+            {unenrollmentDeadlineContainer}
+            {completionDeadlineContainer}
+          </div>
+        )}
+        {/* Instance Switch Container */}
+        {showInstanceConfiguration()}
+
+        {/* Badge Container */}
+        {showBadgeContainer()}
+
+        {/* Skills Container */}
+        {showLOSkills()}
+        {/* Author */}
+        {showAuthorDetails()}
+        {/* JOB Aid container */}
+        {showJobAidsForLO()}
+        {/* Resources container */}
+        {showLOResources()}
         {showPriceDetails && (
           <div className={styles.commonContainer}>
             <span aria-hidden="true" className={styles.icon}>
@@ -1843,56 +2161,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
-
-        {/*Deadline container */}
-        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <Calendar />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.overview.deadline",
-                  defaultMessage: "Deadline(s)",
-                })}
-              </label>
-              {enrollmentDeadlineContainer}
-              {unenrollmentDeadlineContainer}
-              {completionDeadlineContainer}
-            </div>
-          </div>
-        )}
-
-        {/* Instance Switch Container */}
-        {(hasMultipleInstances || isAutoInstanceEnrolled) &&
-          loType === COURSE && (
-            <div className={styles.commonContainer}>
-              <span className={styles.instanceIcon}>{INSTANCE_ICON()}</span>
-              <div className={styles.innerContainer}>
-                <label className={styles.label}>
-                  {GetTranslation(`alm.instance.details`, true)}
-                </label>
-                <label className={styles.instanceName}>
-                  {isAutoInstanceEnrolled ? (
-                    GetTranslation(`alm.text.autoInstance`, true)
-                  ) : (
-                    <>
-                      {trainingInstance.localizedMetadata[0].name}
-                      <a
-                        className={styles.allInstances}
-                        onClick={viewAllInstanceHandler}
-                      >
-                        {GetTranslation(`alm.instances`, true)}
-                      </a>
-                    </>
-                  )}
-                </label>
-                {!isPrimaryEnrollmentWaitlisted &&
-                  showInstanceContainerDetail()}
-              </div>
-            </div>
-          )}
 
         {/* Alternate Languages */}
         {alternativesLangAvailable.length > 0 && (
@@ -1925,112 +2193,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         )}
 
-        {/* Certificate Type container */}
-        {isCertification && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <Clock />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.overview.certification.type",
-                  defaultMessage: "Type",
-                })}
-              </label>
-              <div>
-                {trainingInstance?.validity ? "Recurring" : "Non Recurring"}
-              </div>
-            </div>
-          </div>
-        )}
-        {/* Certificate Validity container */}
-        {isCertification && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <ClockCheck />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.overview.certification.validity",
-                  defaultMessage: "Validity",
-                })}
-              </label>
-              <div>
-                {trainingInstance?.validity
-                  ? formatMessage(
-                      { id: "alm.overview.certification.durationTime" },
-                      { 0: trainingInstance?.validity?.slice(0, -1) }
-                    )
-                  : formatMessage({
-                      id: "alm.certification.type",
-                      defaultMessage: "Perpetual",
-                    })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Badge Container */}
-        {showBadges && (
-          <div className={styles.commonContainer}>
-            <span
-              aria-hidden="true"
-              className={`${styles.icon} ${styles.badge}`}
-            >
-              {LEARNER_BADGE_SVG()}
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {GetTranslation("alm.overview.badge", true)}
-              </label>
-              {
-                <img
-                  src={badge.badgeUrl}
-                  alt="badge"
-                  width={"50px"}
-                  height={"50px"}
-                />
-              }
-            </div>
-          </div>
-        )}
-        {/* Modules Completed container */}
-        {/* {showModulesCompleted && (
-        <div className={styles.commonContainer}>
-          <span className={styles.moduleCompleted}>0/1</span>
-          <div className={styles.innerContainer}>
-            <label className={styles.label}>Course completed</label>
-          </div>
-        </div>
-      )} */}
-        {/* Skills Container */}
-        <div className={styles.commonContainer}>
-          <span aria-hidden="true" className={styles.sendIcon}>
-            <Send></Send>
-          </span>
-          <div className={styles.innerContainer}>
-            <label className={styles.label}>
-              {GetTranslation(
-                `alm.overview.skills.achieve.level.${loType}`,
-                true
-              )}
-            </label>
-            {filteredSkills?.map((skill) => {
-              return (
-                <div className={styles.subtleText} key={skill.name}>
-                  {skill.name} - {skill.levelName}{" "}
-                  {formatMessage(
-                    { id: "alm.training.skill.credits" },
-                    { x: skill.credits }
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Extension Details */}
         {overviewExtension && (
           <div className={styles.commonContainer}>
@@ -2055,93 +2217,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
         )}
-        {/* JOB Aid container */}
-        {showJobAids && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <PinOff />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {GetTranslation("alm.training.jobAid", true)}
-              </label>
-              <div>
-                {training.supplementaryLOs.map((item) => {
-                  return item.instances[0].loResources.map((loResource) => {
-                    return loResource.resources.map((resource) => (
-                      <PrimeTrainingPageExtraJobAid
-                        resource={resource}
-                        training={item}
-                        enrollmentHandler={enrollmentHandler}
-                        key={item.id}
-                        unEnrollmentHandler={unEnrollmentHandler}
-                        jobAidClickHandler={jobAidClickHandler}
-                      />
-                    ));
-                  });
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-        {/* Resources container */}
-        {showResource && (
-          <div className={styles.commonContainer}>
-            <span aria-hidden="true" className={styles.icon}>
-              <Download />
-            </span>
-            <div className={styles.innerContainer}>
-              <label className={styles.label}>
-                {formatMessage({
-                  id: "alm.text.resources",
-                  defaultMessage: "Resources",
-                })}
-              </label>
-              <div style={{ display: "grid" }}>
-                {renderResources(training)}
-                {renderResourcesFromChildLP(training)}
-              </div>
-            </div>
-          </div>
-        )}
-        {/* Author */}
-        {showAuthors && (
-          <div className={styles.authorContainer}>
-            <label className={styles.label}>
-              {GetTranslation("alm.text.author(s)")}
-            </label>
-            {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
-              return (
-                <div
-                  className={styles.authors}
-                  key={`authors-${legacyAuthorName}`}
-                >
-                  <span className={styles.cpauthorcircle}>
-                    {DEFAULT_USER_SVG()}
-                  </span>
-                  <div className={styles.innerContainer}>
-                    <p className={styles.subtleText}>{legacyAuthorName}</p>
-                  </div>
-                </div>
-              );
-            })}
-            {training.authors?.map((author) => {
-              return (
-                <div key={author.id}>
-                  <div className={styles.authors}>
-                    <span aria-hidden="true">
-                      <img src={author.avatarUrl} aria-hidden="true" alt="" />
-                    </span>
-                    <div className={styles.innerContainer}>
-                      <p className={styles.subtleText}>{author.name}</p>
-                    </div>
-                  </div>
-                  {/* <p className={styles.authorName}>{author.bio}</p> */}
-                </div>
-              );
-            })}
-          </div>
-        )}
       </section>
 
       {/* UnEnroll button container */}
@@ -2161,6 +2236,23 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
           </div>
         </div>
+      )}
+
+      {Object.keys(relatedLoList[0] || {}).length ? (
+        <div
+          className={[
+            styles.borderContainer,
+            styles.paddingSeperatorForBorderContainer,
+          ].join(" ")}
+        >
+          <PrimeTrainingRelatedLoList
+            relatedLOs={relatedLoList}
+            skills={skills}
+            updateBookMark={updateBookMark}
+          />
+        </div>
+      ) : (
+        ""
       )}
     </section>
   );

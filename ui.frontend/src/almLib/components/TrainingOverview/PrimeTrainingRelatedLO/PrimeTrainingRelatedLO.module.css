@@ -1,0 +1,54 @@
+.borderContainer {
+  border: 1px solid #ffffff;
+  margin-top: 12px;
+  background: #fff;
+  min-width: 256px !important;
+  height: 62px;
+}
+.loImage {
+  width: 72px;
+  height: 37.45px;
+  border-radius: 3px;
+}
+.loDetails {
+  margin: 0 0px 12px 12px;
+  min-width: 172px !important;
+  height: 62px;
+}
+.detailsContainer {
+  display: flex;
+  width: 256px;
+  height: 62px;
+}
+.loName {
+  font-size: 14px;
+  color: var(--prime-color-primary);
+  font-weight: 400;
+  width: 172px;
+  line-height: 20px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  cursor: pointer;
+}
+.skillsText {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 172px;
+  height: 18px;
+}
+.bookMark {
+  background: #ffffff;
+  border: transparent;
+  cursor: pointer;
+}
+.bookMarkIcon svg {
+  fill: var(--prime-color-primary);
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}

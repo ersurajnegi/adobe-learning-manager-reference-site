@@ -28,7 +28,6 @@ governing permissions and limitations under the License.
 }
 .jobAidIcon {
   display: inline-block;
-  width: 30%;
   cursor: pointer;
 }
 .jobAidIcon svg {
@@ -49,7 +48,7 @@ governing permissions and limitations under the License.
   transform: scale(1.4);
 }
 .warningDialog [class^="spectrum-Dialog-content"] {
-  display: none ;
+  display: none;
 }
 
 .warningDialog hr {

@@ -23,7 +23,6 @@ governing permissions and limitations under the License.
   width: 256px;
   padding: 20px 0;
   float: left;
-  background-color: var(--prime-color-nc4);
 }
 .trainingOverviewContainer,
 .trainingOverviewPrequisite {

@@ -194,10 +194,22 @@ governing permissions and limitations under the License.
   overflow: hidden;
 }
 .headerText {
-  color: var(--prime-color-nc3);
+  color: var(--prime-label-color);
   font-weight: 400;
   font-size: var(--prime-font-size-12);
   padding-left: 8px;
+}
+.authorNames {
+  color: var(--prime-color-nc9);
+  font-weight: 400;
+  font-size: var(--prime-font-size-14);
+  padding-left: 8px;
+}
+.authorHeader {
+  display: flex;
+  align-items: center;
+  padding-left: 28px;
+  padding-top: 4px;
 }
 .headerContainer {
   display: flex;
@@ -205,17 +217,23 @@ governing permissions and limitations under the License.
 }
 .bodyHeader {
   font-size: var(--prime-font-size-12);
-  color: var(--prime-color-nc3);
+  color: var(--prime-label-color);
   font-weight: 400;
   padding-left: 28px;
   padding-top: 8px;
 }
 .bodyText {
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-nc1);
+  color: var(--prime-body-color);
   font-weight: 400;
   padding-left: 28px;
   padding-top: 4px;
+}
+.instancesText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-label-color);
+  font-weight: 400;
+  padding-left: 28px;
 }
 .resourceName {
   display: flex;
@@ -223,7 +241,12 @@ governing permissions and limitations under the License.
   color: var(--prime-color-primary);
   word-break: break-all;
 }
-
+.paddingSeperator {
+  padding-bottom: 24px;
+}
+.paddingSeperatorForBorderContainer {
+  margin-bottom: 48px !important;
+}
 .badge svg {
   transform: scale(1.5);
   fill: var(--prime-icon-color);
@@ -277,7 +300,10 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-16);
   margin: 5px 0;
 }
-
+.metadataIcons {
+  width: 20px;
+  height: 20px;
+}
 .cpauthorcircle {
   text-align: center;
   background-repeat: no-repeat;
@@ -285,8 +311,8 @@ governing permissions and limitations under the License.
   background-size: 100% 100%;
   border-radius: 200px;
   display: inline-block;
-  height: 36px;
-  width: 36px;
+  height: 20px;
+  width: 20px;
   vertical-align: top;
 }
 

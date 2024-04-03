@@ -8,6 +8,7 @@ import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
 import { PrimeAccount, PrimeUser } from "../../../models";
 import { ALMSocialLearning } from "../ALMSocialLearningWidget";
+import { ALMCompliance } from "../ALMComplianceWidget";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;

@@ -498,7 +498,7 @@
   "cpw.donut.ontrack": "On track",
   "cpw.donut.upcoming": "Upcoming",
   "cpw.donut.total": "Total",
-  "cpw.due.text": "Due",
+  "cpw.due.text": "Due on ${date}",
   "cpw.empty.detail.message": "You do not have any enrollments",
   "cpw.training.SELF_ENROLL": "Self-enrolled",
   "cpw.training.MGR_APPROVAL": "Self-enrolled",

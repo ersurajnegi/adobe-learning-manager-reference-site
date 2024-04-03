@@ -18,13 +18,13 @@ import {
   import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
   import styles from "./ALMCompliance.module.css";
 
-  import compliance_empty_state from '../../../assets/images/compliance_empty_state.png';
-  import compliance_more_enrollments from '../../../assets/images/compliance_more_enrollments.png'
+  import compliance_empty_state from '../../../assets/images/compliance_empty_state.svg';
+  import compliance_more_enrollments from '../../../assets/images/compliance_more_enrollments.svg'
 
 
   import {GetFixedHeightDimensionRequirements} from '../../../utils/widgets/base/WidgetCEHelperBase';
 
-  import {ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING} from '../../../utils/widgets/common';
+  import {ALL_DEADLINES, CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, CARD_WIDTH_UPDATED, ONTRACK, OVERDUE, UPCOMING, Widget, WIDGET_HEIGHT} from '../../../utils/widgets/common';
 
   import {
     PrimeLearningObjectInstanceEnrollment,
@@ -40,8 +40,9 @@ import { useCompliance } from "../../../hooks/compliance";
 import { COMPLIANCE_ONTRACK_ICON, COMPLIANCE_OVERDUE_ICON, COMPLIANCE_UPCOMING_ICON } from "../../../utils/inline_svg";
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
 import { GetDefaultTileImageFromString, GetTileColor } from "../../../utils/widgets/themes";
-import { getALMObject } from "../../../utils/global";
+import { getWidgetConfig } from "../../../utils/global";
 import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import { GetCertPageLink, GetCourseInstancePreviewPageLink, GetLPPageLink, GetMyLearningPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -58,18 +59,15 @@ export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 //   }
 // }
 
-const SINGLE_CARD_WIDTH = 280;
-const DOUBLE_CARD_WIDTH = 580;
-const CARD_WIDTH_INCLUDING_PADDING = 300;
-const CARD_HEIGHT_INCLUDING_PADDING = 320;
-const WIDGET_REF = 'com.adobe.captivateprime.compliance';
-const dimensions = GetFixedHeightDimensionRequirements(
-  CARD_WIDTH_INCLUDING_PADDING,
-  1,
-  false,
-  CARD_HEIGHT_INCLUDING_PADDING,
-  DOUBLE_CARD_WIDTH
-);
+
+// navya - need to check
+// const dimensions = GetFixedHeightDimensionRequirements(
+//   CARD_WIDTH_UPDATED,
+//   1,
+//   false,
+//   CARD_HEIGHT_UPDATED,
+//   DOUBLE_CARD_WIDTH_UPDATED
+// );
 
 
 
@@ -88,7 +86,8 @@ const dimensions = GetFixedHeightDimensionRequirements(
 
 
 const ALMCompliance: React.FC<{
-}> = ({ }) => {
+  widget:Widget , doRefresh: boolean
+}> = ({  widget, doRefresh  }) => {
 
   const {
     isEnrollmentsOverLimit_lxpv,
@@ -102,16 +101,9 @@ const ALMCompliance: React.FC<{
     cpCatagorySelected_lxpv,
     noOfCards_lxpv,
     handleScroll,
-    widget,
-    config,
-    } = useCompliance();
+    } = useCompliance(widget, doRefresh);
 
-
-
-
-
-    const { locale } = useIntl();  
-
+  const { locale } = useIntl();  
   const fullDonutSvgPath_lxpv =
     'M 3.7923478833203084 -60.882001425149255A 61 61 0 1 1 -1.1205518212198282e-14 -61M -7.898971854500428e-15 -43A 43 43 0 1 0 2.6732944095536597 -42.91682067674456Z';
 
@@ -124,7 +116,6 @@ const ALMCompliance: React.FC<{
   const isDonutClickEventBound_lxpv = useRef(false);
 
   const [singleComplianceView_lxpv, setSingleComplianceView_lxpv] = useState(COMPLIANCE_VIEWS.COMPLIANCE);
-
   const [doubleComplianceView_lxpv, setDoubleComplianceView_lxpv] = useState(COMPLIANCE_VIEWS.COMPLIANCE);
 
   function isSingleCompliance_lxpv(){
@@ -133,6 +124,9 @@ const ALMCompliance: React.FC<{
 
   //Compliance detial view template
   const [detailViewTemplate_lxpv,setDetailViewTemplate_lxpv]=useState<JSX.Element[]>([]);
+  const DOUBLE_CARD_WIDTH_UPDATED = widget.layoutAttributes?.widthInNumber || CARD_WIDTH_UPDATED;
+  const DOUBLE_CARD_WIDTH_UPDATED_EXCLUDING_PADDING = DOUBLE_CARD_WIDTH_UPDATED - 20;
+
 
   // private keyDownBind_lxpv = (event: any) => this.keydown_lxpv(event);
 
@@ -240,8 +234,6 @@ const ALMCompliance: React.FC<{
   }
 
   async function moveFocusToDetailViewFirstItem_lxpv() {
-    // navya - need to check
-    // await updateComplete;
     const firstGoToElement: any = querySelectorAll_lxpv(
       '.primelxp_compliance_detail_container .primelxp_lo_link'
     )?.[0];
@@ -251,8 +243,6 @@ const ALMCompliance: React.FC<{
   }
 
   async function moveFocusToDetailViewLastItem_lxpv() {
-    // navya - need to check
-    // await this.updateComplete;
     const allLinks = querySelectorAll_lxpv(
       '.primelxp_compliance_detail_container .primelxp_lo_link'
     );
@@ -264,14 +254,10 @@ const ALMCompliance: React.FC<{
   }
 
   function querySelectorAll_lxpv(query: string) {
-    // navya - need to check
-    // return this.root$All(query);
     return document.querySelectorAll(query);
   }
 
   function querySelector_lxpv(query: string) {
-    // navya - need to check
-    // return this.root$(query);
     return document.querySelector(query);
     
   }
@@ -383,10 +369,7 @@ const ALMCompliance: React.FC<{
 
   function handleClickOnSessions_lxpv(enrollment: PrimeLearningObjectInstanceEnrollment) {
     if (!widget?.attributes!.disableLinks) {
-      getLoViewRefLink_lxpv(enrollment);
-
-      // navya-need to check
-      // SendLinkEvent(getLoViewRefLink_lxpv(enrollment));
+      SendLinkEvent(getLoViewRefLink_lxpv(enrollment));
     }
   }
 
@@ -479,8 +462,7 @@ const ALMCompliance: React.FC<{
             data-automationid="primelxp_enrollmentSource"
           >
             <span className="primelxp_enrollmentSource" title={enrollmentSourceString}
-              >{GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} :
-              {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}</span>
+              >{GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot; {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}</span>
           </div>
 
           <div
@@ -488,16 +470,18 @@ const ALMCompliance: React.FC<{
             data-automationid="primelxp_dueDate_container"
           >
             <span className="primelxp_enrollment_dueDate"
-              >{GetTranslation('cpw.due.text', true)} :
-              {GetFormattedDateForCompliance(enrollment.completionDeadline, 
-                // navya - GetUserLocale()
-                locale
-              
-                )}</span>
+              >
+                {GetTranslationsReplaced('cpw.due.text', {
+                      date: GetFormattedDateForCompliance(enrollment.completionDeadline, 
+                        // navya - GetUserLocale()
+                        locale
+                        ),
+                    },false)}
+                </span>
             <span className="primelxp_compliance_deadline_icon">{iconSvg}</span>
           </div>
 
-          <div className="primelxp_course_details">{renderProgressBar_lxpv(enrollment)}</div>
+          <div className="primelxp_course_details primelxp_cpw_progressBar_container">{renderProgressBar_lxpv(enrollment)}</div>
         </div>
       </div>);
     });
@@ -532,17 +516,12 @@ const ALMCompliance: React.FC<{
 
    function showDetailView_lxpv(event: any, filter: string, donutClicked: boolean) {
 
-    // navya - need to check
-    // event.preventDefault();
-    // event.stopPropagation();
-
     // for scroll handling call
     isLoading.current = false;
 
     if (filter != cpCatagorySelected_lxpv.current) {
       removeSelectedClass_lxpv();
     }
-
     
     setSingleComplianceView_lxpv(noOfCards_lxpv === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS);
     cpCatagorySelected_lxpv.current = filter;
@@ -582,23 +561,19 @@ const ALMCompliance: React.FC<{
   }
 
   function getLoViewRefLink_lxpv(enrollment: PrimeLearningObjectInstanceEnrollment) {
-    // navya - need to check
     const learningObject = enrollment.learningObject;
     const loType = learningObject.loType;
     const loId = learningObject.id;
     switch (loType) {
       case COURSE:
         const instanceIdClicked = enrollment.loInstance.id.split('_')[1];
-        getALMObject().navigateToTrainingOverviewPage(loId, instanceIdClicked);
-        // return `${GetCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`;
+        return `${GetCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`;
         break;
       case LEARNING_PROGRAM:
-        getALMObject().navigateToTrainingOverviewPage(loId);
-        // return `${GetLPPageLink()}?lpId=${loId}`;
+        return `${GetLPPageLink()}?lpId=${loId}`;
         break;
       case 'certification':
-        getALMObject().navigateToTrainingOverviewPage(loId);
-        // return `${GetCertPageLink()}?certId=${loId}`;
+        return `${GetCertPageLink()}?certId=${loId}`;
         break;
       case 'jobAid':
         return null;
@@ -607,24 +582,17 @@ const ALMCompliance: React.FC<{
     }
   }
 
-  
-
   function loadMyLearningPage_lxpv() {
     if (!widget?.attributes!.disableLinks) {
-      // navya - navigate to learning page
-      getALMObject().navigateToCatalogPage();
+      SendLinkEvent(GetMyLearningPageLink());
     }
   }
-
-  
-
 
   function handleSessionsListBack_lxpv() {
     setSingleComplianceView_lxpv(COMPLIANCE_VIEWS.COMPLIANCE);
   }
-
   
-
+  // navya - need to check
   function getCEClass(): string {
     return 'primelxp_compliance_ce';
   }
@@ -679,8 +647,8 @@ const ALMCompliance: React.FC<{
     const SLANTING_LINE_LENGTH = 8;
     const TEXT_Y_OFFSET = 3.5;
     const TEXT_X_OFFSET = 6;
-    const OUTER_RADIUS = 61; // Outer radius for the slice
-    const INNER_RADIUS = 43; // Inner radius for the slice
+    const OUTER_RADIUS = 60; // Outer radius for the slice
+    const INNER_RADIUS = 42; // Inner radius for the slice
 
     data.forEach(slice => {
       if (slice.count === 0) {
@@ -807,22 +775,16 @@ const ALMCompliance: React.FC<{
   }
   
   
-
-const renderedSVG_lxpv = useMemo(() => {
-  const hasEmptyEnrollmentList = Object.values(complianceData_lxpv).some(data => data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 && data.count > 0);
-  if (!hasEmptyEnrollmentList) {
-    // navya - need to check -> this is being called for every enrollment id being added to any of three categories
-    return renderComplianceDonut_lxpv(); 
-  }
-},[complianceData_lxpv, allEnrollmentsData_lxpv]);
-
-
+  const renderedSVG_lxpv = useMemo(() => {
+    const hasEmptyEnrollmentList = Object.values(complianceData_lxpv).some(data => data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 && data.count > 0);
+    if (!hasEmptyEnrollmentList) {
+      // navya - need to check -> this is being called for every enrollment id being added to any of three categories
+      return renderComplianceDonut_lxpv(); 
+    }
+  },[complianceData_lxpv, allEnrollmentsData_lxpv]);
 
 
   function renderComplianceDonut_lxpv() {
-
-
-
     const complianceData = Object.values(complianceData_lxpv);
 
     const emptyComplianceState = complianceData.every(data => data.count == 0);
@@ -837,7 +799,8 @@ const renderedSVG_lxpv = useMemo(() => {
   >
     <g transform="translate(145,112.5)">{
     emptyComplianceState
-        ? <path fill="var(--lxp-nc2)" d={fullDonutSvgPath_lxpv}></path>
+    // navya - need to check - update below color
+        ? <path fill="#D9D9D9" d={fullDonutSvgPath_lxpv}></path>
         : complianceData.map(data => {
             return data.count > 0
               ? 
@@ -848,7 +811,10 @@ const renderedSVG_lxpv = useMemo(() => {
           >
             <path className="primelxp_compliance-slice" data-name={data.name} fill={
                   data.donutStyles.color
-                } d={data.donutStyles.pathData}></path>
+                } d={data.donutStyles.pathData}
+                // navya - need to check - update below color
+                stroke="#6D6D6D"
+                strokeWidth="0.6"></path>
                 <g className={`primelxp_slice-text-${data.name}`}>
                   <line
                   x1={data.donutStyles.slantingLineStart.x}
@@ -918,7 +884,8 @@ const renderedSVG_lxpv = useMemo(() => {
     }, 200);
 
     const addClass = setInterval(() => {
-      if (config && !config.commonConfig.isMobile) {
+      const config = getWidgetConfig();
+      if (config && !config.isMobile) {
         const element = querySelector_lxpv(
           `.primelxp_compliance_select_${cpCatagorySelected_lxpv.current}`
         );
@@ -930,28 +897,20 @@ const renderedSVG_lxpv = useMemo(() => {
     }, 200);
 
     return (
-      <div className={styles.primelxp_compliance_container} style={{width: containerWidth}}>
-        <h2
-          className={styles.primelxp_compliance_container_header}
-          aria-labelledby={GetTranslation('cpw.detail.header', true)}
-          tabIndex={0}
-        >
-          {GetTranslation('cpw.detail.header', true)}
-        </h2>
-
+      <div className="primelxp_compliance_container" style={{width: containerWidth, height: `${CARD_HEIGHT_UPDATED}px`}}>
         {isEnrollmentsOverLimit_lxpv == ''
           ? ''
           : isEnrollmentsOverLimit_lxpv == 'true'
           ? renderMoreEnrollmentsState_lxpv()
-          : (<><div className={`${styles.primelxp_compliance_donut_style} primelxp_compliance_donut`}>
+          : (<><div className="primelxp_compliance_donut">
               {renderedSVG_lxpv}</div>
 
-              <div className={styles.primelxp_compliance_buttons}>
+              <div className="primelxp_compliance_buttons">
                 <button
                   className={`primelxp_compliance_select_${ALL_DEADLINES}`}
                   onClick={(e: any) => showDetailView_lxpv(e, ALL_DEADLINES, false)}
                 >
-                  <span className={styles.primelxp_compliance_button_text}>
+                  <span className="primelxp_compliance_button_text">
                     {GetTranslationsReplaced('cpw.all.message', {
                       count: allEnrollmentsData_lxpv.count,
                     },false)}
@@ -959,17 +918,19 @@ const renderedSVG_lxpv = useMemo(() => {
                   <span className={styles.primelxp_compliance_right_arrow}></span>
                 </button>
 
+                {/* <line className="primelxp_compliance_divider"></line> */}
+
                 <button
                   className={`primelxp_compliance_select_${OVERDUE}`}
                   onClick={(e: any) => showDetailView_lxpv(e, OVERDUE, false)}
                   title={GetTranslation('cpw.overdue.legend.tooltip', true)}
                 >
                   <span
-                    className={styles.primelxp_compliance_option_icon}
+                    className="primelxp_compliance_option_icon"
                     style={{background:COMPLIANCE_COLORS.OVERDUE}}
                   ></span>
 
-                  <span className={styles.primelxp_compliance_button_text}>
+                  <span className="primelxp_compliance_button_text">
                     {GetTranslationsReplaced('cpw.overdue.message', {
                       count: complianceData_lxpv.OVERDUE.count,
                     })}
@@ -983,11 +944,11 @@ const renderedSVG_lxpv = useMemo(() => {
                   title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
                 >
                   <span
-                    className={styles.primelxp_compliance_option_icon}
+                    className="primelxp_compliance_option_icon"
                     style={{background:COMPLIANCE_COLORS.UPCOMING}}
                   ></span>
 
-                  <span className={styles.primelxp_compliance_button_text}>
+                  <span className="primelxp_compliance_button_text">
                     {GetTranslationsReplaced('cpw.upcomingDeadline.message', {
                       count: complianceData_lxpv.UPCOMING.count,
                     },false)}
@@ -1001,11 +962,11 @@ const renderedSVG_lxpv = useMemo(() => {
                   title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
                 >
                   <span
-                    className={styles.primelxp_compliance_option_icon}
+                    className="primelxp_compliance_option_icon"
                     style={{background:COMPLIANCE_COLORS.ONTRACK}}
                   ></span>
 
-                  <span className={styles.primelxp_compliance_button_text}>
+                  <span className="primelxp_compliance_button_text">
                     {GetTranslationsReplaced('cpw.ontrack.message', {
                       count: complianceData_lxpv.ONTRACK.count,
                     },false)}
@@ -1036,10 +997,10 @@ const renderedSVG_lxpv = useMemo(() => {
 
     return (
       <div
-        className={`primelxp_compliance_detail_container ${styles.primelxp_compliance_detail_container_style} ${styles.primelxp_p_x_10}`}
+        className="primelxp_compliance_detail_container"
         style={{width: containerWidth}}
       >
-        <div className={styles.primelxp_compliance_detail_header}>
+        <div className="primelxp_compliance_detail_header">
           {isSingleCompliance_lxpv()
             ? (<button
                 tabIndex={0}
@@ -1054,9 +1015,11 @@ const renderedSVG_lxpv = useMemo(() => {
             {enrollmentMessage}
           </div>
         </div>
-        <div className={`primelxp_compliance_detail_body ${styles.primelxp_compliance_detail_body_style}`} role="list" onScroll={handleScroll}>
+        <div className="primelxp_compliance_detail_body" role="list" onScroll={handleScroll}>
           {detailViewTemplate_lxpv}
         </div>
+        {/* To do in later cycles */}
+        {/* <div className="primelxp_compliance_detail_body_gradient"></div> */}
       </div>
     );
   }
@@ -1074,10 +1037,10 @@ const renderedSVG_lxpv = useMemo(() => {
     }
     return (
       <section
-        className={styles.primelxp_compliance_widget}
+        className="primelxp_compliance_widget"
         role="application"
         aria-labelledby="id-compliance-header-title"
-        style={{width: `${SINGLE_CARD_WIDTH}px`, height: `${CARD_HEIGHT_INCLUDING_PADDING}px`}}
+        style={{height: `${CARD_HEIGHT_UPDATED}px`}}
       >
         {viewToRender}
       </section>
@@ -1091,17 +1054,17 @@ const renderedSVG_lxpv = useMemo(() => {
       case COMPLIANCE_VIEWS.COMPLIANCE:
         viewToRender = (<>
           {renderComplianceView_lxpv(`50%`)}
-          <div role="separator" className={styles.primelxp_cpw_separator}></div>
+          <div role="separator" className="primelxp_cpw_separator"></div>
           {renderSessionsListView_lxpv(`50%`)}
         </>);
         break;
     }
     return (
       <section
-        className={styles.primelxp_compliance_widget}
+        className="primelxp_compliance_widget"
         role="complementary"
         aria-labelledby="id-compliance-header-title"
-        style={{width: `${DOUBLE_CARD_WIDTH}px`, height: `${CARD_HEIGHT_INCLUDING_PADDING}px`}}
+        style={{width: `${DOUBLE_CARD_WIDTH_UPDATED_EXCLUDING_PADDING}px`, height: `${CARD_HEIGHT_UPDATED}px`}}
       >
         {viewToRender}
       </section>
@@ -1112,9 +1075,20 @@ const renderedSVG_lxpv = useMemo(() => {
     return (
       <ALMErrorBoundary>
         <Provider theme={lightTheme} colorScheme={"light"}>
+        <div style={{width:`${CARD_WIDTH_EXCLUDING_PADDING}px`, height:`${WIDGET_HEIGHT}px`}}
+            data-automationid="complianceWidgetContainer">
+        <h2
+          className="primelxp_compliance_container_header"
+          data-automationid="primelxp-complianceHeader"
+          aria-labelledby={GetTranslation('cpw.detail.header', true)}
+          role="heading"
+        >
+          {GetTranslation('cpw.detail.header', true)}
+        </h2>
         {isSingleCompliance_lxpv()
         ? renderSingleViewCompliance_lxpv()
         : renderDoubleViewCompliance_lxpv()}
+        </div>
         </Provider>
       </ALMErrorBoundary>
     );
@@ -1125,16 +1099,13 @@ const renderedSVG_lxpv = useMemo(() => {
 
 // =============== Things Pending ========================
 
-// query selectors
-// addEventListener
 // GetUserLocale
-// updateComplete
-// setDetailViewTemplate_lxpv
-// unsafeHTML
-// unsafeCSS
-// maxCards()
-// GetMyLearningPageLink -> navigate to catalog or learning page
-// 200+ state
-// var(--lxp-nc0) -> lightGray, black
-// var(--lxp-nc3) -> lightGray
-// overall code refactor
+// underline below ALL, selected button background change
+// scroll new css
+// font family check
+// accessibility navigations not working, check all flow
+// hardcoded colors
+// add automation ids
+// getTranslatedSkipLinkMsg, skip links
+// all accessibility things - images included
+// widget bg color - what if dark theme is enabled

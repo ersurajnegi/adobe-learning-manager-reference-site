@@ -26,7 +26,7 @@ import { useIntl } from "react-intl";
 
 
 // navya - remove later
-import compliance_empty_state from '../../../assets/images/compliance_empty_state.png';
+import compliance_empty_state from '../../../assets/images/compliance_empty_state.svg';
 import { getWidgetConfig } from "../../../utils/global";
 
 // navya - need to check 
@@ -60,6 +60,8 @@ import { getWidgetConfig } from "../../../utils/global";
 // );
 
 // @customElement(SOCIAL_LEARNING)
+
+const secondsInSevenDays = 604800;
 
 const ALMSocialLearning: React.FC<{
   widget: Widget
@@ -97,7 +99,7 @@ const ALMSocialLearning: React.FC<{
 
   function getTimeAgoString_lxpv(_postUpdatedDate: string) {
     const seconds = (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
-    if (seconds > 604800) {
+    if (seconds > secondsInSevenDays) {
       return GetTranslation('social.week.ago');
     } else {
       return GetFormattedDate(_postUpdatedDate, locale);
@@ -233,3 +235,14 @@ const ALMSocialLearning: React.FC<{
   };
   
   export default ALMSocialLearning;
+
+
+  // navya - need to check
+  // things pending
+
+  // add empty state png
+  // hardcoded colors
+  // add automation ids
+  // getTranslatedSkipLinkMsg, skip links
+  // all accessibility things - images included
+  // data-reflink={`${GetPostsLink()}?boardId=${post.parent.id}&postId=${post.id}`}

@@ -70,7 +70,11 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   let data = jsonApiResponse["data"];
   if (Array.isArray(data)) {
     if (data.length && data[0]["type"] === "searchResult") {
-      data = filterResponse(jsonApiResponse, "learningObject");
+      if (data[0]?.attributes?.modelType === "learningObject") {
+        data =
+          jsonApiResponse.included &&
+          filterResponse(jsonApiResponse, data[0]?.attributes?.modelType);
+      }
       if (data?.length === 0) {
         data = filterResponse(jsonApiResponse, "post");
       }
@@ -95,9 +99,11 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
     }
   } else if (data) {
     if (data["type"] === "searchResult") {
-      data = jsonApiResponse.included.filter(
-        (item: { type: any }) => item.type === "learningObject"
-      );
+      data =
+        jsonApiResponse.included &&
+        jsonApiResponse.included.filter(
+          (item: { type: any }) => item.type === "learningObject"
+        );
     }
     dataType = data["type"];
     storeToUse.put(data);
@@ -105,11 +111,11 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   }
   const retval: any = {};
   if (dataType) {
-    retval[
-      `${dataType === "searchResult" ? "learningObject" : dataType}${
-        isList ? "List" : ""
-      }`
-    ] = result;
+    let listType = dataType;
+    if (dataType === "searchResult") {
+      listType = data[0]?.attributes?.modelType;
+    }
+    retval[`${listType}${isList ? "List" : ""}`] = result;
   }
   retval.links = jsonApiResponse["links"];
   retval.meta = jsonApiResponse["meta"];

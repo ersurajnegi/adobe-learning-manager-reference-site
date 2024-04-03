@@ -4,7 +4,7 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../utils/translationService";
-import { CALENDAR_ICON_SVG, FILTER_ICON } from "../../utils/inline_svg";
+import { CALENDAR_ICON_SVG, FILTER_ICON, IDLE_MAN_SVG } from "../../utils/inline_svg";
 import { useEffect, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
 import { getALMUser } from "../../utils/global";
@@ -32,14 +32,16 @@ import {
   GetLPPageLink,
   GetShowCourseInstancePreviewPageLink,
 } from "../../utils/widgets/base/EventHandlingBase";
+import { useCardIcon } from "../../utils/hooks";
 
 
 //hook - look for prime config in url/ send message to parent for the config
 
 const CalendarWidget = (props: any) => {
+const { widget, doRefresh } = props;
   const DAYS_IN_A_YEAR = 365;
-  const SINGLE_CARD_WIDTH = 280;
-  const DOUBLE_CARD_WIDTH = 580;
+  const SINGLE_CARD_WIDTH = widget.layoutAttributes?.width;
+  const DOUBLE_CARD_WIDTH = widget.layoutAttributes?.width;
   const CARD_WIDTH_INCLUDING_PADDING = 300;
   const CARD_HEIGHT_INCLUDING_PADDING = 320;
   const WIDGET_REF = "com.adobe.captivateprime.calendar";
@@ -48,11 +50,11 @@ const CalendarWidget = (props: any) => {
     FILTER: "FILTER",
     SESSIONS: "SESSIONS",
   };
-  const { numCards } = props;
+  
   const { locale, formatMessage } = useIntl();
 
   const { config, getCPrimeCalendarData, getCities } = useCalendar();
-  const [noOfCards, setNoOfCards] = useState(numCards);
+  const [noOfCards, setNoOfCards] = useState(widget.layoutAttributes?.cardsToShow);
   const [userId, setUserId] = useState("");
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
@@ -116,6 +118,10 @@ const CalendarWidget = (props: any) => {
   const [locations, setLocations] = useState([]);
   const isSingleCalender = noOfCards === 1;
   const isFilterApplied = selectedCities.size > 0 || viewEnrolledSessionsOnly;
+
+  useEffect(() => {
+    setNoOfCards(widget.layoutAttributes?.cardsToShow || 1);
+  }, [doRefresh]);
 
   function processCalendarData(parsedResponse: any) {
     try {
@@ -306,7 +312,7 @@ const CalendarWidget = (props: any) => {
           }`;
           if (noOfCards === 2) {
             rowsTemplate.push(
-              <div>
+             <>
                 <td className="primelxp-calendar-days">
                   <button
                     id={`primelxp-calendar-date-${date}`}
@@ -337,7 +343,7 @@ const CalendarWidget = (props: any) => {
                     </span>
                   </button>
                 </td>
-              </div>
+              </>
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(
@@ -550,150 +556,119 @@ const CalendarWidget = (props: any) => {
   //     }
   //   }
   // }
+ const DetailView=(props: { entry: any, handleClickOnSessions: (entry: any) => void }) =>{
+  const {entry} = props;
+  const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
+    useCardIcon(entry.course);
+  let imageUrl = entry.course.imageUrl;
+  let previewImageClass = "primelxp-lo-image-img";
+  let previewImageContainerClass = "";
+  const loDetailClass = "";  //need to check - used to disable links
 
-  function generateDetailView(
-    entriesForDate: Array<Record<string, unknown>>,
-    day: number
-  ) {
-    const detailViewTemplate = [];
-
-    if (!entriesForDate.length) {
-      detailViewTemplate.push(emptyCalendar());
-    }
-
-    entriesForDate.forEach((entry: any) => {
-      let imageUrl = entry.course.imageUrl;
-      let previewImageClass = "primelxp-lo-image-img";
-      let previewImageContainerClass = "";
-      if (!imageUrl) {
-        imageUrl = GetDefaultTileImageFromString(entry.course.id);
-        previewImageClass = "primelxp-lo-defaultImg";
-        previewImageContainerClass = "primelxp-lo-defaultImg-container";
-      }
-      let location = "";
-      if (entry.room) {
-        location = `${entry.room.roomName}`;
-        if (entry.room.city) {
-          location += `, ${entry.room.city}`;
-        }
-      }
-      //re-look
-      const loDetailClass = "";
-      // const loDetailClass = !this.widget.attributes!.disableLinks ? 'primelxp-lo-link' : '';
-      detailViewTemplate.push(
-        <div
-          className="primelxp-lo-detail"
-          role="listitem"
-          key={entry.courseName}
-        >
-          <div
-            className={`primelxp-lo-image-container ${previewImageContainerClass}`}
-            // style={{ backgroundColor: GetTileColor(entry.course.id) }}
-            style={{ backgroundColor: "cyan" }}
-          >
-            {entry.imageUrl ? (
-              <img
-                className={previewImageClass}
-                src={entry.imageUrl}
-                alt={GetTranslationReplaced(
-                  "cw.aria.label.image.of.course",
-                  entry.courseName
-                )}
-              />
-            ) : (
-              ""
-            )}
-          </div>
-          <div className="primelxp-lo-description-container">
-            <div className="primelxp-overflow-ellipsis">
-              <span className="primelxp-lo-sessiontime">
-                {GetFormattedSessionTimeForCalendar(
-                  entry.dateStart,
-                  entry.dateEnd,
-                  locale
-                )}
-              </span>
-              {entry.location ? (
-                <div>
-                  <span className="primelxp-sub-text"> | </span>
-                  <span className="primelxp-sub-text" title={entry.location}>
-                    {entry.location}
-                  </span>
-                </div>
-              ) : (
-                ""
-              )}
-            </div>
-            <div
-              className="primelxp-lo-session-name"
-              id={`sessionname-${entry.sessionName}`}
-              data-automationid={`sessionname-${entry.sessionName}`}
-              title={`sessionname-${entry.sessionName}`}
-            >
-              {entry.sessionName}
-            </div>
-            <button
-              className={`primelxp-lo-course-name ${loDetailClass}`}
-              onClick={() => handleClickOnSessions(entry)}
-              id={`coursename-${entry.courseName}`}
-              data-automationid={`coursename-${entry.courseName}`}
-              title={`coursename-${entry.courseName}`}
-            >
-              {entry.courseName}
-            </button>
-            <div className="primelxp-lo-description-course-type">
-              {entry.enrolled && entry.enrolledToCourseInstance ? (
-                entry.course.enrollment?.state === "PENDING_APPROVAL" ||
-                entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ? (
-                  <div
-                    className="primelxp-lo-state primelxp-pending"
-                    id={`lo-state-${entry.courseName}`}
-                    data-automationid={`lo-state-${entry.courseName}`}
-                  >
-                    {GetTranslation("cw.session.pending")}
-                  </div>
-                ) : (
-                  <div
-                    className="primelxp-lo-state primelxp-lo-courses-type primelxp-enrolled"
-                    id={`lo-state-${entry.courseName}`}
-                    data-automationid={`lo-state-${entry.courseName}`}
-                  >
-                    {GetTranslation("cw.session.enrolled")}
-                  </div>
-                )
-              ) : (
-                <div
-                  className="primelxp-lo-session-type"
-                  title={
-                    entry.courseType === "VC"
-                      ? GetTranslation("cw.lo.session.type.vc", true)
-                      : GetTranslation("cw.lo.session.type.cr", true)
-                  }
-                >
-                  <label className="primelxp-lo-courses-type">
-                    {entry.courseType === "VC"
-                      ? TransformToUpperCase(
-                          GetTranslation("cw.lo.session.type.vc", true),
-                          locale
-                        )
-                      : TransformToUpperCase(
-                          GetTranslation("cw.lo.session.type.cr", true),
-                          locale
-                        )}
-                  </label>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      );
-    });
-    //bug - month changes
-    setDetailViewTemplate(detailViewTemplate);
-    setDetailViewTitleMonth(months[month]);
-    setDetailViewTitleDay(day);
-    setDetailViewTitleYear(year);
+  if (!imageUrl) {
+    imageUrl = GetDefaultTileImageFromString(entry.course.id);
+    previewImageClass = "primelxp-lo-defaultImg";
+    previewImageContainerClass = "primelxp-lo-defaultImg-container";
   }
+  let location = "";
+  if (entry.room) {
+    location = `${entry.room.roomName}`;
+    if (entry.room.city) {
+      location += `, ${entry.room.city}`;
+    }
+  }
+
+  return (
+    <div className="primelxp-lo-detail" role="listitem" key={entry.courseName}>
+      <div className={`primelxp-lo-image-container ${previewImageContainerClass}`} style={{ ...listThumbnailBgStyle }}>
+        {entry.imageUrl ? (
+          <img className={previewImageClass} src={entry.imageUrl} alt={GetTranslationReplaced("cw.aria.label.image.of.course", entry.courseName)} />
+        ) : (
+          ""
+        )}
+      </div>
+      <div className="primelxp-lo-description-container">
+        <div className="primelxp-overflow-ellipsis">
+          <span className="primelxp-lo-sessiontime">
+            {GetFormattedSessionTimeForCalendar(entry.dateStart, entry.dateEnd, locale)}
+          </span>
+          {entry.location ? (
+            <div>
+              <span className="primelxp-sub-text"> | </span>
+              <span className="primelxp-sub-text" title={entry.location}>
+                {entry.location}
+              </span>
+            </div>
+          ) : (
+            ""
+          )}
+        </div>
+        <div className="primelxp-lo-session-name" id={`sessionname-${entry.sessionName}`} data-automationid={`sessionname-${entry.sessionName}`} title={`sessionname-${entry.sessionName}`}>
+          {entry.sessionName}
+        </div>
+        <button className={`primelxp-lo-course-name ${loDetailClass}`} onClick={() => handleClickOnSessions(entry)} id={`coursename-${entry.courseName}`} data-automationid={`coursename-${entry.courseName}`} title={`coursename-${entry.courseName}`}>
+          {entry.courseName}
+        </button>
+        <div className="primelxp-lo-description-course-type">
+          {entry.enrolled && entry.enrolledToCourseInstance ? (
+            entry.course.enrollment?.state === "PENDING_APPROVAL" || entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ? (
+              <div className="primelxp-lo-state primelxp-pending" id={`lo-state-${entry.courseName}`} data-automationid={`lo-state-${entry.courseName}`}>
+                <div className="pending-indicator"></div>{GetTranslation("cw.session.pending")}
+              </div>
+            ) : (
+              <div className="primelxp-lo-state primelxp-lo-courses-type primelxp-enrolled" id={`lo-state-${entry.courseName}`} data-automationid={`lo-state-${entry.courseName}`}>
+                <div className="enrolled-indicator"></div>{GetTranslation("cw.session.enrolled")}
+              </div>
+            )
+          ) : (
+            <div className="primelxp-lo-session-type" title={entry.courseType === "VC" ? GetTranslation("cw.lo.session.type.vc", true) : GetTranslation("cw.lo.session.type.cr", true)}>
+              <label className="primelxp-lo-courses-type">
+                {entry.courseType === "VC" ? TransformToUpperCase(GetTranslation("cw.lo.session.type.vc", true), locale) : TransformToUpperCase(GetTranslation("cw.lo.session.type.cr", true), locale)}
+              </label>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ function generateDetailView(
+  entriesForDate: Array<Record<string, unknown>>,
+  day: number
+) {
+  const detailViewTemplate = [];
+
+  if (!entriesForDate.length) {
+    detailViewTemplate.push(emptyCalendar());
+  }
+
+  entriesForDate.forEach((entry: any) => {
+    const loDetailClass = ""; // need to check
+    detailViewTemplate.push(
+      <DetailView entry={entry} handleClickOnSessions={handleClickOnSessions} />
+    );
+  });
+
+  if (detailViewTemplate.length >= 4) {
+    detailViewTemplate.push(
+      <div style={{
+        position: "sticky",
+        zIndex: "1",
+        bottom: "0",
+        background: "linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.79) 84.5%)", 
+        height:"15px"
+      }}></div>
+    );
+  }
+
+  // bug - month changes
+  setDetailViewTemplate(detailViewTemplate);
+  setDetailViewTitleMonth(months[month]); 
+  setDetailViewTitleDay(day);
+  setDetailViewTitleYear(year);
+}
+
 
   async function showSingleCalendarDetailView(event: any) {
     const eventCopy = { ...event };
@@ -739,7 +714,7 @@ const CalendarWidget = (props: any) => {
 
   // Rest of your code
   useEffect(() => {
-    if (!config) return;
+    // if (!config) return;
     getData();
     const todaysDate = new Date().getDate();
     generateDetailView(
@@ -748,7 +723,7 @@ const CalendarWidget = (props: any) => {
         : [],
       todaysDate
     );
-  }, [config, allCalenderSession?.length]);
+  }, [ allCalenderSession?.length]);
 
   useEffect(() => {
     const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(
@@ -811,7 +786,7 @@ const CalendarWidget = (props: any) => {
     return (
       <div className={styles.primelxpCalendarEmptyBody}>
         <div className={styles.primelxpCalendarEmptyBodyIcon}>
-          {CALENDAR_ICON_SVG()}
+          {IDLE_MAN_SVG()}
         </div>
         <div
           className={styles.primelxpCalendarEmptyBodyString}
@@ -839,7 +814,7 @@ const CalendarWidget = (props: any) => {
           className="primelxp-sr-only"
           aria-label={GetTranslation("cw.aria.label.calendar.body")}
         ></div>
-        <div >
+        {/* <div > */}
           <h2 className="primelxp-calendar-header" role="presentation">
             <button
               tabIndex={0}
@@ -889,7 +864,7 @@ const CalendarWidget = (props: any) => {
               {daysTemplate}
             </tbody>
           </table>
-        </div>
+        {/* </div> */}
         <div className="primelxp-calendar-session-filter primelxp-p-x-20">
           <button
             className="primelxp-filter-btn"
@@ -964,7 +939,7 @@ const CalendarWidget = (props: any) => {
           aria-label={GetTranslation("text.calendar.planned.sessions")}
           role="list"
         >
-          {detailViewTemplate}
+         {detailViewTemplate}
         </div>
         <div
           role="none"
@@ -979,6 +954,15 @@ const CalendarWidget = (props: any) => {
   function handleSessionsListBack() {
     setSingleCalendarView(CALENDAR_VIEWS.CALENDAR);
   }
+
+
+  // //review this function 
+  // function goToSessionsView(){
+  //   let noCities:any = new Set()
+  //   //restore previous state
+  //   setViewEnrolledSessionsOnly(prevState=>prevState);
+  //   handleFilterClick(CALENDAR_VIEWS.CALENDAR);
+  // }
 
   function renderFilterView() {
     return (
@@ -1029,7 +1013,7 @@ const CalendarWidget = (props: any) => {
                     <input
                       type="checkbox"
                       id={location}
-                      checked={selectedCities.has(location)}
+                      checked={selectedCities?.has(location)}
                       onClick={() => toggleCitySelection(location)}
                     />
                     <label
@@ -1057,7 +1041,7 @@ const CalendarWidget = (props: any) => {
             data-automationid="calendar-apply-filter"
           >
             {GetTranslation("cw.filter.apply")}
-            <span className="primelxp-calendar-right-arrow"></span>
+            {/* <span className="primelxp-calendar-right-arrow"></span> */}
           </button>
         </div>
         <div
@@ -1094,7 +1078,7 @@ const CalendarWidget = (props: any) => {
         role="complementary"
         aria-labelledby="id-calendar-header-title"
         style={{
-          width: `${SINGLE_CARD_WIDTH}px`,
+          width: `${SINGLE_CARD_WIDTH}`,
           height: `${CARD_HEIGHT_INCLUDING_PADDING}px`,
         }}
       >
@@ -1125,7 +1109,7 @@ const CalendarWidget = (props: any) => {
         role="complementary"
         aria-labelledby="id-calendar-header-title"
         style={{
-          width: `${DOUBLE_CARD_WIDTH}px`,
+          width: `${DOUBLE_CARD_WIDTH}`,
           height: `${CARD_HEIGHT_INCLUDING_PADDING}px`,
         }}
       >

@@ -24,32 +24,32 @@ import { getALMConfig } from "../../../utils/global";
 export function useCalendar() {
   const [config, setConfig] = useState(null);
 
-  useEffect(() => {
-    let configFromDataAttr: any = {
-      widgetConfig: { widgetRef: "com.adobe.captivateprime.calendar" },
-      auth: { accessToken: "5bb22a03d90a07cfde7b4eb29621c5d5" },
-      commonConfig: {
-        captivateHostName: "https://learningmanagerstage1.adobe.com",
-        primeapiPrefix: "/primeapi/v2",
-        ignoreHigherOrderLOEnrollment: false,
-        sessionUid: "m7hpal6h0k",
-        emitPlayerLaunchEvent: true,
-        emitPageLinkEvents: true,
-        _contentsHostName: "https://localhost:8080",
-      },
-      theme: {
-        primaryColor: "#2676ff",
-        secondaryColor: "#0091ff",
-        background: "#efefef",
-        darkMode: false,
-      },
-      type: "acapConfig",
-    };
-    const primeconfig = GetQueryParam(GetWinLocation(window), "primeconfig");
+  // useEffect(() => {
+  //   let configFromDataAttr: any = {
+  //     widgetConfig: { widgetRef: "com.adobe.captivateprime.calendar" },
+  //     auth: { accessToken: "5bb22a03d90a07cfde7b4eb29621c5d5" },
+  //     commonConfig: {
+  //       captivateHostName: "https://learningmanagerstage1.adobe.com",
+  //       primeapiPrefix: "/primeapi/v2",
+  //       ignoreHigherOrderLOEnrollment: false,
+  //       sessionUid: "m7hpal6h0k",
+  //       emitPlayerLaunchEvent: true,
+  //       emitPageLinkEvents: true,
+  //       _contentsHostName: "https://localhost:8080",
+  //     },
+  //     theme: {
+  //       primaryColor: "#2676ff",
+  //       secondaryColor: "#0091ff",
+  //       background: "#efefef",
+  //       darkMode: false,
+  //     },
+  //     type: "acapConfig",
+  //   };
+  //   const primeconfig = GetQueryParam(GetWinLocation(window), "primeconfig");
 
-    URLDecodeString(GetQueryParam(GetWinLocation(window), "primeconfig"));
-    let parentWindow: Window = window;
-    let iframeEmbedding = false;
+  //   URLDecodeString(GetQueryParam(GetWinLocation(window), "primeconfig"));
+  //   let parentWindow: Window = window;
+  //   let iframeEmbedding = false;
     // if (!configFromDataAttr) {
     //   // console.log("Running in iframe possibly");
     //   iframeEmbedding = true;
@@ -92,8 +92,8 @@ export function useCalendar() {
     //   }
     //   window.addEventListener("message", onMessageHandler, false);
     // }
-    setConfig(configFromDataAttr);
-  }, []);
+  //   setConfig(configFromDataAttr);
+  // }, []);
 
   const getCPrimeCalendarData = async (userId: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;

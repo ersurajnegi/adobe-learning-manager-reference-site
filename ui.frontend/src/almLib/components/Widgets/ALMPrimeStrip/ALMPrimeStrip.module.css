@@ -45,13 +45,13 @@ governing permissions and limitations under the License.
 .searchField {
   display: flex;
   align-items: center;
-  background: #ffffff;
+  background: var(--prime-color-white);
   height: 40px;
   width: 50%;
   position: sticky;
   left: 25%;
   border-radius: 20px;
-  border: 1px solid #6e6e6e;
+  border: 1px solid var(--prime-color-neutral-1);
   box-sizing: border-box;
   padding: 5px;
 }
@@ -109,7 +109,7 @@ governing permissions and limitations under the License.
     -webkit-box-orient: vertical;
     display: -webkit-inline-box;
     word-break: break-word;
-    color: #222222;
+    color: var(--prime-color-body);
   }
 
 .seeAll {

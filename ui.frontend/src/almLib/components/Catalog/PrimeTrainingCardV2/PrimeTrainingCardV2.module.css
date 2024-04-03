@@ -24,7 +24,7 @@ governing permissions and limitations under the License.
 }
 .imageContainer{
   height: 100%;
-  border: 1px solid #E6E6E6;
+  border: 1px solid var(--prime-color-neutral-3);
   border-radius: 10px;
   position: relative;
 }
@@ -42,7 +42,7 @@ governing permissions and limitations under the License.
   line-height: 15.02px;
   text-align: left;
   color: var(--prime-color-white);
-  background: #383838;
+  background: var(--prime-color-black);
   text-transform: uppercase;
 }
 .actionIcon{
@@ -209,10 +209,10 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: end;
   align-items: center;
-  color: #565656;
+  color: var(--prime-color-neutral-3);
 }
 .ratingsContainer svg{
-  fill: #FFB900;
+  fill: var(--prime-progress-color);
   width: 12px;
 }
 .rating{
@@ -231,7 +231,7 @@ governing permissions and limitations under the License.
   align-items: center;
   border-radius: 10px;
   padding: 0 7px;
-  background: #E6E6E6;
+  background: var(--prime-color-neutral-3);
   font-size: var(--prime-font-size-12);
   font-weight: 500;
   line-height: 15.02px;
@@ -256,7 +256,7 @@ governing permissions and limitations under the License.
   line-height: 22px;
   width: 256px;
   white-space: break-spaces;
-  color: #2F3031;
+  color: var(--prime-color-black);
   cursor: pointer;
 }
 .saveUnsaveContainer{
@@ -294,7 +294,7 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-400);
   line-height: 15.6px;
   text-align: left;
-  color: #3D3D3D;
+  color: var(--prime-color-black);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -332,7 +332,7 @@ governing permissions and limitations under the License.
   height: 32px;
   gap: 0px;
   border-radius: 16px;
-  border: 1px solid #E6E6E6;
+  border: 1px solid var(--prime-color-neutral-3);
   opacity: 0px;
   margin-left: 5px;
   background: var(--prime-color-white);

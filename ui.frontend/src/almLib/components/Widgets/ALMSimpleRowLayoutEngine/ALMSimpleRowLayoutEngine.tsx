@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Widget } from "../../../utils/widgets/common";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import React from "react";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
@@ -18,20 +18,20 @@ const ALMSimpleRowLayoutEngine: React.FC<{
 }> = ({ config, doRefresh, aoiStripCount, account, user }) => {
   const getComponentTemplate = useCallback(
     (widget: Widget) => {
-      switch (widget.widgetRef) {
-        case "com.adobe.captivateprime.masthead":
+      switch (widget.type) {
+        case WidgetTypeNew.MASTHEAD:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD masthead COMPONENT HERE */}
             </div>
           );
 
-        case "com.adobe.captivateprime.lostrip.mylearning":
-        case "com.adobe.captivateprime.lostrip.reco":
-        case "com.adobe.captivateprime.lostrip.adminreco":
-        case "com.adobe.captivateprime.lostrip.mybookmarks":
-        case "com.adobe.captivateprime.lostrip.trending":
-        case "com.adobe.captivateprime.lostrip.myinterest":
+        case WidgetTypeNew.MYLEARNING:
+        case WidgetTypeNew.RECOMMENDATIONS_STRIP:
+        case WidgetTypeNew.ADMIN_RECO:
+        case WidgetTypeNew.BOOKMARKS:
+        case WidgetTypeNew.TRENDING_RECO:
+        case WidgetTypeNew.AOI_RECO:
           return (
             <ALMPrimeStrip
               widget={widget}
@@ -42,7 +42,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             />
           );
 
-        case "com.adobe.captivateprime.calendar":
+        case WidgetTypeNew.CALENDAR:
           return (
             <div className={styles.singleWidgetContainer}>
               <CalendarWidget
@@ -51,39 +51,32 @@ const ALMSimpleRowLayoutEngine: React.FC<{
               ></CalendarWidget>
             </div>
           );
-        case "com.adobe.captivateprime.leaderboard":
+        case WidgetTypeNew.GAMIFICATION:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD LEADERBOARD COMPONENT HERE */}
             </div>
           );
-        case "com.adobe.captivateprime.social":
+        case WidgetTypeNew.SOCIAL:
           return (
             <div className={styles.singleWidgetContainer}>
-              <ALMSocialLearning widget={widget}/>
+              <ALMSocialLearning widget={widget} />
             </div>
           );
-        case "com.adobe.captivateprime.compliance":
-          return (
-            <div className={styles.singleWidgetContainer}>
-              {/* LOAD COMPLIANCE COMPONENT HERE */}
-            </div>
-          );
-        case "com.adobe.captivateprime.recommendations": {
+        case WidgetTypeNew.COMPLIANCE:
+          return <div className={styles.singleWidgetContainer}></div>;
+        case WidgetTypeNew.RECOMMENDATIONS: {
           return (
             <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />
           );
         }
-
-        // case "com.adobe.captivateprime.lostrip.adminreco":
-        //   return <div>lostrip.adminreco</div>;
-        case "com.adobe.captivateprime.footer":
+        case WidgetTypeNew.FOOTER:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD FOOTER COMPONENT HERE */}
             </div>
           );
-        case "com.adobe.captivateprime.lostrip.browsecatalog":
+        case WidgetTypeNew.CATALOG_BROWSER:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD CATALOG COMPONENT HERE */}

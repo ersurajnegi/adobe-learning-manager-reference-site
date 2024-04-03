@@ -185,14 +185,14 @@ governing permissions and limitations under the License.
 .skills svg{
   width: 16px;
   height: 16px;
-  fill: var(--prime-card-neutral-color);
+  fill: var(--prime-color-neutral-1);
 }
 .skillName{
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   line-height: 18px;
   text-align: left;
-  color:  var(--prime-card-neutral-color);
+  color:  var(--prime-color-neutral-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -277,7 +277,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   line-height: 17.53px;
-  color: var(--prime-card-neutral-color);
+  color: var(--prime-color-neutral-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

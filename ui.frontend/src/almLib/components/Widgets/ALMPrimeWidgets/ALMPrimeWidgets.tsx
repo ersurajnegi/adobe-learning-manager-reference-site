@@ -95,6 +95,7 @@ const ALMPrimeWidgets: React.FC<{
       PrimeEvent.HIDE_EXTRA_STRIPS,
       hideExtraStrips_lxpv
     );
+    document.addEventListener(PrimeEvent.FORCE_RELAYOUT, doForceLayout);
     return () => {
       document.removeEventListener(
         PrimeEvent.LOAD_EXTRA_STRIPS,
@@ -107,6 +108,9 @@ const ALMPrimeWidgets: React.FC<{
     };
   }, [extraStripList_lxpv.length]);
 
+  const doForceLayout = () => {
+    setDoRefresh((value) => !value);
+  };
   const configureWidgets_lxpv = async () => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
     let pageSetting = dummyWidget?.attributes!.layoutConfig;

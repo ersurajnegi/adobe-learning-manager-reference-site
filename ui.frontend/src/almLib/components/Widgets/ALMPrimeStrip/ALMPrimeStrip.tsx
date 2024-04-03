@@ -22,7 +22,6 @@ import {
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
 import { useAPIPaginator } from "../../../hooks";
 import {
-  CARD_LOADING_SVG,
   LEFT_ARROW_SVG,
   RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
@@ -61,9 +60,6 @@ export const HEADING_HEIGHT = 20;
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const LEFT_RIGHT_PADDDING = 10;
-// export const CARD_WIDTH_INCLUDING_PADDING: number =
-//   CARD_WIDTH_UPDATED + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
-
 const ROLL_SCROLL_TIME = 1000;
 const SNAP_SCROLL_TIME = 100;
 export const PRIME_STRIP_WIDGET_NAME = "prime-strip";
@@ -177,7 +173,13 @@ const ALMPrimeStrip: React.FC<{
     fetchMore();
   }, []);
   useEffect(() => {
-    if (firstFetchDone && learningObjectList.length === 0) {
+    if (
+      firstFetchDone &&
+      learningObjectList.length === 0 &&
+      (widget.type == WidgetTypeNew.ADMIN_RECO ||
+        widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+        widget.type == WidgetTypeNew.BOOKMARKS)
+    ) {
       setState((prevState) => {
         return { ...prevState, hideList: true };
       });

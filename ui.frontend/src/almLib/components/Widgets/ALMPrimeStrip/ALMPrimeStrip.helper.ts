@@ -1,5 +1,5 @@
 import { PrimeAccount, PrimeLearningObject } from "../../../models";
-import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import { COURSE, CPE, CPENEW, LEARNING_PROGRAM } from "../../../utils/constants";
 import { Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
 
 export { }
@@ -10,11 +10,10 @@ export function showProgressBar(widget: Widget, lo: PrimeLearningObject): boolea
 
 
 export function showDontRecommend(widget: Widget, account: PrimeAccount): boolean {
-    if ([WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(widget.type!)) {
+    if ([WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(widget.type!)
+        || (account.recommendationAccountType === CPENEW && !account.prlCriteria.enabled)
+        || account.recommendationAccountType === CPE) {
         return false;
-    }
-    if (account.recommendationAccountType === 'CPENEW' && !account.prlCriteria.enabled) {
-        return false
     }
     return true;
 }
@@ -50,7 +49,9 @@ export function showRating(lo: PrimeLearningObject, account: PrimeAccount): bool
 }
 export function showRecommendedReason(widget: Widget, lo: PrimeLearningObject): boolean {
 
-    if (widget.type === WidgetTypeNew.ADMIN_RECO && !lo.enrollment) {
+    if (widget.type === WidgetTypeNew.ADMIN_RECO
+        || widget.type === WidgetTypeNew.AOI_RECO
+        || widget.type === WidgetTypeNew.TRENDING_RECO) {
         return true;
     }
     return false;

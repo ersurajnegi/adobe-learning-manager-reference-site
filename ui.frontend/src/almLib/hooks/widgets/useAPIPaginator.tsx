@@ -39,6 +39,7 @@ import {
   QueryParams,
   RestAdapter,
 } from "../../utils/restAdapter";
+import { CPENEW } from "../../utils/constants";
 // export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -223,7 +224,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       params["include"] = "instances";
       const account = await getALMAccount();
       if (
-        account.recommendationAccountType != "CPENEW" ||
+        account.recommendationAccountType != CPENEW ||
         account.prlCriteria.enabled
       ) {
         params["enforcedFields[learningObject]"] =

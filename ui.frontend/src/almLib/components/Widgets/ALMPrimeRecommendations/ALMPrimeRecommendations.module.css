@@ -15,7 +15,6 @@ governing permissions and limitations under the License.
     padding: 20px 0;
 }
 .loadMoreButton{
-    
     color: var(--prime-color-primary);
     cursor: pointer;
     background: 0 0;
@@ -43,9 +42,7 @@ governing permissions and limitations under the License.
     font-family: var(--prime-font-family);
     display: inline-block;
 }
-.extraActionContainer{
-    margin-top: -10px;
-}
+
 .extraActionContainer span a:first-child{
     margin-left: 10px;
 }

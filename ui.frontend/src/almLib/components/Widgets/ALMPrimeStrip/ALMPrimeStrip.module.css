@@ -172,3 +172,35 @@ border: 0.1rem solid var(--prime-color-primary);
     /* box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 10px 1px; */
     background-color: var(--lxp-nc4);
   }
+  .skillLinkReco {
+    margin: 0 5px;
+    text-decoration: none;
+    position: relative;
+    color: var(--prime-color-primary);
+    font-family: var(--prime-font-family);
+    display: inline-block;
+}
+
+.extraActionContainer span a:first-child{
+  margin-left: 10px;
+}
+.loadMoreButtonContainer{
+  margin: 20px 0 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.loadMoreButton{
+  color: var(--prime-color-primary);
+  cursor: pointer;
+  background: 0 0;
+  border: none;
+  z-index: 1;
+  font-size: 16px;
+  font-family: var(--prime-font-family);
+}
+.loadMoreButton svg{
+  margin-left: 5px;
+}

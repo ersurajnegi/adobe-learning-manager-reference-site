@@ -17,6 +17,7 @@ import {
   Dimensions,
   PrimeEvent,
   Attributes,
+  WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import {
   randomIdGenerator,
@@ -171,13 +172,6 @@ const ALMPrimeWidgets: React.FC<{
     if (!eventDetail || (eventDetail && !eventDetail.maxStripCount)) {
       return;
     }
-    const aoiIframe = document.querySelector("#aoiIframe") as HTMLIFrameElement;
-    console.log("aoiIframe " + aoiIframe);
-    if (aoiIframe && aoiIframe.contentWindow) {
-      const elmnt =
-        aoiIframe.contentWindow.document.getElementsByTagName("body")[0];
-      elmnt.style.overflowY = "hidden";
-    }
 
     let maxStripCount = eventDetail.maxStripCount;
     if (maxStripCount > MAX_AOI_STRIP_COUNT) {
@@ -187,6 +181,7 @@ const ALMPrimeWidgets: React.FC<{
     for (let i = BASE_AOI_STRIP_COUNT + 1; i <= maxStripCount; i++) {
       const widget: Widget = {
         widgetRef: MYINTEREST_RECO_WIDGET_REF,
+        type: WidgetTypeNew.AOI_RECO,
         attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },
         layoutAttributes: {
           id: `${elementIdPrefix}${AOI_VIEW_TYPE_INDIVIDUAL}-${i}`,

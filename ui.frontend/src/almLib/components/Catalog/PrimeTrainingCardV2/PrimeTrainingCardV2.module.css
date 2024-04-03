@@ -21,12 +21,14 @@ governing permissions and limitations under the License.
   /* display: flex; */
   width: 100%;
   height: 155px;
+  position: relative;
 }
 .imageContainer{
   height: 100%;
   border: 1px solid var(--prime-color-neutral-3);
   border-radius: 10px;
   position: relative;
+  transition: all 0.5s ease-in-out;
 }
 .loFormat{
   position: absolute;
@@ -103,7 +105,8 @@ governing permissions and limitations under the License.
 .imageFlipContainer{
   opacity: 0;
   visibility: hidden;
-  height: 100%;
+  height: 155px;
+  width: 100%;
   border: 1px solid transparent;
   border-radius: 10px;
   position: relative;
@@ -111,6 +114,8 @@ governing permissions and limitations under the License.
   background: radial-gradient(50% 50% at 50% 50%, rgba(102, 102, 102, 0.5) 0%, rgba(0, 0, 0, 0.5) 100%);
   padding: 12px 30px 12px 12px;
   white-space: break-spaces;
+  position: absolute;
+  top: 0;
 }
 
 .description{
@@ -308,7 +313,7 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   position: absolute;
-  bottom: 0;
+  bottom: 6px;
   width: 100%;
   cursor: pointer;
 }
@@ -326,6 +331,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-700);
   line-height: 17.53px;
+  font-family: var(--prime-font-family);
 }
 .actionDontRecommend{
   min-width: 32px;
@@ -413,6 +419,9 @@ governing permissions and limitations under the License.
 .card:hover .actionButton{
   background-color: var(--prime-color-primary);
   color: var(--prime-color-white);
+}
+.card:hover .imageContainer{
+  filter: blur(4px);
 }
 .card:hover .loFormat{
   opacity: 0;

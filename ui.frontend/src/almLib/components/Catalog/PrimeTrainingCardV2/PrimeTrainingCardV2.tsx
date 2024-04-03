@@ -52,6 +52,7 @@ import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { handleLinkClick } from "../../../utils/widgets/utils";
 import { get } from "http";
+import { CPENEW } from "../../../utils/constants";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -87,10 +88,6 @@ const PrimeTrainingCardV2: React.FC<{
   widget,
   training,
   account,
-  user,
-  guest,
-  signUpURL,
-  almDomain,
   showProgressBar,
   showDontRecommend,
   showBookmark,
@@ -103,17 +100,8 @@ const PrimeTrainingCardV2: React.FC<{
   recoReason,
   recoReasonModel,
 }) => {
-  const {
-    format,
-    type,
-    skillNames,
-    name,
-    description,
-    imageUrl,
-    cardBgStyle,
-    enrollment,
-    cardClickHandler,
-  } = useTrainingCard(training);
+  const { format, skillNames, name, description, cardBgStyle, enrollment } =
+    useTrainingCard(training);
 
   const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
     useTrainingPage(training.id, "", {}, true);
@@ -131,8 +119,10 @@ const PrimeTrainingCardV2: React.FC<{
     jobAidClickHandler
   );
   const [undoContainerType, setUndoContainerType] = useState("");
-  const [parametersList, setParametersList] = useState(new Set());
-  const [parametersById, setParametersById] = useState(new Map());
+  const [recommendationList, setRecommendationList] = useState(new Set());
+  const [recommendationListById, setRecommendationListById] = useState(
+    new Map()
+  );
   const { formatMessage, locale } = useIntl();
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
@@ -168,27 +158,27 @@ const PrimeTrainingCardV2: React.FC<{
     if (
       widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
       (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
-        account.recommendationAccountType === "CPENEW")
+        account.recommendationAccountType === CPENEW)
     ) {
-      let allParameters: PrimeRecommendations[] = [];
+      let recommendations: PrimeRecommendations[] = [];
       let parametersList = new Set();
       if (
-        account.recommendationAccountType === "CPENEW" &&
+        account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
         return;
       }
       const products = training.products || [];
       const roles = training.roles || [];
-      allParameters = [...products, ...roles];
+      recommendations = [...products, ...roles];
       const parametersById = new Map(
-        allParameters.map((parameter: PrimeRecommendations) => [
-          parameter.id,
-          parameter,
+        recommendations.map((recommendation: PrimeRecommendations) => [
+          recommendation.id,
+          recommendation,
         ])
       );
       if (
-        account.recommendationAccountType === "CPENEW" &&
+        account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
         return;
@@ -207,14 +197,14 @@ const PrimeTrainingCardV2: React.FC<{
           }
         }
       );
-      allParameters.forEach((parameter) => {
-        if (!parametersList.has(parameter.id)) {
-          parametersList.add(parameter.id);
+      recommendations.forEach((recommendation) => {
+        if (!parametersList.has(recommendation.id)) {
+          parametersList.add(recommendation.id);
         }
       });
 
-      setParametersList(parametersList);
-      setParametersById(parametersById);
+      setRecommendationList(parametersList);
+      setRecommendationListById(parametersById);
     }
   }, [account]);
   const getRatingsTemplate = () => {
@@ -314,11 +304,11 @@ const PrimeTrainingCardV2: React.FC<{
       if (
         widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
         (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
-          account.recommendationAccountType === "CPENEW")
+          account.recommendationAccountType === CPENEW)
       ) {
-        const [firstParameterId] = parametersList;
+        const [firstParameterId] = recommendationList;
         if (
-          account.recommendationAccountType === "CPENEW" &&
+          account.recommendationAccountType === CPENEW &&
           !account.prlCriteria.enabled
         ) {
           return (
@@ -328,14 +318,14 @@ const PrimeTrainingCardV2: React.FC<{
             </>
           );
         } else {
-          if (parametersList.size == 0) {
+          if (recommendationList.size == 0) {
             return "";
           }
           return (
             <>
               {HEART_IN_CIRCLE()}
               <span className={styles.skillName}>
-                {parametersById.get(firstParameterId)?.name}
+                {recommendationListById.get(firstParameterId)?.name}
               </span>
             </>
           );
@@ -348,11 +338,9 @@ const PrimeTrainingCardV2: React.FC<{
     if (
       widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
       (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
-        account.recommendationAccountType === "CPENEW")
-      //NEGI commmented for CPENEW
-      // && parametersList.size
+        account.recommendationAccountType === CPENEW)
     ) {
-      if (parametersList.size == 0) {
+      if (recommendationList.size == 0) {
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
@@ -363,9 +351,9 @@ const PrimeTrainingCardV2: React.FC<{
         );
       }
       const formatedParameterList: string[] = [];
-      parametersList.forEach((id) => {
+      recommendationList.forEach((id) => {
         const parameter: PrimeRecommendations | undefined =
-          parametersById.get(id);
+          recommendationListById.get(id);
         const level = parameter?.levels?.[0];
         if (level) {
           return formatedParameterList.push(
@@ -413,31 +401,31 @@ const PrimeTrainingCardV2: React.FC<{
               UNSAFE_className={styles.progressBar}
             />
           )}
-          <div className={styles.imageFlipContainer}>
-            {/* Matching Parameters starts */}
-            {showPRLInfo && getMatchingParametersTemplate()}
-            {/* Matching Parameters ends */}
+        </div>
+        <div className={styles.imageFlipContainer}>
+          {/* Matching Parameters starts */}
+          {showPRLInfo && getMatchingParametersTemplate()}
+          {/* Matching Parameters ends */}
 
-            {/* Description Starts */}
-            <p
-              className={`${styles.description} ${
-                showPRLInfo ? styles.descriptionWithParams : ""
-              }`}
-            >
-              {/* ${styles.descriptionWithParam */}
-              {description}
+          {/* Description Starts */}
+          <p
+            className={`${styles.description} ${
+              showPRLInfo ? styles.descriptionWithParams : ""
+            }`}
+          >
+            {/* ${styles.descriptionWithParam */}
+            {description}
+          </p>
+          {/* Description Ends */}
+
+          {/* Due/Published Date Starts */}
+          {dueDateorPublishedDate?.translationKey && (
+            <p className={styles.dateText}>
+              {formatMessage({ id: dueDateorPublishedDate?.translationKey })}
+              <span>{dueDateorPublishedDate?.value}</span>
             </p>
-            {/* Description Ends */}
-
-            {/* Due/Published Date Starts */}
-            {dueDateorPublishedDate?.translationKey && (
-              <p className={styles.dateText}>
-                {formatMessage({ id: dueDateorPublishedDate?.translationKey })}
-                <span>{dueDateorPublishedDate?.value}</span>
-              </p>
-            )}
-            {/* Due/Published Date Ends */}
-          </div>
+          )}
+          {/* Due/Published Date Ends */}
         </div>
       </div>
       <div

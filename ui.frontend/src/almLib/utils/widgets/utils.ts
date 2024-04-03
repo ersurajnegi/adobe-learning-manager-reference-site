@@ -13,6 +13,7 @@ import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
+import { CPENEW } from '../constants';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -636,7 +637,7 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       headerAriaLabel = widget.attributes?.headerAriaLabel || '';
       link = widget.attributes!.link;
       if (
-        account.recommendationAccountType === 'CPENEW' &&
+        account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
         seeAllLink = '';

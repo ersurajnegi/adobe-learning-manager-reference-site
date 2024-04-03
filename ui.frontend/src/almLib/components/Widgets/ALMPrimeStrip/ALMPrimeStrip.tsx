@@ -22,6 +22,7 @@ import {
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
 import { useAPIPaginator } from "../../../hooks";
 import {
+  DOWN_ARROW_FILLED,
   LEFT_ARROW_SVG,
   RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
@@ -178,7 +179,8 @@ const ALMPrimeStrip: React.FC<{
       learningObjectList.length === 0 &&
       (widget.type == WidgetTypeNew.ADMIN_RECO ||
         widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-        widget.type == WidgetTypeNew.BOOKMARKS)
+        widget.type == WidgetTypeNew.BOOKMARKS ||
+        widget.type == WidgetTypeNew.AOI_RECO)
     ) {
       setState((prevState) => {
         return { ...prevState, hideList: true };
@@ -788,51 +790,47 @@ const ALMPrimeStrip: React.FC<{
       aoiStripCount === 0
     ) {
       return (
-        <div id="primelxp-container-footer-strip2">
+        <div
+          id="primelxp-container-footer-strip2"
+          className={styles.extraActionContainer}
+        >
           {heading?.showAOIExploreLinks && isSkillInterestViewUpdate() ? (
             <span>
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
                 }}
-                className={styles.skillLink}
-                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
+                className={styles.skillLinkReco}
               >
-                ${GetTranslation("lo.strip.view")}
+                {GetTranslation("lo.strip.view")}
               </a>
               /
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
                 }}
-                className={styles.skillLink}
-                // style="color:${GetThemePrimaryColor()};"
+                className={styles.skillLinkReco}
               >
-                ${GetTranslation("lo.strip.update")}
+                {GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (
             ""
           )}
           {stipCount > 2 ? (
-            <div className={styles.showMoreButtonDiv}>
+            <div className={styles.loadMoreButtonContainer}>
               <button
+                className={styles.loadMoreButton}
                 id="primelxp-aoi-strip-showmore-button"
                 data-automationid="primelxp-aoi-strip-showmore-button"
-                className={styles.showMoreButton}
-                // @click="${this.loadMoreAoistrips}"
                 onClick={loadMoreAoiStrips}
               >
-                <span>
-                  {/* ${GetTranslation("lo.strip.showMore")} */}
-                  "lo.strip.showMore"
-                </span>
+                <span>{GetTranslation("viewMore")}</span>
+                {DOWN_ARROW_FILLED()}
               </button>
             </div>
           ) : (
@@ -849,51 +847,35 @@ const ALMPrimeStrip: React.FC<{
       aoiStripCount > 0
     ) {
       return (
-        <div className="primelxp-container-footer-strip5">
+        <div className={styles.extraActionContainer}>
           {isSkillInterestViewUpdate() ? (
             <span>
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
-                className={styles.skillLink}
+                className={styles.skillLinkReco}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
                 }}
-                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
               >
-                ${GetTranslation("lo.strip.view")}
+                {GetTranslation("lo.strip.view")}
               </a>
               /
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
-                className={styles.skillLink}
+                className={styles.skillLinkReco}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
                 }}
-                // style="color:${GetThemePrimaryColor()};"
               >
-                ${GetTranslation("lo.strip.update")}
+                {GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (
             ""
           )}
-          <div className={styles.showMoreButtonDiv}>
-            <button
-              id="primelxp-aoi-strip-showmore-button"
-              data-automationid="primelxp-aoi-strip-showmore-button"
-              className={styles.showMoreButton}
-              onClick={loadLessAoistrips}
-            >
-              <span>
-                lo.strip.showLess
-                {/* ${GetTranslation('lo.strip.showLess')} */}
-              </span>
-            </button>
-          </div>
         </div>
       );
     }
@@ -922,7 +904,7 @@ const ALMPrimeStrip: React.FC<{
         style={{
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",
-          // display: hideList ? "none" : "",
+          display: hideList ? "none" : "",
         }}
         role="region"
         aria-labelledby={nameId}

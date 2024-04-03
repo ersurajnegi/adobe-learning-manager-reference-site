@@ -234,6 +234,7 @@ export enum PrimeEvent {
     CONFIG_LOADED = 'CONFIG_LOADED',
 }
 
+
 export interface IPrimeLayoutEngine {
     doLayout(el: HTMLElement, force: boolean, addLeftPadding: boolean): Dimensions;
     focusFirstFocusableElement(widgetRef: string): void;

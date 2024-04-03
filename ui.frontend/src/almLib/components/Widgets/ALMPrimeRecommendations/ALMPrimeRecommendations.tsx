@@ -20,6 +20,7 @@ import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { RestAdapter } from "../../../utils/restAdapter";
 import { handleLinkClick } from "../../../utils/widgets/utils";
+import { CPENEW } from "../../../utils/constants";
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;
@@ -68,7 +69,7 @@ const ALMPrimeRecommendations: React.FC<{
 
       let allRecommendationCriteriaStripList = [];
       if (
-        account?.recommendationAccountType === "CPENEW" &&
+        account?.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
         MAX_STRIPS_TO_SHOW = 5;
@@ -124,7 +125,7 @@ const ALMPrimeRecommendations: React.FC<{
   const handleLoadMore = useCallback(() => {
     let nextStripsSet: PrimeRecommendationCriteriaStrip[] = [];
     if (
-      account?.recommendationAccountType === "CPENEW" &&
+      account?.recommendationAccountType === CPENEW &&
       !account?.prlCriteria.enabled
     ) {
       nextStripsSet = allRecommendationCriteriaStripList.splice(0, 3);
@@ -156,7 +157,7 @@ const ALMPrimeRecommendations: React.FC<{
   const showSkillInterestViewUpdate = useCallback(() => {
     let showSkillInterestViewUpdate = false;
     if (
-      account?.recommendationAccountType === "CPENEW" &&
+      account?.recommendationAccountType === CPENEW &&
       !account.prlCriteria.enabled
     ) {
       widget.attributes?.view === "individual" &&

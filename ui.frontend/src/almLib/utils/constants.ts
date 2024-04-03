@@ -96,3 +96,6 @@ export const CHECKLIST = "CHECKLIST";
 export const PENDING = "PENDING";
 export const PASSED = "passed";
 export const FAILED = "failed"
+
+export const CPENEW = "CPENEW";
+export const CPE = "CPE";

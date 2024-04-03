@@ -32,6 +32,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.BOOKMARKS:
         case WidgetTypeNew.TRENDING_RECO:
         case WidgetTypeNew.AOI_RECO:
+        case WidgetTypeNew.DISCOVERY_RECO:
           return (
             <ALMPrimeStrip
               widget={widget}

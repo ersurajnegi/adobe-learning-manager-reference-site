@@ -22,7 +22,7 @@
 }
 .loName {
   font-size: 14px;
-  color: var(--prime-color-primary);
+  color: var(--prime-link-color);
   font-weight: 400;
   width: 172px;
   line-height: 20px;
@@ -40,6 +40,10 @@
   justify-content: space-between;
   width: 172px;
   height: 18px;
+  color: var(--prime-color-neutral-1);
+}
+.skillName {
+  color: var(--prime-color-body);
 }
 .bookMark {
   background: #ffffff;

@@ -14,12 +14,15 @@ const PrimeTrainingRelatedLoList: React.FC<{
   const { relatedLOs, skills, updateBookMark } = props;
 
   return (
-    <div>
-      <div className={styles.headerText}>
+    <>
+      <div
+        className={styles.headerText}
+        data-automationid={GetTranslation("alm.related.Los", true)}
+      >
         {GetTranslation("alm.related.Los", true)}
       </div>
       {relatedLOs.map((relatedLO, id) => (
-        <div>
+        <>
           <PrimeTrainingRelatedLO
             relatedLO={relatedLO}
             skills={skills}
@@ -29,9 +32,9 @@ const PrimeTrainingRelatedLoList: React.FC<{
           {id !== relatedLOs.length - 1 && (
             <div className={styles.seperator}></div>
           )}
-        </div>
+        </>
       ))}
-    </div>
+    </>
   );
 };
 export default PrimeTrainingRelatedLoList;

@@ -16,7 +16,7 @@ governing permissions and limitations under the License.
   padding-right: 80px;
   padding-bottom: 30px;
   float: left;
-  background-color: var(--prime-color-nc4);
+  background-color: var(--prime-color-neutral-5);
 }
 
 .right {
@@ -95,7 +95,7 @@ img {
   width: var(--prime-container-width);
   margin: 0 auto;
   margin-top: 15px;
-  background-color: #efefef;
+  background-color: var(--prime-color-neutral-5);
 }
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -219,7 +219,7 @@ img {
 }
 .backgroundPage {
   width: 100%;
-  background-color: var(--prime-color-nc4);
+  background-color: var(--prime-color-neutral-5);
   min-height: 850px;
 }
 

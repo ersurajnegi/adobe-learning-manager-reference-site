@@ -32,18 +32,36 @@ const PrimeTrainingRelatedLO: React.FC<{
   return (
     <React.Fragment key={`note-${relatedLO.id}`}>
       <div className={styles.borderContainer}>
-        <div className={styles.detailsContainer}>
+        <div
+          className={styles.detailsContainer}
+          data-automation="related-lo-card"
+        >
           <img className={styles.loImage} src={relatedLO.imageUrl} />
           <div className={styles.loDetails}>
-            <a className={styles.loName} onClick={routeToLOClicked}>
+            <a
+              className={styles.loName}
+              onClick={routeToLOClicked}
+              role="button"
+              aria-label={relatedLO.localizedMetadata[0].name}
+              data-automationid={relatedLO.localizedMetadata[0].name}
+            >
               {relatedLO.localizedMetadata[0].name}
             </a>
-            <div className={styles.skillsText}>
-              <span>
+            <div className={styles.skillsText} data-automationid="skills">
+              <div>
                 {GetTranslation("alm.catalog.card.skills.label", true)} :{" "}
-                {skills[0].name}
-              </span>
-              <button className={styles.bookMark} onClick={toggle}>
+                <span
+                  className={styles.skillName}
+                  data-automationid={skills[0].name}
+                >
+                  {skills[0].name}
+                </span>
+              </div>
+              <button
+                className={styles.bookMark}
+                onClick={toggle}
+                data-automationid="bookmark"
+              >
                 {getBookMarkIcon}
               </button>
             </div>

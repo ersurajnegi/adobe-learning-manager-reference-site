@@ -72,7 +72,7 @@ governing permissions and limitations under the License.
 }
 .shareButton {
   border: 1.8px solid var(--prime-color-primary);
-  background-color: var(--prime-color-nc7);
+  background-color: rgba(255, 255, 255, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,7 +246,7 @@ governing permissions and limitations under the License.
 }
 
 .enrollmentLabel {
-  color: var(--prime-body-color);
+  color: var(--prime-color-black);
   padding: 4px;
   font-weight: 600;
 }

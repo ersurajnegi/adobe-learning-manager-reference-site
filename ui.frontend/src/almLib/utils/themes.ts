@@ -152,10 +152,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   const primaryColor = themeDataOverrides.primaryColor || themeData.widgetPrimaryColor || '#0265DC';
   const secondaryColor =
     themeDataOverrides.secondaryColor || themeData.sidebarIconColor || '#0091ff';
-  let neutralColors =
-    themeData && themeData.name == 'Vivid'
-      ? ['#2a2b2c', '#757575', '#757575', '#ededed', '#ffffff']
-      : ['#2e2f30', '#858585', '#d6d6d6', '#ededed', '#ffffff'];
+  let neutralColors = ['#6d6d6d', '#b1b1b1', '#e6e6e6', '#f8f8f8', '#ffffff'];
   let backgroundColor = '#efefef';
   const darkMode = themeDataOverrides.darkMode || false;
   if (darkMode) {
@@ -200,7 +197,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   setCssVariable("--prime-color-sidebarColor", sidebarColor);
 
   neutralColors.forEach((color, index) => {
-    setCssVariable(`${"--prime-color-nc"}${index + 1}`, color);
+    setCssVariable(`${"--prime-color-neutral-"}${index + 1}`, color);
   });
   tileColors.forEach((color, index) => {
     setCssVariable(`${"--prime-tile-"}${index + 1}`, color);

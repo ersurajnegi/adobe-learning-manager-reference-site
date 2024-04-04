@@ -11,9 +11,10 @@ governing permissions and limitations under the License.
 :root {
   --prime-color-black: #000000;
   --prime-color-white: #fff;
+  --prime-color-body: #222222;
   --prime-icon-color: #eb5e00;
-  --prime-success-color: #0f870f;
-  --prime-error-color: #ec0909;
+  --prime-success-color: #007a4d;
+  --prime-error-color: #d31510;
   --prime-author-color: #7390a5;
   --prime-progress-color: #e6a000;
 
@@ -27,25 +28,22 @@ governing permissions and limitations under the License.
   --prime-color-nc7: #efefef;
   --prime-color-nc8: #323232;
   --prime-color-nc9: #0265dc;
+  --prime-progress-color: #ffb900;
+  --prime-color-primary: #0265dc;
 
   --prime-body-color: #222222;
   --prime-label-color: #6d6d6d;
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
 
-  /* --prime-font-size-9: 9px; */
   --prime-font-size-10: 10px;
-  /* --prime-font-size-11: 11px; */
   --prime-font-size-12: 12px;
   --prime-font-size-14: 14px;
   --prime-font-size-16: 16px;
   --prime-font-size-18: 18px;
   --prime-font-size-20: 20px;
-  /* --prime-font-size-21: 21px; */
   --prime-font-size-24: 24px;
   --prime-font-size-28: 28px;
-
-  --prime-color-primary: #0265dc;
 
   --prime-font-weight-400: 400;
   --prime-font-weight-600: 600;
@@ -57,8 +55,18 @@ governing permissions and limitations under the License.
   --prime-container-max-width-above-desktop: 1084px;
   --prime-container-width: 90%;
 
-  --prime-card-neutral-color: #909090;
   --prime-font-family: "adobe-clean";
+
+  /* --prime-card-neutral-color: #909090; */
+  /* --prime-color-nc1: #292929;
+  --prime-color-nc2: #c9c9c9;
+  --prime-color-nc3: #5d5d5d;
+  --prime-color-nc4: #f7f7f7;
+  --prime-color-nc5: #8f8f8f;
+  --prime-color-nc6: #ddd;
+  --prime-color-nc7: #efefef;
+  --prime-color-nc8: #323232;
+  --prime-color-nc9: #0265dc; */
 }
 
 body {

@@ -100,7 +100,7 @@ const getCardBackgroundStyle = (
         background: `${color} url(
                   ${cardIconUrl}
               ) center center no-repeat`,
-        backgroundSize: isListView ? "40px" : "80px",
+        backgroundSize: isListView ? "40px" : "120px",
       };
 };
 
@@ -186,7 +186,7 @@ const filterTrainingInstance = (
   }
 
   const trainingInstances = instances.filter((instance) => {
-    if(instance){
+    if (instance) {
       if (instanceId) {
         return instance.id === instanceId;
       } else if (primaryEnrollment && primaryEnrollment.loInstance) {
@@ -217,6 +217,7 @@ const useCanShowRating = (training: PrimeLearningObject) => {
     account?.showRating
   );
 };
+
 
 const filteredResource = (
   loResource: PrimeLearningObjectResource,

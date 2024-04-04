@@ -499,3 +499,6 @@ export function IsFlexibleWidth(): boolean {
   return getWidgetConfig()?.fixedWidth || false;
 }
 
+export function isEmptyJson(json: any) {
+  return json && JSON.stringify(json) === "{}";
+}

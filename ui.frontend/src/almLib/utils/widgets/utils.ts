@@ -722,8 +722,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
 
   layoutConfigObj.widgets.forEach((widgets: any,) => {
     let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };
-    widgets.forEach((widget: any, index: number) => {
+    widgets.forEach((widget: Widget, index: number) => {
+      widget.layoutAttributes = widget.layoutAttributes || {};
+      widget.attributes = widget.attributes || {};
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      widget.attributes.disableLinks = getWidgetConfig()?.disableLinks || false;
       widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];
       //if Mobile always show 1 card
       if (isMobile

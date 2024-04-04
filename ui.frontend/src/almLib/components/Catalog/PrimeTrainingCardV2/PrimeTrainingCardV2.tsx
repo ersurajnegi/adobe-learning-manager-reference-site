@@ -39,24 +39,36 @@ import {
 import {
   formatMap,
   GetTranslation,
-  GetTranslationReplaced,
-  GetTranslationsReplaced,
   ReplaceAccountTerminology,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCardV2.module.css";
 import { useTrainingPage } from "../../../hooks";
 import { useJobAids } from "../../../hooks/useJobAids";
-import { account, skill } from "../../../store/reducers";
-import { useCanShowRating } from "../../../utils/hooks";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { handleLinkClick } from "../../../utils/widgets/utils";
-import { get } from "http";
 import { CPENEW } from "../../../utils/constants";
+import {
+  InvocationType,
+  getExtension,
+} from "../../../utils/native-extensibility";
+import {
+  canStart,
+  getActionTextForDisabledLinks,
+  getActiveInstance,
+  isExtensionAllowed,
+  isLinkedinLO,
+} from "./PrimeTrainingCardV2.helper";
+import { getALMConfig, getWidgetConfig } from "../../../utils/global";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
   dontRecommend: "dontRecommend",
+};
+
+const LOADING_TYPE = {
+  saveUnsave: "saveUnsave",
+  enroll: "enroll",
 };
 
 const LEVELS_NAME_MAP: Record<string, string> = {
@@ -66,7 +78,7 @@ const LEVELS_NAME_MAP: Record<string, string> = {
 };
 
 const PrimeTrainingCardV2: React.FC<{
-  widget: Widget;
+  widget?: Widget;
   training: PrimeLearningObject;
   account: PrimeAccount;
   user: PrimeUser;
@@ -84,6 +96,11 @@ const PrimeTrainingCardV2: React.FC<{
   enableAnnouncementRecoUGWLink?: boolean;
   recoReason?: any;
   recoReasonModel?: any;
+  handleAddBookmark?: Function;
+  handleRemoveBookmark?: Function;
+  removeItemFromList?: Function;
+  handleBlockLORecommendation?: Function;
+  handleUnblockLORecommendation?: Function;
 }> = ({
   widget,
   training,
@@ -99,35 +116,31 @@ const PrimeTrainingCardV2: React.FC<{
   enableAnnouncementRecoUGWLink,
   recoReason,
   recoReasonModel,
+  handleAddBookmark,
+  handleRemoveBookmark,
+  removeItemFromList,
+  handleBlockLORecommendation,
+  handleUnblockLORecommendation,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment } =
     useTrainingCard(training);
 
-  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
-    useTrainingPage(training.id, "", {}, true);
-  const {
-    enroll,
-    unenroll,
-    jobAidAddToListMsg,
-    jobAidRemoveToListMsg,
-    nameClickHandler,
-    isEnrolled,
-  } = useJobAids(
-    training,
-    enrollmentHandler,
-    unEnrollmentHandler,
-    jobAidClickHandler
-  );
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(
     new Map()
   );
+  const [isEnrollExtensionPresent, setIsEnrollExtensionPresent] =
+    useState(false);
+  const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
+  const [loadingType, setLoadingType] = useState("");
+
   const { formatMessage, locale } = useIntl();
+
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
-  // console.log("showProgressBar : ", showProgressBar);
+
   const dueDateorPublishedDate = useMemo(() => {
     let dateText = "";
     let translationKey = "";
@@ -154,10 +167,28 @@ const PrimeTrainingCardV2: React.FC<{
       : {};
   }, [enrollment]);
 
+  const actionText = useMemo(() => {
+    if (isEnrollExtensionPresent && !enrollment) {
+      return getActionTextForDisabledLinks(widget!);
+    }
+    if (isLinkedinLO(training) && getWidgetConfig()?.isLoadedInsideApp) {
+      return getActionTextForDisabledLinks(widget!);
+    }
+    return enrollment
+      ? enrollment.progressPercent == 100
+        ? GetTranslation("locard.revisit")
+        : canStart(training, isEnrollExtensionPresent, account)
+        ? GetTranslation("continueCaps")
+        : getActionTextForDisabledLinks(widget!)
+      : canStart(training, isEnrollExtensionPresent, account)
+      ? GetTranslation("locard.start")
+      : getActionTextForDisabledLinks(widget!);
+  }, [enrollment, widget]);
+
   useEffect(() => {
     if (
-      widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-      (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
+      widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+      (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
         account.recommendationAccountType === CPENEW)
     ) {
       let recommendations: PrimeRecommendations[] = [];
@@ -183,14 +214,14 @@ const PrimeTrainingCardV2: React.FC<{
       ) {
         return;
       }
-      widget.attributes?.recommendationConfig?.products?.forEach(
+      widget?.attributes?.recommendationConfig?.products?.forEach(
         (product: { id: any }) => {
           if (parametersById.has(product.id)) {
             parametersList.add(product.id);
           }
         }
       );
-      widget.attributes?.recommendationConfig?.roles?.forEach(
+      widget?.attributes?.recommendationConfig?.roles?.forEach(
         (role: { id: any }) => {
           if (parametersById.has(role.id)) {
             parametersList.add(role.id);
@@ -207,6 +238,17 @@ const PrimeTrainingCardV2: React.FC<{
       setRecommendationListById(parametersById);
     }
   }, [account]);
+
+  useEffect(() => {
+    if (isExtensionAllowed(training, getActiveInstance(training))) {
+      const extension = getExtension(
+        account.extensions,
+        training.extensionOverrides,
+        InvocationType.LEARNER_ENROLL
+      );
+      setIsEnrollExtensionPresent(!!extension);
+    }
+  }, [account, training, enrollment]);
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount == 0) {
@@ -235,14 +277,14 @@ const PrimeTrainingCardV2: React.FC<{
 
   const getRecoReasonTemplate = () => {
     if (
-      widget.type === WidgetTypeNew.CATALOG ||
-      widget.type === WidgetTypeNew.SEARCH ||
-      widget.type === WidgetTypeNew.BOOKMARKS
+      widget?.type === WidgetTypeNew.CATALOG ||
+      widget?.type === WidgetTypeNew.SEARCH ||
+      widget?.type === WidgetTypeNew.BOOKMARKS
     ) {
       return "";
     }
 
-    if (widget.type === WidgetTypeNew.ADMIN_RECO) {
+    if (widget?.type === WidgetTypeNew.ADMIN_RECO) {
       if (recoReasonModel && enableAnnouncementRecoUGWLink) {
         const label = recoReasonModel[0].template.replace(
           new RegExp("{{group_name}}"),
@@ -302,8 +344,8 @@ const PrimeTrainingCardV2: React.FC<{
     }
     if (showPRLInfo && !showSkills) {
       if (
-        widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-        (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
+        widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+        (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
           account.recommendationAccountType === CPENEW)
       ) {
         const [firstParameterId] = recommendationList;
@@ -336,11 +378,15 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getMatchingParametersTemplate = () => {
     if (
-      widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-      (widget.type === WidgetTypeNew.DISCOVERY_RECO &&
+      widget?.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+      (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
         account.recommendationAccountType === CPENEW)
     ) {
-      if (recommendationList.size == 0) {
+      //if there is norecommendation and prl is enabled
+      if (recommendationList.size == 0 && account.prlCriteria.enabled) {
+        return null;
+      }
+      if (recommendationList.size == 0 && !account.prlCriteria.enabled) {
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
@@ -373,7 +419,78 @@ const PrimeTrainingCardV2: React.FC<{
         </>
       );
     }
-    return "";
+    return null;
+  };
+  const getEnrollIconTemplate = () => {
+    return (
+      !enrollment && <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
+    );
+  };
+
+  const addBookmarkHandler = async (isUndo: boolean) => {
+    if (isUndo && unsaveUndoTimeout) {
+      clearTimeout(unsaveUndoTimeout);
+    }
+    const loId = training.id;
+    setLoadingType(LOADING_TYPE.saveUnsave);
+    try {
+      handleAddBookmark && (await handleAddBookmark(loId));
+      if (isUndo) {
+        setUndoContainerType("");
+      } else {
+        training.isBookmarked = true;
+      }
+    } catch {
+      //NEGI: need to show snackbar
+      if (isUndo) {
+        // Snackbar.open('Failed to undo saved course', {duration: 2000});
+      } else {
+        // Snackbar.open('Failed to save course', {duration: 2000});
+      }
+    } finally {
+      setUnsaveUndoTimeout(null);
+      setLoadingType("");
+    }
+  };
+  const removeBookmarkHandler = async () => {
+    const loId = training.id;
+    try {
+      setLoadingType(LOADING_TYPE.saveUnsave);
+      handleRemoveBookmark && (await handleRemoveBookmark(loId));
+      setUndoContainerType(UNDO_ACTIONS.unSaved);
+      let timeout = setTimeout(() => {
+        if (widget?.type === WidgetTypeNew.BOOKMARKS) {
+          removeItemFromList && removeItemFromList(training.id);
+        } else {
+          setUndoContainerType("");
+        }
+      }, 3000);
+      setUnsaveUndoTimeout(timeout);
+    } catch {
+      // Snackbar.open(GetTranslation("savedcourse.remove.failed"), {
+      //   duration: 2000,
+      // });
+    }
+    setLoadingType("");
+  };
+
+  const blockLORecommendationHandler = async () => {
+    try {
+      handleBlockLORecommendation &&
+        (await handleBlockLORecommendation(training.id));
+      setUndoContainerType(UNDO_ACTIONS.dontRecommend);
+    } catch {
+      // Snackbar.open("Failed please try again", { duration: 2000 });
+    }
+  };
+  const unblockLORecommendationHandler = async () => {
+    try {
+      handleUnblockLORecommendation &&
+        (await handleUnblockLORecommendation(training.id));
+      setUndoContainerType("");
+    } catch {
+      // Snackbar.open("Failed please try again", { duration: 2000 });
+    }
   };
 
   return (
@@ -384,9 +501,7 @@ const PrimeTrainingCardV2: React.FC<{
       >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
           <div className={styles.loFormat}>{fomatLabel}</div>
-          {!enrollment && (
-            <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
-          )}
+          {getEnrollIconTemplate()}
           <div
             className={`${styles.duration} ${
               showProgressBar ? styles.enrolled : ""
@@ -405,6 +520,7 @@ const PrimeTrainingCardV2: React.FC<{
         <div className={styles.imageFlipContainer}>
           {/* Matching Parameters starts */}
           {showPRLInfo && getMatchingParametersTemplate()}
+          {getEnrollIconTemplate()}
           {/* Matching Parameters ends */}
 
           {/* Description Starts */}
@@ -442,38 +558,55 @@ const PrimeTrainingCardV2: React.FC<{
         {/* Title Row Starts */}
         <div className={styles.titleContainer}>
           <a
+            tabIndex={widget?.attributes?.disableLinks ? -1 : 0}
+            id="title"
+            href="javascript:void(0)"
             className={styles.title}
             data-automationid="title"
-            id="title"
-            tabIndex={0}
-            href="javascript:void(0)"
           >
             {name}
           </a>
           {showBookmark && (
             <div className={styles.saveUnsaveContainer}>
+              {loadingType === LOADING_TYPE.saveUnsave && (
+                <span
+                  id="loader"
+                  data-automationid="loader"
+                  className={styles.loader}
+                ></span>
+              )}
               {training.isBookmarked ? (
-                <span>
+                <button
+                  className={`${styles.saveUnsaveButton} ${
+                    loadingType ? styles.hidden : ""
+                  }`}
+                  onClick={removeBookmarkHandler}
+                >
                   <BookmarkSingle />
-                </span>
+                </button>
               ) : (
-                <span>
+                <button
+                  className={`${styles.saveUnsaveButton} ${
+                    loadingType ? styles.hidden : ""
+                  }`}
+                  onClick={() => addBookmarkHandler(false)}
+                >
                   <BookmarkSingleOutline />
-                </span>
+                </button>
               )}
             </div>
           )}
         </div>
         {/* Title Row Ends */}
         {/* Author Row Starts */}
-        {showAuthorInfo && (
+        {showAuthorInfo && training.authorNames.length && (
           <div className={styles.authorContainer}>
             <span className={styles.authorName}>
               {formatMessage(
                 {
                   id: "alm.card.by.author",
                 },
-                { 0: training.authorNames?.join(",") }
+                { 0: training.authorNames[0] }
               )}
             </span>
           </div>
@@ -483,12 +616,16 @@ const PrimeTrainingCardV2: React.FC<{
         {showRecommendedReason && getRecoReasonTemplate()}
         {/* Recommend reason row ends */}
         {/* Action Button starts */}
-        <div className={styles.actionContainer}>
-          <button className={styles.actionButton}>Start</button>
+        <div
+          className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+        >
+          {actionText && (
+            <button className={styles.actionButton}>{actionText}</button>
+          )}
           {showDontRecommend && (
             <button
               className={styles.actionDontRecommend}
-              onClick={() => setUndoContainerType(UNDO_ACTIONS.unSaved)}
+              onClick={blockLORecommendationHandler}
             >
               <Cancel />
             </button>
@@ -524,7 +661,11 @@ const PrimeTrainingCardV2: React.FC<{
             <a
               className={styles.undo}
               tabIndex={0}
-              onClick={() => setUndoContainerType("")}
+              onClick={() => {
+                undoContainerType === UNDO_ACTIONS.dontRecommend
+                  ? unblockLORecommendationHandler()
+                  : addBookmarkHandler(true);
+              }}
             >
               {formatMessage({ id: "action.undo" })}
             </a>

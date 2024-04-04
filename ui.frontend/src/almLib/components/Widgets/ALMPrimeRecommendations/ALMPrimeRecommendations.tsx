@@ -103,7 +103,10 @@ const ALMPrimeRecommendations: React.FC<{
         0,
         STRIPS_TO_LOAD_COUNT
       );
-      const configuresStrips = makeStripsConfig(nextStripsSet);
+      const configuresStrips = makeStripsConfig(
+        nextStripsSet,
+        widget.attributes
+      );
       setRecommendationCriteriaStripList(configuresStrips);
       setAllRecommendationCriteriaStripList(allRecommendationCriteriaStripList);
     }
@@ -173,13 +176,9 @@ const ALMPrimeRecommendations: React.FC<{
     );
   }, [account, user, widget.attributes?.view]);
 
-  // console.log(
-  //   "allRecommendationCriteriaStripList : ",
-  //   allRecommendationCriteriaStripList
-  // );
   return (
     <>
-      {recommendationCriteriaStripList.map((strip: any, index: number) => {
+      {recommendationCriteriaStripList.map((strip: Widget, index: number) => {
         return (
           <div key={index} className={styles.recoStripContainer}>
             <ALMPrimeStrip

@@ -184,7 +184,7 @@ export interface Widget {
     querySelector?: string;
     attributes?: Attributes;
     layoutAttributes?: WidgetLayoutAttributes;
-    type?: WidgetType;
+    type?: WidgetTypeNew;
 }
 
 export interface ExternalConfig {
@@ -233,6 +233,7 @@ export enum PrimeEvent {
     ADD_WIDGETS = 'ADD_WIDGETS',
     CONFIG_LOADED = 'CONFIG_LOADED',
 }
+
 
 export interface IPrimeLayoutEngine {
     doLayout(el: HTMLElement, force: boolean, addLeftPadding: boolean): Dimensions;

@@ -16,7 +16,7 @@ import { convertToLearnerDesktopParams } from "./urlConv";
 import { InitThemeData } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
-import { AUTUMN_THEME, CARNIVAL_THEME, DEFAULT_THEME, PEBBLES_THEME, VIVID_THEME, WINTER_SKY_THEME } from "./constants";
+import { AUTUMN_THEME, CARNIVAL_THEME, CPENEW, DEFAULT_THEME, PEBBLES_THEME, VIVID_THEME, WINTER_SKY_THEME } from "./constants";
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
@@ -315,7 +315,7 @@ export const getComputedDisplayType = async (): Promise<string> => {
       const account = await getALMAccountInternal(displayType);
       if (account?.prlCriteria?.enabled) {
         displayType = "DESKTOP_HOME_PRL_PG";
-      } else if (account?.recommendationAccountType === 'CPENEW') {
+      } else if (account?.recommendationAccountType === CPENEW) {
         displayType = 'DESKTOP_HOME_CPENEW_PG';
       }
     }

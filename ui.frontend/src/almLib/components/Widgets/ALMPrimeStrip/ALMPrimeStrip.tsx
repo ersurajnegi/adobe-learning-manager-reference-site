@@ -5,6 +5,7 @@ import {
   PrimeEvent,
   Widget,
   WidgetType,
+  WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
@@ -12,6 +13,7 @@ import {
   IPrimeStripHeading,
   MAX_AOI_STRIP_COUNT,
   getHeading,
+  handleKeyDownEvent,
   handleLinkClick,
   isPrimeLearningObject,
   isSkillInterestViewUpdate,
@@ -20,12 +22,12 @@ import {
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
 import { useAPIPaginator } from "../../../hooks";
 import {
-  CARD_LOADING_SVG,
+  DOWN_ARROW_FILLED,
   LEFT_ARROW_SVG,
   RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
-import { PrimeLearningObject } from "../../../models";
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
 import {
   GetSkillsPageLink,
   PrimeDispatchEvent,
@@ -38,6 +40,17 @@ import {
 import styles from "./ALMPrimeStrip.module.css";
 import { GetTranslation } from "../../../utils/translationService";
 import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
+import {
+  isAnnouncementRecoUGWLinkEnable,
+  showAuthorInfo,
+  showBookmark,
+  showDontRecommend,
+  showPRLInfo,
+  showProgressBar,
+  showRating,
+  showRecommendedReason,
+  showSkills,
+} from "./ALMPrimeStrip.helper";
 
 const MYINTEREST_RECO_WIDGET_REF =
   "com.adobe.captivateprime.lostrip.myinterest";
@@ -48,9 +61,6 @@ export const HEADING_HEIGHT = 20;
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const LEFT_RIGHT_PADDDING = 10;
-// export const CARD_WIDTH_INCLUDING_PADDING: number =
-//   CARD_WIDTH_UPDATED + LEFT_RIGHT_PADDDING + LEFT_RIGHT_PADDDING;
-
 const ROLL_SCROLL_TIME = 1000;
 const SNAP_SCROLL_TIME = 100;
 export const PRIME_STRIP_WIDGET_NAME = "prime-strip";
@@ -84,11 +94,9 @@ const ALMPrimeStrip: React.FC<{
   widget: Widget;
   doRefresh: boolean;
   aoiStripCount?: number;
-}> = ({ widget, doRefresh, aoiStripCount }) => {
-  // console.log("ALMPrimeStrip widget", doRefresh);
-  const [elementsToRender, setElementsToRender] = useState<
-    Array<any | PseudoElement>
-  >([]);
+  account: PrimeAccount;
+  user: PrimeUser;
+}> = ({ widget, doRefresh, aoiStripCount, account, user }) => {
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
     options,
@@ -107,8 +115,9 @@ const ALMPrimeStrip: React.FC<{
     skillName,
     hasMoreResults,
     fetchMore,
+    firstFetchDone,
   } = useAPIPaginator(widget);
-
+  // console.log("wdget : ", widget, account, user);
   const [state, setState] = useState({
     leftArrowPseudoVisible: true,
     leftArrowVisible: "",
@@ -135,7 +144,7 @@ const ALMPrimeStrip: React.FC<{
     leftNav: undefined as HTMLElement | undefined,
     rightNav: undefined as HTMLElement | undefined,
     apiPagintor: undefined as any | undefined,
-
+    hideList: false,
     isSmoothScrolling: false,
     maxScrollWidthAvailable: Number.POSITIVE_INFINITY, //caching this instead of querying dom
   });
@@ -158,11 +167,26 @@ const ALMPrimeStrip: React.FC<{
     cardContainerWidth,
     searchString,
     firstVisibleItemPosition,
+    hideList,
   } = state;
 
   useEffect(() => {
     fetchMore();
   }, []);
+  useEffect(() => {
+    if (
+      firstFetchDone &&
+      learningObjectList.length === 0 &&
+      (widget.type == WidgetTypeNew.ADMIN_RECO ||
+        widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+        widget.type == WidgetTypeNew.BOOKMARKS ||
+        widget.type == WidgetTypeNew.AOI_RECO)
+    ) {
+      setState((prevState) => {
+        return { ...prevState, hideList: true };
+      });
+    }
+  }, [firstFetchDone, learningObjectList.length]);
 
   useEffect(() => {
     async function fetchHeadingInfo() {
@@ -202,20 +226,6 @@ const ALMPrimeStrip: React.FC<{
         numCardsToConsider = 2;
       }
     }
-
-    //NEGI
-    // const availableWidth = widget?.layoutAttributes?.parentContainerWidth;
-    // let enableArrows = true;
-    // if (
-    //   availableWidth &&
-    //   availableWidth < numCardsToConsider * CARD_WIDTH_INCLUDING_PADDING
-    // ) {
-    //   // setState(prevState => ({ ...prevState, enableArrows: false }));
-    //   enableArrows = false;
-    // }
-    // else {
-    //   setState(prevState => ({ ...prevState, enableArrows: true }));
-    // }
     const itemsPerPage = numCardsToConsider * numRows;
 
     const containerWidth =
@@ -286,7 +296,7 @@ const ALMPrimeStrip: React.FC<{
     });
   }, [itemsPerPage, numRows]);
   const pageTemplate = useCallback(
-    (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetType) => {
+    (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
       //NEGI
       // if (
       //   learningObjectList.length &&
@@ -314,26 +324,42 @@ const ALMPrimeStrip: React.FC<{
               >
                 <ul>
                   {rowArr.map((element, idx) => {
+                    // console.log("element : ", element);
+                    const lo = isPrimeLearningObject(element.learningObject)
+                      ? (element.learningObject as PrimeLearningObject)
+                      : element;
                     return (
                       <li
-                        key={
-                          isPrimeLearningObject(element.learningObject)
-                            ? `${
-                                (element.learningObject as PrimeLearningObject)
-                                  .id
-                              }_${widgetType}`
-                            : `${element.id}_${widgetType}`
-                        }
+                        key={`${lo.id}_${widgetType}`}
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
                         {/* this will move to the card component */}
                         <div className={styles.loCard}>
                           <PrimeTrainingCardV2
-                            training={
-                              isPrimeLearningObject(element.learningObject)
-                                ? (element.learningObject as PrimeLearningObject)
-                                : element
-                            }
+                            widget={widget}
+                            training={lo}
+                            showProgressBar={showProgressBar(widget, lo)}
+                            showDontRecommend={showDontRecommend(
+                              widget,
+                              account
+                            )}
+                            showBookmark={showBookmark(widget)}
+                            showSkills={showSkills(widget)}
+                            showPRLInfo={showPRLInfo(widget)}
+                            showRating={showRating(lo, account)}
+                            showRecommendedReason={showRecommendedReason(
+                              widget,
+                              lo
+                            )}
+                            showAuthorInfo={showAuthorInfo(lo)}
+                            enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
+                              widget,
+                              account
+                            )}
+                            recoReason={element?.reason}
+                            recoReasonModel={element?.reasonModel}
+                            account={account}
+                            user={user}
                           ></PrimeTrainingCardV2>
                         </div>
                       </li>
@@ -634,20 +660,16 @@ const ALMPrimeStrip: React.FC<{
                   href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
-                  // id={PrimeStrip.nameId}
+                  id={nameId}
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
-                    cursor: heading?.link ? "pointer" : undefined,
+                    cursor: heading?.link ? "pointer" : "",
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
                   onClick={(event) => handleLinkClick(event, heading?.link)}
                 />
               </h2>
-              {/* //NEGI */}
-              {/* {heading?.needPaddedHeading && showViewUpdate
-        ? renderer.getTemplateToRender({ paddedHeading: true })
-        : null} */}
             </div>
             <div className={styles.stripHeaderRight}>
               {heading?.seeAllLink ? (
@@ -655,11 +677,14 @@ const ALMPrimeStrip: React.FC<{
                   className={styles.seeAll}
                   tabIndex={0}
                   role="button"
-                  // id={`${PrimeStrip.nameId}-see-all`}
-                  // aria-label={GetTranslation('text.seeAll')}
+                  id={`${nameId}-see-all`}
+                  aria-label={GetTranslation("text.seeAll")}
+                  onClick={(event) => handleLinkClick(event, heading?.link)}
+                  onKeyDown={(event) =>
+                    handleKeyDownEvent(event, heading?.link)
+                  }
                 >
-                  {/* NEGI */}
-                  {/* {GetTranslation('text.seeAll')} */}
+                  {GetTranslation("text.seeAll")}
                 </span>
               ) : null}
               {!setCustomNavIconColor ? getNavIcons(false) : null}
@@ -765,51 +790,47 @@ const ALMPrimeStrip: React.FC<{
       aoiStripCount === 0
     ) {
       return (
-        <div id="primelxp-container-footer-strip2">
+        <div
+          id="primelxp-container-footer-strip2"
+          className={styles.extraActionContainer}
+        >
           {heading?.showAOIExploreLinks && isSkillInterestViewUpdate() ? (
             <span>
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
                 }}
-                className={styles.skillLink}
-                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
+                className={styles.skillLinkReco}
               >
-                ${GetTranslation("lo.strip.view")}
+                {GetTranslation("lo.strip.view")}
               </a>
               /
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
                 }}
-                className={styles.skillLink}
-                // style="color:${GetThemePrimaryColor()};"
+                className={styles.skillLinkReco}
               >
-                ${GetTranslation("lo.strip.update")}
+                {GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (
             ""
           )}
           {stipCount > 2 ? (
-            <div className={styles.showMoreButtonDiv}>
+            <div className={styles.loadMoreButtonContainer}>
               <button
+                className={styles.loadMoreButton}
                 id="primelxp-aoi-strip-showmore-button"
                 data-automationid="primelxp-aoi-strip-showmore-button"
-                className={styles.showMoreButton}
-                // @click="${this.loadMoreAoistrips}"
                 onClick={loadMoreAoiStrips}
               >
-                <span>
-                  {/* ${GetTranslation("lo.strip.showMore")} */}
-                  "lo.strip.showMore"
-                </span>
+                <span>{GetTranslation("viewMore")}</span>
+                {DOWN_ARROW_FILLED()}
               </button>
             </div>
           ) : (
@@ -826,51 +847,35 @@ const ALMPrimeStrip: React.FC<{
       aoiStripCount > 0
     ) {
       return (
-        <div className="primelxp-container-footer-strip5">
+        <div className={styles.extraActionContainer}>
           {isSkillInterestViewUpdate() ? (
             <span>
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=view`}
-                className={styles.skillLink}
+                className={styles.skillLinkReco}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
                 }}
-                // style="color:${GetThemePrimaryColor()};margin-left:20px;"
               >
-                ${GetTranslation("lo.strip.view")}
+                {GetTranslation("lo.strip.view")}
               </a>
               /
               <a
-                href="#"
+                href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
-                className={styles.skillLink}
+                className={styles.skillLinkReco}
                 onClick={(event: any) => {
                   handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
                 }}
-                // style="color:${GetThemePrimaryColor()};"
               >
-                ${GetTranslation("lo.strip.update")}
+                {GetTranslation("lo.strip.update")}
               </a>
             </span>
           ) : (
             ""
           )}
-          <div className={styles.showMoreButtonDiv}>
-            <button
-              id="primelxp-aoi-strip-showmore-button"
-              data-automationid="primelxp-aoi-strip-showmore-button"
-              className={styles.showMoreButton}
-              onClick={loadLessAoistrips}
-            >
-              <span>
-                lo.strip.showLess
-                {/* ${GetTranslation('lo.strip.showLess')} */}
-              </span>
-            </button>
-          </div>
         </div>
       );
     }
@@ -899,9 +904,10 @@ const ALMPrimeStrip: React.FC<{
         style={{
           margin: "0px",
           marginLeft: removeLeftMargin ? "0px" : "",
+          display: hideList ? "none" : "",
         }}
         role="region"
-        aria-labelledby="${PrimeStrip.nameId}"
+        aria-labelledby={nameId}
       >
         {containerHeadWithIconsHtml(false)}
         <div

@@ -1,7 +1,7 @@
 import { PrimeRecommendationCriteriaStrip } from "../../../models";
 import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
 import { GetPrlCatalogPageLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { Attributes, WidgetLayoutAttributes } from "../../../utils/widgets/common";
+import { Attributes, WIDGET_REF_TO_TYPE, WidgetLayoutAttributes } from "../../../utils/widgets/common";
 export const STRIP_TYPES = {
     PRODUCT_STRIP: 'PRODUCT_STRIP',
     ROLE_STRIP: 'ROLE_STRIP',
@@ -17,13 +17,14 @@ const makeBaseRecommendationStripConfig = (
 ) => {
     return {
         widgetRef: 'com.adobe.captivateprime.lostrip.reco',
+        type: WIDGET_REF_TO_TYPE['com.adobe.captivateprime.lostrip.reco'],
         attributes: {
             ...attributes,
             recommendationConfig: recommendationStrip,
         },
         layoutAttributes: {
             flexibleWidth: false,
-            width: 1500,
+            width: 1540,
             isFullRow: true,
             id: recommendationStrip.id,
             ...layoutAttributes,
@@ -71,9 +72,7 @@ const getSeeAllLink = (recommendationStrip: PrimeRecommendationCriteriaStrip) =>
 const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
     return makeBaseRecommendationStripConfig(
         {
-            //Negi
-            // heading: GetTranslation('text.based.on.your.interest'),
-            heading: "text.based.on.your.interest",
+            heading: GetTranslation('text.based.on.your.interest'),
             link: getSeeAllLink(recommendationStrip),
         },
         undefined,
@@ -83,15 +82,13 @@ const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCr
 const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
     return makeBaseRecommendationStripConfig(
         {
-            heading: `text.recommended.for ${recommendationStrip.products?.[0].name} `,
-            headerAriaLabel: `text.recommended.for ${recommendationStrip.products?.[0].name} `,
-            // heading: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `<span>${recommendationStrip.products?.[0].name}</span>`,
-            // }),
-            // headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `${recommendationStrip.products?.[0].name}`,
-            // }),
-            headingClass: 'primelxp-prl-recommendation-heading',
+            heading: GetTranslationsReplaced('text.recommended.for', {
+                name: `<span>${recommendationStrip.products?.[0].name}</span>`,
+            }),
+            headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
+                name: `${recommendationStrip.products?.[0].name}`,
+            }),
+
             link: getSeeAllLink(recommendationStrip),
         },
         undefined,
@@ -102,15 +99,13 @@ const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteria
 const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
     return makeBaseRecommendationStripConfig(
         {
-            heading: `text.recommended.for ${recommendationStrip.roles?.[0].name} `,
-            headerAriaLabel: `text.recommended.for ${recommendationStrip.roles?.[0].name} `,
-            // heading: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `<span>${recommendationStrip.roles?.[0].name}</span>`,
-            // }),
-            // headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `${recommendationStrip.roles?.[0].name}`,
-            // }),
-            headingClass: 'primelxp-prl-recommendation-heading',
+            heading: GetTranslationsReplaced('text.recommended.for', {
+                name: `<span>${recommendationStrip.roles?.[0].name}</span>`,
+            }),
+            headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
+                name: `${recommendationStrip.roles?.[0].name}`,
+            }),
+
             link: getSeeAllLink(recommendationStrip),
         },
         undefined,
@@ -121,15 +116,12 @@ const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStr
 const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
     return makeBaseRecommendationStripConfig(
         {
-            heading: `text.recommended.for ${recommendationStrip.skills?.[0].name} `,
-            headerAriaLabel: `text.recommended.for ${recommendationStrip.skills?.[0].name} `,
-            // heading: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `<span>${recommendationStrip.skills?.[0].name}</span>`,
-            // }),
-            // headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
-            //     name: `${recommendationStrip.skills?.[0].name}`,
-            // }),
-            headingClass: 'primelxp-prl-recommendation-heading',
+            heading: GetTranslationsReplaced('text.recommended.for', {
+                name: `<span>${recommendationStrip.skills?.[0].name}</span>`,
+            }),
+            headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
+                name: `${recommendationStrip.skills?.[0].name}`,
+            }),
             link: getSeeAllLink(recommendationStrip),
         },
         undefined,
@@ -139,8 +131,7 @@ const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaSt
 const makeDiscoveryStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
     return makeBaseRecommendationStripConfig(
         {
-            heading: 'text.trending.in.your.network',
-            // heading: GetTranslation('text.trending.in.your.network'),
+            heading: GetTranslation('text.trending.in.your.network'),
             link: getSeeAllLink(recommendationStrip),
         },
         undefined,

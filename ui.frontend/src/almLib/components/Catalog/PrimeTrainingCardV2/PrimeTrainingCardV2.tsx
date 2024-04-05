@@ -54,6 +54,7 @@ import {
 } from "../../../utils/native-extensibility";
 import {
   canStart,
+  checkIRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
   isExtensionAllowed,
@@ -343,11 +344,7 @@ const PrimeTrainingCardV2: React.FC<{
       );
     }
     if (showPRLInfo && !showSkills) {
-      if (
-        widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-        (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
-          account.recommendationAccountType === CPENEW)
-      ) {
+      if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
         const [firstParameterId] = recommendationList;
         if (
           account.recommendationAccountType === CPENEW &&
@@ -377,11 +374,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
   const getMatchingParametersTemplate = () => {
-    if (
-      widget?.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-      (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
-        account.recommendationAccountType === CPENEW)
-    ) {
+    if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       //if there is norecommendation and prl is enabled
       if (recommendationList.size == 0 && account.prlCriteria.enabled) {
         return null;

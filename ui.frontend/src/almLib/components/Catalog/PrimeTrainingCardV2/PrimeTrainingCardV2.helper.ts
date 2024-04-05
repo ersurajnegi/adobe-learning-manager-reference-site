@@ -1,9 +1,9 @@
 import { boolean } from "yargs";
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
 import { GetTranslation } from "../../../utils/translationService";
-import { Widget } from "../../../utils/widgets/common";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { getWidgetConfig } from "../../../utils/global";
-import { ACTIVE, CERTIFICATION, COURSE, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
+import { ACTIVE, CERTIFICATION, COURSE, CPENEW, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
 
 export const hasSingleActiveInstance = (learningObject: PrimeLearningObject): boolean => {
     const instances = learningObject.instances;
@@ -95,4 +95,13 @@ export const hideEnrollIcon = (
     account: PrimeAccount,
 ): boolean => {
     return Boolean(training.enrollment) || isLoPriceEnabled(training, account) || enrollExtensionPresent;
+}
+
+export const checkIRecoOrCPENEWDiscoveryStrip = (
+    widget: Widget,
+    account: PrimeAccount
+): boolean => {
+    return widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+        (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
+            account.recommendationAccountType === CPENEW);
 }

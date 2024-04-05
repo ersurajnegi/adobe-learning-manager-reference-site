@@ -91,17 +91,18 @@ export function forceNumberIfDefined(num: number | string | undefined): number |
 }
 export function fixWidgetAttributes(attr?: Attributes): void {
   if (attr) {
-    attr.numCards = forceNumberIfDefined(attr.numCards);
-    attr.numRows = forceNumberIfDefined(attr.numRows);
-    attr.numStrips = forceNumberIfDefined(attr.numStrips);
+    const widgetConfig = getWidgetConfig();
     if (attr.disableLinks === undefined) {
-      attr.disableLinks = GetPrimeDisableLinks();
+      attr.disableLinks = widgetConfig?.disableLinks;
     }
     if (attr.disableSocialWidgetLink === undefined) {
-      attr.disableSocialWidgetLink = GetPrimeDisableSocialWidgetLink();
+      attr.disableSocialWidgetLink = widgetConfig?.disableSocialWidgetLink;
     }
     if (attr.disableLeaderBoardWidgetLink === undefined) {
-      attr.disableLeaderBoardWidgetLink = GetPrimeDisableLeaderBoardWidgetLink();
+      attr.disableLeaderBoardWidgetLink = widgetConfig?.disableLeaderBoardWidgetLink
+    }
+    if (attr.enableAnnouncementRecoUGWLink === undefined) {
+      attr.enableAnnouncementRecoUGWLink = widgetConfig?.enableAnnouncementRecoUGWLink
     }
   }
 }
@@ -722,8 +723,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
 
   layoutConfigObj.widgets.forEach((widgets: any,) => {
     let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };
-    widgets.forEach((widget: any, index: number) => {
+    widgets.forEach((widget: Widget, index: number) => {
+      widget.layoutAttributes = widget.layoutAttributes || {};
+      widget.attributes = widget.attributes || {};
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      widget.attributes.disableLinks = getWidgetConfig()?.disableLinks || false;
       widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];
       //if Mobile always show 1 card
       if (isMobile
@@ -939,3 +943,4 @@ export async function getUserId() {
   const userResponse = await getALMUser();
   return userResponse?.user?.id;
 };
+

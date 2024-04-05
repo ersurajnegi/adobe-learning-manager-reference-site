@@ -20,7 +20,7 @@ import {
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
 import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
-import { useAPIPaginator } from "../../../hooks";
+import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
   LEFT_ARROW_SVG,
@@ -116,7 +116,12 @@ const ALMPrimeStrip: React.FC<{
     hasMoreResults,
     fetchMore,
     firstFetchDone,
-  } = useAPIPaginator(widget);
+    addBookmarkHandler,
+    removeBookmarkHandler,
+    removeItemFromList,
+    blockLORecommendationHandler,
+    unblockLORecommendationHandler,
+  } = usePrimeStrip(widget);
   // console.log("wdget : ", widget, account, user);
   const [state, setState] = useState({
     leftArrowPseudoVisible: true,
@@ -196,8 +201,8 @@ const ALMPrimeStrip: React.FC<{
           skillName: skillName,
         });
         if (headingForStrip && widget.attributes!.disableLinks) {
-          headingForStrip.current.link = undefined;
-          headingForStrip.current.seeAllLink = undefined;
+          headingForStrip.link = undefined;
+          headingForStrip.seeAllLink = undefined;
         }
         //NEGI
         // this.setAttribute('automationid', headingForStrip?.current.automationid);
@@ -360,6 +365,15 @@ const ALMPrimeStrip: React.FC<{
                             recoReasonModel={element?.reasonModel}
                             account={account}
                             user={user}
+                            handleAddBookmark={handleAddBookmark}
+                            handleRemoveBookmark={handleRemoveBookmark}
+                            removeItemFromList={removeItemFromList}
+                            handleBlockLORecommendation={
+                              handleBlockLORecommendation
+                            }
+                            handleUnblockLORecommendation={
+                              handleUnblockLORecommendation
+                            }
                           ></PrimeTrainingCardV2>
                         </div>
                       </li>
@@ -894,10 +908,24 @@ const ALMPrimeStrip: React.FC<{
     );
   }, [maxStripCount]);
 
-  const loadLessAoistrips = (): void => {
-    PrimeDispatchEvent(document, PrimeEvent.HIDE_EXTRA_STRIPS, false);
+  const handleAddBookmark = async (loId: string) => {
+    return addBookmarkHandler && (await addBookmarkHandler(loId));
+  };
+  const handleRemoveBookmark = async (loId: string) => {
+    return removeBookmarkHandler && (await removeBookmarkHandler(loId));
   };
 
+  const handleBlockLORecommendation = async (loId: string) => {
+    return (
+      blockLORecommendationHandler && (await blockLORecommendationHandler(loId))
+    );
+  };
+  const handleUnblockLORecommendation = async (loId: string) => {
+    return (
+      unblockLORecommendationHandler &&
+      (await unblockLORecommendationHandler(loId))
+    );
+  };
   return (
     <>
       <section

@@ -25,6 +25,7 @@ import {
   updateWidgetsForLayout,
   generateWidgetsForLayout,
   ApplyWidgetOverrides,
+  fixWidgetAttributes,
 } from "../../../utils/widgets/utils";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
@@ -136,6 +137,7 @@ const ALMPrimeWidgets: React.FC<{
           rowWidgets[jj],
           widgetOverrides
         );
+        fixWidgetAttributes(rowWidgets[jj].attributes);
       }
     }
     generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);

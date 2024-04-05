@@ -166,7 +166,7 @@ export interface Dimensions {
 
 export interface WidgetLayoutAttributes {
     id?: string;
-    width?: number;
+    width?: string;
     height?: number;
     isFullRow?: boolean;
     // headerEnabled?: boolean;
@@ -176,7 +176,7 @@ export interface WidgetLayoutAttributes {
     leftPadding?: number;
     cardsToShow?: number;
     widthInNumber?: number;
-    parentContainerWidth?: number;
+    parentContainerWidth?: string;
 }
 
 export interface Widget {

@@ -47,7 +47,7 @@
 }
 .prlPCriteria {
   font-size: var(--prime-font-size-16);
-  color: var(--prime-color-nc5);
+  color: var(--prime-color-neutral-1);
 }
 .prlPCriteriaSection {
   display: flex;

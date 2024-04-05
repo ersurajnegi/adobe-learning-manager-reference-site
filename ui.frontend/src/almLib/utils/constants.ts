@@ -117,3 +117,4 @@ export const ADVANCED = "ADVANCED";
 export const ACTIVE = "Active";
 
 export const LINKED_IN_LEARNING = "linkedin learning";
+export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";

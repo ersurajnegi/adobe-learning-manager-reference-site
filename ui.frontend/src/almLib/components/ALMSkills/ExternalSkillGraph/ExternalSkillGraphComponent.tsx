@@ -1155,7 +1155,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function hideLoader() {
-    if (loaderElement) {
+    if (loaderElement.current) {
       (loaderElement.current as any).className = styles.loader;
     }
   }

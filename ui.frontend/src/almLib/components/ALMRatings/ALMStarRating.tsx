@@ -122,9 +122,6 @@ const ALMRatingsComponent = (props: ratingProps) => {
       // >
       <div className={styles.starRating} aria-hidden="true">
         {avgRatingStars()}
-        <p className={styles.averageRatingCount}>
-          ({ratingsCount} {GetTranslation("alm.text.ratings")})
-        </p>
       </div>
       // </div>
     );

@@ -251,7 +251,14 @@ governing permissions and limitations under the License.
   padding: 4px;
   font-weight: var(--prime-font-weight-600);
 }
-
+.averageRatingCount {
+  display: inline-flex;
+  float: right;
+  padding: 4px 6px;
+  color: var(--prime-color-black);
+  font-weight: var(--prime-font-weight-700);
+  align-items: center;
+}
 .enrollmentCountButtonGroup {
   margin-bottom: 0.5rem;
 }

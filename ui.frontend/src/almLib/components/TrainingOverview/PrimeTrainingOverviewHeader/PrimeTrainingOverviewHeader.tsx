@@ -262,13 +262,17 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Link />
               </span>
-              {GetTranslation("alm.text.shareUrl")}
+              <span className={styles.shareText}>
+                {GetTranslation("alm.text.shareUrl")}
+              </span>
             </button>
             <button className={styles.boxButton} onClick={sendEmail}>
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Email />
               </span>
-              {GetTranslation("alm.text.shareViaEmail")}
+              <span className={styles.shareText}>
+                {GetTranslation("alm.text.shareViaEmail")}
+              </span>
             </button>
             <button className={`${styles.share}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.xshareIcon}>

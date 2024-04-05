@@ -121,6 +121,7 @@ const PrimeTrainingPage = (props: any) => {
     updateRating,
     updateBookMark,
     notes,
+    relatedLOs,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -134,7 +135,7 @@ const PrimeTrainingPage = (props: any) => {
     flexLpEnrollHandler,
     setInstancesForFlexLPOnLoad,
     setSelectedLoList,
-    selectedLoList
+    selectedLoList,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -198,7 +199,10 @@ const PrimeTrainingPage = (props: any) => {
                 });
                 flexLpEnrollHandler({ headers, body: { enroll } });
               } else {
-                enrollmentHandler({ headers, allowMultiEnrollment: training.multienrollmentEnabled });
+                enrollmentHandler({
+                  headers,
+                  allowMultiEnrollment: training.multienrollmentEnabled,
+                });
               }
               return;
             }
@@ -322,8 +326,11 @@ const PrimeTrainingPage = (props: any) => {
 
   //FLEX LP list initialisation
   const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexible);
-  const coursesInsideFlexLPCount=allCoursesInsideFlexLP.length;
-  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexible);
+  const coursesInsideFlexLPCount = allCoursesInsideFlexLP.length;
+  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(
+    training,
+    isFlexible
+  );
 
   const startFileUpload = () => {
     (inputRef?.current as HTMLInputElement)?.click();
@@ -476,7 +483,10 @@ const PrimeTrainingPage = (props: any) => {
     const headers = {
       "X-acap-extension-token": token,
     };
-    enrollmentHandler({ headers , allowMultiEnrollment: training.multienrollmentEnabled});
+    enrollmentHandler({
+      headers,
+      allowMultiEnrollment: training.multienrollmentEnabled,
+    });
     if (trainingInstance && trainingInstance.isFlexible) {
       const lpCourseInstancesinfo =
         getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
@@ -487,7 +497,10 @@ const PrimeTrainingPage = (props: any) => {
       });
       flexLpEnrollHandler({ headers, body: { enroll } });
     } else {
-      enrollmentHandler({ headers, allowMultiEnrollment: training.multienrollmentEnabled });
+      enrollmentHandler({
+        headers,
+        allowMultiEnrollment: training.multienrollmentEnabled,
+      });
     }
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
@@ -497,39 +510,36 @@ const PrimeTrainingPage = (props: any) => {
   const showCertProof = () => {
     return training.loType && training.isExternal && enrollment;
   };
-  
 
-  const isFullSectionSelected = (section: PrimeSections, index: number)=>{
-
-    if(!showUnselectedLOs){
+  const isFullSectionSelected = (section: PrimeSections, index: number) => {
+    if (!showUnselectedLOs) {
       return false;
     }
 
     const courseIdList = Object.keys(selectedLoList);
     let allSelected = false;
 
-    if(courseIdList.length!==0){
-
-      allSelected = section.loIds.every((id)=>{
-
-        if(courseIdList.includes(id)){
+    if (courseIdList.length !== 0) {
+      allSelected = section.loIds.every((id) => {
+        if (courseIdList.includes(id)) {
           return true;
         }
-  
-        const subLo = allCoursesInsideFlexLP.find((subLO) =>{
-            return subLO.id === id;
+
+        const subLo = allCoursesInsideFlexLP.find((subLO) => {
+          return subLO.id === id;
         });
-  
-        if(subLo?.enrollment && subLo.enrollment.state!=COMPLETED && subLo.enrollment.loInstance){
+
+        if (
+          subLo?.enrollment &&
+          subLo.enrollment.state != COMPLETED &&
+          subLo.enrollment.loInstance
+        ) {
           return true;
         }
-  
       });
-
     }
     return allSelected;
-  }
-
+  };
 
   return (
     <ALMErrorBoundary>
@@ -576,66 +586,66 @@ const PrimeTrainingPage = (props: any) => {
                   </>
                 )}
               </span>
-              {isFlexible &&
-                !areAllInstancesSelectedHandler() && (
-                  <section className={styles.coursesViewMenu}>
-                    <span className={styles.info}>
-                      <Info />
-                    </span>
-                    <span>
-                      <div className={styles.script}>
-                        {GetTranslation(
-                          "alm.training.flexLp.courseViewLable",
+              {isFlexible && !areAllInstancesSelectedHandler() && (
+                <section className={styles.coursesViewMenu}>
+                  <span className={styles.info}>
+                    <Info />
+                  </span>
+                  <span>
+                    <div className={styles.script}>
+                      {GetTranslation(
+                        "alm.training.flexLp.courseViewLable",
+                        true
+                      )}
+                    </div>
+                  </span>
+                  <div className={styles.radioGroup}>
+                    <RadioGroup
+                      defaultValue="yes"
+                      onChange={coursesViewHandler}
+                      orientation="horizontal"
+                      isEmphasized
+                    >
+                      <Radio id="RadioButton1" value="yes">
+                        {GetTranslationsReplaced(
+                          "alm.training.flexLp.showAllView",
+                          { x: coursesInsideFlexLPCount.toString() },
                           true
                         )}
-                      </div>
-                    </span>
-                    <div className={styles.radioGroup}>
-                      <RadioGroup
-                        defaultValue="yes"
-                        onChange={coursesViewHandler}
-                        orientation="horizontal"
-                        isEmphasized
-                      >
-                        <Radio id="RadioButton1" value="yes">
-                          {GetTranslationsReplaced(
-                            "alm.training.flexLp.showAllView",
-                            { x: coursesInsideFlexLPCount.toString() },
-                            true
-                          )}
-                        </Radio>
-                        <Radio id="RadioButton2" value="no">
-                          {GetTranslationsReplaced(
-                            "alm.training.flexLp.unselectedView",
-                            {
-                              x:
+                      </Radio>
+                      <Radio id="RadioButton2" value="no">
+                        {GetTranslationsReplaced(
+                          "alm.training.flexLp.unselectedView",
+                          {
+                            x:
                               coursesInsideFlexLPCount -
-                                Object.keys(selectedInstanceInfo).length- retiredCoursesInsideFlexLP.length,
-                            },
-                            true
-                          )}
-                        </Radio>
-                      </RadioGroup>
-                    </div>
-                    <button
-                      className={styles.refreshDiv}
-                      aria-label={GetTranslation(
-                        "alm.training.flexlp.refreshArialLabel",
-                        true
-                      )}
-                      tabIndex={0}
-                      onClick={setInstanceSelected}
-                      title={GetTranslation(
-                        "alm.training.flexlp.refreshArialLabel",
-                        true
-                      )}
-                    >
-                      <span className={styles.refresh}>
-                        <Refresh />
-                      </span>
-                    </button>
-                  </section>
-                )}
+                              Object.keys(selectedInstanceInfo).length -
+                              retiredCoursesInsideFlexLP.length,
+                          },
+                          true
+                        )}
+                      </Radio>
+                    </RadioGroup>
+                  </div>
+                  <button
+                    className={styles.refreshDiv}
+                    aria-label={GetTranslation(
+                      "alm.training.flexlp.refreshArialLabel",
+                      true
+                    )}
+                    tabIndex={0}
+                    onClick={setInstanceSelected}
+                    title={GetTranslation(
+                      "alm.training.flexlp.refreshArialLabel",
+                      true
+                    )}
+                  >
+                    <span className={styles.refresh}>
+                      <Refresh />
+                    </span>
+                  </button>
+                </section>
+              )}
               {showCertProof() && (
                 <>
                   <div className={styles.externalCertUploadInfo}>
@@ -772,10 +782,12 @@ const PrimeTrainingPage = (props: any) => {
               )}
               {loType === LEARNING_PROGRAM &&
                 sections.map((section, index) => {
-
-                  //Flex LP case - If all LO instances inside section is either selected or completed 
-                  const fullSectionSelected = isFullSectionSelected(section, index);
-                  if(fullSectionSelected){
+                  //Flex LP case - If all LO instances inside section is either selected or completed
+                  const fullSectionSelected = isFullSectionSelected(
+                    section,
+                    index
+                  );
+                  if (fullSectionSelected) {
                     return;
                   }
                   const trainingIds = section.loIds;
@@ -888,6 +900,7 @@ const PrimeTrainingPage = (props: any) => {
                 isFlexible={isFlexible}
                 areAllInstancesSelectedHandler={areAllInstancesSelectedHandler}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                relatedLoList={relatedLOs}
               />
             </div>
           </div>

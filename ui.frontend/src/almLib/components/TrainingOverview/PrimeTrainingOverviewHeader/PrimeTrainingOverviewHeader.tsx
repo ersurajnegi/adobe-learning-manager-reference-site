@@ -199,10 +199,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const displayAvgStarRating = () => {
     if (showRating && avgRating !== 0) {
       return (
-        <ALMStarRating
-          avgRating={avgRating}
-          ratingsCount={training?.rating?.ratingsCount}
-        />
+        <div className={styles.averageRatingCount}>
+          <ALMStarRating
+            avgRating={avgRating}
+            ratingsCount={training?.rating?.ratingsCount}
+          />
+          <p>
+            ({training?.rating?.ratingsCount}
+            {GetTranslation("alm.text.ratings")})
+          </p>
+        </div>
       );
     }
   };
@@ -405,7 +411,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <div className={styles.ratingAndEnrollment}>
                 {shouldShowRating && avgRating !== 0 && (
                   <div data-automationid="avgRating">
-                    {displayAvgStarRating()}{" "}
+                    {displayAvgStarRating()}
                   </div>
                 )}
                 {displayAvgStarRating() &&

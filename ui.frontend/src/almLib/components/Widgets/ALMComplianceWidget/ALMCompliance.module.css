@@ -131,24 +131,16 @@ governing permissions and limitations under the License.
   justify-content: space-between;
   font-size: var(--prime-font-size-12);
   position: relative;
-  padding: 16px 6px;
+  padding: 16px 6px 16px 10px;
   gap:8px;
 }
 
 .cpw_separator {
-  width: 20px;
   height: calc(100% - 30px);
   position: relative;
-}
-
-.cpw_separator::before{
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 100%;
-  background-color: var(--prime-color-neutral-3);
+  margin-left: 10px;
+  margin-right: 6px;
+  border: 1px solid var(--prime-color-neutral-3);
 }
 
 .compliance_detail_header {

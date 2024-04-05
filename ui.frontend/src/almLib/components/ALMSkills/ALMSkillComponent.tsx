@@ -101,6 +101,16 @@ const ALMSkillComponent = () => {
     }
   }, [skills]);
 
+  useEffect(() => {
+    if (isInternalTab()) {
+      selectedInterest.forEach((interest) => {
+        highlightSelectedSkill(
+          document.getElementById(`skill-${interest}`) as HTMLElement
+        );
+      });
+    }
+  }, [selectedTab]);
+
   const removeFocus = (event: Event) => {
     const currentSkill = event.target as HTMLElement;
     if (currentSkill) {
@@ -116,6 +126,11 @@ const ALMSkillComponent = () => {
     await loadMoreSkills();
   };
 
+  const highlightSelectedSkill = (node: HTMLElement) => {
+    node.style.boxShadow = "0 0 3pt 3pt #4283d0";
+    node.setAttribute("aria-pressed", "true");
+  };
+
   const toggleSkillSelection = (node: HTMLElement) => {
     const skillId = node.id.split("skill-")[1];
     let selectedSkills = selectedInterest;
@@ -125,8 +140,7 @@ const ALMSkillComponent = () => {
       node.setAttribute("aria-pressed", "false");
     } else {
       selectedSkills.push(skillId);
-      node.style.boxShadow = "0 0 3pt 3pt #4283d0";
-      node.setAttribute("aria-pressed", "true");
+      highlightSelectedSkill(node);
     }
     setSelectedInterest(selectedSkills);
   };

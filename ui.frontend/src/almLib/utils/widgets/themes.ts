@@ -234,7 +234,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
     themeData && themeData.name == 'Vivid'
       ? ['#2a2b2c', '#757575', '#757575', '#ededed', '#ffffff']
       : ['#2e2f30', '#858585', '#d6d6d6', '#ededed', '#ffffff'];
-  let backgroundColor = '#efefef';
+  let backgroundColor = "#ffffff";
   const darkMode = themeDataOverrides.darkMode || false;
   if (darkMode) {
     neutralColors = ['#ffffff', '#e9e9e9', '#c9c9c9', '#8e8e8e', '#2e2f30'];

@@ -114,3 +114,4 @@ export const RECOMMENDATION_ROLES = "recommendationRoles";
 export const BEGINNER = "BEGINNER";
 export const INTERMEDIATE = "INTERMEDIATE";
 export const ADVANCED = "ADVANCED";
+export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";

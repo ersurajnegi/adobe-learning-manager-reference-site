@@ -37,10 +37,12 @@ import { COMPLIANCE_EMPTY_STATE, COMPLIANCE_MORE_ENROLLMENTS, COMPLIANCE_ONTRACK
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
 import { GetDefaultTileImageFromString, GetTileColor } from "../../../utils/widgets/themes";
 import { getWidgetConfig } from "../../../utils/global";
-import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/constants";
 import { GetCertPageLink, GetCourseInstancePreviewPageLink, GetLPPageLink, GetMyLearningPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
+const donutCardWidthInDoubleView = "274px";
+const detailCardWidthInDoubleView = "301px";
 
 const ALMCompliance: React.FC<{
 widget:Widget, 
@@ -205,10 +207,10 @@ async function moveFocusToDetailViewLastItem() {
   const allLinks = querySelectorAll(
     '.compliance_detail_container .lo_link'
   );
-  const lastGoToElement: any = allLinks?.[allLinks?.length - 1];
+  const lastElementOfEnrollmentList: any = allLinks?.[allLinks?.length - 1];
 
-  if (lastGoToElement) {
-    lastGoToElement.focus();
+  if (lastElementOfEnrollmentList) {
+    lastElementOfEnrollmentList.focus();
   }
 }
 
@@ -526,10 +528,10 @@ function getLoViewRefLink(enrollment: PrimeLearningObjectInstanceEnrollment) {
     case LEARNING_PROGRAM:
       return `${GetLPPageLink()}?lpId=${loId}`;
       break;
-    case 'certification':
+    case CERTIFICATION:
       return `${GetCertPageLink()}?certId=${loId}`;
       break;
-    case 'jobAid':
+    case JOBAID:
       return null;
     default:
       return null;
@@ -757,8 +759,7 @@ function renderComplianceDonut() {
 >
   <g transform="translate(145,112.5)">{
   emptyComplianceState
-  // navya - need to check - update below color
-      ? <path fill="#D9D9D9" d={fullDonutSvgPath}></path>
+      ? <path className={styles.empty_donut} d={fullDonutSvgPath}></path>
       : complianceDataObject.map(data => {
           return data.count > 0
             ? 
@@ -769,10 +770,7 @@ function renderComplianceDonut() {
         >
           <path className={styles.compliance_slice} data-name={data.name} fill={
                 data.donutStyles.color
-              } d={data.donutStyles.pathData}
-              // navya - need to check - update below color
-              stroke="#6D6D6D"
-              strokeWidth="0.6"></path>
+              } d={data.donutStyles.pathData}></path>
               <g className={`slice-text-${data.name}`}>
                 <line
                 x1={data.donutStyles.slantingLineStart.x}
@@ -1027,9 +1025,9 @@ function renderDoubleViewCompliance() {
   switch (doubleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
       viewToRender = (<>
-        {renderComplianceView("274px")}
+        {renderComplianceView(donutCardWidthInDoubleView)}
         <div role="separator" className={styles.cpw_separator}></div>
-        {renderSessionsListView("301px")}
+        {renderSessionsListView(detailCardWidthInDoubleView)}
       </>);
       break;
   }
@@ -1084,3 +1082,5 @@ export default ALMCompliance;
 // all accessibility things - images included
 // widget bg color - what if dark theme is enabled
 // fix heights and widths
+// course image tile, theme file updates
+// update classNames

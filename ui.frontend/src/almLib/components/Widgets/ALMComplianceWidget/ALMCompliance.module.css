@@ -27,9 +27,15 @@ governing permissions and limitations under the License.
 }
 .compliance_container_header{
   margin: 0;
-  font-size: 22px;
+  font-size: var(--prime-font-size-22);
   line-height: 29px;
   color:var(--prime-color-body);
+}
+
+.empty_donut{
+  fill:var(--prime-color-neutral-3);
+  /* stroke: #6d6d6d;
+  stroke-width: 0.6; */
 }
 .compliance_empty_body {
   display: flex;
@@ -221,6 +227,8 @@ governing permissions and limitations under the License.
 
 .compliance_slice {
   cursor: pointer;
+  stroke:var(--prime-color-neutral-1);
+  stroke-width:0.6;
 }
 
 .compliance_donut_text {

@@ -77,10 +77,10 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 280px !important;
+  min-width: 280px;
   border-radius: 40px;
   font-size: var(--prime-font-size-14);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   min-height: 30px;
   color: var(--prime-color-primary);
   cursor: pointer;
@@ -109,9 +109,9 @@ governing permissions and limitations under the License.
   border: 0.1rem solid var(--prime-color-primary);
   background-color: var(--prime-color-white);
   align-items: center;
-  min-width: 280px !important;
+  min-width: 280px;
   font-size: var(--prime-font-size-14);
-  font-weight: 200;
+  font-weight: var(--prime-font-weight-200);
   min-height: 30px;
   color: var(--prime-color-nc3);
   border-bottom: 0.05rem solid var(--prime-color-primary);
@@ -249,7 +249,7 @@ governing permissions and limitations under the License.
 .enrollmentLabel {
   color: var(--prime-color-black);
   padding: 4px;
-  font-weight: 600;
+  font-weight: var(--prime-font-weight-600);
 }
 
 .enrollmentCountButtonGroup {

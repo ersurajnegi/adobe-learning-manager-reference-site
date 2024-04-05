@@ -69,9 +69,10 @@ const getSeeAllLink = (recommendationStrip: PrimeRecommendationCriteriaStrip) =>
     return `${GetPrlCatalogPageLink()}?${qp}`;
 };
 
-const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
+const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
     return makeBaseRecommendationStripConfig(
         {
+            ...attributes,
             heading: GetTranslation('text.based.on.your.interest'),
             link: getSeeAllLink(recommendationStrip),
         },
@@ -79,9 +80,10 @@ const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCr
         recommendationStrip
     );
 };
-const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
+const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
     return makeBaseRecommendationStripConfig(
         {
+            ...attributes,
             heading: GetTranslationsReplaced('text.recommended.for', {
                 name: `<span>${recommendationStrip.products?.[0].name}</span>`,
             }),
@@ -96,9 +98,10 @@ const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteria
     );
 };
 
-const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
+const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
     return makeBaseRecommendationStripConfig(
         {
+            ...attributes,
             heading: GetTranslationsReplaced('text.recommended.for', {
                 name: `<span>${recommendationStrip.roles?.[0].name}</span>`,
             }),
@@ -113,9 +116,10 @@ const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStr
     );
 };
 
-const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
+const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
     return makeBaseRecommendationStripConfig(
         {
+            ...attributes,
             heading: GetTranslationsReplaced('text.recommended.for', {
                 name: `<span>${recommendationStrip.skills?.[0].name}</span>`,
             }),
@@ -128,9 +132,10 @@ const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaSt
         recommendationStrip
     );
 };
-const makeDiscoveryStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
+const makeDiscoveryStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
     return makeBaseRecommendationStripConfig(
         {
+            ...attributes,
             heading: GetTranslation('text.trending.in.your.network'),
             link: getSeeAllLink(recommendationStrip),
         },
@@ -139,21 +144,22 @@ const makeDiscoveryStripConfig = (recommendationStrip: PrimeRecommendationCriter
     );
 };
 export const makeStripsConfig = (
-    recommendationStripList: Array<PrimeRecommendationCriteriaStrip>
+    recommendationStripList: Array<PrimeRecommendationCriteriaStrip>,
+    attributes: Attributes = {}
 ) => {
     if (!recommendationStripList) return [];
-    return recommendationStripList.map(recommendationStrip => {
+    return recommendationStripList.map((recommendationStrip: PrimeRecommendationCriteriaStrip) => {
         switch (recommendationStrip.stripType) {
             case STRIP_TYPES.SUPER_RELEVANT_STRIP:
-                return makeSuperReleventStripConfig(recommendationStrip);
+                return makeSuperReleventStripConfig(recommendationStrip, attributes);
             case STRIP_TYPES.PRODUCT_STRIP:
-                return makeProductStripConfig(recommendationStrip);
+                return makeProductStripConfig(recommendationStrip, attributes);
             case STRIP_TYPES.ROLE_STRIP:
-                return makeRoleStripConfig(recommendationStrip);
+                return makeRoleStripConfig(recommendationStrip, attributes);
             case STRIP_TYPES.SKILL_STRIP:
-                return makeSkillStripConfig(recommendationStrip);
+                return makeSkillStripConfig(recommendationStrip, attributes);
             case STRIP_TYPES.DISCOVERY_STRIP:
-                return makeDiscoveryStripConfig(recommendationStrip);
+                return makeDiscoveryStripConfig(recommendationStrip, attributes);
         }
         return {};
     });

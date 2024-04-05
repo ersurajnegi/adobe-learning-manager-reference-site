@@ -28,7 +28,7 @@ governing permissions and limitations under the License.
   border: 1px solid var(--prime-color-neutral-3);
   border-radius: 10px;
   position: relative;
-  transition: all 0.5s ease-in-out;
+  transition: all 0.1s ease-in-out;
 }
 .loFormat{
   position: absolute;
@@ -214,7 +214,7 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: end;
   align-items: center;
-  color: var(--prime-color-neutral-3);
+  color: var(--prime-color-neutral-1);
 }
 .ratingsContainer svg{
   fill: var(--prime-progress-color);
@@ -264,9 +264,18 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   cursor: pointer;
 }
+.title[tabindex]:not([tabindex='0']){
+  cursor: default;
+}
 .saveUnsaveContainer{
   padding-top: 6px;
   align-self: flex-start;
+}
+.saveUnsaveButton{
+  padding: 2px 0 0 0;
+  margin: 0;
+  border: 0;
+  background: transparent;  
   cursor: pointer;
 }
 .saveUnsaveContainer svg{
@@ -357,7 +366,7 @@ governing permissions and limitations under the License.
   top: 0;
   bottom: 0;
   opacity: 0;
-  
+  border: 1px solid var(--prime-color-neutral-3);
   visibility: hidden;
   border-radius: 10px;
 }
@@ -366,6 +375,7 @@ governing permissions and limitations under the License.
   visibility: visible;
   transition: all 0.2s ease-in-out;
 }
+
 .upperUndoContainer {
   height: 154px;
   display: flex;
@@ -385,6 +395,14 @@ governing permissions and limitations under the License.
   -webkit-box-orient: vertical;  
   overflow: hidden;
   cursor: pointer;
+}
+.upperUndoContainer h2{
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 22px;
+  text-align: left;
+  margin: 0;
+  color:var(--prime-color-body);
 }
 .upperUndoContainer span{
   font-size: var(--prime-font-size-16);
@@ -421,7 +439,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
 }
 .card:hover .imageContainer{
-  filter: blur(4px);
+  filter: blur(2px);
 }
 .card:hover .loFormat{
   opacity: 0;
@@ -443,6 +461,38 @@ governing permissions and limitations under the License.
 .hidden{
   visibility: hidden;
 }
+.justifyContentEnd{
+  justify-content: flex-end;
+}
+
+.loader {
+  border: 3px solid var(--prime-color-white);
+  border-radius: 50%;
+  border-top: 3px solid var(--prime-color-primary);
+  width: 14px;
+  height: 14px;
+  float: right;
+  -webkit-animation: lo-card-spin 1s linear infinite;
+  animation: lo-card-spin 1s linear infinite;
+}
+
+@-webkit-keyframes lo-card-spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(360deg);
+  }
+}
+@keyframes lo-card-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 @media screen and (max-width: 450px) {
   
 }

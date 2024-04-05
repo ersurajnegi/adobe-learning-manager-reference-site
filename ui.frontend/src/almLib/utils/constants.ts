@@ -114,3 +114,6 @@ export const RECOMMENDATION_ROLES = "recommendationRoles";
 export const BEGINNER = "BEGINNER";
 export const INTERMEDIATE = "INTERMEDIATE";
 export const ADVANCED = "ADVANCED";
+export const ACTIVE = "Active";
+
+export const LINKED_IN_LEARNING = "linkedin learning";

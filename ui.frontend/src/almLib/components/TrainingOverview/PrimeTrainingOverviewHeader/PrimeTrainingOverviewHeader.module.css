@@ -71,22 +71,23 @@ governing permissions and limitations under the License.
   margin-top: 8px;
 }
 .shareButton {
-  border: 1.8px solid var(--prime-color-nc9);
-  background-color: var(--prime-color-nc7);
+  border: 1.8px solid var(--prime-color-primary);
+  background-color: var(--prime-color-neutral-5);
+  opacity: 0.9;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 280px !important;
+  min-width: 280px;
   border-radius: 40px;
   font-size: var(--prime-font-size-14);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   min-height: 30px;
-  color: var(--prime-color-white);
+  color: var(--prime-color-primary);
   cursor: pointer;
   padding: 0 10px;
 }
 .shareText {
-  color: var(--prime-color-nc9);
+  color: var(--prime-color-primary);
   padding-left: 2px;
 }
 .enrollmentCountButton {
@@ -105,15 +106,15 @@ governing permissions and limitations under the License.
 }
 
 .boxButton {
-  border: 0.1rem solid var(--prime-color-nc2);
+  border: 0.1rem solid var(--prime-color-primary);
   background-color: var(--prime-color-white);
   align-items: center;
-  min-width: 280px !important;
+  min-width: 280px;
   font-size: var(--prime-font-size-14);
-  font-weight: 200;
+  font-weight: var(--prime-font-weight-200);
   min-height: 30px;
   color: var(--prime-color-nc3);
-  border-bottom: 0.05rem solid var(--prime-color-nc2);
+  border-bottom: 0.05rem solid var(--prime-color-primary);
   float: left;
   text-align: left;
 }
@@ -246,9 +247,9 @@ governing permissions and limitations under the License.
 }
 
 .enrollmentLabel {
-  color: var(--prime-color-nc8);
+  color: var(--prime-color-black);
   padding: 4px;
-  font-weight: 600;
+  font-weight: var(--prime-font-weight-600);
 }
 
 .enrollmentCountButtonGroup {

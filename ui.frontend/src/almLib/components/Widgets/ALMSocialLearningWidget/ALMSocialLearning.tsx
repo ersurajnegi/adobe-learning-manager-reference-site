@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 
 import styles from "./ALMSocialLearning.module.css";
-import {DEFAULT_USER_AVATAR_SVG} from '../../../utils/inline_svg';
+// navya - remove later
+import {COMPLIANCE_EMPTY_STATE, DEFAULT_USER_AVATAR_SVG} from '../../../utils/inline_svg';
 import {GetAllBoardsPageLink, GetPostsLink, SendLinkEvent} from '../../../utils/widgets/base/EventHandlingBase';
 import {CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, CARD_WIDTH_UPDATED, WIDGET_HEIGHT, Widget} from '../../../utils/widgets/common';
 import {
@@ -23,10 +24,6 @@ import {GetFormattedDate} from '../../../utils/widgets/utils';
 
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
-
-
-// navya - remove later
-import compliance_empty_state from '../../../assets/images/compliance_empty_state.svg';
 import { getWidgetConfig } from "../../../utils/global";
 
 // navya - need to check 
@@ -65,7 +62,7 @@ const secondsInSevenDays = 604800;
 
 const ALMSocialLearning: React.FC<{
   widget: Widget
-}> = ({ widget}) => {
+}> = ({widget}) => {
 
   const {
     posts_lxpv,
@@ -109,7 +106,7 @@ const ALMSocialLearning: React.FC<{
   function renderEmptyCard_lxpv() {
     return <figure className="primelxp-social-empty-body" 
     >
-            <img data-automationid="primelxp-social-empty-img" src={compliance_empty_state} alt={GetTranslation('social.empty', true)}></img>
+      {COMPLIANCE_EMPTY_STATE()}
             <div className="primelxp-social-empty-content">
             <p className="primelxp-social-emptyCard-message1">{GetTranslation(`social.explore.message1`)}</p>
             <button onClick={onExploreClick_lxpv}

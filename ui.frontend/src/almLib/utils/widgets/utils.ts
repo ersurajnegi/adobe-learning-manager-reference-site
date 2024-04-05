@@ -91,17 +91,18 @@ export function forceNumberIfDefined(num: number | string | undefined): number |
 }
 export function fixWidgetAttributes(attr?: Attributes): void {
   if (attr) {
-    attr.numCards = forceNumberIfDefined(attr.numCards);
-    attr.numRows = forceNumberIfDefined(attr.numRows);
-    attr.numStrips = forceNumberIfDefined(attr.numStrips);
+    const widgetConfig = getWidgetConfig();
     if (attr.disableLinks === undefined) {
-      attr.disableLinks = GetPrimeDisableLinks();
+      attr.disableLinks = widgetConfig?.disableLinks;
     }
     if (attr.disableSocialWidgetLink === undefined) {
-      attr.disableSocialWidgetLink = GetPrimeDisableSocialWidgetLink();
+      attr.disableSocialWidgetLink = widgetConfig?.disableSocialWidgetLink;
     }
     if (attr.disableLeaderBoardWidgetLink === undefined) {
-      attr.disableLeaderBoardWidgetLink = GetPrimeDisableLeaderBoardWidgetLink();
+      attr.disableLeaderBoardWidgetLink = widgetConfig?.disableLeaderBoardWidgetLink
+    }
+    if (attr.enableAnnouncementRecoUGWLink === undefined) {
+      attr.enableAnnouncementRecoUGWLink = widgetConfig?.enableAnnouncementRecoUGWLink
     }
   }
 }
@@ -942,3 +943,4 @@ export async function getUserId() {
   const userResponse = await getALMUser();
   return userResponse?.user?.id;
 };
+

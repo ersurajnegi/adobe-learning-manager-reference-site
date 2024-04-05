@@ -112,6 +112,7 @@ export interface WidgetConfig {
   hideSkillInterestViewUpdate?: boolean;
   isLoadedInsideApp?: boolean;
   notAllowedExtensionTypes?: string[];
+  enableAnnouncementRecoUGWLink: boolean;
 }
 
 export interface ALM {

@@ -1069,18 +1069,3 @@ function renderDoubleViewCompliance() {
 };
 
 export default ALMCompliance;
-
-
-// =============== Things Pending ========================
-
-// GetUserLocale
-// underline below ALL, selected button background change
-// option selected css
-// accessibility navigations not working, check all flow
-// add automation ids
-// getTranslatedSkipLinkMsg, skip links
-// all accessibility things - images included
-// widget bg color - what if dark theme is enabled
-// fix heights and widths
-// course image tile, theme file updates
-// update classNames

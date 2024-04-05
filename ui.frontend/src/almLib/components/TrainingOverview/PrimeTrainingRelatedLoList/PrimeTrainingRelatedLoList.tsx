@@ -8,7 +8,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
   skills: Skill[];
   updateBookMark: (
     isBookmarked: boolean,
-    loId: any
+    loId: string
   ) => Promise<void | undefined>;
 }> = (props) => {
   const { relatedLOs, skills, updateBookMark } = props;
@@ -17,7 +17,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
     <>
       <div
         className={styles.headerText}
-        data-automationid={GetTranslation("alm.related.Los", true)}
+        data-automationid={GetTranslation("alm.related.Los")}
       >
         {GetTranslation("alm.related.Los", true)}
       </div>

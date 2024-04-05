@@ -23,7 +23,7 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  color: var(--prime-link-color);
+  color: var(--prime-color-link);
   text-decoration: none;
 }
 .jobAidIcon {

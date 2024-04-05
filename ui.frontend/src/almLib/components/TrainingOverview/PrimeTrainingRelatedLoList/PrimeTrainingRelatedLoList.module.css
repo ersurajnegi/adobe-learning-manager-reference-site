@@ -1,13 +1,6 @@
-.borderContainer {
-  border: 1px solid var(--prime-color-neutral-3);
-  border-radius: 12px;
-  padding: 12px;
-  background: var(--prime-color-neutral-3);
-  min-width: 280px !important;
-}
 .headerText {
   font-size: var(--prime-font-size-16);
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-black);
 }
 .seperator {

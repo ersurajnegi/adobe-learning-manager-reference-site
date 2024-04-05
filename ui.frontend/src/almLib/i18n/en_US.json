@@ -148,7 +148,6 @@
   "alm.overview.completion.deadline": "Completion",
   "alm.overview.unenrollment.deadline": "Unenrollment",
   "alm.overview.deadline": "Deadlines",
-  "alm.overview.qminimum.completion.criteria": "Trainings Completed",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "|||LEARNER||| must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
   "alm.jobaid": "Job Aid",
@@ -781,5 +780,6 @@
   "alm.modules.required": "{minimumRequired} out of {totalModules} |||MODULE|||",
   "alm.related.Los": "Related |||COURSE|||",
   "social.explore.message1": "Connect with your peers and share your views",
-  "social.explore.message2": "Explore ||SOCIAL|| Learning"
+  "social.explore.message2": "Explore ||SOCIAL|| Learning",
+  "alm.related.lo.skills": "|||SKILL|||: "
 }

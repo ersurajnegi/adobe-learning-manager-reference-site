@@ -1,8 +1,8 @@
 .borderContainer {
-  border: 1px solid #ffffff;
+  border: 1px solid var(--prime-color-neutral-5);
   margin-top: 12px;
-  background: #fff;
-  min-width: 256px !important;
+  background: var(--prime-color-neutral-5);
+  min-width: 256px;
   height: 62px;
 }
 .loImage {
@@ -12,7 +12,7 @@
 }
 .loDetails {
   margin: 0 0px 12px 12px;
-  min-width: 172px !important;
+  min-width: 172px;
   height: 62px;
 }
 .detailsContainer {
@@ -22,7 +22,7 @@
 }
 .loName {
   font-size: 14px;
-  color: var(--prime-link-color);
+  color: var(--prime-color-link);
   font-weight: 400;
   width: 172px;
   line-height: 20px;
@@ -44,15 +44,24 @@
 }
 .skillName {
   color: var(--prime-color-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
 .bookMark {
-  background: #ffffff;
+  background: var(--prime-color-neutral-5);
   border: transparent;
   cursor: pointer;
 }
 .bookMarkIcon svg {
-  fill: var(--prime-color-primary);
   width: 16px;
   height: 16px;
   margin-top: 3px;
+}
+.skillsInfo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }

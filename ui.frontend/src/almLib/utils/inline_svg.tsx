@@ -1995,3 +1995,42 @@ export function LO_LANGUAGES_AVAILABLE() {
     </svg>
   );
 }
+export function BOOKMARK() {
+  return (
+    <svg
+      width="19"
+      height="18"
+      viewBox="0 0 19 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M14.9499 16.2L9.54972 12.2001L4.1499 16.2V3.39992C4.1499 2.51634 4.84066 1.79999 5.69287 1.79999H13.4069C14.2591 1.79999 14.9499 2.51634 14.9499 3.39992V16.2Z"
+        stroke="var(--prime-color-primary)"
+        stroke-width="0.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}
+export function BOOKMARKED() {
+  return (
+    <svg
+      width="19"
+      height="18"
+      viewBox="0 0 19 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M14.8498 16.2L9.44962 12.2001L4.0498 16.2V3.39992C4.0498 2.51634 4.74056 1.79999 5.59277 1.79999H13.3068C14.159 1.79999 14.8498 2.51634 14.8498 3.39992V16.2Z"
+        fill="var(--prime-color-primary)"
+        stroke="var(--prime-color-primary)"
+        stroke-width="0.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}

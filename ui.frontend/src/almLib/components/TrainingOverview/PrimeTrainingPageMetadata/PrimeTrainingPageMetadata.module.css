@@ -195,13 +195,13 @@ governing permissions and limitations under the License.
 }
 .headerText {
   color: var(--prime-color-neutral-1);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-12);
   padding-left: 8px;
 }
 .authorNames {
-  color: var(--prime-link-color);
-  font-weight: 400;
+  color: var(--prime-color-link);
+  font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-14);
   padding-left: 8px;
 }
@@ -218,34 +218,34 @@ governing permissions and limitations under the License.
 .bodyHeader {
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
   padding-top: 8px;
 }
 .bodyText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-body);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
   padding-top: 4px;
 }
 .instancesText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-neutral-1);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
 }
 .resourceName {
   display: flex;
   flex-direction: column;
-  color: var(--prime-link-color);
+  color: var(--prime-color-link);
   word-break: break-all;
 }
 .paddingSeperator {
   padding-bottom: 24px;
 }
 .paddingSeperatorForBorderContainer {
-  margin-bottom: 48px !important;
+  margin-bottom: 48px;
 }
 .badge svg {
   transform: scale(1.5);
@@ -275,7 +275,7 @@ governing permissions and limitations under the License.
 .allInstances {
   display: block;
   overflow: hidden;
-  color: var(--prime-link-color);
+  color: var(--prime-color-link);
   text-decoration: none;
   font-size: var(--prime-font-size-14);
   display: -webkit-box;
@@ -332,7 +332,7 @@ governing permissions and limitations under the License.
 .ratingSubmitButton {
   align-self: center;
   border-width: thin !important;
-  font-weight: 400 !important;
+  font-weight: var(--prime-font-weight-400) !important;
 }
 
 .ratingHeading {
@@ -345,7 +345,7 @@ governing permissions and limitations under the License.
   border-radius: 12px;
   padding: 12px;
   background: var(--prime-color-neutral-5);
-  min-width: 280px !important;
+  min-width: 280px;
 }
 
 .altLang {
@@ -364,7 +364,7 @@ governing permissions and limitations under the License.
   min-width: 280px !important;
   border-radius: 24px;
   font-size: var(--prime-font-size-14);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   min-height: 30px;
   color: var(--prime-color-black) !important;
   cursor: pointer;
@@ -387,7 +387,6 @@ governing permissions and limitations under the License.
 }
 
 .bookMarkIcon svg {
-  fill: var(--prime-color-primary);
   width: 16px;
   height: 16px;
   margin-top: 3px;

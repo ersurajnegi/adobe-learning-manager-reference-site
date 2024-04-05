@@ -120,15 +120,15 @@ export const useTrainingPage = (
 
       if (isCompleted) {
         // Initialisation - checking completed lists
-        const temp2 = { ...selectedLoList };
-        temp2[courseId] = {
+        const loList = { ...selectedLoList };
+        loList[courseId] = {
           instanceId: selectedInstanceId,
           name: courseName,
           isbuttonChange: isbuttonChange,
           instanceName: instanceName,
           courseDuration: contentModuleDuration,
         };
-        setSelectedLoList({ ...temp2 });
+        setSelectedLoList({ ...loList });
       }
     },
     [selectedInstanceInfo]
@@ -776,11 +776,7 @@ export const useTrainingPage = (
   }, [dispatch, instanceId, training]);
   const getRelatedLOsList = async () => {
     const response = await getAllRelatedLos();
-    if (response) {
-      setRelatedLos(response);
-    } else {
-      setRelatedLos([]);
-    }
+    setRelatedLos(response || []);
     try {
     } catch (error) {}
   };
@@ -802,7 +798,7 @@ export const useTrainingPage = (
       console.log(e);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, training]);
+  }, []);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string) => {
       const userResponse = await getALMUser();

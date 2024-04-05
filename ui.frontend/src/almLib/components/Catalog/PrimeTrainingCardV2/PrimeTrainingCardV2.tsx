@@ -32,6 +32,7 @@ import {
   modifyTimeDDMMYY,
 } from "../../../utils/dateTime";
 import {
+  ADDED_TICK_SVG,
   ADD_BUTTON_SVG,
   HEART_IN_CIRCLE,
   SKILLS_SVG,
@@ -45,7 +46,10 @@ import styles from "./PrimeTrainingCardV2.module.css";
 import { useTrainingPage } from "../../../hooks";
 import { useJobAids } from "../../../hooks/useJobAids";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
+import {
+  GetCatalogGroupFilterLink,
+  SendLinkEvent,
+} from "../../../utils/widgets/base/EventHandlingBase";
 import { handleLinkClick } from "../../../utils/widgets/utils";
 import { CPENEW } from "../../../utils/constants";
 import {
@@ -57,6 +61,7 @@ import {
   checkIRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  getLoViewRefLink,
   isExtensionAllowed,
   isLinkedinLO,
 } from "./PrimeTrainingCardV2.helper";
@@ -102,6 +107,7 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
+  handleLoEnrollment?: Function;
 }> = ({
   widget,
   training,
@@ -122,10 +128,10 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList,
   handleBlockLORecommendation,
   handleUnblockLORecommendation,
+  handleLoEnrollment,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment } =
     useTrainingCard(training);
-
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(
@@ -135,6 +141,7 @@ const PrimeTrainingCardV2: React.FC<{
     useState(false);
   const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
   const [loadingType, setLoadingType] = useState("");
+  const [showEnrolledButton, setShowEnrolledButton] = useState(false);
 
   const { formatMessage, locale } = useIntl();
 
@@ -250,6 +257,7 @@ const PrimeTrainingCardV2: React.FC<{
       setIsEnrollExtensionPresent(!!extension);
     }
   }, [account, training, enrollment]);
+
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount == 0) {
@@ -414,9 +422,50 @@ const PrimeTrainingCardV2: React.FC<{
     }
     return null;
   };
-  const getEnrollIconTemplate = () => {
+  const getLoadingIconTemplate = (className = "") => {
     return (
-      !enrollment && <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
+      <span
+        id="loader"
+        data-automationid="loader"
+        className={`${className} ${styles.loader}`}
+      ></span>
+    );
+  };
+
+  const getEnrolledIconTemplate = () => {
+    return (
+      <span
+        id="enrolled"
+        data-automationid="enrolled"
+        className={styles.actionIcon}
+      >
+        {ADDED_TICK_SVG("white")}
+      </span>
+    );
+  };
+
+  const getEnrollIconTemplate = () => {
+    if (actionText === GetTranslation("locard.explore") || actionText === "") {
+      return null;
+    }
+    if (showEnrolledButton) {
+      return getEnrolledIconTemplate();
+    }
+    if (loadingType === LOADING_TYPE.enroll) {
+      return getLoadingIconTemplate(styles.actionIcon);
+    }
+    return (
+      <button
+        id="enroll"
+        data-automationid="enroll"
+        title={GetTranslation("locard.enroll", true)}
+        className={`${styles.actionIcon} ${
+          loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
+        }`}
+        onClick={handleEnroll}
+      >
+        {ADD_BUTTON_SVG()}
+      </button>
     );
   };
 
@@ -486,6 +535,48 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
+  const handleEnroll = async () => {
+    if (handleLoEnrollment) {
+      try {
+        setLoadingType(LOADING_TYPE.enroll);
+        await handleLoEnrollment(training.id, training.instances[0].id);
+        setShowEnrolledButton(true);
+      } catch (error) {}
+      setLoadingType("");
+    }
+  };
+
+  const handleActionClick = async (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const loViewRefLink = getLoViewRefLink(training);
+    if (canStart(training, isEnrollExtensionPresent, account)) {
+      try {
+        if (enrollment) {
+          // self.launchPlayer_lxpv();
+          return;
+        }
+        await handleEnroll();
+        if (!loViewRefLink) {
+          //NEGI : TODO
+          // make api call to fetch job aid resources
+          //  self.fetchLoResources_lxpv().then(() => {
+          //   self.openJobAid_lxpv();
+          // });
+        }
+        //NEGI - need to have check if enrollment faile herre
+        // else if (!this.enrollmentFailedMsg_lxpv) {
+        //   self.launchPlayer_lxpv();
+        // }
+      } catch (error) {}
+    } else {
+      SendLinkEvent(loViewRefLink);
+    }
+  };
+
   return (
     <div className={styles.card}>
       <div
@@ -494,7 +585,8 @@ const PrimeTrainingCardV2: React.FC<{
       >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
           <div className={styles.loFormat}>{fomatLabel}</div>
-          {getEnrollIconTemplate()}
+          {!enrollment && getEnrollIconTemplate()}
+          {showEnrolledButton && getEnrolledIconTemplate()}
           <div
             className={`${styles.duration} ${
               showProgressBar ? styles.enrolled : ""
@@ -513,7 +605,8 @@ const PrimeTrainingCardV2: React.FC<{
         <div className={styles.imageFlipContainer}>
           {/* Matching Parameters starts */}
           {showPRLInfo && getMatchingParametersTemplate()}
-          {getEnrollIconTemplate()}
+          {!enrollment && getEnrollIconTemplate()}
+          {showEnrolledButton && getEnrolledIconTemplate()}
           {/* Matching Parameters ends */}
 
           {/* Description Starts */}
@@ -561,17 +654,12 @@ const PrimeTrainingCardV2: React.FC<{
           </a>
           {showBookmark && (
             <div className={styles.saveUnsaveContainer}>
-              {loadingType === LOADING_TYPE.saveUnsave && (
-                <span
-                  id="loader"
-                  data-automationid="loader"
-                  className={styles.loader}
-                ></span>
-              )}
+              {loadingType === LOADING_TYPE.saveUnsave &&
+                getLoadingIconTemplate(styles.actionIcon)}
               {training.isBookmarked ? (
                 <button
                   className={`${styles.saveUnsaveButton} ${
-                    loadingType ? styles.hidden : ""
+                    loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
                   }`}
                   onClick={removeBookmarkHandler}
                 >
@@ -580,7 +668,7 @@ const PrimeTrainingCardV2: React.FC<{
               ) : (
                 <button
                   className={`${styles.saveUnsaveButton} ${
-                    loadingType ? styles.hidden : ""
+                    loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
                   }`}
                   onClick={() => addBookmarkHandler(false)}
                 >
@@ -613,7 +701,14 @@ const PrimeTrainingCardV2: React.FC<{
           className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
         >
           {actionText && (
-            <button className={styles.actionButton}>{actionText}</button>
+            <button
+              className={styles.actionButton}
+              onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                handleActionClick(event)
+              }
+            >
+              {actionText}
+            </button>
           )}
           {showDontRecommend && (
             <button

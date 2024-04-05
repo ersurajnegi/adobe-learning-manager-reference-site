@@ -120,9 +120,9 @@ const ALMPrimeWidgets: React.FC<{
     const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
 
     let layoutWidgetConfig = layoutConfigObj["widgets"];
-    const test = addBookmarkswidget_lxpv(layoutWidgetConfig);
-    if (test && test.length > 0) {
-      layoutWidgetConfig = test;
+    const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
+    if (config && config.length > 0) {
+      layoutWidgetConfig = config;
     }
 
     const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
@@ -342,7 +342,6 @@ const ALMPrimeWidgets: React.FC<{
     }
     return widgets;
   };
-
   // console.log("finalLayoutConfig", finalLayoutConfig);
   return (
     <>

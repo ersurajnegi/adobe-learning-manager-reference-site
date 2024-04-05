@@ -23,6 +23,7 @@ import {
 import {
   JsonApiResponse,
   PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeRecommendations,
 } from "../../models";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
@@ -39,6 +40,8 @@ import {
   RestAdapter,
 } from "../../utils/restAdapter";
 import { CPENEW } from "../../utils/constants";
+import APIServiceInstance from "../../common/APIService";
+import { enrollTraining, getTraining } from "../../utils/lo-utils";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -393,7 +396,7 @@ export const usePrimeStrip = (
           return { ...prevState, learningObjectList: items };
         });
       } catch {
-        throw new Error();
+        return new Error();
       }
     },
     [learningObjectList.length]
@@ -413,7 +416,7 @@ export const usePrimeStrip = (
           return { ...prevState, learningObjectList: items };
         });
       } catch {
-        throw new Error();
+        return new Error();
       }
     },
     [learningObjectList.length]
@@ -442,7 +445,7 @@ export const usePrimeStrip = (
         method: "POST",
       });
     } catch {
-      throw new Error();
+      return new Error();
     }
   };
   const unblockLORecommendationHandler = async (loId: string) => {
@@ -454,9 +457,38 @@ export const usePrimeStrip = (
         method: "DELETE",
       });
     } catch {
-      throw new Error();
+      return new Error();
     }
   };
+
+  const enrollmentHandler = useCallback(
+    async (
+      loId,
+      loInstanceId,
+      headers = {}
+    ): Promise<PrimeLearningObject | Error> => {
+      try {
+        await enrollTraining(loId, loInstanceId, headers);
+        const response = await getTraining(loId);
+        //Updating the list with updated LO
+        setState((prevState) => {
+          const items = [...prevState.learningObjectList];
+          const index = items.findIndex((item) => item.id === loId);
+          items[index] = response!;
+          return {
+            ...prevState,
+            learningObjectList: items,
+          };
+        });
+        return response!;
+      } catch (error) {
+        return new Error();
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [learningObjectList]
+  );
+
   return {
     ...state,
     fetchMore,
@@ -466,5 +498,6 @@ export const usePrimeStrip = (
     removeItemFromList,
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
+    enrollmentHandler,
   };
 };

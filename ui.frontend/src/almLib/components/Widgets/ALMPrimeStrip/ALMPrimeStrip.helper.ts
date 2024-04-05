@@ -33,8 +33,7 @@ export function showSkills(widget: Widget): boolean {
 }
 
 export function showPRLInfo(widget: Widget): boolean {
-    // console.log("widget type : ", widget.type)
-    if (widget.type === WidgetTypeNew.RECOMMENDATIONS || widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP || WidgetTypeNew.DISCOVERY_RECO) {
+    if (widget.type === WidgetTypeNew.RECOMMENDATIONS || widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP || widget.type === WidgetTypeNew.DISCOVERY_RECO) {
         return true;
     }
     return false;

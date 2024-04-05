@@ -4,9 +4,10 @@ import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { getWidgetConfig } from "../../../utils/global";
 import { ACTIVE, CERTIFICATION, COURSE, CPENEW, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
+import { GetCertPageLink, GetCourseInstancePageLink, GetCoursePageLink, GetLPInstancePageLink, GetLPPageLink } from "../../../utils/widgets/base/EventHandlingBase";
 
-export const hasSingleActiveInstance = (learningObject: PrimeLearningObject): boolean => {
-    const instances = learningObject.instances;
+export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
+    const instances = training.instances;
     let count = 0;
     for (let i = 0; i < instances?.length; i++) {
         const instance = instances[i];
@@ -31,8 +32,8 @@ export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
     );
 }
 
-export const isLoPriceEnabled = (learningObject: PrimeLearningObject, account: PrimeAccount): boolean => {
-    return account.enableECommerce && learningObject.price && learningObject.price > 0 ? true : false;
+export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
+    return account.enableECommerce && training.price && training.price > 0 ? true : false;
 }
 
 export const canStart = (
@@ -61,8 +62,8 @@ export const checkIfEnrollmentDeadlineNotPassed = (instance: PrimeLearningObject
     return enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) < new Date() ? false : true;
 }
 
-export const getActiveInstance = (learningObject: PrimeLearningObject): PrimeLearningObjectInstance | undefined => {
-    const instances = learningObject.instances;
+export const getActiveInstance = (training: PrimeLearningObject): PrimeLearningObjectInstance | undefined => {
+    const instances = training.instances;
     let activeInstance;
     for (let i = 0; i < instances?.length; i++) {
         const instance = instances[i];
@@ -104,4 +105,35 @@ export const checkIRecoOrCPENEWDiscoveryStrip = (
     return widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
         (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
             account.recommendationAccountType === CPENEW);
+}
+
+export const enrolledInstancesCount = (training: PrimeLearningObject): number => {
+    const instances = training.instances;
+    let count = 0;
+    for (let i = 0; i < instances.length; i++) {
+        const instance = instances[i];
+        if (instance.enrollment) {
+            count++;
+        }
+    }
+    return count;
+}
+export const getLoViewRefLink = (training: PrimeLearningObject): string => {
+    const isSingleActiveInstance = hasSingleActiveInstance(training);
+    const isEnrolledInSingleInstance = enrolledInstancesCount(training) === 1;
+    const { loType, id } = training;
+    switch (loType) {
+        case COURSE:
+            return isSingleActiveInstance || !getActiveInstance(training) || isEnrolledInSingleInstance
+                ? `${GetCoursePageLink()}?courseId=${id}`
+                : `${GetCourseInstancePageLink()}?courseId=${id}`;
+        case LEARNING_PROGRAM:
+            return isSingleActiveInstance || !getActiveInstance(training) || training.enrollment
+                ? `${GetLPPageLink()}?lpId=${id}`
+                : `${GetLPInstancePageLink()}?lpId=${id}`;
+        case CERTIFICATION:
+            return `${GetCertPageLink()}?certId=${id}`;
+        default:
+            return '';
+    }
 }

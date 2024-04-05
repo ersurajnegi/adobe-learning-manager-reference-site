@@ -56,6 +56,10 @@ governing permissions and limitations under the License.
   fill: var(--prime-color-white);
   z-index: 2;
   visibility: visible;
+  background-color: transparent;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 0;
 }
 .actionIcon svg{
   width: 18px;
@@ -374,6 +378,7 @@ governing permissions and limitations under the License.
   opacity: 1;
   visibility: visible;
   transition: all 0.2s ease-in-out;
+  z-index: 2;
 }
 
 .upperUndoContainer {

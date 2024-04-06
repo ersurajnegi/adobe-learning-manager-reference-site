@@ -67,9 +67,9 @@ const ALMSocialLearning: React.FC<{
     <figure className={styles.social_empty_body}>
           {SOCIAL_EMPTY_STATE()}
           <div className={styles.social_empty_content}>
-            <p className={styles.social_emptyCard_message1}>{GetTranslation(`social.explore.message1`)}</p>
+            <p className={styles.social_emptyCard_connectPeers}>{GetTranslation(`social.explore.message1`)}</p>
             <button onClick={onExploreClick}
-                className={styles.social_emptyCard_message2} data-automationid={`social_explore-button`}>{GetTranslation(`social.explore.message2`,true)}</button>
+                className={styles.social_emptyCard_explore} data-automationid={`social_explore-button`}>{GetTranslation(`social.explore.message2`,true)}</button>
           </div>
         </figure>
         );
@@ -170,11 +170,11 @@ const ALMSocialLearning: React.FC<{
             })}
             {showExploreBox && <div className={styles.social_explore} data-automationid={`social_explore`}>
               <p 
-                className={styles.social_explore_message1}
+                className={styles.social_exploreBox_connectPeers}
                 data-automationid="social_explore_message">
                   {GetTranslation(`social.explore.message1`)}</p>
               <button onClick={onExploreClick}
-                  className={styles.social_explore_message2} 
+                  className={styles.social_exploreBlox_explore} 
                   data-automationid="social_explore-button">
                     {GetTranslation(`social.explore.message2`,true)}</button>
               </div>}

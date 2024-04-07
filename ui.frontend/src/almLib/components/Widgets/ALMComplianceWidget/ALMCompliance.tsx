@@ -41,8 +41,6 @@ import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/
 import { GetCertPageLink, GetCourseInstancePreviewPageLink, GetLPPageLink, GetMyLearningPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
-const donutCardWidthInDoubleView = "274px";
-const detailCardWidthInDoubleView = "301px";
 
 const ALMCompliance: React.FC<{
 widget:Widget, 
@@ -1021,13 +1019,14 @@ function renderSingleViewCompliance() {
 
 function renderDoubleViewCompliance() {
   let viewToRender;
+  const cardWidth = `${CARD_WIDTH_EXCLUDING_PADDING}px`;
 
   switch (doubleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
       viewToRender = (<>
-        {renderComplianceView(donutCardWidthInDoubleView)}
+        {renderComplianceView(cardWidth)}
         <div role="separator" className={styles.cpw_separator}></div>
-        {renderSessionsListView(detailCardWidthInDoubleView)}
+        {renderSessionsListView(cardWidth)}
       </>);
       break;
   }
@@ -1069,18 +1068,3 @@ function renderDoubleViewCompliance() {
 };
 
 export default ALMCompliance;
-
-
-// =============== Things Pending ========================
-
-// GetUserLocale
-// underline below ALL, selected button background change
-// option selected css
-// accessibility navigations not working, check all flow
-// add automation ids
-// getTranslatedSkipLinkMsg, skip links
-// all accessibility things - images included
-// widget bg color - what if dark theme is enabled
-// fix heights and widths
-// course image tile, theme file updates
-// update classNames

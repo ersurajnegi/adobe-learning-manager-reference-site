@@ -511,6 +511,8 @@
   "cpw.overdue.legend.tooltip": "Deadline has passed",
   "cpw.upcoming.legend.tooltip": "Deadline within next 7 days",
   "cpw.ontrack.legend.tooltip": "Deadline beyond next 7 days",
+  "cpw.donut.aria.label":"Donut chart indicating enrollments with deadline",
+  "cpw.back.button.aria.label":"Back button",
   "progessPercent": "{{X}}% completed",
   "calendar": "Calendar",
   "cw.empty.detail.message": "No sessions planned for this day yet!",

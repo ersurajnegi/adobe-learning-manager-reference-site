@@ -64,12 +64,12 @@ const ALMSocialLearning: React.FC<{
 
   function renderEmptyCard() {
     return (
-    <figure className={styles.social_empty_body}>
+    <figure className={styles.socialEmptyBody}>
           {SOCIAL_EMPTY_STATE()}
-          <div className={styles.social_empty_content}>
-            <p className={styles.social_emptyCard_connectPeers}>{GetTranslation(`social.explore.message1`)}</p>
+          <div className={styles.socialEmptyContent}>
+            <p className={styles.socialEmptyCardConnectPeers}>{GetTranslation(`social.explore.message1`)}</p>
             <button onClick={onExploreClick}
-                className={styles.social_emptyCard_explore} data-automationid={`social_explore-button`}>{GetTranslation(`social.explore.message2`,true)}</button>
+                className={styles.socialEmptyCardExplore} data-automationid={`socialExplore-button`}>{GetTranslation(`social.explore.message2`,true)}</button>
           </div>
         </figure>
         );
@@ -77,14 +77,14 @@ const ALMSocialLearning: React.FC<{
   
 
   return (
-  <div className={styles.social_learning_widget}
+  <div className={styles.socialLearningWidget}
        style={{width:`${CARD_WIDTH_EXCLUDING_PADDING}px`, height:`${WIDGET_HEIGHT}px`}}
        data-automationid="socialContainer">
     <h2
       id="socialHeader"
       data-automationid="socialHeader"
       title={GetTranslation('socialFeed', true)}
-      className={`${styles.socialHeader} ${emptyView ? styles.socialHeader_center : ''}`}
+      className={`${styles.socialHeader} ${emptyView ? styles.socialHeaderCenter : ''}`}
       role="heading"
     >
       {GetTranslation('socialFeed', true)}
@@ -98,7 +98,7 @@ const ALMSocialLearning: React.FC<{
     tabIndex={0}>
     {!emptyView
       ? <section className={styles.posts} data-automationid="posts_section">
-            <div className={styles.posts_list} data-automationid="social_posts-list"
+            <div className={styles.postsList} data-automationid="socialPosts-list"
             >{posts.map((post, index) => {
               let postText = post.text;
               if (!postText) {
@@ -119,7 +119,7 @@ const ALMSocialLearning: React.FC<{
                 className={styles.postContainer}
                 key={index}
                 id={index.toString()}
-                data-automationid={`social_post ${index.toString()}`}
+                data-automationid={`socialPost ${index.toString()}`}
                 style={{ pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto' }}
                 onClick={(event) => handleLinkClick(event, `${GetPostsLink()}?boardId=${post.parent.id}&postId=${post.id}`)}
                 aria-label={GetTranslationsReplaced('text.viewPost', {
@@ -128,29 +128,29 @@ const ALMSocialLearning: React.FC<{
                 })}
               >
               <div className={styles.post}>
-                  <div className={styles.social_metadata}>
-                    <div className={styles.social_profile} data-automationid="user_profile">
+                  <div className={styles.socialMetadata}>
+                    <div className={styles.socialProfile} data-automationid="user_profile">
                       {showDefaultImg || post.createdBy.state == 'DELETED'
                         ? DEFAULT_USER_AVATAR_SVG(GetTranslation('profilePic'))
                         : <img
-                            className={styles.social_profileImage}
+                            className={styles.socialProfileImage}
                             alt={GetTranslation('profilePic')}
                             src={avatarUrl}
                           />}
                     </div>
 
-                  <div className={styles.social_userInfo}>
-                    <div className={styles.sr_only}>
+                  <div className={styles.socialUserInfo}>
+                    <div className={styles.srOnly}>
                       {GetTranslationReplaced('text.postedBy', createdBy)}
                     </div>
                     <div
                         aria-hidden="true"
                         data-automationid={`userName-${createdBy}`}
-                        className={styles.social_userName}
+                        className={styles.socialUserName}
                       >
                       {createdBy}
                     </div>
-                    <div className={styles.sr_only}>
+                    <div className={styles.srOnly}>
                       {GetTranslationReplaced('text.posted', dateUpdatedStr)}
                     </div>
                     <div aria-hidden="true" className={styles.datePosted} data-automationid={`updatedOn-${dateUpdatedStr}`}>{dateUpdatedStr}</div>
@@ -160,22 +160,22 @@ const ALMSocialLearning: React.FC<{
                 <div
                     aria-hidden="true"
                     data-automationid={`text-${createdBy}`}
-                    className={styles.text_box}
+                    className={styles.textBox}
                   >
                     {postText}
                 </div>
-                <div className={styles.sr_only}>{postText}</div>
+                <div className={styles.srOnly}>{postText}</div>
               </div>
             </a>
             })}
-            {showExploreBox && <div className={styles.social_explore} data-automationid={`social_explore`}>
+            {showExploreBox && <div className={styles.socialExplore} data-automationid={`socialExplore`}>
               <p 
-                className={styles.social_exploreBox_connectPeers}
-                data-automationid="social_explore_message">
+                className={styles.socialExploreBoxConnectPeers}
+                data-automationid="socialExplore_message">
                   {GetTranslation(`social.explore.message1`)}</p>
               <button onClick={onExploreClick}
-                  className={styles.social_exploreBlox_explore} 
-                  data-automationid="social_explore-button">
+                  className={styles.socialExploreBoxExplore} 
+                  data-automationid="socialExplore-button">
                     {GetTranslation(`social.explore.message2`,true)}</button>
               </div>}
             </div>
@@ -185,7 +185,7 @@ const ALMSocialLearning: React.FC<{
     {isSocialLinkDisabled()
       ? ''
       : !hideExploreButton && (
-          <button className={styles.social_actionText} onClick={onExploreClick} data-automationid={`social_explore-button`}>
+          <button className={styles.socialActionText} onClick={onExploreClick} data-automationid={`socialExplore-button`}>
             {GetTranslation('alm.text.explore')}
           </button>
         )}

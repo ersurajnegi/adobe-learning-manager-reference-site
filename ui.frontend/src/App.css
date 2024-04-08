@@ -293,7 +293,7 @@ html {
         }
 
         .primelxp-calendar-body {
-          height: 70%;
+          height: 225px;
           padding: 0px 16px;
         }
 
@@ -333,7 +333,7 @@ html {
           padding: 0;
           background: none;
           width: 32px;
-          height: 32px;
+          height: 28px;
           cursor: pointer;
         }
 

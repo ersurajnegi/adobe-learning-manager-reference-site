@@ -1,0 +1,150 @@
+/* @import "../../styles/variables.css"; */
+
+    .ALMLeaderboardWidget {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.16);
+        background-color: var(--prime-color-white);
+        flex-direction: column;
+    }
+
+    .ALMCompetitorsList{
+       width: 100%;
+       padding: 16px 16px 4px;
+       font-size: var(--prime-font-size-14);
+       td{
+        padding-bottom:12px;
+       }
+       font-weight: 400;
+       /* change to varaible */
+       background-color: #F8F8F8 
+    }
+
+    .ALMNoCompetitors{
+        width:100%;
+        height: 170px;
+        padding: 16px;
+         /* change to varaible */
+        background-color: #F8F8F8;
+        display:flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-weight: 400;
+        font-size:var(--prime-font-size-12);
+    }
+
+    .ALMLeaderboardLink{
+        color: var(--prime-color-primary);
+        font-weight: 700;
+        line-height: 130%;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .ALMNoCompetitorSvg{
+        width:95px;
+        height:72px;
+    }
+
+    .ALMCompetitorsPoints{
+        text-align: right;
+    }
+
+    .ALMLevelContainer{
+        height:134px;
+        font-size: var(--prime-font-size-12);
+        font-weight: 400;
+        width:100%;
+        padding:16px;
+        display:flex;
+        justify-content: space-between;
+    }
+
+    .ALMNoLevelAchievedTextContainer{
+        width: 168px;
+    }
+
+    .ALMLeaderboardProgressBar{
+        width: 100%;
+        height: 6px;
+        border: solid 0.1px var(--lxp-nc1);
+        background-color: lightGray;
+        display: block;
+        border-radius: 8px;
+        margin-bottom: 2px;
+        margin-top: 8px;
+    }
+
+    .ALMLeaderboardProgressPercent{
+        height: 100%;
+        background-color: blue;
+        border-radius: 8px;
+    }
+
+    .ALMAllLevelsAchievedTextContainer{
+        height: 90px;
+        width: 146px;
+       .confettiText{
+        font-size: 20px;
+        padding-top:20px;
+       }
+       .text{
+        font-weight: 700;
+        font-size: var(--prime-font-size-18)
+       }
+    }
+
+    .ALMLevelProgressContainer{
+        height: 90px;
+        width: 146px;
+    }
+
+    .ALMAllLevelsAchievedSvgGroup{
+        height: 90px;
+        width: 90px;
+        border:2px solid red;
+        svg{
+            height: 30px;
+            width: 30px;
+        }
+    }
+
+    .ALMLevelBadgeSvg{
+        height: 90px;
+        width: 90px;
+        border:2px solid red;
+        svg{
+            height:80px;
+            width: 80px;
+        }
+    }
+
+    .ALMNoLevelAchieved{
+        width:100%;
+    }
+
+    .ALMpointsText{
+        font-size:var(--prime-font-size-16);
+        line-height:130%;
+        padding-top:10px;
+    }
+
+
+    .ALMBoldText{
+        font-weight: 700;
+    }
+
+    .ALMFont32{
+        font-size: 32px;
+    }
+
+/* Things Pending - 
+1) SVGs
+2) Font colors
+     */
+
+   

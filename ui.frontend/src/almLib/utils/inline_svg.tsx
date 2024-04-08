@@ -1377,3 +1377,48 @@ export function DEFAULT_USER_AVATAR_SVG(text = '') {
   </svg>;
 }
 
+export function BRONZE_LEVEL_SVG(){
+    return(
+      <svg width="100" height="100">
+        <circle cx="50" cy="50" r="40"
+        stroke="white" stroke-width="4" fill="brown" />
+      </svg>
+    )
+}
+
+
+export function SILVER_LEVEL_SVG(){
+    return(
+      <svg width="100" height="100">
+        <circle cx="50" cy="50" r="40"
+        stroke="black" stroke-width="4" fill="white" />
+      </svg>
+    )
+}
+
+export function GOLD_LEVEL_SVG(){
+    return(
+      <svg width="100" height="100">
+        <circle cx="50" cy="50" r="40"
+        stroke="white" stroke-width="4" fill="Yellow" />
+      </svg>
+    )
+}
+
+export function PLATINUM_LEVEL_SVG(){
+  return(
+      <svg width="100" height="100">
+        <circle cx="50" cy="50" r="40"
+        stroke="white" stroke-width="4" fill="cyan" />
+      </svg>
+    )
+}
+
+export function CONFETTI_SVG(){
+  return(
+    <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 20.4H20V0.4H0V20.4Z" />
+    </svg>
+  )
+}
+

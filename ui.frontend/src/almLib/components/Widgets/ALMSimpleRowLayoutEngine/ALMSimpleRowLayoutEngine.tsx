@@ -7,6 +7,7 @@ import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
 import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
 import { ALMSocialLearning } from "../ALMSocialLearningWidget";
+import { ALMLeaderboard } from "../ALMLeaderboard";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -47,7 +48,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case "com.adobe.captivateprime.leaderboard":
           return (
             <div className={styles.singleWidgetContainer}>
-              {/* LOAD LEADERBOARD COMPONENT HERE */}
+              <ALMLeaderboard widget={widget} doRefresh={doRefresh}></ALMLeaderboard>
             </div>
           );
         case "com.adobe.captivateprime.social":
@@ -69,7 +70,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         }
 
         // case "com.adobe.captivateprime.lostrip.adminreco":
-        //   return <div>lostrip.adminreco</div>;
+          //   return <div>lostrip.adminreco</div>;
         case "com.adobe.captivateprime.footer":
           return (
             <div className={styles.singleWidgetContainer}>

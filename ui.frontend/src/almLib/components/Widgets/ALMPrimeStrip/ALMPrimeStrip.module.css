@@ -10,7 +10,9 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
-
+.stripContainer{
+  padding: 24px 0;
+}
 .stripCardContainer {
   scroll-snap-type: none;
   overflow-x: scroll;
@@ -75,14 +77,18 @@ governing permissions and limitations under the License.
   align-items: center;
   justify-content: space-between;
   padding: 0 10px;
+  margin-bottom: 16px;
 }
 .stripHeader h2 {
   padding: 0;
-  margin: 0 0 16px 0;
-  font-size: var(--prime-font-size-20);
+  margin: 0;
   font-weight: 700;
-  line-height: var(--prime-font-size-24);
+  font-size: var(--prime-font-size-22);
+  font-weight: 700;
+  line-height: 28.6px;
   text-align: left;
+  color: var(--prime-color-body);
+
 }
 .stripHeaderLeft,
 .stripHeaderRight {
@@ -98,8 +104,6 @@ governing permissions and limitations under the License.
 }
 .stripHeaderRight {
   flex-shrink: 0;
-  position: relative;
-  bottom: 7px;
 }
 .stripContainerName {
     text-decoration: none;
@@ -112,11 +116,29 @@ governing permissions and limitations under the License.
     color: var(--prime-color-body);
   }
 
+.navIcon{
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--prime-color-neutral-4);
+}
+.left{
+  margin-right: 8px;
+  transform: rotate(180deg);
+}
 .seeAll {
     cursor: pointer;
-    color: var(--prime-color-primary);
+    color: var(--prime-color-link);
     margin-right: 4px;
     flex-shrink: 0;
+    font-size: var(--prime-font-size-14);
+    font-weight: var(--prime-font-weight-400);
+    line-height: 20px;
+    margin-right: 12px;
 }
 .skillLink {
     margin: 0 2px;
@@ -203,4 +225,8 @@ border: 0.1rem solid var(--prime-color-primary);
 }
 .loadMoreButton svg{
   margin-left: 5px;
+}
+
+.hide{
+  display: none;
 }

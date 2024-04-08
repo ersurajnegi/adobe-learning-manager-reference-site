@@ -24,7 +24,6 @@ import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
   LEFT_ARROW_SVG,
-  RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
@@ -629,25 +628,10 @@ const ALMPrimeStrip: React.FC<{
   // };
 
   const containerHeadWithIconsHtml = (setCustomNavIconColor: boolean) => {
-    let headerStyle: any = {};
-    if (heading?.name) {
-      headerStyle.padding = `0 ${LEFT_RIGHT_PADDDING}px`;
-    }
-
-    let showViewUpdate = true;
-    if (heading?.needPaddedHeading) {
-      if (
-        widget.widgetRef == MYINTEREST_RECO_WIDGET_REF &&
-        widget.attributes &&
-        widget.attributes.view == AOI_VIEW_TYPE_INDIVIDUAL
-      ) {
-        showViewUpdate = false;
-      }
-    }
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
 
     return (
-      <div>
+      <>
         {/* NEGI: This is for Search */}
         {heading?.automationid === "primelxp-search" ? (
           <div className={styles.searchField}>
@@ -656,8 +640,7 @@ const ALMPrimeStrip: React.FC<{
               className={styles.searchInput}
               id="search-input"
               data-automationid="search-input"
-              // placeholder={GetTranslation('catalog.search', true)}
-              // onInput={onInit}
+              placeholder={GetTranslation("catalog.search", true)}
             />
             <button className={styles.searchClear} onClick={resetSearch}>
               {/* Negi */}
@@ -665,9 +648,8 @@ const ALMPrimeStrip: React.FC<{
             </button>
           </div>
         ) : null}
-        {/* NEGI: Check below commented code */}
-        {!setCustomNavIconColor || heading?.name ? (
-          <div className={styles.stripHeader} style={headerStyle}>
+        {heading?.name ? (
+          <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
               <h2>
                 <a
@@ -701,87 +683,38 @@ const ALMPrimeStrip: React.FC<{
                   {GetTranslation("text.seeAll")}
                 </span>
               ) : null}
-              {!setCustomNavIconColor ? getNavIcons(false) : null}
+              {getNavIcons()}
             </div>
           </div>
         ) : null}
-      </div>
+      </>
     );
   };
 
-  const getNavIcons = (isCustom: boolean) => {
-    if (!isCustom) {
-      return (
-        <div className="primelxp-container-nav-icons">
-          {getNavButtons(false)}
-        </div>
-      );
-    }
-    return getNavButtons(true);
-  };
-
-  const getNavButtons = (isCustom: boolean) => {
+  const getNavIcons = () => {
     return (
       <>
-        <div
-          style={
-            isCustom
-              ? { margin: "40px 0 0 10px", position: "absolute" }
-              : undefined
-          }
-        >
+        <div>
           <button
             id={leftArrowId}
             data-automationid={leftArrowId}
-            className={`primelxp-nav-icon ${
-              leftArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
-            } ${isCustom ? "primelxp-nav-icon-custom" : ""}`}
-            style={
-              !leftArrowPseudoVisible && isCustom
-                ? { display: "none" }
-                : { display: state.leftArrowVisible }
-            }
             disabled={firstVisibleItemPosition == 0}
-            // aria-label={GetTranslation('text.leftNavigation')}
-            aria-disabled={leftArrowPseudoVisible ? "false" : "true"}
-            tabIndex={leftArrowPseudoVisible ? 0 : -1}
+            aria-label={GetTranslation("text.leftNavigation")}
+            aria-disabled={firstVisibleItemPosition == 0}
             onClick={() => rollAPage(false)}
+            className={`${styles.navIcon} ${styles.left}`}
           >
             {LEFT_ARROW_SVG()}
           </button>
-        </div>
-        <div
-          style={
-            isCustom
-              ? {
-                  position: "absolute",
-                  marginLeft: containerWidth,
-                  marginTop: "40px",
-                }
-              : undefined
-          }
-        >
           <button
             id={rightArrowId}
             data-automationid={rightArrowId}
-            className={`primelxp-nav-icon ${
-              rightArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
-            } ${rightArrowDisabled ? "primelxp-nav-icon-disabled" : ""} ${
-              isCustom ? "primelxp-nav-icon-custom" : ""
-            }`}
-            style={
-              !rightArrowPseudoVisible && isCustom
-                ? { display: "none" }
-                : isCustom
-                ? { marginLeft: "-40px", display: rightArrowVisible }
-                : { display: rightArrowVisible }
-            }
             aria-label="text.rightNavigation"
             aria-disabled={rightArrowPseudoVisible ? "false" : "true"}
-            tabIndex={rightArrowPseudoVisible ? 0 : -1}
             onClick={() => rollAPage(true)}
+            className={`${styles.navIcon}`}
           >
-            {RIGHT_ARROW_SVG()}
+            {LEFT_ARROW_SVG()}
           </button>
         </div>
       </>
@@ -933,12 +866,11 @@ const ALMPrimeStrip: React.FC<{
     <>
       <section
         style={{
-          margin: "0px",
-          marginLeft: removeLeftMargin ? "0px" : "",
           display: hideList ? "none" : "",
         }}
         role="region"
         aria-labelledby={nameId}
+        className={styles.stripContainer}
       >
         {containerHeadWithIconsHtml(false)}
         <div
@@ -947,7 +879,6 @@ const ALMPrimeStrip: React.FC<{
           className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
-          // style="${removeSpacing ? 'margin : 0px; padding: 0px;' : ''};height: ${this.containerHeight}"
           style={{
             margin: removeSpacing ? "0px" : "",
             padding: removeSpacing ? "0px" : "",

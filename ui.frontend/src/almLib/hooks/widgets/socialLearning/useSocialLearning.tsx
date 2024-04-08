@@ -20,14 +20,14 @@ import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 
 
 export function useSocialLearning() {
-  const [posts_lxpv, setPosts_lxpv] = useState<any[]>([]);
+  const [posts, setPosts] = useState<any[]>([]);
   const [showExploreBox, setShowExploreBox]=useState(false);
   const [emptyView, setEmptyView]=useState(false);
 
   useEffect(() => {
     const fetchPostData = async () => {
       try{
-        await getPosts_lxpv();
+        await getPosts();
         } catch(e){
           console.log(e);
         }
@@ -36,7 +36,7 @@ export function useSocialLearning() {
   }, []);
 
 
-   async function getPosts_lxpv() {
+   async function getPosts() {
     const userId = await getUserId();
     if (!userId) {
         return;
@@ -54,7 +54,7 @@ export function useSocialLearning() {
       });
 
       const postList = JsonApiParse(response).postList;
-      setPosts_lxpv(postList || []);
+      setPosts(postList || []);
 
 
       if (!postList || postList.length==0){
@@ -70,7 +70,7 @@ export function useSocialLearning() {
 
 
   return {
-    posts_lxpv,
+    posts,
     showExploreBox,
     emptyView
   };

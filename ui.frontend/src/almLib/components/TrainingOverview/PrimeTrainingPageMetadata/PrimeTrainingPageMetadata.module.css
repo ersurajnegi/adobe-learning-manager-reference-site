@@ -194,10 +194,22 @@ governing permissions and limitations under the License.
   overflow: hidden;
 }
 .headerText {
-  color: var(--prime-color-nc3);
-  font-weight: 400;
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-12);
   padding-left: 8px;
+}
+.authorNames {
+  color: var(--prime-color-link);
+  font-weight: var(--prime-font-weight-400);
+  font-size: var(--prime-font-size-14);
+  padding-left: 8px;
+}
+.authorHeader {
+  display: flex;
+  align-items: center;
+  padding-left: 28px;
+  padding-top: 4px;
 }
 .headerContainer {
   display: flex;
@@ -205,25 +217,50 @@ governing permissions and limitations under the License.
 }
 .bodyHeader {
   font-size: var(--prime-font-size-12);
-  color: var(--prime-color-nc3);
-  font-weight: 400;
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
   padding-top: 8px;
 }
 .bodyText {
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-nc1);
-  font-weight: 400;
+  color: var(--prime-color-body);
+  font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
   padding-top: 4px;
+}
+.metaDataHeader {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
+  padding-left: 28px;
+  padding-top: 4px;
+}
+.metaDataText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-body);
+  font-weight: var(--prime-font-weight-400);
+  padding-left: 42px;
+  padding-top: 8px;
+}
+.instancesText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
+  padding-left: 28px;
 }
 .resourceName {
   display: flex;
   flex-direction: column;
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
   word-break: break-all;
 }
-
+.paddingSeperator {
+  padding-bottom: 24px;
+}
+.paddingSeperatorForBorderContainer {
+  margin-bottom: 48px;
+}
 .badge svg {
   transform: scale(1.5);
   fill: var(--prime-icon-color);
@@ -252,18 +289,24 @@ governing permissions and limitations under the License.
 .allInstances {
   display: block;
   overflow: hidden;
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
   text-decoration: none;
   font-size: var(--prime-font-size-14);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  padding-bottom: 5px;
-  padding-top: 5px;
+  padding-top: 4px;
   cursor: pointer;
 }
-
+.extensions {
+  padding-left: 28px;
+}
+.loResources {
+  display: flex;
+  justify-content: space-between;
+  width: 200px;
+}
 .mangerPendingApprovalText {
   text-align: center;
   color: var(--prime-color-nc3);
@@ -277,7 +320,10 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-16);
   margin: 5px 0;
 }
-
+.metadataIcons {
+  width: 20px;
+  height: 20px;
+}
 .cpauthorcircle {
   text-align: center;
   background-repeat: no-repeat;
@@ -285,8 +331,8 @@ governing permissions and limitations under the License.
   background-size: 100% 100%;
   border-radius: 200px;
   display: inline-block;
-  height: 36px;
-  width: 36px;
+  height: 20px;
+  width: 20px;
   vertical-align: top;
 }
 
@@ -300,7 +346,7 @@ governing permissions and limitations under the License.
 .ratingSubmitButton {
   align-self: center;
   border-width: thin !important;
-  font-weight: 400 !important;
+  font-weight: var(--prime-font-weight-400) !important;
 }
 
 .ratingHeading {
@@ -309,11 +355,11 @@ governing permissions and limitations under the License.
 }
 
 .borderContainer {
-  border: 1px solid #cacaca;
+  border: 1px solid var(--prime-color-neutral-3);
   border-radius: 12px;
   padding: 12px;
-  background: #fff;
-  min-width: 280px !important;
+  background: var(--prime-color-neutral-5);
+  min-width: 280px;
 }
 
 .altLang {
@@ -332,7 +378,7 @@ governing permissions and limitations under the License.
   min-width: 280px !important;
   border-radius: 24px;
   font-size: var(--prime-font-size-14);
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   min-height: 30px;
   color: var(--prime-color-black) !important;
   cursor: pointer;
@@ -351,10 +397,10 @@ governing permissions and limitations under the License.
   justify-content: center;
   align-items: center;
   margin-left: 2px;
+  color: var(--prime-color-primary);
 }
 
 .bookMarkIcon svg {
-  fill: var(--prime-color-primary);
   width: 16px;
   height: 16px;
   margin-top: 3px;

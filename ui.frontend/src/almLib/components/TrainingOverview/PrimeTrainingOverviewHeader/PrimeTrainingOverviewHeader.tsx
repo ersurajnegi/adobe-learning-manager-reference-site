@@ -199,10 +199,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const displayAvgStarRating = () => {
     if (showRating && avgRating !== 0) {
       return (
-        <ALMStarRating
-          avgRating={avgRating}
-          ratingsCount={training?.rating?.ratingsCount}
-        />
+        <div className={styles.averageRatingCount}>
+          <ALMStarRating
+            avgRating={avgRating}
+            ratingsCount={training?.rating?.ratingsCount}
+          />
+          <p>
+            ({training?.rating?.ratingsCount}
+            {GetTranslation("alm.text.ratings")})
+          </p>
+        </div>
       );
     }
   };
@@ -262,13 +268,17 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Link />
               </span>
-              {GetTranslation("alm.text.shareUrl")}
+              <span className={styles.shareText}>
+                {GetTranslation("alm.text.shareUrl")}
+              </span>
             </button>
             <button className={styles.boxButton} onClick={sendEmail}>
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Email />
               </span>
-              {GetTranslation("alm.text.shareViaEmail")}
+              <span className={styles.shareText}>
+                {GetTranslation("alm.text.shareViaEmail")}
+              </span>
             </button>
             <button className={`${styles.share}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.xshareIcon}>
@@ -401,7 +411,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <div className={styles.ratingAndEnrollment}>
                 {shouldShowRating && avgRating !== 0 && (
                   <div data-automationid="avgRating">
-                    {displayAvgStarRating()}{" "}
+                    {displayAvgStarRating()}
                   </div>
                 )}
                 {displayAvgStarRating() &&

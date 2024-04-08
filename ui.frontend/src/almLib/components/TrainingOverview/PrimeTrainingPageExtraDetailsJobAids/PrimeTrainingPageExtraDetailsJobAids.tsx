@@ -25,6 +25,7 @@ import { PrimeAlertDialog } from "../../Community/PrimeAlertDialog";
 import { GetTranslation } from "../../../utils/translationService";
 import { useIntl } from "react-intl";
 import { useJobAids } from "../../../hooks/useJobAids";
+import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from "../../../utils/inline_svg";
 
 const PrimeTrainingPageExtraJobAid: React.FC<{
   resource: PrimeResource;
@@ -73,7 +74,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
             role="button"
             tabIndex={0}
           >
-            <RemoveCircle aria-label={jobAidRemoveToListMsg} />
+            {JOBAID_ICON_REMOVE()}
           </span>
         ) : (
           <span
@@ -82,7 +83,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
             role="button"
             tabIndex={0}
           >
-            <AddCircle aria-label={jobAidAddToListMsg} />
+            {JOBAID_ICON_ADD()}
           </span>
         )}
       </span>

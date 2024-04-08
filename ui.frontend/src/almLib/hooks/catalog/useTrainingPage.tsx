@@ -85,14 +85,16 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [relatedLOs, setRelatedLos] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
-  const [refreshSelectedInstances, setRefreshSelectedInstances] = useState(false);
+  const [refreshSelectedInstances, setRefreshSelectedInstances] =
+    useState(false);
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [selectedInstanceInfo, setSelectedInstanceInfo] = useState({} as any);
-  const [selectedLoList,setSelectedLoList ] = useState({} as any);
+  const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
 
   const sendInstanceId = useCallback(
@@ -103,7 +105,7 @@ export const useTrainingPage = (
       isbuttonChange: boolean,
       instanceName: string,
       contentModuleDuration: number,
-      isCompleted= false,
+      isCompleted = false
     ) => {
       setSelectedInstanceInfo((prevSelectedInstanceInfo: any) => {
         return {
@@ -118,17 +120,17 @@ export const useTrainingPage = (
         };
       });
 
-      if(isCompleted){
+      if (isCompleted) {
         // Initialisation - checking completed lists
-        const temp2 = {...selectedLoList};
-        temp2[courseId] = {
+        const loList = { ...selectedLoList };
+        loList[courseId] = {
           instanceId: selectedInstanceId,
           name: courseName,
           isbuttonChange: isbuttonChange,
           instanceName: instanceName,
           courseDuration: contentModuleDuration,
         };
-        setSelectedLoList({ ...temp2 });
+        setSelectedLoList({ ...loList });
       }
     },
     [selectedInstanceInfo]
@@ -144,7 +146,11 @@ export const useTrainingPage = (
     if (training && training.enrollment) {
       const temporary = { ...selectedInstanceInfo };
       training.subLOs?.forEach((item: any) => {
-        if (item.enrollment && item.enrollment.loInstance && item.loType === COURSE) {
+        if (
+          item.enrollment &&
+          item.enrollment.loInstance &&
+          item.loType === COURSE
+        ) {
           temporary[item.id] = {
             instanceId: item.enrollment?.loInstance.id,
             name: item.localizedMetadata[0].name,
@@ -361,11 +367,7 @@ export const useTrainingPage = (
   );
 
   const updateEnrollmentHandler = useCallback(
-    async ({
-      enrollmentId,
-      instanceEnrollList,
-      isFlexLp = false,
-    }) => {
+    async ({ enrollmentId, instanceEnrollList, isFlexLp = false }) => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
 
@@ -466,6 +468,11 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, trainingInstance, refreshNotes]);
+
+  useEffect(() => {
+    getRelatedLOsList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trainingId]);
 
   const launchPlayerHandler = useCallback(
     async ({
@@ -690,7 +697,9 @@ export const useTrainingPage = (
           Authorization: `oauth ${getAccessToken()}`,
         };
 
-        const response = csrfToken ? await fetch(url) : await fetch(url, { headers });
+        const response = csrfToken
+          ? await fetch(url)
+          : await fetch(url, { headers });
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
 
@@ -746,7 +755,6 @@ export const useTrainingPage = (
     try {
     } catch (error) {}
   };
-
   const getAllNotes = useCallback(async () => {
     try {
       let url = "";
@@ -768,6 +776,31 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, instanceId, training]);
+  const getRelatedLOsList = async () => {
+    const response = await getAllRelatedLos();
+    setRelatedLos(response || []);
+    try {
+    } catch (error) {}
+  };
+  const getAllRelatedLos = useCallback(async () => {
+    try {
+      let url = "";
+      const params: QueryParams = {};
+      params["limit"] = "3";
+      url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
+      let response = await RestAdapter.ajax({
+        url: url,
+        method: "GET",
+        headers: headers,
+        params: params,
+      });
+      const parsedResponse = JsonApiParse(response);
+      return parsedResponse.learningObjectList;
+    } catch (e) {
+      console.log(e);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string) => {
       const userResponse = await getALMUser();
@@ -863,6 +896,7 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    relatedLOs,
     updateNote,
     deleteNote,
     downloadNotes,
@@ -873,7 +907,7 @@ export const useTrainingPage = (
     selectedInstanceInfo,
     setInstancesForFlexLPOnLoad,
     setSelectedLoList,
-    selectedLoList
+    selectedLoList,
   };
   //date create, published, duration
 };

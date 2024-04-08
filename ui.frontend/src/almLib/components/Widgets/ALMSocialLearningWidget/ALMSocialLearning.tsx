@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 
 import styles from "./ALMSocialLearning.module.css";
-import {DEFAULT_USER_AVATAR_SVG} from '../../../utils/inline_svg';
+//navya - need to update
+import {SOCIAL_EMPTY_STATE, DEFAULT_USER_AVATAR_SVG} from '../../../utils/inline_svg';
 import {GetAllBoardsPageLink, GetPostsLink, SendLinkEvent} from '../../../utils/widgets/base/EventHandlingBase';
 import {CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, CARD_WIDTH_UPDATED, WIDGET_HEIGHT, Widget} from '../../../utils/widgets/common';
 import {
@@ -19,54 +20,20 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from '../../../utils/translationService';
-import {GetFormattedDate} from '../../../utils/widgets/utils';
+import {GetFormattedDate, handleLinkClick} from '../../../utils/widgets/utils';
 
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
-
-
-// navya - remove later
-import compliance_empty_state from '../../../assets/images/compliance_empty_state.png';
 import { getWidgetConfig } from "../../../utils/global";
 
-// navya - need to check 
-// export class SocialLearningCEHelper extends WidgetCEHelperBase {
-//   public getHTML(widget: Widget): TemplateResult {
-//     return html`<social-learning
-//       id=${widget.layoutAttributes!.id}
-//       data-automationid=${widget.layoutAttributes!.id}
-//       .widget=${widget}
-//     ></social-learning>`;
-//   }
-//   public canInit(): boolean {
-//     return GetPrimeAccount().enableSocialLearning;
-//   }
-//   public maxCards(): number {
-//     return 1;
-//   }
-//   public getTranslatedSkipLinkMsg() {
-//     return GetTranslation(this._skipLinkMsg, true);
-//   }
-// }
-
-// RegisterCustomElement(
-//   WIDGET_REF,
-//   new SocialLearningCEHelper(
-//     SOCIAL_LEARNING,
-//     WidgetType.SOCIAL,
-//     GetFixedDimensionRequirements(CARD_WIDTH_INCLUDING_PADDING, CARD_HEIGHT_INCLUDING_PADDING),
-//     'text.skipToSocial'
-//   )
-// );
-
-// @customElement(SOCIAL_LEARNING)
+const secondsInSevenDays = 604800;
 
 const ALMSocialLearning: React.FC<{
   widget: Widget
-}> = ({ widget}) => {
+}> = ({widget}) => {
 
   const {
-    posts_lxpv,
+    posts,
     showExploreBox,
     emptyView
     } = useSocialLearning();
@@ -74,59 +41,50 @@ const ALMSocialLearning: React.FC<{
   const { locale } = useIntl();  
   const hideExploreButton = emptyView || showExploreBox;
   
-
-  function isSocialLinkDisabled_lxpv() {
+  function isSocialLinkDisabled() {
     const config = getWidgetConfig();
     return config?.disableLinks || config?.disableSocialWidgetLink;
   }
 
 
-  function onExploreClick_lxpv() {
-    if (!isSocialLinkDisabled_lxpv()) {
+  function onExploreClick() {
+    if (!isSocialLinkDisabled()) {
       SendLinkEvent(`${GetAllBoardsPageLink()}#social/all-boards`);
     }
   }
- 
-  // navya - need to check
-  // function getWidgetType_lxpv(): WidgetType {
-  //   if(!widget){
-  //     return [] as any;
-  //   }
-  //   return GetCustomElement(widget.widgetRef).widgetType();
-  // }
 
-  function getTimeAgoString_lxpv(_postUpdatedDate: string) {
+  function getTimeAgoString(_postUpdatedDate: string) {
     const seconds = (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
-    if (seconds > 604800) {
+    if (seconds > secondsInSevenDays) {
       return GetTranslation('social.week.ago');
     } else {
       return GetFormattedDate(_postUpdatedDate, locale);
     }
   }
 
-  function renderEmptyCard_lxpv() {
-    return <figure className="primelxp-social-empty-body" 
-    >
-            <img data-automationid="primelxp-social-empty-img" src={compliance_empty_state} alt={GetTranslation('social.empty', true)}></img>
-            <div className="primelxp-social-empty-content">
-            <p className="primelxp-social-emptyCard-message1">{GetTranslation(`social.explore.message1`)}</p>
-            <button onClick={onExploreClick_lxpv}
-            className="primelxp-social-emptyCard-message2" data-automationid={`primelxp-social-explore-button`}>{GetTranslation(`social.explore.message2`)}</button>
-            </div>
+  function renderEmptyCard() {
+    return (
+    <figure className={styles.social_empty_body}>
+          {SOCIAL_EMPTY_STATE()}
+          <div className={styles.social_empty_content}>
+            <p className={styles.social_emptyCard_connectPeers}>{GetTranslation(`social.explore.message1`)}</p>
+            <button onClick={onExploreClick}
+                className={styles.social_emptyCard_explore} data-automationid={`social_explore-button`}>{GetTranslation(`social.explore.message2`,true)}</button>
+          </div>
         </figure>
-        ;
+        );
   }
   
 
   return (
-  <div className='primelxp-social-learning-widget'
+  <div className={styles.social_learning_widget}
        style={{width:`${CARD_WIDTH_EXCLUDING_PADDING}px`, height:`${WIDGET_HEIGHT}px`}}
        data-automationid="socialContainer">
     <h2
-      id="primelxp-socialHeader"
-      data-automationid="primelxp-socialHeader"
+      id="socialHeader"
+      data-automationid="socialHeader"
       title={GetTranslation('socialFeed', true)}
-      className={`primelxp-socialHeader ${emptyView ? ' primelxp-socialHeader-center' : ''}`}
+      className={`${styles.socialHeader} ${emptyView ? styles.socialHeader_center : ''}`}
       role="heading"
     >
       {GetTranslation('socialFeed', true)}
@@ -135,13 +93,13 @@ const ALMSocialLearning: React.FC<{
     id="socialContainer"
     style={{height:`${CARD_HEIGHT_UPDATED}px`}}
     role="complementary"
-    aria-labelledby="primelxp-socialHeader"
-    data-automationid="primelxp-socialCard"
+    aria-labelledby="socialHeader"
+    data-automationid="socialCard"
     tabIndex={0}>
     {!emptyView
-      ? <section className="primelxp-posts">
-            <div className="primelxp-posts-list" data-automationid="primelxp-social-posts-list"
-            >{posts_lxpv.map((post, index) => {
+      ? <section className={styles.posts} data-automationid="posts_section">
+            <div className={styles.posts_list} data-automationid="social_posts-list"
+            >{posts.map((post, index) => {
               let postText = post.text;
               if (!postText) {
                 postText = GetTranslation('sharedAFile');
@@ -151,81 +109,83 @@ const ALMSocialLearning: React.FC<{
               if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {
                 showDefaultImg = true;
               }
-              const dateUpdatedStr = getTimeAgoString_lxpv(post.dateUpdated);
+              const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
               const createdBy =
                 post.createdBy.state != 'DELETED'
                   ? post.createdBy.name
                   : GetTranslation('user.name.anonymous');
               return <a
-                href="#"
-                className="primelxp-postContainer" 
+                href="javascript:void(0)"
+                className={styles.postContainer}
                 key={index}
                 id={index.toString()}
-                data-automationid={`primelxp-social-post ${index.toString()}`}
-                style={{ pointerEvents: isSocialLinkDisabled_lxpv() ? 'none' : 'auto' }}
-                data-reflink={`${GetPostsLink()}?boardId=${post.parent.id}&postId=${post.id}`}
+                data-automationid={`social_post ${index.toString()}`}
+                style={{ pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto' }}
+                onClick={(event) => handleLinkClick(event, `${GetPostsLink()}?boardId=${post.parent.id}&postId=${post.id}`)}
                 aria-label={GetTranslationsReplaced('text.viewPost', {
                   postNum: index + 1,
                   postedBy: createdBy,
                 })}
               >
-              <div className="primelxp-post">
-                  <div className="primelxp-social-metadata">
-                    <div className="primelxp-social-profile">
+              <div className={styles.post}>
+                  <div className={styles.social_metadata}>
+                    <div className={styles.social_profile} data-automationid="user_profile">
                       {showDefaultImg || post.createdBy.state == 'DELETED'
                         ? DEFAULT_USER_AVATAR_SVG(GetTranslation('profilePic'))
                         : <img
-                            className="primelxp-social-profileImage"
+                            className={styles.social_profileImage}
                             alt={GetTranslation('profilePic')}
                             src={avatarUrl}
                           />}
                     </div>
 
-                  <div className="primelxp-social-userInfo">
-                    <div className="primelxp-sr-only">
+                  <div className={styles.social_userInfo}>
+                    <div className={styles.sr_only}>
                       {GetTranslationReplaced('text.postedBy', createdBy)}
                     </div>
                     <div
                         aria-hidden="true"
-                        data-automationid={`primelxp-userName-${createdBy}`}
-                        className="primelxp-social-userName"
+                        data-automationid={`userName-${createdBy}`}
+                        className={styles.social_userName}
                       >
                       {createdBy}
                     </div>
-                    <div className="primelxp-sr-only">
+                    <div className={styles.sr_only}>
                       {GetTranslationReplaced('text.posted', dateUpdatedStr)}
                     </div>
-                    <div aria-hidden="true" className="primelxp-datePosted">{dateUpdatedStr}</div>
+                    <div aria-hidden="true" className={styles.datePosted} data-automationid={`updatedOn-${dateUpdatedStr}`}>{dateUpdatedStr}</div>
                   </div>
                 </div>
 
-
                 <div
                     aria-hidden="true"
-                    data-automationid={`primelxp-text-${createdBy}`}
-                    className="primelxp-text"
+                    data-automationid={`text-${createdBy}`}
+                    className={styles.text_box}
                   >
                     {postText}
                 </div>
-                <div className="primelxp-sr-only">{postText}</div>
-
+                <div className={styles.sr_only}>{postText}</div>
               </div>
             </a>
             })}
-            {showExploreBox && <div className="primelxp-social-explore" data-automationid={`primelxp-social-explore`}>
+            {showExploreBox && <div className={styles.social_explore} data-automationid={`social_explore`}>
               <p 
-                className="primelxp-social-explore-message1">{GetTranslation(`social.explore.message1`)}</p>
-              <button onClick={onExploreClick_lxpv}
-                  className="primelxp-social-explore-message2" data-automationid={`primelxp-social-explore-button`}>{GetTranslation(`social.explore.message2`)}</button>
+                className={styles.social_exploreBox_connectPeers}
+                data-automationid="social_explore_message">
+                  {GetTranslation(`social.explore.message1`)}</p>
+              <button onClick={onExploreClick}
+                  className={styles.social_exploreBlox_explore} 
+                  data-automationid="social_explore-button">
+                    {GetTranslation(`social.explore.message2`,true)}</button>
               </div>}
             </div>
         </section>
-    : renderEmptyCard_lxpv()}
+    : renderEmptyCard()}
     </section>
-    {isSocialLinkDisabled_lxpv()
+    {isSocialLinkDisabled()
       ? ''
       : !hideExploreButton && (
-          <button className="primelxp-social-actionText" onClick={onExploreClick_lxpv} data-automationid={`primelxp-social-explore-button`}>
+          <button className={styles.social_actionText} onClick={onExploreClick} data-automationid={`social_explore-button`}>
             {GetTranslation('alm.text.explore')}
           </button>
         )}

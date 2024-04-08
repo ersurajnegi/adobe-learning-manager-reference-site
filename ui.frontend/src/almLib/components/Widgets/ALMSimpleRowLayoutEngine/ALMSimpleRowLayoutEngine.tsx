@@ -8,6 +8,7 @@ import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
 import { PrimeAccount, PrimeUser } from "../../../models";
 import { ALMSocialLearning } from "../ALMSocialLearningWidget";
+import { ALMCompliance } from "../ALMComplianceWidget";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -65,7 +66,9 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             </div>
           );
         case WidgetTypeNew.COMPLIANCE:
-          return <div className={styles.singleWidgetContainer}></div>;
+          return <div className={styles.singleWidgetContainer}>
+            <ALMCompliance widget={widget} doRefresh={doRefresh}/>
+          </div>;
         case WidgetTypeNew.RECOMMENDATIONS: {
           return (
             <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />

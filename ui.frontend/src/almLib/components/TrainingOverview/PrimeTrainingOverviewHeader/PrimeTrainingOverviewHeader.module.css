@@ -121,7 +121,7 @@ governing permissions and limitations under the License.
 .boxButton:hover,
 .boxButton:focus,
 .boxButton:focus-visible {
-  background: var(--prime-color-nc4);
+  background: var(--prime-color-neutral-3);
 }
 
 .format {

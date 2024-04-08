@@ -34,6 +34,7 @@ import {
   LO_LANGUAGES_AVAILABLE,
   BOOKMARK,
   BOOKMARKED,
+  LO_RECOMMENDATIONS,
 } from "../../../utils/inline_svg";
 import {
   PrimeExtension,
@@ -1900,6 +1901,81 @@ const PrimeTrainingPageMetaData: React.FC<{
       )
     );
   };
+  const getProductOrRoleLevel = (level: string) => {
+    const levelText =
+      level.charAt(0).toUpperCase() + level.slice(1).toLowerCase();
+    return levelText;
+  };
+  const showRecomendations = () => {
+    const products = training.products;
+    const productsForLo = products && (
+      <>
+        <div
+          className={styles.metaDataHeader}
+          data-automationid={GetTranslation("alm.lo.products")}
+        >
+          {GetTranslation("alm.lo.products")}
+        </div>
+        <div className={styles.metaDataText}>
+          {products.map((product) => {
+            return (
+              <div
+                className={styles.recommendation}
+                key={product.id}
+                data-automationid={product.name}
+              >
+                {product.name}
+                {product.levels && (
+                  <span>
+                    ({getProductOrRoleLevel(product.levels[0].toString())})
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+    const roles = training.roles;
+    const rolesForLo = roles && (
+      <>
+        <div
+          className={styles.metaDataHeader}
+          data-automationid={GetTranslation("alm.lo.roles")}
+        >
+          {GetTranslation("alm.lo.roles")}
+        </div>
+        <div className={styles.metaDataText}>
+          {roles.map((role) => {
+            return (
+              <div
+                className={styles.recommendation}
+                key={role.id}
+                data-automationid={role.name}
+              >
+                {role.name}{" "}
+                {role.levels && (
+                  <span>
+                    ({getProductOrRoleLevel(role.levels[0].toString())})
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+    if (!productsForLo && !rolesForLo) {
+      return null;
+    }
+
+    return (
+      <div>
+        {productsForLo}
+        {rolesForLo}
+      </div>
+    );
+  };
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -2191,7 +2267,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
               {MODULE_COMPLETION_STATUS()}
-              <div className={styles.headerText}>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation(
+                  "alm.module.completion.status"
+                )}
+              >
                 {GetTranslation("alm.module.completion.status", true)}
               </div>
             </div>
@@ -2242,6 +2323,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showLOSkills()}
         {/* Author */}
         {showAuthorDetails()}
+        {/* Recommendation container */}
+        {showRecomendations() && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              {LO_RECOMMENDATIONS()}
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.lo.recommended.for")}
+              >
+                {GetTranslation("alm.lo.recommended.for", true)}
+              </div>
+            </div>
+
+            {showRecomendations()}
+          </div>
+        )}
         {/* Extension Details */}
         {showNativeExtensions()}
         {/* JOB Aid container */}

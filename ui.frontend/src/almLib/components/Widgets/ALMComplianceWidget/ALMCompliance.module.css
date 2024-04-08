@@ -130,15 +130,12 @@ governing permissions and limitations under the License.
   justify-content: space-between;
   font-size: var(--prime-font-size-12);
   position: relative;
-  padding: 16px 6px 16px 10px;
+  padding: 16px 6px 16px 16px;
   gap:8px;
 }
 
 .cards_separator {
   height: calc(100% - 30px);
-  position: relative;
-  margin-left: 10px;
-  margin-right: 6px;
   border: 1px solid var(--prime-color-neutral-3);
 }
 
@@ -167,11 +164,10 @@ governing permissions and limitations under the License.
 
 .compliance_buttons {
   height: 139px;
-  padding: 0px 6px 16px 16px;
+  padding: 0px 16px 16px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap:6px;
 }
 
 .compliance_buttons button {
@@ -213,6 +209,7 @@ governing permissions and limitations under the License.
   height: 165px;
   align-items: center;
   display: flex;
+  width: 100%;
 }
 
 .compliance_slice {

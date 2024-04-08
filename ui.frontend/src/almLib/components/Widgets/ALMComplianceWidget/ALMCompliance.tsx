@@ -9,10 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  lightTheme,
-  Provider,
-} from "@adobe/react-spectrum";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
@@ -36,11 +32,11 @@ import { useCompliance } from "../../../hooks/compliance";
 import { COMPLIANCE_EMPTY_STATE, COMPLIANCE_MORE_ENROLLMENTS, COMPLIANCE_ONTRACK_ICON, COMPLIANCE_OVERDUE_ICON, COMPLIANCE_UPCOMING_ICON } from "../../../utils/inline_svg";
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
 import { GetDefaultTileImageFromString, GetTileColor } from "../../../utils/widgets/themes";
-import { getWidgetConfig } from "../../../utils/global";
 import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/constants";
 import { GetCertPageLink, GetCourseInstancePreviewPageLink, GetLPPageLink, GetMyLearningPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
+const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW=307;
 
 const ALMCompliance: React.FC<{
 widget:Widget, 
@@ -788,7 +784,7 @@ function getClassName(elementCategory:string) {
 }
 
 
-function renderComplianceView(containerWidth: string) {
+function renderComplianceView(containerWidth: number) {
   const complianceDataArray = Object.values(complianceData);
   const hasPathData =
     complianceDataArray.filter(slice => slice.donutStyles.pathData === '').length === 0;
@@ -813,7 +809,7 @@ function renderComplianceView(containerWidth: string) {
   return (
     <div 
       className={styles.compliance_container} 
-      style={{width: containerWidth, height: `${cardHeight}px`}}
+      style={{width: `${containerWidth}px`, height: `${cardHeight}px`}}
       data-automationid="compliance_donut_card" >
       {isEnrollmentsOverLimit == ''
         ? ''
@@ -897,7 +893,7 @@ function renderComplianceView(containerWidth: string) {
 
 
 
-function renderSessionsListView(containerWidth: string) {
+function renderSessionsListView(containerWidth: number) {
   const enrollmentCount =
     cpCatagorySelected.current == ALL_DEADLINES
       ? allEnrollmentsData.count
@@ -912,13 +908,17 @@ function renderSessionsListView(containerWidth: string) {
           count: enrollmentCount,
         });
 
+  const contentWidth = containerWidth-6-16; // 6px and 16px for right and left padding 
+
   return (
     <div
       className={`compliance_detail_container ${styles.compliance_detail_container}`}
-      style={{width: containerWidth, height: `${cardHeight}px`}}
+      style={{height: `${cardHeight}px`}}
       data-automationid="enrollments_detail_card"
     >
-      <div className={styles.compliance_detail_header}>
+      <div 
+        className={styles.compliance_detail_header}
+        style={{width: `${contentWidth}px`}}>
         {isSingleCompliance()
           ? (<button
               tabIndex={0}
@@ -937,6 +937,7 @@ function renderSessionsListView(containerWidth: string) {
         </div>
       </div>
       <div className={styles.compliance_detail_body} 
+           style={{width: `${contentWidth}px`}}
            role="list" 
            onScroll={handleScroll}
            data-automationid="enrollmentList">
@@ -948,14 +949,13 @@ function renderSessionsListView(containerWidth: string) {
 
 function renderSingleViewCompliance() {
   let viewToRender;
-  const cardWidth=`${CARD_WIDTH_EXCLUDING_PADDING}px`;
 
   switch (singleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
-      viewToRender = renderComplianceView(cardWidth);
+      viewToRender = renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING);
       break;
     case COMPLIANCE_VIEWS.SESSIONS:
-      viewToRender = renderSessionsListView(cardWidth);
+      viewToRender = renderSessionsListView(CARD_WIDTH_EXCLUDING_PADDING);
       break;
   }
   return (
@@ -973,14 +973,13 @@ function renderSingleViewCompliance() {
 
 function renderDoubleViewCompliance() {
   let viewToRender;
-  const cardWidth = `${CARD_WIDTH_EXCLUDING_PADDING}px`;
 
   switch (doubleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
       viewToRender = (<>
-        {renderComplianceView(cardWidth)}
+        {renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING)}
         <div role="separator" className={styles.cards_separator}></div>
-        {renderSessionsListView(cardWidth)}
+        {renderSessionsListView(DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW)}
       </>);
       break;
   }

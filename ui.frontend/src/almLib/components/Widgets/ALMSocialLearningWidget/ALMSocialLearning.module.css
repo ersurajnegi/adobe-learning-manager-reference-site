@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-  .socialUserName {
+  .userName {
     height: 18px;
     font-size: var(--prime-font-size-14);
     font-weight: 500;
@@ -20,7 +20,7 @@ governing permissions and limitations under the License.
     color: var(--prime-color-black);
   }
   
-  .socialLearningWidget{
+  .widget{
     position: relative;
     gap: 16px;
     display: grid;
@@ -38,17 +38,17 @@ governing permissions and limitations under the License.
     color: var(--prime-color-body);
   }
   
-  .socialHeader {
+  .header {
     margin: 0;
     font-size: var(--prime-font-size-22);
     line-height: 29px;
     color:var(--prime-color-body);
   
   }
-  .socialHeaderCenter {
+  .headerCenter {
     display: block;
   }
-  .socialActionText {
+  .actionText {
     font-family: var(--prime-font-family);
     position: absolute;
     top: 3px;
@@ -76,7 +76,7 @@ governing permissions and limitations under the License.
     flex-direction: column;
   }
   
-  .socialExplore{
+  .explore{
     gap: 5px;
     border-radius: 8px;
     border: 1px solid var(--prime-color-neutral-3);
@@ -87,7 +87,7 @@ governing permissions and limitations under the License.
     justify-content: center;
   }
   
-  .socialExploreBoxConnectPeers{
+  .exploreBoxConnectPeers{
     font-size: var(--prime-font-size-12);
     font-weight: 400;
     line-height: 16px;
@@ -96,7 +96,7 @@ governing permissions and limitations under the License.
     padding: 0 60px;
   }
   
-  .socialExploreBoxExplore{
+  .exploreBoxExplore{
     font-family: var(--prime-font-family);
     font-size: var(--prime-font-size-12);
     font-weight: 700;
@@ -130,32 +130,32 @@ governing permissions and limitations under the License.
     padding: 15px;
   } */
 
-  .socialProfileImage {
+  .profileImage {
     width: 33px;
     height: 33px;
     margin-right: 4px;
     border-radius: 50%;
     vertical-align: bottom;
   }
-  .socialMetadata {
+  .metadata {
     gap: 8px;
     display: flex;
     align-items: center;
     
   }
-  .socialProfile {
+  .profile {
     width: 32px;
     height: 36px;
     padding: 2px 0px 2px 0px;
   
   }
-  .socialProfile svg {
+  .profile svg {
     width: 32px;
     height: 32px;
     
   }
   
-  .socialUserInfo{
+  .userInfo{
     justify-content: space-between;
     display: flex;
     width: 216px;
@@ -169,7 +169,7 @@ governing permissions and limitations under the License.
     text-align: right;
     color: var(--prime-color-neutral-1);
   }
-  .socialEmptyBody {
+  .emptyBody {
     display: flex;
     align-items: center;
     flex-direction: column;
@@ -179,13 +179,13 @@ governing permissions and limitations under the License.
     height: inherit;
   }
   
-  .socialEmptyBody img {
+  .emptyBody img {
     width: 289px;
     height: 197px;
     align-self: flex-start;
   }
   
-  .socialEmptyContent{
+  .emptyContent{
     align-items: center;
     display: flex;
     flex-direction: column;
@@ -194,7 +194,7 @@ governing permissions and limitations under the License.
     gap: 12px;
   }
   
-  .socialEmptyCardConnectPeers{
+  .emptyCardConnectPeers{
     width: 183px;
     height: 36px;
     top: 217px;
@@ -206,7 +206,7 @@ governing permissions and limitations under the License.
     color: var(--prime-color-neutral-1);
   }
   
-  .socialEmptyCardExplore{
+  .emptyCardExplore{
     font-family: var(--prime-font-family);
     font-size: var(--prime-font-size-12);
     font-weight: 700;

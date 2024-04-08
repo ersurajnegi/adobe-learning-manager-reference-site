@@ -11,15 +11,15 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.complianceWidget * {
+.widget * {
   box-sizing: border-box; 
 }
-.complianceParentContainer{
+.parentContainer{
   gap:16px;
   display: grid;
   font-family: var(--prime-font-family);
 }
-.complianceContainerHeader{
+.containerHeader{
   margin: 0;
   font-size: var(--prime-font-size-22);
   line-height: 29px;
@@ -31,7 +31,7 @@ governing permissions and limitations under the License.
   stroke: var(--prime-color-neutral-1);
   stroke-width: 0.6;
 }
-.complianceEmptyBody {
+.emptyBody {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -41,13 +41,13 @@ governing permissions and limitations under the License.
   gap: 10px;
 }
 
-.complianceEmptyBodyString {
+.emptyBodyText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-neutral-1);
   text-align: center;
 }
 
-.complianceMoreEnrollments {
+.moreEnrollments {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -57,11 +57,11 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
 }
 
-.complianceMoreEnrollmentsIcon svg {
+.moreEnrollmentsIcon svg {
   width: 230px;
   height: 164px;
 }
-.complianceMoreEnrollmentsString {
+.moreEnrollmentsText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-neutral-1);
   display: flex;
@@ -69,7 +69,7 @@ governing permissions and limitations under the License.
   max-width: 250px;
 }
 
-.complianceMoreEnrollmentsString p {
+.moreEnrollmentsText p {
   margin: 0;
 }
 
@@ -81,7 +81,7 @@ governing permissions and limitations under the License.
   font-weight: 700;
 }
 
-.complianceSessionListViewButton {
+.sessionListViewButton {
   padding: 0px;
   border: 0px;
   background: none;
@@ -89,7 +89,7 @@ governing permissions and limitations under the License.
   width: 15px;
 }
 
-.complianceArrow {
+.arrow {
   border-right: 2px solid;
   border-right-color: var(--prime-color-body);
   border-top: 2px solid;
@@ -103,21 +103,21 @@ governing permissions and limitations under the License.
   margin-left: 3px;
 }
 
-.complianceWidget {
+.widget {
   display: flex;
   align-items: center;
   border-radius: 8px;
   border: 1px solid var(--prime-color-neutral-3);
 }
 
-.complianceContainer{
+.donutCardContainer{
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   font-size: var(--prime-font-size-12);
 }
 
-.complianceDetailContainer {
+.detailContainer {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -138,13 +138,13 @@ governing permissions and limitations under the License.
   border: 1px solid var(--prime-color-neutral-3);
 }
 
-.complianceDetailHeader {
+.detailHeader {
   display: flex;
   align-items: center;
   height: 17px;
 }
 
-.complianceDetailHeaderTitle {
+.detailHeaderTitle {
   width: auto;
   font-size: var(--prime-font-size-14);
   font-weight: 700;
@@ -156,7 +156,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-body);
 }
 
-.complianceButtons {
+.categoryButtons {
   height: 139px;
   padding: 0px 16px 16px 16px;
   display: flex;
@@ -164,7 +164,7 @@ governing permissions and limitations under the License.
   justify-content: space-between;
 }
 
-.complianceButtons button {
+.categoryButtons button {
   border: 0;
   background: none;
   cursor: pointer;
@@ -174,7 +174,7 @@ governing permissions and limitations under the License.
   border-radius: 5px;
 }
 
-.complianceButtonText {
+.categoryButtonText {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -191,7 +191,7 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 
-.complianceOptionIcon {
+.categoryIcon {
   margin-right: 8px;
   width: 16px;
   height: 16px;
@@ -199,24 +199,24 @@ governing permissions and limitations under the License.
   border: 0.6px solid var(--prime-color-neutral-1);
 }
 
-.complianceDonut {
+.donut {
   height: 165px;
   align-items: center;
   display: flex;
   width: 100%;
 }
 
-.complianceSlice {
+.donutSlice {
   cursor: pointer;
   stroke:var(--prime-color-neutral-1);
   stroke-width:0.6;
 }
 
-.complianceDonutText {
+.donutText {
   font-size: var(--prime-font-size-12);
 }
 
-.complianceDonutText tspan:nth-child(2) {
+.donutText tspan:nth-child(2) {
   font-weight: bold;
 }
 
@@ -225,7 +225,7 @@ governing permissions and limitations under the License.
   stroke-width: 0.5;
 }
 
-.complianceDetailBody {
+.detailBody {
   overflow-y: hidden;
   flex-grow: 1;
   gap:14px;
@@ -234,31 +234,31 @@ governing permissions and limitations under the License.
   position: relative;
 }
 
-.complianceDetailBody:hover {
+.detailBody:hover {
   overflow-y: scroll;
 }
 
-.complianceDetailBody::-webkit-scrollbar-thumb {
+.detailBody::-webkit-scrollbar-thumb {
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
 }
 
-.cpwLoDetail {
+.loDetail {
   display: flex;
   flex-wrap: nowrap;
   height: 58px;
   max-width: 280px;
 }
 
-.cpwLoImageContainer {
+.loImageContainer {
   width: 54px;
   height: 54px;
   margin-top: 4px;
   border-radius: 4px;
 }
 
-.cpwOverflowEllipsis {
+.overflowEllipsis {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
@@ -277,30 +277,30 @@ governing permissions and limitations under the License.
   padding-right: 5px;
 }
 
-.complianceDeadlineIcon {
+.deadlineIcon {
   align-items: center;
   display: flex;
 }
 
-.cpwLoContainer {
+.loContainer {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.cpwLoImageImg {
+.loImageImg {
   width: 100%;
   height: 100%;
   border-radius: 3px;
   object-fit: cover;
 }
 
-.cpwLoDefaultImg {
+.loDefaultImg {
   width: 80%;
 }
 
-.cpwProgressBar {
+.progressBar {
   height: 4px;
   -moz-border-radius: 8px;
   -webkit-border-radius: 8px;
@@ -309,7 +309,7 @@ governing permissions and limitations under the License.
   border-radius: 8px;
 }
 
-.cpwProgressBarContainer{
+.progressBarContainer{
   padding-top:4px;
 }
 
@@ -319,7 +319,7 @@ governing permissions and limitations under the License.
   border-radius: 8px;
 }
 
-.cpwLoDescriptionContainer {
+.loDescriptionContainer {
   display: flex;
   flex-grow: 1;
   flex-direction: column;
@@ -339,7 +339,7 @@ governing permissions and limitations under the License.
   font-family: var(--prime-font-family);
 }
 
-.complianceLeftArrow {
+.leftArrow {
   border-left: 1.5px solid;
   border-left-color: var(--prime-color-body);
   border-top: 1.5px solid;
@@ -349,7 +349,7 @@ governing permissions and limitations under the License.
   transform: rotate(-45deg);
 }
 
-.complianceRightArrow{
+.rightArrow{
   border-right: 2px solid;
   border-right-color: var(--prime-tile-11);
   border-top: 2px solid;
@@ -363,7 +363,7 @@ governing permissions and limitations under the License.
   margin-left: 3px;
 }
 
-.cpwLoLink {
+.loLink {
   padding-right: 3px;
   padding-left: 0px;
   border: 0;

@@ -220,7 +220,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
 
     setAllEnrollmentsData(prevState => ({
       ...prevState,
-      count: enrollmentList.length,
+      count: enrollmentList? enrollmentList.length : 0,
     }));
 
   }

@@ -38,7 +38,7 @@ const DEFAULT_SEARCH_SNIPPETTYPE =
   "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
 const DEFAULT_SEARCH_INCLUDE =
   "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
-
+  const includeParams = "products,roles,extensionOverrides";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
   async getTrainings(
@@ -61,8 +61,7 @@ class ALMCustomHooks implements ICustomHooks {
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["include"] = DEFUALT_LO_INCLUDE;
     params["filter.ignoreEnhancedLP"] = false;
-    params["enforcedFields[learningObject]"] =
-      "products,roles,extensionOverrides";
+    params["enforcedFields[learningObject]"] =includeParams;
     let url = `${this.primeApiURL}/learningObjects`;
     if (searchText && catalogAttributes?.showSearch === "true") {
       updateURLParams({ snippetType: snippetType });
@@ -125,7 +124,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     try {
       params["enforcedFields[learningObject]"] =
-        "products,roles,extensionOverrides";
+      includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,

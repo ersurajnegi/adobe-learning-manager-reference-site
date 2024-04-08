@@ -42,18 +42,20 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResourceGrade,
-  PrimeLoInstanceSummary,
+  PrimeLoInstanceSummary,PrimeRecommendations
 } from "../../../models/PrimeModels";
 import {
   ACTIVITY,
   ADD_TO_CART,
   ADOBE_COMMERCE,
+  ADVANCED,
   CERTIFICATION,
   CLASSROOM,
   COMPLETED,
   COURSE,
   ENROLL,
   FLEX_LP_COURSE_INFO,
+  INTERMEDIATE,
   LEARNING_PROGRAM,
   MANAGER_APPROVAL,
   PENDING_ACCEPTANCE,
@@ -210,6 +212,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
+  const recommendationText = GetTranslation("alm.lo.recommended.for");
 
   const toggle = () => {
     setIsBookMarked((prevState) => !prevState);
@@ -1902,73 +1905,60 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
   const getProductOrRoleLevel = (level: string) => {
-    const levelText =
-      level.charAt(0).toUpperCase() + level.slice(1).toLowerCase();
-    return levelText;
+    let id = "alm.catalog.filter.beginner";
+    let defaultMessage = "Beginner";
+    switch (level) {
+      case INTERMEDIATE:
+        id = "alm.catalog.filter.intermediate";
+        defaultMessage = "Intermediate";
+        break;
+      case ADVANCED:
+        id = "alm.catalog.filter.advanced";
+        defaultMessage = "Advanced";
+    }
+    return formatMessage({
+      id: id,
+      defaultMessage: defaultMessage,
+    });
   };
+  const getProductsOrRoles = (productsOrRoles: PrimeRecommendations[], headerText: string) => {
+    return(
+      <>
+        <div
+          className={styles.metaDataHeader}
+          data-automationid= {headerText}
+        >
+          {headerText}
+        </div>
+        <div className={styles.metaDataText}>
+          {productsOrRoles.map((productsOrRole) => {
+            return (
+              <div
+                className={styles.recommendation}
+                key={productsOrRole.id}
+                data-automationid={productsOrRole.name}
+              >
+                {productsOrRole.name}
+                {productsOrRole.levels && (
+                  <span>
+                    ({getProductOrRoleLevel(productsOrRole.levels[0])})
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    )
+  }
   const showRecomendations = () => {
     const products = training.products;
-    const productsForLo = products && (
-      <>
-        <div
-          className={styles.metaDataHeader}
-          data-automationid={GetTranslation("alm.lo.products")}
-        >
-          {GetTranslation("alm.lo.products")}
-        </div>
-        <div className={styles.metaDataText}>
-          {products.map((product) => {
-            return (
-              <div
-                className={styles.recommendation}
-                key={product.id}
-                data-automationid={product.name}
-              >
-                {product.name}
-                {product.levels && (
-                  <span>
-                    ({getProductOrRoleLevel(product.levels[0].toString())})
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </>
-    );
+    const productsForLo = products && getProductsOrRoles(products, GetTranslation("alm.lo.products"));
     const roles = training.roles;
-    const rolesForLo = roles && (
-      <>
-        <div
-          className={styles.metaDataHeader}
-          data-automationid={GetTranslation("alm.lo.roles")}
-        >
-          {GetTranslation("alm.lo.roles")}
-        </div>
-        <div className={styles.metaDataText}>
-          {roles.map((role) => {
-            return (
-              <div
-                className={styles.recommendation}
-                key={role.id}
-                data-automationid={role.name}
-              >
-                {role.name}{" "}
-                {role.levels && (
-                  <span>
-                    ({getProductOrRoleLevel(role.levels[0].toString())})
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </>
-    );
+    const rolesForLo = roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles"));
     if (!productsForLo && !rolesForLo) {
       return null;
     }
-
     return (
       <div>
         {productsForLo}
@@ -1976,6 +1966,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
+  const isRecommendationAvailable = training.products || training.roles;
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -2324,15 +2315,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Author */}
         {showAuthorDetails()}
         {/* Recommendation container */}
-        {showRecomendations() && (
+        {isRecommendationAvailable && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
               {LO_RECOMMENDATIONS()}
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation("alm.lo.recommended.for")}
+                data-automationid={recommendationText}
               >
-                {GetTranslation("alm.lo.recommended.for", true)}
+                {recommendationText}
               </div>
             </div>
 

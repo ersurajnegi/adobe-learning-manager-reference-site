@@ -107,7 +107,7 @@ export const checkIRecoOrCPENEWDiscoveryStrip = (
             account.recommendationAccountType === CPENEW);
 }
 
-export const enrolledInstancesCount = (training: PrimeLearningObject): number => {
+export const getEnrolledInstancesCount = (training: PrimeLearningObject): number => {
     const instances = training.instances;
     let count = 0;
     for (let i = 0; i < instances.length; i++) {
@@ -120,7 +120,7 @@ export const enrolledInstancesCount = (training: PrimeLearningObject): number =>
 }
 export const getLoViewRefLink = (training: PrimeLearningObject): string => {
     const isSingleActiveInstance = hasSingleActiveInstance(training);
-    const isEnrolledInSingleInstance = enrolledInstancesCount(training) === 1;
+    const isEnrolledInSingleInstance = getEnrolledInstancesCount(training) === 1;
     const { loType, id } = training;
     switch (loType) {
         case COURSE:

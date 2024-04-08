@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useIntl } from "react-intl";
 
 import {
@@ -25,7 +25,6 @@ import {
   PrimeLearningObject,
   PrimeRecommendations,
 } from "../../models";
-import { GetPrimeObj } from "../../utils/widgets/windowWrapper";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
@@ -39,7 +38,8 @@ import {
   QueryParams,
   RestAdapter,
 } from "../../utils/restAdapter";
-// export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
+import { CPENEW } from "../../utils/constants";
+
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }
@@ -223,7 +223,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       params["include"] = "instances";
       const account = await getALMAccount();
       if (
-        account.recommendationAccountType != "CPENEW" ||
+        account.recommendationAccountType != CPENEW ||
         account.prlCriteria.enabled
       ) {
         params["enforcedFields[learningObject]"] =
@@ -249,7 +249,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
     maxItemToFetch,
   };
 };
-export const useAPIPaginator = (
+export const usePrimeStrip = (
   widget: Widget
   // options: IRestAdapterAjaxOptions,
   // pageLimit: number,
@@ -270,6 +270,7 @@ export const useAPIPaginator = (
     learningObjectList: [] as PrimeLearningObject[],
     maxStripCount: 5,
     skillName: "",
+    firstFetchDone: false,
   });
   const {
     options,
@@ -282,6 +283,8 @@ export const useAPIPaginator = (
     totalFetched,
     fetchingData,
     maxStripCount,
+    firstFetchDone,
+    learningObjectList,
   } = state;
 
   const fetchMore = async () => {
@@ -369,11 +372,99 @@ export const useAPIPaginator = (
       ],
       maxStripCount: tempMaxStripCount,
       skillName: skillName,
+      firstFetchDone: !firstFetchDone || true,
     }));
   };
   const hasMoreResults = (): boolean => {
     return !fetchedAll;
   };
 
-  return { ...state, fetchMore, hasMoreResults };
+  const addBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.post({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: "POST",
+        });
+        const items = [...learningObjectList];
+        const index = items.findIndex((item) => item.id === loId);
+        items[index].isBookmarked = true;
+        setState((prevState) => {
+          return { ...prevState, learningObjectList: items };
+        });
+      } catch {
+        throw new Error();
+      }
+    },
+    [learningObjectList.length]
+  );
+
+  const removeBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.post({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: "DELETE",
+        });
+        let items = [...learningObjectList];
+        const index = items.findIndex((item) => item.id === loId);
+        items[index].isBookmarked = false;
+        setState((prevState) => {
+          return { ...prevState, learningObjectList: items };
+        });
+      } catch {
+        throw new Error();
+      }
+    },
+    [learningObjectList.length]
+  );
+
+  const removeItemFromList = useCallback(
+    (id: string) => {
+      setState((prevState) => {
+        return {
+          ...prevState,
+          learningObjectList: prevState.learningObjectList.filter(
+            (item) => item.id !== id
+          ),
+        };
+      });
+    },
+    [learningObjectList.length]
+  );
+
+  const blockLORecommendationHandler = async (loId: string) => {
+    try {
+      await RestAdapter.post({
+        url: `${
+          getALMConfig().primeApiURL
+        }/recommendationPreferences/learningObjects/${loId}/ignore`,
+        method: "POST",
+      });
+    } catch {
+      throw new Error();
+    }
+  };
+  const unblockLORecommendationHandler = async (loId: string) => {
+    try {
+      await RestAdapter.delete({
+        url: `${
+          getALMConfig().primeApiURL
+        }/recommendationPreferences/learningObjects/${loId}/ignore`,
+        method: "DELETE",
+      });
+    } catch {
+      throw new Error();
+    }
+  };
+  return {
+    ...state,
+    fetchMore,
+    hasMoreResults,
+    addBookmarkHandler,
+    removeBookmarkHandler,
+    removeItemFromList,
+    blockLORecommendationHandler,
+    unblockLORecommendationHandler,
+  };
 };

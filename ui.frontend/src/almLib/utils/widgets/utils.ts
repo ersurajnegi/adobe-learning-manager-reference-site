@@ -13,6 +13,7 @@ import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
+import { CPENEW } from '../constants';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -90,17 +91,18 @@ export function forceNumberIfDefined(num: number | string | undefined): number |
 }
 export function fixWidgetAttributes(attr?: Attributes): void {
   if (attr) {
-    attr.numCards = forceNumberIfDefined(attr.numCards);
-    attr.numRows = forceNumberIfDefined(attr.numRows);
-    attr.numStrips = forceNumberIfDefined(attr.numStrips);
+    const widgetConfig = getWidgetConfig();
     if (attr.disableLinks === undefined) {
-      attr.disableLinks = GetPrimeDisableLinks();
+      attr.disableLinks = widgetConfig?.disableLinks;
     }
     if (attr.disableSocialWidgetLink === undefined) {
-      attr.disableSocialWidgetLink = GetPrimeDisableSocialWidgetLink();
+      attr.disableSocialWidgetLink = widgetConfig?.disableSocialWidgetLink;
     }
     if (attr.disableLeaderBoardWidgetLink === undefined) {
-      attr.disableLeaderBoardWidgetLink = GetPrimeDisableLeaderBoardWidgetLink();
+      attr.disableLeaderBoardWidgetLink = widgetConfig?.disableLeaderBoardWidgetLink
+    }
+    if (attr.enableAnnouncementRecoUGWLink === undefined) {
+      attr.enableAnnouncementRecoUGWLink = widgetConfig?.enableAnnouncementRecoUGWLink
     }
   }
 }
@@ -636,7 +638,7 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       headerAriaLabel = widget.attributes?.headerAriaLabel || '';
       link = widget.attributes!.link;
       if (
-        account.recommendationAccountType === 'CPENEW' &&
+        account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
         seeAllLink = '';
@@ -721,8 +723,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
 
   layoutConfigObj.widgets.forEach((widgets: any,) => {
     let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };
-    widgets.forEach((widget: any, index: number) => {
+    widgets.forEach((widget: Widget, index: number) => {
+      widget.layoutAttributes = widget.layoutAttributes || {};
+      widget.attributes = widget.attributes || {};
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
+      widget.attributes.disableLinks = getWidgetConfig()?.disableLinks || false;
       widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];
       //if Mobile always show 1 card
       if (isMobile
@@ -924,6 +929,13 @@ export const handleLinkClick = (event: any, link?: string) => {
     SendLinkEvent(link);
   }
 }
+
+export const handleKeyDownEvent = (event: any, link?: string) => {
+  event && event.stopPropagation();
+  if (event.key === "Enter") {
+    handleLinkClick(event, link);
+  }
+}
 export async function getUserId() {
   if (!getALMObject().isPrimeUserLoggedIn()) {
     return;
@@ -931,3 +943,4 @@ export async function getUserId() {
   const userResponse = await getALMUser();
   return userResponse?.user?.id;
 };
+

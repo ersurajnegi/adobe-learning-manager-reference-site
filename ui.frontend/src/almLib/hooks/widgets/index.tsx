@@ -1,2 +1,2 @@
 export * from "./useALMPrimeWidgets";
-export * from "./useAPIPaginator";
+export * from "./usePrimeStrip";

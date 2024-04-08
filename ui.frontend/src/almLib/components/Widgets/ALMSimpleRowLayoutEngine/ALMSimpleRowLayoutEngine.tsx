@@ -1,83 +1,87 @@
 import { useCallback } from "react";
-import { Widget } from "../../../utils/widgets/common";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import React from "react";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
 
 import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
+import { PrimeAccount, PrimeUser } from "../../../models";
 import { ALMSocialLearning } from "../ALMSocialLearningWidget";
 import { ALMLeaderboard } from "../ALMLeaderboard";
+import { ALMCompliance } from "../ALMComplianceWidget";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
   doRefresh: boolean;
   aoiStripCount: any;
-}> = ({ config, doRefresh, aoiStripCount }) => {
+  account: PrimeAccount;
+  user: PrimeUser;
+}> = ({ config, doRefresh, aoiStripCount, account, user }) => {
   const getComponentTemplate = useCallback(
     (widget: Widget) => {
-      switch (widget.widgetRef) {
-        case "com.adobe.captivateprime.masthead":
+      switch (widget.type) {
+        case WidgetTypeNew.MASTHEAD:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD masthead COMPONENT HERE */}
             </div>
           );
 
-        case "com.adobe.captivateprime.lostrip.mylearning":
-        case "com.adobe.captivateprime.lostrip.reco":
-        case "com.adobe.captivateprime.lostrip.adminreco":
-        case "com.adobe.captivateprime.lostrip.mybookmarks":
-        case "com.adobe.captivateprime.lostrip.trending":
-        case "com.adobe.captivateprime.lostrip.myinterest":
+        case WidgetTypeNew.MYLEARNING:
+        case WidgetTypeNew.RECOMMENDATIONS_STRIP:
+        case WidgetTypeNew.ADMIN_RECO:
+        case WidgetTypeNew.BOOKMARKS:
+        case WidgetTypeNew.TRENDING_RECO:
+        case WidgetTypeNew.AOI_RECO:
+        case WidgetTypeNew.DISCOVERY_RECO:
           return (
             <ALMPrimeStrip
               widget={widget}
               doRefresh={doRefresh}
               aoiStripCount={aoiStripCount}
+              account={account}
+              user={user}
             />
           );
 
-        case "com.adobe.captivateprime.calendar":
+        case WidgetTypeNew.CALENDAR:
           return (
             <div className={styles.singleWidgetContainer}>
-              
-              <CalendarWidget widget={widget} doRefresh={doRefresh}></CalendarWidget>
+              <CalendarWidget
+                widget={widget}
+                doRefresh={doRefresh}
+              ></CalendarWidget>
             </div>
           );
-        case "com.adobe.captivateprime.leaderboard":
+        case WidgetTypeNew.GAMIFICATION:
           return (
             <div className={styles.singleWidgetContainer}>
               <ALMLeaderboard widget={widget} doRefresh={doRefresh}></ALMLeaderboard>
             </div>
           );
-        case "com.adobe.captivateprime.social":
+        case WidgetTypeNew.SOCIAL:
           return (
             <div className={styles.singleWidgetContainer}>
-              <ALMSocialLearning widget={widget}/>
+              <ALMSocialLearning widget={widget} />
             </div>
           );
-        case "com.adobe.captivateprime.compliance":
-          return (
-            <div className={styles.singleWidgetContainer}>
-              {/* LOAD COMPLIANCE COMPONENT HERE */}
-            </div>
-          );
-        case "com.adobe.captivateprime.recommendations": {
+        case WidgetTypeNew.COMPLIANCE:
+          return <div className={styles.singleWidgetContainer}>
+            <ALMCompliance widget={widget} doRefresh={doRefresh}/>
+          </div>;
+        case WidgetTypeNew.RECOMMENDATIONS: {
           return (
             <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />
           );
         }
-
-        // case "com.adobe.captivateprime.lostrip.adminreco":
-          //   return <div>lostrip.adminreco</div>;
-        case "com.adobe.captivateprime.footer":
+        case WidgetTypeNew.FOOTER:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD FOOTER COMPONENT HERE */}
             </div>
           );
-        case "com.adobe.captivateprime.lostrip.browsecatalog":
+        case WidgetTypeNew.CATALOG_BROWSER:
           return (
             <div className={styles.singleWidgetContainer}>
               {/* LOAD CATALOG COMPONENT HERE */}

@@ -4,10 +4,12 @@ import { WidgetCEHelperBase } from './base/WidgetCEHelperBase';
 import { GetPrimeObj } from './windowWrapper';
 // import {APIWidgetStore} from './utils/APIStore';
 const storeCache: Record<WidgetType, APIWidgetStore> = <any>{};
-export const WIDGET_HEIGHT = 345;
+export const WIDGET_HEIGHT = 350;
 export const CARD_HEIGHT_UPDATED = 304;
 export const CARD_WIDTH_UPDATED = 308;
 export const CARD_WIDTH_EXCLUDING_PADDING = CARD_WIDTH_UPDATED-20;
+export const DOUBLE_CARD_WIDTH_UPDATED = 616;
+export const DOUBLE_CARD_WIDTH_EXCLUDING_PADDING = DOUBLE_CARD_WIDTH_UPDATED-20;
 export function APIStoreInit(): void {
     GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
 }
@@ -166,7 +168,7 @@ export interface Dimensions {
 
 export interface WidgetLayoutAttributes {
     id?: string;
-    width?: number;
+    width?: string;
     height?: number;
     isFullRow?: boolean;
     // headerEnabled?: boolean;
@@ -176,7 +178,7 @@ export interface WidgetLayoutAttributes {
     leftPadding?: number;
     cardsToShow?: number;
     widthInNumber?: number;
-    parentContainerWidth?: number;
+    parentContainerWidth?: string;
 }
 
 export interface Widget {
@@ -184,7 +186,7 @@ export interface Widget {
     querySelector?: string;
     attributes?: Attributes;
     layoutAttributes?: WidgetLayoutAttributes;
-    type?: WidgetType;
+    type?: WidgetTypeNew;
 }
 
 export interface ExternalConfig {
@@ -233,6 +235,7 @@ export enum PrimeEvent {
     ADD_WIDGETS = 'ADD_WIDGETS',
     CONFIG_LOADED = 'CONFIG_LOADED',
 }
+
 
 export interface IPrimeLayoutEngine {
     doLayout(el: HTMLElement, force: boolean, addLeftPadding: boolean): Dimensions;

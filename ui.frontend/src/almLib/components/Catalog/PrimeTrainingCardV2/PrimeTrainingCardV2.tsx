@@ -12,86 +12,132 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
 import { ProgressBar } from "@adobe/react-spectrum";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
+import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import Cancel from "@spectrum-icons/workflow/Cancel";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import {
+  PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeRecommendations,
+  PrimeUser,
 } from "../../../models/PrimeModels";
-import { JOBAID } from "../../../utils/constants";
 import {
   convertSecondsToTimeText,
   modifyTimeDDMMYY,
 } from "../../../utils/dateTime";
-import { navigateToLogin } from "../../../utils/global";
 import {
   ADD_BUTTON_SVG,
-  CALENDAR_ICON_SVG,
-  SEND_SVG,
+  HEART_IN_CIRCLE,
   SKILLS_SVG,
-  THREE_DOTS_MENU_SVG,
 } from "../../../utils/inline_svg";
-import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import {
   formatMap,
   GetTranslation,
-  GetTranslationReplaced,
+  ReplaceAccountTerminology,
 } from "../../../utils/translationService";
-import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingCardV2.module.css";
 import { useTrainingPage } from "../../../hooks";
 import { useJobAids } from "../../../hooks/useJobAids";
-import { useCanShowRating } from "../../../utils/hooks";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
+import { handleLinkClick } from "../../../utils/widgets/utils";
+import { CPENEW } from "../../../utils/constants";
+import {
+  InvocationType,
+  getExtension,
+} from "../../../utils/native-extensibility";
+import {
+  canStart,
+  checkIRecoOrCPENEWDiscoveryStrip,
+  getActionTextForDisabledLinks,
+  getActiveInstance,
+  isExtensionAllowed,
+  isLinkedinLO,
+} from "./PrimeTrainingCardV2.helper";
+import { getALMConfig, getWidgetConfig } from "../../../utils/global";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
   dontRecommend: "dontRecommend",
 };
 
+const LOADING_TYPE = {
+  saveUnsave: "saveUnsave",
+  enroll: "enroll",
+};
+
+const LEVELS_NAME_MAP: Record<string, string> = {
+  BEGINNER: "beginner",
+  INTERMEDIATE: "intermediate",
+  ADVANCED: "advanced",
+};
+
 const PrimeTrainingCardV2: React.FC<{
+  widget?: Widget;
   training: PrimeLearningObject;
+  account: PrimeAccount;
+  user: PrimeUser;
   guest?: boolean;
   signUpURL?: string;
   almDomain?: string;
-}> = ({ training, guest, signUpURL, almDomain }) => {
-  const {
-    format,
-    type,
-    skillNames,
-    name,
-    description,
-    imageUrl,
-    cardBgStyle,
-    enrollment,
-    cardClickHandler,
-  } = useTrainingCard(training);
+  showProgressBar?: boolean;
+  showDontRecommend?: boolean;
+  showBookmark?: boolean;
+  showSkills?: boolean;
+  showPRLInfo?: boolean;
+  showRating?: boolean;
+  showRecommendedReason?: boolean;
+  showAuthorInfo?: boolean;
+  enableAnnouncementRecoUGWLink?: boolean;
+  recoReason?: any;
+  recoReasonModel?: any;
+  handleAddBookmark?: Function;
+  handleRemoveBookmark?: Function;
+  removeItemFromList?: Function;
+  handleBlockLORecommendation?: Function;
+  handleUnblockLORecommendation?: Function;
+}> = ({
+  widget,
+  training,
+  account,
+  showProgressBar,
+  showDontRecommend,
+  showBookmark,
+  showSkills,
+  showPRLInfo,
+  showRating,
+  showRecommendedReason,
+  showAuthorInfo,
+  enableAnnouncementRecoUGWLink,
+  recoReason,
+  recoReasonModel,
+  handleAddBookmark,
+  handleRemoveBookmark,
+  removeItemFromList,
+  handleBlockLORecommendation,
+  handleUnblockLORecommendation,
+}) => {
+  const { format, skillNames, name, description, cardBgStyle, enrollment } =
+    useTrainingCard(training);
 
-  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } =
-    useTrainingPage(training.id, "", {}, true);
-  const {
-    enroll,
-    unenroll,
-    jobAidAddToListMsg,
-    jobAidRemoveToListMsg,
-    nameClickHandler,
-    isEnrolled,
-  } = useJobAids(
-    training,
-    enrollmentHandler,
-    unEnrollmentHandler,
-    jobAidClickHandler
-  );
   const [undoContainerType, setUndoContainerType] = useState("");
+  const [recommendationList, setRecommendationList] = useState(new Set());
+  const [recommendationListById, setRecommendationListById] = useState(
+    new Map()
+  );
+  const [isEnrollExtensionPresent, setIsEnrollExtensionPresent] =
+    useState(false);
+  const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
+  const [loadingType, setLoadingType] = useState("");
 
-  const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();
-  const ratingsCount = training?.rating?.ratingsCount;
-  const avgRating = training?.rating?.averageRating;
+
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
@@ -121,6 +167,325 @@ const PrimeTrainingCardV2: React.FC<{
         }
       : {};
   }, [enrollment]);
+
+  const actionText = useMemo(() => {
+    if (isEnrollExtensionPresent && !enrollment) {
+      return getActionTextForDisabledLinks(widget!);
+    }
+    if (isLinkedinLO(training) && getWidgetConfig()?.isLoadedInsideApp) {
+      return getActionTextForDisabledLinks(widget!);
+    }
+    return enrollment
+      ? enrollment.progressPercent == 100
+        ? GetTranslation("locard.revisit")
+        : canStart(training, isEnrollExtensionPresent, account)
+        ? GetTranslation("continueCaps")
+        : getActionTextForDisabledLinks(widget!)
+      : canStart(training, isEnrollExtensionPresent, account)
+      ? GetTranslation("locard.start")
+      : getActionTextForDisabledLinks(widget!);
+  }, [enrollment, widget]);
+
+  useEffect(() => {
+    if (
+      widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP ||
+      (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
+        account.recommendationAccountType === CPENEW)
+    ) {
+      let recommendations: PrimeRecommendations[] = [];
+      let parametersList = new Set();
+      if (
+        account.recommendationAccountType === CPENEW &&
+        !account.prlCriteria.enabled
+      ) {
+        return;
+      }
+      const products = training.products || [];
+      const roles = training.roles || [];
+      recommendations = [...products, ...roles];
+      const parametersById = new Map(
+        recommendations.map((recommendation: PrimeRecommendations) => [
+          recommendation.id,
+          recommendation,
+        ])
+      );
+      if (
+        account.recommendationAccountType === CPENEW &&
+        !account.prlCriteria.enabled
+      ) {
+        return;
+      }
+      widget?.attributes?.recommendationConfig?.products?.forEach(
+        (product: { id: any }) => {
+          if (parametersById.has(product.id)) {
+            parametersList.add(product.id);
+          }
+        }
+      );
+      widget?.attributes?.recommendationConfig?.roles?.forEach(
+        (role: { id: any }) => {
+          if (parametersById.has(role.id)) {
+            parametersList.add(role.id);
+          }
+        }
+      );
+      recommendations.forEach((recommendation) => {
+        if (!parametersList.has(recommendation.id)) {
+          parametersList.add(recommendation.id);
+        }
+      });
+
+      setRecommendationList(parametersList);
+      setRecommendationListById(parametersById);
+    }
+  }, [account]);
+
+  useEffect(() => {
+    if (isExtensionAllowed(training, getActiveInstance(training))) {
+      const extension = getExtension(
+        account.extensions,
+        training.extensionOverrides,
+        InvocationType.LEARNER_ENROLL
+      );
+      setIsEnrollExtensionPresent(!!extension);
+    }
+  }, [account, training, enrollment]);
+  const getRatingsTemplate = () => {
+    const rating = training.rating;
+    if (!rating || rating.ratingsCount == 0) {
+      return (
+        <>
+          <span
+            className={styles.notRatedContainer}
+            aria-label={GetTranslation("text.notRated")}
+          >
+            <Asterisk />
+            {GetTranslation("text.nr")}
+          </span>
+        </>
+      );
+    }
+    const ratingsCount = rating.ratingsCount;
+    const avgRating = rating.averageRating;
+
+    return (
+      <div className={styles.ratingsContainer}>
+        {<Star />}
+        <span className={styles.rating}>{avgRating}/5</span> ({ratingsCount})
+      </div>
+    );
+  };
+
+  const getRecoReasonTemplate = () => {
+    if (
+      widget?.type === WidgetTypeNew.CATALOG ||
+      widget?.type === WidgetTypeNew.SEARCH ||
+      widget?.type === WidgetTypeNew.BOOKMARKS
+    ) {
+      return "";
+    }
+
+    if (widget?.type === WidgetTypeNew.ADMIN_RECO) {
+      if (recoReasonModel && enableAnnouncementRecoUGWLink) {
+        const label = recoReasonModel[0].template.replace(
+          new RegExp("{{group_name}}"),
+          ""
+        );
+        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${
+          recoReasonModel[0].modelId
+        }`;
+        return (
+          <div className={styles.recoContainer}>
+            <span className={styles.recoReason}>
+              {label}
+              <a
+                className={styles.recoReasonGroupLink}
+                href="#"
+                data-reflink={link}
+                title={recoReasonModel[0].modelValues.group_name}
+                onClick={(event: any) => {
+                  handleLinkClick(event, link);
+                }}
+              >
+                {recoReasonModel[0].modelValues.group_name}
+              </a>
+            </span>
+          </div>
+        );
+      } else if (recoReason && !enableAnnouncementRecoUGWLink) {
+        return (
+          <div className={styles.recoContainer}>
+            <span className={styles.recoReason}>
+              {ReplaceAccountTerminology(recoReason[0])}
+            </span>
+          </div>
+        );
+      } else {
+        return null;
+      }
+    }
+    return (
+      recoReason && (
+        <div className={styles.recoContainer}>
+          <span className={styles.recoReason}>
+            {ReplaceAccountTerminology(recoReason[0])}
+          </span>
+        </div>
+      )
+    );
+  };
+  const getSkillsOrPRLTemplate = () => {
+    if (showSkills && !showPRLInfo) {
+      return (
+        <>
+          {SKILLS_SVG()}
+          <span className={styles.skillName}>{skillNames}</span>
+        </>
+      );
+    }
+    if (showPRLInfo && !showSkills) {
+      if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+        const [firstParameterId] = recommendationList;
+        if (
+          account.recommendationAccountType === CPENEW &&
+          !account.prlCriteria.enabled
+        ) {
+          return (
+            <>
+              {SKILLS_SVG()}
+              <span className={styles.skillName}>{skillNames}</span>
+            </>
+          );
+        } else {
+          if (recommendationList.size == 0) {
+            return "";
+          }
+          return (
+            <>
+              {HEART_IN_CIRCLE()}
+              <span className={styles.skillName}>
+                {recommendationListById.get(firstParameterId)?.name}
+              </span>
+            </>
+          );
+        }
+      }
+      return null;
+    }
+  };
+  const getMatchingParametersTemplate = () => {
+    if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+      //if there is norecommendation and prl is enabled
+      if (recommendationList.size == 0 && account.prlCriteria.enabled) {
+        return null;
+      }
+      if (recommendationList.size == 0 && !account.prlCriteria.enabled) {
+        return (
+          <>
+            <h4 className={styles.matchingParamsHeader}>
+              {GetTranslation("text.matchingParameters")}
+            </h4>
+            <p className={styles.matchingParams}>{skillNames}</p>
+          </>
+        );
+      }
+      const formatedParameterList: string[] = [];
+      recommendationList.forEach((id) => {
+        const parameter: PrimeRecommendations | undefined =
+          recommendationListById.get(id);
+        const level = parameter?.levels?.[0];
+        if (level) {
+          return formatedParameterList.push(
+            `${parameter?.name} (${GetTranslation(LEVELS_NAME_MAP[level])})`
+          );
+        }
+        return formatedParameterList.push(`${parameter?.name}`);
+      });
+      return (
+        <>
+          <h4 className={styles.matchingParamsHeader}>
+            {GetTranslation("text.matchingParameters")}
+          </h4>
+          <p className={styles.matchingParams}>
+            {formatedParameterList.join(", ")}
+          </p>
+        </>
+      );
+    }
+    return null;
+  };
+  const getEnrollIconTemplate = () => {
+    return (
+      !enrollment && <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
+    );
+  };
+
+  const addBookmarkHandler = async (isUndo: boolean) => {
+    if (isUndo && unsaveUndoTimeout) {
+      clearTimeout(unsaveUndoTimeout);
+    }
+    const loId = training.id;
+    setLoadingType(LOADING_TYPE.saveUnsave);
+    try {
+      handleAddBookmark && (await handleAddBookmark(loId));
+      if (isUndo) {
+        setUndoContainerType("");
+      } else {
+        training.isBookmarked = true;
+      }
+    } catch {
+      //NEGI: need to show snackbar
+      if (isUndo) {
+        // Snackbar.open('Failed to undo saved course', {duration: 2000});
+      } else {
+        // Snackbar.open('Failed to save course', {duration: 2000});
+      }
+    } finally {
+      setUnsaveUndoTimeout(null);
+      setLoadingType("");
+    }
+  };
+  const removeBookmarkHandler = async () => {
+    const loId = training.id;
+    try {
+      setLoadingType(LOADING_TYPE.saveUnsave);
+      handleRemoveBookmark && (await handleRemoveBookmark(loId));
+      setUndoContainerType(UNDO_ACTIONS.unSaved);
+      let timeout = setTimeout(() => {
+        if (widget?.type === WidgetTypeNew.BOOKMARKS) {
+          removeItemFromList && removeItemFromList(training.id);
+        } else {
+          setUndoContainerType("");
+        }
+      }, 3000);
+      setUnsaveUndoTimeout(timeout);
+    } catch {
+      // Snackbar.open(GetTranslation("savedcourse.remove.failed"), {
+      //   duration: 2000,
+      // });
+    }
+    setLoadingType("");
+  };
+
+  const blockLORecommendationHandler = async () => {
+    try {
+      handleBlockLORecommendation &&
+        (await handleBlockLORecommendation(training.id));
+      setUndoContainerType(UNDO_ACTIONS.dontRecommend);
+    } catch {
+      // Snackbar.open("Failed please try again", { duration: 2000 });
+    }
+  };
+  const unblockLORecommendationHandler = async () => {
+    try {
+      handleUnblockLORecommendation &&
+        (await handleUnblockLORecommendation(training.id));
+      setUndoContainerType("");
+    } catch {
+      // Snackbar.open("Failed please try again", { duration: 2000 });
+    }
+  };
+
   return (
     <div className={styles.card}>
       <div
@@ -129,48 +494,47 @@ const PrimeTrainingCardV2: React.FC<{
       >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
           <div className={styles.loFormat}>{fomatLabel}</div>
-          {!enrollment?.id && (
-            <div className={styles.actionIcon}>{ADD_BUTTON_SVG()}</div>
-          )}
+          {getEnrollIconTemplate()}
           <div
-            className={`${styles.duration}  ${
-              enrollment?.id ? styles.enrolled : ""
+            className={`${styles.duration} ${
+              showProgressBar ? styles.enrolled : ""
             }`}
           >
             {convertSecondsToTimeText(training.duration)}
           </div>
-          {enrollment?.id && (
+          {showProgressBar && (
             <ProgressBar
               showValueLabel={false}
               value={enrollment.progressPercent}
               UNSAFE_className={styles.progressBar}
             />
           )}
-          <div className={styles.imageFlipContainer}>
-            {/* Matching Parameters starts */}
-            {/* <h4 className={styles.matchingParamsHeader}>Matching Parameters</h4>
-            <p className={styles.matchingParams}>
-              Adobe Acrobat, Automation Engineer (Beginner) Adobe Acrobat,
-              Automation Engineer (Beginner)
-            </p> */}
-            {/* Matching Parameters ends */}
+        </div>
+        <div className={styles.imageFlipContainer}>
+          {/* Matching Parameters starts */}
+          {showPRLInfo && getMatchingParametersTemplate()}
+          {getEnrollIconTemplate()}
+          {/* Matching Parameters ends */}
 
-            {/* Description Starts */}
-            <p className={`${styles.description}`}>
-              {/* ${styles.descriptionWithParam */}
-              {description}
+          {/* Description Starts */}
+          <p
+            className={`${styles.description} ${
+              showPRLInfo ? styles.descriptionWithParams : ""
+            }`}
+          >
+            {/* ${styles.descriptionWithParam */}
+            {description}
+          </p>
+          {/* Description Ends */}
+
+          {/* Due/Published Date Starts */}
+          {dueDateorPublishedDate?.translationKey && (
+            <p className={styles.dateText}>
+              {formatMessage({ id: dueDateorPublishedDate?.translationKey })}
+              <span>{dueDateorPublishedDate?.value}</span>
             </p>
-            {/* Description Ends */}
-
-            {/* Due/Published Date Starts */}
-            {dueDateorPublishedDate?.translationKey && (
-              <p className={styles.dateText}>
-                {formatMessage({ id: dueDateorPublishedDate?.translationKey })}
-                <span>{dueDateorPublishedDate?.value}</span>
-              </p>
-            )}
-            {/* Due/Published Date Ends */}
-          </div>
+          )}
+          {/* Due/Published Date Ends */}
         </div>
       </div>
       <div
@@ -179,61 +543,86 @@ const PrimeTrainingCardV2: React.FC<{
       >
         {/* SKILLS Row starts */}
         <div className={styles.skillsContainer}>
-          <div className={styles.skills}>
-            {SKILLS_SVG()}
-            <span className={styles.skillName}>{skillNames}</span>
-          </div>
-          <div className={styles.ratingsContainer}>
-            {<Star />}
-            <span className={styles.rating}>4.2/5</span> (500)
-          </div>
+          <div className={styles.skills}>{getSkillsOrPRLTemplate()}</div>
+          {showRating && getRatingsTemplate()}
         </div>
         {/* SKILLS Row ENDS */}
 
         {/* Title Row Starts */}
         <div className={styles.titleContainer}>
-          <h2 className={styles.title}>{name}</h2>
-          <div className={styles.saveUnsaveContainer}>
-            {training.isBookmarked ? (
-              <span>
-                <BookmarkSingle />
-              </span>
-            ) : (
-              <span>
-                <BookmarkSingleOutline />
-              </span>
-            )}
-          </div>
+          <a
+            tabIndex={widget?.attributes?.disableLinks ? -1 : 0}
+            id="title"
+            href="javascript:void(0)"
+            className={styles.title}
+            data-automationid="title"
+          >
+            {name}
+          </a>
+          {showBookmark && (
+            <div className={styles.saveUnsaveContainer}>
+              {loadingType === LOADING_TYPE.saveUnsave && (
+                <span
+                  id="loader"
+                  data-automationid="loader"
+                  className={styles.loader}
+                ></span>
+              )}
+              {training.isBookmarked ? (
+                <button
+                  className={`${styles.saveUnsaveButton} ${
+                    loadingType ? styles.hidden : ""
+                  }`}
+                  onClick={removeBookmarkHandler}
+                >
+                  <BookmarkSingle />
+                </button>
+              ) : (
+                <button
+                  className={`${styles.saveUnsaveButton} ${
+                    loadingType ? styles.hidden : ""
+                  }`}
+                  onClick={() => addBookmarkHandler(false)}
+                >
+                  <BookmarkSingleOutline />
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {/* Title Row Ends */}
         {/* Author Row Starts */}
-        <div className={styles.authorContainer}>
-          <span className={styles.authorName}>
-            {formatMessage(
-              {
-                id: "alm.card.by.author",
-              },
-              { 0: training.authorNames?.join(",") }
-            )}
-          </span>
-        </div>
+        {showAuthorInfo && training.authorNames.length && (
+          <div className={styles.authorContainer}>
+            <span className={styles.authorName}>
+              {formatMessage(
+                {
+                  id: "alm.card.by.author",
+                },
+                { 0: training.authorNames[0] }
+              )}
+            </span>
+          </div>
+        )}
         {/* Author Row Ends */}
         {/* Recommend reason row starts */}
-        <div className={styles.recoContainer}>
-          <span className={styles.recoReason}>
-            Recommended for your designation
-          </span>
-        </div>
+        {showRecommendedReason && getRecoReasonTemplate()}
         {/* Recommend reason row ends */}
         {/* Action Button starts */}
-        <div className={styles.actionContainer}>
-          <button className={styles.actionButton}>Start</button>
-          <button
-            className={styles.actionDontRecommend}
-            onClick={() => setUndoContainerType(UNDO_ACTIONS.unSaved)}
-          >
-            <Cancel />
-          </button>
+        <div
+          className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+        >
+          {actionText && (
+            <button className={styles.actionButton}>{actionText}</button>
+          )}
+          {showDontRecommend && (
+            <button
+              className={styles.actionDontRecommend}
+              onClick={blockLORecommendationHandler}
+            >
+              <Cancel />
+            </button>
+          )}
         </div>
         {/* Action Button ends */}
       </div>
@@ -265,7 +654,11 @@ const PrimeTrainingCardV2: React.FC<{
             <a
               className={styles.undo}
               tabIndex={0}
-              onClick={() => setUndoContainerType("")}
+              onClick={() => {
+                undoContainerType === UNDO_ACTIONS.dontRecommend
+                  ? unblockLORecommendationHandler()
+                  : addBookmarkHandler(true);
+              }}
             >
               {formatMessage({ id: "action.undo" })}
             </a>

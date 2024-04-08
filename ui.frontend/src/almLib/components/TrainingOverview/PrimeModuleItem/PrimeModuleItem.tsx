@@ -624,7 +624,7 @@ const PrimeModuleItem: React.FC<{
                   id: "alm.overview.approved.label",
                   defaultMessage: "Submission Approved",
                 })}
-                :{" "}
+                {submissionUrl ? " : " : ""}
               </span>
 
               {fileNotAccessibleHtml}

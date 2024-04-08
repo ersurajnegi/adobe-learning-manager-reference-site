@@ -251,7 +251,7 @@ function scrollToTopOfDetailView(selector: string) {
 
 const emptyCompliance = (emptyMessage: string) => {
   return (
-    <div className={styles.complianceEmptyBody} data-automationid="complianceEmptyState">
+    <div className={styles.complianceEmptyBody} data-automationid="compliance-empty-state">
       <div>{COMPLIANCE_EMPTY_STATE()}</div>
       <div className={styles.complianceEmptyBodyString}>{emptyMessage}</div>
     </div>
@@ -356,7 +356,7 @@ function generateDetailView() {
         <div className={styles.courseDetails}>
           <h3
             className={`${styles.loName} ${styles.cpwOverflowEllipsis} loLink`}
-            data-automationid="loName"
+            data-automationid="lo-name"
             onClick={() => handleClickOnSessions(enrollment)}
             onKeyDown={(event: any) => {
               if (event.key === 'Enter') {
@@ -373,7 +373,7 @@ function generateDetailView() {
 
         <div
           className={`${styles.cpwOverflowEllipsis} ${styles.courseDetails}`}
-          data-automationid="enrollmentSource"
+          data-automationid="enrollment-source"
         >
           <span className="enrollmentSource" title={enrollmentSourceString}
             >{GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot; {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}</span>
@@ -381,7 +381,7 @@ function generateDetailView() {
 
         <div
           className={`${styles.courseDetails} ${styles.dueDateContainer}`}
-          data-automationid="dueDateContainer"
+          data-automationid="dueDate-container"
         >
           <span className={styles.enrollmentDueDate}
             >
@@ -409,7 +409,7 @@ const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
   return (
     <div
       className={styles.cpwProgressBar}
-      data-automationid="cpwProgressBar"
+      data-automationid="cpw-progress-bar"
       aria-label={GetTranslationReplaced(
         'progessPercent',
         enrollment.progressPercent ? enrollment.progressPercent.toString() : '0'
@@ -520,11 +520,11 @@ function renderMoreEnrollmentsState() {
     : ``;
 
   return(
-  <div className={styles.complianceMoreEnrollments} data-automationid="viewMoreEnrollments">
+  <div className={styles.complianceMoreEnrollments} data-automationid="view-more-enrollments">
     <div className={styles.complianceMoreEnrollmentsIcon}>
       {COMPLIANCE_MORE_ENROLLMENTS()}
     </div>
-    <div className={styles.complianceMoreEnrollmentsString} data-automationid="complianceMoreEnrollmentsString">
+    <div className={styles.complianceMoreEnrollmentsString} data-automationid="compliance-more-enrollments-string">
       <p className={styles.cpwOverflowEllipsis}>{GetTranslationsReplaced(
       'cpw.more.enrollments.message',
         {
@@ -535,7 +535,7 @@ function renderMoreEnrollmentsState() {
     </div>
     <button className={`${styles.myLearning} loLink`} onClick={
       loadMyLearningPage
-    } tabIndex={0} data-automationid="myLearningButton">{GetTranslation('cpw.view.all.enrollments', true)}</button>
+    } tabIndex={0} data-automationid="my-learning-button">{GetTranslation('cpw.view.all.enrollments', true)}</button>
   </div>
   );
 }
@@ -709,7 +709,7 @@ function renderComplianceDonut() {
   width="280"
   height="225"
   aria-label="Donut chart indicating enrollments with deadline"
-  data-automationid="complianceDonut"
+  data-automationid="compliance-donut"
 >
   <g transform="translate(145,112.5)">{
   emptyComplianceState
@@ -802,18 +802,18 @@ function renderComplianceView(containerWidth: number) {
     <div 
       className={styles.complianceContainer} 
       style={{width: `${containerWidth}px`, height: `${cardHeight}px`}}
-      data-automationid="complianceDonutCard" >
+      data-automationid="compliance-donut-container" >
       {isEnrollmentsOverLimit == ''
         ? ''
         : isEnrollmentsOverLimit == 'true'
         ? renderMoreEnrollmentsState()
-        : (<><div className={styles.complianceDonut} data-automationid="complianceDonut">
+        : (<><div className={styles.complianceDonut} data-automationid="compliance-donut">
             {renderedSVG}</div>
 
-            <div className={styles.complianceButtons} data-automationid="complianceButtons">
+            <div className={styles.complianceButtons} data-automationid="compliance-buttons">
               <button
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
-                data-automationid={`${ALL_DEADLINES}_button`}
+                data-automationid={`${ALL_DEADLINES}-button`}
               >
                 <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced('cpw.all.message', {
@@ -828,7 +828,7 @@ function renderComplianceView(containerWidth: number) {
               <button
                 onClick={(e: any) => showDetailView(e, OVERDUE, false)}
                 title={GetTranslation('cpw.overdue.legend.tooltip', true)}
-                data-automationid={`${OVERDUE}_button`}
+                data-automationid={`${OVERDUE}-button`}
               >
                 <span
                   className={styles.complianceOptionIcon}
@@ -846,7 +846,7 @@ function renderComplianceView(containerWidth: number) {
               <button
                 onClick={(e: any) => showDetailView(e, UPCOMING, false)}
                 title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
-                data-automationid={`${UPCOMING}_button`}
+                data-automationid={`${UPCOMING}-button`}
               >
                 <span
                   className={styles.complianceOptionIcon}
@@ -864,7 +864,7 @@ function renderComplianceView(containerWidth: number) {
               <button
                 onClick={(e: any) => showDetailView(e, ONTRACK, false)}
                 title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
-                data-automationid={`${ONTRACK}_button`}
+                data-automationid={`${ONTRACK}-button`}
               >
                 <span
                   className={styles.complianceOptionIcon}
@@ -906,7 +906,7 @@ function renderSessionsListView(containerWidth: number) {
     <div
       className={`complianceDetailContainer ${styles.complianceDetailContainer}`}
       style={{height: `${cardHeight}px`}}
-      data-automationid="enrollmentsDetailCard"
+      data-automationid="enrollments-detail-card"
     >
       <div 
         className={styles.complianceDetailHeader}
@@ -917,14 +917,14 @@ function renderSessionsListView(containerWidth: number) {
               className={`${styles.cpwLoLink} loLink cpwLoLink`}
               onClick={handleSessionsListBack}
               aria-label="Back button"
-              data-automationid="detailCardBackButton"
+              data-automationid="detail-card-backButton"
             >
               <div className={styles.complianceLeftArrow}></div>
             </button>)
           : ''}
         <div 
           className={`${styles.complianceDetailHeaderTitle} loLink`}
-          data-automationid="categoryCount">
+          data-automationid="category-count">
           {enrollmentMessage}
         </div>
       </div>
@@ -932,7 +932,7 @@ function renderSessionsListView(containerWidth: number) {
            style={{width: `${contentWidth}px`}}
            role="list" 
            onScroll={handleScroll}
-           data-automationid="enrollmentList">
+           data-automationid="enrollment-list">
         {detailViewTemplate}
       </div>
     </div>
@@ -956,7 +956,7 @@ function renderSingleViewCompliance() {
       role="application"
       aria-labelledby="id-compliance-header-title"
       style={{width: `${totalWidgetWidth}px`, height: `${cardHeight}px`}}
-      data-automationid="complianceCard"
+      data-automationid="compliance-card"
     >
       {viewToRender}
     </section>
@@ -981,7 +981,7 @@ function renderDoubleViewCompliance() {
       role="complementary"
       aria-labelledby="id-compliance-header-title"
       style={{width: `${totalWidgetWidth}px`, height: `${cardHeight}px`}}
-      data-automationid="complianceCard"
+      data-automationid="compliance-card"
     >
       {viewToRender}
     </section>
@@ -993,10 +993,10 @@ function renderDoubleViewCompliance() {
       <ALMErrorBoundary>
         <div className={styles.complianceParentContainer}
             style={{width:`${totalWidgetWidth}px`, height:`${WIDGET_HEIGHT}px`}}
-            data-automationid="complianceWidgetContainer">
+            data-automationid="compliance-widget-container">
         <h2
           className={styles.complianceContainerHeader}
-          data-automationid="primelxp-complianceHeader"
+          data-automationid="compliance-header"
           aria-labelledby={GetTranslation('cpw.detail.header', true)}
           role="heading"
         >

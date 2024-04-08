@@ -64,7 +64,6 @@ governing permissions and limitations under the License.
   
   .posts {
     border-radius: 8px;
-    background: var(--prime-color-white);
     position: relative;
     height: 100%;
   }

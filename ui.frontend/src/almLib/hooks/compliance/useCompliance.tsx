@@ -23,7 +23,7 @@ const COMPLIANCE_VIEWS = {
 };
 
 const COMPLIANCE_COLORS = {
-  OVERDUE: '#EA3829',
+  OVERDUE: '#F75C46',
   UPCOMING: '#F8D904',
   ONTRACK: '#147AF3',
 };
@@ -49,7 +49,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
   const [isEnrollmentsOverLimit,setIsEnrollmentsOverLimit] =useState('');
-  const [noOfCards,setNoOfCards] =useState(defaultCardsToShow);
+  const [noOfCards,setNoOfCards] =useState(widget.layoutAttributes?.cardsToShow || defaultCardsToShow);
 
   const [allEnrollmentsData, setAllEnrollmentsData] = useState<PrimeComplianceData>({
     name: ALL_DEADLINES,

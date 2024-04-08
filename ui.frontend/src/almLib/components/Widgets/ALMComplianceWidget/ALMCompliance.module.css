@@ -34,8 +34,8 @@ governing permissions and limitations under the License.
 
 .empty_donut{
   fill:var(--prime-color-neutral-3);
-  /* stroke: #6d6d6d;
-  stroke-width: 0.6; */
+  stroke: var(--prime-color-neutral-1);
+  stroke-width: 0.6;
 }
 .compliance_empty_body {
   display: flex;
@@ -121,7 +121,6 @@ governing permissions and limitations under the License.
   flex-direction: column;
   justify-content: space-between;
   font-size: var(--prime-font-size-12);
-  gap:10px;
 }
 
 .compliance_detail_container {
@@ -135,11 +134,16 @@ governing permissions and limitations under the License.
   gap:8px;
 }
 
-.cpw_separator {
+.cards_separator {
   height: calc(100% - 30px);
   position: relative;
   margin-left: 10px;
   margin-right: 6px;
+  border: 1px solid var(--prime-color-neutral-3);
+}
+
+.categories_divider{
+  width: 256px;
   border: 1px solid var(--prime-color-neutral-3);
 }
 
@@ -163,7 +167,7 @@ governing permissions and limitations under the License.
 
 .compliance_buttons {
   height: 139px;
-  padding-bottom: 16px;
+  padding: 0px 6px 16px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -175,15 +179,9 @@ governing permissions and limitations under the License.
   background: none;
   cursor: pointer;
   display: flex;
-  padding: 4px 10px;
+  padding: 4px 0px;
   align-items: center;
-  margin: 0px 10px;
   border-radius: 5px;
-}
-
-/* navya - remove hover */
-.compliance_buttons button:hover {
-  background: #ECECEC 0% 0% no-repeat padding-box;
 }
 
 .compliance_button_text {
@@ -199,7 +197,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-body);
 }
 
-.selected {
+.selectedCategoryStyle {
   font-weight: bold;
 }
 
@@ -231,6 +229,11 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 
+.donut_legends{
+  stroke: var(--prime-color-neutral-2);
+  stroke-width: 0.5;
+}
+
 .compliance_detail_body {
   overflow-y: hidden;
   flex-grow: 1;
@@ -249,21 +252,6 @@ governing permissions and limitations under the License.
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
 }
-
-.compliance_detail_body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-
-/* To do in later cycles */
-/* .compliance_detail_body_gradient{
-    height: 40px;
-    left: 0px;
-    bottom: 0px;
-    right: 0px;
-    position: absolute;
-    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1) 80%);
-} */
 
 .cpw_lo_detail {
   display: flex;
@@ -386,6 +374,7 @@ governing permissions and limitations under the License.
 
 .cpw_lo_link {
   padding-right: 3px;
+  padding-left: 0px;
   border: 0;
   background: none;
   display: flex;
@@ -397,10 +386,4 @@ governing permissions and limitations under the License.
 }
 .smooth-transition {
   transition: transform 0.5s ease;
-}
-
-.compliance_divider{
-  width: 256px;
-  stroke: var(--prime-color-neutral-3); 
-  stroke-width: 1px;
 }

@@ -115,7 +115,7 @@ const ALMSocialLearning: React.FC<{
                   ? post.createdBy.name
                   : GetTranslation('user.name.anonymous');
               return <a
-                href="javascript:void(0)"
+                href="#"
                 className={styles.postContainer}
                 key={index}
                 id={index.toString()}

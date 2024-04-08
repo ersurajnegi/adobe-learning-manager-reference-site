@@ -104,8 +104,25 @@ const ALMSkillComponent = () => {
     }
   }, [skills]);
 
+  const highlightAllSelectedSkills = () => {
+    selectedInterest.forEach((interest) => {
+      const index = (skillsRef.current as any).findIndex(
+        (element: any) => element.id === `skill-${interest}`
+      );
+      if (index > -1) {
+        highlightSelectedSkill(index);
+      }
+    });
+  };
+
   useEffect(() => {
-    if (isExternalTab()) {
+    highlightAllSelectedSkills();
+  }, [filteredSkills]);
+
+  useEffect(() => {
+    if (isInternalTab()) {
+      highlightAllSelectedSkills();
+    } else {
       clearSkillRefs();
     }
   }, [selectedTab]);
@@ -374,14 +391,6 @@ const ALMSkillComponent = () => {
     if (ref && !skillsRef.current.includes(ref)) {
       skillsRef.current.push(ref);
     }
-    selectedInterest.forEach((interest) => {
-      const index = (skillsRef.current as any).findIndex(
-        (element: any) => element.id === `skill-${interest}`
-      );
-      if (index > -1) {
-        highlightSelectedSkill(index);
-      }
-    });
   };
 
   const getViewModeSection = () => {

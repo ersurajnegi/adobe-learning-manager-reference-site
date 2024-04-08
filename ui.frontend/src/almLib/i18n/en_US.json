@@ -781,5 +781,8 @@
   "alm.related.Los": "Related |||COURSE|||",
   "social.explore.message1": "Connect with your peers and share your views",
   "social.explore.message2": "Explore ||SOCIAL|| Learning",
-  "alm.related.lo.skills": "|||SKILL|||: "
+  "alm.related.lo.skills": "|||SKILL|||: ",
+  "alm.lo.recommended.for": "Recommended for",
+  "alm.lo.products": "|||PRODUCT|||",
+  "alm.lo.roles": "|||ROLE||| (Level)"
 }

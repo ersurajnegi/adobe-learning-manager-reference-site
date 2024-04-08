@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
 import { useCallback, useState } from "react";
-import { useIntl } from "react-intl";
 
 import {
   AOI_VIEW_TYPE_CONSOLIDATED,
@@ -23,7 +22,6 @@ import {
 import {
   JsonApiResponse,
   PrimeLearningObject,
-  PrimeLearningObjectInstanceEnrollment,
   PrimeRecommendations,
 } from "../../models";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
@@ -396,7 +394,7 @@ export const usePrimeStrip = (
           return { ...prevState, learningObjectList: items };
         });
       } catch {
-        return new Error();
+        throw new Error();
       }
     },
     [learningObjectList.length]
@@ -405,7 +403,7 @@ export const usePrimeStrip = (
   const removeBookmarkHandler = useCallback(
     async (loId: string) => {
       try {
-        await RestAdapter.post({
+        await RestAdapter.delete({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
@@ -416,7 +414,7 @@ export const usePrimeStrip = (
           return { ...prevState, learningObjectList: items };
         });
       } catch {
-        return new Error();
+        throw new Error();
       }
     },
     [learningObjectList.length]
@@ -445,7 +443,7 @@ export const usePrimeStrip = (
         method: "POST",
       });
     } catch {
-      return new Error();
+      throw new Error();
     }
   };
   const unblockLORecommendationHandler = async (loId: string) => {
@@ -457,7 +455,7 @@ export const usePrimeStrip = (
         method: "DELETE",
       });
     } catch {
-      return new Error();
+      throw new Error();
     }
   };
 
@@ -478,7 +476,7 @@ export const usePrimeStrip = (
       });
       return response!;
     } catch (error) {
-      return new Error();
+      throw new Error();
     }
   };
 
@@ -492,7 +490,7 @@ export const usePrimeStrip = (
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error) {
-        return new Error();
+        throw new Error();
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

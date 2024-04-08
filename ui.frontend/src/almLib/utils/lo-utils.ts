@@ -1,7 +1,7 @@
 import { JsonApiResponse, PrimeLearningObject } from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
-import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID } from "./constants";
+import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID, OTHER } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 
@@ -10,7 +10,7 @@ export const enrollTraining = async (
     loInstanceId: string,
     headers = {}
 ): Promise<JsonApiResponse | undefined> => {
-    let queryParam: QueryParams = {
+    const queryParam: QueryParams = {
         loId,
         loInstanceId,
     };
@@ -22,7 +22,7 @@ export const enrollTraining = async (
 
 
 export const getTraining = async (loId: string): Promise<PrimeLearningObject | undefined> => {
-    let queryParam: QueryParams = {
+    const queryParam: QueryParams = {
         loId,
         include: DEFAULT_INCLUDE_LO_OVERVIEW,
         useCache: true,
@@ -45,7 +45,7 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
         });
         const parsedResponse = JsonApiParse(response);
         const resource = parsedResponse?.learningObject?.instances[0]?.loResources[0]?.resources[0];
-        if (resource.contentType == 'OTHER') {
+        if (resource.contentType === OTHER) {
             return resource.location;
         }
         return '';

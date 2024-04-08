@@ -51,15 +51,20 @@ governing permissions and limitations under the License.
   position: absolute;
   top: 8px;
   right: 8px;
-  height: 18px;
-  width: 18px;
-  fill: var(--prime-color-white);
+  height: 22px;
+  width: 22px;
   z-index: 2;
   visibility: visible;
   background-color: transparent;
   padding: 0;
   border-color: transparent;
-  border-radius: 0;
+  border-radius: 50%;
+  border: 2px solid var(--prime-color-white);
+  background-color: var(--prime-color-white);
+}
+.actionIcon.enrolled{
+  background: transparent;
+  border-color: transparent;
 }
 .actionIcon svg{
   width: 18px;
@@ -178,18 +183,19 @@ governing permissions and limitations under the License.
 .lower{
   /* display: flex; */
   width: 100%;
-  height: 145px;
+  height: 144px;
   padding-top: 5px;
   position: relative;
 }
 .skillsContainer{
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   height: 18px;
   width: 100%;
-  justify-content: space-between;
 }
 .skills{
-  width: 70%;
+  width: 209px;
 }
 .skills svg{
   width: 16px;
@@ -253,6 +259,7 @@ governing permissions and limitations under the License.
 .titleContainer{
   display: flex;
   justify-content: space-between;
+  max-height: 42px;
 }
 .title{
   margin: 0;
@@ -262,7 +269,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   font-size: var(--prime-font-size-16);
   font-weight: var(--prime-font-weight-700);
-  line-height: 22px;
+  line-height: 20.8px;
   width: 256px;
   white-space: break-spaces;
   color: var(--prime-color-black);
@@ -272,8 +279,9 @@ governing permissions and limitations under the License.
   cursor: default;
 }
 .saveUnsaveContainer{
-  padding-top: 6px;
+  top: 4px;
   align-self: flex-start;
+  position: relative;
 }
 .saveUnsaveButton{
   padding: 2px 0 0 0;
@@ -294,7 +302,7 @@ governing permissions and limitations under the License.
 .authorName{
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
-  line-height: 17.53px;
+  line-height: 18.2px;
   color: var(--prime-color-neutral-1);
   white-space: nowrap;
   overflow: hidden;
@@ -474,13 +482,35 @@ governing permissions and limitations under the License.
   border: 3px solid var(--prime-color-white);
   border-radius: 50%;
   border-top: 3px solid var(--prime-color-primary);
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
   float: right;
   -webkit-animation: lo-card-spin 1s linear infinite;
   animation: lo-card-spin 1s linear infinite;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+.smallLoader{
+  width: 18px;
+  height: 18px;
+  top: 0;
 }
 
+.buttonTransparent{
+  height: 20px;
+  opacity: 0px;
+  width: 100%;
+  color: var(--prime-color-primary);
+  line-height: 17.53px;
+  background: var(--prime-color-white);
+  border: none;
+  padding: 0;
+}
+.saveUnsaveContainer .loader{
+  right: 0;
+}
 @-webkit-keyframes lo-card-spin {
   0% {
     -webkit-transform: rotate(0deg);

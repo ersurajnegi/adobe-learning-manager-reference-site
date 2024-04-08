@@ -895,34 +895,19 @@ export function Warning_ICON() {
 export function CARD_LOADING_SVG() {
   return (
     <svg
-      width="284px"
-      height="304px"
-      viewBox="0 0 100 110"
+      width="288"
+      height="304"
+      viewBox="0 0 288 304"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <defs>
-        <rect id="a" x="1" y="1" width="100" height="115" rx="3.648" />
-      </defs>
-      <g fill="none" fillRule="evenodd">
-        <g transform="translate(1 -1)">
-          <use fill="#000" filter="url(#filter-2)" />
-          <use fill="#FFF" />
-        </g>
-        <path
-          d="M77.696 76.304a1.824 1.824 0 01.15 3.642l-.15.006H9.6a1.824 1.824 0 01-.15-3.642l.15-.006h68.096zM43.8 103.4a1.824 1.824 0 01.15 3.642l-.15.006H9.448a1.824 1.824 0 01-.15-3.642l.15-.006H43.8z"
-          fill="#D9D9D9"
-          fillRule="nonzero"
-        />
-        <path
-          d="M43.952 86.336a1.824 1.824 0 01.15 3.642l-.15.006H9.6a1.824 1.824 0 01-.15-3.642l.15-.006h34.352zm41.192 0a1.824 1.824 0 01.15 3.642l-.15.006H50.792a1.824 1.824 0 01-.15-3.642l.15-.006h34.352z"
-          fill="#F0F0F0"
-          fillRule="nonzero"
-        />
-        <path
-          d="M7.65 2h87.7A3.65 3.65 0 0199 5.65V63H4V5.65A3.65 3.65 0 017.65 2z"
-          fill="#EDEDED"
-        />
-      </g>
+      <rect width="288" height="154" rx="10" fill="#EEEEEE" />
+      <rect y="164" width="160" height="10" rx="5" fill="#EEEEEE" />
+      <rect y="186" width="288" height="10" rx="5" fill="#D9D9D9" />
+      <rect y="208" width="208" height="10" rx="5" fill="#D9D9D9" />
+      <rect y="230" width="160" height="10" rx="5" fill="#EEEEEE" />
+      <rect y="254" width="288" height="32" rx="16" fill="#EEEEEE" />
+      <rect x="246" y="164" width="42" height="10" rx="5" fill="#EEEEEE" />
     </svg>
   );
 }

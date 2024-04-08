@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CARD_HEIGHT_UPDATED,
   CARD_WIDTH_UPDATED,
@@ -121,6 +121,7 @@ const ALMPrimeStrip: React.FC<{
     removeItemFromList,
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
+    enrollmentHandler,
   } = usePrimeStrip(widget);
   // console.log("wdget : ", widget, account, user);
   const [state, setState] = useState({
@@ -215,7 +216,6 @@ const ALMPrimeStrip: React.FC<{
       }));
     }
     fetchHeadingInfo();
-    // onResizeInternal();
   }, [widget, skillName]);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
@@ -252,7 +252,14 @@ const ALMPrimeStrip: React.FC<{
       enableArrows,
     }));
     // updateTotalItems();
-  }, [doRefresh]);
+  }, [
+    numRows,
+    itemsPerPage,
+    containerWidth,
+    cardContainerWidth,
+    containerHeight,
+    enableArrows,
+  ]);
   useEffect(() => {
     onResizeInternal();
   }, [doRefresh]);
@@ -302,15 +309,6 @@ const ALMPrimeStrip: React.FC<{
   }, [itemsPerPage, numRows]);
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
-      //NEGI
-      // if (
-      //   learningObjectList.length &&
-      //   widget.attributes?.stripNum &&
-      //   widget.attributes?.stripNum > 1
-      // ) {
-      //   return null;
-      // }
-
       return (
         <div
           className={styles.stripCardContainerPage}
@@ -319,6 +317,7 @@ const ALMPrimeStrip: React.FC<{
             height: containerHeight,
           }}
           data-page-index={_pageIdx}
+          key={_pageIdx}
         >
           {rowsArrByPage.map((rowArr, _rowIdx) => {
             return (
@@ -329,7 +328,6 @@ const ALMPrimeStrip: React.FC<{
               >
                 <ul>
                   {rowArr.map((element, idx) => {
-                    // console.log("element : ", element);
                     const lo = isPrimeLearningObject(element.learningObject)
                       ? (element.learningObject as PrimeLearningObject)
                       : element;
@@ -338,7 +336,6 @@ const ALMPrimeStrip: React.FC<{
                         key={`${lo.id}_${widgetType}`}
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
-                        {/* this will move to the card component */}
                         <div className={styles.loCard}>
                           <PrimeTrainingCardV2
                             widget={widget}
@@ -374,6 +371,7 @@ const ALMPrimeStrip: React.FC<{
                             handleUnblockLORecommendation={
                               handleUnblockLORecommendation
                             }
+                            handleLoEnrollment={handleLoEnrollment}
                           ></PrimeTrainingCardV2>
                         </div>
                       </li>
@@ -925,6 +923,9 @@ const ALMPrimeStrip: React.FC<{
       unblockLORecommendationHandler &&
       (await unblockLORecommendationHandler(loId))
     );
+  };
+  const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
+    return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
   return (
     <>

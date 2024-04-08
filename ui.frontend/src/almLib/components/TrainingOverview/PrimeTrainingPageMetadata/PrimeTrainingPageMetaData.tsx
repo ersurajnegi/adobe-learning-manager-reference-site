@@ -42,7 +42,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResourceGrade,
-  PrimeLoInstanceSummary,PrimeRecommendations
+  PrimeLoInstanceSummary,
+  PrimeRecommendations,
 } from "../../../models/PrimeModels";
 import {
   ACTIVITY,
@@ -1921,13 +1922,13 @@ const PrimeTrainingPageMetaData: React.FC<{
       defaultMessage: defaultMessage,
     });
   };
-  const getProductsOrRoles = (productsOrRoles: PrimeRecommendations[], headerText: string) => {
-    return(
+  const getProductsOrRoles = (
+    productsOrRoles: PrimeRecommendations[],
+    headerText: string
+  ) => {
+    return (
       <>
-        <div
-          className={styles.metaDataHeader}
-          data-automationid= {headerText}
-        >
+        <div className={styles.metaDataHeader} data-automationid={headerText}>
           {headerText}
         </div>
         <div className={styles.metaDataText}>
@@ -1949,13 +1950,16 @@ const PrimeTrainingPageMetaData: React.FC<{
           })}
         </div>
       </>
-    )
-  }
+    );
+  };
   const showRecomendations = () => {
     const products = training.products;
-    const productsForLo = products && getProductsOrRoles(products, GetTranslation("alm.lo.products"));
+    const productsForLo =
+      products &&
+      getProductsOrRoles(products, GetTranslation("alm.lo.products"));
     const roles = training.roles;
-    const rolesForLo = roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles"));
+    const rolesForLo =
+      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles"));
     if (!productsForLo && !rolesForLo) {
       return null;
     }

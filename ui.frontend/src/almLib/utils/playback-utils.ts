@@ -18,10 +18,22 @@ import {
   sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
+import { PrimeDispatchEvent } from "./widgets/base/EventHandlingBase";
+import { PrimeEvent } from "./widgets/common";
 // let currenttrainingId = "";
 
+const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
+  PrimeDispatchEvent(
+    document,
+    event,
+    false,
+    eventDetail
+  );
+}
+
 export function LaunchPlayer(props: any) {
-  sendEvent("ALM_PLAYER_LAUNCH")
+  sendEvent("ALM_PLAYER_LAUNCH");
+  dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_LAUNCH);
   if (redirectToLoginAndAbort()) {
     return;
   }
@@ -32,10 +44,15 @@ export function LaunchPlayer(props: any) {
       props.callBackFn &&
         typeof props.callBackFn == "function" &&
         props.callBackFn();
-        sendEvent("ALM_PLAYER_CLOSE")
+      sendEvent("ALM_PLAYER_CLOSE");
+      dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }
   };
+
+
   getWindowObject().addEventListener("message", ClosePlayer, false);
+
+
   const playeURL: string = GetPlayerURl(
     props.trainingId,
     props.moduleId,

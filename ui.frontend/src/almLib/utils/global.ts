@@ -175,8 +175,8 @@ export function getCsrfToken(): string {
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
-export function getWidgetConfig(): WidgetConfig | undefined {
-  return getALMConfig().widgetConfig || undefined;
+export function getWidgetConfig(): WidgetConfig {
+  return getALMConfig().widgetConfig || {} as WidgetConfig;
 }
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {

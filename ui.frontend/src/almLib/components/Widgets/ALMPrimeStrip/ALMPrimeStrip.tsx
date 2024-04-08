@@ -122,6 +122,7 @@ const ALMPrimeStrip: React.FC<{
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
     enrollmentHandler,
+    updateLearningObject,
   } = usePrimeStrip(widget);
   // console.log("wdget : ", widget, account, user);
   const [state, setState] = useState({
@@ -372,6 +373,7 @@ const ALMPrimeStrip: React.FC<{
                               handleUnblockLORecommendation
                             }
                             handleLoEnrollment={handleLoEnrollment}
+                            updateLearningObject={updateLearningObject}
                           ></PrimeTrainingCardV2>
                         </div>
                       </li>

@@ -2,9 +2,10 @@ import { boolean } from "yargs";
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
 import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { getWidgetConfig } from "../../../utils/global";
-import { ACTIVE, CERTIFICATION, COURSE, CPENEW, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
-import { GetCertPageLink, GetCourseInstancePageLink, GetCoursePageLink, GetLPInstancePageLink, GetLPPageLink } from "../../../utils/widgets/base/EventHandlingBase";
+import { getWidgetConfig, getWindowObject } from "../../../utils/global";
+import { ACTIVE, CERTIFICATION, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
+import { GetCertPageLink, GetCourseInstancePageLink, GetCoursePageLink, GetLPInstancePageLink, GetLPPageLink, GetPlayerOpenLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
+import { LaunchPlayer } from "../../../utils/playback-utils";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
     const instances = training.instances;
@@ -136,4 +137,21 @@ export const getLoViewRefLink = (training: PrimeLearningObject): string => {
         default:
             return '';
     }
+}
+
+export const launchPlayerHandler = (training: PrimeLearningObject): void => {
+    if (getWidgetConfig()?.emitPlayerLaunchEvent) {
+        SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
+    } else {
+        LaunchPlayer({ trainingId: training.id });
+    }
+}
+
+export const openJobAid = (training: PrimeLearningObject, url: string): void => {
+    if (!url) {
+        launchPlayerHandler(training);
+        return;
+    }
+    const win = getWindowObject().open(url, '_blank');
+    win?.focus();
 }

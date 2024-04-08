@@ -1,7 +1,9 @@
 import { JsonApiResponse, PrimeLearningObject } from "../models";
 import APIServiceInstance from "../common/APIService";
-import { QueryParams } from "./restAdapter";
-import { DEFAULT_INCLUDE_LO_OVERVIEW } from "./constants";
+import { QueryParams, RestAdapter } from "./restAdapter";
+import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID } from "./constants";
+import { getALMConfig } from "./global";
+import { JsonApiParse } from "./jsonAPIAdapter";
 
 export const enrollTraining = async (
     loId: string,
@@ -27,4 +29,27 @@ export const getTraining = async (loId: string): Promise<PrimeLearningObject | u
         "filter.ignoreEnhancedLP": false
     };
     return await APIServiceInstance.getTraining(loId, queryParam);
+}
+
+
+export const fetchJobAidResource = async (training: PrimeLearningObject) => {
+    if (!training || training.loType !== JOBAID) {
+        return '';
+    }
+    const params: QueryParams = {};
+    params['include'] = 'instances.loResources.resources';
+    try {
+        const response = await RestAdapter.get({
+            url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}`,
+            params: params,
+        });
+        const parsedResponse = JsonApiParse(response);
+        const resource = parsedResponse?.learningObject?.instances[0]?.loResources[0]?.resources[0];
+        if (resource.contentType == 'OTHER') {
+            return resource.location;
+        }
+        return '';
+    } catch (e) {
+        console.log('Error while calling job aid ' + e);
+    }
 }

@@ -43,15 +43,17 @@ import {
   ReplaceAccountTerminology,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCardV2.module.css";
-import { useTrainingPage } from "../../../hooks";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import {
+  PrimeEvent,
+  Widget,
+  WidgetTypeNew,
+} from "../../../utils/widgets/common";
 import {
   GetCatalogGroupFilterLink,
   SendLinkEvent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { handleLinkClick } from "../../../utils/widgets/utils";
-import { CPENEW } from "../../../utils/constants";
+import { CPENEW, JOBAID } from "../../../utils/constants";
 import {
   InvocationType,
   getExtension,
@@ -64,8 +66,11 @@ import {
   getLoViewRefLink,
   isExtensionAllowed,
   isLinkedinLO,
+  launchPlayerHandler,
+  openJobAid,
 } from "./PrimeTrainingCardV2.helper";
 import { getALMConfig, getWidgetConfig } from "../../../utils/global";
+import { fetchJobAidResource } from "../../../utils/lo-utils";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -108,6 +113,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
   handleLoEnrollment?: Function;
+  updateLearningObject?: Function;
 }> = ({
   widget,
   training,
@@ -129,6 +135,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleBlockLORecommendation,
   handleUnblockLORecommendation,
   handleLoEnrollment,
+  updateLearningObject,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment } =
     useTrainingCard(training);
@@ -257,6 +264,13 @@ const PrimeTrainingCardV2: React.FC<{
       setIsEnrollExtensionPresent(!!extension);
     }
   }, [account, training, enrollment]);
+
+  useEffect(() => {
+    document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    return () => {
+      document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    };
+  }, []);
 
   const getRatingsTemplate = () => {
     const rating = training.rating;
@@ -556,25 +570,26 @@ const PrimeTrainingCardV2: React.FC<{
     if (canStart(training, isEnrollExtensionPresent, account)) {
       try {
         if (enrollment) {
-          // self.launchPlayer_lxpv();
+          launchPlayerHandler(training);
           return;
         }
         await handleEnroll();
-        if (!loViewRefLink) {
-          //NEGI : TODO
-          // make api call to fetch job aid resources
-          //  self.fetchLoResources_lxpv().then(() => {
-          //   self.openJobAid_lxpv();
-          // });
+        if (training.loType === JOBAID) {
+          const resourceLocation = (await fetchJobAidResource(training)) || "";
+          openJobAid(training, resourceLocation);
         }
-        //NEGI - need to have check if enrollment faile herre
-        // else if (!this.enrollmentFailedMsg_lxpv) {
-        //   self.launchPlayer_lxpv();
-        // }
       } catch (error) {}
     } else {
       SendLinkEvent(loViewRefLink);
     }
+  };
+
+  const handlePlayerClose = (event: any) => {
+    const trainingId = event?.detail?.loId;
+    if (!trainingId || trainingId !== training.id) {
+      return;
+    }
+    updateLearningObject && updateLearningObject(trainingId);
   };
 
   return (
@@ -584,7 +599,7 @@ const PrimeTrainingCardV2: React.FC<{
         aria-hidden={undoContainerType ? true : false}
       >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-          <div className={styles.loFormat}>{fomatLabel}</div>
+          {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
           {!enrollment && getEnrollIconTemplate()}
           {showEnrolledButton && getEnrolledIconTemplate()}
           <div

@@ -1,6 +1,6 @@
 import { PrimeAccount, PrimeLearningObject } from "../../../models";
 import { COURSE, CPE, CPENEW, LEARNING_PROGRAM } from "../../../utils/constants";
-import { Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 
 export { }
 

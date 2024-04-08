@@ -461,6 +461,27 @@ export const usePrimeStrip = (
     }
   };
 
+  const updateLearningObject = async (
+    loId: string
+  ): Promise<PrimeLearningObject | Error> => {
+    try {
+      const response = await getTraining(loId);
+      //Updating the list with updated LO
+      setState((prevState) => {
+        const items = [...prevState.learningObjectList];
+        const index = items.findIndex((item) => item.id === loId);
+        items[index] = response!;
+        return {
+          ...prevState,
+          learningObjectList: items,
+        };
+      });
+      return response!;
+    } catch (error) {
+      return new Error();
+    }
+  };
+
   const enrollmentHandler = useCallback(
     async (
       loId,
@@ -469,18 +490,7 @@ export const usePrimeStrip = (
     ): Promise<PrimeLearningObject | Error> => {
       try {
         await enrollTraining(loId, loInstanceId, headers);
-        const response = await getTraining(loId);
-        //Updating the list with updated LO
-        setState((prevState) => {
-          const items = [...prevState.learningObjectList];
-          const index = items.findIndex((item) => item.id === loId);
-          items[index] = response!;
-          return {
-            ...prevState,
-            learningObjectList: items,
-          };
-        });
-        return response!;
+        return updateLearningObject(loId);
       } catch (error) {
         return new Error();
       }
@@ -499,5 +509,6 @@ export const usePrimeStrip = (
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
     enrollmentHandler,
+    updateLearningObject,
   };
 };

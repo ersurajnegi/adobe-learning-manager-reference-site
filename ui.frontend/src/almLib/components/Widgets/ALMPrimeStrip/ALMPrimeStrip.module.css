@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
-.stripContainer{
+.stripContainer {
   padding: 24px 0;
 }
 .stripCardContainer {
@@ -88,7 +88,6 @@ governing permissions and limitations under the License.
   line-height: 28.6px;
   text-align: left;
   color: var(--prime-color-body);
-
 }
 .stripHeaderLeft,
 .stripHeaderRight {
@@ -106,17 +105,17 @@ governing permissions and limitations under the License.
   flex-shrink: 0;
 }
 .stripContainerName {
-    text-decoration: none;
-    overflow: hidden;
-    white-space: initial;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    display: -webkit-inline-box;
-    word-break: break-word;
-    color: var(--prime-color-body);
-  }
+  text-decoration: none;
+  overflow: hidden;
+  white-space: initial;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-inline-box;
+  word-break: break-word;
+  color: var(--prime-color-body);
+}
 
-.navIcon{
+.navIcon {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -125,88 +124,96 @@ governing permissions and limitations under the License.
   border: none;
   border-radius: 50%;
   background: var(--prime-color-neutral-4);
+  cursor: pointer;
 }
-.left{
+.left {
   margin-right: 8px;
   transform: rotate(180deg);
 }
+.navIcon:disabled {
+  background: var(--prime-color-neutral-3);
+  opacity: 0.5;
+}
 .seeAll {
-    cursor: pointer;
-    color: var(--prime-color-link);
-    margin-right: 4px;
-    flex-shrink: 0;
-    font-size: var(--prime-font-size-14);
-    font-weight: var(--prime-font-weight-400);
-    line-height: 20px;
-    margin-right: 12px;
+  cursor: pointer;
+  color: var(--prime-color-link);
+  margin-right: 4px;
+  flex-shrink: 0;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 20px;
+  margin-right: 12px;
+}
+.seeAll.view{
+  margin-right: 6px;
 }
 .skillLink {
-    margin: 0 2px;
-    text-decoration: none;
-    position: relative;
-  }
-
-  .showMoreButtonDiv {
-    float: right;
-    display: inline-flex;
-  }
-  .showMoreButton {
-    min-width: 94px;
-    height: 32px;
-    border: none;
-    border-radius: 16px;
-    font-weight: bold;
-    letter-spacing: normal;
-    text-align: center;
-    cursor: pointer;
-    color: var(--lxp-pc);
-    background-color: var(--lxp-nc4);
-    z-index: 3;
-border: 0.1rem solid var(--prime-color-primary);
-  }
-  
-  .showMoreButton:hover {
-    background: var(    --prime-color-primary);
-    color: var(--prime-color-white);
-  }
-  
-  .emptyCard{
-    width: var(--prime-card-width);
-    height: var(--prime-card-height);
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    position: relative;
-    border-radius: 4px;
-    background-color: var(--lxp-nc4);
-    padding: 0 10px;
-  }
-
-  .loCard{
-    width: var(--prime-card-width);
-    padding: 0 10px;
-    height: var(--prime-card-height);
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    position: relative;
-    border-radius: 4px;
-    /* box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 10px 1px; */
-    background-color: var(--lxp-nc4);
-  }
-  .skillLinkReco {
-    margin: 0 5px;
-    text-decoration: none;
-    position: relative;
-    color: var(--prime-color-primary);
-    font-family: var(--prime-font-family);
-    display: inline-block;
+  margin: 0 2px;
+  text-decoration: none;
+  position: relative;
 }
 
-.extraActionContainer span a:first-child{
+.showMoreButtonDiv {
+  float: right;
+  display: inline-flex;
+}
+.showMoreButton {
+  min-width: 94px;
+  height: 32px;
+  border: none;
+  border-radius: 16px;
+  font-weight: bold;
+  letter-spacing: normal;
+  text-align: center;
+  cursor: pointer;
+  color: var(--lxp-pc);
+  background-color: var(--lxp-nc4);
+  z-index: 3;
+  border: 0.1rem solid var(--prime-color-primary);
+}
+
+.showMoreButton:hover {
+  background: var(--prime-color-primary);
+  color: var(--prime-color-white);
+}
+
+.emptyCard {
+  width: var(--prime-card-width);
+  height: var(--prime-card-height);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  border-radius: 4px;
+  background-color: var(--lxp-nc4);
+  padding: 0 10px;
+}
+
+.loCard {
+  width: var(--prime-card-width);
+  padding: 0 10px;
+  height: var(--prime-card-height);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  border-radius: 4px;
+  /* box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 10px 1px; */
+  background-color: var(--lxp-nc4);
+}
+.skillLinkReco {
+  margin: 0 5px;
+  text-decoration: none;
+  position: relative;
+  color: var(--prime-color-primary);
+  font-family: var(--prime-font-family);
+  display: inline-block;
+}
+
+.extraActionContainer span a:first-child {
   margin-left: 10px;
 }
-.loadMoreButtonContainer{
+.loadMoreButtonContainer {
   margin: 20px 0 0 0;
   padding: 0;
   width: 100%;
@@ -214,7 +221,7 @@ border: 0.1rem solid var(--prime-color-primary);
   flex-direction: column;
   align-items: center;
 }
-.loadMoreButton{
+.loadMoreButton {
   color: var(--prime-color-primary);
   cursor: pointer;
   background: 0 0;
@@ -223,10 +230,10 @@ border: 0.1rem solid var(--prime-color-primary);
   font-size: 16px;
   font-family: var(--prime-font-family);
 }
-.loadMoreButton svg{
+.loadMoreButton svg {
   margin-left: 5px;
 }
 
-.hide{
+.hide {
   display: none;
 }

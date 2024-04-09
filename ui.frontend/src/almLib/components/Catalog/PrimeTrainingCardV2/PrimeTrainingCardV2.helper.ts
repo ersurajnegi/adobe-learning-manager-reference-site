@@ -99,7 +99,7 @@ export const hideEnrollIcon = (
     return Boolean(training.enrollment) || isLoPriceEnabled(training, account) || enrollExtensionPresent;
 }
 
-export const checkIRecoOrCPENEWDiscoveryStrip = (
+export const checkIfRecoOrCPENEWDiscoveryStrip = (
     widget: Widget,
     account: PrimeAccount
 ): boolean => {

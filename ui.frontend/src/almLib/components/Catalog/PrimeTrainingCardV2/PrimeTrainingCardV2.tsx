@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
 import { ProgressBar } from "@adobe/react-spectrum";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
@@ -62,7 +62,7 @@ import {
 } from "../../../utils/native-extensibility";
 import {
   canStart,
-  checkIRecoOrCPENEWDiscoveryStrip,
+  checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
   getLoViewRefLink,
@@ -208,48 +208,70 @@ const PrimeTrainingCardV2: React.FC<{
       (widget?.type === WidgetTypeNew.DISCOVERY_RECO &&
         account.recommendationAccountType === CPENEW)
     ) {
-      let recommendations: PrimeRecommendations[] = [];
+      let recommendations = [];
       let parametersList = new Set();
+      let parametersById: any;
       if (
         account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
-        return;
+        const skills = training.skills || [];
+        const tempSkills = skills.map((skill) => {
+          return {
+            name: skill.skillLevel.skill.name,
+            id: skill.skillLevel.skill.id,
+          };
+        });
+        recommendations = [...tempSkills];
+        parametersById = new Map(
+          recommendations.map((recommendation) => [
+            recommendation.id,
+            recommendation,
+          ])
+        );
+      } else {
+        const products = training.products || [];
+        const roles = training.roles || [];
+        recommendations = [...products, ...roles];
+        parametersById = new Map(
+          recommendations.map((recommendation) => [
+            recommendation.id,
+            recommendation,
+          ])
+        );
       }
-      const products = training.products || [];
-      const roles = training.roles || [];
-      recommendations = [...products, ...roles];
-      const parametersById = new Map(
-        recommendations.map((recommendation: PrimeRecommendations) => [
-          recommendation.id,
-          recommendation,
-        ])
-      );
       if (
         account.recommendationAccountType === CPENEW &&
         !account.prlCriteria.enabled
       ) {
-        return;
+        widget?.attributes?.recommendationConfig?.skills?.forEach(
+          (skill: { id: any }) => {
+            if (parametersById.has(skill.id)) {
+              parametersList.add(skill.id);
+            }
+          }
+        );
+      } else {
+        widget?.attributes?.recommendationConfig?.products?.forEach(
+          (product: { id: any }) => {
+            if (parametersById.has(product.id)) {
+              parametersList.add(product.id);
+            }
+          }
+        );
+        widget?.attributes?.recommendationConfig?.roles?.forEach(
+          (role: { id: any }) => {
+            if (parametersById.has(role.id)) {
+              parametersList.add(role.id);
+            }
+          }
+        );
+        recommendations.forEach((recommendation) => {
+          if (!parametersList.has(recommendation.id)) {
+            parametersList.add(recommendation.id);
+          }
+        });
       }
-      widget?.attributes?.recommendationConfig?.products?.forEach(
-        (product: { id: any }) => {
-          if (parametersById.has(product.id)) {
-            parametersList.add(product.id);
-          }
-        }
-      );
-      widget?.attributes?.recommendationConfig?.roles?.forEach(
-        (role: { id: any }) => {
-          if (parametersById.has(role.id)) {
-            parametersList.add(role.id);
-          }
-        }
-      );
-      recommendations.forEach((recommendation) => {
-        if (!parametersList.has(recommendation.id)) {
-          parametersList.add(recommendation.id);
-        }
-      });
 
       setRecommendationList(parametersList);
       setRecommendationListById(parametersById);
@@ -363,12 +385,14 @@ const PrimeTrainingCardV2: React.FC<{
       return (
         <>
           {SKILL_SVG()}
-          <span className={styles.skillName}>{skillNames}</span>
+          <span className={styles.skillName}>
+            {skillNames && skillNames.split(",")[0]}
+          </span>
         </>
       );
     }
     if (showPRLInfo && !showSkills) {
-      if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+      if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
         const [firstParameterId] = recommendationList;
         if (
           account.recommendationAccountType === CPENEW &&
@@ -377,7 +401,11 @@ const PrimeTrainingCardV2: React.FC<{
           return (
             <>
               {SKILL_SVG()}
-              <span className={styles.skillName}>{skillNames}</span>
+              <span className={styles.skillName}>
+                {widget?.type === WidgetTypeNew.DISCOVERY_RECO
+                  ? recommendationListById.get(firstParameterId)?.name
+                  : skillNames && skillNames.split(",")[0]}
+              </span>
             </>
           );
         } else {
@@ -397,13 +425,16 @@ const PrimeTrainingCardV2: React.FC<{
       return null;
     }
   };
-  const getMatchingParametersTemplate = () => {
-    if (checkIRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+  const getMatchingParametersTemplate = useCallback(() => {
+    if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       //if there is norecommendation and prl is enabled
       if (recommendationList.size == 0 && account.prlCriteria.enabled) {
         return null;
       }
-      if (recommendationList.size == 0 && !account.prlCriteria.enabled) {
+      if (
+        account.recommendationAccountType === CPENEW &&
+        !account.prlCriteria.enabled
+      ) {
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
@@ -437,7 +468,7 @@ const PrimeTrainingCardV2: React.FC<{
       );
     }
     return null;
-  };
+  }, [recommendationList.size, account]);
   const getLoadingIconTemplate = (className = "") => {
     return (
       <span

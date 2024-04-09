@@ -99,6 +99,7 @@ export const FAILED = "failed"
 
 export const CPENEW = "CPENEW";
 export const CPE = "CPE";
+export const LMS = "LMS";
 export const EDIT = "edit";
 export const VIEW = "view";
 export const GENERAL = "general";
@@ -116,6 +117,8 @@ export const INTERMEDIATE = "INTERMEDIATE";
 export const ADVANCED = "ADVANCED";
 export const ACTIVE = "Active";
 export const OTHER = "OTHER";
+export const CONSOLIDATED = "consolidated";
+export const INDIVIDUAL = "individual";
 
 export const LINKED_IN_LEARNING = "linkedin learning";
 

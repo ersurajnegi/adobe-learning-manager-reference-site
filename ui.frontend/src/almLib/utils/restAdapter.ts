@@ -66,8 +66,8 @@ export class RestAdapter {
       const xhr = new XMLHttpRequest();
       if (getALMObject().isPrimeUserLoggedIn()) {
         if (getALMConfig().csrfToken) {
-          let location = new URL(options.url);
-          let urlSearchParams = new URLSearchParams(location.search);
+          const location = new URL(options.url);
+          const urlSearchParams = new URLSearchParams(location.search);
           urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
           options.url =
             options.url.split("?")[0] + `?${urlSearchParams.toString()}`;

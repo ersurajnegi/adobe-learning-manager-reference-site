@@ -74,10 +74,10 @@ const ALMSkillComponent = () => {
     const getAccount = async () => {
       const account = await getALMAccount();
       if (account) {
-        setIsPrlEnabled(account.prlCriteria?.enabled);
-        setCollapseInterests(account.prlCriteria?.enabled);
+        setIsPrlEnabled(!account.prlCriteria?.enabled);
+        setCollapseInterests(!account.prlCriteria?.enabled);
         setShowTabs(
-          !account.prlCriteria?.enabled && account.enableExternalSkills
+          !!account.prlCriteria?.enabled && account.enableExternalSkills
         );
       }
     };
@@ -105,12 +105,13 @@ const ALMSkillComponent = () => {
   }, [skills]);
 
   const highlightAllSelectedSkills = () => {
+    const skills = skillsRef.current as any;
     selectedInterest.forEach((interest) => {
-      const index = (skillsRef.current as any).findIndex(
+      const index = skills.findIndex(
         (element: any) => element.id === `skill-${interest}`
       );
       if (index > -1) {
-        highlightSelectedSkill(index);
+        highlightSelectedSkill(skills[index]);
       }
     });
   };
@@ -146,27 +147,27 @@ const ALMSkillComponent = () => {
     await loadMoreSkills();
   };
 
-  const highlightSelectedSkill = (index: number) => {
-    (
-      skillsRef.current[index] as any
-    ).className += ` ${styles.selectedSkillBox}`;
-    (skillsRef.current[index] as any).ariaPressed = true;
+  const highlightSelectedSkill = (skillBox: any) => {
+    skillBox.className += ` ${styles.selectedSkillBox}`;
+    skillBox.ariaPressed = true;
   };
 
-  const removeHighlight = (index: number) => {
-    (skillsRef.current[index] as any).className = styles.skillBoxSelectable;
-    (skillsRef.current[index] as any).ariaPressed = false;
+  const removeHighlight = (skillBox: any) => {
+    skillBox.className = styles.skillBoxSelectable;
+    skillBox.ariaPressed = false;
   };
 
   const toggleSkillSelection = (index: number) => {
-    const skillId = (skillsRef.current[index] as any).id.split("skill-")[1];
+    let skillBox = skillsRef.current[index] as any;
+    const skillId = skillBox.id.split("skill-")[1];
     let selectedSkills = selectedInterest;
-    if (selectedSkills.indexOf(skillId) > -1) {
-      selectedSkills.splice(selectedSkills.indexOf(skillId), 1);
-      removeHighlight(index);
+    const skillIndex = selectedSkills.indexOf(skillId);
+    if (skillIndex > -1) {
+      selectedSkills.splice(skillIndex, 1);
+      removeHighlight(skillBox);
     } else {
       selectedSkills.push(skillId);
-      highlightSelectedSkill(index);
+      highlightSelectedSkill(skillBox);
     }
     setSelectedInterest(selectedSkills);
   };
@@ -512,7 +513,7 @@ const ALMSkillComponent = () => {
 
   const handleSearchInput = async (event: any) => {
     if (enterKeyPressed(event)) {
-      if (searchString && searchString !== "") {
+      if (searchString) {
         setShowLoader(true);
         await searchSkill(searchString);
         setShowLoader(false);

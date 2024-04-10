@@ -40,7 +40,7 @@ const ALMLeaderboard = (props:any) =>{
        currentUser = currentUser.user
        setCurrUser(currentUser);
        setPointsEarned(currentUser?.pointsEarned);
-       const competitors = competitorsResponse.userList;
+              const competitors = competitorsResponse.userList;
        const numCompetitors = competitors.length;
        let currentUserPresentInCompetitors = false;
       
@@ -55,10 +55,10 @@ const ALMLeaderboard = (props:any) =>{
             }
             competitors.push(currentUser);
         }
-      setUsers(competitors);
+     setUsers(competitors);
       setShowLeaderboard(true);
-      computeProgress(currentUser?.pointsEarned);  
-    }
+    computeProgress(currentUser?.pointsEarned);  
+           }
 
     async function computeProgress(points:number) {
         const account = await  getALMAccount();
@@ -144,9 +144,12 @@ const ALMLeaderboard = (props:any) =>{
             <>
                <div className = {styles.ALMNoLevelAchieved}>
                  {pointsEarned===0?GetTranslation("lb.getStarted"):GetTranslation("lb.keepGoing")}
-                    <div className={styles.ALMpointsText}>{GetTranslation("lb.yourPoints")} <span className={styles.ALMpointsNum}>{pointsEarned}</span> </div>
-                    {renderProgressBar()}
-                    <div className = {styles.ALMNoLevelAchievedTextContainer}>{pointsAwayFromNextLevelText}</div>
+                <div className={styles.ALMpointsText}>
+                    {GetTranslation("lb.yourPoints")} 
+                    <span className={styles.ALMBoldText}>{pointsEarned}</span> 
+                </div>
+                {renderProgressBar()}
+                <div className = {styles.ALMNoLevelAchievedTextContainer}>{pointsAwayFromNextLevelText}</div>
                 </div>                    
             </>
         )
@@ -200,7 +203,7 @@ const ALMLeaderboard = (props:any) =>{
                         {GetTranslation("lb.allLevelsAchieved")}
                     </div>
                     <div aria-label={`${GetTranslation("lb.yourPoints")} ${pointsEarned}`}>
-                        {GetTranslation("lb.yourPoints")} 
+                        <span className={styles.ALMSubtleText}>{GetTranslation("lb.yourPoints")} </span>
                         <span className={styles.ALMBoldText} aria-hidden="true"> {pointsEarned}</span>
                     </div>
                 </div>
@@ -233,7 +236,11 @@ const ALMLeaderboard = (props:any) =>{
                     <div className={styles.ALMNoCompetitorSvg} data-automationid="ALMExploreLeaderboardSvg">
                         {IDLE_MAN_SVG()}
                     </div>
-                    <div data-automationid="ALMLbLeadWayText" aria-label={GetTranslation("lb.leadWay")}>
+                    <div 
+                     data-automationid="ALMLbLeadWayText" 
+                     aria-label={GetTranslation("lb.leadWay")}
+                     className={styles.ALMSubtleText}
+                    >
                         {GetTranslation("lb.leadWay")}
                     </div>
                     <button 

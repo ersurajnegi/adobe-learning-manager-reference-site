@@ -65,6 +65,7 @@ export function LaunchPlayer(props: any) {
     props.isResetRequired
   );
   cleanUp();
+  const iframeDimension = getWidgetConfig().isMobile ? '70%' : '100%';
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
   overlay.style.display = "grid";
@@ -89,8 +90,8 @@ export function LaunchPlayer(props: any) {
   iframe.setAttribute("mozallowfullscreen", "true");
   iframe.setAttribute("msallowfullscreen", "true");
   iframe.setAttribute("allowfullscreen", "true");
-  iframe.width = getWidgetConfig().isMobile ? '70%' : '100%';
-  iframe.height = getWidgetConfig().isMobile ? '70%' : '100%';
+  iframe.width = iframeDimension;
+  iframe.height = iframeDimension;
   iframe.style.margin = "auto";
   iframe.style.border = "none";
   overlay.appendChild(iframe);

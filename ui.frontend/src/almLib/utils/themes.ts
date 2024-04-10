@@ -242,12 +242,12 @@ function GetCardProperties(): CardProperties {
     cardLoadingImage: CARD_LOADING_SVG(),
   } as CardProperties;
 }
-export const getLoId = (id: string) => {
+export const getTileImageIndex = (id: string) => {
   return id ? parseInt(id?.split(":")[1], 10) % 12 : 0;
 };
 
 export function GetTileImageFromId(id: string): string {
-  return DEFAULT_TILE_ICON_URL.replaceAll('idToReplace', getLoId(id).toString());
+  return DEFAULT_TILE_ICON_URL.replaceAll('indexToReplace', getTileImageIndex(id).toString());
 }
 
 export function AddStyleToHead(styleContent: string | undefined, styleId: string) {
@@ -272,5 +272,5 @@ export function GetTileColor(id: string): string {
   // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
 
   const theme = getALMConfig().themeData;
-  return theme.tileColors[getLoId(id)];
+  return theme.tileColors[getTileImageIndex(id)];
 }

@@ -26,8 +26,8 @@ const makeBaseRecommendationStripConfig = (
             flexibleWidth: false,
             width: 1540,
             isFullRow: true,
-            id: recommendationStrip.id,
             ...layoutAttributes,
+            id: recommendationStrip.id,
         },
     };
 };
@@ -69,18 +69,25 @@ const getSeeAllLink = (recommendationStrip: PrimeRecommendationCriteriaStrip) =>
     return `${GetPrlCatalogPageLink()}?${qp}`;
 };
 
-const makeSuperReleventStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
+const makeSuperReleventStripConfig = (
+    recommendationStrip: PrimeRecommendationCriteriaStrip,
+    attributes: Attributes,
+    layoutAttributes: WidgetLayoutAttributes) => {
     return makeBaseRecommendationStripConfig(
         {
             ...attributes,
             heading: GetTranslation('text.based.on.your.interest'),
             link: getSeeAllLink(recommendationStrip),
         },
-        undefined,
+        layoutAttributes,
         recommendationStrip
     );
 };
-const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
+const makeProductStripConfig = (
+    recommendationStrip: PrimeRecommendationCriteriaStrip,
+    attributes: Attributes,
+    layoutAttributes: WidgetLayoutAttributes
+) => {
     return makeBaseRecommendationStripConfig(
         {
             ...attributes,
@@ -93,12 +100,16 @@ const makeProductStripConfig = (recommendationStrip: PrimeRecommendationCriteria
 
             link: getSeeAllLink(recommendationStrip),
         },
-        undefined,
+        layoutAttributes,
         recommendationStrip
     );
 };
 
-const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
+const makeRoleStripConfig = (
+    recommendationStrip: PrimeRecommendationCriteriaStrip,
+    attributes: Attributes,
+    layoutAttributes: WidgetLayoutAttributes
+) => {
     return makeBaseRecommendationStripConfig(
         {
             ...attributes,
@@ -111,12 +122,16 @@ const makeRoleStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStr
 
             link: getSeeAllLink(recommendationStrip),
         },
-        undefined,
+        layoutAttributes,
         recommendationStrip
     );
 };
 
-const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
+const makeSkillStripConfig = (
+    recommendationStrip: PrimeRecommendationCriteriaStrip,
+    attributes: Attributes,
+    layoutAttributes: WidgetLayoutAttributes
+) => {
     return makeBaseRecommendationStripConfig(
         {
             ...attributes,
@@ -128,38 +143,42 @@ const makeSkillStripConfig = (recommendationStrip: PrimeRecommendationCriteriaSt
             }),
             link: getSeeAllLink(recommendationStrip),
         },
-        undefined,
+        layoutAttributes,
         recommendationStrip
     );
 };
-const makeDiscoveryStripConfig = (recommendationStrip: PrimeRecommendationCriteriaStrip, attributes: Attributes) => {
+const makeDiscoveryStripConfig = (
+    recommendationStrip: PrimeRecommendationCriteriaStrip,
+    attributes: Attributes,
+    layoutAttributes: WidgetLayoutAttributes) => {
     return makeBaseRecommendationStripConfig(
         {
             ...attributes,
             heading: GetTranslation('text.trending.in.your.network'),
             link: getSeeAllLink(recommendationStrip),
         },
-        undefined,
+        layoutAttributes,
         recommendationStrip
     );
 };
 export const makeStripsConfig = (
     recommendationStripList: Array<PrimeRecommendationCriteriaStrip>,
-    attributes: Attributes = {}
+    attributes: Attributes = {},
+    layoutAttributes: WidgetLayoutAttributes = {}
 ) => {
     if (!recommendationStripList) return [];
     return recommendationStripList.map((recommendationStrip: PrimeRecommendationCriteriaStrip) => {
         switch (recommendationStrip.stripType) {
             case STRIP_TYPES.SUPER_RELEVANT_STRIP:
-                return makeSuperReleventStripConfig(recommendationStrip, attributes);
+                return makeSuperReleventStripConfig(recommendationStrip, attributes, layoutAttributes);
             case STRIP_TYPES.PRODUCT_STRIP:
-                return makeProductStripConfig(recommendationStrip, attributes);
+                return makeProductStripConfig(recommendationStrip, attributes, layoutAttributes);
             case STRIP_TYPES.ROLE_STRIP:
-                return makeRoleStripConfig(recommendationStrip, attributes);
+                return makeRoleStripConfig(recommendationStrip, attributes, layoutAttributes);
             case STRIP_TYPES.SKILL_STRIP:
-                return makeSkillStripConfig(recommendationStrip, attributes);
+                return makeSkillStripConfig(recommendationStrip, attributes, layoutAttributes);
             case STRIP_TYPES.DISCOVERY_STRIP:
-                return makeDiscoveryStripConfig(recommendationStrip, attributes);
+                return makeDiscoveryStripConfig(recommendationStrip, attributes, layoutAttributes);
         }
         return {};
     });

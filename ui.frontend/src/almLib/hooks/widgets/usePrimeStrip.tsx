@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
 import { useCallback, useState } from "react";
-import { useIntl } from "react-intl";
 
 import {
   AOI_VIEW_TYPE_CONSOLIDATED,
@@ -39,6 +38,8 @@ import {
   RestAdapter,
 } from "../../utils/restAdapter";
 import { CPENEW } from "../../utils/constants";
+import APIServiceInstance from "../../common/APIService";
+import { enrollTraining, getTraining } from "../../utils/lo-utils";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -402,7 +403,7 @@ export const usePrimeStrip = (
   const removeBookmarkHandler = useCallback(
     async (loId: string) => {
       try {
-        await RestAdapter.post({
+        await RestAdapter.delete({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
@@ -457,6 +458,45 @@ export const usePrimeStrip = (
       throw new Error();
     }
   };
+
+  const updateLearningObject = async (
+    loId: string
+  ): Promise<PrimeLearningObject | Error> => {
+    try {
+      const response = await getTraining(loId);
+      //Updating the list with updated LO
+      setState((prevState) => {
+        const items = [...prevState.learningObjectList];
+        const index = items.findIndex((item) => item.id === loId);
+        items[index] = response!;
+        return {
+          ...prevState,
+          learningObjectList: items,
+        };
+      });
+      return response!;
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
+  const enrollmentHandler = useCallback(
+    async (
+      loId,
+      loInstanceId,
+      headers = {}
+    ): Promise<PrimeLearningObject | Error> => {
+      try {
+        await enrollTraining(loId, loInstanceId, headers);
+        return updateLearningObject(loId);
+      } catch (error) {
+        throw new Error();
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [learningObjectList]
+  );
+
   return {
     ...state,
     fetchMore,
@@ -466,5 +506,7 @@ export const usePrimeStrip = (
     removeItemFromList,
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
+    enrollmentHandler,
+    updateLearningObject,
   };
 };

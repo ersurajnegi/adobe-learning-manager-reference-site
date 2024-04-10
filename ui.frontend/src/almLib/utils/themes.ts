@@ -203,6 +203,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable(`${"--prime-tile-"}${index + 1}`, color);
   });
 
+  setCssVariable("--prime-font-family", theme.themeOverrides.fontNames)
 }
 export function InitFromPrimeTheme() {
   theme = getALMConfig().themeData;
@@ -221,14 +222,6 @@ export function InitFromPrimeTheme() {
   theme.themeOverrides.componentCssText = theme.themeOverrides.componentCssText || {};
 }
 
-// export const setThemeVariables = (themesData: PrimeThemeData) => {
-//   const primaryColor = themesData.widgetPrimaryColor;
-//   const sidebarIconColor = themesData.sidebarIconColor;
-//   const brandColor = themesData.brandColor;
-//   setCssVariable("--prime-color-primary", primaryColor);
-//   setCssVariable("--prime-icon-color", sidebarIconColor);
-//   setCssVariable("--prime-brand-color", brandColor);
-// };
 function GetCardProperties(): CardProperties {
   if (theme && theme.themeOverrides.cardLayout) {
     const cardLayout = theme.themeOverrides.cardLayout;

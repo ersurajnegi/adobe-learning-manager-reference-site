@@ -105,7 +105,8 @@ const ALMPrimeRecommendations: React.FC<{
       );
       const configuresStrips = makeStripsConfig(
         nextStripsSet,
-        widget.attributes
+        widget.attributes,
+        widget.layoutAttributes
       );
       setRecommendationCriteriaStripList(configuresStrips);
       setAllRecommendationCriteriaStripList(allRecommendationCriteriaStripList);
@@ -180,7 +181,10 @@ const ALMPrimeRecommendations: React.FC<{
     <>
       {recommendationCriteriaStripList.map((strip: Widget, index: number) => {
         return (
-          <div key={index} className={styles.recoStripContainer}>
+          <div
+            key={strip.layoutAttributes?.id}
+            className={styles.recoStripContainer}
+          >
             <ALMPrimeStrip
               widget={strip}
               doRefresh={doRefreshState}

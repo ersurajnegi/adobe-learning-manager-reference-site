@@ -40,6 +40,7 @@ import {
 import { CPENEW } from "../../utils/constants";
 import APIServiceInstance from "../../common/APIService";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
+import { GetTranslation } from "../../utils/translationService";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -489,8 +490,12 @@ export const usePrimeStrip = (
       try {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
-      } catch (error) {
-        throw new Error();
+      } catch (error: any) {
+        throw new Error(
+          error.responseText
+            ? JSON.parse(error.responseText)
+            : GetTranslation("alm.enrollment.error")
+        );
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

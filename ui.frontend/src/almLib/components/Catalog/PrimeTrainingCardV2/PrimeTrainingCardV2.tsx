@@ -34,6 +34,7 @@ import {
   ADD_BUTTON_SVG,
   BOOKMARK,
   BOOKMARKED,
+  ERROR_ICON_SVG,
   HEART_IN_CIRCLE,
   SKILL_SVG,
 } from "../../../utils/inline_svg";
@@ -149,6 +150,7 @@ const PrimeTrainingCardV2: React.FC<{
   const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
   const [loadingType, setLoadingType] = useState("");
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
+  const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
 
   const { formatMessage, locale } = useIntl();
 
@@ -507,8 +509,21 @@ const PrimeTrainingCardV2: React.FC<{
       </span>
     );
   };
+  const getErrorIconTemplate = (message: string) => {
+    return (
+      <span
+        id="errorIcon"
+        data-automationid="errorIcon"
+        className={`${styles.actionIcon} ${styles.errorIcon}`}
+        title={message}
+        aria-label={message}
+      >
+        {ERROR_ICON_SVG()}
+      </span>
+    );
+  };
 
-  const getEnrollIconTemplate = () => {
+  const getIconTemplate = () => {
     if (actionText === GetTranslation("locard.explore") || actionText === "") {
       return null;
     }
@@ -517,6 +532,9 @@ const PrimeTrainingCardV2: React.FC<{
     }
     if (loadingType === LOADING_TYPE.enroll) {
       return getLoadingIconTemplate();
+    }
+    if (enrollErrorMssage) {
+      return getErrorIconTemplate(enrollErrorMssage);
     }
     return (
       <button
@@ -605,11 +623,12 @@ const PrimeTrainingCardV2: React.FC<{
         setLoadingType(LOADING_TYPE.enroll);
         await handleLoEnrollment(training.id, training.instances[0].id);
         setShowEnrolledButton(true);
-      } catch (error) {}
-      // setLoadingType("");
+      } catch (reason: any) {
+        setEnrollErrorMssage(reason.message);
+      }
+      setLoadingType("");
     }
   };
-
   const handleActionClick = async (
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
@@ -674,7 +693,7 @@ const PrimeTrainingCardV2: React.FC<{
       >
         <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
           {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
-          {!enrollment && getEnrollIconTemplate()}
+          {!enrollment && getIconTemplate()}
           {showEnrolledButton && getEnrolledIconTemplate()}
           <div
             className={`${styles.duration} ${
@@ -696,7 +715,7 @@ const PrimeTrainingCardV2: React.FC<{
         <div className={styles.imageFlipContainer}>
           {/* Matching Parameters starts */}
           {showPRLInfo && getMatchingParametersTemplate()}
-          {!enrollment && getEnrollIconTemplate()}
+          {!enrollment && getIconTemplate()}
           {showEnrolledButton && getEnrolledIconTemplate()}
           {/* Matching Parameters ends */}
 

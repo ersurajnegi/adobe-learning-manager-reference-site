@@ -12,13 +12,16 @@ governing permissions and limitations under the License.
 import {
   getAccessToken,
   getALMConfig,
+  getALMObject,
   getCsrfToken,
+  GetPrimeEmitEventLinks,
+  getWidgetConfig,
   getWindowObject,
   redirectToLoginAndAbort,
   sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
-import { PrimeDispatchEvent } from "./widgets/base/EventHandlingBase";
+import { PrimeDispatchEvent, SendMessageToParent } from "./widgets/base/EventHandlingBase";
 import { PrimeEvent } from "./widgets/common";
 // let currenttrainingId = "";
 
@@ -33,7 +36,6 @@ const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
 
 export function LaunchPlayer(props: any) {
   sendEvent("ALM_PLAYER_LAUNCH");
-  dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_LAUNCH);
   if (redirectToLoginAndAbort()) {
     return;
   }
@@ -73,7 +75,7 @@ export function LaunchPlayer(props: any) {
   overlay.style.left = "0";
   overlay.style.right = "0";
   overlay.style.bottom = "0";
-  // overlay.style.backgroundColor = "rgba(0,0,0,0.95)";
+  overlay.style.backgroundColor = "rgba(0,0,0,0.95)";
   overlay.style.zIndex = "100";
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";
@@ -87,11 +89,17 @@ export function LaunchPlayer(props: any) {
   iframe.setAttribute("mozallowfullscreen", "true");
   iframe.setAttribute("msallowfullscreen", "true");
   iframe.setAttribute("allowfullscreen", "true");
-  iframe.width = "100%";
-  iframe.height = "100%";
+  iframe.width = getWidgetConfig().isMobile ? '70%' : '100%';
+  iframe.height = getWidgetConfig().isMobile ? '70%' : '100%';
   iframe.style.margin = "auto";
   iframe.style.border = "none";
   overlay.appendChild(iframe);
+
+  SendMessageToParent(
+    { type: PrimeEvent.PLAYER_LAUNCH, loId: props.trainingId },
+    GetPrimeEmitEventLinks()
+  );
+  getALMObject().playerLaunchTimeStamp = Date.now();
 }
 
 function cleanUp() {

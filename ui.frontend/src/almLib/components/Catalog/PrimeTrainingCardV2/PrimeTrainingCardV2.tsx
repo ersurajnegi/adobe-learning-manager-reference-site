@@ -17,9 +17,7 @@ import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
-import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import Cancel from "@spectrum-icons/workflow/Cancel";
-import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -71,7 +69,7 @@ import {
   launchPlayerHandler,
   openJobAid,
 } from "./PrimeTrainingCardV2.helper";
-import { getALMConfig, getWidgetConfig } from "../../../utils/global";
+import { getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 
 const UNDO_ACTIONS = {
@@ -381,7 +379,7 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
   const getSkillsOrPRLTemplate = () => {
-    if (showSkills && !showPRLInfo) {
+    if (showSkills) {
       return (
         <>
           {SKILL_SVG()}
@@ -643,7 +641,9 @@ const PrimeTrainingCardV2: React.FC<{
       return;
     }
     const loViewRefLink = getLoViewRefLink(training);
-    SendLinkEvent(loViewRefLink);
+    if (!widget?.attributes?.disableLinks) {
+      SendLinkEvent(loViewRefLink);
+    }
   };
 
   return (
@@ -733,7 +733,7 @@ const PrimeTrainingCardV2: React.FC<{
                   }`}
                   onClick={removeBookmarkHandler}
                 >
-                  {BOOKMARKED(false)}
+                  {BOOKMARKED()}
                 </button>
               ) : (
                 <button
@@ -742,7 +742,7 @@ const PrimeTrainingCardV2: React.FC<{
                   }`}
                   onClick={() => addBookmarkHandler(false)}
                 >
-                  {BOOKMARK(false)}
+                  {BOOKMARK()}
                 </button>
               )}
             </div>

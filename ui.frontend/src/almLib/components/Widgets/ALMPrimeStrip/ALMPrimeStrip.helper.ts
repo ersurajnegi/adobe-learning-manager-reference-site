@@ -42,7 +42,7 @@ export function showSkills(widget: Widget): boolean {
 export function showPRLInfo(widget: Widget): boolean {
     if (widget.type === WidgetTypeNew.RECOMMENDATIONS
         || widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
-        // || widget.type === WidgetTypeNew.DISCOVERY_RECO
+        || widget.type === WidgetTypeNew.DISCOVERY_RECO
     ) {
         return true;
     }

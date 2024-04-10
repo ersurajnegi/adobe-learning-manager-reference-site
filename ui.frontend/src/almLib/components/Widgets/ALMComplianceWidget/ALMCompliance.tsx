@@ -35,10 +35,21 @@ import React from "react";
 import { useCompliance } from "../../../hooks/compliance";
 import { COMPLIANCE_EMPTY_STATE, COMPLIANCE_MORE_ENROLLMENTS, COMPLIANCE_ONTRACK_ICON, COMPLIANCE_OVERDUE_ICON, COMPLIANCE_UPCOMING_ICON } from "../../../utils/inline_svg";
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
-import { GetDefaultTileImageFromString, GetTileColor } from "../../../utils/widgets/themes";
 import { getWidgetConfig } from "../../../utils/global";
-import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/constants";
-import { GetCertPageLink, GetCourseInstancePreviewPageLink, GetLPPageLink, GetMyLearningPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
+import {
+  CERTIFICATION,
+  COURSE,
+  JOBAID,
+  LEARNING_PROGRAM,
+} from "../../../utils/constants";
+import {
+  GetCertPageLink,
+  GetCourseInstancePreviewPageLink,
+  GetLPPageLink,
+  GetMyLearningPageLink,
+  SendLinkEvent,
+} from "../../../utils/widgets/base/EventHandlingBase";
+import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -372,7 +383,7 @@ function generateDetailView() {
 
     if (!imageUrl) {
       // navya - need to check
-      imageUrl = GetDefaultTileImageFromString(enrollment.learningObject.id);
+      imageUrl = GetTileImageFromId(enrollment.learningObject.id);
       previewImageClass = styles.cpw_lo_defaultImg;
       previewImageContainerClass = 'cpw_lo_defaultImg_container';
     }

@@ -2011,11 +2011,7 @@ export function BOOKMARK(usePrimaryColor = true) {
     >
       <path
         d="M14.9499 16.2L9.54972 12.2001L4.1499 16.2V3.39992C4.1499 2.51634 4.84066 1.79999 5.69287 1.79999H13.4069C14.2591 1.79999 14.9499 2.51634 14.9499 3.39992V16.2Z"
-        stroke={
-          usePrimaryColor
-            ? "var(--prime-color-primary)"
-            : "var(--prime-color-black)"
-        }
+        stroke="var(--prime-color-primary)"
         strokeWidth="0.9"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -2034,16 +2030,8 @@ export function BOOKMARKED(usePrimaryColor = true) {
     >
       <path
         d="M14.8498 16.2L9.44962 12.2001L4.0498 16.2V3.39992C4.0498 2.51634 4.74056 1.79999 5.59277 1.79999H13.3068C14.159 1.79999 14.8498 2.51634 14.8498 3.39992V16.2Z"
-        fill={
-          usePrimaryColor
-            ? "var(--prime-color-primary)"
-            : "var(--prime-color-black)"
-        }
-        stroke={
-          usePrimaryColor
-            ? "var(--prime-color-primary)"
-            : "var(--prime-color-black)"
-        }
+        fill="var(--prime-color-primary)"
+        stroke="var(--prime-color-primary)"
         strokeWidth="0.9"
         strokeLinecap="round"
         strokeLinejoin="round"

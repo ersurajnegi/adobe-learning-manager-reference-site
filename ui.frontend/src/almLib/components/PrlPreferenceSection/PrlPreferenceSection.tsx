@@ -15,6 +15,7 @@ import { getALMAccount, isEmptyJson } from "../../utils/global";
 import {
   RECOMMENDATION_PRODUCTS,
   RECOMMENDATION_ROLES,
+  USER_RECOMMENDATION_PREFERENCE,
 } from "../../utils/constants";
 import PrlPreference from "./PrlPreference/PrlPreference";
 import { useRecommendations } from "../../hooks/profile/useRecommendations";
@@ -145,9 +146,15 @@ const PrlPreferenceSection = () => {
     return "";
   };
 
+  const isRecommendationEnabled = () => {
+    return (
+      !isEmptyJson(prlCriteria) && items.type === USER_RECOMMENDATION_PREFERENCE
+    );
+  };
+
   return (
     <>
-      {prlCriteria && (
+      {isRecommendationEnabled() && (
         <div className={styles.prlPsContainer}>
           <div
             role="heading"

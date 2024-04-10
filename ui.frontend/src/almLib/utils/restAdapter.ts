@@ -64,25 +64,25 @@ export class RestAdapter {
   public static ajax(options: IRestAdapterAjaxOptions): Promise<unknown> {
     return new Promise(function (resolve, reject) {
       const xhr = new XMLHttpRequest();
-      if (getALMConfig().csrfToken) {
-        let location = new URL(options.url);
-        let urlSearchParams = new URLSearchParams(location.search);
-        urlSearchParams.set('csrf_token', getALMObject().getCsrfToken());
-        options.url = options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
-      }
-      xhr.open(options.method, getUrl(options.url, options.params));
       if (getALMObject().isPrimeUserLoggedIn()) {
-        xhr.withCredentials =
-          options.withCredentials === undefined
-            ? true
-            : options.withCredentials;
-        if (getALMObject().getAccessToken()) {
-          xhr.setRequestHeader(
-            "Authorization",
-            `oauth ${getALMObject().getAccessToken()}`
-          );
+        if (getALMConfig().csrfToken) {
+          const location = new URL(options.url);
+          const urlSearchParams = new URLSearchParams(location.search);
+          urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
+          options.url =
+            options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
+        } else {
+          if (getALMObject().getAccessToken()) {
+            xhr.setRequestHeader(
+              "Authorization",
+              `oauth ${getALMObject().getAccessToken()}`
+            );
+          }
         }
       }
+      xhr.withCredentials =
+        options.withCredentials === undefined ? true : options.withCredentials;
+      xhr.open(options.method, getUrl(options.url, options.params));
 
       for (const header in options.headers) {
         xhr.setRequestHeader(header, options.headers[header]);

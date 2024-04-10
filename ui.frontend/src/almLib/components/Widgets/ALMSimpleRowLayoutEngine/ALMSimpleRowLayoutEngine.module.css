@@ -12,7 +12,6 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .widgetsRow{
-    padding:20px 0;
     display: flex;
     flex-wrap: wrap;
     flex-direction: row;

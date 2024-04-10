@@ -11,9 +11,7 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.recoStripContainer{
-    padding: 20px 0;
-}
+
 .loadMoreButton{
     color: var(--prime-color-primary);
     cursor: pointer;

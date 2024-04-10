@@ -73,7 +73,7 @@ const useCardIcon = (training: PrimeLearningObject) => {
         true
       ),
     };
-  }, [training]);
+  }, [training.id]);
 
   return {
     ...cardIconDetials,

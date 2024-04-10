@@ -42,15 +42,16 @@ export const useRecommendations = () => {
       });
       const parsedResponse = JsonApiParse(response);
       const data = {
-        items: parsedResponse.userRecommendationPreferences || [],
+        items: parsedResponse.userRecommendationPreferences || {},
         next: parsedResponse.links?.next || "",
       };
       dispatch(loadUserRecommendationPreference(data));
     } catch (e) {
       dispatch(
-        loadUserRecommendationPreference(
-          [] as PrimeUserRecommendationPreference[]
-        )
+        loadUserRecommendationPreference({
+          items: {} as PrimeUserRecommendationPreference,
+          next: "",
+        })
       );
       console.log("Error while loading user recommendation preferences " + e);
     }
@@ -83,10 +84,14 @@ export const useRecommendations = () => {
       } catch (e) {
         dispatch(
           isProducts(type)
-            ? loadRecommendationProducts(
-                [] as PrimeUserRecommendationCriteria[]
-              )
-            : loadRecommendationRoles([] as PrimeUserRecommendationCriteria[])
+            ? loadRecommendationProducts({
+                items: [] as PrimeUserRecommendationCriteria[],
+                next: "",
+              })
+            : loadRecommendationRoles({
+                items: [] as PrimeUserRecommendationCriteria[],
+                next: "",
+              })
         );
         console.log("Error while loading recommendation criterias " + e);
       }
@@ -102,12 +107,17 @@ export const useRecommendations = () => {
       });
       const parsedResponse = JsonApiParse(response);
       const data = {
-        items: parsedResponse.data,
+        items: parsedResponse.data || [],
         next: parsedResponse.links?.next || "",
       };
       dispatch(loadRecommendationLevels(data));
     } catch (e) {
-      dispatch(undefined);
+      dispatch(
+        loadRecommendationLevels({
+          items: [],
+          next: "",
+        })
+      );
       console.log("Error while loading criteria levels " + e);
     }
   }, [dispatch]);

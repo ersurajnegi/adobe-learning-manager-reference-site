@@ -153,7 +153,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   const secondaryColor =
     themeDataOverrides.secondaryColor || themeData.sidebarIconColor || '#0091ff';
   let neutralColors = ['#6d6d6d', '#b1b1b1', '#e6e6e6', '#f8f8f8', '#ffffff'];
-  let backgroundColor = '#efefef';
+  let backgroundColor = "#ffffff";
   const darkMode = themeDataOverrides.darkMode || false;
   if (darkMode) {
     neutralColors = ['#ffffff', '#e9e9e9', '#c9c9c9', '#8e8e8e', '#2e2f30'];
@@ -203,6 +203,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable(`${"--prime-tile-"}${index + 1}`, color);
   });
 
+  setCssVariable("--prime-font-family", theme.themeOverrides.fontNames)
 }
 export function InitFromPrimeTheme() {
   theme = getALMConfig().themeData;
@@ -221,14 +222,6 @@ export function InitFromPrimeTheme() {
   theme.themeOverrides.componentCssText = theme.themeOverrides.componentCssText || {};
 }
 
-// export const setThemeVariables = (themesData: PrimeThemeData) => {
-//   const primaryColor = themesData.widgetPrimaryColor;
-//   const sidebarIconColor = themesData.sidebarIconColor;
-//   const brandColor = themesData.brandColor;
-//   setCssVariable("--prime-color-primary", primaryColor);
-//   setCssVariable("--prime-icon-color", sidebarIconColor);
-//   setCssVariable("--prime-brand-color", brandColor);
-// };
 function GetCardProperties(): CardProperties {
   if (theme && theme.themeOverrides.cardLayout) {
     const cardLayout = theme.themeOverrides.cardLayout;

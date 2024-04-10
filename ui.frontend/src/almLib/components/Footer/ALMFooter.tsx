@@ -22,9 +22,10 @@ const ALMFooter = (props: any) => {
     window.open(link, "_blank");
   };
 
-  const accountData = props.accountJson.accountData;
-  const learnerHelpLinks =
-    JSON.parse(accountData).data.attributes.learnerHelpLinks;
+  const accountData = props.accountJson?.accountData;
+  const learnerHelpLinks = accountData
+    ? JSON.parse(accountData).data.attributes.learnerHelpLinks
+    : props.learnerHelpLinks;
 
   let footerDataRows = [];
   for (let i = 0; i < learnerHelpLinks.length; i++) {

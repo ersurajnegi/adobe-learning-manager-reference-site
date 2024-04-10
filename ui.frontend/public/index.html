@@ -117,74 +117,66 @@
             },
           },
           layoutConfig: JSON.stringify({
-    "layoutMode": "row",
-    "widgets": [
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.masthead",
-                "attributes": {
-                    "size": "large"
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.mylearning"
-            }
-        ],
-        [
-            // {
-            //     "widgetRef": "com.adobe.captivateprime.calendar",
-            //     "attributes": {
-            //         "numCards": 1
-            //     }
-            // },
-            {
-                "widgetRef": "com.adobe.captivateprime.compliance",
-                "attributes": {
-                    "numCards": 1
-                }
-            },
-            {
-                "widgetRef": "com.adobe.captivateprime.leaderboard"
-            },
-            // {
-            //     "widgetRef": "com.adobe.captivateprime.social"
-            // }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.recommendations",
-                "attributes": {
-                    "view": "individual"
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.discovery",
-                "attributes": {
-                    "numStrips": 2
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.adminreco"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.browsecatalog"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.footer"
-            }
-        ]
-    ]
-}),
+            layoutMode: "row",
+            widgets: [
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.masthead",
+                  attributes: {
+                    size: "large",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.compliance",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.social",
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.leaderboard",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.recommendations",
+                  attributes: {
+                    view: "individual",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.footer",
+                },
+              ],
+            ],
+          }),
         },
       };
       const ALMConfig = {
@@ -216,9 +208,9 @@
         widgetConfig: {
           pageSetting: pageSetting,
           customizationUrl: "",
-          emitPageLinkEvents:true,
-          emitPlayerLaunchEvent:true,
-          disableLinks:false
+          emitPageLinkEvents: true,
+          emitPlayerLaunchEvent: true,
+          disableLinks: false,
         },
         theme: {
           primaryColor: "#2676ff",
@@ -249,8 +241,7 @@
       };
 
       const getAccessToken = () => {
-        return "9f1ce7130ae82619f8a395c8364baa8a";
-        // return "b9e1945a881994633176fbce2c67db30";
+        return "XXXXXX";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 

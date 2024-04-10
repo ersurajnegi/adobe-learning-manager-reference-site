@@ -71,18 +71,17 @@ export class RestAdapter {
           urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
           options.url =
             options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
-        } else {
-          if (getALMObject().getAccessToken()) {
-            xhr.setRequestHeader(
-              "Authorization",
-              `oauth ${getALMObject().getAccessToken()}`
-            );
-          }
+          xhr.open(options.method, getUrl(options.url, options.params));
+        } else if (getALMObject().getAccessToken()) {
+          xhr.open(options.method, getUrl(options.url, options.params));
+          xhr.setRequestHeader(
+            "Authorization",
+            `oauth ${getALMObject().getAccessToken()}`
+          );
         }
       }
       xhr.withCredentials =
         options.withCredentials === undefined ? true : options.withCredentials;
-      xhr.open(options.method, getUrl(options.url, options.params));
 
       for (const header in options.headers) {
         xhr.setRequestHeader(header, options.headers[header]);

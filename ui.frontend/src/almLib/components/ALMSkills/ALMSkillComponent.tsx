@@ -74,10 +74,10 @@ const ALMSkillComponent = () => {
     const getAccount = async () => {
       const account = await getALMAccount();
       if (account) {
-        setIsPrlEnabled(!account.prlCriteria?.enabled);
-        setCollapseInterests(!account.prlCriteria?.enabled);
+        setIsPrlEnabled(account.prlCriteria?.enabled);
+        setCollapseInterests(account.prlCriteria?.enabled);
         setShowTabs(
-          !!account.prlCriteria?.enabled && account.enableExternalSkills
+          !account.prlCriteria?.enabled && account.enableExternalSkills
         );
       }
     };

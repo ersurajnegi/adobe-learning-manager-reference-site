@@ -685,7 +685,6 @@ export function getCurrentWindowWidth() {
     availableWidth = cardsToShowWhenSizeIsTooSmall * CARD_WIDTH_UPDATED;
     innerWidth = availableWidth + 2 * MIN_LEFT_RIGHT_BOX_PADDING;
   }
-
   let maxCardsPossiblePerRow = Math.floor(availableWidth / CARD_WIDTH_UPDATED);
 
   if (maxCardsPossiblePerRow > DEFAULT_MAX_CARDS) {
@@ -759,7 +758,6 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
         }
         else {
           widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
-          // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
           widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow)}px`;
           widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
 

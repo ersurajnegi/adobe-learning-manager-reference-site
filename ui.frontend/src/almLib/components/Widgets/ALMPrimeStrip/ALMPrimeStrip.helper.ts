@@ -1,6 +1,6 @@
 import { PrimeAccount, PrimeLearningObject } from "../../../models";
-import { COURSE, CPE, CPENEW, LEARNING_PROGRAM } from "../../../utils/constants";
-import { Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
+import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 
 export { }
 
@@ -12,7 +12,8 @@ export function showProgressBar(widget: Widget, lo: PrimeLearningObject): boolea
 export function showDontRecommend(widget: Widget, account: PrimeAccount): boolean {
     if ([WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(widget.type!)
         || (account.recommendationAccountType === CPENEW && !account.prlCriteria.enabled)
-        || account.recommendationAccountType === CPE) {
+        || account.recommendationAccountType === CPE
+        || account.recommendationAccountType === LMS) {
         return false;
     }
     return true;
@@ -26,15 +27,23 @@ export function showBookmark(widget: Widget): boolean {
 }
 
 export function showSkills(widget: Widget): boolean {
-    if ([WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(widget.type!)) {
+    if ([WidgetTypeNew.MYLEARNING,
+    WidgetTypeNew.BOOKMARKS,
+    WidgetTypeNew.ADMIN_RECO,
+    WidgetTypeNew.DISCOVERY_RECO,
+    WidgetTypeNew.AOI_RECO,
+    WidgetTypeNew.TRENDING_RECO
+    ].includes(widget.type!)) {
         return true;
     }
     return false;
 }
 
 export function showPRLInfo(widget: Widget): boolean {
-    // console.log("widget type : ", widget.type)
-    if (widget.type === WidgetTypeNew.RECOMMENDATIONS || widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP || WidgetTypeNew.DISCOVERY_RECO) {
+    if (widget.type === WidgetTypeNew.RECOMMENDATIONS
+        || widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
+        // || widget.type === WidgetTypeNew.DISCOVERY_RECO
+    ) {
         return true;
     }
     return false;

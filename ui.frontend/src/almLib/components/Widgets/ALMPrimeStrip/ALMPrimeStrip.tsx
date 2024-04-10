@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CARD_HEIGHT_UPDATED,
   CARD_WIDTH_UPDATED,
@@ -24,7 +24,6 @@ import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
   LEFT_ARROW_SVG,
-  RIGHT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
@@ -51,39 +50,18 @@ import {
   showRecommendedReason,
   showSkills,
 } from "./ALMPrimeStrip.helper";
-
-const MYINTEREST_RECO_WIDGET_REF =
-  "com.adobe.captivateprime.lostrip.myinterest";
-const MYBOOKMARK_WIDGET_REF = "com.adobe.captivateprime.lostrip.mybookmarks";
-
-export const HEADING_HEIGHT = 20;
+import { CONSOLIDATED, INDIVIDUAL } from "../../../utils/constants";
 
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const LEFT_RIGHT_PADDDING = 10;
 const ROLL_SCROLL_TIME = 1000;
-const SNAP_SCROLL_TIME = 100;
-export const PRIME_STRIP_WIDGET_NAME = "prime-strip";
 
-//const AOI_STRIP = "primelxp-aoi";
-const AOI_VIEW_TYPE_INDIVIDUAL = "individual";
-//const AOI_VIEW_TYPE_CONSOLIDATED = "consolidated"
-
-export interface PseudoElement {
-  isLoading: boolean;
-  isDummy: boolean;
-  isActionElement: boolean;
-  hasNoResults: boolean;
-  actionElementRowNum: number;
-  paddedHeading: boolean;
-}
 export interface IPrimeStripElementMeta {
   numRows?: number;
   itemsPerRow: number;
   heightPerRow: number;
 }
-
-//Negi
 
 const nameId = "cb-name";
 const leftArrowId = "cb-leftNav";
@@ -99,16 +77,7 @@ const ALMPrimeStrip: React.FC<{
 }> = ({ widget, doRefresh, aoiStripCount, account, user }) => {
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
-    options,
-    currentOffset,
-    currentCursor,
-    pageLimit,
-    cursorBased,
     fetchedAll,
-    callFailed,
-    callee,
-    maxItemToFetch,
-    totalFetched,
     fetchingData,
     learningObjectList,
     maxStripCount,
@@ -121,53 +90,33 @@ const ALMPrimeStrip: React.FC<{
     removeItemFromList,
     blockLORecommendationHandler,
     unblockLORecommendationHandler,
+    enrollmentHandler,
+    updateLearningObject,
   } = usePrimeStrip(widget);
-  // console.log("wdget : ", widget, account, user);
   const [state, setState] = useState({
-    leftArrowPseudoVisible: true,
-    leftArrowVisible: "",
-    rightArrowPseudoVisible: true,
-    rightArrowVisible: "",
-    lastUpdated: undefined as Date | undefined,
-    rightArrowDisabled: false,
-    elements: [] as any[],
-    loadingElements: [] as PseudoElement[],
     heading: undefined as IPrimeStripHeading | undefined,
     containerWidth: "",
     containerHeight: "",
     numRows: 1,
     itemsPerPage: 1,
-    scrollLeftPosition: 0,
+
     enableArrows: true,
     cardContainerWidth: "",
     searchString: "",
     firstVisibleItemPosition: 0,
-    totalKnownItems: -1,
     loadingItemsNeeded: 0, //at max = itemsPerPage
     noResultsItemsNeeded: getWidgetConfig()?.isMobile ? 2 : 5,
-    // rollContainer: undefined as HTMLElement | undefined,
-    leftNav: undefined as HTMLElement | undefined,
-    rightNav: undefined as HTMLElement | undefined,
-    apiPagintor: undefined as any | undefined,
     hideList: false,
     isSmoothScrolling: false,
     maxScrollWidthAvailable: Number.POSITIVE_INFINITY, //caching this instead of querying dom
   });
   const {
-    leftArrowPseudoVisible,
-    leftArrowVisible,
-    rightArrowPseudoVisible,
-    rightArrowVisible,
-    lastUpdated,
-    rightArrowDisabled,
-    elements,
-    loadingElements,
     heading,
     containerWidth,
     containerHeight,
     numRows,
     itemsPerPage,
-    scrollLeftPosition,
+    // scrollLeftPosition,
     enableArrows,
     cardContainerWidth,
     searchString,
@@ -175,6 +124,12 @@ const ALMPrimeStrip: React.FC<{
     hideList,
   } = state;
 
+  useEffect(() => {
+    rollContainer.current?.addEventListener("scrollend", onScrollEnd);
+    return () => {
+      rollContainer.current?.removeEventListener("scrollend", onScrollEnd);
+    };
+  }, [rollContainer?.current, firstVisibleItemPosition]);
   useEffect(() => {
     fetchMore();
   }, []);
@@ -215,7 +170,6 @@ const ALMPrimeStrip: React.FC<{
       }));
     }
     fetchHeadingInfo();
-    // onResizeInternal();
   }, [widget, skillName]);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
@@ -252,7 +206,14 @@ const ALMPrimeStrip: React.FC<{
       enableArrows,
     }));
     // updateTotalItems();
-  }, [doRefresh]);
+  }, [
+    numRows,
+    itemsPerPage,
+    containerWidth,
+    cardContainerWidth,
+    containerHeight,
+    enableArrows,
+  ]);
   useEffect(() => {
     onResizeInternal();
   }, [doRefresh]);
@@ -302,15 +263,6 @@ const ALMPrimeStrip: React.FC<{
   }, [itemsPerPage, numRows]);
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
-      //NEGI
-      // if (
-      //   learningObjectList.length &&
-      //   widget.attributes?.stripNum &&
-      //   widget.attributes?.stripNum > 1
-      // ) {
-      //   return null;
-      // }
-
       return (
         <div
           className={styles.stripCardContainerPage}
@@ -319,6 +271,7 @@ const ALMPrimeStrip: React.FC<{
             height: containerHeight,
           }}
           data-page-index={_pageIdx}
+          key={_pageIdx}
         >
           {rowsArrByPage.map((rowArr, _rowIdx) => {
             return (
@@ -329,7 +282,6 @@ const ALMPrimeStrip: React.FC<{
               >
                 <ul>
                   {rowArr.map((element, idx) => {
-                    // console.log("element : ", element);
                     const lo = isPrimeLearningObject(element.learningObject)
                       ? (element.learningObject as PrimeLearningObject)
                       : element;
@@ -338,7 +290,6 @@ const ALMPrimeStrip: React.FC<{
                         key={`${lo.id}_${widgetType}`}
                         data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
                       >
-                        {/* this will move to the card component */}
                         <div className={styles.loCard}>
                           <PrimeTrainingCardV2
                             widget={widget}
@@ -374,6 +325,8 @@ const ALMPrimeStrip: React.FC<{
                             handleUnblockLORecommendation={
                               handleUnblockLORecommendation
                             }
+                            handleLoEnrollment={handleLoEnrollment}
+                            updateLearningObject={updateLearningObject}
                           ></PrimeTrainingCardV2>
                         </div>
                       </li>
@@ -449,38 +402,41 @@ const ALMPrimeStrip: React.FC<{
 
   useEffect(() => {
     fetchIfNeeded(firstVisibleItemPosition);
-  }, [learningObjectList.length]);
+  }, [learningObjectList.length, firstVisibleItemPosition]);
   const resetSearch = () => {
     //Negi
     // (this.shadowRoot?.getElementById('search-input') as HTMLInputElement).value = '';
     // this.onInit();
   };
 
-  const getFirstVisibleItemAfterSwipe = (offsetLeftToUse: number): number => {
-    //get the page which contains it
-    const itemsPerRow = itemsPerPage / numRows;
-    const oneItemWidth = CARD_WIDTH_UPDATED;
-    const numItems = Math.round(offsetLeftToUse / oneItemWidth);
-    const numPages = Math.floor(numItems / itemsPerRow);
-    const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
-    //console.log("getFirstVisibleItemAfterSwipe offsetLeftToUse: ", offsetLeftToUse, "numItems: ", numItems, " firstVisibleReturned:", retval);
-    return retval;
-  };
+  const getFirstVisibleItemAfterSwipe = useCallback(
+    (offsetLeftToUse: number): number => {
+      //get the page which contains it
+      const itemsPerRow = itemsPerPage / numRows;
+      const oneItemWidth = CARD_WIDTH_UPDATED;
+      const numItems = Math.round(offsetLeftToUse / oneItemWidth);
+      const numPages = Math.floor(numItems / itemsPerRow);
+      const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
+      //console.log("getFirstVisibleItemAfterSwipe offsetLeftToUse: ", offsetLeftToUse, "numItems: ", numItems, " firstVisibleReturned:", retval);
+      return retval;
+    },
+    [itemsPerPage, numRows]
+  );
 
   const rollAPage = useCallback(
     (right: boolean) => {
       let firstVisibleItemPosition_local = firstVisibleItemPosition;
       if (right) {
         firstVisibleItemPosition_local += itemsPerPage;
-        //Negi
         fetchIfNeeded(firstVisibleItemPosition);
       } else {
         firstVisibleItemPosition_local -= itemsPerPage;
       }
       if (firstVisibleItemPosition < 0) firstVisibleItemPosition_local = 0;
-      if (firstVisibleItemPosition >= learningObjectList.length - 1) {
-        firstVisibleItemPosition_local = learningObjectList.length - 1;
-      }
+      //NEGi: not sure about this
+      // if (firstVisibleItemPosition >= learningObjectList.length - 1) {
+      //   firstVisibleItemPosition_local = learningObjectList.length - 1;
+      // }
       doScroll(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
     },
     [
@@ -531,8 +487,6 @@ const ALMPrimeStrip: React.FC<{
         (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
         CARD_WIDTH_UPDATED
       );
-
-      // return (this.rollContainer.querySelector(`div[data-page-index="${pageIdx}"]`) as HTMLElement).offsetLeft;
     },
     [itemsPerPage, numRows]
   );
@@ -540,7 +494,6 @@ const ALMPrimeStrip: React.FC<{
   const scrollContainer = (positionToUse: number, scrollTime: number) => {
     if (positionToUse != rollContainer.current?.scrollLeft) {
       rollContainer.current?.scrollTo({
-        // top: 100,
         left: positionToUse,
         behavior: "smooth",
       });
@@ -549,72 +502,43 @@ const ALMPrimeStrip: React.FC<{
 
   const onScroll = useCallback(
     (event: any) => {
-      // console.log(event.target.scrollLeft);
       if (fetchingData) return;
-
-      //NEGI: need tocheck when to call api for next set
+      const { target } = event;
       if (
-        (learningObjectList.length - (itemsPerPage + 2)) * CARD_WIDTH_UPDATED <
+        (learningObjectList.length - (itemsPerPage + 5)) * CARD_WIDTH_UPDATED <
         event.target.scrollLeft
       ) {
         fetchMore();
       }
     },
-    [itemsPerPage, learningObjectList.length, fetchingData]
+    [
+      itemsPerPage,
+      learningObjectList.length,
+      fetchingData,
+      firstVisibleItemPosition,
+    ]
   );
-  const setNavVisibility = (
-    leftNavVisibilityStr: string,
-    rightNavVisbilityStr: string,
-    rightNavDisabled: boolean,
-    loadingItemsNeeded: number
-  ): void => {
-    // this.rightArrowVisible = rightNavVisbilityStr;
-    let rightArrowVisible = rightNavVisbilityStr;
-    // this.rightArrowPseudoVisible = true;
-    let rightArrowPseudoVisible = true;
-
-    if (enableArrows) {
-      if (rightNavVisbilityStr == "none") {
-        rightArrowVisible = "inline-block";
-        rightArrowPseudoVisible = false;
+  const onScrollEnd = useCallback(
+    (event: any) => {
+      if (fetchingData) return;
+      const { target } = event;
+      //NEGI: This is to reset the firstvisible if user come via TAB from the nav button
+      if (target.scrollLeft === 0) {
+        setState((prevState) => {
+          return { ...prevState, firstVisibleItemPosition: 0 };
+        });
+      } else if (
+        target.scrollLeft !==
+        firstVisibleItemPosition * CARD_WIDTH_UPDATED
+      ) {
+        const positionToScroll = getFirstVisibleItemAfterSwipe(
+          target.scrollLeft
+        );
+        doScroll(positionToScroll, true, ROLL_SCROLL_TIME);
       }
-    } else {
-      rightArrowVisible = "none";
-    }
-    // this.rightArrowDisabled = rightNavDisabled;
-    let rightArrowDisabled = rightNavDisabled;
-
-    // this.leftArrowVisible = leftNavVisibilityStr;
-    // this.leftArrowPseudoVisible = true;
-    let leftArrowVisible = leftNavVisibilityStr;
-    let leftArrowPseudoVisible = true;
-    if (enableArrows) {
-      if (leftNavVisibilityStr == "none") {
-        leftArrowVisible = "inline-block";
-        leftArrowPseudoVisible = false;
-      }
-    } else {
-      leftArrowVisible = "none";
-    }
-    // if (this.loadingElements.length != loadingItemsNeeded && loadingItemsNeeded) {
-    if (loadingElements.length != loadingItemsNeeded && loadingItemsNeeded) {
-      // this.loadingElements = new Array(loadingItemsNeeded).fill({isLoading: true});
-      // this.updateElementsToRender();
-      let loadingElements = new Array(loadingItemsNeeded).fill({
-        isLoading: true,
-      });
-      //Negi
-      // updateElementsToRender();
-    }
-    setState((prevState) => ({
-      ...prevState,
-      rightArrowVisible,
-      rightArrowPseudoVisible,
-      leftArrowVisible,
-      leftArrowPseudoVisible,
-      loadingElements,
-    }));
-  };
+    },
+    [firstVisibleItemPosition, doScroll]
+  );
 
   // const requireActionElementsPerRow = (): boolean => {
   //   const account = GetPrimeAccount();
@@ -627,27 +551,59 @@ const ALMPrimeStrip: React.FC<{
   //   }
   //   return getALMConfig()._cardProperties.showActionElement;
   // };
-
-  const containerHeadWithIconsHtml = (setCustomNavIconColor: boolean) => {
-    let headerStyle: any = {};
-    if (heading?.name) {
-      headerStyle.padding = `0 ${LEFT_RIGHT_PADDDING}px`;
+  const isLeftNavIconDisabled = useCallback((): boolean => {
+    if (firstVisibleItemPosition == 0) {
+      return true;
     }
 
-    let showViewUpdate = true;
-    if (heading?.needPaddedHeading) {
-      if (
-        widget.widgetRef == MYINTEREST_RECO_WIDGET_REF &&
-        widget.attributes &&
-        widget.attributes.view == AOI_VIEW_TYPE_INDIVIDUAL
-      ) {
-        showViewUpdate = false;
-      }
-    }
-    const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
+    return false;
+  }, [firstVisibleItemPosition]);
 
+  const isRightNavIconDisabled = useCallback((): boolean => {
+    //if the list contains less items than itemsper page * numRows, then disable
+    if (
+      learningObjectList.length <= numRows * itemsPerPage ||
+      firstVisibleItemPosition + itemsPerPage >= learningObjectList.length ||
+      firstVisibleItemPosition + numRows * itemsPerPage >=
+        learningObjectList.length
+    ) {
+      return true;
+    }
+    return false;
+  }, [
+    firstVisibleItemPosition,
+    learningObjectList.length,
+    itemsPerPage,
+    numRows,
+    fetchingData,
+  ]);
+
+  const getStripLink = (
+    id: string,
+    automationdid: string,
+    classToApply: string,
+    labelKey: string,
+    link: string
+  ) => {
     return (
-      <div>
+      <a
+        className={classToApply}
+        tabIndex={0}
+        id={id}
+        data-automationdid={automationdid}
+        aria-label={GetTranslation(labelKey)}
+        onClick={(event) => handleLinkClick(event, link)}
+        onKeyDown={(event) => handleKeyDownEvent(event, link)}
+      >
+        {GetTranslation(labelKey)}
+      </a>
+    );
+  };
+
+  const containerHeadWithIconsHtml = () => {
+    const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
+    return (
+      <>
         {/* NEGI: This is for Search */}
         {heading?.automationid === "primelxp-search" ? (
           <div className={styles.searchField}>
@@ -656,8 +612,7 @@ const ALMPrimeStrip: React.FC<{
               className={styles.searchInput}
               id="search-input"
               data-automationid="search-input"
-              // placeholder={GetTranslation('catalog.search', true)}
-              // onInput={onInit}
+              placeholder={GetTranslation("catalog.search", true)}
             />
             <button className={styles.searchClear} onClick={resetSearch}>
               {/* Negi */}
@@ -665,13 +620,12 @@ const ALMPrimeStrip: React.FC<{
             </button>
           </div>
         ) : null}
-        {/* NEGI: Check below commented code */}
-        {!setCustomNavIconColor || heading?.name ? (
-          <div className={styles.stripHeader} style={headerStyle}>
+        {heading?.name ? (
+          <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
               <h2>
                 <a
-                  href="#"
+                  href="javascript:void(0)"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
                   id={nameId}
@@ -686,114 +640,76 @@ const ALMPrimeStrip: React.FC<{
               </h2>
             </div>
             <div className={styles.stripHeaderRight}>
-              {heading?.seeAllLink ? (
-                <span
-                  className={styles.seeAll}
-                  tabIndex={0}
-                  role="button"
-                  id={`${nameId}-see-all`}
-                  aria-label={GetTranslation("text.seeAll")}
-                  onClick={(event) => handleLinkClick(event, heading?.link)}
-                  onKeyDown={(event) =>
-                    handleKeyDownEvent(event, heading?.link)
-                  }
-                >
-                  {GetTranslation("text.seeAll")}
-                </span>
-              ) : null}
-              {!setCustomNavIconColor ? getNavIcons(false) : null}
+              {heading?.showAOIExploreLinks &&
+                isSkillInterestViewUpdate() &&
+                (!widget.attributes?.view ||
+                  widget.attributes?.view !== INDIVIDUAL) && (
+                  <>
+                    {getStripLink(
+                      "primelxp-view-skills",
+                      "primelxp-view-skills",
+                      `${styles.seeAll} ${styles.view}`,
+                      "lo.strip.view",
+                      `${GetSkillsPageLink()}?mode=view`
+                    )}
+                    <span className={`${styles.seeAll} ${styles.view}`}>/</span>
+                    {getStripLink(
+                      "primelxp-update-skills",
+                      "primelxp-update-skills",
+                      styles.seeAll,
+                      "lo.strip.update",
+                      `${GetSkillsPageLink()}?mode=update`
+                    )}
+                  </>
+                )}
+              {heading?.seeAllLink &&
+                getStripLink(
+                  `${nameId}-see-all`,
+                  `${nameId}-see-all`,
+                  styles.seeAll,
+                  "text.seeAll",
+                  heading?.seeAllLink
+                )}
+              {getNavIcons()}
             </div>
           </div>
         ) : null}
-      </div>
+      </>
     );
   };
 
-  const getNavIcons = (isCustom: boolean) => {
-    if (!isCustom) {
-      return (
-        <div className="primelxp-container-nav-icons">
-          {getNavButtons(false)}
-        </div>
-      );
-    }
-    return getNavButtons(true);
-  };
-
-  const getNavButtons = (isCustom: boolean) => {
+  const getNavIcons = () => {
+    const canScrollRight = isRightNavIconDisabled();
+    const canScrollLeft = isLeftNavIconDisabled();
     return (
       <>
-        <div
-          style={
-            isCustom
-              ? { margin: "40px 0 0 10px", position: "absolute" }
-              : undefined
-          }
-        >
+        <div>
           <button
             id={leftArrowId}
             data-automationid={leftArrowId}
-            className={`primelxp-nav-icon ${
-              leftArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
-            } ${isCustom ? "primelxp-nav-icon-custom" : ""}`}
-            style={
-              !leftArrowPseudoVisible && isCustom
-                ? { display: "none" }
-                : { display: state.leftArrowVisible }
-            }
-            disabled={firstVisibleItemPosition == 0}
-            // aria-label={GetTranslation('text.leftNavigation')}
-            aria-disabled={leftArrowPseudoVisible ? "false" : "true"}
-            tabIndex={leftArrowPseudoVisible ? 0 : -1}
+            disabled={canScrollLeft}
+            aria-label={GetTranslation("text.leftNavigation")}
+            aria-disabled={canScrollLeft}
             onClick={() => rollAPage(false)}
+            className={`${styles.navIcon} ${styles.left}`}
           >
             {LEFT_ARROW_SVG()}
           </button>
-        </div>
-        <div
-          style={
-            isCustom
-              ? {
-                  position: "absolute",
-                  marginLeft: containerWidth,
-                  marginTop: "40px",
-                }
-              : undefined
-          }
-        >
           <button
             id={rightArrowId}
             data-automationid={rightArrowId}
-            className={`primelxp-nav-icon ${
-              rightArrowPseudoVisible ? "" : "primelxp-nav-icon-hidden"
-            } ${rightArrowDisabled ? "primelxp-nav-icon-disabled" : ""} ${
-              isCustom ? "primelxp-nav-icon-custom" : ""
-            }`}
-            style={
-              !rightArrowPseudoVisible && isCustom
-                ? { display: "none" }
-                : isCustom
-                ? { marginLeft: "-40px", display: rightArrowVisible }
-                : { display: rightArrowVisible }
-            }
+            disabled={canScrollRight}
             aria-label="text.rightNavigation"
-            aria-disabled={rightArrowPseudoVisible ? "false" : "true"}
-            tabIndex={rightArrowPseudoVisible ? 0 : -1}
+            aria-disabled={canScrollRight}
             onClick={() => rollAPage(true)}
+            className={`${styles.navIcon}`}
           >
-            {RIGHT_ARROW_SVG()}
+            {LEFT_ARROW_SVG()}
           </button>
         </div>
       </>
     );
   };
-
-  let removeLeftMargin = false;
-  if (widget.widgetRef === WidgetType.AOI_RECO) {
-    removeLeftMargin = true;
-  }
-
-  let removeSpacing = false;
 
   const getFooterTemplate = useCallback(() => {
     const stripNum = widget.attributes?.stripNum;
@@ -926,28 +842,27 @@ const ALMPrimeStrip: React.FC<{
       (await unblockLORecommendationHandler(loId))
     );
   };
+  const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
+    return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
+  };
   return (
     <>
       <section
         style={{
-          margin: "0px",
-          marginLeft: removeLeftMargin ? "0px" : "",
           display: hideList ? "none" : "",
         }}
         role="region"
         aria-labelledby={nameId}
+        className={styles.stripContainer}
       >
-        {containerHeadWithIconsHtml(false)}
+        {containerHeadWithIconsHtml()}
         <div
           id={cardContainerId}
           data-automationid={cardContainerId}
           className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
-          // style="${removeSpacing ? 'margin : 0px; padding: 0px;' : ''};height: ${this.containerHeight}"
           style={{
-            margin: removeSpacing ? "0px" : "",
-            padding: removeSpacing ? "0px" : "",
             height: containerHeight,
           }}
         >

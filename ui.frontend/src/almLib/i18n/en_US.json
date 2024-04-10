@@ -497,7 +497,7 @@
   "cpw.donut.ontrack": "On track",
   "cpw.donut.upcoming": "Upcoming",
   "cpw.donut.total": "Total",
-  "cpw.due.text": "Due",
+  "cpw.due.text": "Due on ${date}",
   "cpw.empty.detail.message": "You do not have any enrollments",
   "cpw.training.SELF_ENROLL": "Self-enrolled",
   "cpw.training.MGR_APPROVAL": "Self-enrolled",
@@ -511,6 +511,8 @@
   "cpw.overdue.legend.tooltip": "Deadline has passed",
   "cpw.upcoming.legend.tooltip": "Deadline within next 7 days",
   "cpw.ontrack.legend.tooltip": "Deadline beyond next 7 days",
+  "cpw.donut.aria.label":"Donut chart indicating enrollments with deadline",
+  "cpw.back.button.aria.label":"Back button",
   "progessPercent": "{{X}}% completed",
   "calendar": "Calendar",
   "cw.empty.detail.message": "No sessions planned for this day yet!",
@@ -781,5 +783,8 @@
   "alm.related.Los": "Related |||COURSE|||",
   "social.explore.message1": "Connect with your peers and share your views",
   "social.explore.message2": "Explore ||SOCIAL|| Learning",
-  "alm.related.lo.skills": "|||SKILL|||: "
+  "alm.related.lo.skills": "|||SKILL|||: ",
+  "alm.lo.recommended.for": "Recommended for",
+  "alm.lo.products": "|||PRODUCT|||",
+  "alm.lo.roles": "|||ROLE||| (Level)"
 }

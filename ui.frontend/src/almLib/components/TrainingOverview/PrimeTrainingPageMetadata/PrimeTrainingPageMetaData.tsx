@@ -34,6 +34,7 @@ import {
   LO_LANGUAGES_AVAILABLE,
   BOOKMARK,
   BOOKMARKED,
+  LO_RECOMMENDATIONS,
 } from "../../../utils/inline_svg";
 import {
   PrimeExtension,
@@ -42,17 +43,20 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResourceGrade,
   PrimeLoInstanceSummary,
+  PrimeRecommendations,
 } from "../../../models/PrimeModels";
 import {
   ACTIVITY,
   ADD_TO_CART,
   ADOBE_COMMERCE,
+  ADVANCED,
   CERTIFICATION,
   CLASSROOM,
   COMPLETED,
   COURSE,
   ENROLL,
   FLEX_LP_COURSE_INFO,
+  INTERMEDIATE,
   LEARNING_PROGRAM,
   MANAGER_APPROVAL,
   PENDING_ACCEPTANCE,
@@ -209,6 +213,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
+  const recommendationText = GetTranslation("alm.lo.recommended.for");
 
   const toggle = () => {
     setIsBookMarked((prevState) => !prevState);
@@ -1900,6 +1905,72 @@ const PrimeTrainingPageMetaData: React.FC<{
       )
     );
   };
+  const getProductOrRoleLevel = (level: string) => {
+    let id = "alm.catalog.filter.beginner";
+    let defaultMessage = "Beginner";
+    switch (level) {
+      case INTERMEDIATE:
+        id = "alm.catalog.filter.intermediate";
+        defaultMessage = "Intermediate";
+        break;
+      case ADVANCED:
+        id = "alm.catalog.filter.advanced";
+        defaultMessage = "Advanced";
+    }
+    return formatMessage({
+      id: id,
+      defaultMessage: defaultMessage,
+    });
+  };
+  const getProductsOrRoles = (
+    productsOrRoles: PrimeRecommendations[],
+    headerText: string
+  ) => {
+    return (
+      <>
+        <div className={styles.metaDataHeader} data-automationid={headerText}>
+          {headerText}
+        </div>
+        <div className={styles.metaDataText}>
+          {productsOrRoles.map((productsOrRole) => {
+            return (
+              <div
+                className={styles.recommendation}
+                key={productsOrRole.id}
+                data-automationid={productsOrRole.name}
+              >
+                {productsOrRole.name}
+                {productsOrRole.levels && (
+                  <span>
+                    ({getProductOrRoleLevel(productsOrRole.levels[0])})
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+  const showRecomendations = () => {
+    const products = training.products;
+    const productsForLo =
+      products &&
+      getProductsOrRoles(products, GetTranslation("alm.lo.products"));
+    const roles = training.roles;
+    const rolesForLo =
+      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles"));
+    if (!productsForLo && !rolesForLo) {
+      return null;
+    }
+    return (
+      <div>
+        {productsForLo}
+        {rolesForLo}
+      </div>
+    );
+  };
+  const isRecommendationAvailable = training.products || training.roles;
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -2191,7 +2262,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
               {MODULE_COMPLETION_STATUS()}
-              <div className={styles.headerText}>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation(
+                  "alm.module.completion.status"
+                )}
+              >
                 {GetTranslation("alm.module.completion.status", true)}
               </div>
             </div>
@@ -2242,6 +2318,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showLOSkills()}
         {/* Author */}
         {showAuthorDetails()}
+        {/* Recommendation container */}
+        {isRecommendationAvailable && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              {LO_RECOMMENDATIONS()}
+              <div
+                className={styles.headerText}
+                data-automationid={recommendationText}
+              >
+                {recommendationText}
+              </div>
+            </div>
+
+            {showRecomendations()}
+          </div>
+        )}
         {/* Extension Details */}
         {showNativeExtensions()}
         {/* JOB Aid container */}

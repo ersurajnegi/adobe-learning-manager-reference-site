@@ -28,6 +28,7 @@ governing permissions and limitations under the License.
   --prime-font-size-16: 16px;
   --prime-font-size-18: 18px;
   --prime-font-size-20: 20px;
+  --prime-font-size-22: 22px;
   --prime-font-size-24: 24px;
   --prime-font-size-28: 28px;
 
@@ -41,18 +42,6 @@ governing permissions and limitations under the License.
   --prime-container-max-width-above-desktop: 1084px;
   --prime-container-width: 90%;
 
-  --prime-font-family: "Adobe Clean";
-
-  /* --prime-card-neutral-color: #909090; */
-  /* --prime-color-nc1: #292929;
-  --prime-color-nc2: #c9c9c9;
-  --prime-color-nc3: #5d5d5d;
-  --prime-color-nc4: #f7f7f7;
-  --prime-color-nc5: #8f8f8f;
-  --prime-color-nc6: #ddd;
-  --prime-color-nc7: #efefef;
-  --prime-color-nc8: #323232;
-  --prime-color-nc9: #0265dc; */
 }
 
 body {

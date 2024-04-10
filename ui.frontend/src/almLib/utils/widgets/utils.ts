@@ -1,12 +1,9 @@
 import {
   GetPrimeWindow,
   GetPrimeObj,
-  GetPrimeDisableLinks,
-  GetPrimeDisableSocialWidgetLink,
-  GetPrimeDisableLeaderBoardWidgetLink,
 } from './windowWrapper';
 import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
-import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
+import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
 import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
 import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
@@ -550,9 +547,8 @@ export interface IPrimeStripHeading {
   showAOIExploreLinks?: boolean;
 
 }
-export async function getHeading(widget: Widget, query?: string, extraDetails?: any): Promise<IPrimeStripHeading> {
-  const account = await getALMAccount();
-  const orgName = account?.name;
+export function getHeading(widget: Widget, account: PrimeAccount, query?: string, extraDetails?: any,): IPrimeStripHeading {
+  const orgName = account.name || '';
   let name = '';
   let link: string | undefined;
   let seeAllLink: string | undefined;
@@ -607,7 +603,6 @@ export async function getHeading(widget: Widget, query?: string, extraDetails?: 
       automationid = `primelxp-discovery-strip-${name}`;
       break;
     case WidgetType.AOI_RECO:
-      //Negi
       name = GetTranslation('yourInterest');
       const stripNum = widget.attributes?.stripNum;
       if (widget.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && extraDetails && extraDetails.skillName) {

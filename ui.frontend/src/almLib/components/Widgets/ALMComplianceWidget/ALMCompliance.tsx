@@ -9,10 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  lightTheme,
-  Provider,
-} from "@adobe/react-spectrum";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
@@ -52,6 +48,7 @@ import {
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
+const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW=307;
 
 const ALMCompliance: React.FC<{
 widget:Widget, 
@@ -74,12 +71,11 @@ const {
 
 const { locale } = useIntl();  
 const fullDonutSvgPath =
-  'M 3.7923478833203084 -60.882001425149255A 61 61 0 1 1 -1.1205518212198282e-14 -61M -7.898971854500428e-15 -43A 43 43 0 1 0 2.6732944095536597 -42.91682067674456Z';
-
+  'M 63 2 C 63 36.2417 35.2417 64 1 64 C -33.2417 64 -61 36.2417 -61 2 C -61 -32.2417 -33.2417 -60 1 -60 C 35.2417 -60 63 -32.2417 63 2 Z M -41.6127 2 C -41.6127 25.5343 -22.5343 44.613 1 44.613 C 24.5343 44.613 43.613 25.5343 43.613 2 C 43.613 -21.5343 24.5343 -40.6127 1 -40.6127 C -22.5343 -40.6127 -41.6127 -21.5343 -41.6127 2 Z'
 // Number of cards to be displayed
 // compliance widget support 2 views
 
-const [lastFocusedElement,setLastFocusedElement]= useState<HTMLElement>();
+const lastFocusedElement = useRef<HTMLElement | null>(null);
 const [expandedSlice, setExpandedSlice] = useState<SVGPathElement | null>(null);
 
 const isDonutClickEventBound = useRef(false);
@@ -95,29 +91,6 @@ function isSingleCompliance(){
 const [detailViewTemplate,setDetailViewTemplate]=useState<JSX.Element[]>([]);
 const totalWidgetWidth = isSingleCompliance() ? CARD_WIDTH_EXCLUDING_PADDING:DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
 const cardHeight = CARD_HEIGHT_UPDATED;
-
-
-
-// private keyDownBind = (event: any) => this.keydown(event);
-
-// protected async onResizeInternal(): Promise<void> {
-//   await this.init();
-// }
-
-// public async connectedCallback(): Promise<void> {
-//   super.connectedCallback();
-//   // adding escape key event listener for removing tooltip
-//   document.addEventListener('keydown', this.keyDownBind);
-// }
-
-// public disconnectedCallback(): void {
-//   const scrollContainer = this.querySelector('.compliance_detail_body');
-//   if (scrollContainer) {
-//     scrollContainer.removeEventListener('scroll', this.handleScroll);
-//   }
-//   document.removeEventListener('keydown', this.keyDownBind);
-//   super.disconnectedCallback();
-// }
 
 useEffect(() => {
   // connected callback
@@ -142,10 +115,10 @@ function handleComplianceSliceClick(event: any) {
   //   //removing transform from current expanded slice
   //   if (expandedSlice) {
   //     currDataName = expandedSlice.getAttribute('data-name')!;
-  //     expandedSlice.classList.add('smooth-transition');
+  //     expandedSlice.classList.add('smoothTransition');
   //     expandedSlice.removeAttribute('transform');
   //     expandedSlice.addEventListener('transitionend', () => {
-  //       expandedSlice?.classList.remove('smooth-transition');
+  //       expandedSlice?.classList.remove('smoothTransition');
   //     });
   //     const element = querySelector(`.slice-text-${currDataName}`) as HTMLElement;
   //     if (element) {
@@ -162,14 +135,14 @@ function handleComplianceSliceClick(event: any) {
   //     getSelectedCategoryData(dataName).donutStyles.tranformDirection;
 
   //   //adding smooth transform to new selected slice
-  //   target.classList.add('smooth-transition');
+  //   target.classList.add('smoothTransition');
 
   //   setTimeout(() => {
   //     const transformValue = `translate(${sliceTransition.x}, ${sliceTransition.y}) scale(1.1)`;
   //     target.setAttribute('transform', transformValue);
   //   }, 0); // Use a small delay to ensure the class is applied before the transform
   //   target.addEventListener('transitionend', () => {
-  //     target.classList.remove('smooth-transition');
+  //     target.classList.remove('smoothTransition');
   //   });
 
   //   setExpandedSlice(target);
@@ -181,41 +154,25 @@ function handleComplianceSliceClick(event: any) {
   // }
 }
 
-
-function removeSelectedClass() {
-  const element = querySelector(
-    `.compliance_select_${cpCatagorySelected.current}`
-  );
-  if (element) {
-    element.classList.remove('selected');
-  }
-}
-
-function makeDetailViewTabable() {
-  querySelectorAll('.lo_link').forEach((button: Element) => {
-    button.setAttribute('tabIndex', '0');
+function setDetailViewTabIndex(tabIndex: string){
+  querySelectorAll('.trainingLink').forEach((button: Element) => {
+    button.setAttribute('tabIndex', tabIndex);
   });
 }
 
-function makeDetailViewNonTabable() {
-  querySelectorAll('.lo_link').forEach((button: Element) => {
-    button.setAttribute('tabIndex', '-1');
-  });
+function getAllNavigationLinksElement() {
+  return querySelectorAll('.detailContainer .trainingLink');
 }
 
-async function moveFocusToDetailViewFirstItem() {
-  const firstGoToElement: any = querySelectorAll(
-    '.compliance_detail_container .lo_link'
-  )?.[0];
-  if (firstGoToElement) {
-    firstGoToElement.focus();
+function moveFocusToDetailViewFirstItem() {
+  const firstElementOfEnrollmentList: any = getAllNavigationLinksElement()?.[0];
+  if (firstElementOfEnrollmentList) {
+    firstElementOfEnrollmentList.focus();
   }
 }
 
-async function moveFocusToDetailViewLastItem() {
-  const allLinks = querySelectorAll(
-    '.compliance_detail_container .lo_link'
-  );
+function moveFocusToDetailViewLastItem() {
+  const allLinks = getAllNavigationLinksElement();
   const lastElementOfEnrollmentList: any = allLinks?.[allLinks?.length - 1];
 
   if (lastElementOfEnrollmentList) {
@@ -236,17 +193,15 @@ function getActiveElement() {
   return document.activeElement;
 }
 
-async function keydown(event: any) {
-  const allCourseLinks = querySelectorAll(
-    '.compliance_detail_container .lo_link'
-  );
+function keydown(event: any) {
+  const allCourseLinks = getAllNavigationLinksElement();
 
   // When pressed back button in concise view
-  if (event.key === 'Enter' && getActiveElement()?.classList[0] === 'cpw_lo_link') {
+  if (event.key === 'Enter' && getActiveElement()?.classList[0] === 'loLink') {
     const interval = setInterval(() => {
-      if (lastFocusedElement) {
+      if (lastFocusedElement.current) {
         const lastFocusedDiv = querySelector(
-          `.${(lastFocusedElement).classList[0]}`
+          `.${(lastFocusedElement.current).classList[0]}`
         ) as HTMLElement;
         if (lastFocusedDiv) {
           lastFocusedDiv.focus();
@@ -255,16 +210,16 @@ async function keydown(event: any) {
       }
     }, 200);
   } else if (event.key === 'Escape') {
-    if (lastFocusedElement) {
-      lastFocusedElement.focus();
-      const element = lastFocusedElement;
+    if (lastFocusedElement.current) {
+      lastFocusedElement.current.focus();
+      const element = lastFocusedElement.current;
       element.setAttribute('aria-pressed', 'false');
     }
     if (noOfCards === 1) {
       handleSessionsListBack();
     }
     if (noOfCards === 2) {
-      makeDetailViewNonTabable();
+      setDetailViewTabIndex('-1');
     }
   } else if (
     event.shiftKey &&
@@ -300,11 +255,9 @@ function scrollToTopOfDetailView(selector: string) {
 
 const emptyCompliance = (emptyMessage: string) => {
   return (
-    <div className={styles.compliance_empty_body} data-automationid="complianceEmptyState">
-      <div className="compliance_empty_body_icon">
-      {COMPLIANCE_EMPTY_STATE()}
-      </div>
-      <div className={styles.compliance_empty_body_string}>{emptyMessage}</div>
+    <div className={styles.emptyBody} data-automationid="compliance-empty-state">
+      <div>{COMPLIANCE_EMPTY_STATE()}</div>
+      <div className={styles.emptyBodyText}>{emptyMessage}</div>
     </div>
   );
 };
@@ -364,9 +317,9 @@ function generateDetailView() {
     enrollemntsList = sortOverdueList(enrollemntsList);
   }
 
-  enrollemntsList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment) => {
+  enrollemntsList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment,index:number) => {
     let imageUrl = enrollment.learningObject.imageUrl;
-    let previewImageClass = styles.cpw_lo_image_img;
+    let previewImageClass = styles.loImageImg;
     let previewImageContainerClass = '';
     const enrollmentSourceString = `${GetTranslation(
       `cpw.loType.${enrollment.learningObject.loType}`,
@@ -384,12 +337,12 @@ function generateDetailView() {
     if (!imageUrl) {
       // navya - need to check
       imageUrl = GetTileImageFromId(enrollment.learningObject.id);
-      previewImageClass = styles.cpw_lo_defaultImg;
-      previewImageContainerClass = 'cpw_lo_defaultImg_container';
+      previewImageClass = styles.loDefaultImg;
+      previewImageContainerClass = 'loDefaultImgContainer';
     }
-    detailViewTemplate.push(<div className={styles.cpw_lo_detail} role="listitem" key={enrollment.id}>
+    detailViewTemplate.push(<div className={styles.loDetail} role="listitem" key={enrollment.id}>
       <div
-        className= {`${styles.cpw_lo_image_container} ${styles[previewImageContainerClass]}`}
+        className= {`${styles.loImageContainer} ${styles[previewImageContainerClass]}`}
         style={{backgroundColor: GetTileColor(enrollment.learningObject.id)}}
       >
         {imageUrl
@@ -403,11 +356,11 @@ function generateDetailView() {
             />
           : ''}
       </div>
-      <div className={styles.cpw_lo_description_container}>
-        <div className={styles.course_details}>
+      <div className={styles.loDescriptionContainer}>
+        <div className={styles.courseDetails}>
           <h3
-            className={`${styles.loName} ${styles.cpw_overflow_ellipsis} lo_link`}
-            data-automationid="loName"
+            className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
+            data-automationid={enrollment.learningObject.localizedMetadata[0].name}
             onClick={() => handleClickOnSessions(enrollment)}
             onKeyDown={(event: any) => {
               if (event.key === 'Enter') {
@@ -415,7 +368,6 @@ function generateDetailView() {
               }
             }}
             title={enrollment.learningObject.localizedMetadata[0].name}
-            tabIndex={0}
             role="button"
           >
             {enrollment.learningObject.localizedMetadata[0].name}
@@ -423,18 +375,19 @@ function generateDetailView() {
         </div>
 
         <div
-          className={`${styles.cpw_overflow_ellipsis} ${styles.course_details}`}
-          data-automationid="enrollmentSource"
+          className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
+          data-automationid={`enrollment-source-${index.toString()}`}
         >
           <span className="enrollmentSource" title={enrollmentSourceString}
+               data-automationid={`enrollment-source-${index.toString()}`}
             >{GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot; {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}</span>
         </div>
 
         <div
-          className={`${styles.course_details} ${styles.dueDate_container}`}
-          data-automationid="dueDate_container"
+          className={`${styles.courseDetails} ${styles.dueDateContainer}`}
+          data-automationid={`dueDate-container-${index.toString()}`}
         >
-          <span className={styles.enrollment_dueDate}
+          <span className={styles.enrollmentDueDate}
             >
               {GetTranslationsReplaced('cpw.due.text', {
                     date: GetFormattedDateForCompliance(enrollment.completionDeadline, 
@@ -443,10 +396,11 @@ function generateDetailView() {
                       ),
                   },false)}
               </span>
-          <span className={styles.compliance_deadline_icon}>{iconSvg}</span>
+          <span className={styles.deadlineIcon}>{iconSvg}</span>
         </div>
 
-        <div className={`${styles.course_details} ${styles.cpw_progressBar_container}`}>{renderProgressBar(enrollment)}</div>
+        <div className={`${styles.courseDetails} ${styles.progressBarContainer}`}
+        data-automationid={`progress-bar-container-${index.toString()}`}>{renderProgressBar(enrollment)}</div>
       </div>
     </div>);
   });
@@ -459,8 +413,8 @@ function generateDetailView() {
 const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
   return (
     <div
-      className={styles.cpw_progressBar}
-      data-automationid="cpw_progressBar"
+      className={styles.progressBar}
+      data-automationid="cpw-progress-bar"
       aria-label={GetTranslationReplaced(
         'progessPercent',
         enrollment.progressPercent ? enrollment.progressPercent.toString() : '0'
@@ -483,17 +437,13 @@ const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
 
   // for scroll handling call
   isLoading.current = false;
-
-  if (filter != cpCatagorySelected.current) {
-    removeSelectedClass();
-  }
   
   setSingleComplianceView(noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS);
   cpCatagorySelected.current = filter;
 
   const currentTarget = event.currentTarget;
 
-  setLastFocusedElement(currentTarget);
+  lastFocusedElement.current = currentTarget;
 
   currentTarget.setAttribute('tabIndex', '0');
   currentTarget.setAttribute('aria-pressed', 'true');
@@ -502,10 +452,10 @@ const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
     // For session view opened through buttons click
     // removing transform from current expanded slice
     if (expandedSlice) {
-      expandedSlice.classList.add('smooth-transition');
+      expandedSlice.classList.add('smoothTransition');
       expandedSlice.removeAttribute('transform');
       expandedSlice.addEventListener('transitionend', () => {
-        expandedSlice?.classList.remove('smooth-transition');
+        expandedSlice.classList.remove('smoothTransition');
       });
       const element = querySelector(
         `.slice-text-${expandedSlice.getAttribute('data-name')}`
@@ -517,12 +467,18 @@ const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
     }
   }
 
-  scrollToTopOfDetailView('.compliance_detail_body');
+  scrollToTopOfDetailView('.detailContainer');
 
   generateDetailView();
 
-  moveFocusToDetailViewFirstItem();
-  makeDetailViewTabable();
+  const intervalId = setInterval(() => {
+    moveFocusToDetailViewFirstItem();
+    setDetailViewTabIndex('0');
+  }, 0);
+  
+  setTimeout(() => {
+    clearInterval(intervalId);
+  }, 100);
 }
 
 function getLoViewRefLink(enrollment: PrimeLearningObjectInstanceEnrollment) {
@@ -557,30 +513,23 @@ function handleSessionsListBack() {
   setSingleComplianceView(COMPLIANCE_VIEWS.COMPLIANCE);
 }
 
-// navya - need to check
-function getCEClass(): string {
-  return 'compliance_ce';
-}
-
-
 function renderMoreEnrollmentsState() {
   const showSessionListArrow = isSingleCompliance()
     ? <button
         onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
-        tabIndex={0}
-        className={`${styles.compliance_sessionListView_button} lo_link`}
+        className={`${styles.sessionListViewButton} trainingLink`}
       >
-        <div className={styles.compliance_arrow}></div>
+        <div className={styles.arrow}></div>
       </button>
     : ``;
 
   return(
-  <div className={styles.compliance_more_enrollments} data-automationid="viewMoreEnrollments">
-    <div className={styles.compliance_more_enrollments_icon}>
+  <div className={styles.moreEnrollments} data-automationid="view-more-enrollments">
+    <div className={styles.moreEnrollmentsIcon}>
       {COMPLIANCE_MORE_ENROLLMENTS()}
     </div>
-    <div className={styles.compliance_more_enrollments_string} data-automationid="compliance_more_enrollments_string">
-      <p className={styles.cpw_overflow_ellipsis}>{GetTranslationsReplaced(
+    <div className={styles.moreEnrollmentsText} data-automationid="compliance-more-enrollments-text">
+      <p className={styles.overflowEllipsis}>{GetTranslationsReplaced(
       'cpw.more.enrollments.message',
         {
           count: allEnrollmentsData.count,
@@ -588,9 +537,9 @@ function renderMoreEnrollmentsState() {
       )}</p>
       {showSessionListArrow}
     </div>
-    <button className={`${styles.my_learning} lo_link`} onClick={
+    <button className={`${styles.myLearning} trainingLink`} onClick={
       loadMyLearningPage
-    } tabIndex={0} data-automationid="my_learning_button">{GetTranslation('cpw.view.all.enrollments', true)}</button>
+    } data-automationid="my-learning-button">{GetTranslation('cpw.view.all.enrollments', true)}</button>
   </div>
   );
 }
@@ -763,12 +712,12 @@ function renderComplianceDonut() {
   id="by-due"
   width="280"
   height="225"
-  aria-label="Donut chart indicating enrollments with deadline"
-  data-automationid="complianceDonut"
+  aria-label={GetTranslation('cpw.donut.aria.label', true)}
+  data-automationid="compliance-donut"
 >
   <g transform="translate(145,112.5)">{
   emptyComplianceState
-      ? <path className={styles.empty_donut} d={fullDonutSvgPath}></path>
+      ? <path className={styles.emptyDonut} d={fullDonutSvgPath}></path>
       : complianceDataObject.map(data => {
           return data.count > 0
             ? 
@@ -777,23 +726,20 @@ function renderComplianceDonut() {
           data-automationid={`prime-compliance-${data.name}`}
           onClick={(e: any) => showDetailView(e, data.name, true)}
         >
-          <path className={styles.compliance_slice} data-name={data.name} fill={
-                data.donutStyles.color
-              } d={data.donutStyles.pathData}></path>
               <g className={`slice-text-${data.name}`}>
                 <line
+                className={styles.donutLegends}
                 x1={data.donutStyles.slantingLineStart.x}
                 y1={data.donutStyles.slantingLineStart.y}
                 x2={data.donutStyles.slantingLineEnd.x}
                 y2={data.donutStyles.slantingLineEnd.y}
-                style={{stroke:"black", strokeWidth: 0.6}}
               />
           <line
+            className={styles.donutLegends}
             x1={data.donutStyles.lineStart.x}
             y1={data.donutStyles.lineStart.y}
             x2={data.donutStyles.lineEnd.x}
             y2={data.donutStyles.lineEnd.y}
-            style={{stroke:"black", strokeWidth: 0.6}}
           />
           <circle cx={data.donutStyles.lineEnd.x} cy={
                 data.donutStyles.lineEnd.y
@@ -808,14 +754,18 @@ function renderComplianceDonut() {
                 `cpw.donut.${data.name.toLowerCase()}`,
                 true
               )}</tspan>
-      </text>
-      </g>
+          </text>
+          </g>
+          <path className={styles.donutSlice} data-name={data.name} fill={
+                data.donutStyles.color
+              } d={data.donutStyles.pathData}>
+          </path>
         </g> 
       
             : "";
         })}
   
-    <text textAnchor="middle" fill="var(--lxp-nc0)" className={styles.compliance_donut_text}>
+    <text textAnchor="middle" className={styles.donutText}>
       <tspan x="0" dy="0">{GetTranslation('cpw.donut.total', true)}</tspan>
       <tspan x="0" dy="1.2em">{allEnrollmentsData.count}</tspan>
     </text>
@@ -825,8 +775,12 @@ function renderComplianceDonut() {
 
 }
 
+function getClassName(elementCategory:string) {
+  return `${styles.categoryButtonText} ${cpCatagorySelected.current === elementCategory && !isSingleCompliance() ? styles.selectedCategoryStyle:''}`
+}
 
-function renderComplianceView(containerWidth: string) {
+
+function renderComplianceView(containerWidth: number) {
   const complianceDataArray = Object.values(complianceData);
   const hasPathData =
     complianceDataArray.filter(slice => slice.donutStyles.pathData === '').length === 0;
@@ -837,9 +791,9 @@ function renderComplianceView(containerWidth: string) {
 
   // Adding donut slice click event only if it hasn't been bound yet
   const interval = setInterval(() => {
-    const complianceDonutDiv = querySelector(`.compliance_donut`);
-    if (complianceDonutDiv && !isDonutClickEventBound.current) {
-      complianceDonutDiv.addEventListener('click', handleComplianceSliceClick);
+    const donutDiv = querySelector(`.donut`);
+    if (donutDiv && !isDonutClickEventBound.current) {
+      donutDiv.addEventListener('click', handleComplianceSliceClick);
       clearInterval(interval);
       if (!isSingleCompliance()) {
         //not applicable for single card view
@@ -848,102 +802,85 @@ function renderComplianceView(containerWidth: string) {
     }
   }, 200);
 
-  const addClass = setInterval(() => {
-    const config = getWidgetConfig();
-    if (config && !config.isMobile) {
-      const element = querySelector(
-        `.compliance_select_${cpCatagorySelected.current}`
-      );
-      if (element) {
-        element.classList.add('selected');
-      }
-      clearInterval(addClass);
-    }
-  }, 200);
-
   return (
     <div 
-      className={styles.compliance_container} 
-      style={{width: containerWidth, height: `${cardHeight}px`}}
-      data-automationid="compliance_donut_card" >
+      className={styles.donutCardContainer} 
+      style={{width: `${containerWidth}px`, height: `${cardHeight}px`}}
+      data-automationid="compliance-donut-container" >
       {isEnrollmentsOverLimit == ''
         ? ''
         : isEnrollmentsOverLimit == 'true'
         ? renderMoreEnrollmentsState()
-        : (<><div className={styles.compliance_donut} data-automationid="compliance_donut">
+        : (<><div className={styles.donut} data-automationid="compliance-donut">
             {renderedSVG}</div>
 
-            <div className={styles.compliance_buttons} data-automationid="compliance_buttons">
+            <div className={styles.categoryButtons} data-automationid="compliance-buttons">
               <button
-                className={`compliance_select_${ALL_DEADLINES}`}
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
-                data-automationid={`compliance_select_${ALL_DEADLINES}`}
+                data-automationid={`${ALL_DEADLINES}-button`}
               >
-                <span className={styles.compliance_button_text}>
+                <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced('cpw.all.message', {
                     count: allEnrollmentsData.count,
                   },false)}
                 </span>
-                <span className={styles.compliance_right_arrow}></span>
+                <span className={styles.rightArrow}></span>
               </button>
 
-              {/* <line className={styles.compliance_divider}></line> */}
+              <div className={styles.categoriesDivider}></div>
 
               <button
-                className={`compliance_select_${OVERDUE}`}
                 onClick={(e: any) => showDetailView(e, OVERDUE, false)}
                 title={GetTranslation('cpw.overdue.legend.tooltip', true)}
-                data-automationid={`compliance_select_${OVERDUE}`}
+                data-automationid={`${OVERDUE}-button`}
               >
                 <span
-                  className={styles.compliance_option_icon}
+                  className={styles.categoryIcon}
                   style={{background:COMPLIANCE_COLORS.OVERDUE}}
                 ></span>
 
-                <span className={styles.compliance_button_text}>
+                <span className={getClassName(OVERDUE)}>
                   {GetTranslationsReplaced('cpw.overdue.message', {
                     count: complianceData.OVERDUE.count,
                   })}
                 </span>
-                <span className={styles.compliance_right_arrow}></span>
+                <span className={styles.rightArrow}></span>
               </button>
 
               <button
-                className={`compliance_select_${UPCOMING}`}
                 onClick={(e: any) => showDetailView(e, UPCOMING, false)}
                 title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
-                data-automationid={`compliance_select_${UPCOMING}`}
+                data-automationid={`${UPCOMING}-button`}
               >
                 <span
-                  className={styles.compliance_option_icon}
+                  className={styles.categoryIcon}
                   style={{background:COMPLIANCE_COLORS.UPCOMING}}
                 ></span>
 
-                <span className={styles.compliance_button_text}>
+                <span className={getClassName(UPCOMING)}>
                   {GetTranslationsReplaced('cpw.upcomingDeadline.message', {
                     count: complianceData.UPCOMING.count,
                   },false)}
                 </span>
-                <span className={styles.compliance_right_arrow}></span>
+                <span className={styles.rightArrow}></span>
               </button>
 
               <button
-                className={`compliance_select_${ONTRACK}`}
                 onClick={(e: any) => showDetailView(e, ONTRACK, false)}
                 title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
-                data-automationid={`compliance_select_${ONTRACK}`}
+                data-automationid={`${ONTRACK}-button`}
               >
                 <span
-                  className={styles.compliance_option_icon}
+                  className={styles.categoryIcon}
                   style={{background:COMPLIANCE_COLORS.ONTRACK}}
                 ></span>
 
-                <span className={styles.compliance_button_text}>
+                <span className={getClassName(ONTRACK)}>
                   {GetTranslationsReplaced('cpw.ontrack.message', {
                     count: complianceData.ONTRACK.count,
                   },false)}
                 </span>
-                <span className={styles.compliance_right_arrow}></span>
+                <span className={styles.rightArrow}></span>
               </button>
             </div></>)}
     </div>
@@ -952,7 +889,7 @@ function renderComplianceView(containerWidth: string) {
 
 
 
-function renderSessionsListView(containerWidth: string) {
+function renderSessionsListView(containerWidth: number) {
   const enrollmentCount =
     cpCatagorySelected.current == ALL_DEADLINES
       ? allEnrollmentsData.count
@@ -967,61 +904,62 @@ function renderSessionsListView(containerWidth: string) {
           count: enrollmentCount,
         });
 
+  const contentWidth = containerWidth-6-16; // 6px and 16px for right and left padding 
+
   return (
     <div
-      className={styles.compliance_detail_container}
-      style={{width: containerWidth, height: `${cardHeight}px`}}
-      data-automationid="enrollments_detail_card"
+      className={`detailContainer ${styles.detailContainer}`}
+      style={{height: `${cardHeight}px`}}
+      data-automationid="enrollments-detail-card"
     >
-      <div className={styles.compliance_detail_header}>
+      <div 
+        className={styles.detailHeader}
+        style={{width: `${contentWidth}px`}}>
         {isSingleCompliance()
           ? (<button
-              tabIndex={0}
-              className={`${styles.cpw_lo_link} lo_link`}
+              className={`${styles.loLink} trainingLink loLink`}
               onClick={handleSessionsListBack}
-              aria-label="Back button"
-              data-automationid="detail_card_back_button"
+              aria-label={GetTranslation('cpw.back.button.aria.label', true)}
+              data-automationid="detail-card-backButton"
             >
-              <div className={styles.compliance_left_arrow}></div>
+              <div className={styles.leftArrow}></div>
             </button>)
           : ''}
         <div 
-          className={`${styles.compliance_detail_header_title} lo_link`}
-          data-automationid="category_count">
+          className={`${styles.detailHeaderTitle} trainingLink`}
+          data-automationid="category-count">
           {enrollmentMessage}
         </div>
       </div>
-      <div className={styles.compliance_detail_body} 
+      <div className={styles.detailBody} 
+           style={{width: `${contentWidth}px`}}
            role="list" 
            onScroll={handleScroll}
-           data-automationid="enrollmentList">
+           data-automationid="enrollment-list">
         {detailViewTemplate}
       </div>
-      {/* To do in later cycles */}
-      {/* <div className={styles.compliance_detail_body_gradient}></div> */}
     </div>
   );
 }
 
 function renderSingleViewCompliance() {
   let viewToRender;
-  const cardWidth=`${CARD_WIDTH_EXCLUDING_PADDING}px`;
 
   switch (singleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
-      viewToRender = renderComplianceView(cardWidth);
+      viewToRender = renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING);
       break;
     case COMPLIANCE_VIEWS.SESSIONS:
-      viewToRender = renderSessionsListView(cardWidth);
+      viewToRender = renderSessionsListView(CARD_WIDTH_EXCLUDING_PADDING);
       break;
   }
   return (
     <section
-      className={styles.compliance_widget}
+      className={styles.widget}
       role="application"
       aria-labelledby="id-compliance-header-title"
       style={{width: `${totalWidgetWidth}px`, height: `${cardHeight}px`}}
-      data-automationid="compliance_card"
+      data-automationid="compliance-card"
     >
       {viewToRender}
     </section>
@@ -1030,24 +968,23 @@ function renderSingleViewCompliance() {
 
 function renderDoubleViewCompliance() {
   let viewToRender;
-  const cardWidth = `${CARD_WIDTH_EXCLUDING_PADDING}px`;
 
   switch (doubleComplianceView) {
     case COMPLIANCE_VIEWS.COMPLIANCE:
       viewToRender = (<>
-        {renderComplianceView(cardWidth)}
-        <div role="separator" className={styles.cpw_separator}></div>
-        {renderSessionsListView(cardWidth)}
+        {renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING)}
+        <div role="separator" className={styles.cardsSeparator}></div>
+        {renderSessionsListView(DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW)}
       </>);
       break;
   }
   return (
     <section
-      className={styles.compliance_widget}
+      className={styles.widget}
       role="complementary"
       aria-labelledby="id-compliance-header-title"
       style={{width: `${totalWidgetWidth}px`, height: `${cardHeight}px`}}
-      data-automationid="compliance_card"
+      data-automationid="compliance-card"
     >
       {viewToRender}
     </section>
@@ -1056,24 +993,22 @@ function renderDoubleViewCompliance() {
 
 
   return (
-    <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
-      <div className={styles.compliance_parent_container}
-          style={{width:`${totalWidgetWidth}px`, height:`${WIDGET_HEIGHT}px`}}
-          data-automationid="complianceWidgetContainer">
-      <h2
-        className={styles.compliance_container_header}
-        data-automationid="primelxp-complianceHeader"
-        aria-labelledby={GetTranslation('cpw.detail.header', true)}
-        role="heading"
-      >
-        {GetTranslation('cpw.detail.header', true)}
-      </h2>
-      {isSingleCompliance()
-      ? renderSingleViewCompliance()
-      : renderDoubleViewCompliance()}
+      <ALMErrorBoundary>
+        <div className={styles.parentContainer}
+            style={{width:`${totalWidgetWidth}px`, height:`${WIDGET_HEIGHT}px`}}
+            data-automationid="compliance-widget-container">
+        <h2
+          className={styles.containerHeader}
+          data-automationid="compliance-header"
+          aria-labelledby={GetTranslation('cpw.detail.header', true)}
+          role="heading"
+        >
+          {GetTranslation('cpw.detail.header', true)}
+        </h2>
+        {isSingleCompliance()
+        ? renderSingleViewCompliance()
+        : renderDoubleViewCompliance()}
       </div>
-      </Provider>
     </ALMErrorBoundary>
   );
 };

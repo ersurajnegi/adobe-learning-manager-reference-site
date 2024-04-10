@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { useSkills } from "../../hooks/profile/useSkills";
 import { useUserSkillInterest } from "../../hooks/profile/useUserSkillInterest";
@@ -60,6 +60,7 @@ const ALMSkillComponent = () => {
   );
   const [filteredSkills, setFilteredSkills] = useState([] as PrimeSkill[]);
   const [collapseInterests, setCollapseInterests] = useState(false);
+  const [searchString, setSearchString] = useState("");
 
   const ALM_BUTTON = "almButton";
   const PRIMARY = "primary";
@@ -67,6 +68,7 @@ const ALMSkillComponent = () => {
   const SKILL_NAME = "skillName";
   const SKILL_INPUT = "skillInput";
   const ENTER = "Enter";
+  const skillsRef = useRef([]);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -93,6 +95,7 @@ const ALMSkillComponent = () => {
   }, [items]);
 
   useEffect(() => {
+    clearSkillRefs();
     if (!isEmptyJson(skills)) {
       let filteredSkills = skills?.filter((skill) => {
         return internalSkillInterestIds.indexOf(skill.id) === -1;
@@ -100,6 +103,34 @@ const ALMSkillComponent = () => {
       setFilteredSkills(filteredSkills);
     }
   }, [skills]);
+
+  const highlightAllSelectedSkills = () => {
+    const skills = skillsRef.current as any;
+    selectedInterest.forEach((interest) => {
+      const index = skills.findIndex(
+        (element: any) => element.id === `skill-${interest}`
+      );
+      if (index > -1) {
+        highlightSelectedSkill(skills[index]);
+      }
+    });
+  };
+
+  useEffect(() => {
+    highlightAllSelectedSkills();
+  }, [filteredSkills]);
+
+  useEffect(() => {
+    if (isInternalTab()) {
+      highlightAllSelectedSkills();
+    } else {
+      clearSkillRefs();
+    }
+  }, [selectedTab]);
+
+  const clearSkillRefs = () => {
+    skillsRef.current = [];
+  };
 
   const removeFocus = (event: Event) => {
     const currentSkill = event.target as HTMLElement;
@@ -116,32 +147,29 @@ const ALMSkillComponent = () => {
     await loadMoreSkills();
   };
 
-  const toggleSkillSelection = (node: HTMLElement) => {
-    const skillId = node.id.split("skill-")[1];
-    let selectedSkills = selectedInterest;
-    if (selectedSkills.indexOf(skillId) > -1) {
-      selectedSkills.splice(selectedSkills.indexOf(skillId), 1);
-      node.style.boxShadow = "none";
-      node.setAttribute("aria-pressed", "false");
-    } else {
-      selectedSkills.push(skillId);
-      node.style.boxShadow = "0 0 3pt 3pt #4283d0";
-      node.setAttribute("aria-pressed", "true");
-    }
-    setSelectedInterest(selectedSkills);
+  const highlightSelectedSkill = (skillBox: any) => {
+    skillBox.className += ` ${styles.selectedSkillBox}`;
+    skillBox.ariaPressed = true;
   };
 
-  const handleClickOnSkillBox = (event: any) => {
-    let node = event.target as HTMLElement;
-    if (
-      node.className.indexOf("skillBoxSelectable") > -1 ||
-      node.className.indexOf("skillNameSelectable") > -1
-    ) {
-      if (node.className.indexOf("skillName") > -1) {
-        node = node.parentNode as HTMLElement;
-      }
-      toggleSkillSelection(node);
+  const removeHighlight = (skillBox: any) => {
+    skillBox.className = styles.skillBoxSelectable;
+    skillBox.ariaPressed = false;
+  };
+
+  const toggleSkillSelection = (index: number) => {
+    let skillBox = skillsRef.current[index] as any;
+    const skillId = skillBox.id.split("skill-")[1];
+    let selectedSkills = selectedInterest;
+    const skillIndex = selectedSkills.indexOf(skillId);
+    if (skillIndex > -1) {
+      selectedSkills.splice(skillIndex, 1);
+      removeHighlight(skillBox);
+    } else {
+      selectedSkills.push(skillId);
+      highlightSelectedSkill(skillBox);
     }
+    setSelectedInterest(selectedSkills);
   };
 
   const scrollToSkillsSection = () => {
@@ -174,6 +202,7 @@ const ALMSkillComponent = () => {
     setMode(VIEW);
     setSelectedTab(INTERNAL);
     scrollToSkillsSection();
+    setSearchString("");
   };
 
   const noSkillInterestPresent = () => {
@@ -359,6 +388,12 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const addToSkillsRef = (ref: never) => {
+    if (ref && !skillsRef.current.includes(ref)) {
+      skillsRef.current.push(ref);
+    }
+  };
+
   const getViewModeSection = () => {
     return (
       <>
@@ -380,9 +415,6 @@ const ALMSkillComponent = () => {
                     id={"skill-" + id}
                     aria-labelledby={"skillName-" + id}
                     role="group"
-                    onMouseDown={(event: any) => {
-                      handleClickOnSkillBox(event);
-                    }}
                     onMouseLeave={(event: any) => {
                       removeFocus(event);
                     }}
@@ -475,11 +507,15 @@ const ALMSkillComponent = () => {
     return event.key === ENTER || event.keyCode === 13;
   };
 
+  const onChangeHandler = (event: any) => {
+    setSearchString(event.target.value);
+  };
+
   const handleSearchInput = async (event: any) => {
     if (enterKeyPressed(event)) {
-      if (event.target.value && event.target.value !== "") {
+      if (searchString) {
         setShowLoader(true);
-        await searchSkill(event.target.value);
+        await searchSkill(searchString);
         setShowLoader(false);
       } else {
         fetchSkills();
@@ -505,7 +541,9 @@ const ALMSkillComponent = () => {
             className={styles.skillInput}
             autoComplete="off"
             onKeyUp={handleSearchInput}
+            onChange={onChangeHandler}
             placeholder={GetTranslation("alm.skillSearchPlaceholder", true)}
+            value={searchString}
           />
           <span className={styles.searchIcon}>
             <Search />
@@ -527,7 +565,7 @@ const ALMSkillComponent = () => {
                 <div className={styles.skillsContainer}>
                   {filteredSkills
                     .filter((skill) => skill.name.toLowerCase() !== GENERAL)
-                    .map((skill: PrimeSkill) => (
+                    .map((skill: PrimeSkill, index: number) => (
                       <button
                         key={skill.id}
                         className={styles.skillBoxSelectable}
@@ -535,11 +573,12 @@ const ALMSkillComponent = () => {
                         id={`${SKILL.toLowerCase()}-${skill.id}`}
                         aria-labelledby={`${SKILL_NAME}-${skill.id}`}
                         onClick={(event: any) => {
-                          handleClickOnSkillBox(event);
+                          toggleSkillSelection(index);
                         }}
                         onMouseLeave={(event: any) => {
                           removeFocus(event);
                         }}
+                        ref={addToSkillsRef}
                         aria-pressed={false}
                       >
                         <span className={styles.skillNameSelectable}>

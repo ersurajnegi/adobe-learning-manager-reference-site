@@ -112,9 +112,9 @@
             ["com.adobe.captivateprime.masthead"]: {
               size: "small",
             },
-            ["com.adobe.captivateprime.compliance"]:{
+            ["com.adobe.captivateprime.compliance"]: {
               size: "medium",
-            }
+            },
           },
           layoutConfig: JSON.stringify({
             layoutMode: "row",
@@ -133,7 +133,6 @@
                 },
               ],
               [
-               
                 {
                   widgetRef: "com.adobe.captivateprime.calendar",
                   attributes: {
@@ -147,41 +146,23 @@
                   },
                 },
                 {
-                  widgetRef: "com.adobe.captivateprime.calendar",
+                  widgetRef: "com.adobe.captivateprime.social",
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.leaderboard",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.recommendations",
                   attributes: {
-                    numCards: 2,
+                    view: "individual",
                   },
                 },
               ],
               [
                 {
                   widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
-                },
-              ],
-              [
-                {
-                  widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
-                  attributes: {
-                    view: "individual",
-                    stripNum: 1,
-                  },
-                },
-              ],
-              [
-                {
-                  widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
-                  attributes: {
-                    view: "individual",
-                    stripNum: 2,
-                  },
-                },
-              ],
-              [
-                {
-                  widgetRef: "com.adobe.captivateprime.lostrip.trending",
-                  attributes: {
-                    numStrips: 2,
-                  },
                 },
               ],
               [
@@ -225,17 +206,18 @@
         commerceStoreName: "xxx",
         accessToken: "XXXXXX",
         widgetConfig: {
-          // displayType:'DESKTOP_HOME_PG',
           pageSetting: pageSetting,
-          emitPageClickEvents: true,
           customizationUrl: "",
+          emitPageLinkEvents: true,
+          emitPlayerLaunchEvent: true,
+          disableLinks: false,
         },
         theme: {
-            primaryColor: "#2676ff",
-            secondaryColor: "#0091ff",
-            background: "#efefef",
-            darkMode: false,
-            customization: `{
+          primaryColor: "#2676ff",
+          secondaryColor: "#0091ff",
+          background: "#efefef",
+          darkMode: false,
+          customization: `{
             "cardLayout": {
                 "cardLayoutName": "Custom1",
                 "cardPrimaryColor": "#376BA4",
@@ -250,8 +232,8 @@
                 "textSecondaryColor": "#d93f3f",
                 "navIconColor": "#a0a0a0"
           }}`,
-            //customization: `{"globalCssText":"@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","fontNames": "Grandstander","cardLayout": {"cardLayoutName": "Custom1","cardPrimaryColor": "#376BA4","cardSecondaryColor": "#F98EB0","startedStateTextColor": "#ffffff","continueStateTextColor": "#ffffff","revisitStateTextColor": "#ffffff","startedStateColor": "#a0a0a0","continueStateColor": "#f9a122","revisitedStateColor": "#7fbc64","textPrimaryColor": "#ffffff","textSecondaryColor": "#d93f3f","navIconColor": "#a0a0a0"}}`,
-          },
+          //customization: `{"globalCssText":"@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","fontNames": "Grandstander","cardLayout": {"cardLayoutName": "Custom1","cardPrimaryColor": "#376BA4","cardSecondaryColor": "#F98EB0","startedStateTextColor": "#ffffff","continueStateTextColor": "#ffffff","revisitStateTextColor": "#ffffff","startedStateColor": "#a0a0a0","continueStateColor": "#f9a122","revisitedStateColor": "#7fbc64","textPrimaryColor": "#ffffff","textSecondaryColor": "#d93f3f","navIconColor": "#a0a0a0"}}`,
+        },
       };
 
       const isPrimeUserLoggedIn = () => {
@@ -259,8 +241,7 @@
       };
 
       const getAccessToken = () => {
-        return "9c1ebf48ee69861c8650304f377d703b";
-        // return "b9e1945a881994633176fbce2c67db30";
+        return "XXXXXX";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -343,7 +324,7 @@
         console.log("Fetch user");
         const primeApiURL = window.ALM.ALMConfig.primeApiURL;
         let userUrl = `${primeApiURL}/user?include=account&enforcedFields[account]=extensions`;
-        if(displayType){
+        if (displayType) {
           userUrl = `${userUrl}&filter.displayType=${displayType}`;
         }
         const headers = {

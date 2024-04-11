@@ -142,6 +142,7 @@ export interface ALM {
   themeData: PrimeThemeData;
   isExtensionAllowed: Function;
   getWidgetConfig: Function;
+  playerLaunchTimeStamp?: number;
 }
 
 export function getWindowObject() {
@@ -347,8 +348,6 @@ export const init = async () => {
     );
     InitThemeData(account.themeData, themeOverrides);
   }
-
-
 };
 init();
 
@@ -491,10 +490,7 @@ export function GetPrimeEmitEventLinks(): string {
   return <string>getWidgetConfig()?.emitPageLinkEvents;
 }
 export function ShouldEmitEventLinks(): boolean {
-  if (!getWidgetConfig()?.emitPageLinkEvents) {
-    return true;
-  }
-  return getWidgetConfig()?.emitPageLinkEvents !== 'false';
+  return getWidgetConfig()?.emitPageLinkEvents !== false;
 }
 export function IsFlexibleWidth(): boolean {
   return getWidgetConfig()?.fixedWidth || false;

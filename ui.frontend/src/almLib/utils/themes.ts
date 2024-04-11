@@ -1,6 +1,6 @@
+import { DEFAULT_TILE_ICON_URL } from "./constants";
 import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
-import { AddStyleToHead } from "./widgets/base/PrimeBaseUtils";
 import { CARD_HEIGHT_UPDATED, CARD_WIDTH_UPDATED, CardProperties, IThemeData } from "./widgets/common";
 import { GetTrimmedValues } from "./widgets/utils";
 
@@ -241,4 +241,36 @@ function GetCardProperties(): CardProperties {
     showActionElement: true,
     cardLoadingImage: CARD_LOADING_SVG(),
   } as CardProperties;
+}
+export const getTileImageIndex = (id: string) => {
+  return id ? parseInt(id?.split(":")[1], 10) % 12 : 0;
+};
+
+export function GetTileImageFromId(id: string): string {
+  return DEFAULT_TILE_ICON_URL.replaceAll('indexToReplace', getTileImageIndex(id).toString());
+}
+
+export function AddStyleToHead(styleContent: string | undefined, styleId: string) {
+  if (styleContent) {
+    const styleEl = document.createElement('style');
+    styleEl.textContent = styleContent;
+    styleEl.id = styleId;
+    document.head.appendChild(styleEl);
+  }
+}
+
+
+
+export function GetTileColor(id: string): string {
+
+  // navya - need to check
+
+  // const cardLayout = GetCustomCardLayout();
+  // if (cardLayout && cardLayout.cardPrimaryColor) {
+  //     return cardLayout.cardPrimaryColor;
+  // }
+  // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
+
+  const theme = getALMConfig().themeData;
+  return theme.tileColors[getTileImageIndex(id)];
 }

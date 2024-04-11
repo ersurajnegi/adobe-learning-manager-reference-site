@@ -511,6 +511,14 @@ governing permissions and limitations under the License.
 .saveUnsaveContainer .loader{
   right: 0;
 }
+.errorIcon{
+  background: transparent;
+  border: transparent;
+}
+.errorIcon svg{
+  fill: var(--prime-error-color);
+  transform: scale(1.4);
+}
 @-webkit-keyframes lo-card-spin {
   0% {
     -webkit-transform: rotate(0deg);

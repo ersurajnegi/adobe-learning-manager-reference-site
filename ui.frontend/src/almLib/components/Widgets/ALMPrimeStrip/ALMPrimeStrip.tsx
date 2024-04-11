@@ -124,12 +124,13 @@ const ALMPrimeStrip: React.FC<{
     hideList,
   } = state;
 
-  useEffect(() => {
-    rollContainer.current?.addEventListener("scrollend", onScrollEnd);
-    return () => {
-      rollContainer.current?.removeEventListener("scrollend", onScrollEnd);
-    };
-  }, [rollContainer?.current, firstVisibleItemPosition]);
+  //NEGI: Need to check when to use this, as this is not supported in some browsers yet
+  // useEffect(() => {
+  //   rollContainer.current?.addEventListener("scrollend", onScrollEnd);
+  //   return () => {
+  //     rollContainer.current?.removeEventListener("scrollend", onScrollEnd);
+  //   };
+  // }, [rollContainer?.current, firstVisibleItemPosition]);
   useEffect(() => {
     fetchMore();
   }, []);
@@ -149,28 +150,24 @@ const ALMPrimeStrip: React.FC<{
   }, [firstFetchDone, learningObjectList.length]);
 
   useEffect(() => {
-    async function fetchHeadingInfo() {
-      let headingForStrip: any;
-      if (!heading || skillName) {
-        headingForStrip = await getHeading(widget, searchString, {
-          skillName: skillName,
-        });
-        if (headingForStrip && widget.attributes!.disableLinks) {
-          headingForStrip.link = undefined;
-          headingForStrip.seeAllLink = undefined;
-        }
-        //NEGI
-        // this.setAttribute('automationid', headingForStrip?.current.automationid);
+    if (!account) return;
+    let headingForStrip: any;
+    if (!heading || skillName) {
+      headingForStrip = getHeading(widget, account, searchString, {
+        skillName: skillName,
+      });
+      if (headingForStrip && widget.attributes!.disableLinks) {
+        headingForStrip.link = undefined;
+        headingForStrip.seeAllLink = undefined;
       }
-      const lastUpdated = new Date();
-      setState((prevState) => ({
-        ...prevState,
-        heading: headingForStrip,
-        lastUpdated: lastUpdated,
-      }));
     }
-    fetchHeadingInfo();
-  }, [widget, skillName]);
+    const lastUpdated = new Date();
+    setState((prevState) => ({
+      ...prevState,
+      heading: headingForStrip,
+      lastUpdated: lastUpdated,
+    }));
+  }, [widget, skillName, account]);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
     const stripMetaInfo = getStripMetaInfo(widget);
@@ -510,6 +507,12 @@ const ALMPrimeStrip: React.FC<{
       ) {
         fetchMore();
       }
+      //NEGI: This is to reset the firstvisible if user come via TAB from the nav button
+      if (target.scrollLeft === 0) {
+        setState((prevState) => {
+          return { ...prevState, firstVisibleItemPosition: 0 };
+        });
+      }
     },
     [
       itemsPerPage,
@@ -552,20 +555,17 @@ const ALMPrimeStrip: React.FC<{
   //   return getALMConfig()._cardProperties.showActionElement;
   // };
   const isLeftNavIconDisabled = useCallback((): boolean => {
-    if (firstVisibleItemPosition == 0) {
-      return true;
-    }
-
-    return false;
+    return firstVisibleItemPosition === 0;
   }, [firstVisibleItemPosition]);
 
   const isRightNavIconDisabled = useCallback((): boolean => {
     //if the list contains less items than itemsper page * numRows, then disable
     if (
       learningObjectList.length <= numRows * itemsPerPage ||
-      firstVisibleItemPosition + itemsPerPage >= learningObjectList.length ||
-      firstVisibleItemPosition + numRows * itemsPerPage >=
-        learningObjectList.length
+      // firstVisibleItemPosition + itemsPerPage >= learningObjectList.length ||
+      (firstVisibleItemPosition + numRows * itemsPerPage >=
+        learningObjectList.length &&
+        fetchedAll)
     ) {
       return true;
     }
@@ -699,7 +699,7 @@ const ALMPrimeStrip: React.FC<{
             id={rightArrowId}
             data-automationid={rightArrowId}
             disabled={canScrollRight}
-            aria-label="text.rightNavigation"
+            aria-label={GetTranslation("text.rightNavigation")}
             aria-disabled={canScrollRight}
             onClick={() => rollAPage(true)}
             className={`${styles.navIcon}`}

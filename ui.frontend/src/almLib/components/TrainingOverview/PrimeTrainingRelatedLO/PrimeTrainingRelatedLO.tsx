@@ -5,10 +5,7 @@ import { GetTranslation } from "../../../utils/translationService";
 import { BOOKMARK, BOOKMARKED } from "../../../utils/inline_svg";
 import { Skill } from "../../../models";
 import { getALMObject } from "../../../utils/global";
-import {
-  GetDefaultTileImageFromString,
-  GetTileColor,
-} from "../../../utils/widgets/themes";
+import { GetTileImageFromId, GetTileColor } from "../../../utils/themes";
 
 const PrimeTrainingRelatedLO: React.FC<{
   relatedLO: PrimeLearningObject;
@@ -36,7 +33,7 @@ const PrimeTrainingRelatedLO: React.FC<{
   const relatedLOName = relatedLO.localizedMetadata[0].name;
   const imageUrl = relatedLO.imageUrl
     ? relatedLO.imageUrl
-    : GetDefaultTileImageFromString(relatedLO.id);
+    : GetTileImageFromId(relatedLO.id);
   return (
     <div key={relatedLO.id}>
       <div className={styles.borderContainer}>

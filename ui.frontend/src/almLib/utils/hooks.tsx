@@ -28,7 +28,7 @@ import {
 } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
-import { themesMap } from "./themes";
+import { GetTileColor, GetTileImageFromId, themesMap } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
 
 interface CardIconDetials {
@@ -52,15 +52,10 @@ const useCardIcon = (training: PrimeLearningObject) => {
     }
 
     const theme = getALMConfig().themeData;
-    const themeColors = theme
-      ? themesMap[theme.name]
-      : themesMap["Prime Default"];
-    const colorCode = training
-      ? parseInt(training.id?.split(":")[1], 10) % 12
-      : 0;
+    const themeColors = theme.tileColors;
 
-    const cardIconUrl = `https://cpcontents.adobe.com/public/images/default_card_icons/${colorCode}.svg`;
-    const color = themeColors[colorCode];
+    const cardIconUrl = GetTileImageFromId(training.id);
+    const color = GetTileColor(training.id);
     return {
       cardIconUrl: cardIconUrl,
       color: color,
@@ -73,7 +68,7 @@ const useCardIcon = (training: PrimeLearningObject) => {
         true
       ),
     };
-  }, [training.id]);
+  }, [training?.id]);
 
   return {
     ...cardIconDetials,

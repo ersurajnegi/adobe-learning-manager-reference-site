@@ -10,6 +10,7 @@ export const CARD_WIDTH_UPDATED = 308;
 export const CARD_WIDTH_EXCLUDING_PADDING = CARD_WIDTH_UPDATED-20;
 export const DOUBLE_CARD_WIDTH_UPDATED = 616;
 export const DOUBLE_CARD_WIDTH_EXCLUDING_PADDING = DOUBLE_CARD_WIDTH_UPDATED-20;
+export const CATALOG_CARD_HEIGHT = 100;
 export function APIStoreInit(): void {
     GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
 }

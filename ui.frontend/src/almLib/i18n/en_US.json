@@ -511,8 +511,8 @@
   "cpw.overdue.legend.tooltip": "Deadline has passed",
   "cpw.upcoming.legend.tooltip": "Deadline within next 7 days",
   "cpw.ontrack.legend.tooltip": "Deadline beyond next 7 days",
-  "cpw.donut.aria.label":"Donut chart indicating enrollments with deadline",
-  "cpw.back.button.aria.label":"Back button",
+  "cpw.donut.aria.label": "Donut chart indicating enrollments with deadline",
+  "cpw.back.button.aria.label": "Back button",
   "progessPercent": "{{X}}% completed",
   "calendar": "Calendar",
   "cw.empty.detail.message": "No sessions planned for this day yet!",
@@ -636,8 +636,10 @@
   "locard.start": "START",
   "locard.revisit": "REVISIT",
   "social.week.ago": ">7 days ago",
-  "go.to.myLearningList": "Go to |||MY_LEARNING|||",
-  "go.to.catalog": "Go To ||CATALOG||",
+  "go.to.myLearningList": "View |||MY_LEARNING|||",
+  "go.to.myLearningList.help.text": "All your enrollments in one place",
+  "go.to.catalog": "Explore ||CATALOG||",
+  "go.to.catalog.help.text": "Enroll more and unlock limitless learning",
   "selectMinimumSkillMessage": "Select atleast 1 ||SKILL||",
   "noSearchResultsMessage": "No result found",
   "numSearchResultMessage": "Found ${num} results for ${query}",
@@ -786,5 +788,8 @@
   "alm.related.lo.skills": "|||SKILL|||: ",
   "alm.lo.recommended.for": "Recommended for",
   "alm.lo.products": "|||PRODUCT|||",
-  "alm.lo.roles": "|||ROLE||| (Level)"
+  "alm.lo.roles": "|||ROLE||| (Level)",
+  "alm.keep.going": "Keep going!",
+  "alm.start.learning": "Start learning!"
 }
+

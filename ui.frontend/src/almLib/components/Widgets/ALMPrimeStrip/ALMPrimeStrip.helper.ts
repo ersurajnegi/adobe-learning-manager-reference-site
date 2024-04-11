@@ -1,5 +1,8 @@
 import { PrimeAccount, PrimeLearningObject } from "../../../models";
 import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
+import { getALMConfig } from "../../../utils/global";
+import { GetTranslation } from "../../../utils/translationService";
+import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 
 export function showProgressBar(widget: Widget, lo: PrimeLearningObject): boolean {
@@ -56,4 +59,75 @@ export function showAuthorInfo(lo: PrimeLearningObject): boolean {
 
 export function isAnnouncementRecoUGWLinkEnable(widget: Widget, account: PrimeAccount): boolean {
     return widget.attributes?.enableAnnouncementRecoUGWLink && account.filterPanelSetting!.groups || false;
+}
+
+export function getEmptyActionCardDetails(
+    widget: Widget,
+    items: PrimeLearningObject[]
+): {
+    actionLink: string;
+    actionText: string;
+    actionHelpText: string;
+    actionLinkHeading: string;
+} {
+    let gotoMyLearningPage = false;
+    let gotoCatalogAllUserGroups = false;
+    switch (widget.type) {
+        case WidgetTypeNew.MYLEARNING:
+            gotoMyLearningPage = items.length > 0;
+            break;
+        case WidgetTypeNew.TRENDING_RECO:
+        case WidgetTypeNew.DISCOVERY_RECO:
+            gotoMyLearningPage = true
+            break;
+        case WidgetTypeNew.ADMIN_RECO:
+            gotoCatalogAllUserGroups = !!widget.attributes?.enableAnnouncementRecoUGWLink;
+            break;
+    }
+
+    let actionLink = gotoCatalogAllUserGroups ? GetAllCatalogGroupFilterLink() : GetCatalogPageLink();
+    let actionText = GetTranslation('go.to.catalog', true);
+    let actionHelpText = GetTranslation("go.to.catalog.help.text");
+    let actionLinkHeading = GetTranslation("alm.keep.going");
+    if (gotoMyLearningPage) {
+        actionLink = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
+        actionText = GetTranslation('go.to.myLearningList', true);
+        actionHelpText = GetTranslation("go.to.myLearningList.help.text");
+        actionLinkHeading = GetTranslation("alm.start.learning");
+    }
+
+    return {
+        actionLink,
+        actionText,
+        actionHelpText,
+        actionLinkHeading
+    }
+}
+
+export function showActionElement(
+    widget: Widget,
+    account: PrimeAccount
+): boolean {
+    const isPrlEnabled = account.prlCriteria.enabled;
+    const widgetTypes = [
+        WidgetTypeNew.ADMIN_RECO,
+        WidgetTypeNew.BOOKMARKS,
+        WidgetTypeNew.CATALOG_BROWSER
+    ];
+    if (
+        widget.attributes?.disableLinks
+        || (widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled)
+        || widgetTypes.includes(widget.type!)
+    ) {
+        return false;
+    }
+    return getALMConfig()?._cardProperties.showActionElement;
+}
+
+export function getMaxItemsToFetchForWidget(widget: Widget): number | undefined {
+    return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!) ? 15 : undefined;
+}
+
+export function getPageLimitForWidget(widget: Widget): number {
+    return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!) ? 5 : 10;
 }

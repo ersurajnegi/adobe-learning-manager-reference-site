@@ -24,6 +24,7 @@ import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBas
 import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
+  EMPTY_CARD_SVG,
   LEFT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from "../../../utils/inline_svg";
@@ -41,6 +42,7 @@ import styles from "./ALMPrimeStrip.module.css";
 import { GetTranslation } from "../../../utils/translationService";
 import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
 import {
+  getEmptyActionCardDetails,
   isAnnouncementRecoUGWLinkEnable,
   showAuthorInfo,
   showBookmark,
@@ -56,7 +58,7 @@ import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
-export const LEFT_RIGHT_PADDDING = 10;
+export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
 
 export interface IPrimeStripElementMeta {
@@ -94,7 +96,7 @@ const ALMPrimeStrip: React.FC<{
     unblockLORecommendationHandler,
     enrollmentHandler,
     updateLearningObject,
-  } = usePrimeStrip(widget);
+  } = usePrimeStrip(widget, account);
   const [state, setState] = useState({
     heading: undefined as IPrimeStripHeading | undefined,
     containerWidth: "",
@@ -194,7 +196,8 @@ const ALMPrimeStrip: React.FC<{
       ) + "px";
     const cardContainerWidth = numCardsToConsider * CARD_WIDTH_UPDATED + "px";
     const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx = containerHeight + (numRows - 1) * 20 + "px";
+    const containerHeightPx =
+      containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
 
     setState((prevState) => ({
       ...prevState,
@@ -279,7 +282,7 @@ const ALMPrimeStrip: React.FC<{
             return (
               <div
                 className={styles.stripCardContainerPageRow}
-                style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
+                style={{ paddingTop: `${_rowIdx > 0 ? EXTRA_PADDING : 0}px` }}
                 key={_pageIdx + "_" + _rowIdx}
               >
                 <ul>
@@ -297,53 +300,7 @@ const ALMPrimeStrip: React.FC<{
                             isBrowseCatalogWidget ? styles.catalogCard : ""
                           }`}
                         >
-                          {isBrowseCatalogWidget ? (
-                            <ALMBrowseCatalog
-                              widget={widget}
-                              catalog={item}
-                              account={account}
-                              user={user}
-                              index={idx}
-                            ></ALMBrowseCatalog>
-                          ) : (
-                            <PrimeTrainingCardV2
-                              widget={widget}
-                              training={item}
-                              showProgressBar={showProgressBar(widget, item)}
-                              showDontRecommend={showDontRecommend(
-                                widget,
-                                account
-                              )}
-                              showBookmark={showBookmark(widget)}
-                              showSkills={showSkills(widget)}
-                              showPRLInfo={showPRLInfo(widget)}
-                              showRating={showRating(item, account)}
-                              showRecommendedReason={showRecommendedReason(
-                                widget,
-                                item
-                              )}
-                              showAuthorInfo={showAuthorInfo(item)}
-                              enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
-                                widget,
-                                account
-                              )}
-                              recoReason={element?.reason}
-                              recoReasonModel={element?.reasonModel}
-                              account={account}
-                              user={user}
-                              handleAddBookmark={handleAddBookmark}
-                              handleRemoveBookmark={handleRemoveBookmark}
-                              removeItemFromList={removeItemFromList}
-                              handleBlockLORecommendation={
-                                handleBlockLORecommendation
-                              }
-                              handleUnblockLORecommendation={
-                                handleUnblockLORecommendation
-                              }
-                              handleLoEnrollment={handleLoEnrollment}
-                              updateLearningObject={updateLearningObject}
-                            ></PrimeTrainingCardV2>
-                          )}
+                          {getItemTemplate(widget, item, idx, element)}
                         </div>
                       </li>
                     );
@@ -553,17 +510,6 @@ const ALMPrimeStrip: React.FC<{
     [firstVisibleItemPosition, doScroll]
   );
 
-  // const requireActionElementsPerRow = (): boolean => {
-  //   const account = GetPrimeAccount();
-  //   const prlLive = account.prlCriteria?.enabled;
-  //   if (
-  //     (widget.widgetRef == WidgetType.RECOMMENDATIONS_STRIP && prlLive) ||
-  //     widget.widgetRef == WidgetType.ADMIN_RECO
-  //   ) {
-  //     return false;
-  //   }
-  //   return getALMConfig()._cardProperties.showActionElement;
-  // };
   const isLeftNavIconDisabled = useCallback((): boolean => {
     return firstVisibleItemPosition === 0;
   }, [firstVisibleItemPosition]);
@@ -571,10 +517,9 @@ const ALMPrimeStrip: React.FC<{
   const isRightNavIconDisabled = useCallback((): boolean => {
     //if the list contains less items than itemsper page * numRows, then disable
     if (
-      items.length <= numRows * itemsPerPage ||
+      items.length <= itemsPerPage ||
       // firstVisibleItemPosition + itemsPerPage >= items.length ||
-      (firstVisibleItemPosition + numRows * itemsPerPage >= items.length &&
-        fetchedAll)
+      (firstVisibleItemPosition + itemsPerPage >= items.length && fetchedAll)
     ) {
       return true;
     }
@@ -586,7 +531,7 @@ const ALMPrimeStrip: React.FC<{
     numRows,
     fetchingData,
   ]);
-
+  console.log(state);
   const getStripLink = (
     id: string,
     automationdid: string,
@@ -853,6 +798,78 @@ const ALMPrimeStrip: React.FC<{
   };
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
+  };
+
+  const getEmptyCardTemplate = useCallback(() => {
+    const { actionLink, actionHelpText, actionText, actionLinkHeading } =
+      getEmptyActionCardDetails(widget, items);
+    return (
+      <div className={styles.emptyCard}>
+        <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
+        <div>
+          <h2 className={styles.emptyCardHeading}>{actionLinkHeading}</h2>
+          <p className={styles.emptyCardHelper}>{actionHelpText}</p>
+          <a
+            className={styles.emptyCardLink}
+            href="javascript:void(0)"
+            onClick={(event) => handleLinkClick(event, actionLink)}
+          >
+            {actionText}
+          </a>
+        </div>
+      </div>
+    );
+  }, [items.length, widget, account]);
+  const getItemTemplate = (
+    widget: Widget,
+    item: any,
+    index: number,
+    arrayItem: any
+  ) => {
+    const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
+    if (isBrowseCatalogWidget) {
+      return (
+        <ALMBrowseCatalog
+          widget={widget}
+          catalog={item}
+          account={account}
+          user={user}
+          index={index}
+        ></ALMBrowseCatalog>
+      );
+    }
+    if (item.actionElement) {
+      return getEmptyCardTemplate();
+    }
+    return (
+      <PrimeTrainingCardV2
+        widget={widget}
+        training={item}
+        showProgressBar={showProgressBar(widget, item)}
+        showDontRecommend={showDontRecommend(widget, account)}
+        showBookmark={showBookmark(widget)}
+        showSkills={showSkills(widget)}
+        showPRLInfo={showPRLInfo(widget)}
+        showRating={showRating(item, account)}
+        showRecommendedReason={showRecommendedReason(widget, item)}
+        showAuthorInfo={showAuthorInfo(item)}
+        enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
+          widget,
+          account
+        )}
+        recoReason={arrayItem?.reason}
+        recoReasonModel={arrayItem?.reasonModel}
+        account={account}
+        user={user}
+        handleAddBookmark={handleAddBookmark}
+        handleRemoveBookmark={handleRemoveBookmark}
+        removeItemFromList={removeItemFromList}
+        handleBlockLORecommendation={handleBlockLORecommendation}
+        handleUnblockLORecommendation={handleUnblockLORecommendation}
+        handleLoEnrollment={handleLoEnrollment}
+        updateLearningObject={updateLearningObject}
+      ></PrimeTrainingCardV2>
+    );
   };
   return (
     <>

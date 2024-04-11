@@ -144,7 +144,7 @@ governing permissions and limitations under the License.
   line-height: 20px;
   margin-right: 12px;
 }
-.seeAll.view{
+.seeAll.view {
   margin-right: 6px;
 }
 .skillLink {
@@ -200,7 +200,7 @@ governing permissions and limitations under the License.
   border-radius: 4px;
   background-color: var(--lxp-nc4);
 }
-.loCard.catalogCard{
+.loCard.catalogCard {
   height: var(--prime-catalog-card-height);
 }
 .skillLinkReco {
@@ -238,4 +238,45 @@ governing permissions and limitations under the License.
 
 .hide {
   display: none;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-align: center;
+  height: var(--prime-card-height);
+  width: 100%;
+  padding: 30px;
+  border: 1px dotted var(--prime-color-neutral-2);
+  border-radius: 10px;
+}
+.emptyCardImageContainer {
+  margin-top: 15px;
+}
+
+.emptyCardHeading {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-700);
+  line-height: 18.2px;
+  text-align: center;
+  color: var(--prime-color-body);
+  margin: 20px 0 5px 0;
+}
+.emptyCardHelper {
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 15.6px;
+  text-align: center;
+  color: var(--prime-color-neutral-1);
+  margin-bottom: 10px;
+}
+.emptyCardLink {
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-700);
+  line-height: 15.6px;
+  text-align: center;
+  color: var(--prime-color-link);
 }

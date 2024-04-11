@@ -21,6 +21,7 @@ import {
 } from "../../utils/widgets/common";
 import {
   JsonApiResponse,
+  PrimeAccount,
   PrimeLearningObject,
   PrimeRecommendations,
 } from "../../models";
@@ -41,6 +42,11 @@ import { CPENEW } from "../../utils/constants";
 import APIServiceInstance from "../../common/APIService";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
+import {
+  getMaxItemsToFetchForWidget,
+  getPageLimitForWidget,
+  showActionElement,
+} from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -251,22 +257,17 @@ const getApiOptions = async (query: string, widget: Widget) => {
     maxItemToFetch,
   };
 };
-export const usePrimeStrip = (
-  widget: Widget
-  // options: IRestAdapterAjaxOptions,
-  // pageLimit: number,
-  // maxItemToFetch: number | undefined
-) => {
+export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
     currentOffset: null as string | null,
     currentCursor: null as string | null,
-    pageLimit: 10,
+    pageLimit: getPageLimitForWidget(widget) as number,
     cursorBased: undefined as boolean | undefined,
     fetchedAll: false,
     callFailed: false,
     callee: {} as IJsonApiPaginatee,
-    maxItemToFetch: undefined as number | undefined,
+    maxItemToFetch: getMaxItemsToFetchForWidget(widget) as number | undefined,
     totalFetched: 0,
     fetchingData: false,
     items: [] as PrimeLearningObject[],
@@ -356,6 +357,15 @@ export const usePrimeStrip = (
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
+    const items =
+      parsedResponse.learningObjectList ||
+      parsedResponse.recommendationList ||
+      parsedResponse.catalogList?.filter((item) => !item.isDefault) ||
+      [];
+    //Need extra item to show the emtry card with action at the end of the strip
+    if (tempFetchedAll && showActionElement(widget, account)) {
+      items.push({ actionElement: true } as never);
+    }
     setState((prevState) => ({
       ...prevState,
       fetchingData: false,
@@ -365,13 +375,7 @@ export const usePrimeStrip = (
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      items: [
-        ...prevState.items,
-        ...(parsedResponse.learningObjectList ||
-          parsedResponse.recommendationList ||
-          parsedResponse.catalogList?.filter((item) => !item.isDefault) ||
-          []),
-      ],
+      items: [...prevState.items, ...items],
       maxStripCount: tempMaxStripCount,
       skillName: skillName,
       firstFetchDone: !firstFetchDone || true,

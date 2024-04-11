@@ -24,6 +24,7 @@ governing permissions and limitations under the License.
     border: 1px solid transparent;
   }
 .textContainer{
+    font-family: var(--prime-font-family);
     display: block;
     width: 100%;
     height: 57px;

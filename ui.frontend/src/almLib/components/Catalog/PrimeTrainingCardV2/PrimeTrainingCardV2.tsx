@@ -159,27 +159,22 @@ const PrimeTrainingCardV2: React.FC<{
   }, [format]);
 
   const dueDateorPublishedDate = useMemo(() => {
-    let dateText = "";
-    let translationKey = "";
-    let id = "";
-    if (!enrollment) {
-      translationKey = "alm.card.published.date";
-      dateText = training?.datePublished;
-      id = "primelxp-datePublished";
-    } else {
+    let translationKey = "alm.card.published.date";
+    let dateText = training?.datePublished;
+    let id = "primelxp-datePublished";
+
+    if (enrollment) {
       const { completionDeadline, loInstance } = enrollment;
-      if (completionDeadline) {
-        dateText = completionDeadline;
-        translationKey = "alm.card.due.date";
-        id = "primelxp-dateDue";
-      }
-      if ((loInstance as PrimeLearningObjectInstance)?.completionDeadline) {
-        dateText = (loInstance as PrimeLearningObjectInstance)
-          ?.completionDeadline;
+      const primeLoInstance = loInstance as PrimeLearningObjectInstance;
+      const completionDeadlineText =
+        completionDeadline || primeLoInstance?.completionDeadline;
+      if (completionDeadlineText) {
+        dateText = completionDeadlineText;
         translationKey = "alm.card.due.date";
         id = "primelxp-dateDue";
       }
     }
+
     return dateText
       ? {
           translationKey,
@@ -385,73 +380,60 @@ const PrimeTrainingCardV2: React.FC<{
       )
     );
   };
-  const getSkillsOrPRLTemplate = () => {
+
+  const getSkillsOrPRLElement = (
+    icon: JSX.Element,
+    id: string,
+    value: string
+  ) => {
+    return (
+      <>
+        {icon}
+        <span className={styles.skillName} id={id} data-automationid={id}>
+          {value}
+        </span>
+      </>
+    );
+  };
+  const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      return (
-        <>
-          {SKILL_SVG()}
-          <span
-            className={styles.skillName}
-            id="primelxp-skill"
-            data-automationid="primelxp-skill"
-          >
-            {skillNames && skillNames.split(",")[0]}
-          </span>
-        </>
+      return getSkillsOrPRLElement(
+        SKILL_SVG(),
+        "primelxp-skill",
+        skillNames ? skillNames.split(",")[0] : ""
       );
     }
-    if (showPRLInfo && !showSkills) {
-      if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
-        const [firstParameterId] = recommendationList;
-        if (
-          account.recommendationAccountType === CPENEW &&
-          !account.prlCriteria.enabled
-        ) {
-          return (
-            <>
-              {SKILL_SVG()}
-              <span
-                className={styles.skillName}
-                id="primelxp-skill"
-                data-automationid="primelxp-skill"
-              >
-                {widget?.type === WidgetTypeNew.DISCOVERY_RECO
-                  ? recommendationListById.get(firstParameterId)?.name
-                  : skillNames && skillNames.split(",")[0]}
-              </span>
-            </>
-          );
-        } else {
-          if (recommendationList.size == 0) {
-            return "";
-          }
-          return (
-            <>
-              {HEART_IN_CIRCLE()}
-              <span
-                className={styles.skillName}
-                id="primelxp-prl"
-                data-automationid="primelxp-prl"
-              >
-                {recommendationListById.get(firstParameterId)?.name}
-              </span>
-            </>
-          );
-        }
+    if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+      const [firstParameterId] = recommendationList;
+      const { recommendationAccountType, prlCriteria } = account;
+      if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
+        return getSkillsOrPRLElement(
+          SKILL_SVG(),
+          "primelxp-skill",
+          widget?.type === WidgetTypeNew.DISCOVERY_RECO
+            ? recommendationListById.get(firstParameterId)?.name
+            : skillNames && skillNames.split(",")[0]
+        );
       }
-      return null;
+      if (recommendationList.size == 0) {
+        return "";
+      }
+      return getSkillsOrPRLElement(
+        HEART_IN_CIRCLE(),
+        "primelxp-prl",
+        recommendationListById.get(firstParameterId)?.name
+      );
     }
+    return null;
   };
   const getMatchingParametersTemplate = useCallback(() => {
     if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
+      const { recommendationAccountType, prlCriteria } = account;
       //if there is norecommendation and prl is enabled
-      if (recommendationList.size == 0 && account.prlCriteria.enabled) {
+      if (recommendationList.size == 0 && prlCriteria.enabled) {
         return null;
       }
-      if (
-        account.recommendationAccountType === CPENEW &&
-        !account.prlCriteria.enabled
-      ) {
+      if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
@@ -731,14 +713,14 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Description Ends */}
 
           {/* Due/Published Date Starts */}
-          {dueDateorPublishedDate?.translationKey && (
+          {dueDateorPublishedDate.translationKey && (
             <p
               className={styles.dateText}
-              id={dueDateorPublishedDate?.id}
-              data-automationid={dueDateorPublishedDate?.id}
+              id={dueDateorPublishedDate.id}
+              data-automationid={dueDateorPublishedDate.id}
             >
-              {formatMessage({ id: dueDateorPublishedDate?.translationKey })}
-              <span>{dueDateorPublishedDate?.value}</span>
+              {formatMessage({ id: dueDateorPublishedDate.translationKey })}
+              <span>{dueDateorPublishedDate.value}</span>
             </p>
           )}
           {/* Due/Published Date Ends */}
@@ -750,7 +732,7 @@ const PrimeTrainingCardV2: React.FC<{
       >
         {/* SKILLS Row starts */}
         <div className={styles.skillsContainer}>
-          <div className={styles.skills}>{getSkillsOrPRLTemplate()}</div>
+          <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
           {showRating && getRatingsTemplate()}
         </div>
         {/* SKILLS Row ENDS */}

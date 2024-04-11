@@ -107,7 +107,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         params["strip"] = widget.attributes?.stripNum || 1;
       }
       break;
-    case WidgetType.CATALOG:
+    case WidgetType.CATALOG_BROWSER:
       const catalogIds = widget.attributes!.catalogIds;
       const sortToUse = widget.attributes?.sort || "name";
       const skillName = widget.attributes?.skillName;
@@ -119,7 +119,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "started",
         "notenrolled",
       ];
-      endpoint = loEndPoint;
+      endpoint = "/catalogs";
       params["include"] = [
         "enrollment",
         "instances.enrollment",
@@ -269,7 +269,7 @@ export const usePrimeStrip = (
     maxItemToFetch: undefined as number | undefined,
     totalFetched: 0,
     fetchingData: false,
-    learningObjectList: [] as PrimeLearningObject[],
+    items: [] as PrimeLearningObject[],
     maxStripCount: 5,
     skillName: "",
     firstFetchDone: false,
@@ -286,7 +286,7 @@ export const usePrimeStrip = (
     fetchingData,
     maxStripCount,
     firstFetchDone,
-    learningObjectList,
+    items,
   } = state;
 
   const fetchMore = async () => {
@@ -356,7 +356,6 @@ export const usePrimeStrip = (
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
-
     setState((prevState) => ({
       ...prevState,
       fetchingData: false,
@@ -366,10 +365,11 @@ export const usePrimeStrip = (
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      learningObjectList: [
-        ...prevState.learningObjectList,
+      items: [
+        ...prevState.items,
         ...(parsedResponse.learningObjectList ||
           parsedResponse.recommendationList ||
+          parsedResponse.catalogList?.filter((item) => !item.isDefault) ||
           []),
       ],
       maxStripCount: tempMaxStripCount,
@@ -388,17 +388,17 @@ export const usePrimeStrip = (
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "POST",
         });
-        const items = [...learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index].isBookmarked = true;
+        const list = [...items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index].isBookmarked = true;
         setState((prevState) => {
-          return { ...prevState, learningObjectList: items };
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
       }
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const removeBookmarkHandler = useCallback(
@@ -408,17 +408,17 @@ export const usePrimeStrip = (
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
-        let items = [...learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index].isBookmarked = false;
+        let list = [...items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index].isBookmarked = false;
         setState((prevState) => {
-          return { ...prevState, learningObjectList: items };
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
       }
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const removeItemFromList = useCallback(
@@ -426,13 +426,11 @@ export const usePrimeStrip = (
       setState((prevState) => {
         return {
           ...prevState,
-          learningObjectList: prevState.learningObjectList.filter(
-            (item) => item.id !== id
-          ),
+          items: prevState.items.filter((item) => item.id !== id),
         };
       });
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const blockLORecommendationHandler = async (loId: string) => {
@@ -467,12 +465,12 @@ export const usePrimeStrip = (
       const response = await getTraining(loId);
       //Updating the list with updated LO
       setState((prevState) => {
-        const items = [...prevState.learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index] = response!;
+        const list = [...prevState.items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index] = response!;
         return {
           ...prevState,
-          learningObjectList: items,
+          items: list,
         };
       });
       return response!;
@@ -499,7 +497,7 @@ export const usePrimeStrip = (
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [learningObjectList]
+    [items]
   );
 
   return {

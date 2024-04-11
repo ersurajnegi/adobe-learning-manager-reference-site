@@ -1,7 +1,6 @@
-import { DEFAULT_TILE_ICON_URL } from "./constants";
 import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
-import { CARD_HEIGHT_UPDATED, CARD_WIDTH_UPDATED, CardProperties, IThemeData } from "./widgets/common";
+import { CARD_HEIGHT_UPDATED, CARD_WIDTH_UPDATED, CATALOG_CARD_HEIGHT, CardProperties, IThemeData } from "./widgets/common";
 import { GetTrimmedValues } from "./widgets/utils";
 
 export const defaultTheme = [
@@ -183,6 +182,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   intiCssVariablesFromThems(theme);
   setCssVariable("--prime-card-height", config._cardProperties.height + 'px');
   setCssVariable("--prime-card-width", config._cardProperties.width + 'px');
+  setCssVariable("--prime-catalog-card-height", CATALOG_CARD_HEIGHT + 'px');
 }
 const setCssVariable = (attribute: string, color: string) => {
   document.documentElement.style.setProperty(attribute, color);
@@ -247,7 +247,7 @@ export const getTileImageIndex = (id: string) => {
 };
 
 export function GetTileImageFromId(id: string): string {
-  return DEFAULT_TILE_ICON_URL.replaceAll('indexToReplace', getTileImageIndex(id).toString());
+  return `https://cpcontents.adobe.com/public/images/default_card_icons/${getTileImageIndex(id).toString()}.svg`;
 }
 
 export function AddStyleToHead(styleContent: string | undefined, styleId: string) {
@@ -271,6 +271,10 @@ export function GetTileColor(id: string): string {
   // }
   // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
 
+  return GetTileColorFromIndex(getTileImageIndex(id));
+}
+
+export function GetTileColorFromIndex(index: number): string {
   const theme = getALMConfig().themeData;
-  return theme.tileColors[getTileImageIndex(id)];
+  return theme.tileColors[index];
 }

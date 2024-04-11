@@ -37,8 +37,8 @@ import { GetTileImageFromId } from "../../utils/themes";
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh } = props;
   const DAYS_IN_A_YEAR = 365;
-  const SINGLE_CARD_WIDTH = widget.layoutAttributes?.width;
-  const DOUBLE_CARD_WIDTH = widget.layoutAttributes?.width;
+  const SINGLE_CARD_WIDTH = `${widget.layoutAttributes?.widthInNumber - 20}px`; 
+  const DOUBLE_CARD_WIDTH =  `${widget.layoutAttributes?.widthInNumber - 20}px`; //redundant
   const CARD_WIDTH_INCLUDING_PADDING = 300;
   const CARD_HEIGHT_INCLUDING_PADDING = 320;
   const WIDGET_REF = "com.adobe.captivateprime.calendar";
@@ -1141,7 +1141,7 @@ const CalendarWidget = (props: any) => {
         style={{
           width: `${SINGLE_CARD_WIDTH}`,
           height: `${CARD_HEIGHT_INCLUDING_PADDING}px`,
-        }}
+        }} 
       >
         {viewToRender}
       </section>

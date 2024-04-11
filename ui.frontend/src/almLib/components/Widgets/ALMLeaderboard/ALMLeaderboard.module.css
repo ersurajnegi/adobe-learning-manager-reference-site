@@ -1,6 +1,6 @@
 /* @import "../../styles/variables.css"; */
 
-    .ALMLeaderboardWidget {
+    .ALMLbWidgetContainer {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -65,7 +65,7 @@
         justify-content: space-between;
     }
 
-    .ALMNoLevelAchievedTextContainer{
+    .ALMBegginerStateTextContainer{
         width: 168px;
     }
 
@@ -104,27 +104,27 @@
         width: 146px;
     }
 
-    .ALMAllLevelsAchievedSvgGroup{
+    .ALMLevelImgContainer{
         height: 90px;
         width: 90px;
         border:2px solid red;
+    }
+
+    .ALMAllLevelsAchievedSvgGroup{
         svg{
             height: 30px;
             width: 30px;
-        }
+        }  
     }
 
     .ALMLevelBadgeSvg{
-        height: 90px;
-        width: 90px;
-        border: 2px solid red;
         svg{
             height:80px;
             width: 80px;
         }
     }
 
-    .ALMNoLevelAchieved{
+    ALMBeginnerState{
         width:100%;
     }
 
@@ -139,7 +139,7 @@
         font-weight: var(--prime-font-weight-700);
     }
 
-    .ALMFont32{
+    .ALMCurrentLevel{
         font-size: var(--prime-font-size-32);
     }
 

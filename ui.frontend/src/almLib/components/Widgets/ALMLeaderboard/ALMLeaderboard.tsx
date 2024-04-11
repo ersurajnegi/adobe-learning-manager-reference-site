@@ -38,32 +38,32 @@ const ALMLeaderboard = (props:any) =>{
        const competitorsResponse =  await getCompetitors();
        let currentUser:any =  await getALMUser();
        currentUser = currentUser.user
+       const userPointsEarned = currentUser?.pointsEarned
        setCurrUser(currentUser);
-       setPointsEarned(currentUser?.pointsEarned);
-              const competitors = competitorsResponse.userList;
+       setPointsEarned(userPointsEarned);
+       const competitors = competitorsResponse.userList;
        const numCompetitors = competitors.length;
        let currentUserPresentInCompetitors = false;
-      
-       for (let i = 0; i < numCompetitors; i++) {
-        if (competitors[i].id == currentUser?.id) {
-          currentUserPresentInCompetitors = true;
+
+        for (let i = 0; i < numCompetitors; i++) {
+            if (competitors[i].id == currentUser?.id) {
+                currentUserPresentInCompetitors = true;
+            }
         }
-      }
-      if(!currentUserPresentInCompetitors) {
+        if(!currentUserPresentInCompetitors) {
             if (numCompetitors === 4) {
-            competitors.pop();
+                competitors.pop();
             }
             competitors.push(currentUser);
         }
-     setUsers(competitors);
-      setShowLeaderboard(true);
-    computeProgress(currentUser?.pointsEarned);  
-           }
+       //setUsers(competitors);
+       setShowLeaderboard(true);
+       computeProgress(userPointsEarned);  
+    }
 
     async function computeProgress(points:number) {
         const account = await  getALMAccount();
         const gamificationLevels =account?.gamificationLevels;
-        // const tempPointsEarned = pointsEarned;
         const numLevels = gamificationLevels.length;
         const highestLevel = gamificationLevels[numLevels - 1];
         if (points >= highestLevel.points) {
@@ -102,7 +102,7 @@ const ALMLeaderboard = (props:any) =>{
                     setNextLevelStr(nextLevelName);
                     break;
                 }
-                let levelProgressPercent = (points/nextLevelPoints)*100
+                const levelProgressPercent = (points/nextLevelPoints)*100
                 setLevelProgressPercent(levelProgressPercent);
                 setPointsAwayFromNextLevel((nextLevelPoints - points));
 
@@ -118,18 +118,13 @@ const ALMLeaderboard = (props:any) =>{
 
    
     const renderProgressBar = () => {
+        const progressPercentStr = GetTranslationReplaced('progessPercent',levelProgressPercent ? levelProgressPercent.toString() : '0')
         return (
             <div
                 className={styles.ALMLeaderboardProgressBar}
                 data-automationid="alm_leaderboard_progressBar"
-                aria-label={GetTranslationReplaced(
-                'progessPercent',
-                levelProgressPercent ? levelProgressPercent.toString() : '0'
-                )}
-                title={GetTranslationReplaced(
-                'progessPercent',
-                levelProgressPercent ? levelProgressPercent.toString() : '0'
-                )}
+                aria-label={progressPercentStr}
+                title={progressPercentStr}
             >
                 <div
                     className={styles.ALMLeaderboardProgressPercent}
@@ -142,14 +137,16 @@ const ALMLeaderboard = (props:any) =>{
     const renderFirstTimeView = () => {
         return (
             <>
-               <div className = {styles.ALMNoLevelAchieved}>
-                 {pointsEarned===0?GetTranslation("lb.getStarted"):GetTranslation("lb.keepGoing")}
-                <div className={styles.ALMpointsText}>
-                    {GetTranslation("lb.yourPoints")} 
-                    <span className={styles.ALMBoldText}>{pointsEarned}</span> 
-                </div>
-                {renderProgressBar()}
-                <div className = {styles.ALMNoLevelAchievedTextContainer}>{pointsAwayFromNextLevelText}</div>
+               <div className = {styles.ALMBeginnerState}>
+                    {pointsEarned===0?GetTranslation("lb.getStarted"):GetTranslation("lb.keepGoing")}
+                    <div className={styles.ALMpointsText}>
+                        {GetTranslation("lb.yourPoints")} 
+                        <span className={styles.ALMBoldText}>{pointsEarned}</span> 
+                    </div>
+                    {renderProgressBar()}
+                    <div className = {styles.ALMBegginerStateTextContainer}>
+                        {pointsAwayFromNextLevelText}
+                    </div>
                 </div>                    
             </>
         )
@@ -157,7 +154,7 @@ const ALMLeaderboard = (props:any) =>{
 
      const renderCurrentLevelView = () =>{
         return(<>
-             <div className={styles.ALMLevelBadgeSvg}>
+             <div className={`${styles.ALMLevelBadgeSvg} ${styles.ALMLevelImgContainer}`}>
                     {previousLevelImage}
                 </div>
                 <div className={styles.ALMLevelProgressContainer}>
@@ -168,7 +165,7 @@ const ALMLeaderboard = (props:any) =>{
                         {GetTranslation("lb.yourLevel")}
                     </div>
                     <div 
-                     className={`${styles.ALMBoldText} ${styles.ALMFont32}`}
+                     className={`${styles.ALMBoldText} ${styles.ALMCurrentLevel}`}
                      data-automationid="ALMLevelText"
                      aria-label={previousLevelStr}
                      title={previousLevelStr}
@@ -192,18 +189,21 @@ const ALMLeaderboard = (props:any) =>{
 
 
     const renderAllLevelsAchievedView = () => {
+        const allLevelsAchievedStr = GetTranslation("lb.allLevelsAchieved");
+        const yourPointsStr = GetTranslation("lb.yourPoints");
         return(<>
-                <div className = {styles.ALMAllLevelsAchievedSvgGroup} data-automationid="ALMAllLevelsAchievedSvgGroup">
+                <div className = {`${styles.ALMAllLevelsAchievedSvgGroup} ${styles.ALMLevelImgContainer}`} data-automationid="ALMAllLevelsAchievedSvgGroup">
+                    {/* to be provided by the design team */}
                     <div>{BRONZE_LEVEL_SVG()}{SILVER_LEVEL_SVG()}</div>
                     <div>{GOLD_LEVEL_SVG()}{PLATINUM_LEVEL_SVG()}</div>
                 </div>
                 <div className = {styles.ALMAllLevelsAchievedTextContainer} data-automationid="ALMAllLevelsAchievedTextBox" >
                     <div className={styles.confettiText} data-automationid="ALMLbConfettiText" aria-hidden="true">🎉</div>
-                    <div className={styles.text} aria-label={GetTranslation("lb.allLevelsAchieved")} data-automationid="ALMAllLevelsAchievedText">
-                        {GetTranslation("lb.allLevelsAchieved")}
+                    <div className={styles.text} aria-label={allLevelsAchievedStr} data-automationid="ALMAllLevelsAchievedText">
+                        {allLevelsAchievedStr}
                     </div>
-                    <div aria-label={`${GetTranslation("lb.yourPoints")} ${pointsEarned}`}>
-                        <span className={styles.ALMSubtleText}>{GetTranslation("lb.yourPoints")} </span>
+                    <div aria-label={`${yourPointsStr} ${pointsEarned}`}>
+                        <span className={styles.ALMSubtleText}>{yourPointsStr} </span>
                         <span className={styles.ALMBoldText} aria-hidden="true"> {pointsEarned}</span>
                     </div>
                 </div>
@@ -249,7 +249,7 @@ const ALMLeaderboard = (props:any) =>{
                      onClick = {() => (SendLinkEvent(`${GetLeaderBoardPageLink()}#leaderboard`))}
                      className={styles.ALMLeaderboardLink}
                     >
-                        {GetTranslation('lb.explore')}
+                        {GetTranslation('lb.explore',true)}
                     </button>
                 </div>}
             </>
@@ -269,7 +269,7 @@ const ALMLeaderboard = (props:any) =>{
         return (
             <div 
              style={{ width: cardWidth }} 
-             className={styles.ALMLeaderboardWidget} 
+             className={styles.ALMLbWidgetContainer} 
              data-automationid="ALMLeaderboardWidget"
              tabIndex={0}>
                 <div className={styles.ALMLevelContainer}  data-automationid="ALMLeaderboardLevelContainer"> 

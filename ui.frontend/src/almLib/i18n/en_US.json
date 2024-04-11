@@ -621,7 +621,7 @@
   "lb.gold": "Gold",
   "lb.platinum": "Platinum",
   "lb.pointsAway": "to reach",
-  "lb.explore": "Explore Leaderboard",
+  "lb.explore": "Explore ||LEADERBOARD||",
   "lb.points": "${x} points ",
   "lb.point": "POINT",
   "lb.yourPoints": "Your points ",

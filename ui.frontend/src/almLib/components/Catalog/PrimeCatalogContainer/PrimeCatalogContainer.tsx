@@ -12,10 +12,10 @@ governing permissions and limitations under the License.
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import Close from "@spectrum-icons/workflow/Close";
 import Filter from "@spectrum-icons/workflow/Filter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig } from "../../../utils/global";
+import { getALMConfig, getALMUser } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
@@ -29,9 +29,10 @@ import { PrimeTrainingsContainer } from "../PrimeTrainingsContainer";
 import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
+import { PrimeAccount, PrimeUser } from "../../../models";
 
 const PrimeCatalogContainer = (props: any) => {
-  const {
+   const {
     trainings,
     loadMoreTraining,
     query,
@@ -48,8 +49,18 @@ const PrimeCatalogContainer = (props: any) => {
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
+  const [user, setUser] = useState(null as PrimeUser | null);
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
+
+  useEffect(() => {
+    (async () => {
+      const response = await getALMUser();
+      setUser(response?.user || ({} as PrimeUser));
+    })();
+  }, []);
+
+
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
   )
@@ -75,7 +86,7 @@ const PrimeCatalogContainer = (props: any) => {
       </div>
     </div>
   );
-
+  
   const listContainerCss = `${styles.listContainer} ${
     catalogAttributes?.showFilters !== "true" && styles.full
   } `;
@@ -142,7 +153,7 @@ const PrimeCatalogContainer = (props: any) => {
   const searchContainerHTML = (
     <div className={styles.searchContainer}>{searchHtml}</div>
   );
-  return (
+    return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
         <div className={styles.pageContainer}>
@@ -176,6 +187,7 @@ const PrimeCatalogContainer = (props: any) => {
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />
               ) : (
+                user &&
                 <PrimeTrainingsContainer
                   trainings={trainings}
                   loadMoreTraining={loadMoreTraining}
@@ -183,6 +195,8 @@ const PrimeCatalogContainer = (props: any) => {
                   guest={props.guest}
                   signUpURL={props.signUpURL}
                   almDomain={props.almDomain}
+                  user={user!}
+                  account = {user!.account}
                 ></PrimeTrainingsContainer>
               )}
             </div>

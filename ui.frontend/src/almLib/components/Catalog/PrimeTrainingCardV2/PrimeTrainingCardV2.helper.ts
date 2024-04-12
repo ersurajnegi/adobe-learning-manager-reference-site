@@ -147,7 +147,7 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
     }
 }
 
-export const openJobAid = (training: PrimeLearningObject, url: string): void => {
+export const openJobAid = (training: PrimeLearningObject, url?: string): void => {
     if (!url) {
         launchPlayerHandler(training);
         return;
@@ -155,3 +155,10 @@ export const openJobAid = (training: PrimeLearningObject, url: string): void => 
     const win = getWindowObject().open(url, '_blank');
     win?.focus();
 }
+
+export const handleLinkCLick = (training: PrimeLearningObject, widget: Widget) => {
+    const loViewRefLink = getLoViewRefLink(training);
+    if (!widget?.attributes?.disableLinks) {
+        SendLinkEvent(loViewRefLink);
+    }
+};

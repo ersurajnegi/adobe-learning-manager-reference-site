@@ -67,8 +67,6 @@ import {
   getLoViewRefLink,
   isExtensionAllowed,
   isLinkedinLO,
-  launchPlayerHandler,
-  openJobAid,
 } from "./PrimeTrainingCardV2.helper";
 import { getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
@@ -113,8 +111,11 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
-  handleLoEnrollment?: Function;
-  updateLearningObject?: Function;
+  handleLoEnrollment: Function;
+  updateLearningObject: Function;
+  handleLoNameClick: Function;
+  handleActionClick: Function;
+  handlePlayerLaunch: Function;
 }> = ({
   widget,
   training,
@@ -137,6 +138,9 @@ const PrimeTrainingCardV2: React.FC<{
   handleUnblockLORecommendation,
   handleLoEnrollment,
   updateLearningObject,
+  handleLoNameClick,
+  handleActionClick,
+  handlePlayerLaunch,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment } =
     useTrainingCard(training);
@@ -611,13 +615,12 @@ const PrimeTrainingCardV2: React.FC<{
       setLoadingType("");
     }
   };
-  const handleActionClick = async (
+  const actionClickHandler = async (
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault();
     event.stopPropagation();
 
-    const loViewRefLink = getLoViewRefLink(training);
     if (canStart(training, isEnrollExtensionPresent, account)) {
       try {
         //if Already enrolled, then Launch Player directly, else Enroll and launch player
@@ -626,15 +629,15 @@ const PrimeTrainingCardV2: React.FC<{
           if (training.loType === JOBAID) {
             const resourceLocation =
               (await fetchJobAidResource(training)) || "";
-            openJobAid(training, resourceLocation);
+            handleLoNameClick && handleLoNameClick(training, resourceLocation);
             return;
           }
         }
-
-        launchPlayerHandler(training);
+        handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      SendLinkEvent(loViewRefLink);
+      //Let the parent handle what to do for this.
+      handleActionClick && handleActionClick(training);
     }
   };
 
@@ -651,17 +654,12 @@ const PrimeTrainingCardV2: React.FC<{
   ) => {
     event.stopPropagation();
     event.preventDefault();
-
+    let resourceLocation = "";
     if (training.loType === JOBAID) {
-      await handleEnroll();
-      const resourceLocation = (await fetchJobAidResource(training)) || "";
-      openJobAid(training, resourceLocation);
-      return;
+      !enrollment && (await handleEnroll());
+      resourceLocation = (await fetchJobAidResource(training)) || "";
     }
-    const loViewRefLink = getLoViewRefLink(training);
-    if (!widget?.attributes?.disableLinks) {
-      SendLinkEvent(loViewRefLink);
-    }
+    handleLoNameClick && handleLoNameClick(training, resourceLocation);
   };
 
   const authorName = training.authorNames?.length
@@ -806,7 +804,7 @@ const PrimeTrainingCardV2: React.FC<{
             <button
               className={styles.actionButton}
               onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-                handleActionClick(event)
+                actionClickHandler(event)
               }
               data-automationid={
                 widget?.type === WidgetTypeNew.MYLEARNING ? "continue" : "view"

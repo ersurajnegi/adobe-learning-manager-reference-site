@@ -656,7 +656,7 @@ const PrimeTrainingCardV2: React.FC<{
     event.preventDefault();
     let resourceLocation = "";
     if (training.loType === JOBAID) {
-      await handleEnroll();
+      !enrollment && (await handleEnroll());
       resourceLocation = (await fetchJobAidResource(training)) || "";
     }
     handleLoNameClick && handleLoNameClick(training, resourceLocation);

@@ -105,9 +105,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
       const index = data.index;
       const count = data.count;
       const enrollmentList = data.enrollmentList.learningObjectInstanceEnrollmentList;
-      if (enrollmentIds.length !== 0 && enrollmentIds.length === count && 
-        index === 0 && enrollmentList.length === 0 && 
-        !isLoading.current ) {
+      if (enrollmentList.length === 0 && !isLoading.current && enrollmentIds.length !== 0 && enrollmentIds.length === count) {
         fetchBatchEnrollments(type);
       }
   };

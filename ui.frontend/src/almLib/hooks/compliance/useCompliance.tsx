@@ -249,19 +249,16 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
   function fetchEnrollmentIds(category: string): [string[], number] {
     let enrollmentIds: string[];
     let startIdx: number;
-    let endIdx: number;
-  
+    
     if (category === ALL_DEADLINES) {
       enrollmentIds = allEnrollmentsData.enrollmentIds;
       startIdx = allEnrollmentsData.index;
-      endIdx = Math.min(startIdx + 10, enrollmentIds.length);
     } else {
       const data = getSelectedCategoryData(category);
       enrollmentIds = data.enrollmentIds;
       startIdx = data.index;
-      endIdx = Math.min(startIdx + 10, enrollmentIds.length);
     }
-  
+    const endIdx = Math.min(startIdx + 10, enrollmentIds.length);
     return [enrollmentIds.slice(startIdx, endIdx), endIdx];
 }
 

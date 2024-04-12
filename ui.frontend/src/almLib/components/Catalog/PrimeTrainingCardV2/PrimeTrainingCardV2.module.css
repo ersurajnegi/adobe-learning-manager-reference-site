@@ -38,7 +38,6 @@ governing permissions and limitations under the License.
   padding: 4px 10px 5px 10px;
   gap: 4px;
   border-radius: 40px;
-  opacity: 0px;
   font-size: var(--prime-font-size-12);
   font-weight: var(--prime-font-weight-700);
   line-height: 15.02px;
@@ -274,6 +273,7 @@ governing permissions and limitations under the License.
   white-space: break-spaces;
   color: var(--prime-color-black);
   cursor: pointer;
+  text-decoration: none;
 }
 .title[tabindex]:not([tabindex='0']){
   cursor: default;
@@ -341,7 +341,6 @@ governing permissions and limitations under the License.
 
 .actionButton{
   border-radius: 16px;
-  opacity: 0px;
   width: 100%;
   border: 2px solid var(--prime-color-primary);
   color: var(--prime-color-primary);
@@ -360,7 +359,6 @@ governing permissions and limitations under the License.
   gap: 0px;
   border-radius: 16px;
   border: 1px solid var(--prime-color-neutral-3);
-  opacity: 0px;
   margin-left: 5px;
   background: var(--prime-color-white);
   display: flex;
@@ -500,7 +498,6 @@ governing permissions and limitations under the License.
 
 .buttonTransparent{
   height: 20px;
-  opacity: 0px;
   width: 100%;
   color: var(--prime-color-primary);
   line-height: 17.53px;

@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useState } from "react";
 import { useIntl } from "react-intl";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models/PrimeModels";
 import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
@@ -21,6 +21,8 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import styles from "./PrimeTrainingsContainer.module.css";
 import { getALMObject } from "../../../utils/global";
 import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
+import { showAuthorInfo, showRating } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -29,6 +31,8 @@ const PrimeTrainingsContainer: React.FC<{
   guest?: boolean;
   signUpURL?: string;
   almDomain?: string;
+  user:PrimeUser;
+  account:PrimeAccount;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -36,6 +40,8 @@ const PrimeTrainingsContainer: React.FC<{
   guest,
   signUpURL,
   almDomain,
+  user,
+  account
 }) => {
   const { formatMessage } = useIntl();
 
@@ -46,16 +52,16 @@ const PrimeTrainingsContainer: React.FC<{
   const isListView = () => {
     return view === LIST_VIEW;
   };
-
+ 
   const [view, setView] = useState(setInitialView());
-
+  
   const listHtml = trainings?.length ? (
     <ul
       className={
         isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
       }
     >
-      {trainings?.map((training) =>
+            {trainings?.map((training) =>
         isListView() ? (
           <PrimeTrainingList
             training={training}
@@ -65,13 +71,25 @@ const PrimeTrainingsContainer: React.FC<{
             almDomain={almDomain}
           ></PrimeTrainingList>
         ) : (
-          <PrimeTrainingCard
+          <PrimeTrainingCardV2
             training={training}
-            key={training.id}
-            guest={guest}
+            account={account!}
+            user={user!}
             signUpURL={signUpURL}
             almDomain={almDomain}
-          ></PrimeTrainingCard>
+            showRating = {showRating(training, account!)}
+            showProgressBar = {!!training?.enrollment}
+            showSkills={true}
+            showAuthorInfo = {showAuthorInfo(training)}
+          ></PrimeTrainingCardV2>
+          //  <PrimeTrainingCard
+          //   training={training}
+          //  key={training.id}
+          //   guest={guest}
+          //   signUpURL={signUpURL}
+          //   almDomain={almDomain}
+        
+          // ></PrimeTrainingCard>
         )
       )}
     </ul>
@@ -123,6 +141,6 @@ const PrimeTrainingsContainer: React.FC<{
       </div>
     </>
   );
-};
+  };
 
 export default PrimeTrainingsContainer;

@@ -39,6 +39,7 @@ governing permissions and limitations under the License.
   padding-bottom: 0;
   height: 100%;
   gap: 10px;
+  width: inherit;
 }
 
 .emptyBodyText {
@@ -128,14 +129,16 @@ governing permissions and limitations under the License.
   gap:8px;
 }
 
-.cardsSeparator {
+.cardsDivider {
   height: calc(100% - 30px);
-  border: 1px solid var(--prime-color-neutral-3);
+  background-color:  var(--prime-color-neutral-3);
+  width: 1px !important;
+  align-self: center;
 }
 
 .categoriesDivider{
-  width: 256px;
-  border: 1px solid var(--prime-color-neutral-3);
+  background-color:  var(--prime-color-neutral-3);
+  height: 1px !important;
 }
 
 .detailHeader {
@@ -226,29 +229,32 @@ governing permissions and limitations under the License.
 }
 
 .detailBody {
-  overflow-y: hidden;
-  flex-grow: 1;
+  overflow-y: scroll;
+  overflow-x: hidden;
   gap:14px;
   display: flex;
   flex-direction: column;
   position: relative;
+  height: 100%;
+  padding: 0;
+  margin: 0;
 }
 
-.detailBody:hover {
-  overflow-y: scroll;
-}
-
-.detailBody::-webkit-scrollbar-thumb {
+.detailBody:hover::-webkit-scrollbar-thumb {
+  display: flex;
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
+}
+
+.detailBody::-webkit-scrollbar-thumb {
+  display: hidden;
 }
 
 .loDetail {
   display: flex;
   flex-wrap: nowrap;
   height: 58px;
-  max-width: 280px;
 }
 
 .loImageContainer {
@@ -256,6 +262,13 @@ governing permissions and limitations under the License.
   height: 54px;
   margin-top: 4px;
   border-radius: 4px;
+}
+
+.loDefaultImgContainer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .overflowEllipsis {
@@ -321,11 +334,14 @@ governing permissions and limitations under the License.
 
 .loDescriptionContainer {
   display: flex;
-  flex-grow: 1;
+  flex: 1;
   flex-direction: column;
-  width: calc(100% - 64px);
   padding-left: 10px;
   line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color:var(--prime-color-neutral-1);
 }
 
 .loName {
@@ -351,9 +367,9 @@ governing permissions and limitations under the License.
 
 .rightArrow{
   border-right: 2px solid;
-  border-right-color: var(--prime-tile-11);
+  border-right-color: var(--prime-color-link);
   border-top: 2px solid;
-  border-top-color: var(--prime-tile-11);
+  border-top-color: var(--prime-color-link);
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
@@ -377,4 +393,17 @@ governing permissions and limitations under the License.
 }
 .smoothTransition {
   transition: transform 0.5s ease;
+}
+
+
+@media screen and (max-width: 450px) {
+  .detailBody{
+    overflow-y: scroll;
+  }
+
+  .detailBody::-webkit-scrollbar-thumb{
+    background: var(--prime-color-neutral-3);
+    border-radius: 5px;
+    border: 1px solid var(--prime-color-neutral-3);
+  }
 }

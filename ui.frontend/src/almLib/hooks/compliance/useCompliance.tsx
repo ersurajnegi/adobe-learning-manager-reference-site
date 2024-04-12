@@ -104,7 +104,8 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
       const enrollmentIds = data.enrollmentIds;
       const index = data.index;
       const count = data.count;
-      if (enrollmentIds.length !== 0 && enrollmentIds.length === count && index === 0) {
+      const enrollmentList = data.enrollmentList.learningObjectInstanceEnrollmentList;
+      if (enrollmentList.length === 0 && !isLoading.current && enrollmentIds.length !== 0 && enrollmentIds.length === count) {
         fetchBatchEnrollments(type);
       }
   };
@@ -230,52 +231,36 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
     const tempCategory = category || cpCatagorySelected.current;
     isLoading.current=true;
 
-    const enrollmentIds = await fetchEnrollmentIds(tempCategory);
+    const [enrollmentIds,idxToSet] = fetchEnrollmentIds(tempCategory);
 
     if (enrollmentIds.length === 0) {
+      isLoading.current = false;
       return;
     }
 
     const complianceResponse = await fetchEnrollments(enrollmentIds);
     const { learningObjectInstanceEnrollmentList } = complianceResponse;
   
-    await updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList);
-  
+    updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList,idxToSet);
     isLoading.current = false;
   }
 
   // Fetching 10 enrollment ids for selected category and further making get enrollments call
-  async function fetchEnrollmentIds(category: string) {
-    let enrollmentIds;
-    let startIdx;
-    let endIdx: number;
-  
+  function fetchEnrollmentIds(category: string): [string[], number] {
+    let enrollmentIds: string[];
+    let startIdx: number;
+    
     if (category === ALL_DEADLINES) {
       enrollmentIds = allEnrollmentsData.enrollmentIds;
       startIdx = allEnrollmentsData.index;
-      endIdx = Math.min(startIdx + 10, enrollmentIds.length);
-  
-      setAllEnrollmentsData(prevState => ({
-        ...prevState,
-        index: endIdx,
-      }));
     } else {
       const data = getSelectedCategoryData(category);
       enrollmentIds = data.enrollmentIds;
       startIdx = data.index;
-      endIdx = Math.min(startIdx + 10, enrollmentIds.length);
-  
-      setComplianceData(prevState => ({
-        ...prevState,
-        [category]: {
-          ...prevState[category],
-          index: endIdx,
-        },
-      }));
     }
-  
-    return enrollmentIds.slice(startIdx, endIdx);
-  }
+    const endIdx = Math.min(startIdx + 10, enrollmentIds.length);
+    return [enrollmentIds.slice(startIdx, endIdx), endIdx];
+}
 
   // API call to get batch(10) enrollments of selected category
   async function fetchEnrollments(enrollmentIds: string[]) {
@@ -300,10 +285,11 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
   }
 
   // Updating compliance data with fetched enrollments
-  async function updateEnrollmentsData(category: string, learningObjectInstanceEnrollmentList: any[]) {
+function updateEnrollmentsData(category: string, learningObjectInstanceEnrollmentList: any[], idxToSet: number) {
     if (category === ALL_DEADLINES) {
       setAllEnrollmentsData(prevState => ({
         ...prevState,
+        index: idxToSet,
         enrollmentList: {
           ...prevState.enrollmentList,
           learningObjectInstanceEnrollmentList: [
@@ -317,6 +303,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
         ...prevState,
         [category]: {
           ...prevState[category],
+          index: idxToSet,
           enrollmentList: {
             ...prevState[category].enrollmentList,
             learningObjectInstanceEnrollmentList: [
@@ -329,7 +316,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
     }
   }
 
-  async function handleScroll(event: any) {
+  function handleScroll(event: any) {
     const scrollContainer = event.target;
     const scrollThreshold = 100;
 
@@ -340,7 +327,7 @@ export const useCompliance = (widget:Widget , doRefresh: boolean) => {
       !isLoading.current
     ) {
       // Load next batch on scroll
-      await fetchBatchEnrollments();
+      fetchBatchEnrollments();
     }
   }
 

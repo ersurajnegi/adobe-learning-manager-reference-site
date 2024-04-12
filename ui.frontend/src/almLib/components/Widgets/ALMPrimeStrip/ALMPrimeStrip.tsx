@@ -47,6 +47,7 @@ import {
   showAuthorInfo,
   showBookmark,
   showDontRecommend,
+  showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
   showRating,
@@ -856,6 +857,7 @@ const ALMPrimeStrip: React.FC<{
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}
+        showEffectivenessIndex={showEffectivenessIndex(item, account)}
         showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(

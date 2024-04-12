@@ -1,4 +1,4 @@
-import { PrimeAccount, PrimeLearningObject } from "../../../models";
+import { PrimeAccount, PrimeLearningObject, PrimeRecommendation } from "../../../models";
 import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
 import { getALMConfig } from "../../../utils/global";
 import { GetTranslation } from "../../../utils/translationService";
@@ -49,6 +49,10 @@ export function showRating(lo: PrimeLearningObject, account: PrimeAccount): bool
 
     return ((loType === LEARNING_PROGRAM || loType === COURSE) && showRating);
 }
+export function showEffectivenessIndex(lo: PrimeLearningObject, account: PrimeAccount): boolean {
+    const { showEffectiveness } = account;
+    return showEffectiveness && lo.effectivenessIndex != undefined;
+}
 export function showRecommendedReason(widget: Widget, lo: PrimeLearningObject): boolean {
     return [WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(widget.type!);
 }
@@ -63,7 +67,7 @@ export function isAnnouncementRecoUGWLinkEnable(widget: Widget, account: PrimeAc
 
 export function getEmptyActionCardDetails(
     widget: Widget,
-    items: PrimeLearningObject[]
+    items: PrimeLearningObject[] | PrimeRecommendation[]
 ): {
     actionLink: string;
     actionText: string;
@@ -131,3 +135,30 @@ export function getMaxItemsToFetchForWidget(widget: Widget): number | undefined 
 export function getPageLimitForWidget(widget: Widget): number {
     return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!) ? 5 : 10;
 }
+
+
+export const updateLOWIthBookmarkValue = (
+    items: any[],
+    loId: string,
+    bookmarkValue: boolean,
+    isPrimeLearningObjectList: boolean
+) => {
+    const list = [...items];
+    const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
+    if (isPrimeLearningObjectList) {
+        (list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;
+    } else {
+        (list[index] as PrimeRecommendation).learningObject.isBookmarked = bookmarkValue;
+    }
+
+    return list;
+}
+
+export const getItemIndexFromList = (items: any[], loId: string, isPrimeLearningObjectList: boolean): number => {
+    return items.findIndex((item) => {
+        return isPrimeLearningObjectList
+            ? item.id === loId
+            : (item as PrimeRecommendation).learningObject.id === loId;
+    });
+}
+

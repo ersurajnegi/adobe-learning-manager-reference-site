@@ -23,6 +23,7 @@ import {
 } from "../models";
 import { ENGLISH_LOCALE } from "./constants";
 import { getALMConfig } from "./global";
+import { JsonApiDataRef } from "./widgets/common";
 
 let store: Store | undefined;
 export function GetStore(): Store {
@@ -235,6 +236,19 @@ export class ObjectWrapper {
     return objWrapper;
   }
 }
+export function JsonApiRelationshipUpdate(
+  baseObj: JsonApiDataRef,
+  relationRefToUpdate: JsonApiDataRef,
+  relName: string
+) {
+  const storeToUse = GetStore();
+  const obj = storeToUse.get(baseObj.type, baseObj.id);
+  //Add relationship - For now going with simple update
+  //This might require a refactor if we need lot more functionality
+  //like array, or deletes or no rel exists etc
+  obj['relationships'][relName] = { data: relationRefToUpdate };
+}
+
 
 // export interface IJsonApiPaginatee {
 //     consumeResults(results: JsonApiResponse): void;

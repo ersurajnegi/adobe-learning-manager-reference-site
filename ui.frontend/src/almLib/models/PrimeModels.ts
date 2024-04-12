@@ -382,6 +382,7 @@ export interface PrimeLearningObject {
   effectivenessIndex: number;
   enrollmentType: string;
   externalSkillNames: string[];
+  completionDateSameAsApprovalDate: boolean;
   hasOptionalLoResources: boolean;
   imageUrl: string;
   instanceSwitchEnabled: boolean;

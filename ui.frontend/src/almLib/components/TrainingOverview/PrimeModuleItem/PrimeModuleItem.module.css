@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 
 .container {
   /* max-width: 50%; */
-  /* margin: 0 auto; */
+  margin: 16px 0;
   border-top: 1.5px solid var(--prime-color-nc2);
   clear: both;
   text-align: left !important;
@@ -25,31 +25,28 @@ governing permissions and limitations under the License.
 
 .moduleDescription {
   font-size: var(--prime-font-size-14);
-  padding: 15px;
-}
+  text-align: justify;
+  }
 
 .headerContainer {
   background-color: var(--prime-color-white);
   display: flex;
-  margin-bottom: 1px;
 }
 .title {
   width: 70%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--prime-color-black);
 }
 .cursor {
   cursor: pointer;
 }
 .headerWrapper {
-  /* width: 90%; */
-  width: calc(100% - 60px);
-  padding: 10px 10px 10px 0;
+  width: 100%;
   line-height: 1.25rem;
 }
 .resourceType {
-  text-transform: uppercase;
   display: flex;
   align-items: inherit;
 }
@@ -62,10 +59,14 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--prime-color-nc3);
-  font-size: var(--prime-font-size-12);
+  font-size: var(--prime-font-size-14);
+  gap: 4px;
+  display: flex;
+  flex-direction: column;
 }
-.details span {
-  display: block;
+.detailsHeader {
+  color:var(--prime-color-neutral-1);
+  font-size: var(--prime-font-size-12);
 }
 a.details {
   color: var(--prime-color-primary);
@@ -74,7 +75,7 @@ a.details {
 
 .icon {
   display: flex;
-  padding: 10px;
+  padding: 7px 12px 7px 0px;
   position: relative;
 }
 .headerIcon svg {
@@ -89,18 +90,22 @@ a.details {
   height: 40px;
 }
 .spectrumIcon {
-  padding: 0px 15px;
+  padding-right: 8px;
 }
 .spectrumIcon svg {
   fill: var(--prime-icon-color);
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .wrapperContainer {
   background-color: var(--prime-color-nc4);
   border-color: var(--prime-color-nc4);
-  /* border: 1px solid #c9c9c9; */
+  color: var(--prime-color-body);
+  padding:16px 0px 0px 52px;
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
 }
 
 .metaDataContainer {
@@ -113,13 +118,12 @@ a.details {
   width: 50%;
   display: flex;
   margin-bottom: 15px;
-  margin-top: 15px;
 }
 
 .resourceAndDuration {
   display: flex;
   justify-content: space-between;
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-12);
   align-items: center;
 }
@@ -151,12 +155,16 @@ a.details {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--prime-color-nc3);
   font-size: var(--prime-font-size-12);
 }
 
+.link{
+  color: var(--prime-color-link);
+  cursor: pointer;
+}
+
 .previewable svg {
-  fill: var(--prime-icon-color);
+  fill: var(--prime-color-link);
   width: 18px;
   height: 13px;
   margin-left: 3px;
@@ -185,6 +193,7 @@ a.details {
 .titleContainer {
   display: flex;
   justify-content: space-between;
+  padding-bottom: 4px;
 }
 
 .progressArea {
@@ -266,34 +275,34 @@ a.details {
 
 .fileSubmissionContainer {
   text-transform: none;
-  font-weight: 700;
-  margin-left: 15px;
 }
 
 .fileSubmissionContainer:hover {
   cursor: default;
 }
 
-.uploadFileSubmission {
-  display: none;
+.statusLight{
+  width: 20px;
+  justify-content: center;
+}
+
+.statusLight::before{
+  height: 4px;
+  width: 4px;
+  align-self: center;
 }
 
 .uploadButton {
   background: none;
   border: none;
-  font-size: 11px;
-  color: #4283d0;
-}
-
-.uploadButton:hover {
-  border: none;
-  cursor: pointer;
+  font-size: var(--prime-font-size-12);
 }
 
 .submissionLink {
-  color: #4283d0;
+  color: var(--prime-color-link);
   text-decoration: none;
   display: initial;
+  padding-left: 4px;
 }
 
 .fileApproved {
@@ -327,13 +336,13 @@ a.details {
   display: none;
 }
 
-.roomUrl {
-  text-decoration: none;
-  color: var(--prime-color-primary);
+.roomInfo{
+  color:var(--prime-color-neutral-1);
 }
 
-.sessionRecordingInfo {
-  display: grid;
+.roomUrl a {
+  text-decoration: none;
+  color: var(--prime-color-primary);
 }
 
 .lastVisitedMssg {

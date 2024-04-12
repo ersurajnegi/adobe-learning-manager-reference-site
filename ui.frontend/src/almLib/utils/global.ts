@@ -499,3 +499,17 @@ export function IsFlexibleWidth(): boolean {
 export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
+
+export function getFilenameFromUrl(url: string | undefined): string {
+
+  if(!url){
+    return '';
+  }
+  const lastIndex = url.indexOf('?');
+  if (lastIndex !== -1) {
+    url = url.substring(0, lastIndex);
+  }
+  let firstIndex: number = url.lastIndexOf('/');
+  ++firstIndex;
+  return url.substring(firstIndex);
+}

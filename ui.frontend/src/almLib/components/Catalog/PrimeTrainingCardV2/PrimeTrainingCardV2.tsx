@@ -111,11 +111,11 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
-  handleLoEnrollment: Function;
-  updateLearningObject: Function;
-  handleLoNameClick: Function;
-  handleActionClick: Function;
-  handlePlayerLaunch: Function;
+  handleLoEnrollment?: Function;
+  updateLearningObject?: Function;
+  handleLoNameClick?: Function;
+  handleActionClick?: Function;
+  handlePlayerLaunch?: Function;
 }> = ({
   widget,
   training,

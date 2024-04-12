@@ -53,8 +53,13 @@ import {
   showRecommendedReason,
   showSkills,
 } from "./ALMPrimeStrip.helper";
-import { CONSOLIDATED, INDIVIDUAL } from "../../../utils/constants";
+import { INDIVIDUAL, JOBAID } from "../../../utils/constants";
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
+import {
+  handleLinkCLick,
+  launchPlayerHandler,
+  openJobAid,
+} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 export const CARD_HEIGHT =
   getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
@@ -86,7 +91,6 @@ const ALMPrimeStrip: React.FC<{
     items,
     maxStripCount,
     skillName,
-    hasMoreResults,
     fetchMore,
     firstFetchDone,
     addBookmarkHandler,
@@ -811,6 +815,7 @@ const ALMPrimeStrip: React.FC<{
           <p className={styles.emptyCardHelper}>{actionHelpText}</p>
           <a
             className={styles.emptyCardLink}
+            data-automationid="primelxp-lo-link"
             href="javascript:void(0)"
             onClick={(event) => handleLinkClick(event, actionLink)}
           >
@@ -868,9 +873,27 @@ const ALMPrimeStrip: React.FC<{
         handleUnblockLORecommendation={handleUnblockLORecommendation}
         handleLoEnrollment={handleLoEnrollment}
         updateLearningObject={updateLearningObject}
+        handleLoNameClick={handleLoNameClick}
+        handleActionClick={handleActionClick}
+        handlePlayerLaunch={launchPlayerHandler}
       ></PrimeTrainingCardV2>
     );
   };
+
+  const handleLoNameClick = (
+    training: PrimeLearningObject,
+    resourceLocation?: string
+  ) => {
+    if (training.loType === JOBAID) {
+      openJobAid(training, resourceLocation);
+      return;
+    }
+    handleLinkCLick(training, widget);
+  };
+  const handleActionClick = (training: PrimeLearningObject) => {
+    handleLinkCLick(training, widget);
+  };
+
   return (
     <>
       <section

@@ -29,9 +29,8 @@ import {
 } from '../../../utils/translationService';
 import React from "react";
 import { useCompliance } from "../../../hooks/compliance";
-import { COMPLIANCE_EMPTY_STATE, COMPLIANCE_MORE_ENROLLMENTS, COMPLIANCE_ONTRACK_ICON, COMPLIANCE_OVERDUE_ICON, COMPLIANCE_UPCOMING_ICON } from "../../../utils/inline_svg";
+import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS, COMPLIANCE_ONTRACK_ICON, COMPLIANCE_OVERDUE_ICON, COMPLIANCE_UPCOMING_ICON } from "../../../utils/inline_svg";
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
-import { getWidgetConfig } from "../../../utils/global";
 import {
   CERTIFICATION,
   COURSE,
@@ -46,6 +45,7 @@ import {
   SendLinkEvent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
+import {Divider} from "@adobe/react-spectrum";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW=307;
@@ -255,8 +255,8 @@ function scrollToTopOfDetailView(selector: string) {
 
 const emptyCompliance = (emptyMessage: string) => {
   return (
-    <div className={styles.emptyBody} data-automationid="compliance-empty-state">
-      <div>{COMPLIANCE_EMPTY_STATE()}</div>
+    <div className={styles.emptyBody} data-automationid="compliance-empty-state" key="compliance-empty-state">
+      <div>{EMPTY_STATE_CARD()}</div>
       <div className={styles.emptyBodyText}>{emptyMessage}</div>
     </div>
   );
@@ -335,13 +335,16 @@ function generateDetailView() {
         : COMPLIANCE_ONTRACK_ICON();
 
     if (!imageUrl) {
-      // navya - need to check
       imageUrl = GetTileImageFromId(enrollment.learningObject.id);
       previewImageClass = styles.loDefaultImg;
       previewImageContainerClass = 'loDefaultImgContainer';
     }
-    detailViewTemplate.push(<div className={styles.loDetail} role="listitem" key={enrollment.id}>
-      <div
+    detailViewTemplate.push(
+    <li className={styles.loDetail} 
+        role="listitem" 
+        key={`enrollment-${index}`}
+        data-automationid={`enrollment-${index}`}>
+      <span
         className= {`${styles.loImageContainer} ${styles[previewImageContainerClass]}`}
         style={{backgroundColor: GetTileColor(enrollment.learningObject.id)}}
       >
@@ -355,9 +358,9 @@ function generateDetailView() {
               )}
             />
           : ''}
-      </div>
-      <div className={styles.loDescriptionContainer}>
-        <div className={styles.courseDetails}>
+      </span>
+      <span className={styles.loDescriptionContainer}>
+        <span className={styles.courseDetails}>
           <h3
             className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
             data-automationid={enrollment.learningObject.localizedMetadata[0].name}
@@ -372,37 +375,34 @@ function generateDetailView() {
           >
             {enrollment.learningObject.localizedMetadata[0].name}
           </h3>
-        </div>
+        </span>
 
-        <div
+        <span
           className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
           data-automationid={`enrollment-source-${index.toString()}`}
         >
           <span className="enrollmentSource" title={enrollmentSourceString}
                data-automationid={`enrollment-source-${index.toString()}`}
             >{GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot; {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}</span>
-        </div>
+        </span>
 
-        <div
+        <span
           className={`${styles.courseDetails} ${styles.dueDateContainer}`}
           data-automationid={`dueDate-container-${index.toString()}`}
         >
           <span className={styles.enrollmentDueDate}
             >
               {GetTranslationsReplaced('cpw.due.text', {
-                    date: GetFormattedDateForCompliance(enrollment.completionDeadline, 
-                      // navya - GetUserLocale()
-                      locale
-                      ),
-                  },false)}
+                    date: GetFormattedDateForCompliance(enrollment.completionDeadline,locale),},
+                    false)}
               </span>
           <span className={styles.deadlineIcon}>{iconSvg}</span>
-        </div>
+        </span>
 
-        <div className={`${styles.courseDetails} ${styles.progressBarContainer}`}
-        data-automationid={`progress-bar-container-${index.toString()}`}>{renderProgressBar(enrollment)}</div>
-      </div>
-    </div>);
+        <span className={`${styles.courseDetails} ${styles.progressBarContainer}`}
+        data-automationid={`progress-bar-container-${index.toString()}`}>{renderProgressBar(enrollment)}</span>
+      </span>
+    </li>);
   });
 
 
@@ -467,7 +467,7 @@ const renderProgressBar=(enrollment: PrimeLearningObjectInstanceEnrollment)=> {
     }
   }
 
-  scrollToTopOfDetailView('.detailContainer');
+  scrollToTopOfDetailView('.detailBody');
 
   generateDetailView();
 
@@ -695,7 +695,6 @@ function addDonutSvgPath() {
 const renderedSVG = useMemo(() => {
   const hasEmptyEnrollmentList = Object.values(complianceData).some(data => data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 && data.count > 0);
   if (!hasEmptyEnrollmentList) {
-    // navya - need to check -> this is being called for every enrollment id being added to any of three categories
     return renderComplianceDonut(); 
   }
 },[complianceData, allEnrollmentsData]);
@@ -779,7 +778,6 @@ function getClassName(elementCategory:string) {
   return `${styles.categoryButtonText} ${cpCatagorySelected.current === elementCategory && !isSingleCompliance() ? styles.selectedCategoryStyle:''}`
 }
 
-
 function renderComplianceView(containerWidth: number) {
   const complianceDataArray = Object.values(complianceData);
   const hasPathData =
@@ -827,7 +825,7 @@ function renderComplianceView(containerWidth: number) {
                 <span className={styles.rightArrow}></span>
               </button>
 
-              <div className={styles.categoriesDivider}></div>
+              <Divider UNSAFE_className={styles.categoriesDivider}/>
 
               <button
                 onClick={(e: any) => showDetailView(e, OVERDUE, false)}
@@ -931,13 +929,12 @@ function renderSessionsListView(containerWidth: number) {
           {enrollmentMessage}
         </div>
       </div>
-      <div className={styles.detailBody} 
+      <ul className={styles.detailBody} 
            style={{width: `${contentWidth}px`}}
-           role="list" 
            onScroll={handleScroll}
            data-automationid="enrollment-list">
         {detailViewTemplate}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -973,7 +970,7 @@ function renderDoubleViewCompliance() {
     case COMPLIANCE_VIEWS.COMPLIANCE:
       viewToRender = (<>
         {renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING)}
-        <div role="separator" className={styles.cardsSeparator}></div>
+        <Divider orientation="vertical" UNSAFE_className={styles.cardsDivider}></Divider>
         {renderSessionsListView(DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW)}
       </>);
       break;

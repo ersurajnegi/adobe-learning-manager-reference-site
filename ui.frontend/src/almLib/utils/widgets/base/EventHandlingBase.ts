@@ -101,8 +101,6 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
     const keys = new Set(searchParams.keys());
     keys.add('accountId');
     keys.add('userId');
-    // let values = [...searchParams.values()];
-    //Negi: changed it
     let values = Array.from(searchParams.values())
     for (let ii = 0; ii < values.length; ++ii) {
       values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');

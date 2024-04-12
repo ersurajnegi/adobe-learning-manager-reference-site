@@ -147,7 +147,7 @@ const ALMSocialLearning: React.FC<{
                         data-automationid={`userName-${index.toString()}`}
                         className={styles.userName}
                       >
-                      {createdBy}
+                      {createdBy? createdBy: GetTranslation('user.name.anonymous')}
                     </div>
                     <div className={styles.srOnly}>
                       {GetTranslationReplaced('text.posted', dateUpdatedStr)}
@@ -159,6 +159,7 @@ const ALMSocialLearning: React.FC<{
                 <div
                     aria-hidden="true"
                     data-automationid={`post-text-${index.toString()}`}
+                    title={postText}
                     className={styles.textBox}
                   >
                     {postText}

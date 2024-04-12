@@ -68,9 +68,11 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             </div>
           );
         case WidgetTypeNew.COMPLIANCE:
-          return <div className={styles.singleWidgetContainer}>
-            <ALMCompliance widget={widget} doRefresh={doRefresh}/>
-          </div>;
+          return (
+            <div className={styles.singleWidgetContainer}>
+              <ALMCompliance widget={widget} doRefresh={doRefresh} />
+            </div>
+          );
         case WidgetTypeNew.RECOMMENDATIONS: {
           return (
             <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />
@@ -83,18 +85,24 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             </div>
           );
         case WidgetTypeNew.CATALOG_BROWSER:
-          return (
-            <div className={styles.singleWidgetContainer}>
-              {/* LOAD CATALOG COMPONENT HERE */}
-            </div>
-          );
+          return account.catalogsVisible ? (
+            <ALMPrimeStrip
+              widget={widget}
+              doRefresh={doRefresh}
+              aoiStripCount={aoiStripCount}
+              account={account}
+              user={user}
+            />
+          ) : null;
+
         default:
           console.error("Widget not supported", widget.widgetRef);
           return null;
       }
     },
-    [doRefresh, aoiStripCount]
+    [doRefresh, aoiStripCount, account]
   );
+
   return config.widgets.map((widgetRow: any, index: number) => {
     return (
       <section

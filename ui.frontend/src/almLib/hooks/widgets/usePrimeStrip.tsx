@@ -21,6 +21,7 @@ import {
 } from "../../utils/widgets/common";
 import {
   JsonApiResponse,
+  PrimeAccount,
   PrimeLearningObject,
   PrimeRecommendations,
 } from "../../models";
@@ -41,6 +42,11 @@ import { CPENEW } from "../../utils/constants";
 import APIServiceInstance from "../../common/APIService";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
+import {
+  getMaxItemsToFetchForWidget,
+  getPageLimitForWidget,
+  showActionElement,
+} from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
@@ -107,7 +113,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         params["strip"] = widget.attributes?.stripNum || 1;
       }
       break;
-    case WidgetType.CATALOG:
+    case WidgetType.CATALOG_BROWSER:
       const catalogIds = widget.attributes!.catalogIds;
       const sortToUse = widget.attributes?.sort || "name";
       const skillName = widget.attributes?.skillName;
@@ -119,7 +125,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "started",
         "notenrolled",
       ];
-      endpoint = loEndPoint;
+      endpoint = "/catalogs";
       params["include"] = [
         "enrollment",
         "instances.enrollment",
@@ -251,25 +257,20 @@ const getApiOptions = async (query: string, widget: Widget) => {
     maxItemToFetch,
   };
 };
-export const usePrimeStrip = (
-  widget: Widget
-  // options: IRestAdapterAjaxOptions,
-  // pageLimit: number,
-  // maxItemToFetch: number | undefined
-) => {
+export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
     currentOffset: null as string | null,
     currentCursor: null as string | null,
-    pageLimit: 10,
+    pageLimit: getPageLimitForWidget(widget) as number,
     cursorBased: undefined as boolean | undefined,
     fetchedAll: false,
     callFailed: false,
     callee: {} as IJsonApiPaginatee,
-    maxItemToFetch: undefined as number | undefined,
+    maxItemToFetch: getMaxItemsToFetchForWidget(widget) as number | undefined,
     totalFetched: 0,
     fetchingData: false,
-    learningObjectList: [] as PrimeLearningObject[],
+    items: [] as PrimeLearningObject[],
     maxStripCount: 5,
     skillName: "",
     firstFetchDone: false,
@@ -286,7 +287,7 @@ export const usePrimeStrip = (
     fetchingData,
     maxStripCount,
     firstFetchDone,
-    learningObjectList,
+    items,
   } = state;
 
   const fetchMore = async () => {
@@ -356,7 +357,15 @@ export const usePrimeStrip = (
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
-
+    const items =
+      parsedResponse.learningObjectList ||
+      parsedResponse.recommendationList ||
+      parsedResponse.catalogList?.filter((item) => !item.isDefault) ||
+      [];
+    //Need extra item to show the emtry card with action at the end of the strip
+    if (tempFetchedAll && showActionElement(widget, account)) {
+      items.push({ actionElement: true } as never);
+    }
     setState((prevState) => ({
       ...prevState,
       fetchingData: false,
@@ -366,12 +375,7 @@ export const usePrimeStrip = (
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      learningObjectList: [
-        ...prevState.learningObjectList,
-        ...(parsedResponse.learningObjectList ||
-          parsedResponse.recommendationList ||
-          []),
-      ],
+      items: [...prevState.items, ...items],
       maxStripCount: tempMaxStripCount,
       skillName: skillName,
       firstFetchDone: !firstFetchDone || true,
@@ -388,17 +392,17 @@ export const usePrimeStrip = (
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "POST",
         });
-        const items = [...learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index].isBookmarked = true;
+        const list = [...items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index].isBookmarked = true;
         setState((prevState) => {
-          return { ...prevState, learningObjectList: items };
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
       }
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const removeBookmarkHandler = useCallback(
@@ -408,17 +412,17 @@ export const usePrimeStrip = (
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
-        let items = [...learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index].isBookmarked = false;
+        let list = [...items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index].isBookmarked = false;
         setState((prevState) => {
-          return { ...prevState, learningObjectList: items };
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
       }
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const removeItemFromList = useCallback(
@@ -426,13 +430,11 @@ export const usePrimeStrip = (
       setState((prevState) => {
         return {
           ...prevState,
-          learningObjectList: prevState.learningObjectList.filter(
-            (item) => item.id !== id
-          ),
+          items: prevState.items.filter((item) => item.id !== id),
         };
       });
     },
-    [learningObjectList.length]
+    [items.length]
   );
 
   const blockLORecommendationHandler = async (loId: string) => {
@@ -467,12 +469,12 @@ export const usePrimeStrip = (
       const response = await getTraining(loId);
       //Updating the list with updated LO
       setState((prevState) => {
-        const items = [...prevState.learningObjectList];
-        const index = items.findIndex((item) => item.id === loId);
-        items[index] = response!;
+        const list = [...prevState.items];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index] = response!;
         return {
           ...prevState,
-          learningObjectList: items,
+          items: list,
         };
       });
       return response!;
@@ -499,7 +501,7 @@ export const usePrimeStrip = (
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [learningObjectList]
+    [items]
   );
 
   return {

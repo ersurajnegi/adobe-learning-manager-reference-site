@@ -651,6 +651,11 @@ export function getHeading(widget: Widget, account: PrimeAccount, query?: string
       headingClass = widget.attributes?.headingClass;
       automationid = `primelxp-recommendation-strip-${name}`;
       break;
+    case WidgetType.CATALOG_BROWSER:
+      name = GetTranslation('catalog.browser.name', true);
+      link = GetCatalogPageLink();
+      automationid = 'primelxp-browsecatalog';
+      break;
   }
   // this.widgetName = name;
   return {

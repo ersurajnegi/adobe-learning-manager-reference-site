@@ -51,7 +51,7 @@ import {
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
   showActionElement,
-  updateLOWIthBookmarkValue,
+  updateLOBookmark,
 } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 export interface IJsonApiPaginatee {
@@ -403,7 +403,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "POST",
         });
-        const list = updateLOWIthBookmarkValue(
+        const list = updateLOBookmark(
           [...items],
           loId,
           true,
@@ -427,7 +427,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
-        const list = updateLOWIthBookmarkValue(
+        const list = updateLOBookmark(
           [...items],
           loId,
           false,
@@ -501,7 +501,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           (list[index] as PrimeLearningObject) = response!;
         } else {
           //if it a recommnedations object then update the relationship for LO enrollment
-          let training = (list[index] as PrimeRecommendation).learningObject;
+          const training = (list[index] as PrimeRecommendation).learningObject;
           JsonApiRelationshipUpdate(
             new JsonApiDataRef("learningObject", training.id),
             new JsonApiDataRef(

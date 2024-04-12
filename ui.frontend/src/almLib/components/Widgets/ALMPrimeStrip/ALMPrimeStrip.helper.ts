@@ -137,7 +137,7 @@ export function getPageLimitForWidget(widget: Widget): number {
 }
 
 
-export const updateLOWIthBookmarkValue = (
+export const updateLOBookmark = (
     items: any[],
     loId: string,
     bookmarkValue: boolean,

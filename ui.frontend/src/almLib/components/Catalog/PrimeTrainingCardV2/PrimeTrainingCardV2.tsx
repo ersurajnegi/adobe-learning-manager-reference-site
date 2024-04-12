@@ -101,6 +101,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
+  showEffectivenessIndex?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
   enableAnnouncementRecoUGWLink?: boolean;
@@ -126,6 +127,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills,
   showPRLInfo,
   showRating,
+  showEffectivenessIndex,
   showRecommendedReason,
   showAuthorInfo,
   enableAnnouncementRecoUGWLink,
@@ -204,7 +206,7 @@ const PrimeTrainingCardV2: React.FC<{
       : canStart(training, isEnrollExtensionPresent, account)
       ? GetTranslation("locard.start")
       : getActionTextForDisabledLinks(widget!);
-  }, [enrollment, widget]);
+  }, [training, enrollment, widget]);
 
   useEffect(() => {
     if (
@@ -300,20 +302,36 @@ const PrimeTrainingCardV2: React.FC<{
     };
   }, []);
 
+  const getNotRatedTemplate = () => {
+    return (
+      <>
+        <span
+          className={styles.notRatedContainer}
+          aria-label={GetTranslation("text.notRated")}
+        >
+          {/*  this icons will be changed once confirmed from UX side */}
+          <Asterisk />
+          {GetTranslation("text.nr")}
+        </span>
+      </>
+    );
+  };
+  const getEffectivenessIndexTemplate = () => {
+    const effectivenessIndex = training.effectivenessIndex;
+    if (effectivenessIndex === 0) {
+      return getNotRatedTemplate();
+    }
+    return (
+      <div className={styles.ratingsContainer}>
+        <span className={styles.rating}>{effectivenessIndex}</span>
+      </div>
+    );
+  };
+
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount == 0) {
-      return (
-        <>
-          <span
-            className={styles.notRatedContainer}
-            aria-label={GetTranslation("text.notRated")}
-          >
-            <Asterisk />
-            {GetTranslation("text.nr")}
-          </span>
-        </>
-      );
+      return getNotRatedTemplate();
     }
     const ratingsCount = rating.ratingsCount;
     const avgRating = rating.averageRating;
@@ -732,6 +750,7 @@ const PrimeTrainingCardV2: React.FC<{
         <div className={styles.skillsContainer}>
           <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
           {showRating && getRatingsTemplate()}
+          {showEffectivenessIndex && getEffectivenessIndexTemplate()}
         </div>
         {/* SKILLS Row ENDS */}
 

@@ -580,7 +580,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const isProofUploaded = () => {
-    return enrollment && enrollment.state === 'REJECTED' ? false : certProofFileName ? true : false;
+    return enrollment && enrollment.state === 'REJECTED' ? false : (submissionUrl || enrollment.url) ? true : false;
   }
 
   //navya - need to check - not to show in course maybe

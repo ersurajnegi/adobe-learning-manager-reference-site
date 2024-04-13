@@ -141,8 +141,8 @@ const PrimeTrainingPage = (props: any) => {
   //extesnion APP
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
-  const fileUrl=useRef("");
-  const [fileName,setFileName]=useState("");
+  const certProofUrl=useRef("");
+  const [certProofFileName,setCertProofFileName]=useState("");
 
   useEffect(() => {
     async function handleExtensionApp() {
@@ -342,7 +342,7 @@ const PrimeTrainingPage = (props: any) => {
 
     let blFileUrl =
       (await updateCertificationProofUrl(
-        fileUrl.current,
+        certProofUrl.current,
         training.id,
         trainingInstance.id,
         dateCompleted
@@ -394,8 +394,8 @@ const PrimeTrainingPage = (props: any) => {
       inputElement!.files!.item(0)!
     );
 
-    fileUrl.current=url; 
-    setFileName(getTrimmedFilenameFromUrl(url));
+    certProofUrl.current=url; 
+    setCertProofFileName(getTrimmedFilenameFromUrl(url));
     clearInterval(progressCheck);
 
   };
@@ -462,7 +462,7 @@ const PrimeTrainingPage = (props: any) => {
           ref={inputRef}
         />
 
-      <span style={{ width: '80%', height: '100%' }}>{fileName}</span>
+      <span style={{ width: '80%', height: '100%' }}>{certProofFileName}</span>
       <button onClick={() => inputRef?.current?.click()}>{formatMessage({id:"alm.overview.browse",defaultMessage:"Browse"})}</button>
 
       </span>
@@ -580,7 +580,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const isProofUploaded = () => {
-    return enrollment && enrollment.state === 'REJECTED' ? false : fileName ? true : false;
+    return enrollment && enrollment.state === 'REJECTED' ? false : certProofFileName ? true : false;
   }
 
   //navya - need to check - not to show in course maybe

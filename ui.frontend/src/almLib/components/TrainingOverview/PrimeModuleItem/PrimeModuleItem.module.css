@@ -16,7 +16,6 @@ governing permissions and limitations under the License.
   margin: 16px 0;
   border-top: 1.5px solid var(--prime-color-nc2);
   clear: both;
-  text-align: left !important;
   list-style: none;
   padding: 0;
   display: flex;
@@ -187,7 +186,7 @@ a.details {
 }
 
 .mandatoryModuleContainer {
-  box-shadow: -2px 0 0 0 #e61414;
+  box-shadow: -2px 0 0 0 var(--prime-error-color);
 }
 
 .titleContainer {

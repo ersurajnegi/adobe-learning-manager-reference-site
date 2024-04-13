@@ -52,7 +52,7 @@ governing permissions and limitations under the License.
 }
 
 .tablist {
-  padding-top: 48px;
+  padding-top: 24px;
   width: fit-content;
 }
 
@@ -77,8 +77,8 @@ governing permissions and limitations under the License.
   border: none;
 }
 .tabPanels {
-  border: none !important;
-  padding: 24px 0px !important;
+  border: none;
+  padding: 24px 0px;
 }
 .icon,
 .mailIcon,

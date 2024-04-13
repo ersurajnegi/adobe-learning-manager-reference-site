@@ -30,7 +30,7 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
-  getFilenameFromUrl,
+  getTrimmedFilenameFromUrl,
   getPathParams,
   getQueryParamsFromUrl,
 } from "../../../utils/global";
@@ -395,7 +395,7 @@ const PrimeTrainingPage = (props: any) => {
     );
 
     fileUrl.current=url; 
-    setFileName(getFilenameFromUrl(url));
+    setFileName(getTrimmedFilenameFromUrl(url));
     clearInterval(progressCheck);
 
   };
@@ -416,13 +416,13 @@ const PrimeTrainingPage = (props: any) => {
       case ENROLLED:
       case REJECTED:
         return (
-          <span>
+          <>
             <span>{formatMessage({
               id: "alm.overview.uploadProof.label",
               defaultMessage: "Upload Proof of Completion",
             })}</span>
             {getUploadFileSection()}
-          </span>
+          </>
         );
       case PENDING_APPROVAL:
         return (
@@ -583,6 +583,14 @@ const PrimeTrainingPage = (props: any) => {
     return enrollment && enrollment.state === 'REJECTED' ? false : fileName ? true : false;
   }
 
+  //navya - need to check - not to show in course maybe
+  const trainingDuration = () => {
+    if(isFlexible){
+      return convertSecondsToTimeText(timeDuration());
+    }
+    return convertSecondsToTimeText(training.duration);
+  }
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -612,19 +620,10 @@ const PrimeTrainingPage = (props: any) => {
                 ></div>
               )}
               <span className={styles.duration}>
-
-                {/* navya - need to check - not to show in course maybe */}
-                {!isFlexible ? (
-                  <>
+                <>
                   <span className={styles.durationIcon}>{CLOCK_SVG()}</span>
-                  <span className={styles.durationText}>{GetTranslation("alm.overview.total.duration")}</span>: {convertSecondsToTimeText(training.duration)}
-                  </>
-                ) : (
-                  <>
-                  <span className={styles.durationIcon}>{CLOCK_SVG()}</span>
-                  <span className={styles.durationText}>{GetTranslation("alm.overview.total.duration")}</span>: {convertSecondsToTimeText(timeDuration())}
-                  </>
-                )}
+                  <span className={styles.durationText}>{GetTranslation("alm.overview.total.duration")}</span>: {trainingDuration()}
+                </>
               </span>
               {isFlexible && !areAllInstancesSelectedHandler() && (
                 <section className={styles.coursesViewMenu}>

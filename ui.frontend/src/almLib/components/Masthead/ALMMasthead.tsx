@@ -18,18 +18,12 @@ import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
 import { PrimeMastHeadContentData, PrimeMastHeadData } from "../../models";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
-import { useMasthead } from "../../hooks/widgets/masthead/useMasthead";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { IsAnyUrl, LoadScript } from "../../utils/widgets/utils";
-import { GetManifestResourcePath } from "../../../i18n/i18n";
-import { GetBrightCoveAccountId, GetBrightCovePlayerId, GetPrimeWindow } from "../../utils/widgets/windowWrapper";
 
 type MastHeadData = {
   actionUrl?: string;
   contentUrl?: string;
   sourceUrl?: string;
   contentType?: string;
-  contentSources?: string[];
 };
 type Dimensions = {
   width?: string;
@@ -38,7 +32,6 @@ type Dimensions = {
 
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
-  const { getAnnouncements }  = useMasthead();
   let mastHeads = props.mastHeads;
   // const MIN_WIDTH = 300;
   const MIN_HEIGHT = 187;
@@ -48,18 +41,9 @@ const ALMMasthead = (props: any) => {
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
-  const [videoMap,setVideoMap]=useState<any>(new Map());
-  const [imageMap,setImageMap]=useState<any>(new Map());
-
   let rightArrowDisabled = false;
   let leftArrowDisabled = false;
   let hideDots = false;
-  const resourceTemplate = 'banner_${locale}.png';
-  const defaultMashHead: MastHeadData = {
-    contentUrl: GetManifestResourcePath(resourceTemplate)!,
-    contentType: 'IMAGE',
-    contentSources: [],
-  };
 
   const getMastHeadDimensions = (size: string | undefined) => {
     const dimensions: Dimensions = {};
@@ -79,9 +63,9 @@ const ALMMasthead = (props: any) => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
-    // if (!mastHeadInitialized && mastHeads) {
+    if (!mastHeadInitialized && mastHeads) {
       getMastHeads();
-    //}
+    }
   }, [mastHeads, mastHeadInitialized]);
 
   useEffect(() => {
@@ -90,54 +74,6 @@ const ALMMasthead = (props: any) => {
       animateMastHead();
     }
   }, [mastHeadsArray]);
-
-//------ might need to remove -----
-  const getMastHeadArray = async() => {
-    const announcementsRes = await getAnnouncements();
-     const parsedResponse = JsonApiParse(announcementsRes);
-      const announcements = parsedResponse.adminAnnouncementList || [];
-      let mastHeads = []
-      for (let i = 0; i < announcements.length; i++) {
-        let actionUrl = announcements[i].actionUrl;
-        if (actionUrl) {
-          if (!IsAnyUrl(actionUrl)) {
-            actionUrl = 'http://' + actionUrl;
-          }
-        }
-        const contentMetaData = getPreferredLocalizedMetadata(announcements[i].contentMetaData,locale);
-        const mastHead: MastHeadData = {
-          actionUrl: actionUrl,
-          contentUrl: contentMetaData.contentUrl,
-          contentType: contentMetaData.contentType,
-          contentSources: contentMetaData.contentSources,
-        };
-        mastHeads.push(mastHead);
-      }
-      const newVideoMap = new Map(); // Make a copy of the current state map
-      const newImageMap = new Map()
-      mastHeads.forEach((mastHead, index) => {
-        const contentType = mastHead.contentType;
-        const value = `${contentType}-${index}`;
-        contentType === 'VIDEO'
-          ? newVideoMap.set(index, value)
-          : newImageMap.set(index, value);
-      });
-      if (mastHeads.length === 0) {
-        mastHeads.push(defaultMashHead);
-      }
-      setVideoMap(newVideoMap);
-      if (newVideoMap.size > 0) {
-        const brightCoveAccountId = GetBrightCoveAccountId();
-        const brightCovePlayerId = GetBrightCovePlayerId();
-        await LoadScript(
-          document.head || document.body,
-          `//players.brightcove.net/${brightCoveAccountId}/${brightCovePlayerId}_default/index.min.js`,
-          true
-        );
-      }
-      return mastHeads;
-  }
-// --------------------------------------remove--------------------------------------
 
   const getMastHeads = async () => {
     setMastHeadDimensions(getMastHeadDimensions("medium"));
@@ -156,9 +92,7 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.contentType = "IMAGE";
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
-    const mastHeadsRes = await getMastHeadArray()
-    const finalMastheads = mastHeadDataArray.length?mastHeadDataArray:mastHeadsRes
-    setMastHeadsArray(finalMastheads);
+    setMastHeadsArray(mastHeadDataArray);
     setMastHeadInitialized(true);
   };
 
@@ -288,7 +222,7 @@ const ALMMasthead = (props: any) => {
 
   const swipe = (direction: string) => {
     clear();
-     rotate(undefined, direction, true);
+    rotate(undefined, direction, true);
     interval = setInterval(rotate, speed);
   };
 
@@ -373,39 +307,6 @@ const ALMMasthead = (props: any) => {
       }
     }; // end function
 
-
-    //move it out
-    const videoPlayer = (id: string, resetInterval: any, shouldResetInterval = false) => {
-      const player = GetPrimeWindow().videojs(id);
-      if (player.error()) {
-        console.log(player.error());
-        player.error(null);
-        //player.errorDisplay!.el_!.classList!.add("vjs-hidden");
-        player.errors.timeout(300 * 1000);
-      }
-
-      player.controls(false);
-      player.ready(() => {
-        if (shouldResetInterval && typeof resetInterval === 'function') {
-          resetInterval();
-        }
-        player.currentTime(0);
-        player.play();
-        player.on('timeupdate', function () {
-          if (player.currentTime() >= 5) {
-            player.currentTime(0);
-            player.play();
-          }
-        });
-      });
-  }
-  
-  const pausePlayer =(id: string)=> {
-    const player = GetPrimeWindow().videojs(id);
-    player.pause();
-  }
-  //till here
-
     setTablistHighlightBox();
     leftArrowDisabled = true;
 
@@ -420,13 +321,7 @@ const ALMMasthead = (props: any) => {
       return;
     }
 
-    
-
     addOrRemoveFocusOnDot("#index-0");
-
-    if (videoMap.has(0)) {
-        videoPlayer(videoMap.get(0), resetInterval, true);
-    }
 
     // const focusEventsList = ["mouseenter", "focusin", "activate"];
     // const focusoutEventList = ["focusout", "mouseleave", "onblur"];
@@ -490,56 +385,6 @@ const ALMMasthead = (props: any) => {
     );
   };
 
-  const getMastHeadVideo = (mastHead:any,id:any) => {
-    return(
-       <li aria-roledescription="slide" key={id}>
-       <div  className={styles.primeMastheadMedia} aria-hidden="true">
-        videooo
-        <video
-          id={id}
-          data-automationid={id}
-          data-account={GetBrightCoveAccountId()}
-          data-player={GetBrightCovePlayerId()}
-          data-embed="default"
-          data-application-id
-          className="video-js"
-          preload="auto"
-          muted={true}
-          playsInline={true}
-          autoPlay
-          aria-hidden="true"
-          style={{
-              objectFit: "cover",
-              maxWidth: mastHeadDimensions.width,
-            }}
-        >
-          {mastHead.contentSources?.map((contentSource: any, index: number) => {
-            const urlStr = contentSource['src'];
-            if (urlStr) {
-              try {
-                const url = new URL(urlStr);
-                if (url.protocol === 'https:') {
-                  return (
-                    <source
-                      key={index} // Add a unique key prop
-                      src={`${url}`} // Pass the URL string directly
-                      type={contentSource['type']}
-                    />
-                  );
-                }
-              } catch (ex) {
-                console.log('Exception while loading masthead video:', ex);
-              }
-            }
-            return null; // Return null for the case where no <source> element is rendered
-          })}
-
-        </video>{" "}
-      </div>
-      </li>
-    )
-  }
-
   const getMastHeadImage = (
     imageName: string,
     contentUrl: string,
@@ -558,7 +403,6 @@ const ALMMasthead = (props: any) => {
             src={contentUrl}
             loading="eager"
             id={id}
-            data-automationid={`mastheadImg-${imageName}`}
           />{" "}
         </div>
       </li>
@@ -603,7 +447,6 @@ const ALMMasthead = (props: any) => {
               className={styles.primeSlides}
               style={{
                 maxWidth: mastHeadDimensions.width,
-                // height: mastHeadDimensions.height
               }}
               aria-live="off"
             >
@@ -622,9 +465,7 @@ const ALMMasthead = (props: any) => {
                         )[0];
                     }
                   }
-                 return getMastHeadImage(imageName, contentUrl, id);
-                // return mastHead.contentType === 'IMAGE'?getMastHeadImage(imageName, contentUrl, id):getMastHeadVideo(mastHead,id);
-                 //return getMastHeadVideo(mastHead,id);
+                  return getMastHeadImage(imageName, contentUrl, id);
                 })}
               </ul>
               <div className={styles.primeMastheadDots}>

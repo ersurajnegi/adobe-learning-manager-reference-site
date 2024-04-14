@@ -1186,7 +1186,7 @@ const getSessionsTemplate = (
   const instructorNames = resource.instructorNames?.length
     ? resource.instructorNames.join(", ")
     : formatMessage(
-        { id: "alm.module.instructorName.NotAvailable" },
+        { id: "alm.notAvailable" },
         { defaultMessage: "Not Available" }
       );
 
@@ -1387,14 +1387,14 @@ const getSessionsTemplate = (
               (resource.roomLocation
                 ? resource.roomLocation
                 : formatMessage(
-                    { id: "alm.module.instructorName.NotAvailable" },
+                    { id: "alm.notAvailable" },
                     { defaultMessage: "Not Available" }
                   ))}
             {!isVC &&
               (resource.location
                 ? resource.location
                 : formatMessage(
-                    { id: "alm.module.instructorName.NotAvailable" },
+                    { id: "alm.notAvailable" },
                     { defaultMessage: "Not Available" }
                   ))}
           </div>

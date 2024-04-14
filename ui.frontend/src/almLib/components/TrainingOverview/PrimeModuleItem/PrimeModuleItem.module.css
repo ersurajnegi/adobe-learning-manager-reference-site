@@ -83,6 +83,7 @@ a.details {
   height: 40px;
 }
 
+/* navya - need to do - icon sizes and check mark position */
 .icon svg {
   fill: var(--prime-icon-color);
   width: 40px;
@@ -160,6 +161,7 @@ a.details {
 .link{
   color: var(--prime-color-link);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .previewable svg {

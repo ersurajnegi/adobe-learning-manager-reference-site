@@ -79,7 +79,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   background: 0;
   border: 0;
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
 }
 
 .sessionListViewButton {
@@ -150,7 +150,7 @@ governing permissions and limitations under the License.
 .detailHeaderTitle {
   width: auto;
   font-size: var(--prime-font-size-14);
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
   font-stretch: normal;
   font-style: normal;
   line-height: normal;

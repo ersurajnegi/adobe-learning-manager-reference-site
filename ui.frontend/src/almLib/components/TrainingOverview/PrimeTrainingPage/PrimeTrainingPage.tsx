@@ -599,6 +599,9 @@ const PrimeTrainingPage = (props: any) => {
 
   //navya - need to check - not to show in course maybe
   const trainingDuration = () => {
+    if(training.duration === 0){
+      return GetTranslation("alm.notAvailable");
+    }
     if(isFlexible){
       return convertSecondsToTimeText(timeDuration());
     }
@@ -633,7 +636,7 @@ const PrimeTrainingPage = (props: any) => {
                   className={`${styles.overview} ql-editor`}
                 ></div>
               )}
-              <span className={styles.duration}>
+              <span className={styles.duration} data-automationid={`${name}-duration`}>
                 <>
                   <span className={styles.durationIcon}>{CLOCK_SVG()}</span>
                   <span className={styles.durationText}>{GetTranslation("alm.overview.total.duration")}</span>: {trainingDuration()}

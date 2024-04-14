@@ -30,7 +30,6 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
-  getTrimmedFilenameFromUrl,
   getPathParams,
   getQueryParamsFromUrl,
 } from "../../../utils/global";
@@ -136,13 +135,24 @@ const PrimeTrainingPage = (props: any) => {
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
-  const [inputDate, setInputDate] = useState('');
   const [almAlert] = useAlert();
   //extesnion APP
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
-  const certProofUrl=useRef("");
+
+  const [certProofUrl,setCertProofUrl]=useState("");
   const [certProofFileName,setCertProofFileName]=useState("");
+  const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
+  const [certProofUploadDate, setCertProofUploadDate] = useState('');
+
+  useEffect(() => {
+
+    if(certProofUrl){
+      if(training.completionDateSameAsApprovalDate || (!training.completionDateSameAsApprovalDate && certProofUploadDate)){
+        setDisableCertProofUpload(false);
+      }
+    }
+  }, [certProofUploadDate, certProofUrl]);
 
   useEffect(() => {
     async function handleExtensionApp() {
@@ -342,7 +352,7 @@ const PrimeTrainingPage = (props: any) => {
 
     let blFileUrl =
       (await updateCertificationProofUrl(
-        certProofUrl.current,
+        certProofUrl,
         training.id,
         trainingInstance.id,
         dateCompleted
@@ -363,10 +373,10 @@ const PrimeTrainingPage = (props: any) => {
   
 
   function convertDate() {
-    if(inputDate==""){
+    if(!certProofUploadDate){
       return "";
     }
-    const date = new Date(inputDate);
+    const date = new Date(certProofUploadDate);
     const currentTime = new Date();
   
     date.setHours(currentTime.getHours());
@@ -384,6 +394,7 @@ const PrimeTrainingPage = (props: any) => {
       inputElementId
     ) as HTMLInputElement;
     setFileUploadProgress(0);
+    setCertProofFileName(inputElement!.files![0].name);
 
     const progressCheck = setInterval(() => {
       updateFileUpdateProgress();
@@ -394,8 +405,7 @@ const PrimeTrainingPage = (props: any) => {
       inputElement!.files!.item(0)!
     );
 
-    certProofUrl.current=url; 
-    setCertProofFileName(getTrimmedFilenameFromUrl(url));
+    setCertProofUrl(url); 
     clearInterval(progressCheck);
 
   };
@@ -450,7 +460,9 @@ const PrimeTrainingPage = (props: any) => {
         return "";
     }
   };
+
   const getUploadFileSection = () => {
+    // navya - need to check - max filename length to show
     return (
       <span className={styles.fileUploadContainer}>
         <span className={styles.fileUpload}>
@@ -460,14 +472,16 @@ const PrimeTrainingPage = (props: any) => {
           className={styles.uploadFileSubmission}
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
-        />
-
-      <span style={{ width: '80%', height: '100%' }}>{certProofFileName}</span>
-      <button onClick={() => inputRef?.current?.click()}>{formatMessage({id:"alm.overview.browse",defaultMessage:"Browse"})}</button>
-
+        /> 
+        <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
+          <span>{!certProofFileName ? formatMessage({
+            id:"alm.choose.file",
+            defaultMessage:"Choose File"
+          }):certProofFileName}</span>
+        </label>
       </span>
-        <button onClick={startFileUpload} className={`almButton primary ${styles.uploadButton}`}
-        disabled={inputDate==""}>
+        <button onClick={startFileUpload} className={`almButton secondary ${styles.uploadButton}`}
+        disabled={disableCertProofUpload}>
           {formatMessage({
             id: "alm.community.upload.label",
             defaultMessage: "Upload",
@@ -733,10 +747,10 @@ const PrimeTrainingPage = (props: any) => {
                         <input
                           type="date"
                           id="inputDateBox"
-                          value={inputDate}
+                          value={certProofUploadDate}
                           min={getDateString(enrollment?.dateEnrolled!)}
                           max={getDateString(new Date().toISOString())}
-                          onChange={(e) => setInputDate(e.target.value)}
+                          onChange={(e) => setCertProofUploadDate(e.target.value)}
                         />
                       </div>}
                   <div className={styles.fileUploadNote}>

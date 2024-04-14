@@ -796,6 +796,7 @@
   "alm.lo.roles": "|||ROLE||| (Level)",
   "alm.keep.going": "Keep going!",
   "alm.start.learning": "Start learning!",
-  "alm.overview.browse":"Browse"
+  "alm.overview.browse":"Browse",
+  "alm.choose.file":"Choose File"
 }
 

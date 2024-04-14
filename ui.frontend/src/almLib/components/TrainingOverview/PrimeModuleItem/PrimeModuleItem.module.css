@@ -209,6 +209,10 @@ a.details {
   padding-left: 10px;
 }
 
+.uploadFileSubmission{
+  display: none;
+}
+
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;

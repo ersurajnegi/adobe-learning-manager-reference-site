@@ -499,25 +499,3 @@ export function IsFlexibleWidth(): boolean {
 export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
-
-export function getTrimmedFilenameFromUrl(url: string | undefined): string {
-
-  if(!url){
-    return '';
-  }
-
-  // Extract filename from the URL
-  const fileNameWithExtension = url.substring(url.lastIndexOf('/') + 1);
-  if (fileNameWithExtension.length <= 15) {
-    return fileNameWithExtension;
-  }
-  const lastDotIndex = fileNameWithExtension.lastIndexOf('.');
-  const fileName = fileNameWithExtension.substring(0, lastDotIndex);
-  const extension = fileNameWithExtension.substring(lastDotIndex+1);
-
-  // Trim filename to 15 characters
-  const trimmedFilename = fileName.substring(0, 15);
-
-  // Concatenate trimmed filename and extension
-  return trimmedFilename + '...' + extension;
-}

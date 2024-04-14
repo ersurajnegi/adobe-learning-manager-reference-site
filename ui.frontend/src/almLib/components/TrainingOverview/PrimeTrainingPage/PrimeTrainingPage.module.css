@@ -188,6 +188,59 @@ img {
   background-color: var(--prime-color-neutral-4);
 }
 
+.uploadFileSubmission {
+  height: 38px;
+  opacity: 0;
+}
+
+.uploadFileSubmission button{
+  display: none;
+}
+
+.fileSubmissionLabel{
+  position: absolute;
+  padding: 6px 0px 6px 15px;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 38px;
+  font-weight: 400;
+  color: var(--prime-color-neutral-1);
+  background-color: var(--prime-color-neutral-4);
+  border: 1px solid var(--prime-color-neutral-2);
+  border-radius: 100px;
+}
+
+
+.fileSubmissionLabel span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 75%;
+  display: inline-block;
+}
+
+.fileSubmissionLabel::after {
+  position: absolute;
+  width: 15%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  color: var(--prime-color-body);
+  content: "Browse";
+  background-color: var(--prime-color-neutral-4);
+  border-left: inherit;
+  border-radius: 0 100px 100px 0;
+}
+
+.uploadButton{
+  flex:1;
+}
+
 .uploadSectionDivider {
   height: 1px;
   background-color:  var(--prime-color-neutral-3);
@@ -195,17 +248,20 @@ img {
 
 .fileUploadContainer {
   display: flex;
+  gap: 16px;
 }
 
 .fileUpload {
-  width: 200px;
-  height: 30px;
-  border: 1px solid var(--prime-color-black);
+  position: relative;
+  width: 80%;
 }
 
 .fileSubmissionContainer {
   text-transform: none;
   font-weight: 700;
+  gap: 11px;
+  display: flex;
+  flex-direction: column;
 }
 
 .submissionLink {

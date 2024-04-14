@@ -58,7 +58,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.GAMIFICATION:
           return (
             <div className={styles.singleWidgetContainer}>
-              <ALMLeaderboard widget={widget} doRefresh={doRefresh}></ALMLeaderboard>
+              <ALMLeaderboard widget={widget} doRefresh={doRefresh} user={user}></ALMLeaderboard>
             </div>
           );
         case WidgetTypeNew.SOCIAL:

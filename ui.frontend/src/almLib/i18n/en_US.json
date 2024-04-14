@@ -626,6 +626,7 @@
   "lb.point": "POINT",
   "lb.yourPoints": "Your points ",
   "lb.yourLevel": "You are at level",
+  "lb.you": "You",
   "lb.getStarted": "Get started,",
   "lb.keepGoing": "Keep going,",
   "lb.noLevel.pointsAway":"${x} points away from earning your first level, ${level}!",

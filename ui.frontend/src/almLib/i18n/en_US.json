@@ -276,7 +276,7 @@
   "alm.overview.rejected.label": "Submission Rejected",
   "alm.training.skill.credits": "({x} Credits)",
   "alm.overview.course.core.completed": "Core Content Completed",
-  "alm.overview.certCompletiondDate":"Enter Completion Date",
+  "alm.overview.certCompletiondDate": "Enter Completion Date",
   "alm.overview.certUploadNote": "Note: Only one document can be uploaded as a proof. Supported file types: pdf, doc, docx, png, jpeg, jpg and gif.",
   "alm.training.overview.enrollmentDeadline.passed": "Enrollment deadline has passed",
   "alm.community.board.confirmationRequired": "Confirmation Required",
@@ -809,7 +809,8 @@
   "effectiveness.type.L2": "L2: Scores from Quizzes",
   "effectiveness.type.L3": "L3: Feedback from Manager",
   "effectiveness.AllTypes": "L1, L2, and L3 Feedback can span from ||SKILL_LEVEL|| 0 (no feedback received) to 5 (Highest ||SKILL_LEVEL|| of feedback) Each kind of feedback has different |||SKILL_LEVEL|||, each ||SKILL_LEVEL|| has allotted weights.",
-  "alm.overview.browse":"Browse",
-  "alm.choose.file":"Choose File"
+  "alm.overview.browse": "Browse",
+  "alm.choose.file": "Choose File",
+  "alm.effectiveness.image.chart": "Effectiveness"
 }
 

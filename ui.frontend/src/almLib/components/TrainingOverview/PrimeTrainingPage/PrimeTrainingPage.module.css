@@ -27,11 +27,9 @@ governing permissions and limitations under the License.
   padding: 20px 0;
   float: left;
 }
-.trainingOverviewContainer,
-.trainingOverviewPrequisite {
+.trainingOverviewContainer {
   border: 1px solid var(--prime-color-nc2);
   border-radius: 6px;
-  margin-bottom: 20px;
 }
 
 .trainingOverviewContainer {
@@ -47,9 +45,16 @@ governing permissions and limitations under the License.
 }
 
 .trainingPrequisiteLabel {
-  margin-bottom: 10px;
-  margin-top: 10px;
-  color: var(--prime-color-nc3);
+  margin-top: 24px;
+  margin-bottom: 0px;
+  color: var(--prime-color-black);
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-700);
+}
+
+.prequisiteCourseSeparator {
+  border: 0.5px solid var(--prime-color-neutral-3);
+  margin: 0;
 }
 
 .sectionName {
@@ -93,19 +98,19 @@ img {
   align-items: center;
 }
 
-.durationIcon{
+.durationIcon {
   display: flex;
   padding-right: 5px;
 }
 
-.durationIcon svg{
-  fill:var(--prime-icon-color);
+.durationIcon svg {
+  fill: var(--prime-icon-color);
   width: 20px;
   height: 20px;
 }
 
-.durationText{
-  color:var(--prime-color-neutral-1);
+.durationText {
+  color: var(--prime-color-neutral-1);
 }
 
 .mandatoryModule {
@@ -193,11 +198,11 @@ img {
   opacity: 0;
 }
 
-.uploadFileSubmission button{
+.uploadFileSubmission button {
   display: none;
 }
 
-.fileSubmissionLabel{
+.fileSubmissionLabel {
   position: absolute;
   padding: 6px 0px 6px 15px;
   right: 0;
@@ -210,7 +215,6 @@ img {
   border: 1px solid var(--prime-color-neutral-2);
   border-radius: 100px;
 }
-
 
 .fileSubmissionLabel span {
   white-space: nowrap;
@@ -237,31 +241,48 @@ img {
   border-radius: 0 100px 100px 0;
 }
 
-.uploadButton{
-  flex:1;
-}
-
-.uploadSectionDivider {
-  height: 1px;
-  background-color:  var(--prime-color-neutral-3);
+.uploadButton {
+  flex: 1;
+  height: 38px;
+  width: 100%;
 }
 
 .fileUploadContainer {
-  display: flex;
-  gap: 16px;
 }
 
 .fileUpload {
   position: relative;
-  width: 80%;
+  width: 100%;
+  display: flex;
 }
 
 .fileSubmissionContainer {
   text-transform: none;
+  gap: 12px;
+  display: flex;
+  padding-top: 24px;
   font-weight: var(--prime-font-weight-700);
-  gap: 11px;
+}
+
+.uploadFileBox {
   display: flex;
   flex-direction: column;
+  width: 60%;
+}
+
+.enterCompletionDate {
+  display: flex;
+  flex-direction: column;
+  width: 25%;
+}
+
+.completionDateInput {
+  height: 38px;
+  border: 1.5px solid var(--prime-color-neutral-3);
+  background-color: var(--prime-color-neutral-4);
+  border-radius: 100px;
+  display: flex;
+  justify-content: space-evenly;
 }
 
 .submissionLink {
@@ -270,20 +291,58 @@ img {
   margin-left: 5px;
 }
 
-.awaitingApproval{
+.awaitingApproval {
   display: flex;
   flex-direction: column;
-  gap:11px;
+  gap: 11px;
+}
+
+.uploadedFileDetails {
+  display: flex;
+  gap: 5px;
+  font-weight: normal;
+}
+
+.uploadContainerHeading {
+  height: 30px;
+}
+
+.completionDateInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.completionDateInfo svg {
+  fill: var(--prime-color-neutral-1);
+  height: 13px;
+  width: 13px;
+}
+
+.awaitingApprovalLabel {
+  color: var(--prime-progress-color);
+}
+
+.approvedFileDetails {
+  color: var(--prime-success-color);
+  display: flex;
+  gap: 5px;
+  font-weight: normal;
+}
+
+.approvedFileDetails svg {
+  width: 20px;
+  height: 20px;
+}
+
+.proofApprovedLabel {
+  fill: var(--prime-success-color);
 }
 
 .fileUploadNote {
   font-size: var(--prime-font-size-12);
-  color:var(--prime-color-neutral-1);
+  color: var(--prime-color-neutral-1);
   padding-bottom: 24px;
-}
-
-.fileApproved {
-  color: #0f870f;
 }
 
 .primeStatusSvg {

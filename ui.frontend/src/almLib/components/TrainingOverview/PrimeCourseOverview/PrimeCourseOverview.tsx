@@ -221,7 +221,10 @@ const PrimeCourseOverview: React.FC<{
         <Item key="Modules">
           {preWorkResources?.length > 0 && (
             <>
-              <div className={styles.overviewcontainer}>
+              <div
+                className={styles.overviewcontainer}
+                data-automationid="preWorkResources"
+              >
                 <header role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.prework", true)}
@@ -233,6 +236,7 @@ const PrimeCourseOverview: React.FC<{
                   )}
                 </header>
               </div>
+              <hr className={styles.panelSeperator} />
               <PrimeModuleList
                 launchPlayerHandler={launchPlayerHandler}
                 loResources={preWorkResources}
@@ -251,16 +255,22 @@ const PrimeCourseOverview: React.FC<{
           )}
 
           {showDuration && (
-            <div className={styles.overviewcontainer}>
-              <header role="heading" className={styles.header} aria-level={2}>
-                <div className={styles.loResourceType}>
-                  {GetTranslation("alm.text.coreContent", true)}
-                </div>
-                <div className={styles.time}>
-                  {convertSecondsToTimeText(contentModuleDuration)}
-                </div>
-              </header>
-            </div>
+            <>
+              <div
+                className={styles.overviewcontainer}
+                data-automationid="coreContent"
+              >
+                <header role="heading" className={styles.header} aria-level={2}>
+                  <div className={styles.loResourceType}>
+                    {GetTranslation("alm.text.coreContent", true)}
+                  </div>
+                  <div className={styles.time}>
+                    {convertSecondsToTimeText(contentModuleDuration)}
+                  </div>
+                </header>
+              </div>
+              <hr className={styles.panelSeperator} />
+            </>
           )}
           <PrimeModuleList
             launchPlayerHandler={launchPlayerHandler}

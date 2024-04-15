@@ -82,6 +82,10 @@ governing permissions and limitations under the License.
 .tabPanels {
   border: none;
 }
+.panelSeperator{
+  border: 0.5px solid var(--prime-color-neutral-1);
+  margin: 0;
+}
 .icon,
 .mailIcon,
 .downloadIcon {

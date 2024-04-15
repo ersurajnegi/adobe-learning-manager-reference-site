@@ -12,14 +12,12 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .moduleListContainer {
-  padding: 0;
+  padding-bottom: 24px;
   margin: 0;
-  border: 1.5px solid var(--prime-color-nc2);
-  border-top: 0;
 }
 
-.loResourceSeparator{
-  border: 1px solid var(--prime-color-neutral-3);
+.loResourceSeparator {
+  border: 0.5px solid var(--prime-color-neutral-3);
   margin: 0;
 }
 

@@ -407,12 +407,21 @@ const PrimeModuleItem: React.FC<{
   };
 
   const capitalizeFirstChar = (value: string) => {
-    return value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
-  }
+    return (
+      value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1)
+    );
+  };
 
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(`${loResource.resourceSubType !== CHECKLIST ? formatMap[loResource.resourceType] : formatMap[capitalizeFirstChar(loResource.resourceSubType)]}`, true)
+      ? GetTranslation(
+          `${
+            loResource.resourceSubType !== CHECKLIST
+              ? formatMap[loResource.resourceType]
+              : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
+          }`,
+          true
+        )
       : "";
 
   const gradeHasPassed = (): boolean => {
@@ -519,16 +528,22 @@ const PrimeModuleItem: React.FC<{
   };
 
   const isChecklistPassed = () => {
-    return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === PASSED;
-  }
+    return (
+      loResource.checklistEvaluationStatus &&
+      loResource.checklistEvaluationStatus.toLowerCase() === PASSED
+    );
+  };
 
   const isChecklistFailed = () => {
-    return loResource.checklistEvaluationStatus && loResource.checklistEvaluationStatus.toLowerCase() === FAILED;
-  }
+    return (
+      loResource.checklistEvaluationStatus &&
+      loResource.checklistEvaluationStatus.toLowerCase() === FAILED
+    );
+  };
 
   const showChecklistFailInfo = () => {
     return loResource.isChecklistMandatory && isChecklistFailed();
-  }
+  };
 
   const showChecklistStatus = () => {
     if (loResource.checklistEvaluationStatus) {
@@ -539,10 +554,17 @@ const PrimeModuleItem: React.FC<{
         });
       } else {
         return (
-          <span className={isChecklistPassed() ? styles.passStatus : styles.failStatus}>
-              {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
+          <span
+            className={
+              isChecklistPassed() ? styles.passStatus : styles.failStatus
+            }
+            data-automationid={`${name}-checklist-status`}
+          >
+            {capitalizeFirstChar(
+              loResource.checklistEvaluationStatus.toLowerCase()
+            )}
           </span>
-        )
+        );
       }
     }
   };
@@ -637,8 +659,10 @@ const PrimeModuleItem: React.FC<{
       default:
         return (
           <>
-            <span className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}
-                  data-automationid={`${name}-file-submission`}>
+            <span
+              className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}
+              data-automationid={`${name}-file-submission`}
+            >
               {formatMessage({
                 id: "alm.overview.submissionPending.label",
                 defaultMessage: "Submission Pending",
@@ -660,7 +684,11 @@ const PrimeModuleItem: React.FC<{
     return (
       showUpload(hasSession) && (
         <span>
-          <button onClick={startFileUpload} className={`${styles.uploadButton} ${styles.link}`}>
+          <button
+            onClick={startFileUpload}
+            className={`${styles.uploadButton} ${styles.link}`}
+            data-automationid={`${name}-upload-button`}
+          >
             (
             {state === CHANGE
               ? formatMessage({
@@ -1063,8 +1091,10 @@ const PrimeModuleItem: React.FC<{
                 ""
               )}
               {isModulePreviewAble && (
-                <span className={`${styles.previewable} ${styles.link}`}
-                    data-automationid={`${name}-preview`}>
+                <span
+                  className={`${styles.previewable} ${styles.link}`}
+                  data-automationid={`${name}-preview`}
+                >
                   {formatMessage({
                     id: "alm.module.session.preview",
                     defaultMessage: "Preview",
@@ -1097,31 +1127,40 @@ const PrimeModuleItem: React.FC<{
                     </button>
                   </div>
                 )}
-                {!isUploading &&
-                  showFileSubmission() &&
+                {!isUploading && showFileSubmission() && (
                   <>
-                  <StatusLight variant="neutral" UNSAFE_className={styles.statusLight}></StatusLight>
-                  {getFileUploadSection(isClassroomOrVC, submissionState)}
-                  </>}
+                    <StatusLight
+                      variant="neutral"
+                      UNSAFE_className={styles.statusLight}
+                    ></StatusLight>
+                    {getFileUploadSection(isClassroomOrVC, submissionState)}
+                  </>
+                )}
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
-                {canPlay &&
+                {canPlay && (
                   <span className={styles.checklistStatus}>
                     {showChecklistStatus()}
                   </span>
-                }
+                )}
               </span>
-              <span>{durationText}</span>
+              <span data-automationid={`${name}-duration`}>{durationText}</span>
             </div>
-            {showChecklistFailInfo() &&
+            {showChecklistFailInfo() && (
               <div className={styles.checklistFailInfo}>
                 {GetTranslation("alm.overview.checklistFailInfo", true)}
               </div>
-            }
+            )}
           </div>
         </div>
-        <div className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
-          data-automationid={`${name}-session-details-container`}>
+        <div
+          className={`${
+            descriptionTextHTML || sessionsTemplate
+              ? styles.wrapperContainer
+              : ""
+          }`}
+          data-automationid={`${name}-session-details-container`}
+        >
           {descriptionTextHTML}
           {sessionsTemplate}
         </div>
@@ -1139,7 +1178,7 @@ const getDescriptionTemplate = (
   isClassroomOrVC: boolean,
   isElearning: boolean,
   hasSessionDetails: boolean,
-  formatMessage: Function,
+  formatMessage: Function
 ) => {
   if (isElearning) {
     return "";
@@ -1155,7 +1194,9 @@ const getDescriptionTemplate = (
     );
   }
   return description ? (
-    <div className={styles.moduleDescription} title={description}>{description}</div>
+    <div className={styles.moduleDescription} title={description}>
+      {description}
+    </div>
   ) : (
     overview && (
       <div className={styles.moduleDescription}>{description || overview}</div>
@@ -1195,63 +1236,81 @@ const getSessionsTemplate = (
   return (
     <div className={styles.metaDataContainer}>
       <div className={styles.metadata} data-automationid={`${moduleName}-date`}>
-        <div className={styles.spectrumIcon}>
-          {CALENDAR_SVG()}
-        </div>
+        <div className={styles.spectrumIcon}>{CALENDAR_SVG()}</div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.date.header")}</span>
-          <span>{timeInfo.dateText} {timeInfo.timeText}</span>
+          <span className={styles.detailsHeader}>
+            {GetTranslation("alm.overview.session.date.header")}
+          </span>
+          <span>
+            {timeInfo.dateText} {timeInfo.timeText}
+          </span>
         </div>
       </div>
-      <div className={styles.metadata} data-automationid={`${moduleName}-duration`}>
-        <div className={styles.spectrumIcon}>
-          {CLOCK_SVG()}
-        </div>
+      <div
+        className={styles.metadata}
+        data-automationid={`${moduleName}-duration`}
+      >
+        <div className={styles.spectrumIcon}>{CLOCK_SVG()}</div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.total.duration")}</span>
+          <span className={styles.detailsHeader}>
+            {GetTranslation("alm.overview.total.duration")}
+          </span>
           {durationText}
         </div>
       </div>
       {showSeatLimit && (
-        <div className={styles.metadata} data-automationid={`${moduleName}-seat-limit`}>
-          <div className={styles.spectrumIcon}>
-            {SEATS_SVG()}
-          </div>
+        <div
+          className={styles.metadata}
+          data-automationid={`${moduleName}-seat-limit`}
+        >
+          <div className={styles.spectrumIcon}>{SEATS_SVG()}</div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.seat.limit.header")}</span>
+            <span className={styles.detailsHeader}>
+              {GetTranslation("alm.overview.session.seat.limit.header")}
+            </span>
             {resource.seatLimit}
           </div>
         </div>
       )}
       {!showSeatLimit && isClassroomOrVC && (
-        <div className={styles.metadata} data-automationid={`${moduleName}-seat-limit`}>
-          <div className={styles.spectrumIcon}>
-            {SEATS_SVG()}
-          </div>
+        <div
+          className={styles.metadata}
+          data-automationid={`${moduleName}-seat-limit`}
+        >
+          <div className={styles.spectrumIcon}>{SEATS_SVG()}</div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.seat.limit.header")}</span>
+            <span className={styles.detailsHeader}>
+              {GetTranslation("alm.overview.session.seat.limit.header")}
+            </span>
             {GetTranslation("alm.overview.no.seat.limit", true)}
           </div>
         </div>
       )}
-      <div className={styles.metadata} data-automationid={`${moduleName}-instructor`}>
-        <div className={styles.spectrumIcon}>
-          {INSTRUCTOR_SVG()}
-        </div>
+      <div
+        className={styles.metadata}
+        data-automationid={`${moduleName}-instructor`}
+      >
+        <div className={styles.spectrumIcon}>{INSTRUCTOR_SVG()}</div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.instructor.header")}</span>
-          {instructorNames}</div>
+          <span className={styles.detailsHeader}>
+            {GetTranslation("alm.overview.session.instructor.header")}
+          </span>
+          {instructorNames}
+        </div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>
-              <div className={styles.metadata} data-automationid={`${moduleName}-recordings`}>
-                <div className={styles.spectrumIcon}>
-                  {MOVIE_CAMERA_SVG()}
-                </div>
+              <div
+                className={styles.metadata}
+                data-automationid={`${moduleName}-recordings`}
+              >
+                <div className={styles.spectrumIcon}>{MOVIE_CAMERA_SVG()}</div>
                 <div className={styles.details}>
-                  <span className={styles.detailsHeader}>{GetTranslation("alm.overview.vc.sessionRecordingInfo")}</span>
+                  <span className={styles.detailsHeader}>
+                    {GetTranslation("alm.overview.vc.sessionRecordingInfo")}
+                  </span>
                   <span>
                     {formatMessage({
                       id: "alm.overview.vc.sessionRecordingInfo",
@@ -1287,12 +1346,15 @@ const getSessionsTemplate = (
                 </div>
               </div>
               {showSessionTranscript() && (
-                <div className={styles.metadata} data-automationid={`${moduleName}-transcript`}>
-                  <div className={styles.spectrumIcon}>
-                    {TRANSCRIPT_SVG()}
-                  </div>
+                <div
+                  className={styles.metadata}
+                  data-automationid={`${moduleName}-transcript`}
+                >
+                  <div className={styles.spectrumIcon}>{TRANSCRIPT_SVG()}</div>
                   <div className={styles.details}>
-                    <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.transcript.header")}</span>
+                    <span className={styles.detailsHeader}>
+                      {GetTranslation("alm.overview.session.transcript.header")}
+                    </span>
                     <span>
                       {formatMessage({
                         id: "alm.overview.vc.sessionRecordingInfoTranscripts",
@@ -1328,32 +1390,37 @@ const getSessionsTemplate = (
               )}
             </>
           )}
-          <div className={styles.metadata} data-automationid={`${moduleName}-vc-link-container`}>
-            <div className={styles.spectrumIcon}>
-              {LINK_SVG()}
+          <div
+            className={styles.metadata}
+            data-automationid={`${moduleName}-vc-link-container`}
+          >
+            <div className={styles.spectrumIcon}>{LINK_SVG()}</div>
+            <div className={styles.details}>
+              <span className={styles.detailsHeader}>
+                {GetTranslation("alm.overview.session.vc.link.header", true)}
+              </span>
+              <a
+                className={styles.link}
+                href={resource.location}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {GetTranslation("alm.overview.vc.url", true)}
+              </a>
             </div>
-              <div className={styles.details}>
-              <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.vc.link.header",true)}</span>
-                <a
-                  className={styles.link}
-                  href={resource.location}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {GetTranslation("alm.overview.vc.url", true)}
-                </a>
-              </div>
-
           </div>
         </>
       )}
       {resource.room && (
-        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
-          <div className={styles.spectrumIcon}>
-            {VENUE_SVG()}
-          </div>
+        <div
+          className={styles.metadata}
+          data-automationid={`${moduleName}-room-details`}
+        >
+          <div className={styles.spectrumIcon}>{VENUE_SVG()}</div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.location.header")}</span>
+            <span className={styles.detailsHeader}>
+              {GetTranslation("alm.overview.session.location.header")}
+            </span>
             <span className={styles.roomName}>{resource.room.roomName}</span>
             <span className={styles.roomInfo} title={resource.room.roomInfo}>
               {resource.room.roomInfo}
@@ -1377,12 +1444,15 @@ const getSessionsTemplate = (
         </div>
       )}
       {!resource.room && (
-        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
-          <div className={styles.spectrumIcon}>
-            {VENUE_SVG()}
-          </div>
+        <div
+          className={styles.metadata}
+          data-automationid={`${moduleName}-room-details`}
+        >
+          <div className={styles.spectrumIcon}>{VENUE_SVG()}</div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.location.header")}</span>
+            <span className={styles.detailsHeader}>
+              {GetTranslation("alm.overview.session.location.header")}
+            </span>
             {isVC &&
               (resource.roomLocation
                 ? resource.roomLocation

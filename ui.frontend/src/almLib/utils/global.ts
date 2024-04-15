@@ -501,3 +501,10 @@ export function IsFlexibleWidth(): boolean {
 export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
+
+export function getTrimmedText(text:string, lengthToShow: number) {
+  if (text !== undefined && text.length > lengthToShow) {
+    return text.substring(0, lengthToShow) + '...';
+  }
+  return text;
+};

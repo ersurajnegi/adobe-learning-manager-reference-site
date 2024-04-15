@@ -790,6 +790,18 @@
   "alm.lo.products": "|||PRODUCT|||",
   "alm.lo.roles": "|||ROLE||| (Level)",
   "alm.keep.going": "Keep going!",
-  "alm.start.learning": "Start learning!"
+  "alm.start.learning": "Start learning!",
+  "effectiveness.heading.course": "||COURSE|| Effectiveness",
+  "effectiveness.heading.learningProgram": "||LEARNING_PATH|| ||EFFECTIVENESS||",
+  "effectiveness.missing.expl.course": "||EFFECTIVENESS|| of this ||COURSE|| has not yet been calculated due to lack of feedback from |||LEARNER||| or their managers.",
+  "effectiveness.missing.expl.learningProgram": "||EFFECTIVENESS|| of this ||LEARNING_PATH|| has not yet been calculated due to lack of feedback from |||LEARNER||| or their managers.",
+  "effectiveness.calculation.course": "How ||COURSE|| ||EFFECTIVENESS|| is calculated",
+  "effectiveness.calculation.learningProgram": "How ||LEARNING_PATH|| ||EFFECTIVENESS|| is calculated",
+  "effectiveness.desc.course": "||COURSE|| ||EFFECTIVENESS|| helps judge how successful the ||COURSE|| has been, what kind of feedback it has received and the overall rating by the right stake holders. ||COURSE|| ||EFFECTIVENESS|| is calculated after gathering the L1, L2, and L3 feedback and distributed as-",
+  "effectiveness.desc.learningProgram": "||LEARNING_PATH|| ||EFFECTIVENESS|| helps judge how successful the ||LEARNING_PATH|| has been, what kind of feedback it has received and the overall rating by the right stake holders. ||LEARNING_PATH|| ||EFFECTIVENESS|| is calculated after gathering the L1, L2, and L3 feedback and distributed as-",
+  "effectiveness.type.L1": "L1: Feedback from ||LEARNER||",
+  "effectiveness.type.L2": "L2: Scores from Quizzes",
+  "effectiveness.type.L3": "L3: Feedback from Manager",
+  "effectiveness.AllTypes": "L1, L2, and L3 Feedback can span from ||SKILL_LEVEL|| 0 (no feedback received) to 5 (Highest ||SKILL_LEVEL|| of feedback) Each kind of feedback has different |||SKILL_LEVEL|||, each ||SKILL_LEVEL|| has allotted weights."
 }
 

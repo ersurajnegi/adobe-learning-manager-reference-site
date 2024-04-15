@@ -102,6 +102,7 @@ export const CPE = "CPE";
 export const LMS = "LMS";
 export const EDIT = "edit";
 export const VIEW = "view";
+export const CONTINUE = "continue";
 export const GENERAL = "general";
 export const ADMIN_ASSIGN = "ADMIN_ASSIGN";
 export const LO_ENROLL = "LO_ENROLL";
@@ -119,7 +120,6 @@ export const ACTIVE = "Active";
 export const OTHER = "OTHER";
 export const CONSOLIDATED = "consolidated";
 export const INDIVIDUAL = "individual";
-
 export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =

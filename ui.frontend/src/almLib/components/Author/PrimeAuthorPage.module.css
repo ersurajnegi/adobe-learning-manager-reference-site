@@ -3,7 +3,7 @@
 .dashboard {
   min-height: 1000px;
   min-width: 1400px;
-  background: var(--prime-color-neutral-5) !important;
+  background: var(--prime-color-neutral-5);
   padding-top: 57px;
   font-family: var(--prime-font-family);
   display: flex;
@@ -40,7 +40,7 @@
 }
 
 .authorName {
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
   font-size: var(--prime-font-size-24);
   text-transform: capitalize;
 }

@@ -61,7 +61,7 @@ const PrimeAuthorPage = (props: any) => {
   const [view, setView] = useState(setInitialView());
 
   const showProgressBar = (training: PrimeLearningObject) => {
-    return training.enrollment ? true : false;
+    return !!training.enrollment;
   };
   const navigateToLOPage = (trainingId: string) => {
     alm.navigateToTrainingOverviewPage(trainingId);
@@ -144,7 +144,7 @@ const PrimeAuthorPage = (props: any) => {
     <Provider theme={lightTheme} colorScheme="light">
       <div className={styles.dashboard}>
         <div className={styles.authorBox}>
-          <div className={styles.back}>
+          <div className={styles.back} data-automationid="back-button">
             <button
               className={styles.btn}
               onClick={() => window.history.back()}
@@ -153,19 +153,27 @@ const PrimeAuthorPage = (props: any) => {
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>
-          <div className={styles.authorDetails}>
+          <div
+            className={styles.authorDetails}
+            data-automationid="author-details"
+          >
             <img className={styles.avatar} src={user.avatarUrl} alt="" />
           </div>
-          <div className={styles.about}>
+          <div className={styles.about} data-automationid="trainings-note">
             <span className={styles.trainingText}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span className={styles.authorName}>{user.name}</span>
+            <span className={styles.authorName} data-automation={user.name}>
+              {user.name}
+            </span>
           </div>
         </div>
         <div className={styles.catalogContainer}>
           <div className={styles.actionsContainer}>
-            <div className={styles.left}>
+            <div
+              className={styles.left}
+              data-automationid="total-trainings-by-author"
+            >
               {formatMessage(
                 { id: "alm.author.trainings" },
                 { x: totalTrainings }

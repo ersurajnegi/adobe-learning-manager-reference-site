@@ -195,6 +195,7 @@
         communityBoardsPath: "/community.html",
         communityBoardDetailsPath: "/community.html",
         badgesPath: "/badges.html",
+        authorPath: "/author.html",
         almCdnBaseUrl: "xxxxx",
         primeTileColors: {
           0: "#00000",
@@ -291,6 +292,11 @@
         window.location = url;
       };
 
+      const navigateToAuthorPage = (authorId) => {
+        let { authorPath } = getALMConfig();
+        let url = getUrl(authorPath, { author: authorId });
+        window.location = url;
+      };
       const navigateToCatalogPage = () => {
         let { catalogPath } = getALMConfig();
         window.location = catalogPath;
@@ -486,6 +492,7 @@
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
       window.ALM.navigateToBadgesPage = navigateToBadgesPage;
+      window.ALM.navigateToAuthorPage = navigateToAuthorPage;
       window.ALM.navigateToCatalogPage = navigateToCatalogPage;
       window.ALM.isPrimeUserLoggedIn = isPrimeUserLoggedIn;
       window.ALM.getAccessToken = getAccessToken;

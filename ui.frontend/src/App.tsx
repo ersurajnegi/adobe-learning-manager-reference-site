@@ -29,7 +29,6 @@ import {
   ALMNavigationBar,
   ALMFooter,
   PrlPreferenceSection,
-  ALMCompliance,
 } from "./almLib";
 
 import "./almLib/utils/global";

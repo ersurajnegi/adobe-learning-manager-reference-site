@@ -220,12 +220,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     updateBookMark(!isBookMarked, training.id);
   };
   const getBookMarkIcon = (
-    <span className={styles.bookMarkIcon}>
+    <span className={styles.bookMarkIcon} data-automationid="bookmark">
       {isBookMarked ? BOOKMARKED() : BOOKMARK()}
     </span>
   );
   const getBookMarkStatusText = (
-    <span className={styles.bookMarkText}>
+    <span className={styles.bookMarkText} data-automationid="bookmark-status">
       {isBookMarked
         ? GetTranslation("alm.text.saved")
         : GetTranslation("alm.text.save")}
@@ -234,10 +234,22 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isInstanceNotSelected = (
     <div>
-      <div className={styles.selectCiMsg}>
+      <div
+        className={styles.selectCiMsg}
+        data-automationid={GetTranslation(
+          `alm.training.flexlp.select.instance`,
+          true
+        )}
+      >
         {GetTranslation(`alm.training.flexlp.select.instance`, true)}
       </div>
-      <div className={styles.scrollToSelectMsg}>
+      <div
+        className={styles.scrollToSelectMsg}
+        data-automationid={GetTranslation(
+          `alm.training.flexlp.no.instance`,
+          true
+        )}
+      >
         {GetTranslation(`alm.training.flexlp.no.instance`, true)}
       </div>
     </div>
@@ -413,7 +425,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
-      <p className={`${styles.label} ${styles.centerAlign}`}>
+      <p
+        className={`${styles.label} ${styles.centerAlign}`}
+        data-automationid="seats-available"
+      >
         {formatMessage(
           {
             id: `alm.overview.seatsAvailable`,
@@ -425,13 +440,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       seatLimit &&
       seatsAvailable <= 0 && (
         <>
-          <p className={`${styles.errorText} ${styles.centerAlign}`}>
+          <p
+            className={`${styles.errorText} ${styles.centerAlign}`}
+            data-automationid="seats-unavailable"
+          >
             {formatMessage({
               id: `alm.overview.no.seats.available`,
             })}
           </p>
           {!isEnrollButtonDisabled && (
-            <p className={styles.centerAlign}>
+            <p className={styles.centerAlign} data-automationid="waitlisted">
               {formatMessage({
                 id: `alm.overview.to.be.waitlisted`,
               })}
@@ -446,7 +464,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const waitListText =
     enrollment && enrollment.state === WAITING ? (
-      <p className={`${styles.label} ${styles.centerAlign}`}>
+      <p
+        className={`${styles.label} ${styles.centerAlign}`}
+        data-automationid="waitlist-position"
+      >
         {formatMessage({
           id: `alm.overview.waitlist.position`,
         })}
@@ -458,7 +479,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const prerequisiteCompletionText = action === "start" &&
     !arePrerequisiteEnforcedAndCompleted(training) && (
-      <p className={`${styles.label} ${styles.centerAlign}`}>
+      <p
+        className={`${styles.label} ${styles.centerAlign}`}
+        data-automationid="complete-prerequisite-message"
+      >
         {formatMessage(
           {
             id: "alm.overview.complete.prerequisite.message",
@@ -1138,7 +1162,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const completionDeadlineContainer = completionDeadline ? (
     <>
-      <div className={styles.bodyHeader}>
+      <div
+        className={styles.bodyHeader}
+        data-automationid="completion-deadline"
+      >
         {GetTranslation(`alm.overview.completion.deadline`)}
       </div>
       <div className={styles.bodyText}>
@@ -1163,7 +1190,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const unenrollmentDeadlineContainer =
     unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll ? (
       <>
-        <div className={styles.bodyHeader}>
+        <div
+          className={styles.bodyHeader}
+          data-automationid="unenrollment-deadline"
+        >
           {formatMessage({
             id: "alm.overview.unenrollment.deadline",
             defaultMessage: "Unenrollment - ",
@@ -1847,6 +1877,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
+  const redirectToAuthorProfile = (authorId: string) => {
+    alm.navigateToAuthorPage(authorId);
+  };
   const showAuthorDetails = () => {
     return (
       showAuthors && (
@@ -1893,6 +1926,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   <a
                     className={styles.authorNames}
                     data-automationid="author-name"
+                    onClick={() => redirectToAuthorProfile(author.id)}
                   >
                     {author.name}
                   </a>
@@ -2101,7 +2135,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       ) : (
         <div className={styles.actionContainer}>
           {action === "registerInterest" && (
-            <button className={`almButton secondary ${styles.commonButton}`}>
+            <button
+              className={`almButton secondary ${styles.commonButton}`}
+              data-automationid="register-interest"
+            >
               {actionText}
             </button>
           )}
@@ -2110,6 +2147,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               className={`almButton primary ${styles.commonButton}`}
               onClick={handleEnrollment}
               disabled={isEnrollButtonDisabled || false}
+              data-automationid={actionText}
             >
               {actionText}
             </button>
@@ -2122,6 +2160,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 className={`almButton primary ${styles.commonButton}`}
                 onClick={() => playerHandler()}
                 disabled={isButtonDisabled()}
+                data-automationid={actionText}
               >
                 {actionText}
               </button>
@@ -2141,6 +2180,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   hasEnrollmentDeadlinePassed ||
                   (isTrainingFlexLP && courseIdList.length === 0)
                 }
+                data-automationid={actionText}
               >
                 {actionText}
               </button>
@@ -2154,10 +2194,14 @@ const PrimeTrainingPageMetaData: React.FC<{
               <button
                 className={`almButton secondary ${styles.commonButton}`}
                 disabled={true}
+                data-automationid={actionText}
               >
                 {actionText}
               </button>
-              <div className={styles.mangerPendingApprovalText}>
+              <div
+                className={styles.mangerPendingApprovalText}
+                data-automationid={actionText}
+              >
                 {formatMessage({
                   id: pendingApprovalMssgId(),
                 })}
@@ -2171,6 +2215,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               <button
                 className={`almButton secondary ${styles.commonButton}`}
                 disabled={true}
+                data-automationid={actionText}
               >
                 {actionText}
               </button>
@@ -2182,6 +2227,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton secondary ${styles.commonButton}`}
               disabled={true}
+              data-automationid={actionText}
             >
               {actionText}
             </button>
@@ -2198,6 +2244,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               className={`${styles.previewButton} almButton primary`}
               disabled={!areAllInstancesSelectedHandler()}
               onClick={previewHandler}
+              data-automationid="preview"
             >
               {formatMessage({
                 id: `alm.overview.button.preview`,
@@ -2211,6 +2258,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`${styles.previewButton} almButton primary`}
               onClick={toggle}
+              data-automationid="bookmark"
             >
               {getBookMarkIcon}
               {getBookMarkStatusText}

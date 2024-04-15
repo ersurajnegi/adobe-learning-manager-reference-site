@@ -1,30 +1,16 @@
 @import "../../styles/variables.css";
 
 .dashboard {
-  font-size: 14px;
-  font-weight: 400 !important;
-  font-style: normal;
-  margin: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 80px;
-  width: 100%;
   min-height: 1000px;
   min-width: 1400px;
-  overflow-x: auto;
-  box-sizing: inherit;
-  background: var(--prime-color-nc7) !important;
+  background: var(--prime-color-neutral-5) !important;
   padding-top: 57px;
   font-family: var(--prime-font-family);
+  display: flex;
 }
 
 .authorBox {
-  padding: 20px 200px;
-  width: 100%;
-  height: 200px;
-  box-sizing: inherit;
-  border-radius: 0;
-  background-color: var(--prime-author-color) !important;
+  margin: 57px 150px 0px 214px;
 }
 
 .profile {
@@ -33,45 +19,51 @@
   width: 1000px;
   margin: auto;
 }
-
+.authorDetails {
+  padding-top: 21px;
+  padding-bottom: 16px;
+}
 .avatar {
   vertical-align: middle;
   box-sizing: inherit;
-  width: 160px;
-  height: 160px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
-  border: 1px solid var(--prime-color-white);
 }
 
 .about {
   display: flex;
   flex-direction: column;
-  padding-top: 4px;
-  padding-left: 30px;
-  color: var(--prime-color-white);
-  flex-grow: 1;
-  word-break: break-word;
+  color: var(---prime-color-black);
+  width: 197px;
+  height: 51px;
 }
 
 .authorName {
-  font-weight: 600;
-  font-size: 20px;
+  font-weight: 700;
+  font-size: var(--prime-font-size-24);
   text-transform: capitalize;
 }
 
-.designation {
-  font-weight: var(--prime-font-weight-600);
+.trainingText {
+  font-weight: var(--prime-font-weight-400);
 }
 
 .catalogContainer {
-  color: var(--prime-color-nc3);
-  max-width: 1000px;
-  padding: 0;
-  margin: auto;
-  box-sizing: inherit;
-  display: block;
+  max-width: 925px;
+  margin: 57px 213px 0px 0px;
 }
-
+.loCard {
+  width: var(--prime-card-width);
+  padding: 0 10px;
+  height: var(--prime-card-height);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  border-radius: 4px;
+  background-color: var(--lxp-nc4);
+}
 .btn {
   font: inherit;
   margin: 0;
@@ -85,36 +77,24 @@
 }
 
 .left {
-  width: 62%;
   display: block;
-  box-sizing: border-box;
-  font-size: 100%;
+  font-size: var(--prime-font-size-16);
   float: left;
   padding-left: 10px;
-  margin-top: 10px;
+  font-weight: var(--prime-font-weight-700);
 }
 
 .back {
-  width: 62%;
-  float: left;
-  margin-top: 10px;
-  padding-left: 5px;
+  width: 120px;
+  height: 20px;
 }
 
 .right {
   box-sizing: inherit;
-  font-size: 100%;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-600);
   float: right;
   margin-right: 10px;
-}
-
-.viewButton {
-  margin-left: auto;
-  cursor: pointer;
-  height: 24px;
-  width: 24px;
-  overflow: hidden;
-  box-sizing: inherit;
 }
 
 .sort {
@@ -125,27 +105,19 @@
 }
 
 .toggle {
-  display: inline-block;
+  display: inline-flex;
   vertical-align: middle;
-  box-sizing: inherit;
-  width: 27px;
-  height: 27px;
-  cursor: pointer;
-  margin: 0;
-  transform: scale(0.8);
-  background: none;
-  padding-top: 8px;
 }
-
+.viewButton {
+  background: var(--prime-color-neutral-5);
+  border: var(--prime-color-neutral-5);
+  cursor: pointer;
+}
 .primeTrainingsCards {
   display: flex;
   flex-wrap: wrap;
-  align-self: self-start;
   list-style: none;
-  margin: 0;
   padding: 0;
-  width: 100%;
-  gap: 20px;
 }
 
 .primeTrainingsList {
@@ -177,9 +149,13 @@
 }
 
 .top {
-  padding-top: 40px;
+  padding-top: 16px;
 }
-
+.actionsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .picker {
   position: relative;
   float: left;

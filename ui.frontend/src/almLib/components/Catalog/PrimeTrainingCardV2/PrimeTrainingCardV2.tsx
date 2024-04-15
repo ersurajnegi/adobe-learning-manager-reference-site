@@ -101,6 +101,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
+  showActionButton?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
   enableAnnouncementRecoUGWLink?: boolean;
@@ -114,8 +115,8 @@ const PrimeTrainingCardV2: React.FC<{
   handleLoEnrollment: Function;
   updateLearningObject: Function;
   handleLoNameClick: Function;
-  handleActionClick: Function;
-  handlePlayerLaunch: Function;
+  handleActionClick?: Function;
+  handlePlayerLaunch?: Function;
 }> = ({
   widget,
   training,
@@ -126,6 +127,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills,
   showPRLInfo,
   showRating,
+  showActionButton = true,
   showRecommendedReason,
   showAuthorInfo,
   enableAnnouncementRecoUGWLink,
@@ -189,6 +191,9 @@ const PrimeTrainingCardV2: React.FC<{
   }, [enrollment]);
 
   const actionText = useMemo(() => {
+    if (!showActionButton) {
+      return "";
+    }
     if (isEnrollExtensionPresent && !enrollment) {
       return getActionTextForDisabledLinks(widget!);
     }
@@ -510,7 +515,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const getIconTemplate = () => {
-    if (actionText === GetTranslation("locard.explore") || actionText === "") {
+    if (
+      actionText === GetTranslation("locard.explore") ||
+      (actionText === "" && showActionButton)
+    ) {
       return null;
     }
     if (showEnrolledButton) {

@@ -407,8 +407,8 @@
   "alm.social.text.shareToSocial": "Share to Social",
   "alm.text.author": "Author",
   "alm.author.back.label": "Back",
-  "alm.author.trainings.note": "These are all the trainings available to you by {AuthorName}",
-  "alm.author.sortBy": "Sort By:",
+  "alm.author.trainings.note": "All |||COURSE||| / |||LEARNING_PATH||| / |||CERTIFICATION||| / |||JOB_AID||| by",
+  "alm.author.sortBy": "Sort By",
   "alm.author.trainings": "{x} Trainings",
   "alm.author.sort.recentlyPublished": "Recently Published",
   "alm.author.sort.nameAZ": "Name (A-Z)",
@@ -792,4 +792,3 @@
   "alm.keep.going": "Keep going!",
   "alm.start.learning": "Start learning!"
 }
-

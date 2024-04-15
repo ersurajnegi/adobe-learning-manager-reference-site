@@ -65,6 +65,7 @@ export interface PrimeConfig {
   homePath: string;
   catalogPath: string;
   trainingOverviewPath: string;
+  authorPath: string;
   communityPath: string;
   communityBoardsPath: string;
   communityBoardDetailsPath: string;
@@ -122,6 +123,7 @@ export interface ALM {
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
   navigateToBadgesPage: Function;
+  navigateToAuthorPage : Function;
   navigateToCatalogPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;

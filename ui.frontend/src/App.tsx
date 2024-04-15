@@ -29,6 +29,7 @@ import {
   ALMNavigationBar,
   ALMFooter,
   PrlPreferenceSection,
+  ALMCompliance,
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -36,6 +37,7 @@ import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
+import { PrimeAuthorPage } from "./almLib/components/Author";
 const App = (props: any) => {
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>
@@ -81,6 +83,9 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.footerContainer}>
             <ALMFooter />
+          </Portal>
+          <Portal selector={mountingPoints.authorContainer}>
+            <PrimeAuthorPage />
           </Portal>
           <Portal selector={mountingPoints.calendarWidgetContainer}>
             <CalendarWidget numCards={2} />

@@ -46,7 +46,6 @@
 .secondary:disabled {
   background: var(--prime-color-nc2);
   border-color: var(--prime-color-nc4);
-  color: var(--prime-color-white);
   cursor: not-allowed;
   font-family:'source-sans-pro'
 }

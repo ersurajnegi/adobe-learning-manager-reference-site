@@ -9,19 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ProgressBar } from "@adobe/react-spectrum";
+import { ProgressBar, StatusLight } from "@adobe/react-spectrum";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
-import Calendar from "@spectrum-icons/workflow/Calendar";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
-import Clock from "@spectrum-icons/workflow/Clock";
-import Link from "@spectrum-icons/workflow/Link";
-import Location from "@spectrum-icons/workflow/Location";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
-import Seat from "@spectrum-icons/workflow/Seat";
-import User from "@spectrum-icons/workflow/User";
 import Visibility from "@spectrum-icons/workflow/Visibility";
-import MovieCamera from "@spectrum-icons/workflow/MovieCamera";
-import RailBottom from "@spectrum-icons/workflow/RailBottom";
 import React, { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
@@ -78,6 +70,14 @@ import {
   QUIZ_SVG,
   SCORM_SVG,
   SOCIAL_CANCEL_SVG,
+  CALENDAR_SVG,
+  CLOCK_SVG,
+  INSTRUCTOR_SVG,
+  LINK_SVG,
+  VENUE_SVG,
+  MOVIE_CAMERA_SVG,
+  SEATS_SVG,
+  TRANSCRIPT_SVG,
   VIDEO_SVG,
   VIRTUAL_CLASSROOM_SVG,
   XLS_SVG,
@@ -330,7 +330,8 @@ const PrimeModuleItem: React.FC<{
     formatMessage,
     locale,
     showSessionTranscript,
-    isParentFlexLP
+    isParentFlexLP,
+    name
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -636,7 +637,8 @@ const PrimeModuleItem: React.FC<{
       default:
         return (
           <>
-            <span className={styles.fileSubmissionContainer}>
+            <span className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}
+                  data-automationid={`${name}-file-submission`}>
               {formatMessage({
                 id: "alm.overview.submissionPending.label",
                 defaultMessage: "Submission Pending",
@@ -658,7 +660,7 @@ const PrimeModuleItem: React.FC<{
     return (
       showUpload(hasSession) && (
         <span>
-          <button onClick={startFileUpload} className={styles.uploadButton}>
+          <button onClick={startFileUpload} className={`${styles.uploadButton} ${styles.link}`}>
             (
             {state === CHANGE
               ? formatMessage({
@@ -1008,6 +1010,7 @@ const PrimeModuleItem: React.FC<{
         className={`${styles.container} ${
           loResourceMandatory() ? styles.mandatoryModuleContainer : ``
         }`}
+        data-automationid={`${name}-module-container`}
       >
         <div
           className={`${styles.headerContainer} ${
@@ -1060,7 +1063,8 @@ const PrimeModuleItem: React.FC<{
                 ""
               )}
               {isModulePreviewAble && (
-                <span className={styles.previewable}>
+                <span className={`${styles.previewable} ${styles.link}`}
+                    data-automationid={`${name}-preview`}>
                   {formatMessage({
                     id: "alm.module.session.preview",
                     defaultMessage: "Preview",
@@ -1095,7 +1099,10 @@ const PrimeModuleItem: React.FC<{
                 )}
                 {!isUploading &&
                   showFileSubmission() &&
-                  getFileUploadSection(isClassroomOrVC, submissionState)}
+                  <>
+                  <StatusLight variant="neutral" UNSAFE_className={styles.statusLight}></StatusLight>
+                  {getFileUploadSection(isClassroomOrVC, submissionState)}
+                  </>}
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
                 {canPlay &&
@@ -1113,7 +1120,8 @@ const PrimeModuleItem: React.FC<{
             }
           </div>
         </div>
-        <div className={styles.wrapperContainer}>
+        <div className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
+          data-automationid={`${name}-session-details-container`}>
           {descriptionTextHTML}
           {sessionsTemplate}
         </div>
@@ -1131,7 +1139,7 @@ const getDescriptionTemplate = (
   isClassroomOrVC: boolean,
   isElearning: boolean,
   hasSessionDetails: boolean,
-  formatMessage: Function
+  formatMessage: Function,
 ) => {
   if (isElearning) {
     return "";
@@ -1147,7 +1155,7 @@ const getDescriptionTemplate = (
     );
   }
   return description ? (
-    <div className={styles.moduleDescription}>{description}</div>
+    <div className={styles.moduleDescription} title={description}>{description}</div>
   ) : (
     overview && (
       <div className={styles.moduleDescription}>{description || overview}</div>
@@ -1169,7 +1177,8 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
-  isParentFlexLP: boolean
+  isParentFlexLP: boolean,
+  moduleName: string
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1177,7 +1186,7 @@ const getSessionsTemplate = (
   const instructorNames = resource.instructorNames?.length
     ? resource.instructorNames.join(", ")
     : formatMessage(
-        { id: "alm.module.instructorName.NotAvailable" },
+        { id: "alm.notAvailable" },
         { defaultMessage: "Not Available" }
       );
 
@@ -1185,61 +1194,64 @@ const getSessionsTemplate = (
   const showSeatLimit = Boolean(resource.seatLimit);
   return (
     <div className={styles.metaDataContainer}>
-      <div className={styles.metadata}>
+      <div className={styles.metadata} data-automationid={`${moduleName}-date`}>
         <div className={styles.spectrumIcon}>
-          <Calendar aria-hidden="true" />
+          {CALENDAR_SVG()}
         </div>
         <div className={styles.details}>
-          <span>{timeInfo.dateText}</span>
-          <span>{timeInfo.timeText}</span>
+          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.date.header")}</span>
+          <span>{timeInfo.dateText} {timeInfo.timeText}</span>
         </div>
       </div>
-      <div className={styles.metadata}>
+      <div className={styles.metadata} data-automationid={`${moduleName}-duration`}>
         <div className={styles.spectrumIcon}>
-          <Clock aria-hidden="true" />
+          {CLOCK_SVG()}
         </div>
         <div className={styles.details}>
-          {formatMessage({ id: "alm.overview.duration" }, { 0: durationText })}
+          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.total.duration")}</span>
+          {durationText}
         </div>
       </div>
       {showSeatLimit && (
-        <div className={styles.metadata}>
+        <div className={styles.metadata} data-automationid={`${moduleName}-seat-limit`}>
           <div className={styles.spectrumIcon}>
-            <Seat aria-hidden="true" />
+            {SEATS_SVG()}
           </div>
           <div className={styles.details}>
-            {formatMessage(
-              { id: "alm.overview.seat.limit" },
-              { 0: resource.seatLimit }
-            )}
+            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.seat.limit.header")}</span>
+            {resource.seatLimit}
           </div>
         </div>
       )}
       {!showSeatLimit && isClassroomOrVC && (
-        <div className={styles.metadata}>
+        <div className={styles.metadata} data-automationid={`${moduleName}-seat-limit`}>
           <div className={styles.spectrumIcon}>
-            <Seat aria-hidden="true" />
+            {SEATS_SVG()}
           </div>
           <div className={styles.details}>
+            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.seat.limit.header")}</span>
             {GetTranslation("alm.overview.no.seat.limit", true)}
           </div>
         </div>
       )}
-      <div className={styles.metadata}>
+      <div className={styles.metadata} data-automationid={`${moduleName}-instructor`}>
         <div className={styles.spectrumIcon}>
-          <User aria-hidden="true" />
+          {INSTRUCTOR_SVG()}
         </div>
-        <div className={styles.details}>{instructorNames}</div>
+        <div className={styles.details}>
+          <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.instructor.header")}</span>
+          {instructorNames}</div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>
-              <div className={styles.metadata}>
+              <div className={styles.metadata} data-automationid={`${moduleName}-recordings`}>
                 <div className={styles.spectrumIcon}>
-                  <MovieCamera aria-hidden="true" />
+                  {MOVIE_CAMERA_SVG()}
                 </div>
-                <div className={styles.sessionRecordingInfo}>
+                <div className={styles.details}>
+                  <span className={styles.detailsHeader}>{GetTranslation("alm.overview.vc.sessionRecordingInfo")}</span>
                   <span>
                     {formatMessage({
                       id: "alm.overview.vc.sessionRecordingInfo",
@@ -1252,7 +1264,7 @@ const getSessionsTemplate = (
                         <>
                           <span>
                             <a
-                              className={styles.details}
+                              className={styles.link}
                               href={sessionRecordingInfo.url}
                               target="_blank"
                               rel="noreferrer"
@@ -1275,11 +1287,12 @@ const getSessionsTemplate = (
                 </div>
               </div>
               {showSessionTranscript() && (
-                <div className={styles.metadata}>
+                <div className={styles.metadata} data-automationid={`${moduleName}-transcript`}>
                   <div className={styles.spectrumIcon}>
-                    <RailBottom aria-hidden="true" />
+                    {TRANSCRIPT_SVG()}
                   </div>
-                  <div className={styles.sessionRecordingInfo}>
+                  <div className={styles.details}>
+                    <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.transcript.header")}</span>
                     <span>
                       {formatMessage({
                         id: "alm.overview.vc.sessionRecordingInfoTranscripts",
@@ -1291,6 +1304,7 @@ const getSessionsTemplate = (
                         sessionRecordingInfo.transcriptUrl && (
                           <span>
                             <a
+                              className={styles.link}
                               href={sessionRecordingInfo.transcriptUrl}
                               download
                               target={
@@ -1298,7 +1312,6 @@ const getSessionsTemplate = (
                                   ? ""
                                   : "_blank"
                               }
-                              className={styles.details}
                               rel="noreferrer"
                             >
                               {GetTranslationReplaced(
@@ -1315,36 +1328,41 @@ const getSessionsTemplate = (
               )}
             </>
           )}
-          <div className={styles.metadata}>
+          <div className={styles.metadata} data-automationid={`${moduleName}-vc-link-container`}>
             <div className={styles.spectrumIcon}>
-              <Link aria-hidden="true" />
+              {LINK_SVG()}
             </div>
-            <a
-              className={styles.details}
-              href={resource.location}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {GetTranslation("alm.overview.vc.url", true)}
-            </a>
+              <div className={styles.details}>
+              <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.vc.link.header",true)}</span>
+                <a
+                  className={styles.link}
+                  href={resource.location}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {GetTranslation("alm.overview.vc.url", true)}
+                </a>
+              </div>
+
           </div>
         </>
       )}
       {resource.room && (
-        <div className={styles.metadata}>
+        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
           <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
+            {VENUE_SVG()}
           </div>
-          <div className={styles.roomDetails}>
-            <div className={styles.details}>{resource.room.roomName}</div>
-            <div title={resource.room.roomInfo} className={styles.details}>
+          <div className={styles.details}>
+            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.location.header")}</span>
+            <span className={styles.roomName}>{resource.room.roomName}</span>
+            <span className={styles.roomInfo} title={resource.room.roomInfo}>
               {resource.room.roomInfo}
-            </div>
-            <div className={styles.details}>{resource.room.city}</div>
+            </span>
+            <span className={styles.city}>{resource.room.city}</span>
             {resource.room.url && (
-              <div className={styles.details}>
+              <span className={styles.roomUrl}>
                 <a
-                  className={styles.roomUrl}
+                  className={styles.link}
                   href={resource.room.url}
                   target="_blank"
                 >
@@ -1353,30 +1371,30 @@ const getSessionsTemplate = (
                     defaultMessage: "Location Details",
                   })}
                 </a>
-              </div>
+              </span>
             )}
           </div>
         </div>
       )}
       {!resource.room && (
-        <div className={styles.metadata}>
+        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
           <div className={styles.spectrumIcon}>
-            <Location aria-hidden="true" />
+            {VENUE_SVG()}
           </div>
           <div className={styles.details}>
-            {" "}
+            <span className={styles.detailsHeader}>{GetTranslation("alm.overview.session.location.header")}</span>
             {isVC &&
               (resource.roomLocation
                 ? resource.roomLocation
                 : formatMessage(
-                    { id: "alm.module.instructorName.NotAvailable" },
+                    { id: "alm.notAvailable" },
                     { defaultMessage: "Not Available" }
                   ))}
             {!isVC &&
               (resource.location
                 ? resource.location
                 : formatMessage(
-                    { id: "alm.module.instructorName.NotAvailable" },
+                    { id: "alm.notAvailable" },
                     { defaultMessage: "Not Available" }
                   ))}
           </div>
@@ -1401,6 +1419,7 @@ const getTimeInfo = (
   ) {
     dateText = GetFormattedDate(dateStart, locale);
   } else {
+    // navya - date format not correct
     let startDate = GetFormattedDate(dateStart, locale);
     let endDate = GetFormattedDate(completionDeadline, locale);
     dateText = formatMessage(

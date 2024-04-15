@@ -99,7 +99,7 @@ governing permissions and limitations under the License.
   .exploreBoxExplore{
     font-family: var(--prime-font-family);
     font-size: var(--prime-font-size-12);
-    font-weight: 700;
+    font-weight: var(--prime-font-weight-700);
     line-height: 16px;
     text-align: center;
     color: var(--prime-color-link);
@@ -209,7 +209,7 @@ governing permissions and limitations under the License.
   .emptyCardExplore{
     font-family: var(--prime-font-family);
     font-size: var(--prime-font-size-12);
-    font-weight: 700;
+    font-weight: var(--prime-font-weight-700);
     color: var(--prime-color-link);
     border: 0;
     background: none;

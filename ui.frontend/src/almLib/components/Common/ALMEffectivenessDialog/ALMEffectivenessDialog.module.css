@@ -65,8 +65,3 @@ governing permissions and limitations under the License.
 .effectivenessDialog h2 {
   color: var(--prime-color-body);
 }
-
-.progressBar div[class$="spectrum-BarLoader-fill"] {
-  background: var(--prime-color-primary);
-  height: 100%;
-}

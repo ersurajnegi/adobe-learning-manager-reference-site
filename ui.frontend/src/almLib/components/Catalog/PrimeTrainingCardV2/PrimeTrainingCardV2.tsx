@@ -421,31 +421,36 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
+      const skill = skillNames ? skillNames.split(",")[0] : "";
       return getSkillsOrPRLElement(
         SKILL_SVG(),
-        "primelxp-skill",
-        skillNames ? skillNames.split(",")[0] : ""
+        `primelxp-skill-${skill}`,
+        skill
       );
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        return getSkillsOrPRLElement(
-          SKILL_SVG(),
-          "primelxp-skill",
+        const skill =
           widget?.type === WidgetTypeNew.DISCOVERY_RECO
             ? recommendationListById.get(firstParameterId)?.name
-            : skillNames && skillNames.split(",")[0]
+            : skillNames && skillNames.split(",")[0];
+
+        return getSkillsOrPRLElement(
+          SKILL_SVG(),
+          `primelxp-skill-${skill}`,
+          skill
         );
       }
       if (recommendationList.size == 0) {
         return "";
       }
+      const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(
         HEART_IN_CIRCLE(),
-        "primelxp-prl",
-        recommendationListById.get(firstParameterId)?.name
+        `primelxp-skill-${skill}`,
+        skill
       );
     }
     return null;
@@ -496,7 +501,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="loader"
-        data-automationid="loader"
+        data-automationid={`${name}-loader`}
         className={`${styles.loader} ${className}`}
       ></span>
     );
@@ -506,7 +511,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="enrolled"
-        data-automationid="enrolled"
+        data-automationid={`${name}-enrolled`}
         className={`${styles.actionIcon} ${
           showEnrolledButton ? styles.enrolled : ""
         }`}
@@ -519,7 +524,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="errorIcon"
-        data-automationid="errorIcon"
+        data-automationid={`${name}-errorIcon`}
         className={`${styles.actionIcon} ${styles.errorIcon}`}
         title={message}
         aria-label={message}
@@ -545,7 +550,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <button
         id="enroll"
-        data-automationid="enroll"
+        data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
         className={`${styles.actionIcon} ${
           loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
@@ -706,7 +711,7 @@ const PrimeTrainingCardV2: React.FC<{
               className={`${styles.duration} ${
                 showProgressBar ? styles.enrolled : ""
               }`}
-              data-automationid="primelxp-duration"
+              data-automationid={`${name}-duration`}
             >
               {convertSecondsToTimeText(training.duration)}
             </div>
@@ -715,7 +720,7 @@ const PrimeTrainingCardV2: React.FC<{
                 showValueLabel={false}
                 value={enrollment.progressPercent}
                 UNSAFE_className={styles.progressBar}
-                data-automationid="primelxp-progressBar"
+                data-automationid={`${name}-progressBar`}
               />
             )}
           </div>
@@ -742,7 +747,7 @@ const PrimeTrainingCardV2: React.FC<{
               <p
                 className={styles.dateText}
                 id={dueDateorPublishedDate.id}
-                data-automationid={dueDateorPublishedDate.id}
+                data-automationid={`${name}-${dueDateorPublishedDate.id}`}
               >
                 {formatMessage({ id: dueDateorPublishedDate.translationKey })}
                 <span>{dueDateorPublishedDate.value}</span>
@@ -772,7 +777,7 @@ const PrimeTrainingCardV2: React.FC<{
               id="title"
               href="javascript:void(0)"
               className={styles.title}
-              data-automationid="title"
+              data-automationid={`${name}-title`}
               onClick={loNameClickHandler}
             >
               {name}
@@ -789,7 +794,8 @@ const PrimeTrainingCardV2: React.FC<{
                         : ""
                     }`}
                     onClick={removeBookmarkHandler}
-                    data-automationid="unSave"
+                    data-automationid={`${name}-unsave`}
+                    aria-label={GetTranslation("text.unsave")}
                   >
                     {BOOKMARKED()}
                   </button>
@@ -801,7 +807,8 @@ const PrimeTrainingCardV2: React.FC<{
                         : ""
                     }`}
                     onClick={() => addBookmarkHandler(false)}
-                    data-automationid="save"
+                    data-automationid={`${name}-save`}
+                    aria-label={GetTranslation("text.save")}
                   >
                     {BOOKMARK()}
                   </button>
@@ -841,7 +848,9 @@ const PrimeTrainingCardV2: React.FC<{
                   actionClickHandler(event)
                 }
                 data-automationid={
-                  widget?.type === WidgetTypeNew.MYLEARNING ? CONTINUE : VIEW
+                  widget?.type === WidgetTypeNew.MYLEARNING
+                    ? `${name}-${CONTINUE}`
+                    : `${name}-${VIEW}`
                 }
               >
                 {actionText}
@@ -851,7 +860,7 @@ const PrimeTrainingCardV2: React.FC<{
               <button
                 className={styles.actionDontRecommend}
                 onClick={blockLORecommendationHandler}
-                data-automationid="dontRecommend"
+                data-automationid={`${name}-dontRecommend`}
               >
                 <Cancel />
               </button>

@@ -363,7 +363,7 @@
   "alm.text.done": "Done",
   "alm.text.page": "Page {{x}}",
   "alm.text.courseMetadata": "||COURSE|| Metadata",
-  "alm.text.moduleName": "||MODULE|| Name: ",
+  "alm.text.moduleName": "<b>||MODULE|| Name: </b>",
   "alm.text.moduleList": "||MODULE|| list",
   "alm.text.clickToEdit": "click to edit",
   "alm.text.autoInstance": "Auto ||INSTANCE||",

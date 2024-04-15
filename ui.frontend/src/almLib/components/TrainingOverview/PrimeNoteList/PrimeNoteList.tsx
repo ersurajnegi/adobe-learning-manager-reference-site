@@ -1,4 +1,9 @@
-import { PrimeLearningObject, PrimeLearningObjectInstance, PrimeLearningObjectResource, PrimeNote } from "../../../models/PrimeModels";
+import {
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectResource,
+  PrimeNote,
+} from "../../../models/PrimeModels";
 import styles from "./PrimeNoteList.module.css";
 import { PrimeNoteItem } from "../PrimeNoteItem";
 
@@ -19,14 +24,21 @@ const PrimeNoteList: React.FC<{
   ) => Promise<void | undefined>;
   launchPlayerHandler: Function;
 }> = (props) => {
-  const { training, trainingInstance, notes, updateNote, deleteNote, launchPlayerHandler } =
-    props;
+  const {
+    training,
+    trainingInstance,
+    notes,
+    updateNote,
+    deleteNote,
+    launchPlayerHandler,
+  } = props;
 
   return (
     <div>
-        <div className={styles.moduleNotesContainer}>
-          <div className={styles.noteItemList}>
-            {notes.map((note, id) => (
+      <div className={styles.moduleNotesContainer}>
+        <div className={styles.noteItemList}>
+          {notes.map((note, id) => (
+            <>
               <PrimeNoteItem
                 training={training}
                 trainingInstance={trainingInstance}
@@ -36,9 +48,13 @@ const PrimeNoteList: React.FC<{
                 deleteNote={deleteNote}
                 launchPlayerHandler={launchPlayerHandler}
               ></PrimeNoteItem>
-            ))}
-          </div>
+              {id !== notes.length - 1 && (
+                <hr className={styles.notesItemSeparator} />
+              )}
+            </>
+          ))}
         </div>
+      </div>
     </div>
   );
 };

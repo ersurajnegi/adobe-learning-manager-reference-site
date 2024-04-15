@@ -325,9 +325,16 @@ const PrimeCourseOverview: React.FC<{
                 </div>
                 {notesByModuleName.map((item: INotesbyModuleName) => (
                   <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div className={styles.moduleContainer}>
+                    <div
+                      className={styles.moduleContainer}
+                      data-automationid={`${item.moduleName}`}
+                    >
                       <p className={styles.moduleName}>
-                        {GetTranslation("alm.text.moduleName", true)}
+                        <span
+                          dangerouslySetInnerHTML={{
+                            __html: GetTranslation("alm.text.moduleName", true),
+                          }}
+                        />
                         {item.moduleName}
                       </p>
                     </div>
@@ -347,6 +354,9 @@ const PrimeCourseOverview: React.FC<{
                 {GetTranslation("alm.text.noNotes")}
               </div>
             )}
+            <div className={styles.notesNotPresent}>
+              {GetTranslation("alm.text.noNotes")}
+            </div>
           </Item>
         )}
       </TabPanels>

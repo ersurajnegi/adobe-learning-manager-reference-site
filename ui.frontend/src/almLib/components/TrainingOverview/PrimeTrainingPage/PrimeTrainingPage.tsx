@@ -451,7 +451,7 @@ const PrimeTrainingPage = (props: any) => {
               </div>
             </div>
             {getCompletionDateSection()}
-            <div>
+            <div className={styles.proofUploadButton}>
               <div className={styles.uploadContainerHeading}></div>
               <button
                 onClick={startFileUpload}
@@ -517,7 +517,7 @@ const PrimeTrainingPage = (props: any) => {
   const getUploadFileSection = () => {
     // navya - need to check - max filename length to show
     return (
-      <span className={styles.fileUploadContainer}>
+      <span>
         <span
           className={styles.fileUpload}
           data-automationid={`${name}-certificate-upload-section`}
@@ -710,13 +710,24 @@ const PrimeTrainingPage = (props: any) => {
       case REJECTED:
         return (
           <>
-            {GetTranslation("alm.overview.certUploadNote")}{" "}
+            <span
+              dangerouslySetInnerHTML={{
+                __html: GetTranslation("alm.overview.certUploadNote"),
+              }}
+            />{" "}
             {GetTranslation("alm.overview.certUploadSupportedFormats")}
           </>
         );
       case PENDING_APPROVAL:
       case COMPLETED:
-        return <>{GetTranslation("alm.overview.certUploadNote")}</>;
+        return (
+          <span
+            className={styles.certUploadNoteText}
+            dangerouslySetInnerHTML={{
+              __html: GetTranslation("alm.overview.certUploadNote"),
+            }}
+          />
+        );
       default:
         return "";
     }
@@ -858,13 +869,15 @@ const PrimeTrainingPage = (props: any) => {
                     </div>
                   )}
                   {!isUploading && (
-                    <div className={styles.fileSubmissionContainer}>
-                      {getCertUploadSection(enrollment.state)}
+                    <div>
+                      <div className={styles.fileSubmissionContainer}>
+                        {getCertUploadSection(enrollment.state)}
+                      </div>
+                      <div className={styles.fileUploadNote}>
+                        {getFileUploadNote(enrollment.state)}
+                      </div>
                     </div>
                   )}
-                  <div className={styles.fileUploadNote}>
-                    {getFileUploadNote(enrollment.state)}
-                  </div>
                 </>
               )}
 

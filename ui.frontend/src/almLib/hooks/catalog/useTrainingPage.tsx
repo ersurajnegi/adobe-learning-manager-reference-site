@@ -802,16 +802,20 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const updateCertificationProofUrl = useCallback(
-    async (fileUrl: string, loId: string, loInstanceId: string) => {
+    async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted="") => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
+
+      const fileAttributes = {
+        url: fileUrl,
+        ...(dateCompleted && { dateCompleted: dateCompleted })
+      };
+
       const body = {
         data: {
           id: loInstanceId + "_" + userId,
           type: "learningObjectInstanceEnrollment",
-          attributes: {
-            url: fileUrl,
-          },
+          attributes: fileAttributes,
         },
       };
 

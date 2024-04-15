@@ -28,6 +28,8 @@ import {
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce } from "../../../utils/catalog";
+import { GetTranslationReplaced } from "../../../utils/translationService";
+import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -108,6 +110,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const loClickHandler = debounce(onClickHandler);
 
   let statusText = "";
+  let showCompletionMark=false;
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
     if (state === "STARTED") {
@@ -116,12 +119,25 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         defaultMessage: "In Progress",
       });
     } else if (state === COMPLETED) {
+      showCompletionMark=true;
       statusText = formatMessage({
         id: "alm.overview.label.completed",
         defaultMessage: "Completed",
       });
     }
   }
+
+  const showStatus=()=>{
+    return (
+      <div className={styles.status} data-automationid={`${name}-status`}>
+        {showCompletionMark && <p className={styles.trainingCompleted}>
+          <CheckmarkCircle aria-hidden="true" />
+        </p>
+        }
+        {statusText}
+      </div>);
+  }
+
   return (
     <div
       className={`${styles.headerContainer} ${
@@ -147,7 +163,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : training.duration ? (
             <>
               <div className={styles.metadata__separator}></div>
-              <div>{calculateSecondsToTime(training.duration)}</div>
+              <div>{GetTranslationReplaced(
+                "text.durationLabel",
+                calculateSecondsToTime(training.duration)
+              )}</div>
             </>
           ) : (
             ""
@@ -176,12 +195,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
         {isFlexible ? (
           <>
-            {statusText && isParentLOEnrolled && (
-              <div className={styles.status}>{statusText}</div>
-            )}
+            {statusText && isParentLOEnrolled && showStatus()}
           </>
         ) : (
-          <>{statusText && <div className={styles.status}>{statusText}</div>}</>
+          <>{statusText && showStatus()}</>
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>

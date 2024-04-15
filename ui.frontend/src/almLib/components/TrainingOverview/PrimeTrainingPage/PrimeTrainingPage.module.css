@@ -12,11 +12,14 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .left {
-  width: calc(100% - 256px);
-  padding-right: 80px;
+  width: 100%;
+  margin-right: 50px;
   padding-bottom: 30px;
   float: left;
   background-color: var(--prime-color-neutral-5);
+  gap: 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 .right {
@@ -86,9 +89,40 @@ img {
 .duration {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-nc3);
-  margin-bottom: 10px;
-  display: block;
+  display: flex;
+  align-items: center;
 }
+
+.durationIcon{
+  display: flex;
+  padding-right: 5px;
+}
+
+.durationIcon svg{
+  fill:var(--prime-icon-color);
+  width: 20px;
+  height: 20px;
+}
+
+.durationText{
+  color:var(--prime-color-neutral-1);
+}
+
+.mandatoryModule {
+  background-size: contain;
+  border-radius: 30px;
+  margin-top: 5px;
+  margin-left: 3px;
+  line-height: 40%;
+  background-color: var(--prime-color-white);
+}
+
+.mandatoryModule svg {
+  fill: var(--prime-error-color);
+  width: 10px;
+  height: 10px;
+}
+
 .pageContainer {
   display: flex;
   max-width: var(--prime-container-max-width-desktop);
@@ -120,7 +154,7 @@ img {
     flex-direction: column;
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
-    background-color: #efefef;
+    background-color: var(--prime-color-neutral-3);
   }
   .trainingOverviewContainer {
     border: none;
@@ -139,75 +173,117 @@ img {
   max-width: 100%;
   border: 1px solid var(--prime-color-nc4);
   clear: both;
-  text-align: left !important;
   list-style: none;
   padding: 0;
   display: flex;
   flex-direction: column;
   margin-top: 20px;
   margin-bottom: 30px;
-  border-left: 5px solid orange;
-  background-color: #fff;
+  border-left: 5px solid var(--prime-progress-color);
+  background-color: var(--prime-color-white);
 }
 
 .externalCertUploadMessage {
   padding: 10px;
+  background-color: var(--prime-color-neutral-4);
+}
+
+.uploadFileSubmission {
+  height: 38px;
+  opacity: 0;
+}
+
+.uploadFileSubmission button{
+  display: none;
+}
+
+.fileSubmissionLabel{
+  position: absolute;
+  padding: 6px 0px 6px 15px;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 38px;
+  font-weight: 400;
+  color: var(--prime-color-neutral-1);
+  background-color: var(--prime-color-neutral-4);
+  border: 1px solid var(--prime-color-neutral-2);
+  border-radius: 100px;
+}
+
+
+.fileSubmissionLabel span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 75%;
+  display: inline-block;
+}
+
+.fileSubmissionLabel::after {
+  position: absolute;
+  width: 15%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  color: var(--prime-color-body);
+  content: "Browse";
+  background-color: var(--prime-color-neutral-4);
+  border-left: inherit;
+  border-radius: 0 100px 100px 0;
+}
+
+.uploadButton{
+  flex:1;
+}
+
+.uploadSectionDivider {
+  height: 1px;
+  background-color:  var(--prime-color-neutral-3);
+}
+
+.fileUploadContainer {
+  display: flex;
+  gap: 16px;
+}
+
+.fileUpload {
+  position: relative;
+  width: 80%;
 }
 
 .fileSubmissionContainer {
   text-transform: none;
-  font-weight: 700;
-  margin-left: 15px;
-  margin-bottom: 10px;
-}
-
-.awaitingApproval {
-  color: #e6a000;
+  font-weight: var(--prime-font-weight-700);
+  gap: 11px;
+  display: flex;
+  flex-direction: column;
 }
 
 .submissionLink {
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
   text-decoration: none;
   margin-left: 5px;
 }
 
+.awaitingApproval{
+  display: flex;
+  flex-direction: column;
+  gap:11px;
+}
+
 .fileUploadNote {
-  margin-top: 20px;
-  margin-bottom: 30px;
-  margin-left: 15px;
+  font-size: var(--prime-font-size-12);
+  color:var(--prime-color-neutral-1);
+  padding-bottom: 24px;
 }
 
 .fileApproved {
   color: #0f870f;
-}
-
-.uploadUpperSeperator,
-.uploadLowerSeperator {
-  margin-top: 20px;
-  margin-bottom: 20px;
-  border: 2px solid var(--prime-color-nc2);
-}
-
-.uploadLowerSeperator {
-  border: 1px solid var(--prime-color-nc2);
-}
-
-.uploadFileSubmission {
-  display: none;
-}
-
-.uploadButton {
-  background: none;
-  border: none;
-  padding-bottom: 12px;
-  font-size: 13px;
-  color: var(--prime-color-primary);
-  font-weight: 750;
-}
-
-.uploadButton:hover {
-  border: none;
-  cursor: pointer;
 }
 
 .primeStatusSvg {
@@ -221,6 +297,7 @@ img {
   width: 100%;
   background-color: var(--prime-color-neutral-5);
   min-height: 850px;
+  font-family: var(--prime-font-family);
 }
 
 .info {

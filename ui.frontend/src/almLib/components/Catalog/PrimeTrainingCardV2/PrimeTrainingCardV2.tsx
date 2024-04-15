@@ -49,12 +49,9 @@ import {
   Widget,
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
-import {
-  GetCatalogGroupFilterLink,
-  SendLinkEvent,
-} from "../../../utils/widgets/base/EventHandlingBase";
+import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { handleLinkClick } from "../../../utils/widgets/utils";
-import { CPENEW, JOBAID } from "../../../utils/constants";
+import { CONTINUE, CPENEW, JOBAID, VIEW } from "../../../utils/constants";
 import {
   InvocationType,
   getExtension,
@@ -70,6 +67,7 @@ import {
 } from "./PrimeTrainingCardV2.helper";
 import { getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
+import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -112,9 +110,9 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
-  handleLoEnrollment: Function;
-  updateLearningObject: Function;
-  handleLoNameClick: Function;
+  handleLoEnrollment?: Function;
+  updateLearningObject?: Function;
+  handleLoNameClick?: Function;
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
 }> = ({
@@ -157,6 +155,9 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState("");
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
+
+  const [showEffectivenessDialog, setShowEffectivenessDialog] =
+    useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
 
@@ -209,7 +210,7 @@ const PrimeTrainingCardV2: React.FC<{
       : canStart(training, isEnrollExtensionPresent, account)
       ? GetTranslation("locard.start")
       : getActionTextForDisabledLinks(widget!);
-  }, [enrollment, widget]);
+  }, [training, enrollment, widget]);
 
   useEffect(() => {
     if (
@@ -305,20 +306,37 @@ const PrimeTrainingCardV2: React.FC<{
     };
   }, []);
 
+  const getNotRatedTemplate = (handleClick = false) => {
+    return (
+      <>
+        <span
+          className={styles.notRatedContainer}
+          aria-label={GetTranslation("text.notRated")}
+          onClick={() => handleClick && toggleEffectivenessDialog()}
+        >
+          {/*  this icons will be changed once confirmed from UX side */}
+          <Asterisk />
+          {GetTranslation("text.nr")}
+        </span>
+      </>
+    );
+  };
+  const getEffectivenessIndexTemplate = () => {
+    const effectivenessIndex = training.effectivenessIndex;
+    if (effectivenessIndex === 0) {
+      return getNotRatedTemplate(true);
+    }
+    return (
+      <div className={styles.ratingsContainer}>
+        <span className={styles.rating}>{effectivenessIndex}</span>
+      </div>
+    );
+  };
+
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount == 0) {
-      return (
-        <>
-          <span
-            className={styles.notRatedContainer}
-            aria-label={GetTranslation("text.notRated")}
-          >
-            <Asterisk />
-            {GetTranslation("text.nr")}
-          </span>
-        </>
-      );
+      return getNotRatedTemplate();
     }
     const ratingsCount = rating.ratingsCount;
     const avgRating = rating.averageRating;
@@ -406,31 +424,36 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
+      const skill = skillNames ? skillNames.split(",")[0] : "";
       return getSkillsOrPRLElement(
         SKILL_SVG(),
-        "primelxp-skill",
-        skillNames ? skillNames.split(",")[0] : ""
+        `primelxp-skill-${skill}`,
+        skill
       );
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        return getSkillsOrPRLElement(
-          SKILL_SVG(),
-          "primelxp-skill",
+        const skill =
           widget?.type === WidgetTypeNew.DISCOVERY_RECO
             ? recommendationListById.get(firstParameterId)?.name
-            : skillNames && skillNames.split(",")[0]
+            : skillNames && skillNames.split(",")[0];
+
+        return getSkillsOrPRLElement(
+          SKILL_SVG(),
+          `primelxp-skill-${skill}`,
+          skill
         );
       }
       if (recommendationList.size == 0) {
         return "";
       }
+      const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(
         HEART_IN_CIRCLE(),
-        "primelxp-prl",
-        recommendationListById.get(firstParameterId)?.name
+        `primelxp-skill-${skill}`,
+        skill
       );
     }
     return null;
@@ -481,7 +504,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="loader"
-        data-automationid="loader"
+        data-automationid={`${name}-loader`}
         className={`${styles.loader} ${className}`}
       ></span>
     );
@@ -491,7 +514,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="enrolled"
-        data-automationid="enrolled"
+        data-automationid={`${name}-enrolled`}
         className={`${styles.actionIcon} ${
           showEnrolledButton ? styles.enrolled : ""
         }`}
@@ -504,7 +527,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <span
         id="errorIcon"
-        data-automationid="errorIcon"
+        data-automationid={`${name}-errorIcon`}
         className={`${styles.actionIcon} ${styles.errorIcon}`}
         title={message}
         aria-label={message}
@@ -533,7 +556,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <button
         id="enroll"
-        data-automationid="enroll"
+        data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
         className={`${styles.actionIcon} ${
           loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
@@ -673,207 +696,232 @@ const PrimeTrainingCardV2: React.FC<{
   const authorName = training.authorNames?.length
     ? training.authorNames[0]
     : "";
+
+  const toggleEffectivenessDialog = () => {
+    setShowEffectivenessDialog((value) => !value);
+  };
   return (
-    <div className={styles.card}>
-      <div
-        className={`${styles.upper} ${undoContainerType ? styles.hidden : ""}`}
-        aria-hidden={undoContainerType ? true : false}
-      >
-        <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-          {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
-          {!enrollment && getIconTemplate()}
-          {showEnrolledButton && getEnrolledIconTemplate()}
-          <div
-            className={`${styles.duration} ${
-              showProgressBar ? styles.enrolled : ""
-            }`}
-            data-automationid="primelxp-duration"
-          >
-            {convertSecondsToTimeText(training.duration)}
-          </div>
-          {showProgressBar && (
-            <ProgressBar
-              showValueLabel={false}
-              value={enrollment.progressPercent}
-              UNSAFE_className={styles.progressBar}
-              data-automationid="primelxp-progressBar"
-            />
-          )}
-        </div>
-        <div className={styles.imageFlipContainer}>
-          {/* Matching Parameters starts */}
-          {showPRLInfo && getMatchingParametersTemplate()}
-          {!enrollment && getIconTemplate()}
-          {showEnrolledButton && getEnrolledIconTemplate()}
-          {/* Matching Parameters ends */}
-
-          {/* Description Starts */}
-          <p
-            className={`${styles.description} ${
-              showPRLInfo ? styles.descriptionWithParams : ""
-            }`}
-          >
-            {/* ${styles.descriptionWithParam */}
-            {description}
-          </p>
-          {/* Description Ends */}
-
-          {/* Due/Published Date Starts */}
-          {dueDateorPublishedDate.translationKey && (
-            <p
-              className={styles.dateText}
-              id={dueDateorPublishedDate.id}
-              data-automationid={dueDateorPublishedDate.id}
+    <>
+      <div className={styles.card}>
+        <div
+          className={`${styles.upper} ${
+            undoContainerType ? styles.hidden : ""
+          }`}
+          aria-hidden={undoContainerType ? true : false}
+        >
+          <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
+            {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
+            {!enrollment && getIconTemplate()}
+            {showEnrolledButton && getEnrolledIconTemplate()}
+            <div
+              className={`${styles.duration} ${
+                showProgressBar ? styles.enrolled : ""
+              }`}
+              data-automationid={`${name}-duration`}
             >
-              {formatMessage({ id: dueDateorPublishedDate.translationKey })}
-              <span>{dueDateorPublishedDate.value}</span>
-            </p>
-          )}
-          {/* Due/Published Date Ends */}
-        </div>
-      </div>
-      <div
-        className={`${styles.lower} ${undoContainerType ? styles.hidden : ""}`}
-        aria-hidden={undoContainerType ? true : false}
-      >
-        {/* SKILLS Row starts */}
-        <div className={styles.skillsContainer}>
-          <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
-          {showRating && getRatingsTemplate()}
-        </div>
-        {/* SKILLS Row ENDS */}
+              {convertSecondsToTimeText(training.duration)}
+            </div>
+            {showProgressBar && (
+              <ProgressBar
+                showValueLabel={false}
+                value={enrollment.progressPercent}
+                UNSAFE_className={styles.progressBar}
+                data-automationid={`${name}-progressBar`}
+              />
+            )}
+          </div>
+          <div className={styles.imageFlipContainer}>
+            {/* Matching Parameters starts */}
+            {showPRLInfo && getMatchingParametersTemplate()}
+            {!enrollment && getIconTemplate()}
+            {showEnrolledButton && getEnrolledIconTemplate()}
+            {/* Matching Parameters ends */}
 
-        {/* Title Row Starts */}
-        <div className={styles.titleContainer}>
-          <a
-            tabIndex={widget?.attributes?.disableLinks ? -1 : 0}
-            id="title"
-            href="javascript:void(0)"
-            className={styles.title}
-            data-automationid="title"
-            onClick={loNameClickHandler}
-          >
-            {name}
-          </a>
-          {showBookmark && (
-            <div className={styles.saveUnsaveContainer}>
-              {loadingType === LOADING_TYPE.saveUnsave &&
-                getLoadingIconTemplate(styles.smallLoader)}
-              {training.isBookmarked ? (
-                <button
-                  className={`${styles.buttonTransparent} ${
-                    loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-                  }`}
-                  onClick={removeBookmarkHandler}
-                  data-automationid="unSave"
-                >
-                  {BOOKMARKED()}
-                </button>
-              ) : (
-                <button
-                  className={`${styles.buttonTransparent} ${
-                    loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-                  }`}
-                  onClick={() => addBookmarkHandler(false)}
-                  data-automationid="save"
-                >
-                  {BOOKMARK()}
-                </button>
-              )}
+            {/* Description Starts */}
+            <p
+              className={`${styles.description} ${
+                showPRLInfo ? styles.descriptionWithParams : ""
+              }`}
+            >
+              {/* ${styles.descriptionWithParam */}
+              {description}
+            </p>
+            {/* Description Ends */}
+
+            {/* Due/Published Date Starts */}
+            {dueDateorPublishedDate.translationKey && (
+              <p
+                className={styles.dateText}
+                id={dueDateorPublishedDate.id}
+                data-automationid={`${name}-${dueDateorPublishedDate.id}`}
+              >
+                {formatMessage({ id: dueDateorPublishedDate.translationKey })}
+                <span>{dueDateorPublishedDate.value}</span>
+              </p>
+            )}
+            {/* Due/Published Date Ends */}
+          </div>
+        </div>
+        <div
+          className={`${styles.lower} ${
+            undoContainerType ? styles.hidden : ""
+          }`}
+          aria-hidden={undoContainerType ? true : false}
+        >
+          {/* SKILLS Row starts */}
+          <div className={styles.skillsContainer}>
+            <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
+            {showRating && getRatingsTemplate()}
+            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+          </div>
+          {/* SKILLS Row ENDS */}
+
+          {/* Title Row Starts */}
+          <div className={styles.titleContainer}>
+            <a
+              tabIndex={widget?.attributes?.disableLinks ? -1 : 0}
+              id="title"
+              href="javascript:void(0)"
+              className={styles.title}
+              data-automationid={`${name}-title`}
+              onClick={loNameClickHandler}
+            >
+              {name}
+            </a>
+            {showBookmark && (
+              <div className={styles.saveUnsaveContainer}>
+                {loadingType === LOADING_TYPE.saveUnsave &&
+                  getLoadingIconTemplate(styles.smallLoader)}
+                {training.isBookmarked ? (
+                  <button
+                    className={`${styles.buttonTransparent} ${
+                      loadingType === LOADING_TYPE.saveUnsave
+                        ? styles.hidden
+                        : ""
+                    }`}
+                    onClick={removeBookmarkHandler}
+                    data-automationid={`${name}-unsave`}
+                    aria-label={GetTranslation("text.unsave")}
+                  >
+                    {BOOKMARKED()}
+                  </button>
+                ) : (
+                  <button
+                    className={`${styles.buttonTransparent} ${
+                      loadingType === LOADING_TYPE.saveUnsave
+                        ? styles.hidden
+                        : ""
+                    }`}
+                    onClick={() => addBookmarkHandler(false)}
+                    data-automationid={`${name}-save`}
+                    aria-label={GetTranslation("text.save")}
+                  >
+                    {BOOKMARK()}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          {/* Title Row Ends */}
+          {/* Author Row Starts */}
+          {showAuthorInfo && authorName && (
+            <div className={styles.authorContainer}>
+              <span
+                className={styles.authorName}
+                data-automationid={`primelxp-authorName-${authorName}`}
+              >
+                {formatMessage(
+                  {
+                    id: "alm.card.by.author",
+                  },
+                  { 0: authorName }
+                )}
+              </span>
             </div>
           )}
+          {/* Author Row Ends */}
+          {/* Recommend reason row starts */}
+          {showRecommendedReason && getRecoReasonTemplate()}
+          {/* Recommend reason row ends */}
+          {/* Action Button starts */}
+          <div
+            className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+          >
+            {actionText && (
+              <button
+                className={styles.actionButton}
+                onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                  actionClickHandler(event)
+                }
+                data-automationid={
+                  widget?.type === WidgetTypeNew.MYLEARNING
+                    ? `${name}-${CONTINUE}`
+                    : `${name}-${VIEW}`
+                }
+              >
+                {actionText}
+              </button>
+            )}
+            {showDontRecommend && (
+              <button
+                className={styles.actionDontRecommend}
+                onClick={blockLORecommendationHandler}
+                data-automationid={`${name}-dontRecommend`}
+              >
+                <Cancel />
+              </button>
+            )}
+          </div>
+          {/* Action Button ends */}
         </div>
-        {/* Title Row Ends */}
-        {/* Author Row Starts */}
-        {showAuthorInfo && authorName && (
-          <div className={styles.authorContainer}>
-            <span
-              className={styles.authorName}
-              data-automationid={`primelxp-authorName-${authorName}`}
-            >
-              {formatMessage(
-                {
-                  id: "alm.card.by.author",
-                },
-                { 0: authorName }
-              )}
+        {/* Undo section starts */}
+        <div
+          className={`${styles.undoContainer} ${
+            undoContainerType ? styles.show : ""
+          }`}
+        >
+          <div className={styles.upperUndoContainer}>
+            <h2>"{name}"</h2>
+            <span>
+              {formatMessage({
+                id:
+                  undoContainerType === UNDO_ACTIONS.unSaved
+                    ? "text.unsaved"
+                    : "text.removed",
+              })}
             </span>
           </div>
-        )}
-        {/* Author Row Ends */}
-        {/* Recommend reason row starts */}
-        {showRecommendedReason && getRecoReasonTemplate()}
-        {/* Recommend reason row ends */}
-        {/* Action Button starts */}
-        <div
-          className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
-        >
-          {actionText && (
-            <button
-              className={styles.actionButton}
-              onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-                actionClickHandler(event)
-              }
-              data-automationid={
-                widget?.type === WidgetTypeNew.MYLEARNING ? "continue" : "view"
-              }
-            >
-              {actionText}
-            </button>
-          )}
-          {showDontRecommend && (
-            <button
-              className={styles.actionDontRecommend}
-              onClick={blockLORecommendationHandler}
-              data-automationid="dontRecommend"
-            >
-              <Cancel />
-            </button>
-          )}
+          <div className={styles.lowerUndoContainer}>
+            <p>
+              {formatMessage({
+                id:
+                  undoContainerType === UNDO_ACTIONS.unSaved
+                    ? "text.unsaveByMistake"
+                    : "text.removedByMistake",
+              })}
+              <a
+                className={styles.undo}
+                tabIndex={0}
+                onClick={() => {
+                  undoContainerType === UNDO_ACTIONS.dontRecommend
+                    ? unblockLORecommendationHandler()
+                    : addBookmarkHandler(true);
+                }}
+              >
+                {formatMessage({ id: "action.undo" })}
+              </a>
+            </p>
+          </div>
         </div>
-        {/* Action Button ends */}
+        {/* Undo section ends */}
       </div>
-      {/* Undo section starts */}
-      <div
-        className={`${styles.undoContainer} ${
-          undoContainerType ? styles.show : ""
-        }`}
-      >
-        <div className={styles.upperUndoContainer}>
-          <h2>"{name}"</h2>
-          <span>
-            {formatMessage({
-              id:
-                undoContainerType === UNDO_ACTIONS.unSaved
-                  ? "text.unsaved"
-                  : "text.removed",
-            })}
-          </span>
-        </div>
-        <div className={styles.lowerUndoContainer}>
-          <p>
-            {formatMessage({
-              id:
-                undoContainerType === UNDO_ACTIONS.unSaved
-                  ? "text.unsaveByMistake"
-                  : "text.removedByMistake",
-            })}
-            <a
-              className={styles.undo}
-              tabIndex={0}
-              onClick={() => {
-                undoContainerType === UNDO_ACTIONS.dontRecommend
-                  ? unblockLORecommendationHandler()
-                  : addBookmarkHandler(true);
-              }}
-            >
-              {formatMessage({ id: "action.undo" })}
-            </a>
-          </p>
-        </div>
-      </div>
-      {/* Undo section ends */}
-    </div>
+      {showEffectivenessDialog && (
+        <ALMEffectivenessDialog
+          training={training}
+          onClose={toggleEffectivenessDialog}
+        />
+      )}
+    </>
   );
 };
 

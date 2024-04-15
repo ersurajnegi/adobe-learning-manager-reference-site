@@ -408,6 +408,17 @@ const PrimeCourseItemContainer: React.FC<{
                 )}
             </>
           )}
+          {(!isFlexible || showModule !== "" || getSelectedKey() !== "") && (
+            <div className={styles.collapsibleContainer}>
+              <Button variant="overBackground" isQuiet onPress={clickHandler}>
+                {isCollapsed ? <ChevronDown /> : <ChevronUp />}
+              </Button>
+              {noOfModules > 0 && isCollapsed && (
+                <span className={styles.count} data-automationid={`${name}-modules-count`}>
+                  {noOfModules} {GetTranslation(noOfModules==1 ? "alm.training.module":"alm.training.modules",true)}</span>
+              )}
+            </div>
+          )}
           {!isCollapsed ? (
             <PrimeCourseOverview
               training={training}
@@ -434,16 +445,6 @@ const PrimeCourseItemContainer: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             />
           ) : null}
-          {(!isFlexible || showModule !== "" || getSelectedKey() !== "") && (
-            <div className={styles.collapsibleContainer}>
-              <Button variant="overBackground" isQuiet onPress={clickHandler}>
-                {isCollapsed ? <ChevronDown /> : <ChevronUp />}
-              </Button>
-              {noOfModules > 0 && isCollapsed && (
-                <span className={styles.count}>{noOfModules} Module</span>
-              )}
-            </div>
-          )}
         </li>
       )}
     </>

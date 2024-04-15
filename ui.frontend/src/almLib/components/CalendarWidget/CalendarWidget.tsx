@@ -4,7 +4,7 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../utils/translationService";
-import { CALENDAR_ICON_SVG, FILTER_ICON, IDLE_MAN_SVG } from "../../utils/inline_svg";
+import { CALENDAR_ICON_SVG, FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
 import { useEffect, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
 import { getALMUser } from "../../utils/global";
@@ -848,7 +848,7 @@ const CalendarWidget = (props: any) => {
     return (
       <div className={styles.primelxpCalendarEmptyBody}>
         <div className={styles.primelxpCalendarEmptyBodyIcon}>
-          {IDLE_MAN_SVG()}
+          {EMPTY_STATE_CARD()}
         </div>
         <div
           className={styles.primelxpCalendarEmptyBodyString}

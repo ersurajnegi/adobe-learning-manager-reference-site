@@ -105,8 +105,9 @@ const PrimeModuleList: React.FC<{
       className={`${styles.moduleListContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
       }`}
-    >
+      data-automationid={`${training.localizedMetadata[0].name}-modules-list`}>
       {loResources?.map((loResource, index) => (
+        <div key={index}>
         <PrimeModuleItem
           loResource={loResource}
           key={loResource.id}
@@ -124,6 +125,8 @@ const PrimeModuleList: React.FC<{
           setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
           timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
         ></PrimeModuleItem>
+        {index !== loResources.length - 1 && <hr className={styles.loResourceSeparator}/>}
+        </div>
       ))}
     </ul>
   );

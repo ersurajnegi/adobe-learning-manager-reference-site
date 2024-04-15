@@ -18,6 +18,7 @@ import {
   GetTranslation,
   getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
+import effectivenessImage from "../../../assets/images/effectiveness.png";
 
 const ALMEffectivenessDialog: React.FC<{
   onClose: Function;
@@ -92,7 +93,11 @@ const ALMEffectivenessDialog: React.FC<{
                     <p>{GetTranslation(effectivenessDescriptionKey, true)}</p>
                   </div>
                   <div className={styles.pieChartContainer}>
-                    <div className={styles.pieChart}></div>
+                    <img
+                      className={styles.pieChart}
+                      alt={GetTranslation("alm.effectiveness.image.chart")}
+                      src={effectivenessImage}
+                    />
                     <div className={styles.pieChartHelper}>
                       <p className={styles.pieChartHelpText}>
                         {GetTranslation("effectiveness.type.L1", true)}

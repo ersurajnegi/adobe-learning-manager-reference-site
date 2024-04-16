@@ -293,8 +293,8 @@
       };
 
       const navigateToAuthorPage = (authorId) => {
-        let { authorPath } = getALMConfig();
-        let url = getUrl(authorPath, { author: authorId });
+        const { authorPath } = getALMConfig();
+        const url = getUrl(authorPath, { author: authorId });
         window.location = url;
       };
       const navigateToCatalogPage = () => {

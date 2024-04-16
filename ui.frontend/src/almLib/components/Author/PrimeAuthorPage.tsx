@@ -8,13 +8,10 @@ import { useState } from "react";
 import { TILE_VIEW, LIST_VIEW, AUTHOR_ID_STR } from "../../utils/constants";
 import {
   ACTIVE_GRID_VIEW,
-  GRID_VIEW,
+  GRID_VIEW_ICON,
   ACTIVE_LIST_VIEW,
   LIST_VIEW_ICON,
 } from "../../utils/inline_svg";
-import ViewList from "@spectrum-icons/workflow/ViewList";
-import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { PrimeTrainingCard } from "../Catalog/PrimeTrainingCard";
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
 import { useAccount, useProfile } from "../../hooks";
@@ -22,19 +19,16 @@ import icon from "../../assets/images/back.svg";
 import { useAuthor } from "../../hooks/author";
 import { getALMConfig, getALMObject, getPathParams } from "../../utils/global";
 import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
-import {
-  showProgressBar,
-  showSkills,
-} from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
+import { customPicker } from "../../hooks/useCustomPicker";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
-  let authorPath = config.authorPath;
+  const authorPath = config.authorPath;
 
-  let pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
-  let authorId = pathParams[AUTHOR_ID_STR];
+  const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
+  const authorId = pathParams[AUTHOR_ID_STR];
   const {
     trainings,
     totalTrainings,
@@ -49,7 +43,7 @@ const PrimeAuthorPage = (props: any) => {
   const { user } = profileAttributes;
   const alm = getALMObject();
   const setInitialView = () => {
-    return getALMObject().storage.getItem("CARD_VIEW") || TILE_VIEW;
+    return getALMObject().storage.getItem(TILE_VIEW) || TILE_VIEW;
   };
 
   const isListView = () => {
@@ -63,23 +57,25 @@ const PrimeAuthorPage = (props: any) => {
   const showProgressBar = (training: PrimeLearningObject) => {
     return !!training.enrollment;
   };
-  const navigateToLOPage = (trainingId: string) => {
-    alm.navigateToTrainingOverviewPage(trainingId);
+  const navigateToLOPage = (training: PrimeLearningObject) => {
+    alm.navigateToTrainingOverviewPage(training.id);
   };
   const setCatalogView = (view: string) => {
     setView(view);
-    getALMObject().storage.setItem("CARD_VIEW", view);
+    getALMObject().storage.setItem(TILE_VIEW, view);
   };
   const handleClick = () => {
-    if (isListView()) {
-      setCatalogView("TILE_VIEW");
-    } else {
-      setCatalogView("LIST_VIEW");
-    }
+    setCatalogView(isListView() ? TILE_VIEW : LIST_VIEW);
   };
+
+  const sortByDropdown = [
+    GetTranslation("alm.author.sort.recentlyPublished"),
+    GetTranslation("alm.author.sort.nameAZ"),
+    GetTranslation("alm.author.sort.nameZA"),
+  ];
   const ToggleView = () => {
     return (
-      <div>
+      <>
         {isListView() ? (
           <>
             <button className={styles.viewButton} onClick={handleClick}>
@@ -89,13 +85,13 @@ const PrimeAuthorPage = (props: any) => {
           </>
         ) : (
           <>
-            {GRID_VIEW()}
+            {GRID_VIEW_ICON()}
             <button className={styles.viewButton} onClick={handleClick}>
               {ACTIVE_LIST_VIEW()}
             </button>
           </>
         )}
-      </div>
+      </>
     );
   };
 
@@ -108,10 +104,12 @@ const PrimeAuthorPage = (props: any) => {
       {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
       {trainings?.map((training) =>
         isListView() ? (
-          <PrimeTrainingList
-            training={training}
-            key={training.id}
-          ></PrimeTrainingList>
+          <li key={training.id}>
+            <PrimeTrainingList
+              training={training}
+              key={training.id}
+            ></PrimeTrainingList>
+          </li>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>
@@ -127,7 +125,7 @@ const PrimeAuthorPage = (props: any) => {
                 showRecommendedReason={true}
                 handleLoEnrollment={handleLoEnrollment}
                 updateLearningObject={updateLearningObject}
-                handleLoNameClick={() => navigateToLOPage(training.id)}
+                handleLoNameClick={() => navigateToLOPage(training)}
               ></PrimeTrainingCardV2>
             </div>
           </li>
@@ -157,13 +155,17 @@ const PrimeAuthorPage = (props: any) => {
             className={styles.authorDetails}
             data-automationid="author-details"
           >
-            <img className={styles.avatar} src={user.avatarUrl} alt="" />
+            <img
+              className={styles.avatar}
+              src={user.avatarUrl}
+              alt="author-avatar"
+            />
           </div>
           <div className={styles.about} data-automationid="trainings-note">
-            <span className={styles.trainingText}>
+            <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span className={styles.authorName} data-automation={user.name}>
+            <span className={styles.authorName} data-automationid={user.name}>
               {user.name}
             </span>
           </div>
@@ -171,7 +173,7 @@ const PrimeAuthorPage = (props: any) => {
         <div className={styles.catalogContainer}>
           <div className={styles.actionsContainer}>
             <div
-              className={styles.left}
+              className={styles.totalTrainingsDetails}
               data-automationid="total-trainings-by-author"
             >
               {formatMessage(
@@ -184,34 +186,7 @@ const PrimeAuthorPage = (props: any) => {
                 {formatMessage({ id: "alm.author.sortBy" })}
               </div>
               <div className={styles.picker}>
-                <Picker
-                  defaultSelectedKey={formatMessage({
-                    id: "alm.author.sort.recentlyPublished",
-                  })}
-                  UNSAFE_className={styles.pick}
-                >
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.recentlyPublished",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.recentlyPublished" })}
-                  </Item>
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.nameAZ",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.nameAZ" })}
-                  </Item>
-                  <Item
-                    key={formatMessage({
-                      id: "alm.author.sort.nameZA",
-                    })}
-                  >
-                    {formatMessage({ id: "alm.author.sort.nameZA" })}
-                  </Item>
-                </Picker>
+                {customPicker(sortByDropdown)}
               </div>
               <div className={styles.toggle}>
                 <ToggleView />

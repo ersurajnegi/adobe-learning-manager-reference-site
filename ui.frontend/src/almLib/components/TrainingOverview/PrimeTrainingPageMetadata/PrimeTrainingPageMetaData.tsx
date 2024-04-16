@@ -66,6 +66,10 @@ import {
   STARTED,
   VIRTUAL_CLASSROOM,
   WAITING,
+  START,
+  CONTINUE,
+  REVISIT,
+  REGISTER_INTEREST,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -233,7 +237,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const isInstanceNotSelected = (
-    <div>
+    <>
       <div
         className={styles.selectCiMsg}
         data-automationid={GetTranslation(
@@ -252,7 +256,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       >
         {GetTranslation(`alm.training.flexlp.no.instance`, true)}
       </div>
-    </div>
+    </>
   );
 
   const isInstanceSwitchEnabled =
@@ -323,7 +327,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const action: string = useMemo(() => {
     if (courseInstanceNotSelected) {
-      return "start";
+      return START;
     } else if (enrollment) {
       if (enrollment.state === PENDING_APPROVAL) {
         return "pendingApproval";
@@ -338,15 +342,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       ) {
         return "updateEnrollment";
       } else if (enrollment.state === STARTED) {
-        return "continue";
+        return CONTINUE;
       } else if (enrollment.progressPercent === 0) {
-        return "start";
+        return START;
       } else if (enrollment.progressPercent === 100) {
-        return "revisit";
+        return REVISIT;
       }
-      return "continue";
+      return CONTINUE;
     } else if (trainingInstance.state === RETIRED) {
-      return "registerInterest";
+      return REGISTER_INTEREST;
     } else if (isPricingEnabled) {
       return "addToCart";
     } else if (isPrimaryEnrollmentWaitlisted) {
@@ -477,7 +481,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
-  const prerequisiteCompletionText = action === "start" &&
+  const prerequisiteCompletionText = action === START &&
     !arePrerequisiteEnforcedAndCompleted(training) && (
       <p
         className={`${styles.label} ${styles.centerAlign}`}
@@ -1619,7 +1623,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === "start" &&
+      (action === START &&
         (isFirstModuleCrOrVc() ||
           !arePrerequisiteEnforcedAndCompleted(training))) ||
       courseInstanceNotSelected ||
@@ -1877,9 +1881,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
-  const redirectToAuthorProfile = (authorId: string) => {
-    alm.navigateToAuthorPage(authorId);
-  };
+
   const showAuthorDetails = () => {
     return (
       showAuthors && (
@@ -1926,7 +1928,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   <a
                     className={styles.authorNames}
                     data-automationid="author-name"
-                    onClick={() => redirectToAuthorProfile(author.id)}
+                    onClick={() => alm.navigateToAuthorPage(author.id)}
                   >
                     {author.name}
                   </a>
@@ -2134,10 +2136,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       ) : (
         <div className={styles.actionContainer}>
-          {action === "registerInterest" && (
+          {action === REGISTER_INTEREST && (
             <button
               className={`almButton secondary ${styles.commonButton}`}
-              data-automationid="register-interest"
+              data-automationid={REGISTER_INTEREST}
             >
               {actionText}
             </button>
@@ -2152,9 +2154,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {actionText}
             </button>
           )}
-          {(action === "start" ||
-            action === "continue" ||
-            action === "revisit") && (
+          {(action === START || action === CONTINUE || action === REVISIT) && (
             <>
               <button
                 className={`almButton primary ${styles.commonButton}`}

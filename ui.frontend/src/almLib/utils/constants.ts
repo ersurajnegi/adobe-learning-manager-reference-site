@@ -7,6 +7,9 @@ export const PENDING_APPROVAL = "PENDING_APPROVAL";
 export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
 export const STARTED = "STARTED";
+export const START = "start";
+export const REVISIT = "revisit";
+export const REGISTER_INTEREST = "registerInterest";
 
 export const SELF_ENROLL = "Self Enroll";
 

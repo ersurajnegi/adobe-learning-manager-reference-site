@@ -45,12 +45,12 @@
   text-transform: capitalize;
 }
 
-.trainingText {
+.allLearningsHeader {
   font-weight: var(--prime-font-weight-400);
 }
 
 .catalogContainer {
-  max-width: 925px;
+  width: 925px;
   margin: 57px 213px 0px 0px;
 }
 .loCard {
@@ -76,7 +76,7 @@
   padding: 0;
 }
 
-.left {
+.totalTrainingsDetails {
   display: block;
   font-size: var(--prime-font-size-16);
   float: left;

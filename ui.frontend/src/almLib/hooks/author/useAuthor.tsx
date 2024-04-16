@@ -53,11 +53,10 @@ export const useAuthor = (authorId: string) => {
 
   const fetchTrainings = useCallback(async () => {
     try {
-      let url = "";
-      let queryParam: QueryParams = {};
+      const queryParam: QueryParams = {};
       queryParam["filter.authorIds"] = authorId;
       setState({ isLoading: true, errorCode: "" });
-      url = `${baseApiUrl}learningObjects`;
+      const url = `${baseApiUrl}learningObjects`;
       let response = await RestAdapter.ajax({
         url: url,
         method: "GET",
@@ -90,7 +89,7 @@ export const useAuthor = (authorId: string) => {
       });
       return response!;
     } catch (error) {
-      throw new Error();
+      throw new Error("Updation of learning object failed");
     }
   };
   const enrollmentHandler = useCallback(
@@ -110,7 +109,6 @@ export const useAuthor = (authorId: string) => {
         );
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
   //for pagination

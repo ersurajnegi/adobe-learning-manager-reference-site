@@ -99,6 +99,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
+  showEffectivenessIndex?: boolean;
   showActionButton?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
@@ -125,6 +126,7 @@ const PrimeTrainingCardV2: React.FC<{
   showSkills,
   showPRLInfo,
   showRating,
+  showEffectivenessIndex,
   showActionButton = true,
   showRecommendedReason,
   showAuthorInfo,

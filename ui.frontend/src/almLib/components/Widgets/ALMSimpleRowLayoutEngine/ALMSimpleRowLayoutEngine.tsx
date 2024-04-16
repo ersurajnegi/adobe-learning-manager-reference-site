@@ -8,7 +8,9 @@ import { CalendarWidget } from "../../CalendarWidget";
 import styles from "./ALMSimpleRowLayoutEngine.module.css";
 import { PrimeAccount, PrimeUser } from "../../../models";
 import { ALMSocialLearning } from "../ALMSocialLearningWidget";
+import { ALMLeaderboard } from "../ALMLeaderboard";
 import { ALMCompliance } from "../ALMComplianceWidget";
+import { ALMMasthead } from "../../Masthead";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -23,7 +25,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.MASTHEAD:
           return (
             <div className={styles.singleWidgetContainer}>
-              {/* LOAD masthead COMPONENT HERE */}
+             <ALMMasthead></ALMMasthead>
             </div>
           );
 
@@ -56,7 +58,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.GAMIFICATION:
           return (
             <div className={styles.singleWidgetContainer}>
-              {/* LOAD LEADERBOARD COMPONENT HERE */}
+              <ALMLeaderboard widget={widget} doRefresh={doRefresh} user={user}></ALMLeaderboard>
             </div>
           );
         case WidgetTypeNew.SOCIAL:

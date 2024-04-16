@@ -170,7 +170,7 @@ const PrimeAuthorPage = (props: any) => {
             </span>
           </div>
         </div>
-        <div className={styles.catalogContainer}>
+        <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
             <div
               className={styles.totalTrainingsDetails}

@@ -700,7 +700,7 @@ const PrimeTrainingPage = (props: any) => {
     return convertSecondsToTimeText(training.duration);
   };
 
-  const lastPrerequisiteIndex = prerequisiteLOs.length - 1;
+  const lastPrerequisiteIndex = (prerequisiteLOs?.length || 0) - 1;
 
   const getFileUploadNote = (state: any) => {
     switch (state) {

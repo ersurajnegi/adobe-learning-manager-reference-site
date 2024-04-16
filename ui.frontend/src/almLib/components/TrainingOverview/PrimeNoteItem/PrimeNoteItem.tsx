@@ -27,6 +27,9 @@ import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { NOTE_ICON } from "../../../utils/inline_svg";
 
+const DEFAULT_TIME = 0;
+const MINUTES_TO_MILLISECONDS = 60 * 1000;
+
 const PrimeNoteItem: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
@@ -74,17 +77,17 @@ const PrimeNoteItem: React.FC<{
   };
   const updateNoteHandler = () => {
     setIsEditMode(false);
-    updateNote(note, valueOfNotes, training.id, note.loResource);
+    updateNote(note, valueOfNotes, training.id, noteLoResource);
   };
   const deleteNoteHandler = () => {
     setIsEditMode(false);
-    deleteNote(note.id, training.id, note.loResource.id);
+    deleteNote(note.id, training.id, noteLoResource.id);
   };
   const editView = () => {
     return (
       <div
         className={noteWithoutMarker}
-        data-automationid={`${note.id}-content`}
+        data-automationid={`${markerText}-content`}
       >
         <textarea
           id="noteEditor"
@@ -98,7 +101,7 @@ const PrimeNoteItem: React.FC<{
           <button
             className={styles.actionButton}
             onClick={deleteNoteHandler}
-            data-automationid={`${note.id}-delete-button`}
+            data-automationid={`${markerText}-delete-button`}
           >
             {GetTranslation("alm.text.delete")}
           </button>
@@ -107,7 +110,7 @@ const PrimeNoteItem: React.FC<{
             onClick={
               valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler
             }
-            data-automationid={`${note.id}-update-button`}
+            data-automationid={`${markerText}-update-button`}
           >
             {GetTranslation("alm.text.done")}
           </button>
@@ -116,14 +119,17 @@ const PrimeNoteItem: React.FC<{
     );
   };
 
-  const multipleAttempt = note.loResource?.multipleAttempt;
+  const noteLoResource = note.loResource;
+  const multipleAttempt = noteLoResource?.multipleAttempt;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
-  const stopAttemptOnSuccessfulComplete =
+  const stopAttemptOnCompletion =
     multipleAttempt?.stopAttemptOnSuccessfulComplete;
   const filteredResourceGrades =
     trainingInstance.enrollment?.loResourceGrades.filter(
-      (loResourceGrade) => loResourceGrade.id.search(note.loResource.id) !== -1
+      (loResourceGrade) => loResourceGrade.id.search(noteLoResource.id) !== -1
     );
+  const learnerAttemptInfo = noteLoResource.learnerAttemptInfo;
+  const multipleAttemptEnabled = noteLoResource.multipleAttemptEnabled;
 
   const loResourceGrade = filteredResourceGrades?.length
     ? filteredResourceGrades[0]
@@ -132,44 +138,46 @@ const PrimeNoteItem: React.FC<{
   const moduleLockedBetweenAttempt = () => {
     const lastAttemptEndTime =
       new Date(
-        note.loResource.learnerAttemptInfo?.currentAttemptEndTime ||
-          note.loResource.learnerAttemptInfo?.lastAttemptEndTime ||
+        learnerAttemptInfo?.currentAttemptEndTime ||
+          learnerAttemptInfo?.lastAttemptEndTime ||
           0
-      ).getTime() || 0;
+      ).getTime() || DEFAULT_TIME;
 
     const attemptStartTime =
-      lastAttemptEndTime + timeBetweenAttempts * 60 * 1000;
+      lastAttemptEndTime + timeBetweenAttempts * MINUTES_TO_MILLISECONDS;
     const now = new Date().getTime();
     return now < attemptStartTime;
   };
 
   const noteClickHandler = (event: any) => {
-    if (
-      !(
-        note.loResource.multipleAttemptEnabled &&
-        note.loResource.learnerAttemptInfo &&
-        moduleLockedBetweenAttempt()
-      )
-    ) {
-      // Case when module is completed
-      if (stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed) {
-        return;
-      }
-      launchPlayerHandler({
-        id: training.id,
-        moduleId: note.loResource.id,
-        trainingInstanceId: trainingInstance.id,
-        isMultienrolled: isMultienrolled,
-        note_id: note.id,
-        note_position: note.marker,
-      });
-    } else {
+    const isModuleLocked =
+      multipleAttemptEnabled &&
+      learnerAttemptInfo &&
+      moduleLockedBetweenAttempt();
+    const isModuleCompleted =
+      stopAttemptOnCompletion && loResourceGrade?.hasPassed;
+
+    if (isModuleLocked) {
       almAlert(
         true,
         GetTranslation("alm.mqa.module.locked.message"),
         AlertType.error
       );
+      return;
     }
+
+    if (isModuleCompleted) {
+      return;
+    }
+
+    launchPlayerHandler({
+      id: training.id,
+      moduleId: noteLoResource.id,
+      trainingInstanceId: trainingInstance.id,
+      isMultienrolled: isMultienrolled,
+      note_id: note.id,
+      note_position: note.marker,
+    });
   };
 
   const defaultView = () => {
@@ -178,79 +186,82 @@ const PrimeNoteItem: React.FC<{
         title={GetTranslation("alm.text.clickToEdit")}
         className={noteTextClass}
         onClick={editNotesHandler}
+        data-automationid={`${markerText}-content`}
       >
         {valueOfNotes}
       </div>
     );
   };
+
+  const formatTime = (time: number) => {
+    return time < 10 ? `0${time}` : time.toString();
+  };
+
   const formattedNoteMarker = (note: PrimeNote) => {
-    const moduleType = note.loResource.resourceType;
-    const contentType = note.loResource.resources[0].contentType;
-    let note_marker = parseInt(note.marker);
-    if (moduleType === ELEARNING) {
-      if (
-        contentType === CP ||
-        contentType === PR ||
-        contentType === VIDEO ||
-        contentType === AUDIO
-      ) {
-        let noteMarker = "";
-        let hours = Math.floor(note_marker / 3600);
-        let minutes = Math.floor(note_marker / 60) - Math.floor(60 * hours);
-        let seconds = Math.floor((note_marker % 3600) % 60);
+    const moduleType = noteLoResource.resourceType;
+    const contentType = noteLoResource.resources[0].contentType;
+    const note_marker = parseInt(note.marker);
 
-        let str_minutes = minutes.toString();
-        let str_sec = seconds.toString();
-
-        if (minutes < 10) {
-          str_minutes = "0" + minutes;
-        }
-        if (seconds < 10) {
-          str_sec = "0" + seconds;
-        }
-        if (hours !== 0) {
-          let str_hours = "0" + hours.toString();
-          if (hours < 10) {
-            str_hours = "0" + hours;
-          }
-          noteMarker = noteMarker + str_hours + ":";
-        }
-        if (hours !== 0) {
-          noteMarker = noteMarker + str_minutes + ":" + str_sec + " hrs";
-        } else {
-          if (str_minutes === "00") {
-            noteMarker = noteMarker + str_minutes + ":" + str_sec + " sec";
-          } else {
-            noteMarker = noteMarker + str_minutes + ":" + str_sec + " min";
-          }
-        }
-        return noteMarker;
-      } else if (
-        contentType === PDF ||
-        contentType === DOC ||
-        contentType === PPT ||
-        contentType === XLS
-      ) {
-        return GetTranslationReplaced("alm.text.page", `${note.marker}`);
-      } else {
-        return;
-      }
-    } else if (note.loResource.resourceType === "ACTIVITY") {
+    if (moduleType !== ELEARNING) {
       return;
     }
+    if (
+      contentType === CP ||
+      contentType === PR ||
+      contentType === VIDEO ||
+      contentType === AUDIO
+    ) {
+      const hours = Math.floor(note_marker / 3600);
+      const minutes = Math.floor(note_marker / 60) - Math.floor(60 * hours);
+      const seconds = Math.floor((note_marker % 3600) % 60);
+
+      const str_hours = hours !== 0 ? formatTime(hours) : "";
+      const str_minutes = formatTime(minutes);
+      const str_seconds = formatTime(seconds);
+
+      let noteMarker = str_hours ? `${str_hours}:` : "";
+      noteMarker += `${str_minutes}:${str_seconds}`;
+
+      noteMarker =
+        hours !== 0
+          ? GetTranslationReplaced("alm.text.hrs", noteMarker)
+          : str_minutes === "00"
+          ? GetTranslationReplaced("alm.text.secs", noteMarker)
+          : GetTranslationReplaced("alm.text.mins", noteMarker);
+
+      return noteMarker;
+    } else if (
+      contentType === PDF ||
+      contentType === DOC ||
+      contentType === PPT ||
+      contentType === XLS
+    ) {
+      return GetTranslationReplaced("alm.text.page", `${note.marker}`);
+    }
+    return;
   };
+
+  const markerText = formattedNoteMarker(note);
 
   const isMultienrolled = getEnrolledInstancesCount(training) > 1;
   return (
     <React.Fragment key={`note-${note.id}`}>
-      <div className={noteContainer} data-automationid={`note-${note.id}`}>
-        <span aria-hidden="true" className={styles.noteIcon}>
+      <div className={noteContainer}>
+        <span
+          aria-hidden="true"
+          className={styles.noteIcon}
+          data-automationid={`${markerText}-noteIcon`}
+        >
           {NOTE_ICON()}
         </span>
         {isMarkerIndexPresent ? (
           <>
-            <span className={styles.markerText} onClick={noteClickHandler}>
-              {formattedNoteMarker(note)}
+            <span
+              className={styles.markerText}
+              onClick={noteClickHandler}
+              data-automationid={`${markerText}-noteMarker`}
+            >
+              {markerText}
             </span>
           </>
         ) : (

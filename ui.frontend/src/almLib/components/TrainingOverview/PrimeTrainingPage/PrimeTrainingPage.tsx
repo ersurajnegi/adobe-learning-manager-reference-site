@@ -43,7 +43,7 @@ import {
 } from "../../../utils/hooks";
 import {
   CLOCK_SVG,
-  FILE_UPLOADED_SVG,
+  FILE_UPLOADED_ICON,
   SOCIAL_CANCEL_SVG,
 } from "../../../utils/inline_svg";
 import { checkIsEnrolled } from "../../../utils/overview";
@@ -91,14 +91,15 @@ import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutl
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
-  let trainingOverviewPath = config.trainingOverviewPath;
+  const trainingOverviewPath = config.trainingOverviewPath;
 
-  let pathParams = getPathParams(trainingOverviewPath, [
+  const pathParams = getPathParams(trainingOverviewPath, [
     TRAINING_ID_STR,
     TRAINING_INSTANCE_ID_STR,
   ]);
-  let trainingId = pathParams[TRAINING_ID_STR];
-  let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
+  const trainingId = pathParams[TRAINING_ID_STR];
+  const trainingInstanceId =
+    pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
   const { formatMessage, locale } = useIntl();
   const {
     name,
@@ -168,7 +169,7 @@ const PrimeTrainingPage = (props: any) => {
       if (activeExtension) {
         const userResponse = await getALMUser();
         const userId = userResponse?.user?.id;
-        let requestObj: any = {
+        const requestObj: any = {
           userId,
           loId: training?.id,
           loInstanceId: trainingInstance?.id,
@@ -304,7 +305,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   function setInstanceSelected() {
-    let radioButton2 = document.getElementById(
+    const radioButton2 = document.getElementById(
       "RadioButton2"
     ) as HTMLInputElement;
     if (radioButton2?.checked) {
@@ -355,18 +356,17 @@ const PrimeTrainingPage = (props: any) => {
     const inputElement = document.getElementById(
       inputElementId
     ) as HTMLInputElement;
+    const file = inputElement!.files!.item(0)!;
 
     setIsUploading(true);
 
     setFileUploadProgress(0);
     const progressCheck = setInterval(() => {
       updateFileUpdateProgress();
-    }, 0);
+    }, 100);
     await getUploadInfo();
-    const url = await uploadFile(
-      inputElement!.files!.item(0)!.name,
-      inputElement!.files!.item(0)!
-    );
+
+    const url = await uploadFile(file.name, file);
 
     clearInterval(progressCheck);
 
@@ -376,7 +376,7 @@ const PrimeTrainingPage = (props: any) => {
       dateCompleted = convertDate();
     }
 
-    let blFileUrl =
+    const blFileUrl =
       (await updateCertificationProofUrl(
         url,
         training.id,
@@ -426,7 +426,7 @@ const PrimeTrainingPage = (props: any) => {
 
   const getSubmissionFileName = (url: any) => {
     const urlWithoutParams = url?.split("?")[0];
-    let urlParts = urlWithoutParams?.split("/");
+    const urlParts = urlWithoutParams?.split("/");
     return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : "";
   };
 
@@ -470,7 +470,7 @@ const PrimeTrainingPage = (props: any) => {
       case PENDING_APPROVAL:
         return (
           <span
-            className={styles.awaitingApproval}
+            className={styles.uploadedCertContainer}
             data-automationid={`${name}-awaiting-approval`}
           >
             <span>
@@ -480,7 +480,7 @@ const PrimeTrainingPage = (props: any) => {
               })}
             </span>
             <span className={styles.uploadedFileDetails}>
-              {FILE_UPLOADED_SVG()}
+              {FILE_UPLOADED_ICON()}
               {getUploadedFileSection()}
               <span className={styles.awaitingApprovalLabel}>
                 [{GetTranslation("alm.overview.awaitingApproval.label")}]
@@ -491,7 +491,7 @@ const PrimeTrainingPage = (props: any) => {
       case COMPLETED:
         return (
           <span
-            className={styles.awaitingApproval}
+            className={styles.uploadedCertContainer}
             data-automationid={`${name}-proof-approved`}
           >
             <span>
@@ -517,32 +517,28 @@ const PrimeTrainingPage = (props: any) => {
   const getUploadFileSection = () => {
     // navya - need to check - max filename length to show
     return (
-      <span>
-        <span
-          className={styles.fileUpload}
-          data-automationid={`${name}-certificate-upload-section`}
-        >
-          <input
-            type="file"
-            id={inputElementId}
-            className={styles.uploadFileSubmission}
-            onChange={(event: any) => fileSelected(event)}
-            ref={inputRef}
-          />
-          <label
-            className={styles.fileSubmissionLabel}
-            htmlFor={inputElementId}
-          >
-            <span>
-              {!certProofFileName
-                ? formatMessage({
-                    id: "alm.choose.file",
-                    defaultMessage: "Choose File",
-                  })
-                : certProofFileName}
-            </span>
-          </label>
-        </span>
+      <span
+        className={styles.fileUpload}
+        data-automationid={`${name}-certificate-upload-section`}
+      >
+        <input
+          type="file"
+          id={inputElementId}
+          className={styles.uploadFileSubmission}
+          onChange={(event: any) => fileSelected(event)}
+          ref={inputRef}
+          data-automationid={`${name}-certUpload-input`}
+        />
+        <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
+          <span>
+            {!certProofFileName
+              ? formatMessage({
+                  id: "alm.choose.file",
+                  defaultMessage: "Choose File",
+                })
+              : certProofFileName}
+          </span>
+        </label>
       </span>
     );
   };
@@ -650,7 +646,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const isProofUploaded = () => {
-    return enrollment && enrollment.state === "REJECTED"
+    return enrollment && enrollment.state === REJECTED
       ? false
       : submissionUrl || enrollment.url
       ? true
@@ -703,6 +699,8 @@ const PrimeTrainingPage = (props: any) => {
     }
     return convertSecondsToTimeText(training.duration);
   };
+
+  const lastPrerequisiteIndex = prerequisiteLOs.length - 1;
 
   const getFileUploadNote = (state: any) => {
     switch (state) {
@@ -899,7 +897,7 @@ const PrimeTrainingPage = (props: any) => {
                   );
 
                 let showMandatoryLabel = false;
-                let instance = prerequisiteLO.instances[0];
+                const instance = prerequisiteLO.instances[0];
                 prequisiteConstraints?.forEach((prequisiteConstraints) => {
                   if (
                     prequisiteConstraints.prerequisiteLOId === prerequisiteLO.id
@@ -925,7 +923,7 @@ const PrimeTrainingPage = (props: any) => {
                       key={name}
                       isFlexible={isFlexible}
                     />
-                    {index !== prerequisiteLOs.length - 1 && (
+                    {index !== lastPrerequisiteIndex && (
                       <hr className={styles.prequisiteCourseSeparator} />
                     )}
                   </section>

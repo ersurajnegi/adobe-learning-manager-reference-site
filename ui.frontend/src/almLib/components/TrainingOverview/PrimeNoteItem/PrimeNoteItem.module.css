@@ -10,22 +10,20 @@
 }
 .icon,
 .noteIcon {
-  margin-right: 5px;
+  margin-right: 12px;
+  margin-left: 10px;
 }
 .icon svg,
 .noteIcon svg {
-  stroke: var(--prime-icon-color);
   text-align: center;
   display: inline-block;
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
-  margin-left: 10px;
+  width: 24px;
+  height: 24px;
   vertical-align: middle;
-  fill: var(--prime-icon-color);
 }
-.noteIcon {
-  margin-top: 10px;
+
+.noteIcon svg path {
+  fill: var(--prime-icon-color);
 }
 .markerText {
   color: var(--prime-color-link);

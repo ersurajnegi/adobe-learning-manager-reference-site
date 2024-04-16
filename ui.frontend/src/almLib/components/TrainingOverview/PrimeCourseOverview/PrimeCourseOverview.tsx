@@ -354,9 +354,6 @@ const PrimeCourseOverview: React.FC<{
                 {GetTranslation("alm.text.noNotes")}
               </div>
             )}
-            <div className={styles.notesNotPresent}>
-              {GetTranslation("alm.text.noNotes")}
-            </div>
           </Item>
         )}
       </TabPanels>

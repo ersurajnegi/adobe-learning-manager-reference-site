@@ -204,7 +204,7 @@ const PrimeModuleItem: React.FC<{
   const multipleAttempt = loResource?.multipleAttempt;
   const maxAttemptCount = multipleAttempt?.maxAttemptCount;
   const infiniteAttempts = multipleAttempt?.infiniteAttempts;
-  const stopAttemptOnSuccessfulComplete =
+  const stopAttemptOnCompletion =
     multipleAttempt?.stopAttemptOnSuccessfulComplete;
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
@@ -341,7 +341,8 @@ const PrimeModuleItem: React.FC<{
     isClassroomOrVC,
     isElearning,
     hasSessionDetails,
-    formatMessage
+    formatMessage,
+    name
   );
 
   const loResourceMandatory = (): boolean => {
@@ -816,7 +817,7 @@ const PrimeModuleItem: React.FC<{
   }
 
   const moduleStopOnSuccessfulComplete = () => {
-    if (stopAttemptOnSuccessfulComplete && loResourceGrade?.hasPassed) {
+    if (stopAttemptOnCompletion && loResourceGrade?.hasPassed) {
       return true;
     }
     return false;
@@ -885,7 +886,7 @@ const PrimeModuleItem: React.FC<{
 
   const attemptDescription = () => {
     if (loResource.multipleAttemptEnabled) {
-      if (gradeHasPassed() && stopAttemptOnSuccessfulComplete) {
+      if (gradeHasPassed() && stopAttemptOnCompletion) {
         return (
           <span className={styles.attemptDescriptionContainer}>
             <span className={styles.completedRefresh}>
@@ -1049,8 +1050,13 @@ const PrimeModuleItem: React.FC<{
           onClick={resourceClickHandler}
           onKeyDown={keyDownHandler}
           role="button"
+          data-automationid={`${name}-module-header`}
         >
-          <div className={styles.icon} aria-hidden="true">
+          <div
+            className={styles.icon}
+            aria-hidden="true"
+            data-automationid={`${name}-module-icon`}
+          >
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
                 <Asterisk />
@@ -1074,7 +1080,10 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span className={styles.title}>
+              <span
+                className={styles.title}
+                data-automationid={`${name}-module-title`}
+              >
                 <span aria-label={resource.contentType}></span>
                 {name}{" "}
                 {showPreWorkLabel
@@ -1104,7 +1113,10 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <span className={styles.resourceType}>
+              <span
+                className={styles.resourceType}
+                data-automationid={`${name}-resource-type`}
+              >
                 {formatLabel}
                 {isUploading && (
                   <div className={styles.progressArea}>
@@ -1159,7 +1171,7 @@ const PrimeModuleItem: React.FC<{
               ? styles.wrapperContainer
               : ""
           }`}
-          data-automationid={`${name}-session-details-container`}
+          data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
           {sessionsTemplate}
@@ -1178,7 +1190,8 @@ const getDescriptionTemplate = (
   isClassroomOrVC: boolean,
   isElearning: boolean,
   hasSessionDetails: boolean,
-  formatMessage: Function
+  formatMessage: Function,
+  moduleName: string
 ) => {
   if (isElearning) {
     return "";
@@ -1194,7 +1207,11 @@ const getDescriptionTemplate = (
     );
   }
   return description ? (
-    <div className={styles.moduleDescription} title={description}>
+    <div
+      className={styles.moduleDescription}
+      title={description}
+      data-automationid={`${moduleName}-description`}
+    >
       {description}
     </div>
   ) : (
@@ -1236,12 +1253,20 @@ const getSessionsTemplate = (
   return (
     <div className={styles.metaDataContainer}>
       <div className={styles.metadata} data-automationid={`${moduleName}-date`}>
-        <div className={styles.spectrumIcon}>{CALENDAR_SVG()}</div>
+        <div
+          className={styles.spectrumIcon}
+          data-automationid={`${moduleName}-dateAndTime-icon`}
+        >
+          {CALENDAR_SVG()}
+        </div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>
+          <span
+            className={styles.detailsHeader}
+            data-automationid={`${moduleName}-date-header`}
+          >
             {GetTranslation("alm.overview.session.date.header")}
           </span>
-          <span>
+          <span data-automationid={`${moduleName}-dateAndTime`}>
             {timeInfo.dateText} {timeInfo.timeText}
           </span>
         </div>
@@ -1250,12 +1275,22 @@ const getSessionsTemplate = (
         className={styles.metadata}
         data-automationid={`${moduleName}-duration`}
       >
-        <div className={styles.spectrumIcon}>{CLOCK_SVG()}</div>
+        <div
+          className={styles.spectrumIcon}
+          data-automationid={`${moduleName}-duration-icon`}
+        >
+          {CLOCK_SVG()}
+        </div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>
+          <span
+            className={styles.detailsHeader}
+            data-automationid={`${moduleName}-duration-header`}
+          >
             {GetTranslation("alm.overview.total.duration")}
           </span>
-          {durationText}
+          <span data-automationid={`${moduleName}-duration`}>
+            {durationText}
+          </span>
         </div>
       </div>
       {showSeatLimit && (
@@ -1263,12 +1298,22 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-seat-limit`}
         >
-          <div className={styles.spectrumIcon}>{SEATS_SVG()}</div>
+          <div
+            className={styles.spectrumIcon}
+            data-automationid={`${moduleName}-seatLimit-icon`}
+          >
+            {SEATS_SVG()}
+          </div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-seatLimit-header`}
+            >
               {GetTranslation("alm.overview.session.seat.limit.header")}
             </span>
-            {resource.seatLimit}
+            <span data-automationid={`${moduleName}-seatLimit`}>
+              {resource.seatLimit}
+            </span>
           </div>
         </div>
       )}
@@ -1277,12 +1322,22 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-seat-limit`}
         >
-          <div className={styles.spectrumIcon}>{SEATS_SVG()}</div>
+          <div
+            className={styles.spectrumIcon}
+            data-automationid={`${moduleName}-seatLimit-icon`}
+          >
+            {SEATS_SVG()}
+          </div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-seatLimit-header`}
+            >
               {GetTranslation("alm.overview.session.seat.limit.header")}
             </span>
-            {GetTranslation("alm.overview.no.seat.limit", true)}
+            <span data-automationid={`${moduleName}-seatLimit`}>
+              {GetTranslation("alm.overview.no.seat.limit", true)}
+            </span>
           </div>
         </div>
       )}
@@ -1290,12 +1345,22 @@ const getSessionsTemplate = (
         className={styles.metadata}
         data-automationid={`${moduleName}-instructor`}
       >
-        <div className={styles.spectrumIcon}>{INSTRUCTOR_SVG()}</div>
+        <div
+          className={styles.spectrumIcon}
+          data-automationid={`${moduleName}-instructor-icon`}
+        >
+          {INSTRUCTOR_SVG()}
+        </div>
         <div className={styles.details}>
-          <span className={styles.detailsHeader}>
+          <span
+            className={styles.detailsHeader}
+            data-automationid={`${moduleName}-instructor-header`}
+          >
             {GetTranslation("alm.overview.session.instructor.header")}
           </span>
-          {instructorNames}
+          <span data-automationid={`${moduleName}-instructor`}>
+            {instructorNames}
+          </span>
         </div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
@@ -1306,9 +1371,17 @@ const getSessionsTemplate = (
                 className={styles.metadata}
                 data-automationid={`${moduleName}-recordings`}
               >
-                <div className={styles.spectrumIcon}>{MOVIE_CAMERA_SVG()}</div>
+                <div
+                  className={styles.spectrumIcon}
+                  data-automationid={`${moduleName}-recordings-icon`}
+                >
+                  {MOVIE_CAMERA_SVG()}
+                </div>
                 <div className={styles.details}>
-                  <span className={styles.detailsHeader}>
+                  <span
+                    className={styles.detailsHeader}
+                    data-automationid={`${moduleName}-recordings-header`}
+                  >
                     {GetTranslation("alm.overview.vc.sessionRecordingInfo")}
                   </span>
                   <span>
@@ -1327,12 +1400,15 @@ const getSessionsTemplate = (
                               href={sessionRecordingInfo.url}
                               target="_blank"
                               rel="noreferrer"
+                              data-automationid={`${moduleName}-recording-link`}
                             >
                               {sessionRecordingInfo.name}
                             </a>
                           </span>
 
-                          <span>
+                          <span
+                            data-automationid={`${moduleName}-recording-passcode`}
+                          >
                             {formatMessage({
                               id: "alm.overview.vc.sessionRecordingPasscode",
                               defaultMessage: "Passcode",
@@ -1350,9 +1426,17 @@ const getSessionsTemplate = (
                   className={styles.metadata}
                   data-automationid={`${moduleName}-transcript`}
                 >
-                  <div className={styles.spectrumIcon}>{TRANSCRIPT_SVG()}</div>
+                  <div
+                    className={styles.spectrumIcon}
+                    data-automationid={`${moduleName}-transcript-icon`}
+                  >
+                    {TRANSCRIPT_SVG()}
+                  </div>
                   <div className={styles.details}>
-                    <span className={styles.detailsHeader}>
+                    <span
+                      className={styles.detailsHeader}
+                      data-automationid={`${moduleName}-transcript-header`}
+                    >
                       {GetTranslation("alm.overview.session.transcript.header")}
                     </span>
                     <span>
@@ -1375,6 +1459,7 @@ const getSessionsTemplate = (
                                   : "_blank"
                               }
                               rel="noreferrer"
+                              data-automationid={`${moduleName}-transcript-link`}
                             >
                               {GetTranslationReplaced(
                                 `alm.overview.vc.sessionRecordingInfoTranscriptsName`,
@@ -1394,9 +1479,17 @@ const getSessionsTemplate = (
             className={styles.metadata}
             data-automationid={`${moduleName}-vc-link-container`}
           >
-            <div className={styles.spectrumIcon}>{LINK_SVG()}</div>
+            <div
+              className={styles.spectrumIcon}
+              data-automationid={`${moduleName}-url-icon`}
+            >
+              {LINK_SVG()}
+            </div>
             <div className={styles.details}>
-              <span className={styles.detailsHeader}>
+              <span
+                className={styles.detailsHeader}
+                data-automationid={`${moduleName}-url-header`}
+              >
                 {GetTranslation("alm.overview.session.vc.link.header", true)}
               </span>
               <a
@@ -1404,6 +1497,7 @@ const getSessionsTemplate = (
                 href={resource.location}
                 target="_blank"
                 rel="noreferrer"
+                data-automationid={`${moduleName}-url`}
               >
                 {GetTranslation("alm.overview.vc.url", true)}
               </a>
@@ -1416,22 +1510,45 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-room-details`}
         >
-          <div className={styles.spectrumIcon}>{VENUE_SVG()}</div>
+          <div
+            className={styles.spectrumIcon}
+            data-automationid={`${moduleName}-location-icon`}
+          >
+            {VENUE_SVG()}
+          </div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-location-header`}
+            >
               {GetTranslation("alm.overview.session.location.header")}
             </span>
-            <span className={styles.roomName}>{resource.room.roomName}</span>
-            <span className={styles.roomInfo} title={resource.room.roomInfo}>
+            <span
+              className={styles.roomName}
+              data-automationid={`${moduleName}-roomName`}
+            >
+              {resource.room.roomName}
+            </span>
+            <span
+              className={styles.roomInfo}
+              title={resource.room.roomInfo}
+              data-automationid={`${moduleName}-roomInfo`}
+            >
               {resource.room.roomInfo}
             </span>
-            <span className={styles.city}>{resource.room.city}</span>
+            <span
+              className={styles.city}
+              data-automationid={`${moduleName}-city`}
+            >
+              {resource.room.city}
+            </span>
             {resource.room.url && (
               <span className={styles.roomUrl}>
                 <a
                   className={styles.link}
                   href={resource.room.url}
                   target="_blank"
+                  data-automationid={`${moduleName}-roomUrl`}
                 >
                   {formatMessage({
                     id: "alm.overview.locationDetails",
@@ -1448,9 +1565,17 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-room-details`}
         >
-          <div className={styles.spectrumIcon}>{VENUE_SVG()}</div>
+          <div
+            className={styles.spectrumIcon}
+            data-automationid={`${moduleName}-location-icon`}
+          >
+            {VENUE_SVG()}
+          </div>
           <div className={styles.details}>
-            <span className={styles.detailsHeader}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-location-header`}
+            >
               {GetTranslation("alm.overview.session.location.header")}
             </span>
             {isVC &&

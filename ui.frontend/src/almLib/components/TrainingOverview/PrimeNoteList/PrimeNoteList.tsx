@@ -6,6 +6,7 @@ import {
 } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteList.module.css";
 import { PrimeNoteItem } from "../PrimeNoteItem";
+import React from "react";
 
 const PrimeNoteList: React.FC<{
   training: PrimeLearningObject;
@@ -33,27 +34,27 @@ const PrimeNoteList: React.FC<{
     launchPlayerHandler,
   } = props;
 
+  const lastNoteIndex = notes.length - 1;
+
   return (
-    <div>
-      <div className={styles.moduleNotesContainer}>
-        <div className={styles.noteItemList}>
-          {notes.map((note, id) => (
-            <>
-              <PrimeNoteItem
-                training={training}
-                trainingInstance={trainingInstance}
-                note={note}
-                key={note.id}
-                updateNote={updateNote}
-                deleteNote={deleteNote}
-                launchPlayerHandler={launchPlayerHandler}
-              ></PrimeNoteItem>
-              {id !== notes.length - 1 && (
-                <hr className={styles.notesItemSeparator} />
-              )}
-            </>
-          ))}
-        </div>
+    <div className={styles.moduleNotesContainer}>
+      <div className={styles.noteItemList}>
+        {notes.map((note, index) => (
+          <React.Fragment key={note.id}>
+            <PrimeNoteItem
+              training={training}
+              trainingInstance={trainingInstance}
+              note={note}
+              key={note.id}
+              updateNote={updateNote}
+              deleteNote={deleteNote}
+              launchPlayerHandler={launchPlayerHandler}
+            ></PrimeNoteItem>
+            {index !== lastNoteIndex && (
+              <hr className={styles.notesItemSeparator} />
+            )}
+          </React.Fragment>
+        ))}
       </div>
     </div>
   );

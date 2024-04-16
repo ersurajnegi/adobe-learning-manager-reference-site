@@ -16,7 +16,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
 } from "../../../models/PrimeModels";
-import { COMPLETED } from "../../../utils/constants";
+import { COMPLETED, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -116,7 +116,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let showCompletionMark = false;
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
-    if (state === "STARTED") {
+    if (state === STARTED) {
       statusText = formatMessage({
         id: "alm.overview.label.inProgress",
         defaultMessage: "In Progress",
@@ -191,6 +191,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           )}
           {showMandatoryLabel && (
             <>
+              <div className={styles.metadata__separator}></div>
               <span className={styles.mandatory}>
                 {formatMessage({
                   id: "alm.overview.section.required",

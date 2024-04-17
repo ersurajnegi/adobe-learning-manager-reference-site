@@ -518,7 +518,7 @@ const PrimeTrainingPage = (props: any) => {
       case REJECTED:
         return getFileSubmissionSection();
       case PENDING_APPROVAL:
-        return getAwaitingApprovalSection;
+        return getAwaitingApprovalSection();
       case COMPLETED:
         return getFileApprovedSection();
       default:

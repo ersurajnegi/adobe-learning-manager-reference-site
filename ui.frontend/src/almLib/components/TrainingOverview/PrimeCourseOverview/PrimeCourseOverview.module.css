@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
 .overviewcontainer {
   display: flex;
   width: 100%;
-  padding-bottom: 12px;
 }
 .moduleContainer {
   padding-bottom: 12px;
@@ -24,12 +23,12 @@ governing permissions and limitations under the License.
 }
 .notesActions {
   display: inline-flex;
-  cursor: pointer;
   position: absolute;
   right: 0;
   gap: 24px;
 }
 .notesActions p {
+  cursor: pointer;
   color: var(--prime-color-link);
   display: flex;
   align-items: center;
@@ -88,7 +87,7 @@ governing permissions and limitations under the License.
 }
 .panelSeperator {
   border: 0.5px solid var(--prime-color-neutral-1);
-  margin: 0;
+  margin: 12px 0px 16px 0px;
 }
 .icon,
 .mailIcon,

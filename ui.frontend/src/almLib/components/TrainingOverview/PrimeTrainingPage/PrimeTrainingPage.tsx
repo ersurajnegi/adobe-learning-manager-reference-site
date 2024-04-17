@@ -424,91 +424,103 @@ const PrimeTrainingPage = (props: any) => {
     setIsUploading(false);
   };
 
-  const getSubmissionFileName = (url: any) => {
+  const getSubmissionFileName = (url: string) => {
     const urlWithoutParams = url?.split("?")[0];
     const urlParts = urlWithoutParams?.split("/");
     return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : "";
+  };
+
+  const getFileSubmissionSection = () => {
+    return (
+      <>
+        <div
+          className={styles.uploadFileBox}
+          data-automationid={`${name}-file-submission`}
+        >
+          <div className={styles.uploadContainerHeading}>
+            {formatMessage({
+              id: "alm.overview.uploadProof.label",
+              defaultMessage: "Upload Proof of Completion",
+            })}
+          </div>
+          <div data-automationid={`${name}-proof-upload-input`}>
+            {getUploadFileSection()}
+          </div>
+        </div>
+        {getCompletionDateSection()}
+        <div className={styles.proofUploadButton}>
+          <div className={styles.uploadContainerHeading}></div>
+          <button
+            onClick={startFileUpload}
+            className={`almButton secondary ${styles.uploadButton}`}
+            disabled={disableCertProofUpload}
+            data-automationid={`${name}-proof-upload-button`}
+          >
+            {formatMessage({
+              id: "alm.community.upload.label",
+              defaultMessage: "Upload",
+            })}
+          </button>
+        </div>
+      </>
+    );
+  };
+
+  const getAwaitingApprovalSection = () => {
+    return (
+      <span
+        className={styles.uploadedCertContainer}
+        data-automationid={`${name}-awaiting-approval`}
+      >
+        <span>
+          {formatMessage({
+            id: "alm.overview.uploadedProof.label",
+            defaultMessage: "Uploaded Proof of Completion",
+          })}
+        </span>
+        <span className={styles.uploadedFileDetails}>
+          {FILE_UPLOADED_ICON()}
+          {getUploadedFileSection()}
+          <span className={styles.awaitingApprovalLabel}>
+            [{GetTranslation("alm.overview.awaitingApproval.label")}]
+          </span>
+        </span>
+      </span>
+    );
+  };
+
+  const getFileApprovedSection = () => {
+    return (
+      <span
+        className={styles.uploadedCertContainer}
+        data-automationid={`${name}-proof-approved`}
+      >
+        <span>
+          {formatMessage({
+            id: "alm.overview.uploadedProof.label",
+            defaultMessage: "Uploaded Proof of Completion",
+          })}
+        </span>
+        <span className={styles.approvedFileDetails}>
+          <CheckmarkCircleOutline aria-hidden="true" />
+          {getUploadedFileSection()}
+          <span className={styles.proofApprovedLabel}>
+            [{GetTranslation("alm.overview.cert.approved.label")}]
+          </span>
+        </span>
+      </span>
+    );
   };
 
   const getCertUploadSection = (state: any) => {
     switch (state) {
       case ENROLLED:
       case REJECTED:
-        return (
-          <>
-            <div
-              className={styles.uploadFileBox}
-              data-automationid={`${name}-file-submission`}
-            >
-              <div className={styles.uploadContainerHeading}>
-                {formatMessage({
-                  id: "alm.overview.uploadProof.label",
-                  defaultMessage: "Upload Proof of Completion",
-                })}
-              </div>
-              <div data-automationid={`${name}-proof-upload-input`}>
-                {getUploadFileSection()}
-              </div>
-            </div>
-            {getCompletionDateSection()}
-            <div className={styles.proofUploadButton}>
-              <div className={styles.uploadContainerHeading}></div>
-              <button
-                onClick={startFileUpload}
-                className={`almButton secondary ${styles.uploadButton}`}
-                disabled={disableCertProofUpload}
-                data-automationid={`${name}-proof-upload-button`}
-              >
-                {formatMessage({
-                  id: "alm.community.upload.label",
-                  defaultMessage: "Upload",
-                })}
-              </button>
-            </div>
-          </>
-        );
+        return getFileSubmissionSection();
       case PENDING_APPROVAL:
-        return (
-          <span
-            className={styles.uploadedCertContainer}
-            data-automationid={`${name}-awaiting-approval`}
-          >
-            <span>
-              {formatMessage({
-                id: "alm.overview.uploadedProof.label",
-                defaultMessage: "Uploaded Proof of Completion",
-              })}
-            </span>
-            <span className={styles.uploadedFileDetails}>
-              {FILE_UPLOADED_ICON()}
-              {getUploadedFileSection()}
-              <span className={styles.awaitingApprovalLabel}>
-                [{GetTranslation("alm.overview.awaitingApproval.label")}]
-              </span>
-            </span>
-          </span>
-        );
+        return getAwaitingApprovalSection;
       case COMPLETED:
-        return (
-          <span
-            className={styles.uploadedCertContainer}
-            data-automationid={`${name}-proof-approved`}
-          >
-            <span>
-              {formatMessage({
-                id: "alm.overview.uploadedProof.label",
-                defaultMessage: "Uploaded Proof of Completion",
-              })}
-            </span>
-            <span className={styles.approvedFileDetails}>
-              <CheckmarkCircleOutline aria-hidden="true" />
-              {getUploadedFileSection()}
-              <span className={styles.proofApprovedLabel}>
-                [{GetTranslation("alm.overview.cert.approved.label")}]
-              </span>
-            </span>
-          </span>
-        );
+        return getFileApprovedSection();
       default:
         return "";
     }
@@ -796,14 +808,22 @@ const PrimeTrainingPage = (props: any) => {
                       orientation="horizontal"
                       isEmphasized
                     >
-                      <Radio id="RadioButton1" value="yes">
+                      <Radio
+                        id="flexLPShowAllCourses"
+                        value="yes"
+                        data-automationid="flexLPShowAllCourses"
+                      >
                         {GetTranslationsReplaced(
                           "alm.training.flexLp.showAllView",
                           { x: coursesInsideFlexLPCount.toString() },
                           true
                         )}
                       </Radio>
-                      <Radio id="RadioButton2" value="no">
+                      <Radio
+                        id="flexLPShowUnselectedCourses"
+                        value="no"
+                        data-automationid="flexLPShowUnselectedCourses"
+                      >
                         {GetTranslationsReplaced(
                           "alm.training.flexLp.unselectedView",
                           {

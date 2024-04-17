@@ -500,7 +500,7 @@ const PrimeModuleItem: React.FC<{
     setIsUploading(false);
   };
 
-  const getSubmissionFileName = (url: any) => {
+  const getSubmissionFileName = (url: string) => {
     let fileUrl = url;
     let fileNameToReturn = "";
     if (fileUrl) {
@@ -528,22 +528,15 @@ const PrimeModuleItem: React.FC<{
     return isEnrolled && loResource.submissionEnabled && canPlay;
   };
 
-  const isChecklistPassed = () => {
+  const checklistStatusCheck = (status: string) => {
     return (
       loResource.checklistEvaluationStatus &&
-      loResource.checklistEvaluationStatus.toLowerCase() === PASSED
-    );
-  };
-
-  const isChecklistFailed = () => {
-    return (
-      loResource.checklistEvaluationStatus &&
-      loResource.checklistEvaluationStatus.toLowerCase() === FAILED
+      loResource.checklistEvaluationStatus.toLowerCase() === status
     );
   };
 
   const showChecklistFailInfo = () => {
-    return loResource.isChecklistMandatory && isChecklistFailed();
+    return loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
   };
 
   const showChecklistStatus = () => {
@@ -557,7 +550,9 @@ const PrimeModuleItem: React.FC<{
         return (
           <span
             className={
-              isChecklistPassed() ? styles.passStatus : styles.failStatus
+              checklistStatusCheck(PASSED)
+                ? styles.passStatus
+                : styles.failStatus
             }
             data-automationid={`${name}-checklist-status`}
           >
@@ -576,7 +571,7 @@ const PrimeModuleItem: React.FC<{
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
         <>
-          <span className={styles.fileNotAccessible}>
+          <span data-automationid={`${name}-submission-notAccessible`}>
             {formatMessage({
               id: "alm.overview.document.not.accessible.note",
               defaultMessage: "Last submission not accessible",
@@ -608,12 +603,15 @@ const PrimeModuleItem: React.FC<{
         return (
           <>
             <span className={styles.fileSubmissionContainer}>
-              <span className={styles.fileRejected}>
+              <span
+                className={styles.fileRejected}
+                data-automationid={`${name}-submission-rejected`}
+              >
                 {formatMessage({
                   id: "alm.overview.rejected.label",
                   defaultMessage: "Submission Rejected",
                 })}
-                :{" "}
+                {" : "}
               </span>
 
               {fileNotAccessibleHtml}
@@ -626,12 +624,15 @@ const PrimeModuleItem: React.FC<{
         return (
           <>
             <span className={styles.fileSubmissionContainer}>
-              <span className={styles.fileAwaitingApproval}>
+              <span
+                className={styles.fileAwaitingApproval}
+                data-automationid={`${name}-submission-awaiting-approval`}
+              >
                 {formatMessage({
                   id: "alm.overview.submissionAwaitingApproval.label",
                   defaultMessage: "Submission Awaiting Approval",
                 })}
-                :{" "}
+                {" : "}
               </span>
 
               {fileNotAccessibleHtml}
@@ -643,7 +644,10 @@ const PrimeModuleItem: React.FC<{
         return (
           <>
             <span className={styles.fileSubmissionContainer}>
-              <span className={styles.fileApproved}>
+              <span
+                className={styles.fileApproved}
+                data-automationid={`${name}-submission-approved`}
+              >
                 {formatMessage({
                   id: "alm.overview.approved.label",
                   defaultMessage: "Submission Approved",
@@ -709,6 +713,7 @@ const PrimeModuleItem: React.FC<{
             onChange={(event: any) => fileSelected(event)}
             onClick={(event: any) => stopClickPropagation(event)}
             ref={inputRef}
+            data-automationid={`${name}-upload-file-input`}
           />
         </span>
       )
@@ -727,6 +732,7 @@ const PrimeModuleItem: React.FC<{
           target="_blank"
           rel="noreferrer"
           onClick={(event: any) => stopClickPropagation(event)}
+          data-automationid={`${name}-submission-url`}
         >
           {getSubmissionFileName(submissionUrl)}
         </a>
@@ -1206,6 +1212,7 @@ const getDescriptionTemplate = (
       </div>
     );
   }
+
   return description ? (
     <div
       className={styles.moduleDescription}
@@ -1248,17 +1255,26 @@ const getSessionsTemplate = (
         { defaultMessage: "Not Available" }
       );
 
+  const getSessionMetaDataIcon = (
+    iconSvg: JSX.Element,
+    automationid: string
+  ) => {
+    return (
+      <div className={styles.spectrumIcon} data-automationid={automationid}>
+        {iconSvg}
+      </div>
+    );
+  };
+
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
   return (
     <div className={styles.metaDataContainer}>
       <div className={styles.metadata} data-automationid={`${moduleName}-date`}>
-        <div
-          className={styles.spectrumIcon}
-          data-automationid={`${moduleName}-dateAndTime-icon`}
-        >
-          {CALENDAR_SVG()}
-        </div>
+        {getSessionMetaDataIcon(
+          CALENDAR_SVG(),
+          `${moduleName}-dateAndTime-icon`
+        )}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1275,12 +1291,7 @@ const getSessionsTemplate = (
         className={styles.metadata}
         data-automationid={`${moduleName}-duration`}
       >
-        <div
-          className={styles.spectrumIcon}
-          data-automationid={`${moduleName}-duration-icon`}
-        >
-          {CLOCK_SVG()}
-        </div>
+        {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-duration-icon`)}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1298,12 +1309,7 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-seat-limit`}
         >
-          <div
-            className={styles.spectrumIcon}
-            data-automationid={`${moduleName}-seatLimit-icon`}
-          >
-            {SEATS_SVG()}
-          </div>
+          {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1322,12 +1328,7 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-seat-limit`}
         >
-          <div
-            className={styles.spectrumIcon}
-            data-automationid={`${moduleName}-seatLimit-icon`}
-          >
-            {SEATS_SVG()}
-          </div>
+          {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1345,12 +1346,10 @@ const getSessionsTemplate = (
         className={styles.metadata}
         data-automationid={`${moduleName}-instructor`}
       >
-        <div
-          className={styles.spectrumIcon}
-          data-automationid={`${moduleName}-instructor-icon`}
-        >
-          {INSTRUCTOR_SVG()}
-        </div>
+        {getSessionMetaDataIcon(
+          INSTRUCTOR_SVG(),
+          `${moduleName}-instructor-icon`
+        )}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1371,12 +1370,10 @@ const getSessionsTemplate = (
                 className={styles.metadata}
                 data-automationid={`${moduleName}-recordings`}
               >
-                <div
-                  className={styles.spectrumIcon}
-                  data-automationid={`${moduleName}-recordings-icon`}
-                >
-                  {MOVIE_CAMERA_SVG()}
-                </div>
+                {getSessionMetaDataIcon(
+                  MOVIE_CAMERA_SVG(),
+                  `${moduleName}-recordings-icon`
+                )}
                 <div className={styles.details}>
                   <span
                     className={styles.detailsHeader}
@@ -1426,12 +1423,10 @@ const getSessionsTemplate = (
                   className={styles.metadata}
                   data-automationid={`${moduleName}-transcript`}
                 >
-                  <div
-                    className={styles.spectrumIcon}
-                    data-automationid={`${moduleName}-transcript-icon`}
-                  >
-                    {TRANSCRIPT_SVG()}
-                  </div>
+                  {getSessionMetaDataIcon(
+                    TRANSCRIPT_SVG(),
+                    `${moduleName}-transcript-icon`
+                  )}
                   <div className={styles.details}>
                     <span
                       className={styles.detailsHeader}
@@ -1479,12 +1474,7 @@ const getSessionsTemplate = (
             className={styles.metadata}
             data-automationid={`${moduleName}-vc-link-container`}
           >
-            <div
-              className={styles.spectrumIcon}
-              data-automationid={`${moduleName}-url-icon`}
-            >
-              {LINK_SVG()}
-            </div>
+            {getSessionMetaDataIcon(LINK_SVG(), `${moduleName}-url-icon`)}
             <div className={styles.details}>
               <span
                 className={styles.detailsHeader}
@@ -1510,12 +1500,7 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-room-details`}
         >
-          <div
-            className={styles.spectrumIcon}
-            data-automationid={`${moduleName}-location-icon`}
-          >
-            {VENUE_SVG()}
-          </div>
+          {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1565,12 +1550,7 @@ const getSessionsTemplate = (
           className={styles.metadata}
           data-automationid={`${moduleName}-room-details`}
         >
-          <div
-            className={styles.spectrumIcon}
-            data-automationid={`${moduleName}-location-icon`}
-          >
-            {VENUE_SVG()}
-          </div>
+          {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}

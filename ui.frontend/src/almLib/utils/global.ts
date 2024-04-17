@@ -542,3 +542,9 @@ export const setTrainingsLayout = (
   setView(view);
   getALMObject().storage.setItem("CARD_VIEW", view);
 };
+export function getTrimmedText(text: string, lengthToShow: number) {
+  if (text !== undefined && text.length > lengthToShow) {
+    return text.substring(0, lengthToShow) + "...";
+  }
+  return text;
+}

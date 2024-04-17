@@ -57,7 +57,7 @@ export const useAuthor = (authorId: string) => {
       queryParam["filter.authorIds"] = authorId;
       setState({ isLoading: true, errorCode: "" });
       const url = `${baseApiUrl}learningObjects`;
-      let response = await RestAdapter.ajax({
+      const response = await RestAdapter.ajax({
         url: url,
         method: "GET",
         params: queryParam,

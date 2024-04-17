@@ -1992,10 +1992,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     const products = training.products;
     const productsForLo =
       products &&
-      getProductsOrRoles(products, GetTranslation("alm.lo.products"));
+      getProductsOrRoles(products, GetTranslation("alm.lo.products", true));
     const roles = training.roles;
     const rolesForLo =
-      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles"));
+      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles", true));
     if (!productsForLo && !rolesForLo) {
       return null;
     }

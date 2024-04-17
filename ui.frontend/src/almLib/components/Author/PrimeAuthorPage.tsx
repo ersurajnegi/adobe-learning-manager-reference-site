@@ -22,6 +22,7 @@ import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
 import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
 import { customPicker } from "../../hooks/useCustomPicker";
+import { showProgressBar } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -54,9 +55,6 @@ const PrimeAuthorPage = (props: any) => {
   };
   const [view, setView] = useState(setInitialView());
 
-  const showProgressBar = (training: PrimeLearningObject) => {
-    return !!training.enrollment;
-  };
   const navigateToLOPage = (training: PrimeLearningObject) => {
     alm.navigateToTrainingOverviewPage(training.id);
   };
@@ -64,8 +62,8 @@ const PrimeAuthorPage = (props: any) => {
     setView(view);
     getALMObject().storage.setItem(TILE_VIEW, view);
   };
-  const handleClick = () => {
-    setCatalogView(isListView() ? TILE_VIEW : LIST_VIEW);
+  const handleClick = (view: string) => {
+    setCatalogView(view);
   };
 
   const sortByDropdown = [
@@ -78,7 +76,10 @@ const PrimeAuthorPage = (props: any) => {
       <>
         {isListView() ? (
           <>
-            <button className={styles.viewButton} onClick={handleClick}>
+            <button
+              className={styles.viewButton}
+              onClick={() => handleClick(TILE_VIEW)}
+            >
               {ACTIVE_GRID_VIEW()}
             </button>
             {LIST_VIEW_ICON()}
@@ -86,7 +87,10 @@ const PrimeAuthorPage = (props: any) => {
         ) : (
           <>
             {GRID_VIEW_ICON()}
-            <button className={styles.viewButton} onClick={handleClick}>
+            <button
+              className={styles.viewButton}
+              onClick={() => handleClick(LIST_VIEW)}
+            >
               {ACTIVE_LIST_VIEW()}
             </button>
           </>

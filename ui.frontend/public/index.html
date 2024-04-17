@@ -247,7 +247,7 @@
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
       const getCommerceToken = () => {
-        let cookieValues = document.cookie.match(
+        const cookieValues = document.cookie.match(
           `(^|[^;]+)\\s*${COMMERCE_TOKEN_COOKIE_NAME}\\s*=\\s*([^;]+)`
         );
         return cookieValues ? cookieValues.pop() : "";
@@ -274,21 +274,21 @@
       };
 
       const navigateToInstancePage = (trainingId) => {
-        let { instancePath } = getALMConfig();
-        let url = getUrl(instancePath, { trainingId: trainingId });
+        const { instancePath } = getALMConfig();
+        const url = getUrl(instancePath, { trainingId: trainingId });
         window.location = url;
       };
 
       const navigateToBoardDetailsPage = (boardId) => {
-        let { communityBoardDetailsPath } = getALMConfig();
+        const { communityBoardDetailsPath } = getALMConfig();
         window.location = getUrl(communityBoardDetailsPath, {
           boardId: boardId,
         });
       };
 
       const navigateToBadgesPage = () => {
-        let { badgesPath } = getALMConfig();
-        let url = getUrl(badgesPath);
+        const { badgesPath } = getALMConfig();
+        const url = getUrl(badgesPath);
         window.location = url;
       };
 
@@ -298,7 +298,7 @@
         window.location = url;
       };
       const navigateToCatalogPage = () => {
-        let { catalogPath } = getALMConfig();
+        const { catalogPath } = getALMConfig();
         window.location = catalogPath;
       };
 
@@ -427,7 +427,7 @@
       };
 
       const navigateToCommerceSignInPage = () => {
-        let { commerceSignInPath } = getALMConfig();
+        const { commerceSignInPath } = getALMConfig();
         window.location =
           commerceSignInPath +
           "?redirectPath=" +
@@ -444,7 +444,7 @@
       // const DEFAULT_USAGE = "aem-default";
       // const CURRENT_USAGE_TYPE = DEFAULT_USAGE;
       function handleLogIn() {
-        let { commerceSignInPath } = getALMConfig();
+        const { commerceSignInPath } = getALMConfig();
         window.location.pathname = commerceSignInPath;
         switch (CURRENT_USAGE_TYPE) {
           case PRIME_USAGE_TYPE:

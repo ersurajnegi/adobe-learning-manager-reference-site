@@ -16,7 +16,12 @@ import {
   PrimeLearningObject,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import { JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import {
+  CARD_VIEW,
+  JOBAID,
+  LIST_VIEW,
+  TILE_VIEW,
+} from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
 import ViewList from "@spectrum-icons/workflow/ViewList";
@@ -64,7 +69,7 @@ const PrimeTrainingsContainer: React.FC<{
   const { enrollmentHandler, updateLearningObject } = useCatalog();
 
   const setInitialView = () => {
-    return getALMObject().storage.getItem("CARD_VIEW") || TILE_VIEW;
+    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
   };
   const isListView = () => {
     return view === LIST_VIEW;

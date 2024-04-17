@@ -23,6 +23,7 @@ import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   AUTUMN_THEME,
+  CARD_VIEW,
   CARNIVAL_THEME,
   CPENEW,
   DEFAULT_THEME,
@@ -540,7 +541,7 @@ export const setTrainingsLayout = (
   setView: (view: string) => void
 ) => {
   setView(view);
-  getALMObject().storage.setItem("CARD_VIEW", view);
+  getALMObject().storage.setItem(CARD_VIEW, view);
 };
 export function getTrimmedText(text: string, lengthToShow: number) {
   if (text !== undefined && text.length > lengthToShow) {

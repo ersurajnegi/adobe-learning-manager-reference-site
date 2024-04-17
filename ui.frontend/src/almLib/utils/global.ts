@@ -10,13 +10,26 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeAccount, PrimeExtension, PrimeLearningObject, PrimeLearningObjectResource } from "../models/PrimeModels";
+import {
+  PrimeAccount,
+  PrimeExtension,
+  PrimeLearningObject,
+  PrimeLearningObjectResource,
+} from "../models/PrimeModels";
 import { RestAdapter } from "./restAdapter";
 import { convertToLearnerDesktopParams } from "./urlConv";
 import { InitThemeData } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
-import { AUTUMN_THEME, CARNIVAL_THEME, CPENEW, DEFAULT_THEME, PEBBLES_THEME, VIVID_THEME, WINTER_SKY_THEME } from "./constants";
+import {
+  AUTUMN_THEME,
+  CARNIVAL_THEME,
+  CPENEW,
+  DEFAULT_THEME,
+  PEBBLES_THEME,
+  VIVID_THEME,
+  WINTER_SKY_THEME,
+} from "./constants";
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
@@ -123,7 +136,7 @@ export interface ALM {
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
   navigateToBadgesPage: Function;
-  navigateToAuthorPage : Function;
+  navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
@@ -179,7 +192,7 @@ export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
 export function getWidgetConfig(): WidgetConfig {
-  return getALMConfig().widgetConfig || {} as WidgetConfig;
+  return getALMConfig().widgetConfig || ({} as WidgetConfig);
 }
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
@@ -188,9 +201,10 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   } = {};
 
   const currentUrl = getWindowObject().location;
-  const pathname = currentUrl.pathname.indexOf(pagePath) > -1
-    ? currentUrl.pathname
-    : currentUrl.hash;
+  const pathname =
+    currentUrl.pathname.indexOf(pagePath) > -1
+      ? currentUrl.pathname
+      : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
@@ -276,8 +290,15 @@ export function updateURLParams(params: any) {
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
   window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage({ "data": convertToLearnerDesktopParams(), "origin": window.origin, 'href': newurl, "type": "ALM_LEARNER" }, "*");
-
+  window.parent.postMessage(
+    {
+      data: convertToLearnerDesktopParams(),
+      origin: window.origin,
+      href: newurl,
+      type: "ALM_LEARNER",
+    },
+    "*"
+  );
 }
 
 export const getALMAccount = async (displayType?: string) => {
@@ -293,9 +314,9 @@ export const getALMAccount = async (displayType?: string) => {
 };
 
 const getALMAccountInternal = async (displayType?: string) => {
-  let url = `${getALMConfig().primeApiURL}/account`
+  let url = `${getALMConfig().primeApiURL}/account`;
   if (displayType) {
-    url += `?displayType=${displayType}`
+    url += `?displayType=${displayType}`;
   }
   let data: any = await RestAdapter.ajax({
     url,
@@ -303,7 +324,7 @@ const getALMAccountInternal = async (displayType?: string) => {
   });
   data = JsonApiParse(data);
   return data.account as PrimeAccount;
-}
+};
 
 export const getComputedDisplayType = async (): Promise<string> => {
   let displayType = "DESKTOP_HOME_PG";
@@ -314,20 +335,19 @@ export const getComputedDisplayType = async (): Promise<string> => {
     //if we get displayType from widgetConfig
     if (widgetConfig.displayType) {
       displayType = widgetConfig.displayType;
-    }
-    else {
+    } else {
       const account = await getALMAccountInternal(displayType);
       if (account?.prlCriteria?.enabled) {
         displayType = "DESKTOP_HOME_PRL_PG";
       } else if (account?.recommendationAccountType === CPENEW) {
-        displayType = 'DESKTOP_HOME_CPENEW_PG';
+        displayType = "DESKTOP_HOME_CPENEW_PG";
       }
     }
     widgetConfig.displayType = displayType;
   }
 
-  return displayType
-}
+  return displayType;
+};
 
 export const init = async () => {
   let account: PrimeAccount | undefined;
@@ -428,10 +448,11 @@ export function isScreenBelowDesktop() {
 
 //isExtensionAllowed client Apps loading AEM app, needs to provide the extension allowed in method in config
 export function isExtensionAllowed(extension: PrimeExtension) {
-  return extension &&
+  return (
+    extension &&
     typeof getALMObject().isExtensionAllowed === "function" &&
-    getALMObject().isExtensionAllowed(extension);
-
+    getALMObject().isExtensionAllowed(extension)
+  );
 }
 
 export function getModalBackgroundColor(theme: string) {
@@ -442,11 +463,11 @@ export function getModalBackgroundColor(theme: string) {
     case VIVID_THEME:
       return "#232323";
   }
-  return "#292929"
+  return "#292929";
 }
 
 export function getModalTheme(theme: string) {
-  const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME]
+  const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME];
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }
 
@@ -464,27 +485,39 @@ export function addHttpsToHref(htmlString: string): string {
   return modifiedHTML;
 }
 
-export const launchContentUrlInNewWindow = async (training: PrimeLearningObject, module: PrimeLearningObjectResource) => {
+export const launchContentUrlInNewWindow = async (
+  training: PrimeLearningObject,
+  module: PrimeLearningObjectResource
+) => {
   let res: any = await RestAdapter.ajax({
-    url: getALMConfig().almBaseURL + `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
+    url:
+      getALMConfig().almBaseURL +
+      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
     method: "GET",
   });
   const linkedInUrl = res && JSON.parse(res).location;
   if (linkedInUrl) {
-    window.open(linkedInUrl, '_blank')
+    window.open(linkedInUrl, "_blank");
   }
 };
 
-export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
-  return training?.authorNames?.some((author: string) => author.toLowerCase() === 'linkedin learning');
-}
+export const checkIfLinkedInLearningCourse = (
+  training: PrimeLearningObject
+) => {
+  return training?.authorNames?.some(
+    (author: string) => author.toLowerCase() === "linkedin learning"
+  );
+};
 
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string) {
   if (window.parent[0]) {
-    window.parent[0].postMessage({
-      type: type,
-    }, "*");
+    window.parent[0].postMessage(
+      {
+        type: type,
+      },
+      "*"
+    );
   }
 }
 
@@ -501,3 +534,11 @@ export function IsFlexibleWidth(): boolean {
 export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
+
+export const setTrainingsLayout = (
+  view: string,
+  setView: (view: string) => void
+) => {
+  setView(view);
+  getALMObject().storage.setItem("CARD_VIEW", view);
+};

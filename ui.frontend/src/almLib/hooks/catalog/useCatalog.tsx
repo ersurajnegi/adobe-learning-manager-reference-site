@@ -160,7 +160,7 @@ export const useCatalog = () => {
       // allowMultiEnrollment = false,
       // headers = {},
     ): Promise<PrimeLearningObjectInstanceEnrollment> => {
-      let queryParam: QueryParams = {
+      const queryParam: QueryParams = {
         loId: loId,
         loInstanceId: instanceId,
         // allowMultiEnrollment: allowMultiEnrollment,

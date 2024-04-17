@@ -351,7 +351,7 @@ export const getComputedDisplayType = async (): Promise<string> => {
 
 export const init = async () => {
   let account: PrimeAccount | undefined;
-  let displayType = await getComputedDisplayType();
+  const displayType = await getComputedDisplayType();
   if (!getALMObject().isPrimeUserLoggedIn()) {
     account = await getALMAccount(displayType);
     const accountTerminologies = account?.accountTerminologies;
@@ -489,7 +489,7 @@ export const launchContentUrlInNewWindow = async (
   training: PrimeLearningObject,
   module: PrimeLearningObjectResource
 ) => {
-  let res: any = await RestAdapter.ajax({
+  const res: any = await RestAdapter.ajax({
     url:
       getALMConfig().almBaseURL +
       `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,

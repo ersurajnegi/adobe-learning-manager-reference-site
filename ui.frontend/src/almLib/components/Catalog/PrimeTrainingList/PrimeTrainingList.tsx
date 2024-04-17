@@ -48,7 +48,14 @@ const PrimeTrainingList: React.FC<{
 
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
-    <p className={styles.description} aria-label={description} tabIndex={0}>{description}</p>
+    <p
+      className={styles.description}
+      aria-label={description}
+      tabIndex={0}
+      data-automationid="trainingDescription"
+    >
+      {description}
+    </p>
   ) : (
     ""
   );
@@ -127,7 +134,6 @@ const PrimeTrainingList: React.FC<{
               }
             : cardClickHandler
         }
-        
       >
         {enrollment
           ? formatMessage({
@@ -142,15 +148,15 @@ const PrimeTrainingList: React.FC<{
 
   return (
     <>
-      <div className={styles.listItem}>
+      <li className={styles.listItem}>
         <div className={styles.listRow}>
           <div
             style={{ ...listThumbnailBgStyle }}
             className={styles.loThumbnail}
           ></div>
-          <div className={styles.loDetails} aria-label={name} tabIndex={0} >
+          <div className={styles.loDetails} aria-label={name} tabIndex={0}>
             <div
-              className={styles.loName} 
+              className={styles.loName}
               onClick={
                 guest
                   ? () => {
@@ -224,7 +230,7 @@ const PrimeTrainingList: React.FC<{
             <div className={styles.actionButton}>{showStateButton()}</div>
           </div>
         </div>
-      </div>
+      </li>
       <hr className={styles.primeVerticalSeparator}></hr>
     </>
   );

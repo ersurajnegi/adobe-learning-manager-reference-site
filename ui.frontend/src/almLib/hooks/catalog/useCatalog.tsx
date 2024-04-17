@@ -12,7 +12,10 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { PrimeLearningObject } from "../../models/PrimeModels";
+import {
+  PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
+} from "../../models/PrimeModels";
 import {
   loadTrainings,
   paginateTrainings,
@@ -25,6 +28,10 @@ import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
 
 import { useFilter } from "./useFilter";
 import { useSearch } from "./useSearch";
+import { QueryParams } from "../../utils/restAdapter";
+import { GetTranslation } from "../../utils/translationService";
+import { AlertType } from "../../common/Alert/AlertDialog";
+import { getTraining } from "../../utils/lo-utils";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -40,9 +47,8 @@ export const useCatalog = () => {
     errorCode: string;
   }>({ isLoading: false, errorCode: "" });
   const { isLoading, errorCode } = state;
-  const { trainings, sort, next } = useSelector(
-    (state: State) => state.catalog
-  );
+  const { sort, next } = useSelector((state: State) => state.catalog);
+  let { trainings } = useSelector((state: State) => state.catalog);
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
   const { filters, filterState, updateFilters, updatePriceFilter } =
@@ -146,9 +152,63 @@ export const useCatalog = () => {
       sort,
     ]
   );
+  //check for multi-enrollment
+  const enrollmentHandler = useCallback(
+    async (
+      loId,
+      instanceId
+      // allowMultiEnrollment = false,
+      // headers = {},
+    ): Promise<PrimeLearningObjectInstanceEnrollment> => {
+      const queryParam: QueryParams = {
+        loId: loId,
+        loInstanceId: instanceId,
+        // allowMultiEnrollment: allowMultiEnrollment,
+      };
+      const emptyResponse = {} as PrimeLearningObjectInstanceEnrollment;
+      try {
+        const response = await APIServiceInstance.enrollToTraining(
+          queryParam
+          // headers
+        );
+        if (response) {
+          return response.learningObjectInstanceEnrollment;
+        }
+        return emptyResponse;
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        return emptyResponse;
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trainings]
+  );
+
+  const updateLearningObject = async (
+    loId: string
+  ): Promise<PrimeLearningObject | Error> => {
+    try {
+      const response = await getTraining(loId);
+
+      const list = [...trainings!];
+      const index = list.findIndex((item) => item.id === loId);
+      list[index] = response!;
+
+      trainings = [...list];
+
+      return response!;
+    } catch (error) {
+      throw new Error();
+    }
+  };
+  function almAlert(arg0: boolean, arg1: any, error: any) {
+    throw new Error("Function not implemented.");
+  }
 
   return {
     trainings,
+    updateLearningObject,
+    enrollmentHandler,
     loadMoreTraining,
     query,
     handleSearch,

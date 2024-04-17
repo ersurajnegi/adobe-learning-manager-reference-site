@@ -32,7 +32,7 @@ import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
 
 const PrimeCatalogContainer = (props: any) => {
-   const {
+  const {
     trainings,
     loadMoreTraining,
     query,
@@ -60,7 +60,6 @@ const PrimeCatalogContainer = (props: any) => {
     })();
   }, []);
 
-
   const defaultCatalogHeading = isTranslated(
     GetTranslation("alm.catalog.header", true)
   )
@@ -69,24 +68,36 @@ const PrimeCatalogContainer = (props: any) => {
 
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>
-      <div className={styles.searchAppliedLabel}>
+      <div
+        className={styles.searchAppliedLabel}
+        data-automationid="searchResultsText"
+      >
         {GetTranslation("alm.text.searchResults")}
         <div className={styles.searchTextContainer}>
-          <span className={styles.searchText}>{query}</span>
-          
-          <span className={styles.searchReset} onClick={resetSearch} tabIndex={0} role="button" aria-label={formatMessage(
-    { id: "alm.search.results" },
-    {
-      searchText:query
-    }
-  )}>
+          <span className={styles.searchText} data-automationid="searchQuery">
+            {query}
+          </span>
+
+          <span
+            className={styles.searchReset}
+            onClick={resetSearch}
+            tabIndex={0}
+            role="button"
+            aria-label={formatMessage(
+              { id: "alm.search.results" },
+              {
+                searchText: query,
+              }
+            )}
+            data-automationid="closeSearch"
+          >
             {CLOSE_SVG()}
           </span>
         </div>
       </div>
     </div>
   );
-  
+
   const listContainerCss = `${styles.listContainer} ${
     catalogAttributes?.showFilters !== "true" && styles.full
   } `;
@@ -127,6 +138,7 @@ const PrimeCatalogContainer = (props: any) => {
         variant="primary"
         UNSAFE_className={styles.button}
         onPress={toggleFiltersonMobile}
+        data-automationid="applyFiltersOnMobile"
       >
         {formatMessage({
           id: "alm.catalog.filter",
@@ -137,29 +149,37 @@ const PrimeCatalogContainer = (props: any) => {
     ) : (
       ""
     );
-  const searchHtml = 
+  const searchHtml =
     catalogAttributes?.showSearch === "true" ? (
       <PrimeCatalogSearch
         query={query}
         handleSearch={handleSearch}
         getSearchSuggestions={getSearchSuggestions}
         updateSnippet={updateSnippet}
-        
       />
     ) : (
       ""
     );
 
   const searchContainerHTML = (
-    <div className={styles.searchContainer}>{searchHtml}</div>
+    <div
+      className={styles.searchContainer}
+      data-automationid="catalogSearchContainer"
+    >
+      {searchHtml}
+    </div>
   );
-    return (
+  return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-               <h1 className={styles.label} tabIndex={0}>
+              <h1
+                className={styles.label}
+                tabIndex={0}
+                data-automationid="catalogHeading"
+              >
                 {props.heading ? props.heading : defaultCatalogHeading}
               </h1>
               {filtersButtonForMobileHTML}
@@ -168,36 +188,42 @@ const PrimeCatalogContainer = (props: any) => {
             </div>
 
             {props.description && (
-              <div className={styles.catalogDescription} tabIndex={0}>
+              <div
+                className={styles.catalogDescription}
+                tabIndex={0}
+                data-automationid="catalogDescription"
+              >
                 {props.description}
               </div>
             )}
             {catalogAttributes?.showSearch === "true" && showingSearchHtml}
           </div>
-          <div className={styles.filtersAndListConatiner}
-          onFocus={
-            () => dispatch(closeSuggestionsList())
-          }>
+          <div
+            className={styles.filtersAndListConatiner}
+            onFocus={() => dispatch(closeSuggestionsList())}
+            data-automationid="catalogFiltersAndListContainer"
+          >
             {filtersHtml}
             <div
               className={listContainerCss}
               aria-hidden={showFiltersOnMobile ? "true" : "false"}
-              
+              data-automationid="catalogTrainingsContainer"
             >
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />
               ) : (
-                user &&
-                <PrimeTrainingsContainer
-                  trainings={trainings}
-                  loadMoreTraining={loadMoreTraining}
-                  hasMoreItems={hasMoreItems}
-                  guest={props.guest}
-                  signUpURL={props.signUpURL}
-                  almDomain={props.almDomain}
-                  user={user!}
-                  account = {user!.account}
-                ></PrimeTrainingsContainer>
+                user && (
+                  <PrimeTrainingsContainer
+                    trainings={trainings}
+                    loadMoreTraining={loadMoreTraining}
+                    hasMoreItems={hasMoreItems}
+                    guest={props.guest}
+                    signUpURL={props.signUpURL}
+                    almDomain={props.almDomain}
+                    user={user!}
+                    account={user!.account}
+                  ></PrimeTrainingsContainer>
+                )
               )}
             </div>
           </div>

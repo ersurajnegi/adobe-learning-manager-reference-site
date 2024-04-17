@@ -23,7 +23,7 @@ import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import { getALMObject } from "../../../utils/global";
+import { getALMObject, setTrainingsLayout } from "../../../utils/global";
 import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 import {
   showAuthorInfo,
@@ -95,17 +95,12 @@ const PrimeTrainingsContainer: React.FC<{
     handleLinkClick(training);
   };
 
-  const setCatalogView = (view: string) => {
-    setView(view);
-    getALMObject().storage.setItem("CARD_VIEW", view);
-  };
-
   const listHtml = trainings?.length ? (
     <ul
       className={
         isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
       }
-      data-automationid="trainingsList"
+      data-automationid={isListView() ? "trainingsList" : "trainingsCard"}
     >
       {trainings?.map((training) =>
         isListView() ? (
@@ -161,7 +156,7 @@ const PrimeTrainingsContainer: React.FC<{
       {isListView() && (
         <div
           className={styles.viewButton}
-          onClick={() => setCatalogView(TILE_VIEW)}
+          onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
           data-automationid="trainingsTileView"
         >
           <ClassicGridView />
@@ -170,7 +165,7 @@ const PrimeTrainingsContainer: React.FC<{
       {!isListView() && (
         <div
           className={styles.viewButton}
-          onClick={() => setCatalogView(LIST_VIEW)}
+          onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
           data-automationid="trainingsListView"
         >
           <ViewList />

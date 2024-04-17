@@ -17,7 +17,12 @@ import { useIntl } from "react-intl";
 import { useAccount, useProfile } from "../../hooks";
 import icon from "../../assets/images/back.svg";
 import { useAuthor } from "../../hooks/author";
-import { getALMConfig, getALMObject, getPathParams } from "../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  getPathParams,
+  setTrainingsLayout,
+} from "../../utils/global";
 import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
 import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
@@ -78,7 +83,7 @@ const PrimeAuthorPage = (props: any) => {
           <>
             <button
               className={styles.viewButton}
-              onClick={() => handleClick(TILE_VIEW)}
+              onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
             >
               {ACTIVE_GRID_VIEW()}
             </button>
@@ -89,7 +94,7 @@ const PrimeAuthorPage = (props: any) => {
             {GRID_VIEW_ICON()}
             <button
               className={styles.viewButton}
-              onClick={() => handleClick(LIST_VIEW)}
+              onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
             >
               {ACTIVE_LIST_VIEW()}
             </button>

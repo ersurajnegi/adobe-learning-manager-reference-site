@@ -71,7 +71,7 @@ const PrimeCatalogFilters = (props: any) => {
     }
     return catalogAttributes[filter.type] === "true" ? (
       <div key={filter.type} className={styles.container}>
-        <h3 className={styles.typeLabel}>
+        <h3 className={styles.typeLabel} data-automationid="filtersText">
           {GetTranslation(filter?.label, true)}
         </h3>
         <ul className={styles.listContainer}>
@@ -83,6 +83,7 @@ const PrimeCatalogFilters = (props: any) => {
                 checked={item.checked}
                 changeHandler={onChangeHandler}
                 isListDynamic={filter.isListDynamic}
+                data-automationid={`input-${item.label}:::selected:::${item.checked}`}
               />
             </li>
           ))}
@@ -91,7 +92,6 @@ const PrimeCatalogFilters = (props: any) => {
     ) : (
       ""
     );
-    
   };
 
   const inputEnterKeyHandler = (event: any, type: string) => {
@@ -178,7 +178,10 @@ const PrimeCatalogFilters = (props: any) => {
         price &&
         price.maxPrice ? (
           <div key={"price"} className={styles.container}>
-            <h3 className={`${styles.typeLabel} ${styles.price}`}>
+            <h3
+              className={`${styles.typeLabel} ${styles.price}`}
+              data-automationid="priceFilterLabel"
+            >
               {GetTranslation("alm.catalog.filter.price.label", true)}
             </h3>
             <div className={styles.listContainer}>
@@ -191,6 +194,7 @@ const PrimeCatalogFilters = (props: any) => {
                 showValueLabel={false}
                 width={"100%"}
                 UNSAFE_className={styles.customSlider}
+                data-automationid={`input:::selectedprice:::${trainingPrice}`}
               />
               <div className={styles.priceFilterContainer}>
                 <div>
@@ -203,9 +207,12 @@ const PrimeCatalogFilters = (props: any) => {
                     maxValue={price && price.maxPrice}
                     width={"100%"}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "start")}
+                    data-automationid={`input::startprice:::${trainingPrice.start}`}
                   ></NumberField>
                 </div>
-                <div className={styles.priceToLabel}>To</div>
+                <div className={styles.priceToLabel}>
+                  {GetTranslation("to")}
+                </div>
                 <div>
                   <NumberField
                     value={trainingPrice.end}
@@ -216,6 +223,7 @@ const PrimeCatalogFilters = (props: any) => {
                     maxValue={price && price.maxPrice}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "end")}
                     width={"100%"}
+                    data-automationid={`input::endprice:::${trainingPrice.end}`}
                   ></NumberField>
                 </div>
               </div>

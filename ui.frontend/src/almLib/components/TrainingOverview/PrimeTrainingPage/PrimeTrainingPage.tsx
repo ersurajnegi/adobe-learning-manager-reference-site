@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Divider, lightTheme, ProgressBar, Provider } from "@adobe/react-spectrum";
+import { lightTheme, ProgressBar, Provider } from "@adobe/react-spectrum";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
@@ -41,7 +41,11 @@ import {
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
 } from "../../../utils/hooks";
-import { CLOCK_SVG, SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
+import {
+  CLOCK_SVG,
+  FILE_UPLOADED_ICON,
+  SOCIAL_CANCEL_SVG,
+} from "../../../utils/inline_svg";
 import { checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
@@ -61,7 +65,10 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, getDateString } from "../../../utils/dateTime";
+import {
+  convertSecondsToTimeText,
+  getDateString,
+} from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -80,17 +87,19 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { RadioGroup, Radio } from "@adobe/react-spectrum";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
+import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
-  let trainingOverviewPath = config.trainingOverviewPath;
+  const trainingOverviewPath = config.trainingOverviewPath;
 
-  let pathParams = getPathParams(trainingOverviewPath, [
+  const pathParams = getPathParams(trainingOverviewPath, [
     TRAINING_ID_STR,
     TRAINING_INSTANCE_ID_STR,
   ]);
-  let trainingId = pathParams[TRAINING_ID_STR];
-  let trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
+  const trainingId = pathParams[TRAINING_ID_STR];
+  const trainingInstanceId =
+    pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
   const { formatMessage, locale } = useIntl();
   const {
     name,
@@ -140,26 +149,27 @@ const PrimeTrainingPage = (props: any) => {
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
 
-  const [certProofUrl,setCertProofUrl]=useState("");
-  const [certProofFileName,setCertProofFileName]=useState("");
+  const [certProofFileName, setCertProofFileName] = useState("");
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
-  const [certProofUploadDate, setCertProofUploadDate] = useState('');
+  const [certProofUploadDate, setCertProofUploadDate] = useState("");
 
   useEffect(() => {
-
-    if(certProofUrl){
-      if(training.completionDateSameAsApprovalDate || (!training.completionDateSameAsApprovalDate && certProofUploadDate)){
+    if (certProofFileName) {
+      if (
+        training.completionDateSameAsApprovalDate ||
+        (!training.completionDateSameAsApprovalDate && certProofUploadDate)
+      ) {
         setDisableCertProofUpload(false);
       }
     }
-  }, [certProofUploadDate, certProofUrl]);
+  }, [certProofUploadDate, certProofFileName]);
 
   useEffect(() => {
     async function handleExtensionApp() {
       if (activeExtension) {
         const userResponse = await getALMUser();
         const userId = userResponse?.user?.id;
-        let requestObj: any = {
+        const requestObj: any = {
           userId,
           loId: training?.id,
           loInstanceId: trainingInstance?.id,
@@ -295,7 +305,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   function setInstanceSelected() {
-    let radioButton2 = document.getElementById(
+    const radioButton2 = document.getElementById(
       "RadioButton2"
     ) as HTMLInputElement;
     if (radioButton2?.checked) {
@@ -343,16 +353,32 @@ const PrimeTrainingPage = (props: any) => {
   );
 
   const startFileUpload = async () => {
+    const inputElement = document.getElementById(
+      inputElementId
+    ) as HTMLInputElement;
+    const file = inputElement!.files!.item(0)!;
+
     setIsUploading(true);
-    let dateCompleted="";
+
+    setFileUploadProgress(0);
+    const progressCheck = setInterval(() => {
+      updateFileUpdateProgress();
+    }, 100);
+    await getUploadInfo();
+
+    const url = await uploadFile(file.name, file);
+
+    clearInterval(progressCheck);
+
+    let dateCompleted = "";
 
     if (!training.completionDateSameAsApprovalDate) {
-      dateCompleted=convertDate();
+      dateCompleted = convertDate();
     }
 
-    let blFileUrl =
+    const blFileUrl =
       (await updateCertificationProofUrl(
-        certProofUrl,
+        url,
         training.id,
         trainingInstance.id,
         dateCompleted
@@ -360,29 +386,25 @@ const PrimeTrainingPage = (props: any) => {
     if (blFileUrl.length > 0) {
       setSubmissionUrl(blFileUrl);
     }
-    
+
     setIsUploading(false);
-    
-    (inputRef?.current as HTMLInputElement)?.click();
   };
 
   const updateFileUpdateProgress = () => {
     setFileUploadProgress(store.getState().fileUpload.uploadProgress);
   };
 
-  
-
   function convertDate() {
-    if(!certProofUploadDate){
+    if (!certProofUploadDate) {
       return "";
     }
     const date = new Date(certProofUploadDate);
     const currentTime = new Date();
-  
+
     date.setHours(currentTime.getHours());
     date.setMinutes(currentTime.getMinutes());
     date.setSeconds(currentTime.getSeconds());
-  
+
     const dateString = date.toISOString();
     return dateString;
   }
@@ -393,21 +415,8 @@ const PrimeTrainingPage = (props: any) => {
     const inputElement = document.getElementById(
       inputElementId
     ) as HTMLInputElement;
-    setFileUploadProgress(0);
+
     setCertProofFileName(inputElement!.files![0].name);
-
-    const progressCheck = setInterval(() => {
-      updateFileUpdateProgress();
-    }, 500);
-    await getUploadInfo();
-    const url = await uploadFile(
-      inputElement!.files!.item(0)!.name,
-      inputElement!.files!.item(0)!
-    );
-
-    setCertProofUrl(url); 
-    clearInterval(progressCheck);
-
   };
 
   const cancelClickHandler = () => {
@@ -415,47 +424,103 @@ const PrimeTrainingPage = (props: any) => {
     setIsUploading(false);
   };
 
-  const getSubmissionFileName = (url: any) => {
+  const getSubmissionFileName = (url: string) => {
     const urlWithoutParams = url?.split("?")[0];
-    let urlParts = urlWithoutParams?.split("/");
+    const urlParts = urlWithoutParams?.split("/");
     return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : "";
+  };
+
+  const getFileSubmissionSection = () => {
+    return (
+      <>
+        <div
+          className={styles.uploadFileBox}
+          data-automationid={`${name}-file-submission`}
+        >
+          <div className={styles.uploadContainerHeading}>
+            {formatMessage({
+              id: "alm.overview.uploadProof.label",
+              defaultMessage: "Upload Proof of Completion",
+            })}
+          </div>
+          <div data-automationid={`${name}-proof-upload-input`}>
+            {getUploadFileSection()}
+          </div>
+        </div>
+        {getCompletionDateSection()}
+        <div className={styles.proofUploadButton}>
+          <div className={styles.uploadContainerHeading}></div>
+          <button
+            onClick={startFileUpload}
+            className={`almButton secondary ${styles.uploadButton}`}
+            disabled={disableCertProofUpload}
+            data-automationid={`${name}-proof-upload-button`}
+          >
+            {formatMessage({
+              id: "alm.community.upload.label",
+              defaultMessage: "Upload",
+            })}
+          </button>
+        </div>
+      </>
+    );
+  };
+
+  const getAwaitingApprovalSection = () => {
+    return (
+      <span
+        className={styles.uploadedCertContainer}
+        data-automationid={`${name}-awaiting-approval`}
+      >
+        <span>
+          {formatMessage({
+            id: "alm.overview.uploadedProof.label",
+            defaultMessage: "Uploaded Proof of Completion",
+          })}
+        </span>
+        <span className={styles.uploadedFileDetails}>
+          {FILE_UPLOADED_ICON()}
+          {getUploadedFileSection()}
+          <span className={styles.awaitingApprovalLabel}>
+            [{GetTranslation("alm.overview.awaitingApproval.label")}]
+          </span>
+        </span>
+      </span>
+    );
+  };
+
+  const getFileApprovedSection = () => {
+    return (
+      <span
+        className={styles.uploadedCertContainer}
+        data-automationid={`${name}-proof-approved`}
+      >
+        <span>
+          {formatMessage({
+            id: "alm.overview.uploadedProof.label",
+            defaultMessage: "Uploaded Proof of Completion",
+          })}
+        </span>
+        <span className={styles.approvedFileDetails}>
+          <CheckmarkCircleOutline aria-hidden="true" />
+          {getUploadedFileSection()}
+          <span className={styles.proofApprovedLabel}>
+            [{GetTranslation("alm.overview.cert.approved.label")}]
+          </span>
+        </span>
+      </span>
+    );
   };
 
   const getCertUploadSection = (state: any) => {
     switch (state) {
       case ENROLLED:
       case REJECTED:
-        return (
-          <>
-            <span>{formatMessage({
-              id: "alm.overview.uploadProof.label",
-              defaultMessage: "Upload Proof of Completion",
-            })}</span>
-            {getUploadFileSection()}
-          </>
-        );
+        return getFileSubmissionSection();
       case PENDING_APPROVAL:
-        return (
-          <span className={styles.awaitingApproval}>
-            <span>{formatMessage({
-              id: "alm.overview.uploadedProof.label",
-              defaultMessage: "Uploaded Proof of Completion",
-            })}</span>
-            <Divider UNSAFE_className={styles.uploadSectionDivider}/>
-            {getUploadedFileSection()}
-            <Divider UNSAFE_className={styles.uploadSectionDivider}/>
-          </span>
-        );
+        return getAwaitingApprovalSection();
       case COMPLETED:
-        return (
-          <span className={styles.fileApproved}>
-            <span>{formatMessage({
-              id: "alm.overview.approved.label",
-              defaultMessage: "Submission Approved",
-            })}</span>
-            : {getUploadedFileSection()}
-          </span>
-        );
+        return getFileApprovedSection();
       default:
         return "";
     }
@@ -464,29 +529,28 @@ const PrimeTrainingPage = (props: any) => {
   const getUploadFileSection = () => {
     // navya - need to check - max filename length to show
     return (
-      <span className={styles.fileUploadContainer}>
-        <span className={styles.fileUpload}>
+      <span
+        className={styles.fileUpload}
+        data-automationid={`${name}-certificate-upload-section`}
+      >
         <input
           type="file"
           id={inputElementId}
           className={styles.uploadFileSubmission}
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
-        /> 
+          data-automationid={`${name}-certUpload-input`}
+        />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
-          <span>{!certProofFileName ? formatMessage({
-            id:"alm.choose.file",
-            defaultMessage:"Choose File"
-          }):certProofFileName}</span>
+          <span>
+            {!certProofFileName
+              ? formatMessage({
+                  id: "alm.choose.file",
+                  defaultMessage: "Choose File",
+                })
+              : certProofFileName}
+          </span>
         </label>
-      </span>
-        <button onClick={startFileUpload} className={`almButton secondary ${styles.uploadButton}`}
-        disabled={disableCertProofUpload}>
-          {formatMessage({
-            id: "alm.community.upload.label",
-            defaultMessage: "Upload",
-          })}
-        </button>
       </span>
     );
   };
@@ -594,19 +658,90 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const isProofUploaded = () => {
-    return enrollment && enrollment.state === 'REJECTED' ? false : (submissionUrl || enrollment.url) ? true : false;
-  }
+    return enrollment && enrollment.state === REJECTED
+      ? false
+      : submissionUrl || enrollment.url
+      ? true
+      : false;
+  };
+
+  const getCompletionDateSection = () => {
+    if (isProofUploaded() || training.completionDateSameAsApprovalDate) {
+      return ``;
+    }
+
+    return (
+      <div
+        className={styles.enterCompletionDate}
+        data-automationid={`${name}-cert-completion-date`}
+      >
+        <div className={styles.uploadContainerHeading}>
+          <span className={styles.completionDateInfo}>
+            <Info />
+            {formatMessage({
+              id: "alm.overview.certCompletiondDate",
+              defaultMessage: "Enter Completion Date",
+            })}
+          </span>
+          <span className={styles.mandatoryModule}>
+            <Asterisk />
+          </span>
+        </div>
+        <input
+          type="date"
+          className={styles.completionDateInput}
+          id="inputDateBox"
+          value={certProofUploadDate}
+          min={getDateString(enrollment?.dateEnrolled!)}
+          max={getDateString(new Date().toISOString())}
+          onChange={(e) => setCertProofUploadDate(e.target.value)}
+          data-automationid={`${name}-cert-completion-date-input`}
+        />
+      </div>
+    );
+  };
 
   //navya - need to check - not to show in course maybe
   const trainingDuration = () => {
-    if(training.duration === 0){
+    if (training.duration === 0) {
       return GetTranslation("alm.notAvailable");
     }
-    if(isFlexible){
+    if (isFlexible) {
       return convertSecondsToTimeText(timeDuration());
     }
     return convertSecondsToTimeText(training.duration);
-  }
+  };
+
+  const lastPrerequisiteIndex = (prerequisiteLOs?.length || 0) - 1;
+
+  const getFileUploadNote = (state: any) => {
+    switch (state) {
+      case ENROLLED:
+      case REJECTED:
+        return (
+          <>
+            <span
+              dangerouslySetInnerHTML={{
+                __html: GetTranslation("alm.overview.certUploadNote"),
+              }}
+            />{" "}
+            {GetTranslation("alm.overview.certUploadSupportedFormats")}
+          </>
+        );
+      case PENDING_APPROVAL:
+      case COMPLETED:
+        return (
+          <span
+            className={styles.certUploadNoteText}
+            dangerouslySetInnerHTML={{
+              __html: GetTranslation("alm.overview.certUploadNote"),
+            }}
+          />
+        );
+      default:
+        return "";
+    }
+  };
 
   return (
     <ALMErrorBoundary>
@@ -631,15 +766,26 @@ const PrimeTrainingPage = (props: any) => {
               {trainingOverviewAttributes.showDescription === "true" && (
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: richTextOverview || overview || description || GetTranslation("alm.no.description.available",true),
+                    __html:
+                      richTextOverview ||
+                      overview ||
+                      description ||
+                      GetTranslation("alm.no.description.available", true),
                   }}
                   className={`${styles.overview} ql-editor`}
+                  data-automationid={`${name}-overview`}
                 ></div>
               )}
-              <span className={styles.duration} data-automationid={`${name}-duration`}>
+              <span
+                className={styles.duration}
+                data-automationid={`${name}-duration`}
+              >
                 <>
                   <span className={styles.durationIcon}>{CLOCK_SVG()}</span>
-                  <span className={styles.durationText}>{GetTranslation("alm.overview.total.duration")}</span>: {trainingDuration()}
+                  <span className={styles.durationText}>
+                    {GetTranslation("alm.overview.total.duration")}
+                  </span>
+                  : {trainingDuration()}
                 </>
               </span>
               {isFlexible && !areAllInstancesSelectedHandler() && (
@@ -662,14 +808,22 @@ const PrimeTrainingPage = (props: any) => {
                       orientation="horizontal"
                       isEmphasized
                     >
-                      <Radio id="RadioButton1" value="yes">
+                      <Radio
+                        id="flexLPShowAllCourses"
+                        value="yes"
+                        data-automationid="flexLPShowAllCourses"
+                      >
                         {GetTranslationsReplaced(
                           "alm.training.flexLp.showAllView",
                           { x: coursesInsideFlexLPCount.toString() },
                           true
                         )}
                       </Radio>
-                      <Radio id="RadioButton2" value="no">
+                      <Radio
+                        id="flexLPShowUnselectedCourses"
+                        value="no"
+                        data-automationid="flexLPShowUnselectedCourses"
+                      >
                         {GetTranslationsReplaced(
                           "alm.training.flexLp.unselectedView",
                           {
@@ -704,11 +858,13 @@ const PrimeTrainingPage = (props: any) => {
               )}
               {showCertProof() && (
                 <>
-                  {!isProofUploaded() && <div className={styles.externalCertUploadInfo}>
-                    <span className={styles.externalCertUploadMessage}>
-                      {formatMessage({ id: "alm.overview.externalCertInfo" })}
-                    </span>
-                  </div>}
+                  {!isProofUploaded() && (
+                    <div className={styles.externalCertUploadInfo}>
+                      <span className={styles.externalCertUploadMessage}>
+                        {formatMessage({ id: "alm.overview.externalCertInfo" })}
+                      </span>
+                    </div>
+                  )}
                   {isUploading && (
                     <div className={styles.progressArea}>
                       <ProgressBar
@@ -731,51 +887,29 @@ const PrimeTrainingPage = (props: any) => {
                     </div>
                   )}
                   {!isUploading && (
-                    <span className={styles.fileSubmissionContainer}>
-                      {getCertUploadSection(enrollment.state)}
-                    </span>
+                    <div>
+                      <div className={styles.fileSubmissionContainer}>
+                        {getCertUploadSection(enrollment.state)}
+                      </div>
+                      <div className={styles.fileUploadNote}>
+                        {getFileUploadNote(enrollment.state)}
+                      </div>
+                    </div>
                   )}
-                  {isProofUploaded() || training.completionDateSameAsApprovalDate
-                    ? ''
-                    : <div className={styles.enterCompletionDate}>
-                        <b
-                          >{formatMessage({
-                              id:"alm.overview.certCompletiondDate",
-                              defaultMessage:"Enter Completion Date"})}
-                            <span className={styles.mandatoryModule}>
-                              <Asterisk />
-                            </span>
-                        </b>
-                        :
-                        <input
-                          type="date"
-                          id="inputDateBox"
-                          value={certProofUploadDate}
-                          min={getDateString(enrollment?.dateEnrolled!)}
-                          max={getDateString(new Date().toISOString())}
-                          onChange={(e) => setCertProofUploadDate(e.target.value)}
-                        />
-                      </div>}
-                  <div className={styles.fileUploadNote}>
-                    {formatMessage({
-                      id: "alm.overview.certUploadNote",
-                      defaultMessage:
-                        "Note: Only one document can be uploaded as a proof. Supported file types: pdf, doc, docx, png, jpeg, jpg and gif.",
-                    })}
-                  </div>
                 </>
               )}
 
               {prerequisiteLOs ? (
-                <div className={styles.trainingPrequisiteLabel}>
-                  {formatMessage({
-                    id: "alm.training.overviewPrequisite.label",
-                  })}
-                </div>
+                <h2 className={styles.trainingPrequisiteLabel}>
+                  {GetTranslation(
+                    "alm.training.overviewPrequisite.label",
+                    true
+                  )}
+                </h2>
               ) : (
                 ""
               )}
-              {prerequisiteLOs?.map((prerequisiteLO) => {
+              {prerequisiteLOs?.map((prerequisiteLO, index) => {
                 const { name, description, overview, richTextOverview } =
                   getPreferredLocalizedMetadata(
                     prerequisiteLO.localizedMetadata,
@@ -783,7 +917,7 @@ const PrimeTrainingPage = (props: any) => {
                   );
 
                 let showMandatoryLabel = false;
-                let instance = prerequisiteLO.instances[0];
+                const instance = prerequisiteLO.instances[0];
                 prequisiteConstraints?.forEach((prequisiteConstraints) => {
                   if (
                     prequisiteConstraints.prerequisiteLOId === prerequisiteLO.id
@@ -809,6 +943,9 @@ const PrimeTrainingPage = (props: any) => {
                       key={name}
                       isFlexible={isFlexible}
                     />
+                    {index !== lastPrerequisiteIndex && (
+                      <hr className={styles.prequisiteCourseSeparator} />
+                    )}
                   </section>
                 );
               })}

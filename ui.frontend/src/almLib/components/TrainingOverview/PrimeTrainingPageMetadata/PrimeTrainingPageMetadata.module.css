@@ -204,6 +204,7 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-14);
   padding-left: 8px;
+  cursor: pointer;
 }
 .authorHeader {
   display: flex;

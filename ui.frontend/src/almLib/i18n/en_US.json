@@ -410,11 +410,11 @@
   "alm.social.text.shareLine2": "2. Click and drag the icon to your bookmarks bar",
   "alm.social.text.shareInfo": "Browse the web, click the icon in your bookmarks bar, and share the content with Adobe Learning Manager Social.",
   "alm.social.text.learnMore": "LearnMore",
-  "alm.social.text.shareToSocial": "Share to Social",
+  "alm.social.text.shareToSocial": "Share to ||SOCIAL||",
   "alm.text.author": "Author",
   "alm.author.back.label": "Back",
-  "alm.author.trainings.note": "These are all the trainings available to you by {AuthorName}",
-  "alm.author.sortBy": "Sort By:",
+  "alm.author.trainings.note": "All |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| by",
+  "alm.author.sortBy": "Sort By",
   "alm.author.trainings": "{x} Trainings",
   "alm.author.sort.recentlyPublished": "Recently Published",
   "alm.author.sort.nameAZ": "Name (A-Z)",
@@ -821,4 +821,3 @@
   "alm.choose.file": "Choose File",
   "alm.effectiveness.image.chart": "Effectiveness"
 }
-

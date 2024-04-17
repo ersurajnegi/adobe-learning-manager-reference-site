@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { PrimeLearningObject } from "../../models/PrimeModels";
+import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
 import {
   loadTrainings,
   paginateTrainings,
@@ -21,22 +21,30 @@ import {
 } from "../../store/actions/catalog/action";
 import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
 import { State } from "../../store/state";
-import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
+import {
+  getALMConfig,
+  getPageAttributes,
+  getQueryParamsFromUrl,
+} from "../../utils/global";
+import { enrollTraining, getTraining } from "../../utils/lo-utils";
 
 import { useFilter } from "../catalog/useFilter";
 import { useSearch } from "../catalog/useSearch";
+import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { GetTranslation } from "../../utils/translationService";
 
-export const useAuthor = () => {
+export const useAuthor = (authorId: string) => {
   //To Do: need to check a better way of doing this
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
   }>({ isLoading: false, errorCode: "" });
   const { isLoading, errorCode } = state;
-
-  const { trainings, sort, next } = useSelector(
-    (state: State) => state.catalog
-  );
+  const [trainings, setTrainings] = useState([] as PrimeLearningObject[]);
+  const [totalTrainings, setTotalTrainings] = useState(0);
+  const { sort, next } = useSelector((state: State) => state.catalog);
+  const baseApiUrl = getALMConfig().primeApiURL;
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
   const { filters, filterState, updateFilters, updatePriceFilter } =
@@ -45,13 +53,18 @@ export const useAuthor = () => {
 
   const fetchTrainings = useCallback(async () => {
     try {
+      const queryParam: QueryParams = {};
+      queryParam["filter.authorIds"] = authorId;
       setState({ isLoading: true, errorCode: "" });
-      const response = await APIServiceInstance.getTrainings(
-        filters,
-        sort,
-        query
-      );
-      dispatch(loadTrainings(response));
+      const url = `${baseApiUrl}learningObjects`;
+      const response = await RestAdapter.ajax({
+        url: url,
+        method: "GET",
+        params: queryParam,
+      });
+      const parsedResponse = JsonApiParse(response);
+      setTrainings(parsedResponse.learningObjectList);
+      setTotalTrainings(parsedResponse.learningObjectList.length);
       setState({ isLoading: false, errorCode: "" });
     } catch (error: any) {
       dispatch(loadTrainings([] as PrimeLearningObject[]));
@@ -63,7 +76,41 @@ export const useAuthor = () => {
   useEffect(() => {
     fetchTrainings();
   }, [fetchTrainings]);
-
+  const updateLearningObject = async (
+    loId: string
+  ): Promise<PrimeLearningObject | Error> => {
+    try {
+      const response = await getTraining(loId);
+      setTrainings((prevState) => {
+        const list = [...prevState];
+        const index = list.findIndex((item) => item.id === loId);
+        list[index] = response!;
+        return list;
+      });
+      return response!;
+    } catch (error) {
+      throw new Error("Updation of learning object failed");
+    }
+  };
+  const enrollmentHandler = useCallback(
+    async (
+      loId,
+      loInstanceId,
+      headers = {}
+    ): Promise<PrimeLearningObject | Error> => {
+      try {
+        await enrollTraining(loId, loInstanceId, headers);
+        return updateLearningObject(loId);
+      } catch (error: any) {
+        throw new Error(
+          error.responseText
+            ? JSON.parse(error.responseText)
+            : GetTranslation("alm.enrollment.error")
+        );
+      }
+    },
+    []
+  );
   //for pagination
   const loadMoreTraining = useCallback(
     async () => {
@@ -90,7 +137,10 @@ export const useAuthor = () => {
 
   return {
     trainings,
+    totalTrainings,
     loadMoreTraining,
+    enrollmentHandler,
+    updateLearningObject,
     query,
     handleSearch,
     resetSearch,

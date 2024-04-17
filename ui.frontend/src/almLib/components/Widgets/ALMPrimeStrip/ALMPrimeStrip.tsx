@@ -851,7 +851,7 @@ const ALMPrimeStrip: React.FC<{
       <PrimeTrainingCardV2
         widget={widget}
         training={item}
-        showProgressBar={showProgressBar(widget, item)}
+        showProgressBar={showProgressBar(item)}
         showDontRecommend={showDontRecommend(widget, account)}
         showBookmark={showBookmark(widget)}
         showSkills={showSkills(widget)}

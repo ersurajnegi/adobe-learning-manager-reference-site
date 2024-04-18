@@ -65,7 +65,6 @@ governing permissions and limitations under the License.
   height: 38px;
   margin-right: 12px;
   border-radius: 3px;
-  cursor: pointer;
 }
 
 .trainingDetials {
@@ -77,6 +76,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   font-size: var(--prime-font-size-14);
   font-weight: 500;
+  cursor: pointer;
 }
 
 .disabled {

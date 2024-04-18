@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
 
 .left {
   width: 100%;
-  margin-right: 50px;
   padding-bottom: 30px;
   background-color: var(--prime-color-neutral-5);
   gap: 24px;
@@ -22,21 +21,19 @@ governing permissions and limitations under the License.
 }
 
 .right {
-  width: 256px;
+  width: 280px;
   padding: 20px 0;
 }
 .trainingOverviewContainer {
-  border: 1px solid var(--prime-color-nc2);
-  border-radius: 6px;
   padding: 10px;
+  gap: 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 .coursesViewMenu {
-  border: 1px solid var(--prime-color-nc2);
-  margin-bottom: 20px;
-  padding-top: 5px;
   position: relative;
-  background-color: var(--prime-color-white);
+  margin: 24px 0px;
 }
 
 .trainingPrequisiteLabel {
@@ -128,6 +125,7 @@ img {
   margin: 0 auto;
   margin-top: 15px;
   background-color: var(--prime-color-neutral-5);
+  gap: 50px;
 }
 @media screen and (max-width: 1024px) {
   .headingContainer {
@@ -350,14 +348,17 @@ img {
 }
 .backgroundPage {
   width: 100%;
-  background-color: var(--prime-color-neutral-5);
-  min-height: 850px;
-  font-family: var(--prime-font-family);
+}
+
+.flexLpInfoBox {
+  display: flex;
 }
 
 .info {
   display: flex;
   width: fit-content;
+  margin-left: -5px;
+  padding-right: 2px;
 }
 
 .info svg {
@@ -369,9 +370,16 @@ img {
 }
 
 .script {
-  position: relative;
-  bottom: 28px;
-  padding-left: 35px;
+  padding-top: 5px;
+}
+
+.script span {
+  color: var(--prime-color-neutral-1);
+}
+
+.courseViewLabel {
+  width: 90%;
+  display: flex;
 }
 
 .radioButton {
@@ -388,33 +396,22 @@ img {
 }
 
 .refreshDiv {
-  box-sizing: border-box;
-  display: inline;
   position: absolute;
-  overflow-x: hidden;
-  overflow-y: hidden;
-  border-top: none;
-  border-left: none;
-  border-bottom: none;
-  border-right: none;
+  border: none;
   background-color: transparent;
-  right: 5px;
-  bottom: 5px;
+  right: 0px;
+  bottom: 0px;
   cursor: pointer;
 }
 
 .refresh svg {
-  stroke: var(--prime-color-nc5);
-  width: 18px;
-  height: 18px;
-  fill: var(--prime-color-nc5);
-  stroke-width: 2;
-  transform: scale(0.85);
+  stroke: var(--prime-color-neutral-1);
+  width: 15px;
+  height: 15px;
+  fill: var(--prime-color-neutral-1);
 }
 
 .radioGroup {
   position: relative;
-  margin-left: 35px;
-  margin-bottom: 15px;
-  padding-right: 3px;
+  margin-top: 12px;
 }

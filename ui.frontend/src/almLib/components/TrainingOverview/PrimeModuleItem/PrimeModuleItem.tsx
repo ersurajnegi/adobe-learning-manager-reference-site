@@ -540,29 +540,36 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showChecklistStatus = () => {
-    if (loResource.checklistEvaluationStatus) {
-      if (loResource.checklistEvaluationStatus === PENDING) {
-        return formatMessage({
-          id: "alm.overview.checklistReviewPending",
-          defaultMessage: "Reviewer evaluation is pending",
-        });
-      } else {
-        return (
-          <span
-            className={
-              checklistStatusCheck(PASSED)
-                ? styles.passStatus
-                : styles.failStatus
-            }
-            data-automationid={`${name}-checklist-status`}
-          >
-            {capitalizeFirstChar(
-              loResource.checklistEvaluationStatus.toLowerCase()
-            )}
-          </span>
-        );
-      }
+    if (!loResource.checklistEvaluationStatus) {
+      return;
     }
+
+    if (loResource.checklistEvaluationStatus === PENDING) {
+      return (
+        <>
+          {getSeparatorDot()}
+          {formatMessage({
+            id: "alm.overview.checklistReviewPending",
+            defaultMessage: "Reviewer evaluation is pending",
+          })}
+        </>
+      );
+    }
+    return (
+      <>
+        {getSeparatorDot()}
+        <span
+          className={
+            checklistStatusCheck(PASSED) ? styles.passStatus : styles.failStatus
+          }
+          data-automationid={`${name}-checklist-status`}
+        >
+          {capitalizeFirstChar(
+            loResource.checklistEvaluationStatus.toLowerCase()
+          )}
+        </span>
+      </>
+    );
   };
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
@@ -890,153 +897,165 @@ const PrimeModuleItem: React.FC<{
     }
   };
 
+  const getSeparatorDot = () => {
+    return <span className={styles.metadata_separator} />;
+  };
+
+  const getRefreshIcon = () => {
+    return (
+      <span
+        className={styles.completedRefresh}
+        data-automationid={`${name}-mqa-refresh-icon`}
+      >
+        <Refresh />
+      </span>
+    );
+  };
+
+  const getAttemptText = () => {
+    return (
+      <span
+        className={styles.attemptsDuration}
+        data-automationid={`${name}-mqa-attempt`}
+      >
+        {GetTranslation("alm.mqa.attempt", true)}
+      </span>
+    );
+  };
+
+  const getAttemptDuration = () => {
+    if (attemptDuration === 0) {
+      return;
+    }
+    return (
+      <>
+        {getSeparatorDot()}
+        <span
+          className={styles.attemptsDuration}
+          data-automationid={`${name}-mqa-attempt-duration`}
+        >
+          {isMobileScreen ? `| ` : ``}
+          {GetTranslationReplaced(
+            "alm.mqa.attemptDuration",
+            attemptDuration.toString(),
+            true
+          )}
+        </span>
+      </>
+    );
+  };
+
   const attemptDescription = () => {
-    if (loResource.multipleAttemptEnabled) {
-      if (gradeHasPassed() && stopAttemptOnCompletion) {
-        return (
+    if (!loResource.multipleAttemptEnabled) {
+      return;
+    }
+
+    if (gradeHasPassed() && stopAttemptOnCompletion) {
+      return (
+        <>
+          {getSeparatorDot()}
           <span className={styles.attemptDescriptionContainer}>
-            <span className={styles.completedRefresh}>
-              <Refresh />
-            </span>
-            <span className={styles.initialAttempts}>
+            {getRefreshIcon()}
+            <span
+              className={styles.initialAttempts}
+              data-automationid={`${name}-mqa-moduleCompleted`}
+            >
               {GetTranslation("alm.mqa.moduleCompletes", true)}
             </span>
-            {/* {setTimeBetweenAttemptEnabled(true)} */}
-            {attemptDuration !== 0 && (
-              <span className={styles.attemptsDuration}>
-                {isMobileScreen ? `| ` : ``}
-                {GetTranslationReplaced(
-                  "alm.mqa.attemptDuration",
-                  attemptDuration.toString(),
-                  true
-                )}
+            {getAttemptDuration()}
+          </span>
+        </>
+      );
+    }
+    if (infiniteAttempts) {
+      if (!loResource.learnerAttemptInfo) {
+        return (
+          <>
+            {getSeparatorDot()}
+            <span className={styles.attemptDescriptionContainer}>
+              {getAttemptText()}
+              <span
+                className={styles.initialAttempts}
+                data-automationid={`${name}-mqa-infiniteAttempt`}
+              >
+                {GetTranslation("alm.mqa.infiniteAttempt")}
+              </span>
+              {getAttemptDuration()}
+            </span>
+          </>
+        );
+      } else {
+        return (
+          <>
+            {getSeparatorDot()}
+            <span className={styles.attemptDescriptionContainer}>
+              {showReattemptButton()}
+              {getAttemptDuration()}
+            </span>
+          </>
+        );
+      }
+    } else if (loResource.learnerAttemptInfo) {
+      return (
+        <>
+          {getSeparatorDot()}
+          <span className={styles.attemptDescriptionContainer}>
+            {attemptsLeft <= 0 ? (
+              <>
+                {getRefreshIcon()}
+                <span className={styles.noAttemptLeft}>
+                  {GetTranslation("alm.mqa.noAttemptLeft", true)}
+                </span>
+                {getAttemptDuration()}
+              </>
+            ) : (
+              <span className={styles.attemptDescriptionContainer}>
+                <button
+                  onClick={reattemptHandler}
+                  className={
+                    moduleLockedBetweenAttempt()
+                      ? styles.reattemptButtonDisabled
+                      : styles.reattemptButton
+                  }
+                  disabled={attemptsLeft === 0}
+                  tabIndex={0}
+                >
+                  <span className={styles.refresh}>
+                    <Refresh />
+                  </span>
+                  <span className={styles.reattempt}>
+                    {GetTranslation("alm.mqa.reattempt", true)}
+                  </span>
+                </button>
+                <span className={styles.attemptsLeft}>
+                  {GetTranslationReplaced(
+                    "alm.mqa.attemptsLeft",
+                    attemptsLeft > 0 ? attemptsLeft.toString() : "1",
+                    true
+                  )}
+                </span>
+                {getAttemptDuration()}
               </span>
             )}
           </span>
-        );
-      }
-      if (infiniteAttempts) {
-        if (!loResource.learnerAttemptInfo) {
-          return (
-            <span className={styles.attemptDescriptionContainer}>
-              <span className={styles.attemptsDuration}>
-                {GetTranslation("alm.mqa.attempt", true)}
-              </span>
-              <span className={styles.initialAttempts}>No Limit</span>
-              {attemptDuration !== 0 && (
-                <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| ` : ``}
-                  {GetTranslationReplaced(
-                    "alm.mqa.attemptDuration",
-                    attemptDuration.toString(),
-                    true
-                  )}
-                </span>
-              )}
-            </span>
-          );
-        } else {
-          return (
-            <span className={styles.attemptDescriptionContainer}>
-              {showReattemptButton()}
-              {attemptDuration !== 0 && (
-                <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| ` : ``}
-                  {GetTranslationReplaced(
-                    "alm.mqa.attemptDuration",
-                    attemptDuration.toString(),
-                    true
-                  )}
-                </span>
-              )}
-            </span>
-          );
-        }
-      } else {
-        if (loResource.learnerAttemptInfo) {
-          return (
-            <span className={styles.attemptDescriptionContainer}>
-              {attemptsLeft <= 0 ? (
-                <>
-                  <span className={styles.completedRefresh}>
-                    <Refresh />
-                  </span>
-                  <span className={styles.noAttemptLeft}>
-                    {GetTranslation("alm.mqa.noAttemptLeft", true)}
-                  </span>
-                  {attemptDuration > 0 && (
-                    <span className={styles.attemptsDuration}>
-                      {isMobileScreen ? `| ` : ``}
-                      {GetTranslationReplaced(
-                        "alm.mqa.attemptDuration",
-                        attemptDuration.toString(),
-                        true
-                      )}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className={styles.attemptDescriptionContainer}>
-                  <button
-                    onClick={reattemptHandler}
-                    className={
-                      moduleLockedBetweenAttempt()
-                        ? styles.reattemptButtonDisabled
-                        : styles.reattemptButton
-                    }
-                    disabled={attemptsLeft === 0}
-                    tabIndex={0}
-                  >
-                    <span className={styles.refresh}>
-                      <Refresh />
-                    </span>
-                    <span className={styles.reattempt}>
-                      {GetTranslation("alm.mqa.reattempt", true)}
-                    </span>
-                  </button>
-                  <span className={styles.attemptsLeft}>
-                    {GetTranslationReplaced(
-                      "alm.mqa.attemptsLeft",
-                      attemptsLeft > 0 ? attemptsLeft.toString() : "1",
-                      true
-                    )}
-                  </span>
-                  {attemptDuration !== 0 && (
-                    <span className={styles.attemptsDuration}>
-                      {isMobileScreen ? `| ` : ``}
-                      {GetTranslationReplaced(
-                        "alm.mqa.attemptDuration",
-                        attemptDuration.toString(),
-                        true
-                      )}
-                    </span>
-                  )}
-                </span>
-              )}
-            </span>
-          );
-        } else {
-          return (
-            <span className={styles.attemptDescriptionContainer}>
-              <span className={styles.attemptsDuration}>
-                {GetTranslation("alm.mqa.attempt", true)}
-              </span>
-              <span className={styles.initialAttempts}>{maxAttemptCount}</span>
-              {attemptDuration !== 0 && (
-                <span className={styles.attemptsDuration}>
-                  {isMobileScreen ? `| ` : ``}
-                  {GetTranslationReplaced(
-                    "alm.mqa.attemptDuration",
-                    attemptDuration.toString(),
-                    true
-                  )}
-                </span>
-              )}
-            </span>
-          );
-        }
-      }
+        </>
+      );
     }
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-maxAttemptCount`}
+          >
+            {maxAttemptCount}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
   };
 
   return (
@@ -1157,7 +1176,10 @@ const PrimeModuleItem: React.FC<{
                 {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
                   attemptDescription()}
                 {canPlay && (
-                  <span className={styles.checklistStatus}>
+                  <span
+                    className={styles.checklistStatus}
+                    data-automationid={`${name}-checklist-status`}
+                  >
                     {showChecklistStatus()}
                   </span>
                 )}
@@ -1165,7 +1187,11 @@ const PrimeModuleItem: React.FC<{
               <span data-automationid={`${name}-duration`}>{durationText}</span>
             </div>
             {showChecklistFailInfo() && (
-              <div className={styles.checklistFailInfo}>
+              <div
+                className={styles.checklistFailInfo}
+                data-automationid={`${name}-checklist-fail-info`}
+              >
+                {getSeparatorDot()}
                 {GetTranslation("alm.overview.checklistFailInfo", true)}
               </div>
             )}
@@ -1390,7 +1416,7 @@ const getSessionsTemplate = (
                   {loResource.sessionRecordingInfo.map(
                     (sessionRecordingInfo) => {
                       return (
-                        <>
+                        <React.Fragment key={sessionRecordingInfo.name}>
                           <span>
                             <a
                               className={styles.link}
@@ -1412,7 +1438,7 @@ const getSessionsTemplate = (
                             })}
                             : {sessionRecordingInfo.passcode}
                           </span>
-                        </>
+                        </React.Fragment>
                       );
                     }
                   )}
@@ -1443,7 +1469,7 @@ const getSessionsTemplate = (
                     {loResource.sessionRecordingInfo.map(
                       (sessionRecordingInfo) =>
                         sessionRecordingInfo.transcriptUrl && (
-                          <span>
+                          <span key={sessionRecordingInfo.name}>
                             <a
                               className={styles.link}
                               href={sessionRecordingInfo.transcriptUrl}

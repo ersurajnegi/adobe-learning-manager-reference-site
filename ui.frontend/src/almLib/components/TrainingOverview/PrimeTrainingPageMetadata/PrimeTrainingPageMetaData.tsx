@@ -36,6 +36,8 @@ import {
   BOOKMARKED,
   LO_RECOMMENDATIONS,
   WHO_SHOULD_ATTEND,
+  DEFAULT_USER_SVG,
+  Warning_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeExtension,
@@ -93,7 +95,6 @@ import {
   findCoursesInsideFlexLP,
   findFlexlpInsideLP,
 } from "../../../utils/hooks";
-import { DEFAULT_USER_SVG, Warning_ICON } from "../../../utils/inline_svg";
 import {
   arePrerequisiteEnforcedAndCompleted,
   checkIsEnrolled,
@@ -1925,12 +1926,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showWhoShouldAttend = () => {
-    const showWhoShouldTake =
-      training.loType === COURSE && training.whoShouldTake;
     const whoShouldTake =
-      training?.whoShouldTake && training.whoShouldTake.join(", ");
+      training.loType === COURSE &&
+      training?.whoShouldTake &&
+      training.whoShouldTake.join(", ");
     return (
-      showWhoShouldTake && (
+      whoShouldTake && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{WHO_SHOULD_ATTEND()}</div>

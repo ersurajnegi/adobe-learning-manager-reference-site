@@ -823,5 +823,8 @@
   "effectiveness.AllTypes": "L1, L2, and L3 Feedback can span from ||SKILL_LEVEL|| 0 (no feedback received) to 5 (Highest ||SKILL_LEVEL|| of feedback) Each kind of feedback has different |||SKILL_LEVEL|||, each ||SKILL_LEVEL|| has allotted weights.",
   "alm.overview.browse": "Browse",
   "alm.choose.file": "Choose File",
-  "alm.effectiveness.image.chart": "Effectiveness"
+  "alm.effectiveness.image.chart": "Effectiveness",
+  "alm.overview.certification.recurring": "Recurring",
+  "alm.overview.certification.non.recurring": "Non Recurring",
+  "alm.overview.who.should.attend": "Who should attend"
 }

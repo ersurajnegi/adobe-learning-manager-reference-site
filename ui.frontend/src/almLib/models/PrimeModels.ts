@@ -400,6 +400,7 @@ export interface PrimeLearningObject {
   tags: string[];
   type: string;
   unenrollmentAllowed: boolean;
+  whoShouldTake?: string[];
   uniqueId: string;
   catalogLabels: PrimeCatalogLables[];
   localizedMetadata: PrimeLocalizationMetadata[];
@@ -1293,6 +1294,7 @@ export interface PrimeUserRecommendationPreferences {
   skills?: Array<PrimeRecommendations>;
 }
 
-export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
+export interface PrimeRecommendationCriteriaStrip
+  extends PrimeUserRecommendationPreferences {
   stripType: string;
 }

@@ -166,11 +166,7 @@ governing permissions and limitations under the License.
   text-shadow: var(--prime-text-shadow);
 }
 .progressBar div[class^="spectrum-BarLoader-fill"] {
-  background: var(--prime-color-nc4);
-}
-
-.progressBar div[class^="spectrum-BarLoader-track"] {
-  background: var(--prime-color-nc3);
+  background: var(--prime-color-neutral-5);
 }
 
 .ratingText {

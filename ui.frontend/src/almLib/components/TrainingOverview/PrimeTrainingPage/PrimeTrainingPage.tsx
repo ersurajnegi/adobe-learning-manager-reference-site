@@ -513,7 +513,7 @@ const PrimeTrainingPage = (props: any) => {
     );
   };
 
-  const getCertUploadSection = (state: any) => {
+  const getCertUploadSection = (state: string) => {
     switch (state) {
       case ENROLLED:
       case REJECTED:
@@ -704,18 +704,16 @@ const PrimeTrainingPage = (props: any) => {
 
   //navya - need to check - not to show in course maybe
   const trainingDuration = () => {
-    if (training.duration === 0) {
+    const duration = isFlexible ? timeDuration() : training.duration;
+    if (duration === 0) {
       return GetTranslation("alm.notAvailable");
     }
-    if (isFlexible) {
-      return convertSecondsToTimeText(timeDuration());
-    }
-    return convertSecondsToTimeText(training.duration);
+    return convertSecondsToTimeText(duration);
   };
 
   const lastPrerequisiteIndex = (prerequisiteLOs?.length || 0) - 1;
 
-  const getFileUploadNote = (state: any) => {
+  const getFileUploadNote = (state: string) => {
     switch (state) {
       case ENROLLED:
       case REJECTED:
@@ -777,67 +775,78 @@ const PrimeTrainingPage = (props: any) => {
                   data-automationid={`${name}-overview`}
                 ></div>
               )}
-              <span
-                className={styles.duration}
-                data-automationid={`${name}-duration`}
-              >
-                <>
-                  <span className={styles.durationIcon}>{CLOCK_SVG()}</span>
-                  <span className={styles.durationText}>
+              {training.loType !== COURSE && (
+                <span className={styles.duration}>
+                  <span
+                    className={styles.durationIcon}
+                    data-automationid={`${name}-duration-clockIcon`}
+                  >
+                    {CLOCK_SVG()}
+                  </span>
+                  <span
+                    className={styles.durationText}
+                    data-automationid={`${name}-duration`}
+                  >
                     {GetTranslation("alm.overview.total.duration")}
                   </span>
                   : {trainingDuration()}
-                </>
-              </span>
+                </span>
+              )}
               {isFlexible && !areAllInstancesSelectedHandler() && (
                 <section className={styles.coursesViewMenu}>
-                  <span className={styles.info}>
-                    <Info />
-                  </span>
-                  <span>
+                  <div className={styles.flexLpInfoBox}>
+                    <span className={styles.info}>
+                      <Info />
+                    </span>
                     <div className={styles.script}>
-                      {GetTranslation(
-                        "alm.training.flexLp.courseViewLable",
-                        true
-                      )}
+                      <span
+                        className={styles.courseViewLabel}
+                        data-automationid={`${name}-flexLp-courseViewLabel`}
+                      >
+                        {GetTranslation(
+                          "alm.training.flexLp.courseViewLabel",
+                          true
+                        )}
+                      </span>
+                      <div className={styles.radioGroup}>
+                        <RadioGroup
+                          defaultValue="yes"
+                          onChange={coursesViewHandler}
+                          orientation="horizontal"
+                          isEmphasized
+                        >
+                          <Radio
+                            id="flexLPShowAllCourses"
+                            value="yes"
+                            data-automationid="flexLPShowAllCourses"
+                          >
+                            {GetTranslationsReplaced(
+                              "alm.training.flexLp.showAllView",
+                              { x: coursesInsideFlexLPCount.toString() },
+                              true
+                            )}
+                          </Radio>
+                          <Radio
+                            id="flexLPShowUnselectedCourses"
+                            value="no"
+                            data-automationid="flexLPShowUnselectedCourses"
+                          >
+                            {GetTranslationsReplaced(
+                              "alm.training.flexLp.unselectedView",
+                              {
+                                x:
+                                  coursesInsideFlexLPCount -
+                                  Object.keys(selectedInstanceInfo).length -
+                                  retiredCoursesInsideFlexLP.length,
+                              },
+                              true
+                            )}
+                          </Radio>
+                        </RadioGroup>
+                      </div>
                     </div>
-                  </span>
-                  <div className={styles.radioGroup}>
-                    <RadioGroup
-                      defaultValue="yes"
-                      onChange={coursesViewHandler}
-                      orientation="horizontal"
-                      isEmphasized
-                    >
-                      <Radio
-                        id="flexLPShowAllCourses"
-                        value="yes"
-                        data-automationid="flexLPShowAllCourses"
-                      >
-                        {GetTranslationsReplaced(
-                          "alm.training.flexLp.showAllView",
-                          { x: coursesInsideFlexLPCount.toString() },
-                          true
-                        )}
-                      </Radio>
-                      <Radio
-                        id="flexLPShowUnselectedCourses"
-                        value="no"
-                        data-automationid="flexLPShowUnselectedCourses"
-                      >
-                        {GetTranslationsReplaced(
-                          "alm.training.flexLp.unselectedView",
-                          {
-                            x:
-                              coursesInsideFlexLPCount -
-                              Object.keys(selectedInstanceInfo).length -
-                              retiredCoursesInsideFlexLP.length,
-                          },
-                          true
-                        )}
-                      </Radio>
-                    </RadioGroup>
                   </div>
+
                   <button
                     className={styles.refreshDiv}
                     aria-label={GetTranslation(
@@ -927,7 +936,10 @@ const PrimeTrainingPage = (props: any) => {
                   }
                 });
                 return (
-                  <section className={styles.trainingOverviewPrequisite}>
+                  <section
+                    className={styles.trainingOverviewPrequisite}
+                    key={name}
+                  >
                     <PrimeTrainingItemContainerHeader
                       name={name}
                       description={description}
@@ -1022,7 +1034,14 @@ const PrimeTrainingPage = (props: any) => {
                       className={styles.trainingOverviewContainer}
                       key={index}
                     >
-                      <h3 className={styles.sectionName}>{name}</h3>
+                      {name && (
+                        <h3
+                          className={styles.sectionName}
+                          data-automationid={`${name}-section-name`}
+                        >
+                          {name}
+                        </h3>
+                      )}
                       {!section.mandatory ? (
                         <div>
                           <span className={styles.sectionOptional}>

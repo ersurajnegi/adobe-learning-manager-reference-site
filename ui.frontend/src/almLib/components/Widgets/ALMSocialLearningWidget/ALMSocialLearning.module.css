@@ -175,19 +175,13 @@ governing permissions and limitations under the License.
   height: inherit;
 }
 
-.emptyBody img {
-  width: 289px;
-  height: 197px;
-  align-self: flex-start;
-}
-
 .emptyContent {
   align-items: center;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   flex-grow: 1;
   gap: 12px;
+  padding-top: 12px;
 }
 
 .emptyCardConnectPeers {

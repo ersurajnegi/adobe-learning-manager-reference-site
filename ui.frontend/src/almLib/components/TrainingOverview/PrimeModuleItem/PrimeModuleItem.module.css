@@ -65,7 +65,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
 }
 a.details {
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
   text-decoration: none;
 }
 
@@ -287,6 +287,20 @@ a.details {
   align-self: center;
 }
 
+.metadata_separator {
+  display: flex;
+  padding: 0 8px;
+  align-items: center;
+}
+
+.metadata_separator::before {
+  content: "";
+  height: 4px;
+  width: 4px;
+  border-radius: 2.5px;
+  background: var(--prime-color-neutral-1);
+}
+
 .uploadButton {
   background: none;
   border: none;
@@ -301,15 +315,15 @@ a.details {
 }
 
 .fileApproved {
-  color: #0f870f;
+  color: var(--prime-success-color);
 }
 
 .fileRejected {
-  color: #e61414;
+  color: var(--prime-error-color);
 }
 
 .fileAwaitingApproval {
-  color: #e6a000;
+  color: var(--prime-progress-color);
 }
 
 .warningDialog [class^="spectrum-ButtonGroup"] {
@@ -337,74 +351,76 @@ a.details {
 
 .roomUrl a {
   text-decoration: none;
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
 }
 
 .lastVisitedMssg {
-  color: rgb(251, 112, 75);
-  font-size: 12px;
+  color: var(--prime-color-neutral-1);
+  font-size: var(--prime-font-size-12);
 }
 
 .reattempt {
-  color: var(--prime-color-primary);
+  color: var(--prime-color-link);
   text-transform: none;
   margin-left: 5px;
   position: relative;
-  font-size: 12px;
+  font-size: var(--prime-font-size-12);
 }
 
 .noAttemptLeft {
   text-transform: none;
   margin-left: 5px;
   position: relative;
-  font-size: 12px;
+  font-size: var(--prime-font-size-12);
 }
 
 .attemptsLeft {
   text-transform: none;
   margin-left: 2px;
   position: relative;
-  right: 5px;
 }
 
 .initialAttempts {
   text-transform: none;
-  margin-left: 5px;
   position: relative;
-  font-size: 12px;
+  font-size: var(--prime-font-size-12);
+  padding-left: 3px;
 }
 
 .attemptsDuration {
   text-transform: none;
-  margin-left: 10px;
+}
+
+.completedRefresh,
+.refresh {
+  align-items: center;
+  display: flex;
 }
 
 .refresh svg {
-  stroke: var(--prime-color-primary);
-  width: 10px;
-  height: 10px;
-  fill: var(--prime-color-primary);
-  stroke-width: 2;
-  text-transform: none;
-  margin-top: 5px;
-  margin-left: 5px;
+  stroke: var(--prime-color-link);
+  fill: var(--prime-color-link);
 }
 
 .completedRefresh svg {
-  stroke: var(--prime-color-nc3);
-  width: 10px;
-  height: 10px;
-  fill: var(--prime-color-nc3);
-  stroke-width: 2;
+  stroke: var(--prime-color-neutral-1);
+  fill: var(--prime-color-neutral-1);
+}
+
+.refresh svg,
+.completedRefresh svg {
+  width: 12px;
+  height: 12px;
   text-transform: none;
-  margin-top: 5px;
-  margin-left: 5px;
 }
 
 .reattemptButton {
   background-color: transparent;
   border-color: transparent;
   position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0;
 }
 
 .reattemptButtonDisabled {
@@ -416,11 +432,11 @@ a.details {
 
 .attemptDescriptionContainer {
   position: relative;
+  display: flex;
 }
 
 .checklistStatus {
-  margin-left: 5px;
-  text-transform: capitalize;
+  display: flex;
 }
 
 .passStatus {
@@ -436,11 +452,11 @@ a.details {
   display: flex;
   margin-left: 5px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--prime-font-size-12);
 }
 
 .checklistFailInfo {
-  font-size: 12px;
+  font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
 }
 .fileNotAccessibleIcon {

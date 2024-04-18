@@ -126,7 +126,8 @@ const PrimeTrainingPage = (props: any) => {
     updateRating,
     updateBookMark,
     notes,
-    relatedLOs,
+    relatedCourses,
+    relatedLPs,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -1112,7 +1113,8 @@ const PrimeTrainingPage = (props: any) => {
                 isFlexible={isFlexible}
                 areAllInstancesSelectedHandler={areAllInstancesSelectedHandler}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
-                relatedLoList={relatedLOs}
+                relatedCoursesList={relatedCourses}
+                relatedLpList={relatedLPs}
               />
             </div>
           </div>

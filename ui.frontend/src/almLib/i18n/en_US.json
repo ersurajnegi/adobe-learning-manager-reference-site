@@ -826,5 +826,6 @@
   "alm.effectiveness.image.chart": "Effectiveness",
   "alm.overview.certification.recurring": "Recurring",
   "alm.overview.certification.non.recurring": "Non Recurring",
-  "alm.overview.who.should.attend": "Who should attend"
+  "alm.overview.who.should.attend": "Who should attend",
+  "alm.related.learning.programs": "||LEARNING_PATH|| with this training"
 }

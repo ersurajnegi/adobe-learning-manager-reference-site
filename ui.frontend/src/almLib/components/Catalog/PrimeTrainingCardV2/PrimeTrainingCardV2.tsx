@@ -32,8 +32,8 @@ import {
 import {
   ADDED_TICK_SVG,
   ADD_BUTTON_SVG,
-  BOOKMARK,
-  BOOKMARKED,
+  BOOKMARK_ICON,
+  BOOKMARKED_ICON,
   ERROR_ICON_SVG,
   HEART_IN_CIRCLE,
   SKILL_SVG,
@@ -805,7 +805,7 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-unsave`}
                     aria-label={GetTranslation("text.unsave")}
                   >
-                    {BOOKMARKED()}
+                    {BOOKMARKED_ICON()}
                   </button>
                 ) : (
                   <button
@@ -818,7 +818,7 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-save`}
                     aria-label={GetTranslation("text.save")}
                   >
-                    {BOOKMARK()}
+                    {BOOKMARK_ICON()}
                   </button>
                 )}
               </div>

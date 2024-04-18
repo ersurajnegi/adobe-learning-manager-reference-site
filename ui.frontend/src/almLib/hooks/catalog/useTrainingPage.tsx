@@ -52,7 +52,6 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
-
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
@@ -85,7 +84,10 @@ export const useTrainingPage = (
     {} as PrimeLoInstanceSummary
   );
   const [notes, setNotes] = useState([] as PrimeNote[]);
-  const [relatedLOs, setRelatedLos] = useState([] as PrimeLearningObject[]);
+  const [relatedCourses, setRelatedCourses] = useState(
+    [] as PrimeLearningObject[]
+  );
+  const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
@@ -469,11 +471,6 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, trainingInstance, refreshNotes]);
 
-  useEffect(() => {
-    getRelatedLOsList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId]);
-
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -774,19 +771,26 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, instanceId, training]);
+
+  useEffect(() => {
+    getRelatedLOsList();
+  }, [trainingId]);
+
   const getRelatedLOsList = async () => {
-    const response = await getAllRelatedLos();
-    setRelatedLos(response || []);
+    const getRelatedCourses = await getAllRelatedLos(3, "recommendations");
+    setRelatedCourses(getRelatedCourses || []);
+    const getRelatedLPs = await getAllRelatedLos(3, "learningPrograms");
+    setRelatedLPs(getRelatedLPs || []);
     try {
     } catch (error) {}
   };
-  const getAllRelatedLos = useCallback(async () => {
+  const getAllRelatedLos = useCallback(async (limit: number, type: string) => {
     try {
       let url = "";
       const params: QueryParams = {};
-      params["limit"] = "3";
+      params["limit"] = limit;
+      params["type"] = type;
       url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
       let response = await RestAdapter.ajax({
         url: url,
@@ -802,13 +806,18 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const updateCertificationProofUrl = useCallback(
-    async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted="") => {
+    async (
+      fileUrl: string,
+      loId: string,
+      loInstanceId: string,
+      dateCompleted = ""
+    ) => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
 
       const fileAttributes = {
         url: fileUrl,
-        ...(dateCompleted && { dateCompleted: dateCompleted })
+        ...(dateCompleted && { dateCompleted: dateCompleted }),
       };
 
       const body = {
@@ -900,7 +909,8 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
-    relatedLOs,
+    relatedCourses,
+    relatedLPs,
     updateNote,
     deleteNote,
     downloadNotes,

@@ -1,4 +1,5 @@
 import { Item, Picker } from "@adobe/react-spectrum";
+import React from "react";
 
 interface Option {
   id: string;
@@ -10,22 +11,19 @@ const ALMCustomPicker: React.FC<{
   onOptionSelected: (selectedOption: string) => void;
 }> = (props) => {
   const { options, onOptionSelected } = props;
-  const defaultSelectedKey = options[0].name;
-  const handleOptionSelected = (selectedOption: string) => {
-    onOptionSelected(selectedOption);
+  const defaultSelectedKey = options[0]?.id;
+  const handleOptionSelected = (key: React.Key) => {
+    const selectedOption = options.find((option) => option.id === key);
+    selectedOption && onOptionSelected(selectedOption.id);
   };
-
   return (
     <Picker
       items={options}
       defaultSelectedKey={defaultSelectedKey}
-      onSelectionChange={(key) => {
-        const selectedOption = options.find((option) => option.name === key);
-        selectedOption && handleOptionSelected(selectedOption.id);
-      }}
+      onSelectionChange={(key) => handleOptionSelected(key)}
     >
       {options.map((option) => (
-        <Item key={option.name}>{option.name}</Item>
+        <Item key={option.id}>{option.name}</Item>
       ))}
     </Picker>
   );

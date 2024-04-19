@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useState } from "react";
+import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeAccount,
@@ -37,7 +37,7 @@ import {
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
 import { enrollTraining, getTraining } from "../../../utils/lo-utils";
-import { useCatalog } from "../../../hooks";
+import { useCatalog, useLoadMore } from "../../../hooks";
 import {
   getLoViewRefLink,
   handleLinkCLick,
@@ -45,6 +45,7 @@ import {
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -67,6 +68,12 @@ const PrimeTrainingsContainer: React.FC<{
 }) => {
   const { formatMessage } = useIntl();
   const { enrollmentHandler, updateLearningObject } = useCatalog();
+  const loadMoreTrainingsRef = useRef(null);
+  useLoadMore({
+    items: trainings,
+    callback: loadMoreTraining,
+    loadMoreTrainingsRef,
+  });
 
   const setInitialView = () => {
     return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
@@ -184,21 +191,11 @@ const PrimeTrainingsContainer: React.FC<{
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
         <div
+          ref={loadMoreTrainingsRef}
           id="load-more-trainings"
-          className={styles.loadMoreContainer}
-          data-automationid="loadMoreContainer"
+          data-automationid="loadMoreTrainingsLoader"
         >
-          {hasMoreItems ? (
-            <button
-              onClick={loadMoreTraining}
-              className={`almButton secondary`}
-              data-automationid="loadMoreTrainingBtn"
-            >
-              {formatMessage({ id: "alm.community.loadMore" })}
-            </button>
-          ) : (
-            ""
-          )}
+          {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
         </div>
       </div>
     </>

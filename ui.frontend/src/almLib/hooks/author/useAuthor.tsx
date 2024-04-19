@@ -16,16 +16,10 @@ import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
 import {
   loadTrainings,
   paginateTrainings,
-  updateSnippetOnLoad,
-  updateSnippetType,
 } from "../../store/actions/catalog/action";
 import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
 import { State } from "../../store/state";
-import {
-  getALMConfig,
-  getPageAttributes,
-  getQueryParamsFromUrl,
-} from "../../utils/global";
+import { getALMConfig } from "../../utils/global";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
 
 import { useFilter } from "../catalog/useFilter";
@@ -51,30 +45,32 @@ export const useAuthor = (authorId: string) => {
     useFilter();
   const dispatch = useDispatch();
 
-  const fetchTrainings = useCallback(async () => {
-    try {
-      const queryParam: QueryParams = {};
-      queryParam["filter.authorIds"] = authorId;
-      setState({ isLoading: true, errorCode: "" });
-      const url = `${baseApiUrl}learningObjects`;
-      const response = await RestAdapter.ajax({
-        url: url,
-        method: "GET",
-        params: queryParam,
-      });
-      const parsedResponse = JsonApiParse(response);
-      setTrainings(parsedResponse.learningObjectList);
-      setTotalTrainings(parsedResponse.learningObjectList.length);
-      setState({ isLoading: false, errorCode: "" });
-    } catch (error: any) {
-      dispatch(loadTrainings([] as PrimeLearningObject[]));
-      setState({ isLoading: false, errorCode: error.status });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, query, sort]);
+  const fetchTrainings = useCallback(
+    async (selectedKey) => {
+      try {
+        const queryParam: QueryParams = {};
+        queryParam["filter.authorIds"] = authorId;
+        queryParam["sort"] = selectedKey;
+        const url = `${baseApiUrl}learningObjects`;
+        const response = await RestAdapter.ajax({
+          url: url,
+          method: "GET",
+          params: queryParam,
+        });
+        const parsedResponse = JsonApiParse(response);
+        setTrainings(parsedResponse.learningObjectList);
+        setTotalTrainings(parsedResponse.learningObjectList.length);
+        setState({ isLoading: false, errorCode: "" });
+      } catch (error: any) {
+        dispatch(loadTrainings([] as PrimeLearningObject[]));
+        setState({ isLoading: false, errorCode: error.status });
+      }
+    },
+    [dispatch, authorId]
+  );
 
   useEffect(() => {
-    fetchTrainings();
+    fetchTrainings("-date");
   }, [fetchTrainings]);
   const updateLearningObject = async (
     loId: string
@@ -153,5 +149,6 @@ export const useAuthor = (authorId: string) => {
     errorCode,
     hasMoreItems: Boolean(next),
     updatePriceFilter,
+    fetchTrainings,
   };
 };

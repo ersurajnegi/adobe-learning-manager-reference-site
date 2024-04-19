@@ -26,7 +26,7 @@ import {
 import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
 import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
-import { customPicker } from "../../hooks/useCustomPicker";
+import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { showProgressBar } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 const PrimeAuthorPage = (props: any) => {
@@ -42,6 +42,7 @@ const PrimeAuthorPage = (props: any) => {
     enrollmentHandler,
     updateLearningObject,
     loadMoreTraining,
+    fetchTrainings,
   } = useAuthor(authorId);
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -67,15 +68,16 @@ const PrimeAuthorPage = (props: any) => {
     setView(view);
     getALMObject().storage.setItem(TILE_VIEW, view);
   };
-  const handleClick = (view: string) => {
-    setCatalogView(view);
-  };
+
 
   const sortByDropdown = [
-    GetTranslation("alm.author.sort.recentlyPublished"),
-    GetTranslation("alm.author.sort.nameAZ"),
-    GetTranslation("alm.author.sort.nameZA"),
+    { id: "-date", name: GetTranslation("alm.author.sort.recentlyPublished") },
+    { id: "name", name: GetTranslation("alm.author.sort.nameAZ") },
+    { id: "-name", name: GetTranslation("alm.author.sort.nameZA") },
   ];
+  const handleOptionSelected = (selectedOption: string) => {
+    fetchTrainings(selectedOption);
+  };
   const ToggleView = () => {
     return (
       <>
@@ -195,7 +197,10 @@ const PrimeAuthorPage = (props: any) => {
                 {formatMessage({ id: "alm.author.sortBy" })}
               </div>
               <div className={styles.picker}>
-                {customPicker(sortByDropdown)}
+                <ALMCustomPicker
+                  options={sortByDropdown}
+                  onOptionSelected={handleOptionSelected}
+                />
               </div>
               <div className={styles.toggle}>
                 <ToggleView />

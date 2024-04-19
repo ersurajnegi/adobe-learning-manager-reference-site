@@ -46,7 +46,10 @@ import {
   FILE_UPLOADED_ICON,
   SOCIAL_CANCEL_SVG,
 } from "../../../utils/inline_svg";
-import { checkIsEnrolled } from "../../../utils/overview";
+import {
+  arePrerequisiteEnforcedAndCompleted,
+  checkIsEnrolled,
+} from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -666,6 +669,9 @@ const PrimeTrainingPage = (props: any) => {
       : false;
   };
 
+  const isChildTrainingLocked =
+    !arePrerequisiteEnforcedAndCompleted(training) && isEnrolled;
+
   const getCompletionDateSection = () => {
     if (isProofUploaded() || training.completionDateSameAsApprovalDate) {
       return ``;
@@ -955,6 +961,7 @@ const PrimeTrainingPage = (props: any) => {
                       parentLoName={loName}
                       key={name}
                       isFlexible={isFlexible}
+                      isTrainingLocked={isChildTrainingLocked}
                     />
                     {index !== lastPrerequisiteIndex && (
                       <hr className={styles.prequisiteCourseSeparator} />
@@ -980,6 +987,7 @@ const PrimeTrainingPage = (props: any) => {
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  isTrainingLocked={isChildTrainingLocked}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1003,6 +1011,7 @@ const PrimeTrainingPage = (props: any) => {
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   showUnselectedLOs={showUnselectedLOs}
+                  isTrainingLocked={isChildTrainingLocked}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -1034,43 +1043,37 @@ const PrimeTrainingPage = (props: any) => {
                       className={styles.trainingOverviewContainer}
                       key={index}
                     >
-                      {name && (
-                        <h3
-                          className={styles.sectionName}
-                          data-automationid={`${name}-section-name`}
-                        >
-                          {name}
-                        </h3>
-                      )}
-                      {!section.mandatory ? (
-                        <div>
+                      <div className={styles.sectionHeader}>
+                        {name && (
+                          <h3
+                            className={styles.sectionName}
+                            data-automationid={`${name}-section-name`}
+                          >
+                            {name}
+                          </h3>
+                        )}
+                        {!section.mandatory && (
                           <span className={styles.sectionOptional}>
                             {formatMessage({
                               id: "alm.overview.section.optional",
                               defaultMessage: "Optional",
                             })}
                           </span>
-                        </div>
-                      ) : (
-                        ""
-                      )}
-                      {section.mandatory &&
-                      section.mandatoryLOCount !== section.loIds?.length ? (
-                        <div>
-                          <span className={styles.sectionOptional}>
-                            {formatMessage(
-                              { id: "alm.overview.section.xOutOfy" },
-                              {
-                                0: section.mandatoryLOCount,
-                                1: section.loIds?.length,
-                              }
-                            )}
-                          </span>
-                        </div>
-                      ) : (
-                        ""
-                      )}
-
+                        )}
+                        {section.mandatory &&
+                          section.mandatoryLOCount !==
+                            section.loIds?.length && (
+                            <span className={styles.sectionOptional}>
+                              {formatMessage(
+                                { id: "alm.overview.section.xOutOfy" },
+                                {
+                                  0: section.mandatoryLOCount,
+                                  1: section.loIds?.length,
+                                }
+                              )}
+                            </span>
+                          )}
+                      </div>
                       <PrimeTrainingOverview
                         trainings={subLOs}
                         launchPlayerHandler={launchPlayerHandler}
@@ -1098,6 +1101,7 @@ const PrimeTrainingPage = (props: any) => {
                         sendNotesOnMail={sendNotesOnMail}
                         lastPlayingLoResourceId={lastPlayingLoResourceId}
                         showUnselectedLOs={showUnselectedLOs}
+                        isTrainingLocked={isChildTrainingLocked}
                       />
                     </section>
                   );

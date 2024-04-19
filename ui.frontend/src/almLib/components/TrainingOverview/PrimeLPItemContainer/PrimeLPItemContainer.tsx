@@ -21,7 +21,13 @@ import {
   PrimeNote,
 } from "../../../models";
 import { CONTENT, LEARNING_PROGRAM } from "../../../utils/constants";
-import { filterLoReourcesBasedOnResourceType, filterTrainingInstance, findCoursesInsideFlexLP, findRetiredCoursesInsideFlexLP, getDuration} from "../../../utils/hooks";
+import {
+  filterLoReourcesBasedOnResourceType,
+  filterTrainingInstance,
+  findCoursesInsideFlexLP,
+  findRetiredCoursesInsideFlexLP,
+  getDuration,
+} from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -63,6 +69,7 @@ const PrimeLPItemContainer: React.FC<{
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     training,
@@ -85,7 +92,8 @@ const PrimeLPItemContainer: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    showUnselectedLOs
+    showUnselectedLOs,
+    isTrainingLocked,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -102,70 +110,81 @@ const PrimeLPItemContainer: React.FC<{
   };
   const subLos = training.subLOs;
 
-  const isFlexLP=()=>{
-    if(training.loType===LEARNING_PROGRAM){
+  const isFlexLP = () => {
+    if (training.loType === LEARNING_PROGRAM) {
       return trainingInstance.isFlexible;
-    }
-    else if(isFlexible){
+    } else if (isFlexible) {
       return true;
     }
     return false;
-  }
+  };
 
   const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexLP());
-  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(training, isFlexLP());
-  
+  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(
+    training,
+    isFlexLP()
+  );
+
   useEffect(() => {
     allCoursesInsideFlexLP.forEach((lo) => {
-      if (!selectedInstanceInfo || !(
-        selectedInstanceInfo![
-          lo.id as keyof typeof selectedInstanceInfo
-        ] as any
-      )) {
-        if (lo.enrollment && lo.enrollment.loInstance && isFlexLP() && isParentLOEnrolled) {
-          let moduleResources = filterLoReourcesBasedOnResourceType(
-            lo.enrollment.loInstance,
-            CONTENT
-          );
-          const contentModuleDuration = getDuration(moduleResources, locale);
-          sendInstanceId(
-            lo.enrollment.loInstance.id,
-            lo.id,
-            lo.localizedMetadata[0].name,
-            false,
-            lo.enrollment.loInstance.localizedMetadata[0].name,
-            contentModuleDuration,
-            true
-          );
-        }
-      }
-    });
+      const loKeys =
+        selectedInstanceInfo &&
+        selectedInstanceInfo[lo.id as keyof typeof selectedInstanceInfo];
 
-    //FLEX LP list initialization - retired courses
-    retiredCoursesInsideFlexLP.forEach((lo) => {
-      if (!selectedInstanceInfo || !(
-        selectedInstanceInfo![
-          lo.id as keyof typeof selectedInstanceInfo
-        ] as any
-      )) {
+      if (loKeys) {
+        return;
+      }
+
+      if (
+        lo.enrollment &&
+        lo.enrollment.loInstance &&
+        isFlexLP() &&
+        isParentLOEnrolled
+      ) {
         let moduleResources = filterLoReourcesBasedOnResourceType(
-          lo.instances[0],
+          lo.enrollment.loInstance,
           CONTENT
         );
         const contentModuleDuration = getDuration(moduleResources, locale);
         sendInstanceId(
-          lo.instances[0].id,
+          lo.enrollment.loInstance.id,
           lo.id,
           lo.localizedMetadata[0].name,
           false,
-          lo.instances[0].localizedMetadata[0].id,
+          lo.enrollment.loInstance.localizedMetadata[0].name,
           contentModuleDuration,
           true
         );
       }
     });
-  },[]);
-  
+
+    //FLEX LP list initialization - retired courses
+    retiredCoursesInsideFlexLP.forEach((lo) => {
+      const loKeys =
+        selectedInstanceInfo &&
+        selectedInstanceInfo[lo.id as keyof typeof selectedInstanceInfo];
+
+      if (loKeys) {
+        return;
+      }
+
+      let moduleResources = filterLoReourcesBasedOnResourceType(
+        lo.instances[0],
+        CONTENT
+      );
+      const contentModuleDuration = getDuration(moduleResources, locale);
+      sendInstanceId(
+        lo.instances[0].id,
+        lo.id,
+        lo.localizedMetadata[0].name,
+        false,
+        lo.instances[0].localizedMetadata[0].id,
+        contentModuleDuration,
+        true
+      );
+    });
+  }, []);
+
   return (
     <li
       className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}
@@ -184,6 +203,7 @@ const PrimeLPItemContainer: React.FC<{
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
         isFlexible={isFlexLP()}
+        isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -194,9 +214,13 @@ const PrimeLPItemContainer: React.FC<{
         <ul className={styles.lpList}>
           {subLos.map((subLo) => {
             // There will only be list of courses inside nested LP
-            if(showUnselectedLOs && selectedInstanceInfo && selectedInstanceInfo[
-              subLo.id as keyof typeof selectedInstanceInfo
-            ]){
+            if (
+              showUnselectedLOs &&
+              selectedInstanceInfo &&
+              selectedInstanceInfo[
+                subLo.id as keyof typeof selectedInstanceInfo
+              ]
+            ) {
               return;
             }
             return (
@@ -221,6 +245,7 @@ const PrimeLPItemContainer: React.FC<{
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  isTrainingLocked={isTrainingLocked}
                 ></PrimeCourseItemContainer>
               </div>
             );

@@ -78,6 +78,7 @@ const PrimeCourseItemContainer: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     training,
@@ -100,6 +101,7 @@ const PrimeCourseItemContainer: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    isTrainingLocked,
   } = props;
   const { locale } = useIntl();
   const [instanceList, setInstanceList] = useState([] as any[]);
@@ -267,6 +269,7 @@ const PrimeCourseItemContainer: React.FC<{
 
   useEffect(() => {
     if (
+      isFlexible &&
       selectedInstanceInfo &&
       !(selectedInstanceInfo![
         training?.id as keyof typeof selectedInstanceInfo
@@ -306,7 +309,7 @@ const PrimeCourseItemContainer: React.FC<{
             }}
             isDisabled={state === COMPLETED}
           >
-            {filteredInstanceList!.map((item: any, index: any) => (
+            {filteredInstanceList!.map((item: any, index: number) => (
               <Item key={index}>{item.name}</Item>
             ))}
           </Picker>
@@ -328,7 +331,7 @@ const PrimeCourseItemContainer: React.FC<{
               sendInstanceIdHandler(key);
             }}
           >
-            {filteredInstanceList!.map((item: any, index: any) => (
+            {filteredInstanceList!.map((item: any, index: number) => (
               <Item key={index}>{item.name}</Item>
             ))}
           </Picker>
@@ -372,6 +375,7 @@ const PrimeCourseItemContainer: React.FC<{
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
             isFlexible={isFlexible}
+            isTrainingLocked={isTrainingLocked}
           />
           {isFlexible && filteredInstanceList.length > 0 && (
             <>
@@ -446,6 +450,7 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+              isTrainingLocked={isTrainingLocked}
             />
           ) : null}
         </li>

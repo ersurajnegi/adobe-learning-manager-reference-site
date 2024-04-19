@@ -27,7 +27,6 @@ import {
   PrimeResource,
 } from "../../../models/PrimeModels";
 import {
-  ACTIVITY,
   APPROVED,
   CHANGE,
   CHECKLIST,
@@ -1407,12 +1406,6 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation("alm.overview.vc.sessionRecordingInfo")}
                   </span>
-                  <span>
-                    {formatMessage({
-                      id: "alm.overview.vc.sessionRecordingInfo",
-                      defaultMessage: "Session Recordings",
-                    })}
-                  </span>
                   {loResource.sessionRecordingInfo.map(
                     (sessionRecordingInfo) => {
                       return (
@@ -1430,6 +1423,7 @@ const getSessionsTemplate = (
                           </span>
 
                           <span
+                            className={styles.sessionPasscode}
                             data-automationid={`${moduleName}-recording-passcode`}
                           >
                             {formatMessage({
@@ -1459,12 +1453,6 @@ const getSessionsTemplate = (
                       data-automationid={`${moduleName}-transcript-header`}
                     >
                       {GetTranslation("alm.overview.session.transcript.header")}
-                    </span>
-                    <span>
-                      {formatMessage({
-                        id: "alm.overview.vc.sessionRecordingInfoTranscripts",
-                        defaultMessage: "Session Recordings Transcripts",
-                      })}
                     </span>
                     {loResource.sessionRecordingInfo.map(
                       (sessionRecordingInfo) =>

@@ -21,9 +21,7 @@ const ALMCustomPicker: React.FC<{
       defaultSelectedKey={defaultSelectedKey}
       onSelectionChange={(key) => {
         const selectedOption = options.find((option) => option.name === key);
-        if (selectedOption) {
-          handleOptionSelected(selectedOption.id);
-        }
+        selectedOption && handleOptionSelected(selectedOption.id);
       }}
     >
       {options.map((option) => (

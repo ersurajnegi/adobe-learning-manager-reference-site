@@ -272,11 +272,11 @@ const PrimeModuleItem: React.FC<{
     const lastAttemptDate = new Date(
       loResource.learnerAttemptInfo?.lastAttemptEndTime
     );
-    const currentDate = new Date();
+    const currentTimeStamp = new Date();
     lastAttemptDate.setTime(
       lastAttemptDate.getTime() + timeBetweenAttempts * 60000
     );
-    if (lastAttemptDate < currentDate) {
+    if (lastAttemptDate < currentTimeStamp) {
       setTimeBetweenAttemptEnabled(false);
       setAttemptsDone(
         loResource.learnerAttemptInfo?.attemptsFinishedCount as number

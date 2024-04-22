@@ -111,12 +111,7 @@ const PrimeLPItemContainer: React.FC<{
   const subLos = training.subLOs;
 
   const isFlexLP = () => {
-    if (training.loType === LEARNING_PROGRAM) {
-      return trainingInstance.isFlexible;
-    } else if (isParentFlexLP) {
-      return true;
-    }
-    return false;
+    return trainingInstance.isFlexible;
   };
 
   const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexLP());

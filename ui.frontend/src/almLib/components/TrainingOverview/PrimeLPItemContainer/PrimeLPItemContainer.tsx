@@ -45,7 +45,7 @@ const PrimeLPItemContainer: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   sendInstanceId: Function;
   selectedCourses: Object;
-  isFlexible: boolean;
+  isParentFlexLP: boolean;
   selectedInstanceInfo?: Object;
   notes: PrimeNote[];
   updateNote: (
@@ -84,7 +84,7 @@ const PrimeLPItemContainer: React.FC<{
     timeBetweenAttemptEnabled,
     sendInstanceId,
     selectedCourses,
-    isFlexible,
+    isParentFlexLP,
     selectedInstanceInfo,
     notes,
     updateNote,
@@ -113,7 +113,7 @@ const PrimeLPItemContainer: React.FC<{
   const isFlexLP = () => {
     if (training.loType === LEARNING_PROGRAM) {
       return trainingInstance.isFlexible;
-    } else if (isFlexible) {
+    } else if (isParentFlexLP) {
       return true;
     }
     return false;
@@ -125,11 +125,16 @@ const PrimeLPItemContainer: React.FC<{
     isFlexLP()
   );
 
+  const getSelectedInstanceInfo = (selectedInstanceInfo: any, loId: string) => {
+    return (
+      selectedInstanceInfo &&
+      selectedInstanceInfo[loId as keyof typeof selectedInstanceInfo]
+    );
+  };
+
   useEffect(() => {
     allCoursesInsideFlexLP.forEach((lo) => {
-      const loKeys =
-        selectedInstanceInfo &&
-        selectedInstanceInfo[lo.id as keyof typeof selectedInstanceInfo];
+      const loKeys = getSelectedInstanceInfo(selectedInstanceInfo, lo.id);
 
       if (loKeys) {
         return;
@@ -160,9 +165,7 @@ const PrimeLPItemContainer: React.FC<{
 
     //FLEX LP list initialization - retired courses
     retiredCoursesInsideFlexLP.forEach((lo) => {
-      const loKeys =
-        selectedInstanceInfo &&
-        selectedInstanceInfo[lo.id as keyof typeof selectedInstanceInfo];
+      const loKeys = getSelectedInstanceInfo(selectedInstanceInfo, lo.id);
 
       if (loKeys) {
         return;
@@ -216,10 +219,7 @@ const PrimeLPItemContainer: React.FC<{
             // There will only be list of courses inside nested LP
             if (
               showUnselectedLOs &&
-              selectedInstanceInfo &&
-              selectedInstanceInfo[
-                subLo.id as keyof typeof selectedInstanceInfo
-              ]
+              getSelectedInstanceInfo(selectedInstanceInfo, subLo.id)
             ) {
               return;
             }

@@ -748,6 +748,47 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
+  const getSectionHeader = (section: PrimeSections) => {
+    return (
+      <div className={styles.sectionHeader}>
+        {name && (
+          <h3
+            className={styles.sectionName}
+            data-automationid={`${name}-section-name`}
+          >
+            {name}
+          </h3>
+        )}
+        {!section.mandatory && (
+          <span
+            className={styles.sectionOptional}
+            data-automationid={`${name}-section-optional`}
+          >
+            {formatMessage({
+              id: "alm.overview.section.optional",
+              defaultMessage: "Optional",
+            })}
+          </span>
+        )}
+        {section.mandatory &&
+          section.mandatoryLOCount !== section.loIds?.length && (
+            <span
+              className={styles.sectionOptional}
+              data-automationid={`${name}-section-options`}
+            >
+              {formatMessage(
+                { id: "alm.overview.section.xOutOfy" },
+                {
+                  0: section.mandatoryLOCount,
+                  1: section.loIds?.length,
+                }
+              )}
+            </span>
+          )}
+      </div>
+    );
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -1043,37 +1084,7 @@ const PrimeTrainingPage = (props: any) => {
                       className={styles.trainingOverviewContainer}
                       key={index}
                     >
-                      <div className={styles.sectionHeader}>
-                        {name && (
-                          <h3
-                            className={styles.sectionName}
-                            data-automationid={`${name}-section-name`}
-                          >
-                            {name}
-                          </h3>
-                        )}
-                        {!section.mandatory && (
-                          <span className={styles.sectionOptional}>
-                            {formatMessage({
-                              id: "alm.overview.section.optional",
-                              defaultMessage: "Optional",
-                            })}
-                          </span>
-                        )}
-                        {section.mandatory &&
-                          section.mandatoryLOCount !==
-                            section.loIds?.length && (
-                            <span className={styles.sectionOptional}>
-                              {formatMessage(
-                                { id: "alm.overview.section.xOutOfy" },
-                                {
-                                  0: section.mandatoryLOCount,
-                                  1: section.loIds?.length,
-                                }
-                              )}
-                            </span>
-                          )}
-                      </div>
+                      {getSectionHeader(section)}
                       <PrimeTrainingOverview
                         trainings={subLOs}
                         launchPlayerHandler={launchPlayerHandler}

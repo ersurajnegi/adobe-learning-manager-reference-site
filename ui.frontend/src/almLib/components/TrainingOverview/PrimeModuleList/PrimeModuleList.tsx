@@ -15,7 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
-import { CHECKLIST, PENDING, PREWORK, TESTOUT } from "../../../utils/constants";
+import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
 import { getEnrollment } from "../../../utils/hooks";
 import { arePrerequisiteEnforcedAndCompleted } from "../../../utils/overview";
 import { PrimeModuleItem } from "../PrimeModuleItem";
@@ -83,10 +83,8 @@ const PrimeModuleList: React.FC<{
     }
     const loResourceGrades = enrollment.loResourceGrades;
 
-    if (
-      loResource.loResourceType === TESTOUT ||
-      loResource.loResourceType === PREWORK
-    ) {
+    // If the module is a prework or testout, it should be unlocked
+    if (loResource.loResourceType !== CONTENT) {
       return false;
     }
 

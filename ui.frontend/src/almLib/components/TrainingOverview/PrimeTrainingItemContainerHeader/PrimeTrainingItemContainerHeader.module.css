@@ -77,7 +77,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-link);
   cursor: pointer;
   font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
   cursor: pointer;
 }
 
@@ -128,7 +128,7 @@ governing permissions and limitations under the License.
 .disabledMandatory {
   background-color: var(--prime-color-neutral-3);
   color: var(--prime-color-body);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
 }
 
 .locked {

@@ -84,13 +84,13 @@ const PrimeTrainingOverview: React.FC<{
     isTrainingLocked,
   } = props;
 
-  const allCoursesAreSelected = (training: PrimeLearningObject) => {
+  const areAllCoursesSelected = (training: PrimeLearningObject) => {
     if (!selectedInstanceInfo) {
       return false;
     }
     const allCourses = findCoursesInsideFlexLP(training, isFlexible);
     const courseIdList = Object.keys(selectedInstanceInfo);
-    let allSelected = allCourses.every((subLO) =>
+    const allSelected = allCourses.every((subLO) =>
       courseIdList.includes(subLO.id)
     );
     return allSelected;
@@ -133,7 +133,7 @@ const PrimeTrainingOverview: React.FC<{
           if (
             (showUnselectedLOs &&
               isFlexible &&
-              allCoursesAreSelected(training)) ||
+              areAllCoursesSelected(training)) ||
             (showUnselectedLOs && !training.instances[0].isFlexible)
           ) {
             // assuming one instance of LP
@@ -154,7 +154,7 @@ const PrimeTrainingOverview: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               sendInstanceId={sendInstanceId}
               selectedCourses={selectedCourses}
-              isFlexible={isFlexible}
+              isParentFlexLP={isFlexible}
               selectedInstanceInfo={selectedInstanceInfo}
               notes={notes}
               updateNote={updateNote}

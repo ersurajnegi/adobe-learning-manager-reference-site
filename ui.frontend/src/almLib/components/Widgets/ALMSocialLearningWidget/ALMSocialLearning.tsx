@@ -37,6 +37,7 @@ import {
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
 import { getWidgetConfig } from "../../../utils/global";
+import { DELETED } from "../../../utils/constants";
 
 const secondsInSevenDays = 604800;
 
@@ -138,10 +139,10 @@ const ALMSocialLearning: React.FC<{
                   showDefaultImg = true;
                 }
                 const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
-                const createdBy =
-                  post.createdBy.state != "DELETED"
-                    ? post.createdBy.name
-                    : GetTranslation("user.name.anonymous");
+                const isPostDeleted = post.createdBy.state === DELETED;
+                const createdBy = isPostDeleted
+                  ? GetTranslation("user.name.anonymous")
+                  : post.createdBy.name;
                 return (
                   <a
                     href="#"
@@ -171,8 +172,7 @@ const ALMSocialLearning: React.FC<{
                           className={styles.profile}
                           data-automationid={`user-profile-${index.toString()}`}
                         >
-                          {showDefaultImg ||
-                          post.createdBy.state == "DELETED" ? (
+                          {showDefaultImg || isPostDeleted ? (
                             DEFAULT_USER_AVATAR_SVG(
                               GetTranslation("profilePic")
                             )

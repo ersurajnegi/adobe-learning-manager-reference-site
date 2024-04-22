@@ -25,3 +25,7 @@ governing permissions and limitations under the License.
 .isPartOfLP {
   border: none;
 }
+
+.locked {
+  opacity: 0.5;
+}

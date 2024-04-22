@@ -57,6 +57,7 @@ const PrimeTrainingOverview: React.FC<{
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     trainings,
@@ -79,18 +80,21 @@ const PrimeTrainingOverview: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    showUnselectedLOs
+    showUnselectedLOs,
+    isTrainingLocked,
   } = props;
 
-  const allCoursesAreSelected=(training: PrimeLearningObject)=>{
-    if(!selectedInstanceInfo){
+  const areAllCoursesSelected = (training: PrimeLearningObject) => {
+    if (!selectedInstanceInfo) {
       return false;
     }
-      const allCourses=findCoursesInsideFlexLP(training, isFlexible);
-      const courseIdList = Object.keys(selectedInstanceInfo);
-      let allSelected = allCourses.every((subLO) => courseIdList.includes(subLO.id));
+    const allCourses = findCoursesInsideFlexLP(training, isFlexible);
+    const courseIdList = Object.keys(selectedInstanceInfo);
+    const allSelected = allCourses.every((subLO) =>
+      courseIdList.includes(subLO.id)
+    );
     return allSelected;
-  }
+  };
 
   return (
     <>
@@ -121,14 +125,18 @@ const PrimeTrainingOverview: React.FC<{
                 downloadNotes={downloadNotes}
                 sendNotesOnMail={sendNotesOnMail}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                isTrainingLocked={isTrainingLocked}
               ></PrimeCourseItemContainer>
             </>
           );
         } else if (loType === LEARNING_PROGRAM) {
-          
-          if((showUnselectedLOs && isFlexible && allCoursesAreSelected(training)) || 
-              (showUnselectedLOs && !training.instances[0].isFlexible)){
-                // assuming one instance of LP
+          if (
+            (showUnselectedLOs &&
+              isFlexible &&
+              areAllCoursesSelected(training)) ||
+            (showUnselectedLOs && !training.instances[0].isFlexible)
+          ) {
+            // assuming one instance of LP
             return;
           }
           return (
@@ -146,7 +154,7 @@ const PrimeTrainingOverview: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               sendInstanceId={sendInstanceId}
               selectedCourses={selectedCourses}
-              isFlexible={isFlexible}
+              isParentFlexLP={isFlexible}
               selectedInstanceInfo={selectedInstanceInfo}
               notes={notes}
               updateNote={updateNote}
@@ -155,6 +163,7 @@ const PrimeTrainingOverview: React.FC<{
               sendNotesOnMail={sendNotesOnMail}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
+              isTrainingLocked={isTrainingLocked}
             ></PrimeLPItemContainer>
           );
         }

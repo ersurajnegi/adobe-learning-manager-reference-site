@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
 .userName {
   height: 18px;
   font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
   line-height: 18px;
   text-align: left;
   color: var(--prime-color-black);
@@ -57,7 +57,7 @@ governing permissions and limitations under the License.
   background: none;
   border: 0px;
   font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
   color: var(--prime-color-link);
 }
 
@@ -190,7 +190,7 @@ governing permissions and limitations under the License.
   top: 217px;
   left: 52px;
   font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
   line-height: 18px;
   text-align: center;
   color: var(--prime-color-neutral-1);

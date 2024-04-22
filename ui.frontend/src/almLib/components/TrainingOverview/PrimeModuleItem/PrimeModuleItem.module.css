@@ -59,7 +59,10 @@ governing permissions and limitations under the License.
   gap: 4px;
   display: flex;
   flex-direction: column;
+  word-break: break-word;
 }
+
+.sessionPasscode,
 .detailsHeader {
   color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-12);
@@ -112,6 +115,7 @@ a.details {
   width: 50%;
   display: flex;
   margin-bottom: 15px;
+  padding-right: 20px;
 }
 
 .resourceAndDuration {

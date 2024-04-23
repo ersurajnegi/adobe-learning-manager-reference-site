@@ -1136,7 +1136,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       training.unenrollmentAllowed &&
       !(enrollment?.progressPercent === 100)) ||
     isPendingApproval;
-  const showCertificationDeadline =
+  const showCompletionDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
 
@@ -1164,16 +1164,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const completionDeadlineData = useMemo(() => {
-    if (loType === CERTIFICATION) {
-      return showCertificationDeadline
-        ? modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
-        : formatMessage(
-            { id: "alm.overview.certification.deadline" },
-            { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
-          );
+    if (!isCertification) {
+      return modifyTime(completionDeadline, locale);
     }
-    return modifyTime(trainingInstance.completionDeadline, locale);
-  }, [loType, showCertificationDeadline, trainingInstance]);
+    if (showCompletionDeadline) {
+      return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
+    }
+    return formatMessage(
+      { id: "alm.overview.certification.deadline" },
+      { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
+    );
+  }, [loType, showCompletionDeadline, trainingInstance, completionDeadline]);
 
   const completionDeadlineContainer = completionDeadline ? (
     <>
@@ -1658,10 +1659,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       : "";
   const showCoreContent = isEnrolled && coreContentModules;
 
-  const getCompletionStatus = (
-    modulesCount: number | undefined,
-    completionTitle: string
-  ) => {
+  const getCompletionStatus = (modulesCount: any, completionTitle: string) => {
     const totalCount = coreContentModules?.length;
     return (
       <>
@@ -1670,20 +1668,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
         <div
           className={styles.bodyText}
-          data-automationid={formatMessage(
-            { id: "alm.modules.required" },
+          data-automationid={GetTranslationsReplaced(
+            "alm.modules.required",
             {
               minimumRequired: modulesCount,
               totalModules: totalCount,
-            }
+            },
+            true
           )}
         >
-          {formatMessage(
-            { id: "alm.modules.required" },
+          {GetTranslationsReplaced(
+            "alm.modules.required",
             {
               minimumRequired: modulesCount,
               totalModules: totalCount,
-            }
+            },
+            true
           )}
         </div>
       </>

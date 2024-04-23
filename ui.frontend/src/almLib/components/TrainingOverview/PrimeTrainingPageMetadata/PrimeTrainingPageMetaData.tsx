@@ -1163,26 +1163,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
   const getCompletionDeadline = () => {
-    let finalDeadline;
-    if (loType === "CERTIFICATION") {
-      if (!showCertificationDeadline) {
-        finalDeadline = formatMessage(
-          {
-            id: "alm.overview.certification.deadline",
-          },
-          {
-            0: trainingInstance?.completionDeadline?.slice(0, -1),
-          }
-        );
-      } else {
-        finalDeadline = modifyTime(showCertificationDeadline, locale)?.slice(
-          0,
-          -10
-        );
-      }
-    } else {
-      finalDeadline = modifyTime(trainingInstance.completionDeadline, locale);
-    }
+    const finalDeadline =
+      loType === "CERTIFICATION"
+        ? !showCertificationDeadline
+          ? formatMessage(
+              { id: "alm.overview.certification.deadline" },
+              { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
+            )
+          : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
+        : modifyTime(trainingInstance.completionDeadline, locale);
+
     return finalDeadline;
   };
   const completionDeadlineData = getCompletionDeadline();

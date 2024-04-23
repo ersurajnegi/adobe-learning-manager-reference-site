@@ -800,7 +800,7 @@
   "alm.card.by.author": "by {0}",
   "alm.module.completion.status": "Completion status",
   "alm.minimum.module.required": "Minimum required",
-  "alm.modules.required": "{minimumRequired} out of {totalModules} |||MODULE|||",
+  "alm.modules.required": "${minimumRequired} out of ${totalModules} |||MODULE|||",
   "alm.related.Los": "Related |||COURSE|||",
   "social.explore.message1": "Connect with your peers and share your views",
   "social.explore.message2": "Explore ||SOCIAL|| Learning",

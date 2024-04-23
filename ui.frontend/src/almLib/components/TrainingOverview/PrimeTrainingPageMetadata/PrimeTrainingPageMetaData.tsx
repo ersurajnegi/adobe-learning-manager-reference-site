@@ -1661,30 +1661,21 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getCompletionStatus = (modulesCount: any, completionTitle: string) => {
     const totalCount = coreContentModules?.length;
+    const moduleData = GetTranslationsReplaced(
+      "alm.modules.required",
+      {
+        minimumRequired: modulesCount,
+        totalModules: totalCount,
+      },
+      true
+    );
     return (
       <>
         <div className={styles.bodyHeader} data-automationid={completionTitle}>
           {completionTitle}
         </div>
-        <div
-          className={styles.bodyText}
-          data-automationid={GetTranslationsReplaced(
-            "alm.modules.required",
-            {
-              minimumRequired: modulesCount,
-              totalModules: totalCount,
-            },
-            true
-          )}
-        >
-          {GetTranslationsReplaced(
-            "alm.modules.required",
-            {
-              minimumRequired: modulesCount,
-              totalModules: totalCount,
-            },
-            true
-          )}
+        <div className={styles.bodyText} data-automationid={moduleData}>
+          {moduleData}
         </div>
       </>
     );

@@ -356,6 +356,42 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
+  const getCourseInstancesDropdown = () => {
+    return (
+      <div className={styles.instanceSelectContainer}>
+        <div className={styles.instanceSelectDropdown}>
+          <span
+            className={styles.instanceLabel}
+            data-automationid={`${name}-instance-label`}
+          >
+            {GetTranslation("alm.overview.flexlp.dialog.instance", true)}
+          </span>
+          {getInstanceSelectDropdown()}
+        </div>
+        {isParentLOEnrolled &&
+          isEnrolled &&
+          enrolledInstanceId &&
+          (getSelectedKey() !== "" &&
+          enrolledInstanceId !== getSelectedKey() ? (
+            <div
+              className={styles.flexLPUpdate}
+              data-automationid={`${name}-switch-instance-label`}
+            >
+              {GetTranslation("alm.training.flexlp.switch.instance", true)}
+            </div>
+          ) : (
+            <div
+              className={styles.isEnrolled}
+              data-automationid={`${name}-enrolled-label`}
+            >
+              <CheckmarkCircle aria-hidden="true" />
+              {GetTranslation("alm.catalog.filter.enrolled")}
+            </div>
+          ))}
+      </div>
+    );
+  };
+
   return (
     <>
       {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
@@ -377,32 +413,13 @@ const PrimeCourseItemContainer: React.FC<{
             isFlexible={isFlexible}
             isTrainingLocked={isTrainingLocked}
           />
-          {isFlexible && filteredInstanceList.length > 0 && (
+          {isFlexible && (
             <>
-              <div className={styles.instanceSelectDropdown}>
-                <div className={styles.instanceLabel}>
-                  {GetTranslation("alm.overview.flexlp.dialog.instance", true)}
-                </div>
-                {getInstanceSelectDropdown()}
-              </div>
-              {isParentLOEnrolled && isEnrolled && enrolledInstanceId && (
-                <div className={styles.isEnrolled}>
-                  <CheckmarkCircle aria-hidden="true" />
-                  {GetTranslation("alm.catalog.filter.enrolled")}
-                </div>
+              {filteredInstanceList.length > 0 && getCourseInstancesDropdown()}
+              {getSelectedKey() === "" && (
+                // show line separator only when no instance is selected
+                <hr className={styles.contentSeparator} />
               )}
-              {isParentLOEnrolled &&
-                isEnrolled &&
-                getSelectedKey() !== "" &&
-                enrolledInstanceId &&
-                enrolledInstanceId !== getSelectedKey() && (
-                  <div className={styles.flexLPUpdate}>
-                    {GetTranslation(
-                      "alm.training.flexlp.switch.instance",
-                      true
-                    )}
-                  </div>
-                )}
             </>
           )}
           {(!isFlexible || showModule !== "" || getSelectedKey() !== "") && (

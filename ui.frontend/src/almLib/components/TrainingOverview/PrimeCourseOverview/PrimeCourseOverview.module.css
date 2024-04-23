@@ -55,6 +55,7 @@ governing permissions and limitations under the License.
 
 .tablist {
   padding: 24px 0px;
+  width: fit-content;
 }
 
 .hide {

@@ -1162,29 +1162,39 @@ const PrimeTrainingPageMetaData: React.FC<{
     ) : (
       ""
     );
-
+  const getCompletionDeadline = () => {
+    let finalDeadline;
+    if (loType === "CERTIFICATION") {
+      if (!showCertificationDeadline) {
+        finalDeadline = formatMessage(
+          {
+            id: "alm.overview.certification.deadline",
+          },
+          {
+            0: trainingInstance?.completionDeadline?.slice(0, -1),
+          }
+        );
+      } else {
+        finalDeadline = modifyTime(showCertificationDeadline, locale)?.slice(
+          0,
+          -10
+        );
+      }
+    } else {
+      finalDeadline = modifyTime(trainingInstance.completionDeadline, locale);
+    }
+    return finalDeadline;
+  };
+  const completionDeadlineData = getCompletionDeadline();
   const completionDeadlineContainer = completionDeadline ? (
     <>
       <div
         className={styles.bodyHeader}
-        data-automationid="completion-deadline"
+        data-automationid={`completion-deadline-info - ${completionDeadlineData}`}
       >
         {GetTranslation(`alm.overview.completion.deadline`)}
       </div>
-      <div className={styles.bodyText}>
-        {loType === CERTIFICATION
-          ? !showCertificationDeadline
-            ? formatMessage(
-                {
-                  id: "alm.overview.certification.deadline",
-                },
-                {
-                  0: trainingInstance?.completionDeadline?.slice(0, -1),
-                }
-              )
-            : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
-          : modifyTime(trainingInstance.completionDeadline, locale)}
-      </div>
+      <div className={styles.bodyText}>{completionDeadlineData}</div>
     </>
   ) : (
     ""

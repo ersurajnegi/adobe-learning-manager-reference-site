@@ -60,6 +60,7 @@ governing permissions and limitations under the License.
   border-radius: 50%;
   border: 2px solid var(--prime-color-white);
   background-color: var(--prime-color-white);
+  cursor: pointer;
 }
 .actionIcon.enrolled {
   background: transparent;
@@ -183,11 +184,9 @@ governing permissions and limitations under the License.
   height: 37px;
 }
 .lower {
-  /* display: flex; */
   width: 100%;
-  height: 144px;
-  padding-top: 5px;
-  position: relative;
+  height: 150px;
+  padding-top: 6px;
 }
 .skillsContainer {
   display: flex;

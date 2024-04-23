@@ -713,7 +713,6 @@ const PrimeTrainingCardV2: React.FC<{
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
             {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
-            {!enrollment && getIconTemplate()}
             {showEnrolledButton && getEnrolledIconTemplate()}
             <div
               className={`${styles.duration} ${
@@ -735,7 +734,6 @@ const PrimeTrainingCardV2: React.FC<{
           <div className={styles.imageFlipContainer}>
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
-            {!enrollment && getIconTemplate()}
             {showEnrolledButton && getEnrolledIconTemplate()}
             {/* Matching Parameters ends */}
 
@@ -790,6 +788,7 @@ const PrimeTrainingCardV2: React.FC<{
             >
               {name}
             </a>
+            {!enrollment && getIconTemplate()}
             {showBookmark && (
               <div className={styles.saveUnsaveContainer}>
                 {loadingType === LOADING_TYPE.saveUnsave &&

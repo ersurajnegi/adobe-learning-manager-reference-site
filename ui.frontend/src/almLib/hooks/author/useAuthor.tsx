@@ -51,6 +51,7 @@ export const useAuthor = (authorId: string) => {
         const queryParam: QueryParams = {};
         queryParam["filter.authorIds"] = authorId;
         queryParam["sort"] = selectedKey;
+        queryParam["include"] = "skills.skillLevel.skill";
         const url = `${baseApiUrl}learningObjects`;
         const response = await RestAdapter.ajax({
           url: url,

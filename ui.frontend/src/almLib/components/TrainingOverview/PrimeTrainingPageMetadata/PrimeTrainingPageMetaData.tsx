@@ -1136,7 +1136,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       training.unenrollmentAllowed &&
       !(enrollment?.progressPercent === 100)) ||
     isPendingApproval;
-  const showCertificationDeadline =
+  const showCompletionDeadline =
     primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
 
@@ -1163,28 +1163,28 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
+  const completionDeadlineData = useMemo(() => {
+    if (!isCertification) {
+      return modifyTime(completionDeadline, locale);
+    }
+    if (showCompletionDeadline) {
+      return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
+    }
+    return formatMessage(
+      { id: "alm.overview.certification.deadline" },
+      { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
+    );
+  }, [loType, showCompletionDeadline, trainingInstance, completionDeadline]);
+
   const completionDeadlineContainer = completionDeadline ? (
     <>
       <div
         className={styles.bodyHeader}
-        data-automationid="completion-deadline"
+        data-automationid={`completion-deadline-info - ${completionDeadlineData}`}
       >
         {GetTranslation(`alm.overview.completion.deadline`)}
       </div>
-      <div className={styles.bodyText}>
-        {loType === CERTIFICATION
-          ? !showCertificationDeadline
-            ? formatMessage(
-                {
-                  id: "alm.overview.certification.deadline",
-                },
-                {
-                  0: trainingInstance?.completionDeadline?.slice(0, -1),
-                }
-              )
-            : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
-          : modifyTime(trainingInstance.completionDeadline, locale)}
-      </div>
+      <div className={styles.bodyText}>{completionDeadlineData}</div>
     </>
   ) : (
     ""
@@ -1659,33 +1659,23 @@ const PrimeTrainingPageMetaData: React.FC<{
       : "";
   const showCoreContent = isEnrolled && coreContentModules;
 
-  const getCompletionStatus = (
-    modulesCount: number | undefined,
-    completionTitle: string
-  ) => {
+  const getCompletionStatus = (modulesCount: any, completionTitle: string) => {
     const totalCount = coreContentModules?.length;
+    const moduleData = GetTranslationsReplaced(
+      "alm.modules.required",
+      {
+        minimumRequired: modulesCount,
+        totalModules: totalCount,
+      },
+      true
+    );
     return (
       <>
         <div className={styles.bodyHeader} data-automationid={completionTitle}>
           {completionTitle}
         </div>
-        <div
-          className={styles.bodyText}
-          data-automationid={formatMessage(
-            { id: "alm.modules.required" },
-            {
-              minimumRequired: modulesCount,
-              totalModules: totalCount,
-            }
-          )}
-        >
-          {formatMessage(
-            { id: "alm.modules.required" },
-            {
-              minimumRequired: modulesCount,
-              totalModules: totalCount,
-            }
-          )}
+        <div className={styles.bodyText} data-automationid={moduleData}>
+          {moduleData}
         </div>
       </>
     );

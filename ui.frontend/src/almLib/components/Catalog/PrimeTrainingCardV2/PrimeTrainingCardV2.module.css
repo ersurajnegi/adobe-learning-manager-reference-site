@@ -198,6 +198,8 @@ governing permissions and limitations under the License.
 .skills {
   width: 209px;
   height: 22px;
+  display: flex;
+  align-items: center;
 }
 .skills svg {
   width: 16px;

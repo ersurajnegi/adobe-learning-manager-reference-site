@@ -1162,9 +1162,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     ) : (
       ""
     );
-  const getCompletionDeadline = () => {
-    const finalDeadline =
-      loType === "CERTIFICATION"
+
+  const getCompletionDeadline = useMemo(() => {
+    return () => {
+      return loType === "CERTIFICATION"
         ? !showCertificationDeadline
           ? formatMessage(
               { id: "alm.overview.certification.deadline" },
@@ -1172,9 +1173,9 @@ const PrimeTrainingPageMetaData: React.FC<{
             )
           : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
         : modifyTime(trainingInstance.completionDeadline, locale);
+    };
+  }, [loType, showCertificationDeadline, trainingInstance]);
 
-    return finalDeadline;
-  };
   const completionDeadlineData = getCompletionDeadline();
   const completionDeadlineContainer = completionDeadline ? (
     <>

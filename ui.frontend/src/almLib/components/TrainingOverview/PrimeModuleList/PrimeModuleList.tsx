@@ -15,7 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
-import { CHECKLIST, PENDING, PREWORK, TESTOUT } from "../../../utils/constants";
+import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
 import { getEnrollment } from "../../../utils/hooks";
 import { arePrerequisiteEnforcedAndCompleted } from "../../../utils/overview";
 import { PrimeModuleItem } from "../PrimeModuleItem";
@@ -35,6 +35,7 @@ const PrimeModuleList: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     loResources,
@@ -50,11 +51,17 @@ const PrimeModuleList: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
+    isTrainingLocked,
   } = props;
 
-  const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectResource) => {
-    return loResource.resourceSubType === CHECKLIST && !loResource.isChecklistMandatory;
-  }
+  const isNonBlockingChecklistModule = (
+    loResource: PrimeLearningObjectResource
+  ) => {
+    return (
+      loResource.resourceSubType === CHECKLIST &&
+      !loResource.isChecklistMandatory
+    );
+  };
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
@@ -67,16 +74,17 @@ const PrimeModuleList: React.FC<{
       return false;
     }
     const enrollment = getEnrollment(training, trainingInstance);
-    
+
     if (!enrollment) {
-      if(index==0){
+      if (index == 0) {
         return false;
       }
       return true;
     }
     const loResourceGrades = enrollment.loResourceGrades;
-    
-    if(loResource.loResourceType === TESTOUT || loResource.loResourceType === PREWORK){
+
+    // If the module is a prework or testout, it should be unlocked
+    if (loResource.loResourceType !== CONTENT) {
       return false;
     }
 
@@ -104,28 +112,31 @@ const PrimeModuleList: React.FC<{
     <ul
       className={`${styles.moduleListContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
-      }`}
-      data-automationid={`${training.localizedMetadata[0].name}-modules-list`}>
+      } ${isTrainingLocked && styles.locked}`}
+      data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
+    >
       {loResources?.map((loResource, index) => (
         <div key={index}>
-        <PrimeModuleItem
-          loResource={loResource}
-          key={loResource.id}
-          launchPlayerHandler={launchPlayerHandler}
-          training={training}
-          trainingInstance={trainingInstance}
-          isContent={isContent}
-          isPreviewEnabled={isPreviewEnabled}
-          canPlay={!isModuleLocked(loResource, index)}
-          updateFileSubmissionUrl={updateFileSubmissionUrl}
-          isPartOfLP={isPartOfLP}
-          isParentLOEnrolled={isParentLOEnrolled}
-          isParentFlexLP={isParentFlexLP}
-          lastPlayingLoResourceId = {lastPlayingLoResourceId}
-          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-        ></PrimeModuleItem>
-        {index !== loResources.length - 1 && <hr className={styles.loResourceSeparator}/>}
+          <PrimeModuleItem
+            loResource={loResource}
+            key={loResource.id}
+            launchPlayerHandler={launchPlayerHandler}
+            training={training}
+            trainingInstance={trainingInstance}
+            isContent={isContent}
+            isPreviewEnabled={isPreviewEnabled}
+            canPlay={!isModuleLocked(loResource, index)}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+            isPartOfLP={isPartOfLP}
+            isParentLOEnrolled={isParentLOEnrolled}
+            isParentFlexLP={isParentFlexLP}
+            lastPlayingLoResourceId={lastPlayingLoResourceId}
+            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+          ></PrimeModuleItem>
+          {index !== loResources.length - 1 && (
+            <hr className={styles.loResourceSeparator} />
+          )}
         </div>
       ))}
     </ul>

@@ -1,164 +1,231 @@
-import { PrimeAccount, PrimeLearningObject, PrimeRecommendation } from "../../../models";
-import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
+import {
+  PrimeAccount,
+  PrimeLearningObject,
+  PrimeRecommendation,
+} from "../../../models";
+import {
+  COURSE,
+  CPE,
+  CPENEW,
+  LEARNING_PROGRAM,
+  LMS,
+} from "../../../utils/constants";
 import { getALMConfig } from "../../../utils/global";
 import { GetTranslation } from "../../../utils/translationService";
-import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink } from "../../../utils/widgets/base/EventHandlingBase";
+import {
+  GetAllCatalogGroupFilterLink,
+  GetCatalogPageLink,
+  GetMyLearningPageLink,
+} from "../../../utils/widgets/base/EventHandlingBase";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 
-export function showProgressBar(widget: Widget, lo: PrimeLearningObject): boolean {
-    return widget.type === WidgetTypeNew.MYLEARNING && !!lo.enrollment;
+export function showProgressBar(lo: PrimeLearningObject): boolean {
+  return !!lo.enrollment;
 }
 
+export function showDontRecommend(
+  widget: Widget,
+  account: PrimeAccount
+): boolean {
+  const {
+    recommendationAccountType,
+    prlCriteria: { enabled },
+  } = account;
+  const accountTypes = [CPENEW, CPE, LMS];
 
-export function showDontRecommend(widget: Widget, account: PrimeAccount): boolean {
-    const { recommendationAccountType, prlCriteria: { enabled } } = account;
-    const accountTypes = [CPENEW, CPE, LMS];
-
-    if ([WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(widget.type!)
-        || (accountTypes.includes(recommendationAccountType) && !enabled)) {
-        return false;
-    }
-    return true;
+  if (
+    [
+      WidgetTypeNew.MYLEARNING,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.ADMIN_RECO,
+    ].includes(widget.type!) ||
+    (accountTypes.includes(recommendationAccountType) && !enabled)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function showBookmark(widget: Widget): boolean {
-    if (widget.type === WidgetTypeNew.MYLEARNING) {
-        return false;
-    }
-    return true;
+  if (widget.type === WidgetTypeNew.MYLEARNING) {
+    return false;
+  }
+  return true;
 }
 
 export function showSkills(widget: Widget): boolean {
-    return [WidgetTypeNew.MYLEARNING,
-        WidgetTypeNew.BOOKMARKS,
-        WidgetTypeNew.ADMIN_RECO,
-        WidgetTypeNew.DISCOVERY_RECO,
-        WidgetTypeNew.AOI_RECO,
-        WidgetTypeNew.TRENDING_RECO
-    ].includes(widget.type!);
+  return [
+    WidgetTypeNew.MYLEARNING,
+    WidgetTypeNew.BOOKMARKS,
+    WidgetTypeNew.ADMIN_RECO,
+    WidgetTypeNew.DISCOVERY_RECO,
+    WidgetTypeNew.AOI_RECO,
+    WidgetTypeNew.TRENDING_RECO,
+  ].includes(widget.type!);
 }
 
 export function showPRLInfo(widget: Widget): boolean {
-    return [WidgetTypeNew.RECOMMENDATIONS, WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!);
+  return [
+    WidgetTypeNew.RECOMMENDATIONS,
+    WidgetTypeNew.RECOMMENDATIONS_STRIP,
+    WidgetTypeNew.DISCOVERY_RECO,
+  ].includes(widget.type!);
 }
 
-export function showRating(lo: PrimeLearningObject, account: PrimeAccount): boolean {
+export function showRating(
+  lo: PrimeLearningObject,
+  account: PrimeAccount
+): boolean {
+  const { loType } = lo;
+  const { showRating } = account;
 
-    const { loType } = lo;
-    const { showRating } = account;
-
-    return ((loType === LEARNING_PROGRAM || loType === COURSE) && showRating);
+  return (loType === LEARNING_PROGRAM || loType === COURSE) && showRating;
 }
-export function showEffectivenessIndex(lo: PrimeLearningObject, account: PrimeAccount): boolean {
-    const { showEffectiveness } = account;
-    return showEffectiveness && lo.effectivenessIndex != undefined;
+export function showEffectivenessIndex(
+  lo: PrimeLearningObject,
+  account: PrimeAccount
+): boolean {
+  const { showEffectiveness } = account;
+  return showEffectiveness && lo.effectivenessIndex != undefined;
 }
-export function showRecommendedReason(widget: Widget, lo: PrimeLearningObject): boolean {
-    return [WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(widget.type!);
+export function showRecommendedReason(
+  widget: Widget,
+  lo: PrimeLearningObject
+): boolean {
+  return [
+    WidgetTypeNew.ADMIN_RECO,
+    WidgetTypeNew.AOI_RECO,
+    WidgetTypeNew.TRENDING_RECO,
+  ].includes(widget.type!);
 }
 
 export function showAuthorInfo(lo: PrimeLearningObject): boolean {
-    return lo.authorNames?.length > 0;
+  return lo.authorNames?.length > 0;
 }
 
-export function isAnnouncementRecoUGWLinkEnable(widget: Widget, account: PrimeAccount): boolean {
-    return widget.attributes?.enableAnnouncementRecoUGWLink && account.filterPanelSetting!.groups || false;
+export function isAnnouncementRecoUGWLinkEnable(
+  widget: Widget,
+  account: PrimeAccount
+): boolean {
+  return (
+    (widget.attributes?.enableAnnouncementRecoUGWLink &&
+      account.filterPanelSetting!.groups) ||
+    false
+  );
 }
 
 export function getEmptyActionCardDetails(
-    widget: Widget,
-    items: PrimeLearningObject[] | PrimeRecommendation[]
+  widget: Widget,
+  items: PrimeLearningObject[] | PrimeRecommendation[]
 ): {
-    actionLink: string;
-    actionText: string;
-    actionHelpText: string;
-    actionLinkHeading: string;
+  actionLink: string;
+  actionText: string;
+  actionHelpText: string;
+  actionLinkHeading: string;
 } {
-    let gotoMyLearningPage = false;
-    let gotoCatalogAllUserGroups = false;
-    switch (widget.type) {
-        case WidgetTypeNew.MYLEARNING:
-            gotoMyLearningPage = items.length > 0;
-            break;
-        case WidgetTypeNew.TRENDING_RECO:
-        case WidgetTypeNew.DISCOVERY_RECO:
-            gotoMyLearningPage = true
-            break;
-        case WidgetTypeNew.ADMIN_RECO:
-            gotoCatalogAllUserGroups = !!widget.attributes?.enableAnnouncementRecoUGWLink;
-            break;
-    }
+  let gotoMyLearningPage = false;
+  let gotoCatalogAllUserGroups = false;
+  switch (widget.type) {
+    case WidgetTypeNew.MYLEARNING:
+      gotoMyLearningPage = items.length > 0;
+      break;
+    case WidgetTypeNew.TRENDING_RECO:
+    case WidgetTypeNew.DISCOVERY_RECO:
+      gotoMyLearningPage = true;
+      break;
+    case WidgetTypeNew.ADMIN_RECO:
+      gotoCatalogAllUserGroups =
+        !!widget.attributes?.enableAnnouncementRecoUGWLink;
+      break;
+  }
 
-    let actionLink = gotoCatalogAllUserGroups ? GetAllCatalogGroupFilterLink() : GetCatalogPageLink();
-    let actionText = GetTranslation('go.to.catalog', true);
-    let actionHelpText = GetTranslation("go.to.catalog.help.text");
-    let actionLinkHeading = GetTranslation("alm.keep.going");
-    if (gotoMyLearningPage) {
-        actionLink = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
-        actionText = GetTranslation('go.to.myLearningList', true);
-        actionHelpText = GetTranslation("go.to.myLearningList.help.text");
-        actionLinkHeading = GetTranslation("alm.start.learning");
-    }
+  let actionLink = gotoCatalogAllUserGroups
+    ? GetAllCatalogGroupFilterLink()
+    : GetCatalogPageLink();
+  let actionText = GetTranslation("go.to.catalog", true);
+  let actionHelpText = GetTranslation("go.to.catalog.help.text");
+  let actionLinkHeading = GetTranslation("alm.keep.going");
+  if (gotoMyLearningPage) {
+    actionLink = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
+    actionText = GetTranslation("go.to.myLearningList", true);
+    actionHelpText = GetTranslation("go.to.myLearningList.help.text");
+    actionLinkHeading = GetTranslation("alm.start.learning");
+  }
 
-    return {
-        actionLink,
-        actionText,
-        actionHelpText,
-        actionLinkHeading
-    }
+  return {
+    actionLink,
+    actionText,
+    actionHelpText,
+    actionLinkHeading,
+  };
 }
 
 export function showActionElement(
-    widget: Widget,
-    account: PrimeAccount
+  widget: Widget,
+  account: PrimeAccount
 ): boolean {
-    const isPrlEnabled = account.prlCriteria.enabled;
-    const widgetTypes = [
-        WidgetTypeNew.ADMIN_RECO,
-        WidgetTypeNew.BOOKMARKS,
-        WidgetTypeNew.CATALOG_BROWSER
-    ];
-    if (
-        widget.attributes?.disableLinks
-        || (widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled)
-        || widgetTypes.includes(widget.type!)
-    ) {
-        return false;
-    }
-    return getALMConfig()?._cardProperties.showActionElement;
+  const isPrlEnabled = account.prlCriteria.enabled;
+  const widgetTypes = [
+    WidgetTypeNew.ADMIN_RECO,
+    WidgetTypeNew.BOOKMARKS,
+    WidgetTypeNew.CATALOG_BROWSER,
+  ];
+  if (
+    widget.attributes?.disableLinks ||
+    (widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||
+    widgetTypes.includes(widget.type!)
+  ) {
+    return false;
+  }
+  return getALMConfig()?._cardProperties.showActionElement;
 }
 
-export function getMaxItemsToFetchForWidget(widget: Widget): number | undefined {
-    return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!) ? 15 : undefined;
+export function getMaxItemsToFetchForWidget(
+  widget: Widget
+): number | undefined {
+  return [
+    WidgetTypeNew.RECOMMENDATIONS_STRIP,
+    WidgetTypeNew.DISCOVERY_RECO,
+  ].includes(widget.type!)
+    ? 15
+    : undefined;
 }
 
 export function getPageLimitForWidget(widget: Widget): number {
-    return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!) ? 5 : 10;
+  return [
+    WidgetTypeNew.RECOMMENDATIONS_STRIP,
+    WidgetTypeNew.DISCOVERY_RECO,
+  ].includes(widget.type!)
+    ? 5
+    : 10;
 }
-
 
 export const updateLOBookmark = (
-    items: any[],
-    loId: string,
-    bookmarkValue: boolean,
-    isPrimeLearningObjectList: boolean
+  items: any[],
+  loId: string,
+  bookmarkValue: boolean,
+  isPrimeLearningObjectList: boolean
 ) => {
-    const list = [...items];
-    const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
-    if (isPrimeLearningObjectList) {
-        (list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;
-    } else {
-        (list[index] as PrimeRecommendation).learningObject.isBookmarked = bookmarkValue;
-    }
+  const list = [...items];
+  const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
+  if (isPrimeLearningObjectList) {
+    (list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;
+  } else {
+    (list[index] as PrimeRecommendation).learningObject.isBookmarked =
+      bookmarkValue;
+  }
 
-    return list;
-}
+  return list;
+};
 
-export const getItemIndexFromList = (items: any[], loId: string, isPrimeLearningObjectList: boolean): number => {
-    return items.findIndex((item) => {
-        return isPrimeLearningObjectList
-            ? item.id === loId
-            : (item as PrimeRecommendation).learningObject.id === loId;
-    });
-}
-
+export const getItemIndexFromList = (
+  items: any[],
+  loId: string,
+  isPrimeLearningObjectList: boolean
+): number => {
+  return items.findIndex((item) => {
+    return isPrimeLearningObjectList
+      ? item.id === loId
+      : (item as PrimeRecommendation).learningObject.id === loId;
+  });
+};

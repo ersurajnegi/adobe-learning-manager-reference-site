@@ -106,7 +106,7 @@ governing permissions and limitations under the License.
     width: 100%;
   }
 
-  .picker{
+  .picker {
     width: 150px;
   }
 }
@@ -242,19 +242,6 @@ governing permissions and limitations under the License.
   white-space: nowrap;
 }
 
-.line {
-  border-top-width: 0.4px;
-  border-top-style: solid;
-  border-top-color: rgba(0, 0, 0, 0.4);
-  color: rgb(86, 86, 86);
-  -webkit-font-smoothing: antialiased;
-  list-style-image: none;
-  list-style-position: outside;
-  list-style-type: none;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  display: block;
-}
-
 .dropdownContent {
   text-align: left;
   box-sizing: border-box;
@@ -296,9 +283,10 @@ governing permissions and limitations under the License.
 }
 
 .instanceLabel {
-  margin-left: 8px;
   vertical-align: sub;
-  margin-right: 5px;
+  padding-right: 8px;
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-neutral-1);
 }
 
 .extraWrapper {
@@ -314,17 +302,30 @@ governing permissions and limitations under the License.
   width: 80%;
 }
 
-.dropdownGroup {
-  margin-top: 11px;
+.instanceSelectDropdown {
+  margin-top: 6px;
   margin-bottom: 25px;
   display: inline-flex;
   align-items: center;
 }
 
+.isEnrolled {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  padding-bottom: 16px;
+}
+
+.isEnrolled svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--prime-success-color);
+}
+
 .flexLPUpdate {
   font-weight: 600;
   font-size: smaller;
-  color: #e6a000;
+  color: var(--prime-progress-color);
   padding: 5px 0 0 60px;
   margin-top: -25px;
   margin-bottom: 25px;

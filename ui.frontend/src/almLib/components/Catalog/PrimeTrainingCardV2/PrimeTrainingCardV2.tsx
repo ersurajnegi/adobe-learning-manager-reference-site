@@ -32,8 +32,8 @@ import {
 import {
   ADDED_TICK_SVG,
   ADD_BUTTON_SVG,
-  BOOKMARK,
-  BOOKMARKED,
+  BOOKMARK_ICON,
+  BOOKMARKED_ICON,
   ERROR_ICON_SVG,
   HEART_IN_CIRCLE,
   SKILL_SVG,
@@ -100,6 +100,7 @@ const PrimeTrainingCardV2: React.FC<{
   showPRLInfo?: boolean;
   showRating?: boolean;
   showEffectivenessIndex?: boolean;
+  showActionButton?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
   enableAnnouncementRecoUGWLink?: boolean;
@@ -126,6 +127,7 @@ const PrimeTrainingCardV2: React.FC<{
   showPRLInfo,
   showRating,
   showEffectivenessIndex,
+  showActionButton = true,
   showRecommendedReason,
   showAuthorInfo,
   enableAnnouncementRecoUGWLink,
@@ -192,6 +194,9 @@ const PrimeTrainingCardV2: React.FC<{
   }, [enrollment]);
 
   const actionText = useMemo(() => {
+    if (!showActionButton) {
+      return "";
+    }
     if (isEnrollExtensionPresent && !enrollment) {
       return getActionTextForDisabledLinks(widget!);
     }
@@ -535,7 +540,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const getIconTemplate = () => {
-    if (actionText === GetTranslation("locard.explore") || actionText === "") {
+    if (
+      actionText === GetTranslation("locard.explore") ||
+      (actionText === "" && showActionButton)
+    ) {
       return null;
     }
     if (showEnrolledButton) {
@@ -797,7 +805,7 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-unsave`}
                     aria-label={GetTranslation("text.unsave")}
                   >
-                    {BOOKMARKED()}
+                    {BOOKMARKED_ICON()}
                   </button>
                 ) : (
                   <button
@@ -810,7 +818,7 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-save`}
                     aria-label={GetTranslation("text.save")}
                   >
-                    {BOOKMARK()}
+                    {BOOKMARK_ICON()}
                   </button>
                 )}
               </div>

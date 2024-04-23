@@ -146,7 +146,7 @@ governing permissions and limitations under the License.
   padding-top: 5px;
 }
 .bottomContainer {
-  margin-top: 2rem;
+  margin-top: 24px;
   min-width: 280px;
   width: 100%;
 }
@@ -204,6 +204,7 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-14);
   padding-left: 8px;
+  cursor: pointer;
 }
 .authorHeader {
   display: flex;
@@ -305,7 +306,6 @@ governing permissions and limitations under the License.
 .loResources {
   display: flex;
   justify-content: space-between;
-  width: 200px;
 }
 .mangerPendingApprovalText {
   text-align: center;
@@ -403,7 +403,7 @@ governing permissions and limitations under the License.
 .bookMarkIcon svg {
   width: 16px;
   height: 16px;
-  margin-top: 3px;
+  margin-top: 5px;
 }
 
 .deadlines {

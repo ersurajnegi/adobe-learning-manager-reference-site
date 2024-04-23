@@ -49,11 +49,12 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--prime-color-nc3);
   font-size: var(--prime-font-size-12);
+  color: var(--prime-color-link);
+  cursor: pointer;
 }
 .previewable svg {
-  fill: var(--prime-icon-color);
+  fill: var(--prime-color-link);
   width: 18px;
   height: 13px;
   margin-left: 3px;
@@ -66,38 +67,26 @@ governing permissions and limitations under the License.
   height: 38px;
   margin-right: 12px;
   border-radius: 3px;
-  /* navya - need to check below, align card image with background */
-  background-size: 30px !important;
-  cursor: pointer;
 }
 
-.trainingDetials{
-  flex:1;
+.trainingDetials {
+  flex: 1;
 }
 
 .title {
   color: var(--prime-color-link);
   cursor: pointer;
   font-size: var(--prime-font-size-14);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
+  cursor: pointer;
 }
 
 .disabled {
   pointer-events: none;
 }
 
-.type {
-  font-size: var(--prime-font-size-14);
-  line-height: 26px;
-  letter-spacing: 0px;
-  color: var(--prime-color-nc3);
-  opacity: 1;
-  margin: 0;
-  text-transform: capitalize;
-}
-
 .description {
-  margin-top:8px;
+  margin-top: 8px;
   letter-spacing: 0px;
   opacity: 1;
   font-size: var(--prime-font-size-14);
@@ -108,11 +97,6 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 150px;
-  color: var(--prime-color-nc3);
-  font-family: "source-sans-pro";
-}
-.authorNames:first-letter {
-  text-transform: uppercase;
 }
 
 .status {
@@ -127,8 +111,8 @@ governing permissions and limitations under the License.
   padding-right: 5px;
 }
 
-.trainingCompleted svg{
-  fill:var(--prime-success-color);
+.trainingCompleted svg {
+  fill: var(--prime-success-color);
   height: 14px;
   width: 14px;
 }
@@ -136,14 +120,29 @@ governing permissions and limitations under the License.
 .mandatory {
   background: var(--prime-error-color);
   color: var(--prime-color-white);
-  font-weight: var(--prime-font-weight-600);
-  font-size: var(--prime-font-size-10);
-  display: inline-block;
-  margin-left: 5px;
-  border-radius: 8px;
-  padding: 1px 8px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  font-size: var(--prime-font-size-12);
+  border-radius: 42px;
+  padding: 0px 8px;
+}
+
+.disabledMandatory {
+  background-color: var(--prime-color-neutral-3);
+  color: var(--prime-color-body);
+  font-weight: var(--prime-font-weight-500);
+}
+
+.locked {
+  opacity: 0.5;
+}
+
+.lockedIcon {
+  display: flex;
+  align-items: center;
+}
+
+.lockedIcon svg {
+  width: 15px;
+  height: 18px;
 }
 
 /* override css for LP */

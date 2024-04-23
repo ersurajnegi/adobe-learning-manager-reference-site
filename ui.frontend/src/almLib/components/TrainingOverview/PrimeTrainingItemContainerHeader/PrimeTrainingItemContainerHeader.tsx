@@ -16,9 +16,9 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
 } from "../../../models/PrimeModels";
-import { COMPLETED } from "../../../utils/constants";
-import { calculateSecondsToTime, convertSecondsToTimeText } from "../../../utils/dateTime";
-import { getALMObject } from "../../../utils/global";
+import { COMPLETED, STARTED } from "../../../utils/constants";
+import { calculateSecondsToTime } from "../../../utils/dateTime";
+import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
@@ -28,8 +28,15 @@ import {
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce } from "../../../utils/catalog";
-import { GetTranslationReplaced } from "../../../utils/translationService";
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+} from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
+import LockClosed from "@spectrum-icons/workflow/LockClosed";
+
+// navya - check this according to parent div width
+const DESCRIPTION_LENGTH = 200;
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -46,6 +53,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
   isFlexible: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     name,
@@ -61,6 +69,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isParentLOEnrolled = false,
     parentLoName,
     isFlexible,
+    isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -74,6 +83,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // const isEnrolled = checkIsEnrolled(training.enrollment);
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
+
+  const isLocked = isTrainingLocked && !isprerequisiteLO;
+  const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -110,16 +122,16 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const loClickHandler = debounce(onClickHandler);
 
   let statusText = "";
-  let showCompletionMark=false;
+  let showCompletionMark = false;
   if (training.enrollment?.state) {
     const { state } = training.enrollment;
-    if (state === "STARTED") {
+    if (state === STARTED) {
       statusText = formatMessage({
         id: "alm.overview.label.inProgress",
         defaultMessage: "In Progress",
       });
     } else if (state === COMPLETED) {
-      showCompletionMark=true;
+      showCompletionMark = true;
       statusText = formatMessage({
         id: "alm.overview.label.completed",
         defaultMessage: "Completed",
@@ -127,59 +139,89 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     }
   }
 
-  const showStatus=()=>{
+  const showStatus = () => {
     return (
       <div className={styles.status} data-automationid={`${name}-status`}>
-        {showCompletionMark && <p className={styles.trainingCompleted}>
-          <CheckmarkCircle aria-hidden="true" />
-        </p>
-        }
+        {showCompletionMark && (
+          <p className={styles.trainingCompleted}>
+            <CheckmarkCircle aria-hidden="true" />
+          </p>
+        )}
         {statusText}
-      </div>);
-  }
+      </div>
+    );
+  };
+
+  const getSeparatorDot = () => {
+    return <div className={styles.metadata__separator}></div>;
+  };
 
   return (
     <div
       className={`${styles.headerContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
-      }`}
+      } ${isDisabled && styles.locked} `}
+      data-automationid={`${name}-header`}
     >
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
-      <div className={styles.metadata}>
+      <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
-          <div className={styles.authorNames}>{formatMessage({ id: `alm.text.${loType}`})}</div>
+          <div
+            className={styles.authorNames}
+            data-automationid={`${name}-loType`}
+          >
+            {GetTranslation(`cpw.loType.${loType}`, true)}
+          </div>
           {isprerequisiteLO && !loType ? (
             ""
           ) : authorNames.length ? (
             <>
-              <div className={styles.metadata__separator}></div>
-              <div className={styles.authorNames}>{authorNames}</div>
+              {getSeparatorDot()}
+              <div
+                className={styles.x}
+                data-automationid={`${name}-author-names`}
+              >
+                {authorNames}
+              </div>
             </>
           ) : (
             ""
           )}
-          {isprerequisiteLO ? (
-            ""
-          ) : training.duration ? (
+          {!isprerequisiteLO && training.duration && (
             <>
-              <div className={styles.metadata__separator}></div>
-              <div>{GetTranslationReplaced(
-                "text.durationLabel",
-                calculateSecondsToTime(training.duration)
-              )}</div>
+              {getSeparatorDot()}
+              <div data-automationid={`${name}-duration`}>
+                {GetTranslationReplaced(
+                  "text.durationLabel",
+                  calculateSecondsToTime(training.duration)
+                )}
+              </div>
             </>
-          ) : (
-            ""
           )}
           {showMandatoryLabel && (
             <>
-              <span className={styles.mandatory}>
+              {getSeparatorDot()}
+              <span
+                className={`${styles.mandatory} ${
+                  isLocked && styles.disabledMandatory
+                }`}
+                data-automationid={`${name}-required`}
+              >
                 {formatMessage({
                   id: "alm.overview.section.required",
                   defaultMessage: "Required",
                 })}
               </span>
             </>
+          )}
+          {isLocked && (
+            <div
+              className={styles.lockedIcon}
+              data-automationid={`${name}-lockedIcon`}
+            >
+              {getSeparatorDot()}
+              <LockClosed aria-hidden="true" />
+            </div>
           )}
         </div>
         {isPreviewable ? (
@@ -193,16 +235,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         ) : (
           ""
         )}
-        {isFlexible ? (
-          <>
-            {statusText && isParentLOEnrolled && showStatus()}
-          </>
-        ) : (
-          <>{statusText && showStatus()}</>
-        )}
+        {statusText && isParentLOEnrolled && showStatus()}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <a className={styles.card} style={{ ...cardBgStyle }} onClick={loClickHandler}></a>
+        <a
+          className={styles.card}
+          style={{ ...cardBgStyle }}
+          onClick={loClickHandler}
+          data-automationid={`${name}-lo-card`}
+        ></a>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <a
@@ -210,10 +251,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             className={styles.title}
             tabIndex={0}
             role="link"
-            onClick={loClickHandler}>
+            onClick={loClickHandler}
+            data-automationid={`${name}-lo-title`}
+          >
             {name}
           </a>
-          <p className={styles.description}>{overview || description}</p>
+          <p
+            className={styles.description}
+            data-automationid={`${name}-description`}
+          >
+            {getTrimmedText(overview || description, DESCRIPTION_LENGTH)}
+          </p>
         </div>
       </div>
     </div>

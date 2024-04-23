@@ -7,8 +7,11 @@ export const PENDING_APPROVAL = "PENDING_APPROVAL";
 export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
 export const STARTED = "STARTED";
+export const START = "start";
+export const REVISIT = "revisit";
+export const REGISTER_INTEREST = "registerInterest";
 
-export const SELF_ENROLL = "Self Enroll"
+export const SELF_ENROLL = "Self Enroll";
 
 export const COURSE = "course";
 export const CERTIFICATION = "certification";
@@ -24,6 +27,7 @@ export const ADD_TO_CART = "ADD_TO_CART";
 export const LEARNING_PROGRAM = "learningProgram";
 export const TRAINING_ID_STR = "trainingId";
 export const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";
+export const AUTHOR_ID_STR = "author";
 export const ENROLLED = "ENROLLED";
 export const REJECTED = "REJECTED";
 export const COMPLETED = "COMPLETED";
@@ -81,8 +85,8 @@ export const SKILLS = "skills";
 export const FOLLOW = "follow";
 export const LEADERBOARD = "leaderboard";
 export const FAVOURITES = "favs";
-export const ANNOUNCEMENT="announcement";
-export const MYBOARDS = "MyBoards"
+export const ANNOUNCEMENT = "announcement";
+export const MYBOARDS = "MyBoards";
 
 export const FLEX_LP_COURSE_INFO = "flexLPCourseInfo";
 export const DEFAULT_THEME = "Default";
@@ -95,7 +99,7 @@ export const AUTUMN_THEME = "Autumn";
 export const CHECKLIST = "CHECKLIST";
 export const PENDING = "PENDING";
 export const PASSED = "passed";
-export const FAILED = "failed"
+export const FAILED = "failed";
 
 export const CPENEW = "CPENEW";
 export const CPE = "CPE";
@@ -123,4 +127,6 @@ export const INDIVIDUAL = "individual";
 export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-    "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
+export const CARD_VIEW = "CARD_VIEW";
+export const DELETED = "DELETED";

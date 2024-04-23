@@ -19,7 +19,7 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
+import { COMPLETED, CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToTimeText } from "../../../utils/dateTime";
 import {
   filterLoReourcesBasedOnResourceType,
@@ -69,6 +69,7 @@ const PrimeCourseOverview: React.FC<{
     loId: string,
     loInstanceId: string
   ) => Promise<void | undefined>;
+  isTrainingLocked: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -89,6 +90,7 @@ const PrimeCourseOverview: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
+    isTrainingLocked,
   } = props;
 
   const { locale } = useIntl();
@@ -129,8 +131,9 @@ const PrimeCourseOverview: React.FC<{
     }
   }, [locale, preWorkResources]);
 
+  const showNotesTab = showNotes && !isPartOfLP;
   const showTestout = testOutResources?.length !== 0;
-  const showTabs = isPartOfLP ? false : showTestout || showNotes;
+  const showTabs = showTestout || showNotesTab;
   const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
@@ -201,6 +204,8 @@ const PrimeCourseOverview: React.FC<{
     sendNotesOnMail(training.id, trainingInstance.id);
   };
 
+  const isLocked = isTrainingLocked && training.enrollment?.state !== COMPLETED;
+
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -208,12 +213,14 @@ const PrimeCourseOverview: React.FC<{
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
-          {GetTranslation("alm.training.modules", true)}
+          {isPartOfLP
+            ? GetTranslation("alm.text.curriculum")
+            : GetTranslation("alm.training.modules", true)}
         </Item>
         {showTestout && (
           <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>
         )}
-        {showNotes && (
+        {showNotesTab && (
           <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>
         )}
       </TabList>
@@ -221,7 +228,10 @@ const PrimeCourseOverview: React.FC<{
         <Item key="Modules">
           {preWorkResources?.length > 0 && (
             <>
-              <div className={styles.overviewcontainer}>
+              <div
+                className={styles.overviewcontainer}
+                data-automationid="preWorkResources"
+              >
                 <header role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.prework", true)}
@@ -233,6 +243,7 @@ const PrimeCourseOverview: React.FC<{
                   )}
                 </header>
               </div>
+              <hr className={styles.panelSeperator} />
               <PrimeModuleList
                 launchPlayerHandler={launchPlayerHandler}
                 loResources={preWorkResources}
@@ -246,21 +257,28 @@ const PrimeCourseOverview: React.FC<{
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                isTrainingLocked={isLocked}
               ></PrimeModuleList>
             </>
           )}
 
           {showDuration && (
-            <div className={styles.overviewcontainer}>
-              <header role="heading" className={styles.header} aria-level={2}>
-                <div className={styles.loResourceType}>
-                  {GetTranslation("alm.text.coreContent", true)}
-                </div>
-                <div className={styles.time}>
-                  {convertSecondsToTimeText(contentModuleDuration)}
-                </div>
-              </header>
-            </div>
+            <>
+              <div
+                className={styles.overviewcontainer}
+                data-automationid="coreContent"
+              >
+                <header role="heading" className={styles.header} aria-level={2}>
+                  <div className={styles.loResourceType}>
+                    {GetTranslation("alm.text.coreContent", true)}
+                  </div>
+                  <div className={styles.time}>
+                    {convertSecondsToTimeText(contentModuleDuration)}
+                  </div>
+                </header>
+              </div>
+              <hr className={styles.panelSeperator} />
+            </>
           )}
           <PrimeModuleList
             launchPlayerHandler={launchPlayerHandler}
@@ -276,6 +294,7 @@ const PrimeCourseOverview: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+            isTrainingLocked={isLocked}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -292,10 +311,11 @@ const PrimeCourseOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+              isTrainingLocked={isLocked}
             ></PrimeModuleList>
           </Item>
         )}
-        {showNotes && (
+        {showNotesTab && (
           <Item key="Notes">
             {Object.keys(notes[0] || {}).length ? (
               <>
@@ -315,9 +335,16 @@ const PrimeCourseOverview: React.FC<{
                 </div>
                 {notesByModuleName.map((item: INotesbyModuleName) => (
                   <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div className={styles.moduleContainer}>
+                    <div
+                      className={styles.moduleContainer}
+                      data-automationid={`${item.moduleName}`}
+                    >
                       <p className={styles.moduleName}>
-                        {GetTranslation("alm.text.moduleName", true)}
+                        <span
+                          dangerouslySetInnerHTML={{
+                            __html: GetTranslation("alm.text.moduleName", true),
+                          }}
+                        />
                         {item.moduleName}
                       </p>
                     </div>

@@ -1163,20 +1163,18 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
-  const getCompletionDeadline = useMemo(() => {
-    return () => {
-      return loType === "CERTIFICATION"
-        ? !showCertificationDeadline
-          ? formatMessage(
-              { id: "alm.overview.certification.deadline" },
-              { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
-            )
-          : modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
-        : modifyTime(trainingInstance.completionDeadline, locale);
-    };
+  const completionDeadlineData = useMemo(() => {
+    if (loType === CERTIFICATION) {
+      return showCertificationDeadline
+        ? modifyTime(showCertificationDeadline, locale)?.slice(0, -10)
+        : formatMessage(
+            { id: "alm.overview.certification.deadline" },
+            { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
+          );
+    }
+    return modifyTime(trainingInstance.completionDeadline, locale);
   }, [loType, showCertificationDeadline, trainingInstance]);
 
-  const completionDeadlineData = getCompletionDeadline();
   const completionDeadlineContainer = completionDeadline ? (
     <>
       <div

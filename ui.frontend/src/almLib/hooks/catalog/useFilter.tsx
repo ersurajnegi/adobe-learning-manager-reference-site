@@ -104,7 +104,6 @@ export const useFilter = () => {
 
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
-    window.history.replaceState(null, 'null', convertJsonToUri(queryParams));
     updateURLParams(queryParams);
     setLearnerDesktopParamsConverted(true);
     return queryParams;

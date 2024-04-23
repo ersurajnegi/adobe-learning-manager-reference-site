@@ -33,8 +33,15 @@ export interface PrimeTheme {
   sidebarColor: string;
   sidebarIconColor: string;
   brandColor: string;
+  homePageBackgroundColor?: string;
+  homePageBackgroundImage?: string;
+  fonts?: ExternalFont;
 }
 
+export interface ExternalFont {
+  fontName: string;
+  fontFace: string;
+}
 export interface PrimeThemeColors {
   backgroundColor: string;
   color: string;
@@ -90,6 +97,12 @@ export interface PrimeConfig {
   widgetConfig?: WidgetConfig;
   theme: IThemeData;
   _cardProperties: CardProperties;
+  customInjections: PrimeInjection;
+}
+
+export interface PrimeInjection {
+  tileColors: string[];
+  homePageBackground: string;
 }
 
 export interface WidgetConfig {
@@ -478,11 +491,15 @@ export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => 
 }
 
 //Consumed Externally by Learner Web App
-export function sendEvent(type: string) {
+export function sendEvent(type: string, body = "") {
   if (window.parent[0]) {
-    window.parent[0].postMessage({
-      type: type,
-    }, "*");
+    window.parent[0].postMessage(
+      {
+        type: type,
+        body: body,
+      },
+      "*"
+    );
   }
 }
 

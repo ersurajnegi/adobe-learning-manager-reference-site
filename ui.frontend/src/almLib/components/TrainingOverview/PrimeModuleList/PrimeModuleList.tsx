@@ -134,9 +134,7 @@ const PrimeModuleList: React.FC<{
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
           ></PrimeModuleItem>
-          {index !== loResources.length - 1 && (
-            <hr className={styles.loResourceSeparator} />
-          )}
+          <hr className={styles.loResourceSeparator} />
         </div>
       ))}
     </ul>

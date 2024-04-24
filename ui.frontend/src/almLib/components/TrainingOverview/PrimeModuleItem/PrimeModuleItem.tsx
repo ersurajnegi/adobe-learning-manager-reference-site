@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ProgressBar, StatusLight } from "@adobe/react-spectrum";
+import { ProgressBar } from "@adobe/react-spectrum";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
@@ -1165,10 +1165,7 @@ const PrimeModuleItem: React.FC<{
                 )}
                 {!isUploading && showFileSubmission() && (
                   <>
-                    <StatusLight
-                      variant="neutral"
-                      UNSAFE_className={styles.statusLight}
-                    ></StatusLight>
+                    {getSeparatorDot()}
                     {getFileUploadSection(isClassroomOrVC, submissionState)}
                   </>
                 )}

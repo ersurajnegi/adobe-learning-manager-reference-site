@@ -717,8 +717,6 @@ const PrimeTrainingPage = (props: any) => {
     return convertSecondsToTimeText(duration);
   };
 
-  const lastPrerequisiteIndex = (prerequisiteLOs?.length || 0) - 1;
-
   const getFileUploadNote = (state: string) => {
     switch (state) {
       case ENROLLED:
@@ -1004,9 +1002,7 @@ const PrimeTrainingPage = (props: any) => {
                       isFlexible={isFlexible}
                       isTrainingLocked={isChildTrainingLocked}
                     />
-                    {index !== lastPrerequisiteIndex && (
-                      <hr className={styles.prequisiteCourseSeparator} />
-                    )}
+                    <hr className={styles.prequisiteCourseSeparator} />
                   </section>
                 );
               })}

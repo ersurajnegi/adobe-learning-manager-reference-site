@@ -427,11 +427,13 @@ const PrimeTrainingCardV2: React.FC<{
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
       const skill = skillNames ? skillNames.split(",")[0] : "";
-      return getSkillsOrPRLElement(
-        SKILL_SVG(),
-        `primelxp-skill-${skill}`,
-        skill
-      );
+      if (skill) {
+        return getSkillsOrPRLElement(
+          SKILL_SVG(),
+          `primelxp-skill-${skill}`,
+          skill
+        );
+      }
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const [firstParameterId] = recommendationList;

@@ -148,7 +148,6 @@ const ALMSocialLearning: React.FC<{
                     href="#"
                     className={styles.postContainer}
                     key={index}
-                    id={index.toString()}
                     data-automationid={`social-post-${index.toString()}`}
                     style={{
                       pointerEvents: isSocialLinkDisabled() ? "none" : "auto",

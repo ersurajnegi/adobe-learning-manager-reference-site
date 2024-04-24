@@ -37,7 +37,7 @@ import {
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
 import { enrollTraining, getTraining } from "../../../utils/lo-utils";
-import { useCatalog, useLoadMore, useTrainingCard } from "../../../hooks";
+import { useCatalog, useLoadMore } from "../../../hooks";
 import {
   getLoViewRefLink,
   handleLinkCLick,

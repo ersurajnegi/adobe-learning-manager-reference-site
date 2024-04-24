@@ -751,15 +751,14 @@ export function updateWidgetsForLayout(layoutConfig: any) {
 export function setWidgetAttributesForMobileView(widget: Widget): void {
   widget.layoutAttributes = widget.layoutAttributes || {};
   widget.layoutAttributes.cardsToShow = 1;
+  widget.layoutAttributes.width = "100%";
+  widget.layoutAttributes.isFullRow = true;
+  widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
   //Other widgets will hundred percent width
   if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
     widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
     widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
     widget.layoutAttributes.isFullRow = false;
-  } else {
-    widget.layoutAttributes.width = "100%";
-    widget.layoutAttributes.isFullRow = true;
-    widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
   }
 }
 export function setWidgetAttributes(
@@ -774,10 +773,10 @@ export function setWidgetAttributes(
   widget.layoutAttributes.width = `${width}px`;
   widget.layoutAttributes.widthInNumber = width;
 
-  const isMyLearningWidget = widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1;
+  const isMyLearningFullRowWidget = widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1;
   const isFlexiWidget = [WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef);
 
-  if (isMyLearningWidget) {
+  if (isMyLearningFullRowWidget) {
     const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
     widget.layoutAttributes.cardsToShow = numberCount || 1;
     const width = CARD_WIDTH_UPDATED * numberCount;

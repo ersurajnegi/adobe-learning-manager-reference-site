@@ -81,7 +81,7 @@ const ALMEffectivenessDialog: React.FC<{
                   className={styles.effectivenessCalculationText}
                   onClick={() => setIsExpanded((value) => !value)}
                   tabIndex={1}
-                  href="#"
+                  href="javascript:void(0)"
                 >
                   {GetTranslation(effectiveCalculationKey, true)}
                   {isExpanded ? <ChevronUp /> : <ChevronDown />}

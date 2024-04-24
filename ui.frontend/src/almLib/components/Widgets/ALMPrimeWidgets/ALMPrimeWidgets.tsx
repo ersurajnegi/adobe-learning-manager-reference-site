@@ -29,7 +29,12 @@ import {
 } from "../../../utils/widgets/utils";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
-import { getALMUser, getWidgetConfig } from "../../../utils/global";
+import {
+  getALMConfig,
+  getALMUser,
+  getWidgetConfig,
+  setHomePageLayoutConfig,
+} from "../../../utils/global";
 import { PrimeAccount, PrimeUser } from "../../../models";
 
 export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
@@ -40,12 +45,6 @@ export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
 
 const elementIdPrefix = "layout-" + randomIdGenerator() + "-";
-
-let finalLayoutConfig = {
-  layoutMode: "",
-  widgets: [],
-};
-
 const ALMPrimeWidgets: React.FC<{
   widgetConfig?: Widget;
 }> = ({ widgetConfig }) => {
@@ -69,7 +68,6 @@ const ALMPrimeWidgets: React.FC<{
     // InitRootCssProps(this);
     const init = async () => {
       document.addEventListener("keydown", keydownShortcuts_lxpv);
-      document.addEventListener(PrimeEvent.ADD_WIDGETS, addStrips_lxpv);
       const response = await getALMUser();
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
@@ -140,7 +138,12 @@ const ALMPrimeWidgets: React.FC<{
         fixWidgetAttributes(rowWidgets[jj].attributes);
       }
     }
-    generateWidgetsForLayout(layoutConfigObj, finalLayoutConfig);
+    const homePageLayoutConfig = {
+      layoutMode: "",
+      widgets: [],
+    };
+    setHomePageLayoutConfig(homePageLayoutConfig);
+    generateWidgetsForLayout(layoutConfigObj, homePageLayoutConfig);
     dummyWidget.attributes!.layoutConfig = JSON.stringify(layoutConfigObj);
     setWidgetConfig(dummyWidget);
     setInitDone_lxpv(true);
@@ -148,7 +151,8 @@ const ALMPrimeWidgets: React.FC<{
   };
 
   const updateLayoutConfig = () => {
-    updateWidgetsForLayout(finalLayoutConfig);
+    const { homePageLayoutConfig } = getALMConfig();
+    updateWidgetsForLayout(homePageLayoutConfig);
   };
   const updateWidgetConfiguration_lxpv = (
     elementIdPrefix: string,
@@ -191,10 +195,10 @@ const ALMPrimeWidgets: React.FC<{
       };
       extraStripList.push(widget);
     }
-
+    const { homePageLayoutConfig } = getALMConfig();
     const extraStripListIndex: SetStateAction<number[]> = [];
     if (extraStripList.length > 0) {
-      finalLayoutConfig.widgets.some((item: any, index: number) => {
+      homePageLayoutConfig?.widgets.some((item: any, index: number) => {
         const returnVal = item.widgets.some((element: Widget) => {
           if (
             element.widgetRef === MYINTEREST_RECO_WIDGET_REF &&
@@ -212,14 +216,14 @@ const ALMPrimeWidgets: React.FC<{
           }
         });
         if (returnVal) {
-          const currenntWidget: any = finalLayoutConfig.widgets[index];
+          const currenntWidget: any = homePageLayoutConfig.widgets[index];
           extraStripList.forEach((strip, innerIndex: number) => {
             const widget = {
               ...currenntWidget,
               widgets: [strip] as never[],
               id: randomIdGenerator(),
             };
-            finalLayoutConfig.widgets.splice(
+            homePageLayoutConfig.widgets.splice(
               index + 1 + innerIndex,
               0,
               widget as never
@@ -236,7 +240,8 @@ const ALMPrimeWidgets: React.FC<{
   };
 
   const hideExtraStrips_lxpv = useCallback(() => {
-    finalLayoutConfig.widgets.splice(
+    const { homePageLayoutConfig } = getALMConfig();
+    homePageLayoutConfig?.widgets.splice(
       extraStripList_lxpv[0],
       extraStripList_lxpv.length
     );
@@ -245,20 +250,6 @@ const ALMPrimeWidgets: React.FC<{
     // this.updateDimensionsAndScroll_lxpv();
     updateDimensionsAndScroll_lxpv();
   }, [extraStripList_lxpv]);
-
-  const addStrips_lxpv = (event: any) => {
-    // this.layoutEngine_lxpv.addWidgetAtPosition(
-    //   event.detail.strips,
-    //   event.detail.refWidget,
-    //   event.detail.position
-    // );
-    // (finalLayoutConfig.widgets[1] as any).widgets.unshift(
-    //   event.detail.strips[0]
-    // );
-    // setDoRefresh((value) => !value);
-    // this.onResizeInternal_lxpv(true);
-    // onResizeInternal_lxpv(true);
-  };
 
   const onResizeInternal_lxpv = (isForce?: boolean): Dimensions | undefined => {
     if (initDone_lxpv) {
@@ -342,13 +333,13 @@ const ALMPrimeWidgets: React.FC<{
     }
     return widgets;
   };
-  // console.log("finalLayoutConfig", finalLayoutConfig);
+  const { homePageLayoutConfig } = getALMConfig();
   return (
     <>
       {initDone_lxpv && (
         <div className={styles.container}>
           <ALMSimpleRowLayoutEngine
-            config={finalLayoutConfig}
+            config={homePageLayoutConfig}
             doRefresh={doRefresh}
             aoiStripCount={extraStripList_lxpv.length}
             account={account!}

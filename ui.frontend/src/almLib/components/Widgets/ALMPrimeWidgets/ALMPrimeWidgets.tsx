@@ -45,12 +45,6 @@ export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
 
 const elementIdPrefix = "layout-" + randomIdGenerator() + "-";
-
-let finalLayoutConfig = {
-  layoutMode: "",
-  widgets: [],
-};
-
 const ALMPrimeWidgets: React.FC<{
   widgetConfig?: Widget;
 }> = ({ widgetConfig }) => {

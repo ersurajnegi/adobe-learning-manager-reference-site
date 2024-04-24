@@ -83,7 +83,7 @@ const PrimeCatalogFilters = (props: any) => {
                 checked={item.checked}
                 changeHandler={onChangeHandler}
                 isListDynamic={filter.isListDynamic}
-                data-automationid={`input-${item.label}:::selected:::${item.checked}`}
+                automationId={`input-${item.label}:::selected:::${item.checked}`}
               />
             </li>
           ))}

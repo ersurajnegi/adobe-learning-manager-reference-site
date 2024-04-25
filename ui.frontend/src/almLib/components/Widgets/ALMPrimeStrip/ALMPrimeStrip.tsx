@@ -108,7 +108,6 @@ const ALMPrimeStrip: React.FC<{
     containerHeight: "",
     numRows: 1,
     itemsPerPage: 1,
-
     enableArrows: true,
     cardContainerWidth: "",
     searchString: "",
@@ -118,6 +117,8 @@ const ALMPrimeStrip: React.FC<{
     hideList: false,
     isSmoothScrolling: false,
     maxScrollWidthAvailable: Number.POSITIVE_INFINITY, //caching this instead of querying dom
+    disableRightNavIcon: false,
+    disableLeftNavIcon: false,
   });
   const {
     heading,
@@ -125,21 +126,16 @@ const ALMPrimeStrip: React.FC<{
     containerHeight,
     numRows,
     itemsPerPage,
-    // scrollLeftPosition,
     enableArrows,
     cardContainerWidth,
     searchString,
     firstVisibleItemPosition,
     hideList,
+    disableRightNavIcon,
+    disableLeftNavIcon,
   } = state;
 
-  //NEGI: Need to check when to use this, as this is not supported in some browsers yet
-  // useEffect(() => {
-  //   rollContainer.current?.addEventListener("scrollend", onScrollEnd);
-  //   return () => {
-  //     rollContainer.current?.removeEventListener("scrollend", onScrollEnd);
-  //   };
-  // }, [rollContainer?.current, firstVisibleItemPosition]);
+  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     fetchMore();
   }, []);
@@ -401,7 +397,6 @@ const ALMPrimeStrip: React.FC<{
     },
     [itemsPerPage, numRows]
   );
-
   const rollAPage = useCallback(
     (right: boolean) => {
       let firstVisibleItemPosition_local = firstVisibleItemPosition;
@@ -435,7 +430,7 @@ const ALMPrimeStrip: React.FC<{
       scrollContainer(positionToUse, scrollTime);
       setState((prevState) => ({
         ...prevState,
-        firstVisibleItemPosition: firstVisibleItemPosition,
+        firstVisibleItemPosition,
       }));
     },
     [itemsPerPage, numRows]
@@ -464,7 +459,6 @@ const ALMPrimeStrip: React.FC<{
     },
     [itemsPerPage, numRows]
   );
-
   const scrollContainer = (positionToUse: number, scrollTime: number) => {
     if (positionToUse != rollContainer.current?.scrollLeft) {
       rollContainer.current?.scrollTo({
@@ -480,63 +474,61 @@ const ALMPrimeStrip: React.FC<{
       const { target } = event;
       if (
         (items.length - (itemsPerPage + 5)) * CARD_WIDTH_UPDATED <
-        event.target.scrollLeft
+        target.scrollLeft
       ) {
         fetchMore();
       }
-      //This is to reset the firstvisible if user come via TAB from the nav button
-      if (target.scrollLeft === 0) {
-        setState((prevState) => {
-          return { ...prevState, firstVisibleItemPosition: 0 };
-        });
+      if (scrollTimeout.current) {
+        clearTimeout(scrollTimeout.current);
       }
-    },
-    [itemsPerPage, items.length, fetchingData, firstVisibleItemPosition]
-  );
-  const onScrollEnd = useCallback(
-    (event: any) => {
-      if (fetchingData) return;
-      const { target } = event;
-      //NEGI: This is to reset the firstvisible if user come via TAB from the nav button
-      if (target.scrollLeft === 0) {
+      //this will be exexuted once the scrolls stops
+      scrollTimeout.current = setTimeout(() => {
         setState((prevState) => {
-          return { ...prevState, firstVisibleItemPosition: 0 };
+          const { scrollLeft, offsetWidth, scrollWidth } = target;
+          const disableLeftNavIcon = scrollLeft === 0;
+          const disableRightNavIcon = scrollLeft + offsetWidth === scrollWidth;
+          const firstVisibleItemPosition = disableLeftNavIcon
+            ? 0
+            : getFirstVisibleItemAfterSwipe(scrollLeft);
+          return {
+            ...prevState,
+            disableRightNavIcon,
+            firstVisibleItemPosition,
+            disableLeftNavIcon,
+          };
         });
-      } else if (
-        target.scrollLeft !==
-        firstVisibleItemPosition * CARD_WIDTH_UPDATED
-      ) {
-        const positionToScroll = getFirstVisibleItemAfterSwipe(
-          target.scrollLeft
-        );
-        doScroll(positionToScroll, true, ROLL_SCROLL_TIME);
-      }
+      }, 500);
     },
-    [firstVisibleItemPosition, doScroll]
+    [
+      itemsPerPage,
+      items.length,
+      fetchingData,
+      firstVisibleItemPosition,
+      fetchMore,
+      getFirstVisibleItemAfterSwipe,
+    ]
   );
 
   const isLeftNavIconDisabled = useCallback((): boolean => {
-    return firstVisibleItemPosition === 0;
-  }, [firstVisibleItemPosition]);
+    return firstVisibleItemPosition === 0 || disableLeftNavIcon;
+  }, [firstVisibleItemPosition, disableLeftNavIcon]);
 
   const isRightNavIconDisabled = useCallback((): boolean => {
     //if the list contains less items than itemsper page * numRows, then disable
-    if (
+    return (
       items.length <= itemsPerPage ||
-      // firstVisibleItemPosition + itemsPerPage >= items.length ||
-      (firstVisibleItemPosition + itemsPerPage >= items.length && fetchedAll)
-    ) {
-      return true;
-    }
-    return false;
+      (firstVisibleItemPosition + itemsPerPage >= items.length && fetchedAll) ||
+      disableRightNavIcon
+    );
   }, [
     firstVisibleItemPosition,
     items.length,
     itemsPerPage,
     numRows,
-    fetchingData,
+    disableRightNavIcon,
+    doRefresh,
   ]);
-  console.log(state);
+
   const getStripLink = (
     id: string,
     automationdid: string,

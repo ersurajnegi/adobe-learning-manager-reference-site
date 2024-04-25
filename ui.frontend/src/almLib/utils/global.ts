@@ -105,6 +105,11 @@ export interface PrimeConfig {
   widgetConfig?: WidgetConfig;
   theme: IThemeData;
   _cardProperties: CardProperties;
+  homePageLayoutConfig?: HomePageLayoutConfig;
+}
+export interface HomePageLayoutConfig {
+  layoutMode: "",
+  widgets: [],
 }
 
 export interface WidgetConfig {
@@ -194,6 +199,10 @@ export function getCommerceToken(): string {
 }
 export function getWidgetConfig(): WidgetConfig {
   return getALMConfig().widgetConfig || ({} as WidgetConfig);
+}
+
+export function setHomePageLayoutConfig(config: any) {
+  getALMConfig().homePageLayoutConfig = config;
 }
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {

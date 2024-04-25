@@ -112,7 +112,13 @@ export interface PrimeConfig {
   widgetConfig?: WidgetConfig;
   theme: IThemeData;
   _cardProperties: CardProperties;
+  homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
+}
+
+export interface HomePageLayoutConfig {
+  layoutMode: "";
+  widgets: [];
 }
 
 export interface PrimeInjection {
@@ -207,6 +213,10 @@ export function getCommerceToken(): string {
 }
 export function getWidgetConfig(): WidgetConfig {
   return getALMConfig().widgetConfig || ({} as WidgetConfig);
+}
+
+export function setHomePageLayoutConfig(config: any) {
+  getALMConfig().homePageLayoutConfig = config;
 }
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {

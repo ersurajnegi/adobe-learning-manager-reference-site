@@ -46,6 +46,7 @@ import {
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { ALMLoader } from "../../Common/ALMLoader";
+import { getActiveInstances } from "../../../utils/catalog";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -99,8 +100,12 @@ const PrimeTrainingsContainer: React.FC<{
   };
 
   const handleLinkClick = (training: PrimeLearningObject) => {
-    const loViewRefLink = getLoViewRefLink(training);
-    SendLinkEvent(loViewRefLink);
+    const activeInstances = getActiveInstances(training);
+    if (!activeInstances || activeInstances?.length === 1) {
+      getALMObject().navigateToTrainingOverviewPage(training.id);
+    } else {
+      getALMObject().navigateToInstancePage(training.id);
+    }
   };
 
   const handleActionClick = (training: PrimeLearningObject) => {

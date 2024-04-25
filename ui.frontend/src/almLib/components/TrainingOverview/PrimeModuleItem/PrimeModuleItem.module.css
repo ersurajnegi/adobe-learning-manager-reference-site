@@ -280,17 +280,6 @@ a.details {
   cursor: default;
 }
 
-.statusLight {
-  width: 20px;
-  justify-content: center;
-}
-
-.statusLight::before {
-  height: 4px;
-  width: 4px;
-  align-self: center;
-}
-
 .metadata_separator {
   display: flex;
   padding: 0 8px;

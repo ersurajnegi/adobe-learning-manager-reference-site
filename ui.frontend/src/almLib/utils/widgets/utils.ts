@@ -2,11 +2,11 @@ import {
   GetPrimeWindow,
   GetPrimeObj,
 } from './windowWrapper';
-import { ScrollDirectionEnum, EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
+import { EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
 import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
-import { IsFlexibleWidth, getALMAccount, getWidgetConfig } from '../global';
+import { IsFlexibleWidth, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
@@ -697,13 +697,13 @@ export function getCurrentWindowWidth() {
   if (availableWidth < 600) {
     parentContainerWidth = '100%';
     isMobile = true;
-  } else if (availableWidth < 900) {
+  } else if (availableWidth < 950) {
     parentContainerWidth = `${CARD_WIDTH_UPDATED * 2}px`;
-  } else if (availableWidth < 1200) {
+  } else if (availableWidth < 1250) {
     parentContainerWidth = `${CARD_WIDTH_UPDATED * 3}px`;
-  } else if (availableWidth < 1500) {
+  } else if (availableWidth < 1550) {
     parentContainerWidth = `${CARD_WIDTH_UPDATED * 4}px`;
-  } else if (availableWidth > 1500) {
+  } else if (availableWidth > 1550) {
     parentContainerWidth = `${CARD_WIDTH_UPDATED * 5}px`;
   }
 
@@ -718,126 +718,79 @@ export function getCurrentWindowWidth() {
 
 export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any) {
   let { parentContainerWidth, maxCardsPossiblePerRow, isMobile } = getCurrentWindowWidth();
-
-
+  const widgetConfig = getWidgetConfig();
+  const isMobileView = isMobile || widgetConfig.isMobile;
   layoutConfigObj.widgets.forEach((widgets: any,) => {
     let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };
     widgets.forEach((widget: Widget, index: number) => {
       widget.layoutAttributes = widget.layoutAttributes || {};
       widget.attributes = widget.attributes || {};
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
-      widget.attributes.disableLinks = getWidgetConfig()?.disableLinks || false;
+      widget.attributes.disableLinks = widgetConfig.disableLinks || false;
       widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];
-      //if Mobile always show 1 card
-      if (isMobile
-        // || GetPrimeObj().commonConfig.isMobile
-      ) {
-        widget.layoutAttributes.cardsToShow = 1;
-        //Other widgets will hundred percent width
-        if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
-          // widget.layoutAttributes.width = "300px";
-          widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
-          widget.layoutAttributes.isFullRow = false;
-
-        } else {
-          widget.layoutAttributes.width = "100%";
-          widget.layoutAttributes.isFullRow = true;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
-        }
-      } else {
-
-        //This means My learning is not full row and need to accomodate with other flexi wide widgets
-        if (widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1) {
-          const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
-          widget.layoutAttributes.cardsToShow = numberCount || 1;
-          // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
-          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * numberCount)}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * numberCount;
-          widget.layoutAttributes.isFullRow = false;
-        }
-        else {
-          widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
-          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
-
-          //except for calendar, compliance, leaderboard and social, rest all will be full row
-          if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
-            widget.layoutAttributes.isFullRow = false;
-          }
-          else {
-            widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
-            widget.layoutAttributes.isFullRow = true;
-          }
-
-        }
-
-      }
+      isMobileView ? setWidgetAttributesForMobileView(widget) : setWidgetAttributes(widget, widgets, maxCardsPossiblePerRow, index);
     });
     widgetRow.widgets = widgets;
     layoutConfig.widgets.push(widgetRow);
   });
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
-  // console.log(layoutConfigObj);
 }
 export function updateWidgetsForLayout(layoutConfig: any) {
-
   let { parentContainerWidth, isMobile, maxCardsPossiblePerRow } = getCurrentWindowWidth();
-
+  const widgetConfig = getWidgetConfig();
+  const isMobileView = isMobile || widgetConfig.isMobile;
   layoutConfig.widgets.forEach((config: any) => {
     config.parentContainerWidth = parentContainerWidth;
     config.maxCardsPossiblePerRow = maxCardsPossiblePerRow;
     config.widgets.forEach((widget: any, index: number) => {
       widget.layoutAttributes.parentContainerWidth = parentContainerWidth;
-      //if Mobile always show 1 card
-      if (isMobile
-        // || GetPrimeObj().commonConfig.isMobile
-      ) {
-        widget.layoutAttributes.cardsToShow = 1;
-        //Other widgets will hundred percent width
-        if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
-          // widget.layoutAttributes.width = "300px";
-          widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
-          widget.layoutAttributes.isFullRow = false;
-        } else {
-          widget.layoutAttributes.width = "100%";
-          widget.layoutAttributes.isFullRow = true;
-          // widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
-        }
-
-      } else {
-
-        //This means My learning is not full row and need to accomodate with other flexi wide widgets
-        if (widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && config.widgets.length > 1) {
-          const numberCount = getMyLearningCardsCount(config.widgets, maxCardsPossiblePerRow, index);
-          widget.layoutAttributes.cardsToShow = numberCount || 1;
-          // widget.layoutAttributes.width = `${(300 * numberCount)}px`;
-          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * numberCount)}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * numberCount;
-          widget.layoutAttributes.isFullRow = false;
-        }
-        else {
-          widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
-          // widget.layoutAttributes.width = `${(300 * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.width = `${(CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow)}px`;
-          widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
-          //except for calendar, compliance, leaderboard and social, rest all will be full row
-          if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
-
-            widget.layoutAttributes.isFullRow = false;
-          }
-          else {
-            widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
-            widget.layoutAttributes.isFullRow = true;
-          }
-        }
-
-      }
+      isMobileView ? setWidgetAttributesForMobileView(widget) : setWidgetAttributes(widget, config.widgets, maxCardsPossiblePerRow, index);
     });
   });
+}
+export function setWidgetAttributesForMobileView(widget: Widget): void {
+  widget.layoutAttributes = widget.layoutAttributes || {};
+  widget.layoutAttributes.cardsToShow = 1;
+  widget.layoutAttributes.width = "100%";
+  widget.layoutAttributes.isFullRow = true;
+  widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
+  //Other widgets will hundred percent width
+  if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
+    widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
+    widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
+    widget.layoutAttributes.isFullRow = false;
+  }
+}
+export function setWidgetAttributes(
+  widget: Widget,
+  widgets: Widget[],
+  maxCardsPossiblePerRow: number,
+  index: number
+): void {
+  widget.layoutAttributes = widget.layoutAttributes || {};
+  widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
+  const width = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
+  widget.layoutAttributes.width = `${width}px`;
+  widget.layoutAttributes.widthInNumber = width;
 
-  console.log(layoutConfig);
+  const isMyLearningFullRowWidget = widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1;
+  const isFlexiWidget = [WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef);
+
+  if (isMyLearningFullRowWidget) {
+    const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
+    widget.layoutAttributes.cardsToShow = numberCount || 1;
+    const width = CARD_WIDTH_UPDATED * numberCount;
+    widget.layoutAttributes.width = `${width}px`;
+    widget.layoutAttributes.widthInNumber = width;
+    widget.layoutAttributes.isFullRow = false;
+  } else if (!isFlexiWidget) {
+    widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
+    widget.layoutAttributes.isFullRow = true;
+  }
+
+  if (isFlexiWidget) {
+    widget.layoutAttributes.isFullRow = false;
+  }
 }
 
 export function getMyLearningCardsCount(widgets: any[], maxCardsPossiblePerRow: number, currentWidgetIndex: number): number {

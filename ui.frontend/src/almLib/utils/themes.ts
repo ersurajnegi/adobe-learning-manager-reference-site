@@ -147,8 +147,10 @@ export function InitThemeData(
 ): void {
   themeDataOverrides = themeDataOverrides || {};
   const themeData: PrimeThemeData = JSON.parse(themeDataStr);
+  const config = getALMConfig();
+  const configThemeData = config.themeData;
   const tileColors =
-    getALMConfig().themeData?.tileColors ||
+    configThemeData?.tileColors ||
     themeDataOverrides.tileColors ||
     themesMap[themeData.name] ||
     themesMap["Prime Default"];
@@ -187,18 +189,17 @@ export function InitThemeData(
     sidebarIconColor: themeData.sidebarIconColor,
     brandColor: themeData.brandColor,
   };
-  if (getALMConfig().themeData?.homePageBackgroundColor) {
+  if (configThemeData?.homePageBackgroundColor) {
     theme["homePageBackgroundColor"] =
-      getALMConfig().themeData?.homePageBackgroundColor;
+      configThemeData?.homePageBackgroundColor;
   }
-  if (getALMConfig().themeData?.homePageBackgroundImage) {
+  if (configThemeData?.homePageBackgroundImage) {
     theme["homePageBackgroundImage"] =
-      getALMConfig().themeData?.homePageBackgroundImage;
+      configThemeData?.homePageBackgroundImage;
   }
-  if (getALMConfig().themeData?.fonts) {
-    theme["fonts"] = getALMConfig().themeData?.fonts;
+  if (configThemeData?.fonts) {
+    theme["fonts"] = configThemeData?.fonts;
   }
-  const config = getALMConfig();
   config.themeData = theme;
   config._cardProperties = GetCardProperties();
   InitFromPrimeTheme();

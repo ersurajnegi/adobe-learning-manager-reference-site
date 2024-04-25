@@ -23,11 +23,9 @@ const ALMFooter = (props: any) => {
   };
 
   const accountData = props.accountJson?.accountData;
-  const learnerHelpLinks = props.learnerHelpLinks
-    ? props.learnerHelpLinks
-    : accountData
+  const learnerHelpLinks = accountData
     ? JSON.parse(accountData).data.attributes.learnerHelpLinks
-    : [];
+    : props.learnerHelpLinks;
 
   let footerDataRows = [];
   for (let i = 0; i < learnerHelpLinks.length; i++) {

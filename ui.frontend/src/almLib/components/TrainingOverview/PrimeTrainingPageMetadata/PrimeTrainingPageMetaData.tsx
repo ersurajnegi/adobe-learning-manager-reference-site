@@ -2138,7 +2138,8 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
-    relatedLoText: string
+    relatedLoText: string,
+    showDescription?: string
   ) => {
     return Object.keys(relatedLoList[0] || {}).length ? (
       <div
@@ -2149,6 +2150,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           skills={skills}
           updateBookMark={updateBookMark}
           relatedLoText={relatedLoText}
+          showDescription={showDescription}
         />
       </div>
     ) : null;
@@ -2408,7 +2410,6 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Resources container */}
         {showLOResources()}
       </section>
-
       {/* UnEnroll button container */}
       {canUnenroll && (
         <div className={styles.commonContainer}>
@@ -2432,7 +2433,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,
-        GetTranslation("alm.related.learning.programs", true)
+        GetTranslation("alm.related.learning.programs", true),
+        GetTranslation("alm.related.lp.to.take.next")
       )}
       {/* Related Courses */}
       {getRelatedLos(

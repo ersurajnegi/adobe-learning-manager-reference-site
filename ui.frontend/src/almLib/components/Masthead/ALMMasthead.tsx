@@ -18,12 +18,23 @@ import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
 import { PrimeMastHeadContentData, PrimeMastHeadData } from "../../models";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
+import { useMasthead } from "../../hooks/widgets/masthead/useMasthead";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { IsAnyUrl, LoadScript } from "../../utils/widgets/utils";
+import { GetManifestResourcePath } from "../../../i18n/i18n";
+import {
+  GetBrightCoveAccountId,
+  GetBrightCovePlayerId,
+  GetPrimeWindow,
+} from "../../utils/widgets/windowWrapper";
+import { swipeEvents } from "../../utils/swipeDetector";
 
 type MastHeadData = {
   actionUrl?: string;
   contentUrl?: string;
   sourceUrl?: string;
   contentType?: string;
+  contentSources?: string[];
 };
 type Dimensions = {
   width?: string;
@@ -32,18 +43,28 @@ type Dimensions = {
 
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
+  const { getAnnouncements } = useMasthead();
   let mastHeads = props.mastHeads;
   // const MIN_WIDTH = 300;
   const MIN_HEIGHT = 187;
   const MAX_HEIGHT = 360;
   let translate = 0;
   const speed = 5000;
+  const slides = document.querySelector("#slides") as HTMLElement;
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
+  const [videoMap, setVideoMap] = useState<any>(new Map());
+
   let rightArrowDisabled = false;
   let leftArrowDisabled = false;
   let hideDots = false;
+  const resourceTemplate = "banner_${locale}.png";
+  const defaultMashHead: MastHeadData = {
+    contentUrl: GetManifestResourcePath(resourceTemplate)!,
+    contentType: "IMAGE",
+    contentSources: [],
+  };
 
   const getMastHeadDimensions = (size: string | undefined) => {
     const dimensions: Dimensions = {};
@@ -55,6 +76,9 @@ const ALMMasthead = (props: any) => {
       case "medium":
         height = "273px";
         break;
+      case "newLearnerApp":
+        height = "240px";
+        break;
     }
     dimensions.width = "1280px";
     dimensions.height = height;
@@ -63,10 +87,8 @@ const ALMMasthead = (props: any) => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
-    if (!mastHeadInitialized && mastHeads) {
-      getMastHeads();
-    }
-  }, [mastHeads, mastHeadInitialized]);
+    getMastHeads();
+  }, [mastHeadInitialized]);
 
   useEffect(() => {
     if (isFirstRender && mastHeadsArray.length > 1) {
@@ -75,8 +97,61 @@ const ALMMasthead = (props: any) => {
     }
   }, [mastHeadsArray]);
 
+  const getMastHeadArray = async () => {
+    const announcementsRes = await getAnnouncements();
+    const parsedResponse = JsonApiParse(announcementsRes);
+    const announcements = parsedResponse.adminAnnouncementList || [];
+    let mastHeads = [];
+    for (let i = 0; i < announcements.length; i++) {
+      let actionUrl = announcements[i].actionUrl;
+      if (actionUrl) {
+        if (!IsAnyUrl(actionUrl)) {
+          actionUrl = "http://" + actionUrl;
+        }
+      }
+      const contentMetaData = getPreferredLocalizedMetadata(
+        announcements[i].contentMetaData,
+        locale
+      );
+      const mastHead: MastHeadData = {
+        actionUrl: actionUrl,
+        contentUrl: contentMetaData.contentUrl,
+        contentType: contentMetaData.contentType,
+        contentSources: contentMetaData.contentSources,
+      };
+      mastHeads.push(mastHead);
+    }
+    const newVideoMap = new Map(); // Make a copy of the current state map
+    const newImageMap = new Map();
+    mastHeads.forEach((mastHead, index) => {
+      const contentType = mastHead.contentType;
+      const value = `${contentType}-${index}`;
+      contentType === "VIDEO"
+        ? newVideoMap.set(index, value)
+        : newImageMap.set(index, value);
+    });
+    if (mastHeads.length === 0) {
+      mastHeads.push(defaultMashHead);
+    }
+    setVideoMap(newVideoMap);
+    if (newVideoMap.size > 0) {
+      const brightCoveAccountId = GetBrightCoveAccountId();
+      const brightCovePlayerId = GetBrightCovePlayerId();
+      await LoadScript(
+        document.head || document.body,
+        `//players.brightcove.net/${brightCoveAccountId}/${brightCovePlayerId}_default/index.min.js`,
+        true
+      );
+    }
+    return mastHeads;
+  };
+
   const getMastHeads = async () => {
-    setMastHeadDimensions(getMastHeadDimensions("medium"));
+    if (mastHeads?.length) {
+      setMastHeadDimensions(getMastHeadDimensions("medium"));
+    } else {
+      setMastHeadDimensions(getMastHeadDimensions("newLearnerApp"));
+    }
     // const resourceTemplate = "banner_${locale}.png";
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
@@ -92,8 +167,14 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.contentType = "IMAGE";
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
-    setMastHeadsArray(mastHeadDataArray);
-    setMastHeadInitialized(true);
+    const mastHeadsRes = await getMastHeadArray();
+    const mastHeadsData = mastHeadDataArray.length
+      ? mastHeadDataArray
+      : mastHeadsRes;
+    if (mastHeadsData.length) {
+      setMastHeadsArray(mastHeadsData);
+      setMastHeadInitialized(true);
+    }
   };
 
   const getElement = (ele: string) => {
@@ -132,16 +213,17 @@ const ALMMasthead = (props: any) => {
     highLight = false
   ) => {
     const element = getElement(identifier);
-    const color = removeFocus ? "hsla(0,0%,100%,.3)" : "#fff";
+
+    const classSelected = styles.primeMastheadSelectedDot;
     const buttonElement = element?.getElementsByTagName("b")[0];
-    if (buttonElement) {
-      buttonElement.style.backgroundColor = color;
-    }
+
     if (removeFocus) {
       buttonElement?.setAttribute("tabindex", "-1");
       element?.setAttribute("aria-selected", "false");
       //buttonElement.style.outline = "0";
+      buttonElement?.classList.remove(classSelected);
     } else {
+      buttonElement?.classList.add(classSelected);
       buttonElement?.setAttribute("tabindex", "0");
       element?.setAttribute("aria-selected", "true");
       if (highLight && buttonElement) {
@@ -178,10 +260,16 @@ const ALMMasthead = (props: any) => {
     addOrRemoveFocusOnDot(currDotId, true, highLight);
     const nextDotId = `#index-${nextIndex}`;
     addOrRemoveFocusOnDot(nextDotId, false, highLight);
+    if (videoMap.has(currIndex)) {
+      pausePlayer(videoMap.get(currIndex));
+    }
+    if (videoMap.has(nextIndex)) {
+      videoPlayer(videoMap.get(nextIndex), resetInterval);
+    }
   };
 
   const getNumElements = () => {
-    return mastHeads?.length;
+    return mastHeads ? mastHeads.length : mastHeadsArray.length;
   };
 
   const continueButtonClickHandler = () => {
@@ -218,6 +306,49 @@ const ALMMasthead = (props: any) => {
     if (highLight) {
       showTablist();
     }
+  };
+
+  const videoPlayer = (
+    id: string,
+    resetInterval: any,
+    shouldResetInterval = false
+  ) => {
+    const player = GetPrimeWindow().videojs(id);
+    if (player.error()) {
+      console.log(player.error());
+      player.error(null);
+      //player.errorDisplay!.el_!.classList!.add("vjs-hidden");
+      player.errors.timeout(300 * 1000);
+    }
+
+    player.controls(false);
+    player.muted(true);
+    player.ready(() => {
+      if (shouldResetInterval && typeof resetInterval === "function") {
+        resetInterval();
+      }
+      player.currentTime(0);
+      const playPromise = player.play();
+      playPromise.catch((error: Error) => {
+        console.error("Error while playing video:", error);
+      });
+
+      player.on("timeupdate", function () {
+        if (player.currentTime() >= 5) {
+          player.currentTime(0);
+          try {
+            player.play();
+          } catch (e) {
+            console.log(e);
+          }
+        }
+      });
+    });
+  };
+
+  const pausePlayer = (id: string) => {
+    const player = GetPrimeWindow().videojs(id);
+    player.pause();
   };
 
   const swipe = (direction: string) => {
@@ -323,42 +454,49 @@ const ALMMasthead = (props: any) => {
 
     addOrRemoveFocusOnDot("#index-0");
 
-    // const focusEventsList = ["mouseenter", "focusin", "activate"];
-    // const focusoutEventList = ["focusout", "mouseleave", "onblur"];
-    // focusEventsList.forEach((event) => {
-    //   slides?.addEventListener(event, clear, true);
-    // });
-    // focusoutEventList.forEach((event) => {
-    //   slides?.addEventListener(event, resetInterval, true);
-    // });
+    if (videoMap.has(0)) {
+      videoPlayer(videoMap.get(0), resetInterval, true);
+    }
 
-    // slides?.addEventListener("keyup", (e) => {
-    //   const activeElement = getActiveElement();
-    //   if (
-    //     (activeElement && activeElement == primeDots) ||
-    //     primeDots?.contains(activeElement)
-    //   ) {
-    //     let direction = "";
-    //     const key = e.which || e.keyCode || 0;
-    //     if (key === 39) {
-    //       direction = "left";
-    //     } else if (key === 37) {
-    //       direction = "right";
-    //     }
-    //     showTablist();
-    //     if (direction) {
-    //       clear();
-    //       rotate(undefined, direction, true);
-    //       //interval = setInterval(<any>rotate, speed);
-    //     }
-    //   } else {
-    //     hideTablist();
-    //   }
-    // });
+    const focusEventsList = ["mouseenter", "focusin", "activate"];
+    const focusoutEventList = ["focusout", "mouseleave", "onblur"];
+    focusEventsList.forEach((event) => {
+      slides?.addEventListener(event, clear, true);
+    });
+    focusoutEventList.forEach((event) => {
+      slides?.addEventListener(event, resetInterval, true);
+    });
 
-    // const excludedElements = [continueButton, primeDots];
+    slides?.addEventListener("keyup", (e: any) => {
+      const activeElement = getActiveElement();
+      if (
+        (activeElement && activeElement == primeDots) ||
+        primeDots?.contains(activeElement)
+      ) {
+        let direction = "";
+        const key = e.which || e.keyCode || 0;
+        if (key === 39) {
+          direction = "left";
+        } else if (key === 37) {
+          direction = "right";
+        }
+        showTablist();
+        if (direction) {
+          clear();
+          rotate(undefined, direction, true);
+          //interval = setInterval(<any>rotate, speed);
+        }
+      } else {
+        hideTablist();
+      }
+    });
 
-    // swipeEven(
+    const excludedElements = [continueButton, primeDots] as HTMLElement[];
+    if (slides) {
+      swipeEvents(slides, excludedElements, swipe);
+    }
+
+    // swipeEvents(
     //   slides as HTMLElement,
     //   excludedElements as HTMLElement[],
     //   swipe
@@ -385,6 +523,52 @@ const ALMMasthead = (props: any) => {
     );
   };
 
+  const getMastHeadVideo = (mastHead: any, id: any) => {
+    return (
+      <li aria-roledescription="slide" key={id}>
+        <div className={styles.primeMastheadMedia} aria-hidden="true">
+          <video
+            id={id}
+            data-automationid={id}
+            data-account={GetBrightCoveAccountId()}
+            data-player={GetBrightCovePlayerId()}
+            data-embed="default"
+            data-application-id
+            className="video-js"
+            preload="auto"
+            muted={true}
+            playsInline={true}
+            autoPlay={true}
+            aria-hidden="true"
+          >
+            {mastHead.contentSources?.map(
+              (contentSource: any, index: number) => {
+                const urlStr = contentSource["src"];
+                if (urlStr) {
+                  try {
+                    const url = new URL(urlStr);
+                    if (url.protocol === "https:") {
+                      return (
+                        <source
+                          key={index}
+                          src={`${url}`}
+                          type={contentSource["type"]}
+                        />
+                      );
+                    }
+                  } catch (ex) {
+                    console.log("Exception while loading masthead video:", ex);
+                  }
+                }
+                return null; // Return null for the case where no <source> element is rendered
+              }
+            )}
+          </video>{" "}
+        </div>
+      </li>
+    );
+  };
+
   const getMastHeadImage = (
     imageName: string,
     contentUrl: string,
@@ -398,11 +582,12 @@ const ALMMasthead = (props: any) => {
             style={{
               objectFit: "cover",
               maxWidth: mastHeadDimensions.width,
-              height: mastHeadDimensions.height,
+              ...(mastHeads ? { height: mastHeadDimensions.height } : {}),
             }}
             src={contentUrl}
             loading="eager"
             id={id}
+            data-automationid={`mastheadImg-${imageName}`}
           />{" "}
         </div>
       </li>
@@ -447,6 +632,7 @@ const ALMMasthead = (props: any) => {
               className={styles.primeSlides}
               style={{
                 maxWidth: mastHeadDimensions.width,
+                height: mastHeadDimensions.height,
               }}
               aria-live="off"
             >
@@ -465,73 +651,79 @@ const ALMMasthead = (props: any) => {
                         )[0];
                     }
                   }
-                  return getMastHeadImage(imageName, contentUrl, id);
+
+                  return mastHead.contentType === "IMAGE"
+                    ? getMastHeadImage(imageName, contentUrl, id)
+                    : getMastHeadVideo(mastHead, id);
                 })}
               </ul>
               <div className={styles.primeMastheadDots}>
                 <div className={styles.primeMastheadActions}>
-                  <button
-                    className={styles.primeMastheadContinue}
-                    id="continue"
-                    onClick={continueButtonClickHandler}
+                  <ul
+                    id="prime-dots"
+                    role="tablist"
+                    onClick={(event: any) => primeDotsClickHandler(event)}
+                    onBlur={hideTablist}
+                    className={styles.primeDots}
                   >
-                    {formatMessage({
-                      id: "alm.text.learnMore",
+                    {mastHeadsArray.map((_mastHead, index) => {
+                      const dotId = `index-${index}`;
+                      return hideDots ? "" : getDot(dotId, index);
                     })}
-                  </button>
+                  </ul>
+                  <div style={{ width: "25%", marginLeft: "110px" }}>
+                    <button
+                      className={styles.primeMastheadContinue}
+                      id="continue"
+                      onClick={continueButtonClickHandler}
+                    >
+                      {formatMessage({
+                        id: "alm.text.learnMore",
+                      })}
+                    </button>
+                  </div>
+                  <div className={styles.primeMastheadNavIcons}>
+                    <div className={styles.primeMastheadIconsContainer}>
+                      <button
+                        id="rotateLeft"
+                        disabled={leftArrowDisabled}
+                        tabIndex={leftArrowDisabled ? -1 : 0}
+                        className={
+                          leftArrowDisabled
+                            ? styles.primeMastheadNavIconDisabled
+                            : styles.primeMastheadIcon
+                        }
+                        aria-label={formatMessage({
+                          id: "alm.text.previousSlide",
+                        })}
+                        onClick={() => swipe("right")}
+                      >
+                        {<ChevronLeft />}
+                      </button>
+                      <button
+                        id="rotateRight"
+                        disabled={rightArrowDisabled}
+                        tabIndex={rightArrowDisabled ? -1 : 0}
+                        className={
+                          rightArrowDisabled
+                            ? styles.primeMastheadNavIconDisabled
+                            : styles.primeMastheadIcon
+                        }
+                        aria-label={formatMessage({
+                          id: "alm.text.nextSlide",
+                        })}
+                        onClick={() => swipe("left")}
+                      >
+                        {<ChevronRight />}
+                      </button>
+                    </div>
+                  </div>
                 </div>
+                {/* to check - */}
                 {/* <div
                   id="tablist-highlight"
                   className="primeMasthead-carousel-tablist-highlight"
                 ></div> */}
-                <ul
-                  id="prime-dots"
-                  role="tablist"
-                  onClick={(event: any) => primeDotsClickHandler(event)}
-                  onBlur={hideTablist}
-                  className={styles.primeDots}
-                >
-                  {mastHeadsArray.map((_mastHead, index) => {
-                    const dotId = `index-${index}`;
-                    return hideDots ? "" : getDot(dotId, index);
-                  })}
-                </ul>
-              </div>
-              <div className={styles.primeMastheadNavIcons}>
-                <div className={styles.primeMastheadIconsContainer}>
-                  <button
-                    id="rotateLeft"
-                    disabled={leftArrowDisabled}
-                    tabIndex={leftArrowDisabled ? -1 : 0}
-                    className={
-                      leftArrowDisabled
-                        ? styles.primeMastheadNavIconDisabled
-                        : styles.primeMastheadIcon
-                    }
-                    aria-label={formatMessage({
-                      id: "alm.text.previousSlide",
-                    })}
-                    onClick={() => swipe("right")}
-                  >
-                    {<ChevronLeft />}
-                  </button>
-                  <button
-                    id="rotateRight"
-                    disabled={rightArrowDisabled}
-                    tabIndex={rightArrowDisabled ? -1 : 0}
-                    className={
-                      rightArrowDisabled
-                        ? styles.primeMastheadNavIconDisabled
-                        : styles.primeMastheadIcon
-                    }
-                    aria-label={formatMessage({
-                      id: "alm.text.nextSlide",
-                    })}
-                    onClick={() => swipe("left")}
-                  >
-                    {<ChevronRight />}
-                  </button>
-                </div>
               </div>
             </div>
           </div>

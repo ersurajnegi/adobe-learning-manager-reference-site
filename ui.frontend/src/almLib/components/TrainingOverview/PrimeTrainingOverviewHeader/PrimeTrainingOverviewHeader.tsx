@@ -89,7 +89,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     !enrollment && enrollmentCount !== undefined ? true : false;
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
-      return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+      return format
+        ? GetTranslation(`${formatMap[format]}`, true).toUpperCase()
+        : "";
     } else if (training.loType === LEARNING_PROGRAM) {
       return GetTranslation(`alm.training.learningProgram`, true);
     }
@@ -205,7 +207,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             ratingsCount={training?.rating?.ratingsCount}
           />
           <p>
-            ({training?.rating?.ratingsCount}
+            ({training?.rating?.ratingsCount}{" "}
             {GetTranslation("alm.text.ratings")})
           </p>
         </div>

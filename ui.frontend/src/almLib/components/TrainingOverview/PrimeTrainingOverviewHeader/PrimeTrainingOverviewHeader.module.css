@@ -27,12 +27,12 @@ governing permissions and limitations under the License.
   background-size: cover !important;
 }
 .left {
-  width: calc(100% - 256px);
   float: left;
+  margin-right: 50px;
 }
 .right {
-  width: 256px;
-  padding: 20px 0;
+  width: 280px;
+  padding: 29px 0;
   float: right;
 }
 .tbInfo {
@@ -125,35 +125,36 @@ governing permissions and limitations under the License.
 }
 
 .format {
-  letter-spacing: 1px;
   color: var(--prime-color-white);
-  line-height: 1.42857;
   font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
 }
 
 .title {
-  margin-top: 35px;
+  margin-top: 29px;
   margin-bottom: 0px;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
   vertical-align: bottom;
-  font-size: var(--prime-font-size-24);
+  font-size: var(--prime-font-size-22);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: var(--prime-font-weight-700);
   width: 100%;
 }
 .titleBlock {
   display: flex;
   flex-direction: column;
   position: relative;
+  width: 660px;
 }
 .progressContainer {
   width: 80%;
   display: flex;
   align-items: flex-start;
-  padding-top: 40px;
+  padding-top: 12px;
 }
 .progressBar {
   width: 95%;

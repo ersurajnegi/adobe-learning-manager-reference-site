@@ -47,4 +47,5 @@
   border-radius: 26px;
   border: 2px solid var(--prime-color-neutral-3);
   color: var(--prime-color-neutral-2);
+  background-color: var(--prime-color-neutral-3);
 }

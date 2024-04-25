@@ -59,6 +59,18 @@ export interface PrimeAccount {
   extensions: PrimeExtension[];
   expireSubmissionDuration?: number;
   prlCriteria: PRLCriteria;
+  learnerCustomInjections: CustomInjection;
+}
+
+export interface CustomInjection {
+  learnerJs: string;
+  learnerCss: CssInjection;
+}
+
+export interface CssInjection {
+  tileColors: string[];
+  homePageBackground: string;
+  fonts: string;
 }
 
 export interface PrimeAccountFilterPanelSetting {

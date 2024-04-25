@@ -116,7 +116,7 @@ export function convertToLearnerDesktopParams(){
                 paramValue.push("\"" + value.toString() + "\"");
             }
             learnerDesktopQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
-        } else if (currentParam === "searchText") {
+        } else if (currentParam === "searchText" || currentParam === "snippetType") {
             learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
         } else {
             for (const value of dataMap[key]) {

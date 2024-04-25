@@ -43,6 +43,8 @@ governing permissions and limitations under the License.
   --prime-container-max-width-desktop: 990px;
   --prime-container-max-width-above-desktop: 1084px;
   --prime-container-width: 90%;
+
+  --prime-background: var(--prime-color-white);
 }
 
 body {

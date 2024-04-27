@@ -307,6 +307,7 @@ export interface PrimeFeedbackQuestion {
   questionId: string;
   questionType: string;
   localizedMetadata: PrimeLocalizationMetadata[];
+  userResponseLocale: string;
 }
 
 export interface PrimeFilterPanelSetting {

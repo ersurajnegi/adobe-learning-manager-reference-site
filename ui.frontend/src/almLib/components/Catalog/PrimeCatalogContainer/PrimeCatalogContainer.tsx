@@ -15,7 +15,12 @@ import Filter from "@spectrum-icons/workflow/Filter";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig, getALMUser } from "../../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  getALMUser,
+  setTrainingsLayout,
+} from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
@@ -30,6 +35,11 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
+import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { customPicker } from "../../../hooks/useCustomPicker";
+import ViewList from "@spectrum-icons/workflow/ViewList";
+import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
+import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -50,13 +60,25 @@ const PrimeCatalogContainer = (props: any) => {
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [user, setUser] = useState(null as PrimeUser | null);
+  const [account, setAccount] = useState(null as PrimeAccount | null);
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
 
+  const setInitialView = () => {
+    return getALMObject().storage.getItem("CARD_VIEW") || TILE_VIEW;
+  };
+  const [view, setView] = useState(setInitialView());
+  const sortByDropdown = [
+    GetTranslation("alm.picker.sort.mostRecommended"),
+    GetTranslation("alm.picker.sort.recentlyPublished"),
+    GetTranslation("alm.picker.sort.nameAZ"),
+    GetTranslation("alm.picker.sort.nameZA"),
+  ];
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
       setUser(response?.user || ({} as PrimeUser));
+      setAccount(response?.user?.account || ({} as PrimeAccount));
     })();
   }, []);
 
@@ -64,6 +86,12 @@ const PrimeCatalogContainer = (props: any) => {
     GetTranslation("alm.catalog.header", true)
   )
     ? GetTranslation("alm.catalog.header", true)
+    : "";
+
+  const defaultCatalogDescription = isTranslated(
+    GetTranslation("alm.text.catalog.summary", true)
+  )
+    ? GetTranslation("alm.text.catalog.summary", true)
     : "";
 
   const showingSearchHtml = query && (
@@ -111,7 +139,7 @@ const PrimeCatalogContainer = (props: any) => {
   };
 
   const filtersHtml =
-    catalogAttributes?.showFilters === "true" ? (
+    catalogAttributes?.showFilters === "true" && account ? (
       <div className={filtersCss}>
         <Button
           UNSAFE_className={styles.closeIcon}
@@ -126,6 +154,7 @@ const PrimeCatalogContainer = (props: any) => {
           updateFilters={updateFilters}
           catalogAttributes={catalogAttributes}
           updatePriceFilter={updatePriceFilter}
+          account={account}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -187,15 +216,42 @@ const PrimeCatalogContainer = (props: any) => {
               {!hideSearchInput && searchContainerHTML}
             </div>
 
-            {props.description && (
+            <div className={styles.catalogDescriptionContainer}>
               <div
                 className={styles.catalogDescription}
                 tabIndex={0}
                 data-automationid="catalogDescription"
               >
-                {props.description}
+                {props.description != null
+                  ? props.description
+                  : defaultCatalogDescription}
               </div>
-            )}
+              <div className={styles.sortAndChangeLayoutContainer}>
+                <div>{GetTranslation("alm.picker.sortBy")}</div>
+                <div className={styles.picker} data-automationid="sortType">
+                  {customPicker(sortByDropdown)}
+                </div>
+                <div
+                  className={`${styles.viewButton} ${
+                    view === TILE_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                  data-automationid="trainingsTileView"
+                >
+                  <ClassicGridView />
+                </div>
+                <div
+                  className={`${styles.viewButton} ${
+                    view === LIST_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                  data-automationid="trainingsListView"
+                >
+                  <ViewList />
+                </div>
+              </div>
+            </div>
+
             {catalogAttributes?.showSearch === "true" && showingSearchHtml}
           </div>
           <div
@@ -209,10 +265,15 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={showFiltersOnMobile ? "true" : "false"}
               data-automationid="catalogTrainingsContainer"
             >
+              <PrimeSelectedFiltersList
+                filterState={filterState}
+                updateFilters={updateFilters}
+              />
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />
               ) : (
-                user && (
+                user &&
+                view && (
                   <PrimeTrainingsContainer
                     trainings={trainings}
                     loadMoreTraining={loadMoreTraining}
@@ -222,6 +283,9 @@ const PrimeCatalogContainer = (props: any) => {
                     almDomain={props.almDomain}
                     user={user!}
                     account={user!.account}
+                    view={view}
+                    filterState={filterState}
+                    updateFilters={updateFilters}
                   ></PrimeTrainingsContainer>
                 )
               )}

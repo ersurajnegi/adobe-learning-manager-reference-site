@@ -474,27 +474,15 @@ export const THREE_DOTS_MENU_SVG = () => {
 
 export const CLOSE_SVG = () => {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-      <g
-        id="Smock_Close_18_N_1_"
-        data-name="Smock_Close_18_N (1)"
-        transform="translate(-0.229 -0.229)"
-      >
-        <rect
-          id="Canvas"
-          width="16"
-          height="16"
-          transform="translate(0.229 0.229)"
-          fill="#fff"
-          opacity="0"
-        />
-        <path
-          id="Path_243"
-          data-name="Path 243"
-          d="M12.5,3.332,8.573,7.263,4.643,3.332a.463.463,0,0,0-.655,0l-.655.655a.463.463,0,0,0,0,.655L7.263,8.573,3.332,12.5a.463.463,0,0,0,0,.655l.655.655a.463.463,0,0,0,.655,0L8.573,9.883l3.93,3.931a.463.463,0,0,0,.655,0l.655-.655a.463.463,0,0,0,0-.655L9.883,8.573l3.931-3.93a.463.463,0,0,0,0-.655l-.655-.655a.463.463,0,0,0-.655,0Z"
-          transform="translate(-0.466 -0.466)"
-          fill="#fff"
-        />
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="8"
+      height="8"
+      viewBox="0 0 8 8"
+    >
+      <g id="CrossSize100">
+        <rect id="Frame" width="8" height="8" fill="red" opacity="0" />
+        <path d="M5.2381,4,7.69434,1.544A.87543.87543,0,0,0,6.45654.30566L4.00012,2.76208,1.54346.30566A.87526.87526,0,0,0,.30615,1.544L2.76221,4,.30615,6.45605A.87526.87526,0,0,0,1.54346,7.69434L4.00012,5.23792,6.45654,7.69434a.87543.87543,0,1,0,1.2378-1.23829Z" />
       </g>
     </svg>
   );

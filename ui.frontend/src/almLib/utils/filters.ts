@@ -22,6 +22,7 @@ import {
   updateCitiesFilter,
 } from "../store/actions/catalog/action";
 import { getQueryParamsFromUrl } from "./global";
+import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
     type: "loTypes",
@@ -307,4 +308,14 @@ export const getDefaultFiltersState = () => {
     "price"
   );
   return filtersDefault;
+};
+
+export const getFilterLabel = (value: any, filter: { list: any[] }) => {
+  const item = filter.list.filter((item: any) => item.value === value);
+  return item && item.length
+    ? {
+        labelToShow: GetTranslation(item[0]?.label, true),
+        label: item[0]?.label,
+      }
+    : { label: "", labelToShow: "" };
 };

@@ -20,7 +20,7 @@ export const useLeaderBoard = (
 
   const fetchCurrentUserRank = async () => {
     const url = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId}/leaderboard/myRank`;
-    let response = await RestAdapter.ajax({
+    const response = await RestAdapter.ajax({
       url: url,
       method: "GET",
       headers: headers,
@@ -32,7 +32,7 @@ export const useLeaderBoard = (
   const fetchLeaderBoardResults = async () => {
     const params: QueryParams = {};
     const url = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId}/leaderboard`;
-    let response = await RestAdapter.ajax({
+    const response = await RestAdapter.ajax({
       url: url,
       method: "GET",
       headers: headers,

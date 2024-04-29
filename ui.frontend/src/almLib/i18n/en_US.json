@@ -831,6 +831,6 @@
   "alm.related.learning.programs": "||LEARNING_PATH|| with this training",
   "alm.related.lp.to.take.next": "A curated series of trainings to take up next",
   "alm.lp.leaderboard": "Learning ||LEADERBOARD||",
-  "alm.lo.leaderboard.noActivity": "No activity yet. Keep learning to show up on ||LEADERBOARD||.",
+  "alm.lo.leaderboard.noActivity": "No activity yet. Keep learning to show up on the ||LEADERBOARD||.",
   "alm.leaderboard.text.you": "You"
 }

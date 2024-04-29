@@ -19,7 +19,7 @@ const PrimeLoLeaderBoard: React.FC<{
   );
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
-  const [userState, setUserState] = useState(0);
+  const [learnersDisplay, setLearnersDisplay] = useState("none");
   const [leaderBoardUserList, setLeaderBoardUserList] = useState(
     [] as PrimeUser[]
   );
@@ -30,25 +30,37 @@ const PrimeLoLeaderBoard: React.FC<{
     return isCollapsed ? <ChevronDown size="S" /> : <ChevronUp size="S" />;
   };
 
-  const userInTop = (leaderBoardList: PrimeUser[], currentUser: PrimeUser) => {
-    const userInTop = leaderBoardList.find(
+  const isCurrentUserInExistingList = (
+    leaderBoardList: PrimeUser[],
+    currentUser: PrimeUser
+  ) => {
+    const isUserInExistingList = leaderBoardList.find(
       (user) => user.id === currentUser.id
     );
-    return userInTop;
+    return isUserInExistingList;
+  };
+  const getTopThreeLearners = (leaderBoardList: PrimeUser[]) => {
+    return [...leaderBoardList.slice(0, 3), currentUser];
   };
   useEffect(() => {
     const getLeaderBoardData = () => {
-      if (leaderBoardList.length === 0 || leaderBoardList[0]?.points === 0) {
-        setLeaderBoardUserList([]);
-        setUserState(0);
-      } else {
-        if (userInTop(leaderBoardList, currentUser)) {
-          setUserState(1);
-          setLeaderBoardUserList(leaderBoardList);
-        } else {
-          setUserState(2);
-        }
-      }
+      const isLeaderboardEmpty =
+        leaderBoardList.length === 0 || leaderBoardList[0]?.points === 0;
+      const isCurrentUserInList = isCurrentUserInExistingList(
+        leaderBoardList,
+        currentUser
+      );
+      const learnerActivity = isLeaderboardEmpty
+        ? "none"
+        : isCurrentUserInList
+        ? "allLearners"
+        : "topLearners";
+      const updatedLeaderBoardList = isCurrentUserInList
+        ? leaderBoardList
+        : getTopThreeLearners(leaderBoardList);
+
+      setLearnersDisplay(learnerActivity);
+      setLeaderBoardUserList(updatedLeaderBoardList);
     };
     getLeaderBoardData();
   }, [leaderBoardList, currentUser]);
@@ -65,10 +77,11 @@ const PrimeLoLeaderBoard: React.FC<{
       "alm.lo.leaderboard.noActivity",
       true
     );
-    switch (userState) {
-      case 0:
+    switch (learnersDisplay) {
+      case "none":
         return <div>{showNoActivity}</div>;
-      case 1:
+      case "allLearners":
+      case "topLearners":
         return leaderBoardUserList.map((user, id) => (
           <div key={user.id}>
             <ALMLeaderBoardItem
@@ -89,19 +102,8 @@ const PrimeLoLeaderBoard: React.FC<{
             )}
           </div>
         ));
-      case 2:
-        return (
-          <ALMLeaderBoardItem
-            learnerName={GetTranslation("alm.leaderboard.text.you")}
-            learnerPoints={currentUser?.points}
-            learnerRank={currentUser?.rank}
-            learnerImageUrl={currentUser?.avatarUrl}
-          />
-        );
-      default:
-        return null;
     }
-  }, [userState, leaderBoardUserList, currentUser]);
+  }, [learnersDisplay, leaderBoardUserList, currentUser]);
 
   const getLeaderBoardStats = () => {
     return (
@@ -120,13 +122,13 @@ const PrimeLoLeaderBoard: React.FC<{
       <div className={styles.leaderBoardTextContainer}>
         <div
           className={styles.leaderBoardText}
-          data-automationid={learnerLeaderBoard}
+          data-automationid="leaderboard-text"
         >
           {learnerLeaderBoard}
         </div>
         <button
-          className={styles.chevronButton}
-          data-automationid="chevronExpandOrCollapseButton"
+          className={styles.chevron}
+          data-automationid="toggleShowHide"
           onClick={toggle}
         >
           {getCollapseOrExpandImage()}

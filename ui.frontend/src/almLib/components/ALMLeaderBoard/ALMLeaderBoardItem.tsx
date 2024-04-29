@@ -1,5 +1,6 @@
 import { GetTranslation } from "../../utils/translationService";
 import styles from "./ALMLeaderBoard.module.css";
+import { DEFAULT_USER_AVATAR_SVG } from "../../utils/inline_svg";
 const ALMLeaderBoardItem: React.FC<{
   learnerName: string;
   learnerPoints: number;
@@ -14,15 +15,26 @@ const ALMLeaderBoardItem: React.FC<{
     learnerImageUrl,
     previousRank,
   } = props;
-  const isOldRankHolder = learnerRank !== previousRank;
+  const isExistingRank = learnerRank !== previousRank;
+  const learnerAvatar = (learnerImageUrl: string) => {
+    return (
+      (learnerImageUrl && (
+        <img
+          className={styles.avatarIcon}
+          src={learnerImageUrl}
+          alt={`Avatar of ${learnerName}`}
+        />
+      )) || <div className={styles.avatarIcon}>{DEFAULT_USER_AVATAR_SVG()}</div>
+    );
+  };
   return (
     <div
-      className={styles.leaderboardUser}
+      className={styles.leaderBoardUser}
       data-automationid={`leaderBoardDetailsOf - ${learnerName}`}
     >
-      {isOldRankHolder && (
+      {isExistingRank && (
         <div
-          className={styles.leaderboardUserRank}
+          className={styles.leaderBoardUserRank}
           data-automationid={`Rank of ${learnerName} is ${learnerRank}`}
         >
           {learnerRank}.
@@ -30,21 +42,18 @@ const ALMLeaderBoardItem: React.FC<{
       )}
       <div
         className={
-          isOldRankHolder ? styles.leaderBoardItem : styles.leaderBoardItemOld
+          isExistingRank
+            ? styles.leaderBoardItem
+            : styles.leaderBoardExistingItem
         }
       >
-        <img
-          className={styles.avatarIcon}
-          src={learnerImageUrl}
-          alt={learnerName}
-          data-automationid="learnerImage"
-        />
+        {learnerAvatar(learnerImageUrl)}
 
         <div>
-          <div className={styles.leaderboardUserName}>{learnerName}</div>
+          <div className={styles.leaderBoardUserDetails}>{learnerName}</div>
           <div
-            className={styles.leaderboardUserName}
-            data-automationid="Points of learner"
+            className={styles.leaderBoardUserDetails}
+            data-automationid="Points-earned-by-learner"
           >
             {learnerPoints} {GetTranslation("alm.text.points")}
           </div>

@@ -17,7 +17,7 @@
   justify-content: space-between;
   align-items: center;
 }
-.chevronButton {
+.chevron {
   border: transparent;
   background-color: transparent;
   cursor: pointer;
@@ -26,7 +26,7 @@
   border-bottom: 1px solid var(--prime-color-neutral-3);
   margin: 12px 0;
 }
-.leaderboardUser {
+.leaderBoardUser {
   height: 42px;
   display: flex;
 }
@@ -35,7 +35,7 @@
   height: 20px;
   border-radius: 10px;
 }
-.leaderboardUserRank {
+.leaderBoardUserRank {
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
 }
@@ -43,7 +43,7 @@
   margin-left: 12px;
   display: flex;
 }
-.leaderboardUserName {
+.leaderBoardUserDetails {
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   margin-left: 6px;
@@ -52,7 +52,7 @@
   border-bottom: 1px solid var(--prime-color-neutral-3);
   margin: 12px 0px 12px 20px;
 }
-.leaderBoardItemOld {
+.leaderBoardExistingItem {
   margin-left: 20px;
   display: flex;
 }

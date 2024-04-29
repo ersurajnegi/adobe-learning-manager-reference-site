@@ -12,11 +12,6 @@ governing permissions and limitations under the License.
 
 import styles from "./ALMSocialLearning.module.css";
 import { DEFAULT_USER_AVATAR_SVG } from "../../../utils/inline_svg";
-import {
-  GetAllBoardsPageLink,
-  GetPostsLink,
-  SendLinkEvent,
-} from "../../../utils/widgets/base/EventHandlingBase";
 import SOCIAL_EMPTY_STATE from "../../../assets/images/social_empty_state.svg";
 import {
   CARD_HEIGHT_UPDATED,
@@ -31,12 +26,11 @@ import {
 } from "../../../utils/translationService";
 import {
   GetFormattedDate,
-  handleLinkClick,
 } from "../../../utils/widgets/utils";
 
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
-import { getWidgetConfig } from "../../../utils/global";
+import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { DELETED } from "../../../utils/constants";
 
 const secondsInSevenDays = 604800;
@@ -56,7 +50,7 @@ const ALMSocialLearning: React.FC<{
 
   function onExploreClick() {
     if (!isSocialLinkDisabled()) {
-      SendLinkEvent(`${GetAllBoardsPageLink()}#social/all-boards`);
+      getALMObject().navigateToSocialBoard();
     }
   }
 
@@ -152,12 +146,10 @@ const ALMSocialLearning: React.FC<{
                     style={{
                       pointerEvents: isSocialLinkDisabled() ? "none" : "auto",
                     }}
-                    onClick={(event) =>
-                      handleLinkClick(
-                        event,
-                        `${GetPostsLink()}?boardId=${post.parent.id}&postId=${
-                          post.id
-                        }`
+                    onClick={() =>
+                      getALMObject().navigateToSocialBoard(
+                        post.parent.id,
+                        post.id
                       )
                     }
                     aria-label={GetTranslationsReplaced("text.viewPost", {

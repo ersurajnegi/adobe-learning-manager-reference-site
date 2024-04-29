@@ -48,7 +48,9 @@ const ALMSkillComponent = () => {
   } = useUserSkillInterest();
   const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } =
     useSkills();
-  const [mode, setMode] = useState(VIEW);
+  const urlSearchParams = window.location.hash.split("?")[1];
+  const initialMode = urlSearchParams ? urlSearchParams.split("mode=")[1] : VIEW;
+  const [mode, setMode] = useState(initialMode);
   const [selectedInterest, setSelectedInterest] = useState([] as string[]);
   const [isPrlEnabled, setIsPrlEnabled] = useState(false);
   const [showTabs, setShowTabs] = useState(false);

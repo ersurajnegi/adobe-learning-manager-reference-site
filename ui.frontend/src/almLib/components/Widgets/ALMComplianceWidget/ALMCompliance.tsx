@@ -41,11 +41,10 @@ import {
   GetCertPageLink,
   GetCourseInstancePreviewPageLink,
   GetLPPageLink,
-  GetMyLearningPageLink,
-  SendLinkEvent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
 import {Divider} from "@adobe/react-spectrum";
+import { getALMObject } from "../../../utils/global";
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW=307;
@@ -287,7 +286,7 @@ function sortOverdueList(enrollmentList: PrimeLearningObjectInstanceEnrollment[]
 
 function handleClickOnSessions(enrollment: PrimeLearningObjectInstanceEnrollment) {
   if (!widget?.attributes!.disableLinks) {
-    SendLinkEvent(getLoViewRefLink(enrollment));
+    getALMObject().navigateFromComplianceWidget(enrollment);
   }
 }
 
@@ -505,7 +504,7 @@ function getLoViewRefLink(enrollment: PrimeLearningObjectInstanceEnrollment) {
 
 function loadMyLearningPage() {
   if (!widget?.attributes!.disableLinks) {
-    SendLinkEvent(GetMyLearningPageLink());
+    getALMObject().navigateToMyLearningPage();
   }
 }
 

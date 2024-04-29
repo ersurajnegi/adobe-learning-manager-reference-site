@@ -3,8 +3,7 @@ import { PrimeAccount, PrimeCatalog, PrimeUser } from "../../../models";
 import { GetTileColorFromIndex } from "../../../utils/themes";
 import { Widget } from "../../../utils/widgets/common";
 import styles from "./ALMBrowseCatalog.module.css";
-import { handleLinkClick } from "../../../utils/widgets/utils";
-import { GetCatalogOverviewPageLink } from "../../../utils/widgets/base/EventHandlingBase";
+import { getALMObject } from "../../../utils/global";
 
 const ALMBrowseCatalog: React.FC<{
   widget?: Widget;
@@ -24,10 +23,8 @@ const ALMBrowseCatalog: React.FC<{
       : { backgroundColor: tileColor };
   };
 
-  const cardClickHandler = (event: any) => {
-    handleLinkClick(
-      event,
-      `${GetCatalogOverviewPageLink()}?catalogId=${catalog.id}`
+  const cardClickHandler = () => {
+    getALMObject().navigateToCatalogPage({ selectedListableCatalogIds: catalog.id}
     );
   };
   return (

@@ -666,6 +666,7 @@ const ALMPrimeStrip: React.FC<{
   const getFooterTemplate = useCallback(() => {
     const stripNum = widget.attributes?.stripNum;
     const stipCount = maxStripCount;
+    const config = getALMObject();
     if (
       stripNum &&
       (stripNum == BASE_AOI_STRIP_COUNT || (stripNum == 1 && stipCount == 1)) &&
@@ -681,7 +682,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                onClick={getALMObject().navigateToSkillsPage(VIEW)}
+                onClick={config.navigateToSkillsPage(VIEW)}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.view")}
@@ -690,7 +691,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                onClick={getALMObject().navigateToSkillsPage(EDIT)}
+                onClick={config.navigateToSkillsPage(EDIT)}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.update")}
@@ -732,7 +733,7 @@ const ALMPrimeStrip: React.FC<{
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
                 className={styles.skillLinkReco}
-                onClick={getALMObject().navigateToSkillsPage(VIEW)}
+                onClick={config.navigateToSkillsPage(VIEW)}
               >
                 {GetTranslation("lo.strip.view")}
               </a>
@@ -742,7 +743,7 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 className={styles.skillLinkReco}
-                onClick={getALMObject().navigateToSkillsPage(EDIT)}
+                onClick={config.navigateToSkillsPage(EDIT)}
               >
                 {GetTranslation("lo.strip.update")}
               </a>

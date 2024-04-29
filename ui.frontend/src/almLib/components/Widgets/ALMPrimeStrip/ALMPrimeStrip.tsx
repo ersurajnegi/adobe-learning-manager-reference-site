@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CARD_HEIGHT_UPDATED,
-  CARD_WIDTH_UPDATED,
+  CARD_HEIGHT,
+  CARD_WIDTH,
   CATALOG_CARD_HEIGHT,
+  DEFAULT_MAX_CARDS,
   PrimeEvent,
   Widget,
   WidgetType,
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
-import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   BASE_AOI_STRIP_COUNT,
   IPrimeStripHeading,
@@ -20,7 +20,7 @@ import {
   isSkillInterestViewUpdate,
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
-import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
+
 import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
@@ -37,6 +37,7 @@ import {
   IsFlexibleWidth,
   getALMConfig,
   getWidgetConfig,
+  getWindowObject,
 } from "../../../utils/global";
 import styles from "./ALMPrimeStrip.module.css";
 import { GetTranslation } from "../../../utils/translationService";
@@ -62,8 +63,6 @@ import {
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
-export const CARD_HEIGHT =
-  getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
 
@@ -191,11 +190,9 @@ const ALMPrimeStrip: React.FC<{
     const itemsPerPage = numCardsToConsider * numRows;
 
     const containerWidth =
-      Math.min(
-        GetPrimeWindow().innerWidth,
-        numCardsToConsider * CARD_WIDTH_UPDATED
-      ) + "px";
-    const cardContainerWidth = numCardsToConsider * CARD_WIDTH_UPDATED + "px";
+      Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) +
+      "px";
+    const cardContainerWidth = numCardsToConsider * CARD_WIDTH + "px";
     const containerHeight = numRows * stripMetaInfo.heightPerRow;
     const containerHeightPx =
       containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
@@ -388,7 +385,7 @@ const ALMPrimeStrip: React.FC<{
     (offsetLeftToUse: number): number => {
       //get the page which contains it
       const itemsPerRow = itemsPerPage / numRows;
-      const oneItemWidth = CARD_WIDTH_UPDATED;
+      const oneItemWidth = CARD_WIDTH;
       const numItems = Math.round(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
@@ -406,16 +403,14 @@ const ALMPrimeStrip: React.FC<{
       } else {
         firstVisibleItemPosition_local -= itemsPerPage;
       }
-      if (firstVisibleItemPosition < 0) firstVisibleItemPosition_local = 0;
-      //NEGi: not sure about this
-      // if (firstVisibleItemPosition >= items.length - 1) {
-      //   firstVisibleItemPosition_local = items.length - 1;
-      // }
-      doScroll(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
+      if (firstVisibleItemPosition < 0) {
+        firstVisibleItemPosition_local = 0;
+      }
+      scrollTo(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
     },
     [firstVisibleItemPosition, itemsPerPage, items.length, fetchIfNeeded]
   );
-  const doScroll = useCallback(
+  const scrollTo = useCallback(
     (
       firstVisibleItemPosition: number,
       smoothScrolling: boolean,
@@ -427,7 +422,12 @@ const ALMPrimeStrip: React.FC<{
         itemsPerPage,
         numRows
       );
-      scrollContainer(positionToUse, scrollTime);
+      if (positionToUse != rollContainer.current?.scrollLeft) {
+        rollContainer.current?.scrollTo({
+          left: positionToUse,
+          behavior: "smooth",
+        });
+      }
       setState((prevState) => ({
         ...prevState,
         firstVisibleItemPosition,
@@ -452,28 +452,16 @@ const ALMPrimeStrip: React.FC<{
         smoothScrollingPartialCards = firstVisibleItemPosition % itemsPerRow;
         //console.log("smoothScrollingPartialCards", smoothScrollingPartialCards);
       }
-      return (
-        (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
-        CARD_WIDTH_UPDATED
-      );
+      return (pageIdx * itemsPerRow + smoothScrollingPartialCards) * CARD_WIDTH;
     },
     [itemsPerPage, numRows]
   );
-  const scrollContainer = (positionToUse: number, scrollTime: number) => {
-    if (positionToUse != rollContainer.current?.scrollLeft) {
-      rollContainer.current?.scrollTo({
-        left: positionToUse,
-        behavior: "smooth",
-      });
-    }
-  };
-
   const onScroll = useCallback(
     (event: any) => {
       if (fetchingData) return;
       const { target } = event;
       if (
-        (items.length - (itemsPerPage + 5)) * CARD_WIDTH_UPDATED <
+        (items.length - (itemsPerPage + 5)) * CARD_WIDTH <
         target.scrollLeft
       ) {
         fetchMore();
@@ -491,11 +479,11 @@ const ALMPrimeStrip: React.FC<{
             ? 0
             : getFirstVisibleItemAfterSwipe(scrollLeft);
           //NOTE: THis is to handle HAlf visible cards
-          if (scrollLeft !== firstVisibleItemPosition * CARD_WIDTH_UPDATED) {
+          if (scrollLeft !== firstVisibleItemPosition * CARD_WIDTH) {
             const positionToScroll = getFirstVisibleItemAfterSwipe(
               target.scrollLeft
             );
-            doScroll(positionToScroll, true, ROLL_SCROLL_TIME);
+            scrollTo(positionToScroll, true, ROLL_SCROLL_TIME);
           }
           return {
             ...prevState,

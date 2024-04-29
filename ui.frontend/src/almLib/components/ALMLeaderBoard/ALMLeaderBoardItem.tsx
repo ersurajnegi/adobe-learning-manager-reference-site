@@ -16,9 +16,17 @@ const ALMLeaderBoardItem: React.FC<{
   } = props;
   const isOldRankHolder = learnerRank !== previousRank;
   return (
-    <div className={styles.leaderboardUser}>
+    <div
+      className={styles.leaderboardUser}
+      data-automationid={`leaderBoardDetailsOf - ${learnerName}`}
+    >
       {isOldRankHolder && (
-        <div className={styles.leaderboardUserRank}>{learnerRank}.</div>
+        <div
+          className={styles.leaderboardUserRank}
+          data-automationid={`Rank of ${learnerName} is ${learnerRank}`}
+        >
+          {learnerRank}.
+        </div>
       )}
       <div
         className={
@@ -29,11 +37,15 @@ const ALMLeaderBoardItem: React.FC<{
           className={styles.avatarIcon}
           src={learnerImageUrl}
           alt={learnerName}
+          data-automationid="learnerImage"
         />
 
         <div>
           <div className={styles.leaderboardUserName}>{learnerName}</div>
-          <div className={styles.leaderboardUserName}>
+          <div
+            className={styles.leaderboardUserName}
+            data-automationid="Points of learner"
+          >
             {learnerPoints} {GetTranslation("alm.text.points")}
           </div>
         </div>

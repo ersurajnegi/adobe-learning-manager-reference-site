@@ -2159,7 +2159,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showLeaderBoard = () => {
     const isLp = training.loType === LEARNING_PROGRAM;
-    // const isGamificationEnabled; get this for this training
+    // const isGamificationEnabled; Vaishnavi TODO (API Pending)
     if (!isLp || (isLp && !isEnrolled)) {
       return;
     }

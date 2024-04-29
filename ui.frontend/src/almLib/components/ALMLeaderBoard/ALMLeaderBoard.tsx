@@ -53,6 +53,13 @@ const PrimeLoLeaderBoard: React.FC<{
     getLeaderBoardData();
   }, [leaderBoardList, currentUser]);
 
+  const getLearnerName = (user: PrimeUser) => {
+    if (user.id === currentUser.id) {
+      return GetTranslation("alm.leaderboard.text.you");
+    }
+    return user.name;
+  };
+
   const leaderBoardData = useCallback(() => {
     const showNoActivity = GetTranslation(
       "alm.lo.leaderboard.noActivity",
@@ -65,7 +72,7 @@ const PrimeLoLeaderBoard: React.FC<{
         return leaderBoardUserList.map((user, id) => (
           <div key={user.id}>
             <ALMLeaderBoardItem
-              learnerName={user.name}
+              learnerName={getLearnerName(user)}
               learnerPoints={user.points}
               learnerRank={user.rank}
               learnerImageUrl={user.avatarUrl}

@@ -961,6 +961,8 @@ export interface PrimeUser {
   userUniqueId: string;
   account: PrimeAccount;
   manager: PrimeUser;
+  points: number;
+  rank: number;
 }
 
 export interface PrimeUserBadge {
@@ -1234,6 +1236,8 @@ export interface JsonApiResponse {
   resourceIdentifier: PrimeResourceIdentifier;
   resourceIdentifierList: PrimeResourceIdentifier[];
   links?: JsonApiResponseLinks;
+  leaderBoardUserList: PrimeUser[];
+  leaderBoardUser: PrimeUser;
 }
 
 export interface JsonApiResponseLinks {

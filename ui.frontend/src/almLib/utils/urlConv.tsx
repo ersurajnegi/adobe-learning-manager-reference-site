@@ -1,3 +1,5 @@
+import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION } from "./constants";
+
 const LEARNER_DESKTOP_PARAMS_MAP = {
     "skillLevel": {
         "1" : "beginnerSelected=true",
@@ -32,13 +34,12 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     "searchText":"searchText",
     "skillName": "selectedCategories",
     "cities":"selectedCities",
-    "catalogs":"selectedListableCatalogIds",
-    "selectedGroups": "selectedGroups",
-    "mode": "mode",
-    "allGroupsSelected": "allGroupsSelected",
-    "selectedSortOption": "selectedSortOption"
+    "catalogs": "selectedListableCatalogIds",
+    "selectedRecommendationProducts": "selectedRecommendationProducts",
+    "selectedRecommendationRoles": "selectedRecommendationRoles",
+    "selectedPrlLevels": "selectedPrlLevels",
+    "selectedGroups": "selectedGroups"
 
-  
 } as any;
 
 const REACT_PARAMS_MAP ={
@@ -72,19 +73,47 @@ const REACT_PARAMS_MAP ={
         "7201-3600000" : "longDurationSelected",
     },
     "selectedTags" : "tagName",
-    "searchText":"searchText",
     "selectedCategories": "skillName",
     "selectedCities" : "cities",
     "selectedListableCatalogIds": "catalogs",
-    "selectedGroups": "selectedGroups",
-    "mode": "mode",
-    "allGroupsSelected": "allGroupsSelected",
-    "selectedSortOption": "selectedSortOption"
-
+    "selectedRecommendationProducts": "selectedRecommendationProducts",
+    "selectedRecommendationRoles": "selectedRecommendationRoles",
+    "selectedPrlLevels": "selectedPrlLevels",
+    "selectedGroups": "selectedGroups"
 } as any;
 
-const dynamicFilters = ['tagName', 'skillName', 'cities', 'catalogs', "selectedGroups", "allGroupsSelected", "selectedSortOption"];
-const dynamicSelectedFilters = ["selectedTags", "selectedCategories", "selectedCities", "selectedListableCatalogIds", "selectedGroups", "allGroupsSelected", "selectedSortOption"];
+const LEARNER_DESKTOP_PARAMS = [
+  "searchText",
+  "snippetType",
+  "searchText",
+  "snippetType",
+  "selectedSortOption",
+  "allGroupsSelected",
+  "mode",
+  "myLearning",
+];
+
+const REACT_DYNAMIC_FILTERS = [
+  "tagName",
+  "skillName",
+  "cities",
+  "catalogs",
+  "selectedRecommendationProducts",
+  "selectedRecommendationRoles",
+  "selectedPrlLevels",
+  "selectedGroups",
+];
+
+const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
+  "selectedTags",
+  "selectedCategories",
+  "selectedCities",
+  "selectedListableCatalogIds",
+  "selectedRecommendationProducts",
+  "selectedRecommendationRoles",
+  "selectedPrlLevels",
+  "selectedGroups",
+];
 const EMPTY_STR = "";
 
 function formatString (str: string){
@@ -118,13 +147,13 @@ export function convertToLearnerDesktopParams(){
     let learnerDesktopQueryParams = EMPTY_STR;
     for (const key in dataMap) {
         const currentParam = formatParam(key);
-        if (dynamicFilters.indexOf(currentParam) > -1) {
-            const paramValue = []
+        if (REACT_DYNAMIC_FILTERS.indexOf(currentParam) > -1) {
+            const paramValue = [];
             for (const value of dataMap[key]) {
                 paramValue.push("\"" + value.toString() + "\"");
             }
             learnerDesktopQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
-        } else if (currentParam === "searchText" || currentParam === "snippetType") {
+        } else if (LEARNER_DESKTOP_PARAMS.indexOf(currentParam) > -1) {
             learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
         } else {
             for (const value of dataMap[key]) {
@@ -147,10 +176,13 @@ export function convertToReactParams( params : any){
     const keys = Object.keys(params);
     const dataMap = {} as any;
     for (const key of keys) {
-        if (dynamicSelectedFilters.indexOf(key) > -1) {
+        if (LEARNER_DESKTOP_DYNAMIC_FITLERS.indexOf(key) > -1) {
             dataMap[REACT_PARAMS_MAP[key]] = formatString(params[key]);
-        } else if (key === "searchText") {
+        } else if (LEARNER_DESKTOP_PARAMS.indexOf(key) > -1) {
             dataMap[key] = params[key].toString();
+            if (key === SELECTED_SORT_OPTION && dataMap[key] === "") {
+              dataMap[key] = CATALOG_DEFAULT_SORT;
+            }
         } else {
             const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];
             if (reactQueryParam !== undefined) {

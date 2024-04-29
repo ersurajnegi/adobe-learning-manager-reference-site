@@ -1,10 +1,8 @@
-import { PrimeUser } from '../../../models';
-import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMUser, getWindowObject } from '../../global';
+import { MODE } from '../../constants';
+import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
 import {
-  GetPrimeHostName,
-  GetPrimeAuth,
   GetPrimeWindow,
 } from '../windowWrapper';
 
@@ -114,17 +112,72 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
 
     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
 
-    //send to parent window
-    if (ShouldEmitEventLinks()) {
-      SendMessageToParent(
-        { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
-        GetPrimeEmitEventLinks()
+    const link = interpolatedPath.split("#/")[1];
+    const linkType = refLink_lxpv.split("?")[0];
+    
+    const catalogPathLinks = [
+      "primelink:homePageLink",
+      "primelink:catalogPageLink",
+      "primelink:catalogPrlPageLink",
+      "primelink:catalogOverviewPageLink",
+      "primelink:catalogGroupFilterLink",
+      "primelink:catalogAllGroupFilterLink",
+      "primelink:myLearningPageLink"
+    ];
+
+    const loOverviewPageLinks = [
+      "primelink:coursePageLink",
+      "primelink:certPageLink",
+      "primelink:lpPageLink",
+    ];
+
+    const loInstancePageLinks = [
+      "primelink:ciPageLink",
+      "primelink:lpiPageLink",
+    ];
+    
+    const socialLinks = [
+      "primelink:allboardsPageLink",
+      "primelink:postsLink"
+    ]
+
+    const skillPageLink = "primelink:skillsPageLink";
+    const leaderBoardPageLink = "primelink:leaderboardPageLink";
+    const badgePageLink = 'primelink:badgesPageLink';
+
+    const config = getALMObject();
+    if (catalogPathLinks.indexOf(linkType) > -1) {
+      const paramsArr =
+        link.indexOf("?") > -1 ? link.split("?")[1].split("&") : [];
+      const paramObj = {} as any;
+      (paramsArr as any).forEach((param: string) => {
+        const keyValue = param.split("=");
+        paramObj[keyValue[0]] = keyValue[1];
+      });
+      config.navigateToCatalogPage(paramObj);
+    } else if (skillPageLink.indexOf(linkType) > -1) {
+      const mode = link.split(`${MODE}=`)[1];
+      config.navigateToSkillsPage(mode);
+    } else if (leaderBoardPageLink.indexOf(linkType) > -1) {
+      config.navigateToLeaderboardPage();
+    } else if (badgePageLink.indexOf(linkType) > -1) {
+      config.navigateToBadgesPage();
+    } else if (socialLinks.indexOf(linkType) > -1) {
+      config.navigateToSocial(
+        linkType === "primelink:postsLink"
+          ? link.replace("social", "")
+          : "/all-boards"
       );
+    } else if (loOverviewPageLinks.indexOf(linkType) > -1) {
+      const loDetails = link.split("/");
+      config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);
+    } else if (loInstancePageLinks.indexOf(linkType) > -1) {
+      const loDetails = link.split("/");
+      const loType =
+        loDetails[0] === "courseInstance" ? "course" : "learningProgram";
+      config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
     }
-    // else {
-    //   //NEGI: Handle redirections here.
-    //   window.location.href = GetPrimeHostName() + interpolatedPath;
-    // }
+    //to-do: add preview links 
   }
 }
 export function SendMessageToParent(msg: any, target: string) {

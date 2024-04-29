@@ -5,12 +5,12 @@ import {
 import { EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
 import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
-import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink } from './base/EventHandlingBase';
+import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
 import { IsFlexibleWidth, getWidgetConfig } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
-import { CATALOG_PATH, CPENEW, MODE, SKILL_PATH } from '../constants';
+import { CPENEW } from '../constants';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -877,19 +877,7 @@ export async function ApplyInjectables(
 export const handleLinkClick = (event: any, link?: string) => {
   event && event.stopPropagation();
   if (link) {
-    const config = getALMObject();
-    if (link.indexOf(CATALOG_PATH) > -1) {
-      const paramsArr = link.indexOf("?") > -1 ? link.split("?")[1].split("&") : [];
-      const paramObj = {} as any;
-      (paramsArr as any).forEach((param: string) => {
-        const keyValue = param.split("=");
-        paramObj[keyValue[0]] = keyValue[1];
-      });
-      config.navigateToCatalogPage(paramObj)
-    } else if (link.indexOf(SKILL_PATH) > -1) {
-      const mode = link.split(`${MODE}=`)[1]
-      config.navigateToSkillsPage(mode);
-    }
+    SendLinkEvent(link);
   }
 }
 

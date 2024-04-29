@@ -22,6 +22,7 @@ import { InitThemeData } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
+  ALM_LEARNER_UPDATE_URL,
   AUTUMN_THEME,
   CARD_VIEW,
   CARNIVAL_THEME,
@@ -34,6 +35,7 @@ import {
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
+import { getActiveInstances } from "./catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -158,6 +160,11 @@ export interface ALM {
   navigateToBadgesPage: Function;
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
+  navigateFromComplianceWidget: Function;
+  navigateToSocialBoard: Function;
+  navigateToMyLearningPage: Function;
+  navigateToLeaderboardPage: Function;
+  navigateToSkillsPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -319,7 +326,7 @@ export function updateURLParams(params: any) {
       data: convertToLearnerDesktopParams(),
       origin: window.origin,
       href: newurl,
-      type: "ALM_LEARNER",
+      type: ALM_LEARNER_UPDATE_URL,
     },
     "*"
   );
@@ -572,4 +579,13 @@ export function getTrimmedText(text: string, lengthToShow: number) {
     return text.substring(0, lengthToShow) + "...";
   }
   return text;
+}
+
+export function navigateToLo(training: PrimeLearningObject) {
+  const activeInstances = getActiveInstances(training);
+  if (!activeInstances || activeInstances?.length === 1) {
+    getALMObject().navigateToTrainingOverviewPage(training.id);
+  } else {
+    getALMObject().navigateToInstancePage(training.id);
+  }
 }

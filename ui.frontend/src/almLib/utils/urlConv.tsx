@@ -33,7 +33,10 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     "skillName": "selectedCategories",
     "cities":"selectedCities",
     "catalogs":"selectedListableCatalogIds",
-   
+    "selectedGroups": "selectedGroups",
+    "mode": "mode",
+    "allGroupsSelected": "allGroupsSelected",
+    "selectedSortOption": "selectedSortOption"
 
   
 } as any;
@@ -72,11 +75,16 @@ const REACT_PARAMS_MAP ={
     "searchText":"searchText",
     "selectedCategories": "skillName",
     "selectedCities" : "cities",
-    "selectedListableCatalogIds":"catalogs"
+    "selectedListableCatalogIds": "catalogs",
+    "selectedGroups": "selectedGroups",
+    "mode": "mode",
+    "allGroupsSelected": "allGroupsSelected",
+    "selectedSortOption": "selectedSortOption"
+
 } as any;
 
-const dynamicFilters = ["tagName", "skillName", "cities", "catalogs"];
-const dynamicSelectedFilters = ["selectedTags", "selectedCategories", "selectedCities", "selectedListableCatalogIds"];
+const dynamicFilters = ['tagName', 'skillName', 'cities', 'catalogs', "selectedGroups", "allGroupsSelected", "selectedSortOption"];
+const dynamicSelectedFilters = ["selectedTags", "selectedCategories", "selectedCities", "selectedListableCatalogIds", "selectedGroups", "allGroupsSelected", "selectedSortOption"];
 const EMPTY_STR = "";
 
 function formatString (str: string){

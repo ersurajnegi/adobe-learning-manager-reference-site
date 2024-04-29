@@ -16,7 +16,7 @@ import {
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
-import { ENGLISH_LOCALE } from "../utils/constants";
+import { ALM_LEARNER_ADD_TO_SEARCH, ENGLISH_LOCALE } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
@@ -85,7 +85,7 @@ class ALMCustomHooks implements ICustomHooks {
     });
     const parsedResponse = JsonApiParse(response);
     if (searchText && parsedResponse.learningObjectList.length > 0) {
-      sendEvent("ALM_LEARNER_ADD_TO_SEARCH", searchText);
+      sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
     }
     return {
       trainings: parsedResponse.learningObjectList || [],

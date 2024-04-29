@@ -1,12 +1,11 @@
 import {
-  GetPrimeWindow,
   GetPrimeObj,
 } from './windowWrapper';
-import { EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH_UPDATED } from './common';
+import { EmptyPromise, Attributes, Widget, WidgetType, WIDGET_REF_TO_TYPE, AOI_VIEW_TYPE_INDIVIDUAL, AOI_STRIP, ExternalConfig, IThemeData, CARD_WIDTH, DEFAULT_MAX_CARDS } from './common';
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
-import { DEFAULT_MAX_CARDS } from './base/PrimeComponentBase';
+
 import { GetAllCatalogGroupFilterLink, GetCatalogPageLink, GetMyLearningPageLink, GetSkillsPageLink, SendLinkEvent } from './base/EventHandlingBase';
-import { IsFlexibleWidth, getWidgetConfig } from '../global';
+import { IsFlexibleWidth, getWidgetConfig, getWindowObject } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
@@ -494,8 +493,7 @@ export function GetTrimmedValues(elements: string) {
 
 export async function setNativeExtensionToken(configObj: any) {
   if (configObj?.auth?.csrfToken && configObj?.auth?.nativeExtensionToken) {
-    GetPrimeWindow().nativeExtensionToken = configObj.auth.nativeExtensionToken;
-    console.log('Native Extension Token Set : ', GetPrimeWindow().nativeExtensionToken);
+    getWindowObject().nativeExtensionToken = configObj.auth.nativeExtensionToken;
   }
 }
 
@@ -673,19 +671,17 @@ export function getHeading(widget: Widget, account: PrimeAccount, query?: string
 const MIN_LEFT_RIGHT_BOX_PADDING = 5;
 const topRowPadding = 30;
 
-// export const CARD_WIDTH_UPDATED = 300; //TODO:r 300 is the hack
 export const LEFT_RIGHT_PADDING = 5;
 export const DEFAULT_WIDGET_PROP = 'widget';
 export function getCurrentWindowWidth() {
-  let innerWidth = GetPrimeWindow().innerWidth;
+  let innerWidth = getWindowObject().innerWidth;
   let availableWidth = innerWidth - 2 * MIN_LEFT_RIGHT_BOX_PADDING;
-  // const availableWidth = GetPrimeWindow().innerWidth;
-  if (availableWidth < CARD_WIDTH_UPDATED + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {
+  if (availableWidth < CARD_WIDTH + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {
     const cardsToShowWhenSizeIsTooSmall = DEFAULT_MAX_CARDS;
-    availableWidth = cardsToShowWhenSizeIsTooSmall * CARD_WIDTH_UPDATED;
+    availableWidth = cardsToShowWhenSizeIsTooSmall * CARD_WIDTH;
     innerWidth = availableWidth + 2 * MIN_LEFT_RIGHT_BOX_PADDING;
   }
-  let maxCardsPossiblePerRow = Math.floor(availableWidth / CARD_WIDTH_UPDATED);
+  let maxCardsPossiblePerRow = Math.floor(availableWidth / CARD_WIDTH);
 
   if (maxCardsPossiblePerRow > DEFAULT_MAX_CARDS) {
     maxCardsPossiblePerRow = DEFAULT_MAX_CARDS;
@@ -698,13 +694,13 @@ export function getCurrentWindowWidth() {
     parentContainerWidth = '100%';
     isMobile = true;
   } else if (availableWidth < 950) {
-    parentContainerWidth = `${CARD_WIDTH_UPDATED * 2}px`;
+    parentContainerWidth = `${CARD_WIDTH * 2}px`;
   } else if (availableWidth < 1250) {
-    parentContainerWidth = `${CARD_WIDTH_UPDATED * 3}px`;
+    parentContainerWidth = `${CARD_WIDTH * 3}px`;
   } else if (availableWidth < 1550) {
-    parentContainerWidth = `${CARD_WIDTH_UPDATED * 4}px`;
+    parentContainerWidth = `${CARD_WIDTH * 4}px`;
   } else if (availableWidth > 1550) {
-    parentContainerWidth = `${CARD_WIDTH_UPDATED * 5}px`;
+    parentContainerWidth = `${CARD_WIDTH * 5}px`;
   }
 
   return {
@@ -753,11 +749,11 @@ export function setWidgetAttributesForMobileView(widget: Widget): void {
   widget.layoutAttributes.cardsToShow = 1;
   widget.layoutAttributes.width = "100%";
   widget.layoutAttributes.isFullRow = true;
-  widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
+  widget.layoutAttributes.widthInNumber = CARD_WIDTH;
   //Other widgets will hundred percent width
   if ([WIDGET_REF_MAP_NAME.CALENDAR, WIDGET_REF_MAP_NAME.COMPLAINCE, WIDGET_REF_MAP_NAME.LEADERBOARD, WIDGET_REF_MAP_NAME.SOCIAL].includes(widget.widgetRef)) {
-    widget.layoutAttributes.width = `${CARD_WIDTH_UPDATED}px`;
-    widget.layoutAttributes.widthInNumber = CARD_WIDTH_UPDATED;
+    widget.layoutAttributes.width = `${CARD_WIDTH}px`;
+    widget.layoutAttributes.widthInNumber = CARD_WIDTH;
     widget.layoutAttributes.isFullRow = false;
   }
 }
@@ -769,7 +765,7 @@ export function setWidgetAttributes(
 ): void {
   widget.layoutAttributes = widget.layoutAttributes || {};
   widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
-  const width = CARD_WIDTH_UPDATED * widget.layoutAttributes.cardsToShow;
+  const width = CARD_WIDTH * widget.layoutAttributes.cardsToShow;
   widget.layoutAttributes.width = `${width}px`;
   widget.layoutAttributes.widthInNumber = width;
 
@@ -779,7 +775,7 @@ export function setWidgetAttributes(
   if (isMyLearningFullRowWidget) {
     const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
     widget.layoutAttributes.cardsToShow = numberCount || 1;
-    const width = CARD_WIDTH_UPDATED * numberCount;
+    const width = CARD_WIDTH * numberCount;
     widget.layoutAttributes.width = `${width}px`;
     widget.layoutAttributes.widthInNumber = width;
     widget.layoutAttributes.isFullRow = false;

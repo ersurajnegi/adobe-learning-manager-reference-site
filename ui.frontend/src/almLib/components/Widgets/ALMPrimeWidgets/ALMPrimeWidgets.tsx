@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 import { SetStateAction, useCallback, useEffect, useState } from "react";
 import styles from "./ALMPrimeWidgets.module.css";
-import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   Widget,
   Dimensions,
@@ -33,6 +32,7 @@ import {
   getALMConfig,
   getALMUser,
   getWidgetConfig,
+  getWindowObject,
   setHomePageLayoutConfig,
 } from "../../../utils/global";
 import { PrimeAccount, PrimeUser } from "../../../models";
@@ -72,7 +72,7 @@ const ALMPrimeWidgets: React.FC<{
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
       configureWidgets_lxpv();
-      GetPrimeWindow().addEventListener(
+      getWindowObject().addEventListener(
         "resize",
         debounce(() => {
           console.log("resize called");

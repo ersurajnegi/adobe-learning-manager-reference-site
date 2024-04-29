@@ -16,7 +16,17 @@ import styles from "./ALMCompliance.module.css";
 
 import {GetFixedHeightDimensionRequirements} from '../../../utils/widgets/base/WidgetCEHelperBase';
 
-import {ALL_DEADLINES, CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, DOUBLE_CARD_WIDTH_EXCLUDING_PADDING, ONTRACK, OVERDUE, UPCOMING, Widget, WIDGET_HEIGHT} from '../../../utils/widgets/common';
+import {
+  ALL_DEADLINES,
+  CARD_HEIGHT,
+  CARD_WIDTH_EXCLUDING_PADDING,
+  DOUBLE_CARD_WIDTH_EXCLUDING_PADDING,
+  ONTRACK,
+  OVERDUE,
+  UPCOMING,
+  Widget,
+  WIDGET_HEIGHT,
+} from "../../../utils/widgets/common";
 
 import {
   PrimeLearningObjectInstanceEnrollment,
@@ -90,7 +100,7 @@ function isSingleCompliance(){
 //Compliance detial view template
 const [detailViewTemplate,setDetailViewTemplate]=useState<JSX.Element[]>([]);
 const totalWidgetWidth = isSingleCompliance() ? CARD_WIDTH_EXCLUDING_PADDING:DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
-const cardHeight = CARD_HEIGHT_UPDATED;
+const cardHeight = CARD_HEIGHT;
 
 useEffect(() => {
   // connected callback

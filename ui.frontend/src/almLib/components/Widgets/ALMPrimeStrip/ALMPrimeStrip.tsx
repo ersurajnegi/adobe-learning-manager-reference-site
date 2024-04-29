@@ -490,6 +490,13 @@ const ALMPrimeStrip: React.FC<{
           const firstVisibleItemPosition = disableLeftNavIcon
             ? 0
             : getFirstVisibleItemAfterSwipe(scrollLeft);
+          //NOTE: THis is to handle HAlf visible cards
+          if (scrollLeft !== firstVisibleItemPosition * CARD_WIDTH_UPDATED) {
+            const positionToScroll = getFirstVisibleItemAfterSwipe(
+              target.scrollLeft
+            );
+            doScroll(positionToScroll, true, ROLL_SCROLL_TIME);
+          }
           return {
             ...prevState,
             disableRightNavIcon,
@@ -630,35 +637,34 @@ const ALMPrimeStrip: React.FC<{
   };
 
   const getNavIcons = () => {
-    const canScrollRight = isRightNavIconDisabled();
-    const canScrollLeft = isLeftNavIconDisabled();
+    const rightNavIconDisabled = isRightNavIconDisabled();
+    const leftNavIconDisabled = isLeftNavIconDisabled();
+    if (rightNavIconDisabled && leftNavIconDisabled) return null;
     return (
-      <>
-        <div>
-          <button
-            id={leftArrowId}
-            data-automationid={leftArrowId}
-            disabled={canScrollLeft}
-            aria-label={GetTranslation("text.leftNavigation")}
-            aria-disabled={canScrollLeft}
-            onClick={() => rollAPage(false)}
-            className={`${styles.navIcon} ${styles.left}`}
-          >
-            {LEFT_ARROW_SVG()}
-          </button>
-          <button
-            id={rightArrowId}
-            data-automationid={rightArrowId}
-            disabled={canScrollRight}
-            aria-label={GetTranslation("text.rightNavigation")}
-            aria-disabled={canScrollRight}
-            onClick={() => rollAPage(true)}
-            className={`${styles.navIcon}`}
-          >
-            {LEFT_ARROW_SVG()}
-          </button>
-        </div>
-      </>
+      <div>
+        <button
+          id={leftArrowId}
+          data-automationid={leftArrowId}
+          disabled={leftNavIconDisabled}
+          aria-label={GetTranslation("text.leftNavigation")}
+          aria-disabled={leftNavIconDisabled}
+          onClick={() => rollAPage(false)}
+          className={`${styles.navIcon} ${styles.left}`}
+        >
+          {LEFT_ARROW_SVG()}
+        </button>
+        <button
+          id={rightArrowId}
+          data-automationid={rightArrowId}
+          disabled={rightNavIconDisabled}
+          aria-label={GetTranslation("text.rightNavigation")}
+          aria-disabled={rightNavIconDisabled}
+          onClick={() => rollAPage(true)}
+          className={`${styles.navIcon}`}
+        >
+          {LEFT_ARROW_SVG()}
+        </button>
+      </div>
     );
   };
 

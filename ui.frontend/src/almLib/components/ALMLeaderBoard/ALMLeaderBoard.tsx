@@ -112,7 +112,7 @@ const PrimeLoLeaderBoard: React.FC<{
               learnerPoints={user.points}
               learnerRank={user.rank}
               learnerImageUrl={user.avatarUrl}
-              previousRank={
+              previousLearnerRank={
                 index > 0 ? leaderBoardUserList[index - 1].rank : null
               }
             />

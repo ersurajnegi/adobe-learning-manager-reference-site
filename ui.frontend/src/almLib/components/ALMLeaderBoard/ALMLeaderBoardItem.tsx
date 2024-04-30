@@ -6,16 +6,16 @@ const ALMLeaderBoardItem: React.FC<{
   learnerPoints: number;
   learnerRank: number;
   learnerImageUrl: string;
-  previousRank?: number | null;
+  previousLearnerRank?: number | null;
 }> = (props) => {
   const {
     learnerName,
     learnerPoints,
     learnerRank,
     learnerImageUrl,
-    previousRank,
+    previousLearnerRank,
   } = props;
-  const isExistingRank = learnerRank !== previousRank;
+  const isExistingRank = learnerRank !== previousLearnerRank;
   const learnerAvatar = (learnerImageUrl: string) => {
     return (
       (learnerImageUrl && (

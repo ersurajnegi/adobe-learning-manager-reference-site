@@ -12,7 +12,8 @@ import { get } from "http";
 
 export const useLeaderBoard = (
   training: PrimeLearningObject,
-  trainingInstanceId: PrimeLearningObjectInstance
+  trainingInstanceId: PrimeLearningObjectInstance,
+  showLeaderBoard: boolean
 ) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const headers = { "content-type": "application/json" };
@@ -23,8 +24,10 @@ export const useLeaderBoard = (
   );
   const url = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId.id}`;
   useEffect(() => {
-    fetchLeaderBoardResults();
-    fetchCurrentUserRank();
+    if (showLeaderBoard) {
+      fetchLeaderBoardResults();
+      fetchCurrentUserRank();
+    }
   }, []);
 
   const getResponse = async (url: string) => {

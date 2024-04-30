@@ -1845,7 +1845,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               data-automationid={skill.name}
             >
               {skill.name} -{" "}
-              <span className={styles.skillslevel}>
+              <span className={styles.skillLevel}>
                 {skill.levelName}{" "}
                 {formatMessage(
                   { id: "alm.training.skill.credits" },
@@ -2158,15 +2158,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showLeaderBoard = () => {
-    const isLp = training.loType === LEARNING_PROGRAM;
-    // const isGamificationEnabled; Vaishnavi TODO (API Pending)
-    if (!isLp || (isLp && !isEnrolled)) {
-      return;
-    }
     return (
       <PrimeLoLeaderBoard
         training={training}
-        trainingInstanceId={trainingInstance.id}
+        trainingInstanceId={trainingInstance}
       />
     );
   };

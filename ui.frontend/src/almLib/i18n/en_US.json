@@ -832,5 +832,12 @@
   "alm.related.lp.to.take.next": "A curated series of trainings to take up next",
   "alm.lp.leaderboard": "Learning ||LEADERBOARD||",
   "alm.lo.leaderboard.noActivity": "No activity yet. Keep learning to show up on the ||LEADERBOARD||.",
-  "alm.leaderboard.text.you": "You"
+  "alm.leaderboard.text.you": "You",
+  "alm.leaderboard.rules": "Rules",
+  "lpi.earlyCompletion.title": "Early Completion",
+  "lpi.betterResults.title": "Better Results",
+  "lpi.additionalLearning.title": "Additional Learning",
+  "lpi.earlyCompletion.text": "First ${count} |||LEARNER||| to complete each ||COURSE|| get ${points} points",
+  "lpi.betterResults.text": "Assessment score of ${count} and above gets ${points} points",
+  "lpi.additionalLearning.text": "Launching/completion of additional learning like |||JOB_AID|||, Resources gets ${points} points"
 }

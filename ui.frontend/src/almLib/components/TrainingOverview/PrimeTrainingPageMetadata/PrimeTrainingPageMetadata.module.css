@@ -257,7 +257,7 @@ governing permissions and limitations under the License.
 .paddingSeperatorForBorderContainer {
   margin-top: 48px;
 }
-.skillslevel {
+.skillLevel {
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
   font-weight: var(--prime-font-weight-400);

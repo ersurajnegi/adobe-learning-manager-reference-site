@@ -30,12 +30,12 @@ const ALMLeaderBoardItem: React.FC<{
   return (
     <div
       className={styles.leaderBoardUser}
-      data-automationid={`leaderBoardDetailsOf - ${learnerName}`}
+      data-automationid={`leaderBoardDetailsOf-${learnerName}`}
     >
       {isExistingRank && (
         <div
           className={styles.leaderBoardUserRank}
-          data-automationid={`Rank of ${learnerName} is ${learnerRank}`}
+          data-automationid={`Rank of ${learnerName}`}
         >
           {learnerRank}.
         </div>
@@ -53,7 +53,7 @@ const ALMLeaderBoardItem: React.FC<{
           <div className={styles.leaderBoardUserDetails}>{learnerName}</div>
           <div
             className={styles.leaderBoardUserDetails}
-            data-automationid="Points-earned-by-learner"
+            data-automationid={`Points-earned-by-${learnerName}`}
           >
             {learnerPoints} {GetTranslation("alm.text.points")}
           </div>

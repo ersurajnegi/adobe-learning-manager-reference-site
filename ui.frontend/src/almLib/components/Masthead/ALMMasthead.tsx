@@ -41,6 +41,8 @@ type Dimensions = {
   height?: string;
 };
 
+const IMAGE = "IMAGE";
+const VIDEO = "VIDEO";
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements } = useMasthead();
@@ -60,9 +62,9 @@ const ALMMasthead = (props: any) => {
   let leftArrowDisabled = false;
   let hideDots = false;
   const resourceTemplate = "banner_${locale}.png";
-  const defaultMashHead: MastHeadData = {
+  const defaultMastHead: MastHeadData = {
     contentUrl: GetManifestResourcePath(resourceTemplate)!,
-    contentType: "IMAGE",
+    contentType: IMAGE,
     contentSources: [],
   };
 
@@ -76,7 +78,7 @@ const ALMMasthead = (props: any) => {
       case "medium":
         height = "273px";
         break;
-      case "newLearnerApp":
+      case "moderate":
         height = "240px";
         break;
     }
@@ -104,11 +106,10 @@ const ALMMasthead = (props: any) => {
     let mastHeads = [];
     for (let i = 0; i < announcements.length; i++) {
       let actionUrl = announcements[i].actionUrl;
-      if (actionUrl) {
-        if (!IsAnyUrl(actionUrl)) {
-          actionUrl = "http://" + actionUrl;
-        }
+      if (actionUrl && !IsAnyUrl(actionUrl)) {
+        actionUrl = `http://${actionUrl}`;
       }
+
       const contentMetaData = getPreferredLocalizedMetadata(
         announcements[i].contentMetaData,
         locale
@@ -126,12 +127,12 @@ const ALMMasthead = (props: any) => {
     mastHeads.forEach((mastHead, index) => {
       const contentType = mastHead.contentType;
       const value = `${contentType}-${index}`;
-      contentType === "VIDEO"
+      contentType === VIDEO
         ? newVideoMap.set(index, value)
         : newImageMap.set(index, value);
     });
     if (mastHeads.length === 0) {
-      mastHeads.push(defaultMashHead);
+      mastHeads.push(defaultMastHead);
     }
     setVideoMap(newVideoMap);
     if (newVideoMap.size > 0) {
@@ -147,11 +148,9 @@ const ALMMasthead = (props: any) => {
   };
 
   const getMastHeads = async () => {
-    if (mastHeads?.length) {
-      setMastHeadDimensions(getMastHeadDimensions("medium"));
-    } else {
-      setMastHeadDimensions(getMastHeadDimensions("newLearnerApp"));
-    }
+    setMastHeadDimensions(
+      getMastHeadDimensions(mastHeads?.length ? "medium" : "moderate")
+    );
     // const resourceTemplate = "banner_${locale}.png";
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
@@ -164,7 +163,7 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
       mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
-      mastHeadForCurrentLocale.contentType = "IMAGE";
+      mastHeadForCurrentLocale.contentType = IMAGE;
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
     const mastHeadsRes = await getMastHeadArray();
@@ -523,6 +522,16 @@ const ALMMasthead = (props: any) => {
     );
   };
 
+  const isValidHttpsUrl = (url: string): boolean => {
+    try {
+      const parsedUrl = new URL(url);
+      return parsedUrl.protocol === "https:";
+    } catch (ex) {
+      console.log("Exception while validating URL:", ex);
+      return false;
+    }
+  };
+
   const getMastHeadVideo = (mastHead: any, id: any) => {
     return (
       <li aria-roledescription="slide" key={id}>
@@ -544,26 +553,19 @@ const ALMMasthead = (props: any) => {
             {mastHead.contentSources?.map(
               (contentSource: any, index: number) => {
                 const urlStr = contentSource["src"];
-                if (urlStr) {
-                  try {
-                    const url = new URL(urlStr);
-                    if (url.protocol === "https:") {
-                      return (
-                        <source
-                          key={index}
-                          src={`${url}`}
-                          type={contentSource["type"]}
-                        />
-                      );
-                    }
-                  } catch (ex) {
-                    console.log("Exception while loading masthead video:", ex);
-                  }
+                if (urlStr && isValidHttpsUrl(urlStr)) {
+                  return (
+                    <source
+                      key={index}
+                      src={urlStr}
+                      type={contentSource["type"]}
+                    />
+                  );
                 }
                 return null; // Return null for the case where no <source> element is rendered
               }
             )}
-          </video>{" "}
+          </video>
         </div>
       </li>
     );
@@ -588,9 +590,39 @@ const ALMMasthead = (props: any) => {
             loading="eager"
             id={id}
             data-automationid={`mastheadImg-${imageName}`}
-          />{" "}
+          />
         </div>
       </li>
+    );
+  };
+
+  const renderArrowButton = (direction: "left" | "right"): JSX.Element => {
+    const id = direction === "left" ? "rotateLeft" : "rotateRight";
+    const disabled =
+      direction === "left" ? leftArrowDisabled : rightArrowDisabled;
+    const tabIndex = disabled ? -1 : 0;
+    const onClick = () => swipe(direction === "left" ? "right" : "left");
+    const ariaLabelId =
+      direction === "left" ? "alm.text.previousSlide" : "alm.text.nextSlide";
+    const icon = direction === "left" ? <ChevronLeft /> : <ChevronRight />;
+
+    return (
+      <button
+        id={id}
+        disabled={disabled}
+        tabIndex={tabIndex}
+        className={
+          disabled
+            ? styles.primeMastheadNavIconDisabled
+            : styles.primeMastheadIcon
+        }
+        aria-label={formatMessage({
+          id: ariaLabelId,
+        })}
+        onClick={onClick}
+      >
+        {icon}
+      </button>
     );
   };
 
@@ -642,7 +674,7 @@ const ALMMasthead = (props: any) => {
                   const contentUrl = mastHead.contentUrl || "";
                   let imageName = "";
 
-                  if (mastHead.contentType === "IMAGE") {
+                  if (mastHead.contentType === IMAGE) {
                     const contentUrlSplitted = contentUrl?.split("/") || [];
                     if (contentUrlSplitted.length > 0) {
                       imageName =
@@ -652,7 +684,7 @@ const ALMMasthead = (props: any) => {
                     }
                   }
 
-                  return mastHead.contentType === "IMAGE"
+                  return mastHead.contentType === IMAGE
                     ? getMastHeadImage(imageName, contentUrl, id)
                     : getMastHeadVideo(mastHead, id);
                 })}
@@ -671,7 +703,7 @@ const ALMMasthead = (props: any) => {
                       return hideDots ? "" : getDot(dotId, index);
                     })}
                   </ul>
-                  <div style={{ width: "25%", marginLeft: "110px" }}>
+                  <div className={styles.primeLearnMore}>
                     <button
                       className={styles.primeMastheadContinue}
                       id="continue"
@@ -684,38 +716,8 @@ const ALMMasthead = (props: any) => {
                   </div>
                   <div className={styles.primeMastheadNavIcons}>
                     <div className={styles.primeMastheadIconsContainer}>
-                      <button
-                        id="rotateLeft"
-                        disabled={leftArrowDisabled}
-                        tabIndex={leftArrowDisabled ? -1 : 0}
-                        className={
-                          leftArrowDisabled
-                            ? styles.primeMastheadNavIconDisabled
-                            : styles.primeMastheadIcon
-                        }
-                        aria-label={formatMessage({
-                          id: "alm.text.previousSlide",
-                        })}
-                        onClick={() => swipe("right")}
-                      >
-                        {<ChevronLeft />}
-                      </button>
-                      <button
-                        id="rotateRight"
-                        disabled={rightArrowDisabled}
-                        tabIndex={rightArrowDisabled ? -1 : 0}
-                        className={
-                          rightArrowDisabled
-                            ? styles.primeMastheadNavIconDisabled
-                            : styles.primeMastheadIcon
-                        }
-                        aria-label={formatMessage({
-                          id: "alm.text.nextSlide",
-                        })}
-                        onClick={() => swipe("left")}
-                      >
-                        {<ChevronRight />}
-                      </button>
+                      {renderArrowButton("left")}
+                      {renderArrowButton("right")}
                     </div>
                   </div>
                 </div>

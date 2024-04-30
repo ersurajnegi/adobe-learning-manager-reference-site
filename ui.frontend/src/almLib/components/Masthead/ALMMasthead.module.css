@@ -79,7 +79,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 15px;
+  padding: 0px 15px 20px;
 }
 .primeMastheadContinue {
   min-width: 100px;
@@ -105,6 +105,7 @@
   height: 360px;
   margin: auto;
   vertical-align: bottom;
+  margin-top: -6px;
 }
 
 .primeMastheadVideo {
@@ -177,11 +178,11 @@
   display: none;
 } */
 
-.video-js {
+/* .video-js {
   margin: auto;
   height: 100%;
   width: 100%;
-}
+} */
 
 .primeMastheadNavIconDisabled {
   margin: 0 2rem 0 0;
@@ -224,4 +225,9 @@
   z-index: 60000;
   padding: 1% 0 !important;
   width: 200px;
+}
+
+.primeLearnMore {
+  width: 25%;
+  margin-left: 100px;
 }

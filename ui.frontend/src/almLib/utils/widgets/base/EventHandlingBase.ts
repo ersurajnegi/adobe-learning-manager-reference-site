@@ -1,4 +1,4 @@
-import { MODE } from '../../constants';
+import { COURSE, COURSE_INSTANCE, LEARNING_PROGRAM, MODE, SOCIAL, SOCIAL_POST_LINK } from '../../constants';
 import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
@@ -91,6 +91,14 @@ function addToPrimeLinksMap(primeLink: PrimeLink): string {
 //   _widgetParentEl.addEventListener('click', onLinkClick);
 // }
 
+function containsElement(arr: string[], element: string) {
+  return arr.indexOf(element) > -1;
+}
+
+function containsSubstr(str: string, subStr: string) {
+  return str.indexOf(subStr) > -1;
+}
+
 export async function SendLinkEvent(refLink_lxpv: string | null) {
   if (refLink_lxpv) {
     const url = new URL(refLink_lxpv);
@@ -136,45 +144,42 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       "primelink:lpiPageLink",
     ];
     
-    const socialLinks = [
-      "primelink:allboardsPageLink",
-      "primelink:postsLink"
-    ]
+    const socialLinks = ["primelink:allboardsPageLink", SOCIAL_POST_LINK];
 
     const skillPageLink = "primelink:skillsPageLink";
     const leaderBoardPageLink = "primelink:leaderboardPageLink";
     const badgePageLink = 'primelink:badgesPageLink';
 
     const config = getALMObject();
-    if (catalogPathLinks.indexOf(linkType) > -1) {
+    if (containsElement(catalogPathLinks, linkType)) {
       const paramsArr =
-        link.indexOf("?") > -1 ? link.split("?")[1].split("&") : [];
+        containsSubstr(link, "?")
+          ? link.split("?")[1].split("&")
+          : [];
       const paramObj = {} as any;
       (paramsArr as any).forEach((param: string) => {
         const keyValue = param.split("=");
         paramObj[keyValue[0]] = keyValue[1];
       });
       config.navigateToCatalogPage(paramObj);
-    } else if (skillPageLink.indexOf(linkType) > -1) {
+    } else if (containsSubstr(skillPageLink, linkType)) {
       const mode = link.split(`${MODE}=`)[1];
       config.navigateToSkillsPage(mode);
-    } else if (leaderBoardPageLink.indexOf(linkType) > -1) {
+    } else if (containsSubstr(leaderBoardPageLink, linkType)) {
       config.navigateToLeaderboardPage();
-    } else if (badgePageLink.indexOf(linkType) > -1) {
+    } else if (containsSubstr(badgePageLink, linkType)) {
       config.navigateToBadgesPage();
-    } else if (socialLinks.indexOf(linkType) > -1) {
+    } else if (containsElement(socialLinks, linkType)) {
       config.navigateToSocial(
-        linkType === "primelink:postsLink"
-          ? link.replace("social", "")
-          : "/all-boards"
+        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, "") : "/all-boards"
       );
-    } else if (loOverviewPageLinks.indexOf(linkType) > -1) {
+    } else if (containsElement(loOverviewPageLinks, linkType)) {
       const loDetails = link.split("/");
       config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);
-    } else if (loInstancePageLinks.indexOf(linkType) > -1) {
+    } else if (containsElement(loInstancePageLinks, linkType)) {
       const loDetails = link.split("/");
       const loType =
-        loDetails[0] === "courseInstance" ? "course" : "learningProgram";
+        loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM;
       config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
     }
     //to-do: add preview links 

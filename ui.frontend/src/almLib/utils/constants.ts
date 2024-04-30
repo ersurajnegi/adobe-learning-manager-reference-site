@@ -138,3 +138,6 @@ export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
 export const CATALOG_DEFAULT_SORT = '-date';
+export const SOCIAL = "social";
+export const COURSE_INSTANCE = "courseInstance";
+export const SOCIAL_POST_LINK = "primelink:postsLink";

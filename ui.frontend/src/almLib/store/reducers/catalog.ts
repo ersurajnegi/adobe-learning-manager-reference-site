@@ -32,6 +32,12 @@ import {
   UPDATE_SNIPPET_ON_LOAD,
   OPEN_SNIPPET_TYPE_DIALOG,
   CLOSE_SNIPPET_TYPE_DIALOG,
+  UPDATE_PRODUCTS_FILTERS,
+  UPDATE_ROLES_FILTERS,
+  UPDATE_LEVELS_FILTERS,
+  UPDATE_SORT,
+  CLEAR_LEVELS,
+  CLEAR_ALL,
 } from "../actions/catalog/actionTypes";
 
 export const DEFUALT_FILTERS_VALUE = {
@@ -92,6 +98,9 @@ export interface CatalogFilterState {
   catalogs: string;
   price: string;
   cities: string;
+  products: string;
+  roles: string;
+  levels: string;
 }
 
 export interface CatalogState {
@@ -151,6 +160,8 @@ const sort: Reducer<
   action: AnyAction
 ) => {
   switch (action.type) {
+    case UPDATE_SORT:
+      return action.payload;
     default:
       return state || "-date";
   }
@@ -193,6 +204,56 @@ const cities: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.cities;
+    default:
+      return state || "";
+  }
+};
+
+const products: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_PRODUCTS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.products;
+    default:
+      return state || "";
+  }
+};
+
+const roles: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_ROLES_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.roles;
+    default:
+      return state || "";
+  }
+};
+
+const levels: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_LEVELS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.roles;
+    case CLEAR_ALL:
+    case CLEAR_LEVELS:
+      // eslint-disable-next-line no-case-declarations
+      const prev: { [x: string]: boolean } = {};
+      for (const key in state as any) {
+        prev[key] = false;
+      }
+      return prev;
     default:
       return state || "";
   }
@@ -327,6 +388,7 @@ const next: Reducer<string, AnyAction> = (
     case UPDATE_DURATION_FILTERS:
     case UPDATE_TAGS_FILTERS:
     case UPDATE_CITIES_FILTERS:
+    case UPDATE_PRODUCTS_FILTERS:
     case UPDATE_SKILLLEVEL_FILTERS:
     case UPDATE_SEARCH_TEXT:
     case RESET_SEARCH_TEXT:
@@ -378,6 +440,9 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   catalogs,
   price,
   cities,
+  products,
+  roles,
+  levels,
 });
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({

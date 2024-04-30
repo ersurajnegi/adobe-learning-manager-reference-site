@@ -19,8 +19,8 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
-  getQueryParamsFromUrl,
   setTrainingsLayout,
+  updateURLParams,
 } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
@@ -200,6 +200,7 @@ const PrimeCatalogContainer = (props: any) => {
 
   const handleOptionSelected = (selectedOptionId: string) => {
     dispatch(updateSortOrder(selectedOptionId));
+    updateURLParams({ sort: selectedOptionId });
   };
 
   const renderSortPicker = () => {
@@ -211,7 +212,7 @@ const PrimeCatalogContainer = (props: any) => {
       <ALMCustomPicker
         options={sortOptions.availableSortOptions}
         onOptionSelected={handleOptionSelected}
-        defaultSelectedOptionId={sortOptions.defaultOption}
+        defaultSelectedOptionId={sortOptions?.defaultOption}
       ></ALMCustomPicker>
     );
   };

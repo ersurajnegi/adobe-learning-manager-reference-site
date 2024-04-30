@@ -98,6 +98,8 @@ export const getAvailableSortOptions = (
 
     sortType = sortType.filter(shouldKeep);
   }
+  const sortTypeFromURL = getQueryParamsFromUrl()?.sort;
+  defaultOption = sortTypeFromURL ? sortTypeFromURL : defaultOption;
 
   const availableSortOptions = allSortOptions(GetTranslation).filter((option) =>
     sortType.includes(option.id)

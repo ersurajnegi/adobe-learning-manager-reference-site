@@ -35,7 +35,7 @@ const PrimeModuleList: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
   const {
     loResources,
@@ -51,7 +51,7 @@ const PrimeModuleList: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
 
   const isNonBlockingChecklistModule = (
@@ -112,7 +112,7 @@ const PrimeModuleList: React.FC<{
     <ul
       className={`${styles.moduleListContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
-      } ${isTrainingLocked && styles.locked}`}
+      } ${parentHasEnforcedPrerequisites && styles.locked}`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (

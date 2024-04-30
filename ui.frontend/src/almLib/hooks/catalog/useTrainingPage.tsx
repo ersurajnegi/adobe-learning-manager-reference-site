@@ -91,31 +91,32 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
-  const [refreshSelectedInstances, setRefreshSelectedInstances] =
-    useState(false);
+
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
-  const [selectedInstanceInfo, setSelectedInstanceInfo] = useState({} as any);
+  const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
+    [key: string]: any;
+  }>({});
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
 
-  const sendInstanceId = useCallback(
+  const setSelectedInstanceInfo = useCallback(
     (
       selectedInstanceId: string,
       courseId: string,
       courseName: string,
-      isbuttonChange: boolean,
+      isInstanceUpdated: boolean,
       instanceName: string,
       contentModuleDuration: number,
       isCompleted = false
     ) => {
-      setSelectedInstanceInfo((prevSelectedInstanceInfo: any) => {
+      setCourseInstanceMapping((prevSelectedInstanceInfo: any) => {
         return {
           ...prevSelectedInstanceInfo,
           [courseId]: {
             instanceId: selectedInstanceId,
             name: courseName,
-            isbuttonChange: isbuttonChange,
+            isInstanceUpdated: isInstanceUpdated,
             instanceName: instanceName,
             courseDuration: contentModuleDuration,
           },
@@ -128,44 +129,21 @@ export const useTrainingPage = (
         loList[courseId] = {
           instanceId: selectedInstanceId,
           name: courseName,
-          isbuttonChange: isbuttonChange,
+          isInstanceUpdated: isInstanceUpdated,
           instanceName: instanceName,
           courseDuration: contentModuleDuration,
         };
         setSelectedLoList({ ...loList });
       }
     },
-    [selectedInstanceInfo]
+    [courseInstanceMapping]
   );
   const setInstancesForFlexLPOnLoad = useCallback(
     (selectedInstancesInfo) => {
-      setSelectedInstanceInfo({ ...selectedInstancesInfo });
+      setCourseInstanceMapping({ ...selectedInstancesInfo });
     },
-    [selectedInstanceInfo]
+    [courseInstanceMapping]
   );
-
-  useEffect(() => {
-    if (training && training.enrollment) {
-      const temporary = { ...selectedInstanceInfo };
-      training.subLOs?.forEach((item: any) => {
-        if (
-          item.enrollment &&
-          item.enrollment.loInstance &&
-          item.loType === COURSE
-        ) {
-          temporary[item.id] = {
-            instanceId: item.enrollment?.loInstance.id,
-            name: item.localizedMetadata[0].name,
-            isbuttonChange: false,
-            instanceName: item.enrollment?.loInstance.localizedMetadata[0].name,
-            courseDuration: item.duration,
-          };
-        }
-      });
-      setSelectedInstanceInfo({ ...temporary });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, refreshSelectedInstances]);
 
   const [
     renderTrainingOverviewAttributes,
@@ -203,7 +181,6 @@ export const useTrainingPage = (
             isLoading: false,
             errorCode: "",
           });
-          setRefreshSelectedInstances((prevState) => !prevState);
         }
       } catch (error: any) {
         console.log("Error while loading training " + error);
@@ -352,7 +329,7 @@ export const useTrainingPage = (
           //just to refresh the training data
           setRefreshTraining((prevState) => !prevState);
           if (isFlexLp) {
-            setSelectedInstanceInfo({});
+            setCourseInstanceMapping({});
           }
           return true;
         }
@@ -380,9 +357,6 @@ export const useTrainingPage = (
           body: JSON.stringify(instanceEnrollList),
           headers: headers,
         });
-        if (isFlexLp) {
-          setSelectedInstanceInfo({});
-        }
         setRefreshTraining((prevState) => !prevState);
         setRefreshNotes((prevState) => !prevState);
       } catch (error) {
@@ -917,11 +891,12 @@ export const useTrainingPage = (
     sendNotesOnMail,
     lastPlayingLoResourceId,
     waitlistPosition,
-    sendInstanceId,
-    selectedInstanceInfo,
+    setSelectedInstanceInfo,
+    courseInstanceMapping,
     setInstancesForFlexLPOnLoad,
     setSelectedLoList,
     selectedLoList,
+    setCourseInstanceMapping,
   };
   //date create, published, duration
 };

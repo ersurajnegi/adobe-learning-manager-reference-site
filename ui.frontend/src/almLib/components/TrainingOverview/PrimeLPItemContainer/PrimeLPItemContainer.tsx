@@ -20,13 +20,9 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
 } from "../../../models";
-import { CONTENT, LEARNING_PROGRAM } from "../../../utils/constants";
 import {
-  filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
-  findCoursesInsideFlexLP,
-  findRetiredCoursesInsideFlexLP,
-  getDuration,
+  getCourseInstanceMapping,
 } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
@@ -43,10 +39,8 @@ const PrimeLPItemContainer: React.FC<{
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-  sendInstanceId: Function;
-  selectedCourses: Object;
-  isParentFlexLP: boolean;
-  selectedInstanceInfo?: Object;
+  setSelectedInstanceInfo: Function;
+  courseInstanceMapping: any;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -69,7 +63,7 @@ const PrimeLPItemContainer: React.FC<{
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
   const {
     training,
@@ -82,10 +76,8 @@ const PrimeLPItemContainer: React.FC<{
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    sendInstanceId,
-    selectedCourses,
-    isParentFlexLP,
-    selectedInstanceInfo,
+    setSelectedInstanceInfo,
+    courseInstanceMapping,
     notes,
     updateNote,
     deleteNote,
@@ -93,10 +85,10 @@ const PrimeLPItemContainer: React.FC<{
     sendNotesOnMail,
     lastPlayingLoResourceId,
     showUnselectedLOs,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
 
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const { locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
@@ -109,78 +101,9 @@ const PrimeLPItemContainer: React.FC<{
     setIsCollapsed((prevState) => !prevState);
   };
   const subLos = training.subLOs;
-
-  const isFlexLP = () => {
-    return trainingInstance.isFlexible;
-  };
-
-  const allCoursesInsideFlexLP = findCoursesInsideFlexLP(training, isFlexLP());
-  const retiredCoursesInsideFlexLP = findRetiredCoursesInsideFlexLP(
-    training,
-    isFlexLP()
-  );
-
-  const getSelectedInstanceInfo = (selectedInstanceInfo: any, loId: string) => {
-    return (
-      selectedInstanceInfo &&
-      selectedInstanceInfo[loId as keyof typeof selectedInstanceInfo]
-    );
-  };
-
   useEffect(() => {
-    allCoursesInsideFlexLP.forEach((lo) => {
-      const loKeys = getSelectedInstanceInfo(selectedInstanceInfo, lo.id);
-
-      if (loKeys) {
-        return;
-      }
-
-      if (
-        lo.enrollment &&
-        lo.enrollment.loInstance &&
-        isFlexLP() &&
-        isParentLOEnrolled
-      ) {
-        let moduleResources = filterLoReourcesBasedOnResourceType(
-          lo.enrollment.loInstance,
-          CONTENT
-        );
-        const contentModuleDuration = getDuration(moduleResources, locale);
-        sendInstanceId(
-          lo.enrollment.loInstance.id,
-          lo.id,
-          lo.localizedMetadata[0].name,
-          false,
-          lo.enrollment.loInstance.localizedMetadata[0].name,
-          contentModuleDuration,
-          true
-        );
-      }
-    });
-
-    //FLEX LP list initialization - retired courses
-    retiredCoursesInsideFlexLP.forEach((lo) => {
-      const loKeys = getSelectedInstanceInfo(selectedInstanceInfo, lo.id);
-
-      if (loKeys) {
-        return;
-      }
-
-      let moduleResources = filterLoReourcesBasedOnResourceType(
-        lo.instances[0],
-        CONTENT
-      );
-      const contentModuleDuration = getDuration(moduleResources, locale);
-      sendInstanceId(
-        lo.instances[0].id,
-        lo.id,
-        lo.localizedMetadata[0].name,
-        false,
-        lo.instances[0].localizedMetadata[0].id,
-        contentModuleDuration,
-        true
-      );
-    });
+    // Expanded initally to get flex lp course count. Here collapsing it.
+    setIsCollapsed(true);
   }, []);
 
   return (
@@ -200,8 +123,7 @@ const PrimeLPItemContainer: React.FC<{
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
-        isFlexible={isFlexLP()}
-        isTrainingLocked={isTrainingLocked}
+        parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -214,7 +136,7 @@ const PrimeLPItemContainer: React.FC<{
             // There will only be list of courses inside nested LP
             if (
               showUnselectedLOs &&
-              getSelectedInstanceInfo(selectedInstanceInfo, subLo.id)
+              getCourseInstanceMapping(courseInstanceMapping, subLo.id)
             ) {
               return;
             }
@@ -226,21 +148,23 @@ const PrimeLPItemContainer: React.FC<{
                   isPartOfLP={isPartOfLP}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
-                  isParentLOEnrolled={isParentLOEnrolled}
+                  isParentLOEnrolled={training.enrollment ? true : false}
                   parentLoName={parentLoName}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                  sendInstanceId={sendInstanceId}
-                  selectedCourses={selectedCourses}
-                  isFlexible={isFlexLP()}
-                  selectedInstanceInfo={selectedInstanceInfo}
+                  setSelectedInstanceInfo={setSelectedInstanceInfo}
+                  isParentFlexLP={trainingInstance.isFlexible}
                   notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
-                  isTrainingLocked={isTrainingLocked}
+                  parentHasEnforcedPrerequisites={
+                    parentHasEnforcedPrerequisites
+                  }
+                  showUnselectedLOs={showUnselectedLOs}
+                  courseInstanceMapping={courseInstanceMapping}
                 ></PrimeCourseItemContainer>
               </div>
             );

@@ -20,6 +20,7 @@ governing permissions and limitations under the License.
   margin-bottom: 8px;
   justify-content: space-between;
   font-size: var(--prime-font-size-14);
+  align-items: center;
 }
 
 .metadataContents {
@@ -27,6 +28,11 @@ governing permissions and limitations under the License.
   align-items: center;
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
+  width: 100%;
+}
+
+.starRating {
+  margin-left: auto;
 }
 
 .metadata__separator {
@@ -67,6 +73,7 @@ governing permissions and limitations under the License.
   height: 38px;
   margin-right: 12px;
   border-radius: 3px;
+  background-size: 40px 20px !important;
 }
 
 .trainingDetials {
@@ -144,12 +151,6 @@ governing permissions and limitations under the License.
   width: 15px;
   height: 18px;
 }
-
-/* override css for LP */
-/* .isPartOfLP.headerContainer {
-  border: 1px solid var(--prime-color-nc4);
-  border-bottom: none;
-} */
 
 @media screen and (max-width: 450px) {
   .title {

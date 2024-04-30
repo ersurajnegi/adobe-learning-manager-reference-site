@@ -54,6 +54,10 @@ governing permissions and limitations under the License.
   border-bottom: 1px solid var(--prime-color-neutral-1);
 }
 
+.noSectionHeader {
+  display: none;
+}
+
 .sectionName {
   font-size: var(--prime-font-size-14);
   margin: 0;

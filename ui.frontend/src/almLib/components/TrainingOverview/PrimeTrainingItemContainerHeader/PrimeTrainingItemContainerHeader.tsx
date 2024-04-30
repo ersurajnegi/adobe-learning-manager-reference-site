@@ -23,6 +23,7 @@ import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToParentPathStack,
+  useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
@@ -34,6 +35,7 @@ import {
 } from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
+import { ALMStarRating } from "../../ALMRatings";
 
 // navya - check this according to parent div width
 const DESCRIPTION_LENGTH = 200;
@@ -52,8 +54,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isPreviewEnabled?: boolean;
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
-  isFlexible: boolean;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
   const {
     name,
@@ -68,8 +69,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isPreviewEnabled = false,
     isParentLOEnrolled = false,
     parentLoName,
-    isFlexible,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -84,8 +84,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
-  const isLocked = isTrainingLocked && !isprerequisiteLO;
+  const isLocked = parentHasEnforcedPrerequisites && !isprerequisiteLO;
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
+
+  const avgRating = training.rating?.averageRating;
+  const ratingsCount = training.rating?.ratingsCount;
+  const showRating = useCanShowRating(training) && avgRating !== 0;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -156,6 +160,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     return <div className={styles.metadata__separator}></div>;
   };
 
+  const getStarRating = () => {
+    return (
+      <div className={styles.starRating}>
+        <ALMStarRating avgRating={avgRating} ratingsCount={ratingsCount} />
+      </div>
+    );
+  };
+
   return (
     <div
       className={`${styles.headerContainer} ${
@@ -187,7 +199,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : (
             ""
           )}
-          {!isprerequisiteLO && training.duration && (
+          {!isprerequisiteLO && training.duration ? (
             <>
               {getSeparatorDot()}
               <div data-automationid={`${name}-duration`}>
@@ -197,6 +209,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
                 )}
               </div>
             </>
+          ) : (
+            ``
           )}
           {showMandatoryLabel && (
             <>
@@ -223,6 +237,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
               <LockClosed aria-hidden="true" />
             </div>
           )}
+          {showRating && getStarRating()}
         </div>
         {isPreviewable ? (
           <span className={styles.previewable}>
@@ -235,7 +250,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         ) : (
           ""
         )}
-        {statusText && isParentLOEnrolled && showStatus()}
+        {statusText && isParentLOEnrolled && (
+          <>
+            {showRating && getSeparatorDot()}
+            {showStatus()}
+          </>
+        )}
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a

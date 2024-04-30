@@ -12,23 +12,23 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .widget * {
-  box-sizing: border-box; 
+  box-sizing: border-box;
 }
-.parentContainer{
-  gap:16px;
+.parentContainer {
+  gap: 16px;
   display: grid;
   font-family: var(--prime-font-family);
 }
-.containerHeader{
+.containerHeader {
   margin: 0;
   font-size: var(--prime-font-size-22);
   line-height: 29px;
-  color:var(--prime-color-body);
+  color: var(--prime-color-body);
 }
 
-.emptyDonut{
-  fill:var(--prime-color-neutral-3);
-  stroke: var(--prime-color-neutral-1);
+.emptyDonut {
+  fill: var(--prime-color-neutral-3);
+  stroke: var(--prime-color-body);
   stroke-width: 0.6;
 }
 .emptyBody {
@@ -111,7 +111,7 @@ governing permissions and limitations under the License.
   border: 1px solid var(--prime-color-neutral-3);
 }
 
-.donutCardContainer{
+.donutCardContainer {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -126,18 +126,18 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   position: relative;
   padding: 16px 6px 16px 16px;
-  gap:8px;
+  gap: 8px;
 }
 
 .cardsDivider {
   height: calc(100% - 30px);
-  background-color:  var(--prime-color-neutral-3);
+  background-color: var(--prime-color-neutral-3);
   width: 1px !important;
   align-self: center;
 }
 
-.categoriesDivider{
-  background-color:  var(--prime-color-neutral-3);
+.categoriesDivider {
+  background-color: var(--prime-color-neutral-3);
   height: 1px !important;
 }
 
@@ -211,8 +211,8 @@ governing permissions and limitations under the License.
 
 .donutSlice {
   cursor: pointer;
-  stroke:var(--prime-color-neutral-1);
-  stroke-width:0.6;
+  stroke: var(--prime-color-body);
+  stroke-width: 0.6;
 }
 
 .donutText {
@@ -223,7 +223,7 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 
-.donutLegends{
+.donutLegends {
   stroke: var(--prime-color-neutral-2);
   stroke-width: 0.5;
 }
@@ -231,7 +231,7 @@ governing permissions and limitations under the License.
 .detailBody {
   overflow-y: scroll;
   overflow-x: hidden;
-  gap:14px;
+  gap: 14px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -264,7 +264,7 @@ governing permissions and limitations under the License.
   border-radius: 4px;
 }
 
-.loDefaultImgContainer{
+.loDefaultImgContainer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -322,8 +322,8 @@ governing permissions and limitations under the License.
   border-radius: 8px;
 }
 
-.progressBarContainer{
-  padding-top:4px;
+.progressBarContainer {
+  padding-top: 4px;
 }
 
 .progressPercent {
@@ -341,7 +341,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color:var(--prime-color-neutral-1);
+  color: var(--prime-color-neutral-1);
 }
 
 .loName {
@@ -365,7 +365,7 @@ governing permissions and limitations under the License.
   transform: rotate(-45deg);
 }
 
-.rightArrow{
+.rightArrow {
   border-right: 2px solid;
   border-right-color: var(--prime-color-link);
   border-top: 2px solid;
@@ -395,13 +395,12 @@ governing permissions and limitations under the License.
   transition: transform 0.5s ease;
 }
 
-
 @media screen and (max-width: 450px) {
-  .detailBody{
+  .detailBody {
     overflow-y: scroll;
   }
 
-  .detailBody::-webkit-scrollbar-thumb{
+  .detailBody::-webkit-scrollbar-thumb {
     background: var(--prime-color-neutral-3);
     border-radius: 5px;
     border: 1px solid var(--prime-color-neutral-3);

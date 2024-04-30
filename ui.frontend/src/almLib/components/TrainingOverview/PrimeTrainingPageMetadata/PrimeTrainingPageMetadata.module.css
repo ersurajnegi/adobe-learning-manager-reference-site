@@ -439,7 +439,7 @@ governing permissions and limitations under the License.
 }
 
 .notSelected {
-  color: #f9d171;
+  color: var(--prime-progress-color);
 }
 
 @media screen and (max-width: 450px) {

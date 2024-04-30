@@ -9,12 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import React from "react";
 import {
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { findCoursesInsideFlexLP } from "../../../utils/hooks";
+import { getCoursesInsideFlexLP } from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 
@@ -31,10 +32,9 @@ const PrimeTrainingOverview: React.FC<{
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-  sendInstanceId: Function;
-  selectedCourses: Object;
+  setSelectedInstanceInfo: Function;
   isFlexible: boolean;
-  selectedInstanceInfo?: Object;
+  courseInstanceMapping: any;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -57,7 +57,7 @@ const PrimeTrainingOverview: React.FC<{
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
   const {
     trainings,
@@ -70,10 +70,9 @@ const PrimeTrainingOverview: React.FC<{
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    sendInstanceId,
-    selectedCourses,
+    setSelectedInstanceInfo,
     isFlexible,
-    selectedInstanceInfo,
+    courseInstanceMapping,
     notes,
     updateNote,
     deleteNote,
@@ -81,15 +80,15 @@ const PrimeTrainingOverview: React.FC<{
     sendNotesOnMail,
     lastPlayingLoResourceId,
     showUnselectedLOs,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
-    if (!selectedInstanceInfo) {
+    const courseIdList = Object.keys(courseInstanceMapping);
+    if (courseIdList.length === 0) {
       return false;
     }
-    const allCourses = findCoursesInsideFlexLP(training, isFlexible);
-    const courseIdList = Object.keys(selectedInstanceInfo);
+    const allCourses = getCoursesInsideFlexLP(training, isFlexible);
     const allSelected = allCourses.every((subLO) =>
       courseIdList.includes(subLO.id)
     );
@@ -101,8 +100,11 @@ const PrimeTrainingOverview: React.FC<{
       {trainings?.map((training) => {
         const loType = training.loType;
         if (loType === COURSE) {
+          if (showUnselectedLOs && !isFlexible) {
+            return;
+          }
           return (
-            <>
+            <React.Fragment key={training.id}>
               <PrimeCourseItemContainer
                 key={training.id}
                 training={training}
@@ -115,19 +117,19 @@ const PrimeTrainingOverview: React.FC<{
                 parentLoName={parentLoName}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                sendInstanceId={sendInstanceId}
-                selectedCourses={selectedCourses}
-                isFlexible={isFlexible}
-                selectedInstanceInfo={selectedInstanceInfo}
+                setSelectedInstanceInfo={setSelectedInstanceInfo}
+                isParentFlexLP={isFlexible}
                 notes={notes}
                 updateNote={updateNote}
                 deleteNote={deleteNote}
                 downloadNotes={downloadNotes}
                 sendNotesOnMail={sendNotesOnMail}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
-                isTrainingLocked={isTrainingLocked}
+                parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                showUnselectedLOs={showUnselectedLOs}
+                courseInstanceMapping={courseInstanceMapping}
               ></PrimeCourseItemContainer>
-            </>
+            </React.Fragment>
           );
         } else if (loType === LEARNING_PROGRAM) {
           if (
@@ -152,10 +154,8 @@ const PrimeTrainingOverview: React.FC<{
               parentLoName={parentLoName}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              sendInstanceId={sendInstanceId}
-              selectedCourses={selectedCourses}
-              isParentFlexLP={isFlexible}
-              selectedInstanceInfo={selectedInstanceInfo}
+              setSelectedInstanceInfo={setSelectedInstanceInfo}
+              courseInstanceMapping={courseInstanceMapping}
               notes={notes}
               updateNote={updateNote}
               deleteNote={deleteNote}
@@ -163,7 +163,7 @@ const PrimeTrainingOverview: React.FC<{
               sendNotesOnMail={sendNotesOnMail}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
-              isTrainingLocked={isTrainingLocked}
+              parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             ></PrimeLPItemContainer>
           );
         }

@@ -14,7 +14,6 @@ import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
-import { useTrainingPage } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLocalizationMetadata,
@@ -22,9 +21,14 @@ import {
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
+  getCourseInstanceMapping,
   getDuration,
+  checkEnrollmentValidity,
 } from "../../../utils/hooks";
-import { checkIsEnrolled } from "../../../utils/overview";
+import {
+  arePrerequisiteEnforcedAndCompleted,
+  checkIsEnrolled,
+} from "../../../utils/overview";
 import {
   GetTranslation,
   getPreferredLocalizedMetadata,
@@ -41,6 +45,8 @@ import {
 import { getEnrollment } from "../../../utils/hooks";
 import { Picker, Item } from "@adobe/react-spectrum";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
+import { modifyTime } from "../../../utils/dateTime";
+import { checkIfUnenrollmentDeadlinePassed } from "../../../utils/instance";
 
 const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
@@ -53,10 +59,8 @@ const PrimeCourseItemContainer: React.FC<{
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-  sendInstanceId: Function;
-  selectedCourses: Object;
-  isFlexible: boolean;
-  selectedInstanceInfo?: Object;
+  setSelectedInstanceInfo: Function;
+  isParentFlexLP: boolean;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -78,7 +82,9 @@ const PrimeCourseItemContainer: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
+  courseInstanceMapping: any;
+  showUnselectedLOs: boolean;
 }> = (props) => {
   const {
     training,
@@ -91,25 +97,104 @@ const PrimeCourseItemContainer: React.FC<{
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    sendInstanceId,
-    selectedCourses,
-    isFlexible,
-    selectedInstanceInfo,
+    setSelectedInstanceInfo,
+    isParentFlexLP,
     notes,
     updateNote,
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
+    courseInstanceMapping,
+    showUnselectedLOs,
   } = props;
-  const { locale } = useIntl();
-  const [instanceList, setInstanceList] = useState([] as any[]);
+  const { locale, formatMessage } = useIntl();
+  const trainingId = training.id;
+  const trainingInstance = filterTrainingInstance(training);
+  const primaryEnrollment = training.enrollment;
+  const enrolledTrainingInstance =
+    checkEnrollmentValidity(primaryEnrollment) && primaryEnrollment.loInstance;
+  const isEnrolled = checkIsEnrolled(primaryEnrollment);
+  const state = primaryEnrollment?.state;
+  const isCompleted = state === COMPLETED;
 
-  const enrolledInstanceId =
-    training.enrollment && training.enrollment.loInstance
-      ? training.enrollment.loInstance.id
-      : null;
+  const [instanceList, setInstanceList] = useState([] as any[]);
+  const [isCollapsed, setIsCollapsed] = useState(true);
+
+  const [selectedInstance, setSelectedInstance] = useState({
+    name: "",
+    id: "",
+  });
+
+  const areAllInstancesRetired = training.instances.every(
+    (instance) => instance.state === RETIRED
+  );
+  const enrolledInstanceId = enrolledTrainingInstance
+    ? enrolledTrainingInstance.id
+    : null;
+
+  useEffect(() => {
+    const selectedInstanceDetails = getCourseInstanceMapping(
+      courseInstanceMapping,
+      trainingId
+    );
+
+    let instanceName = "";
+    let instanceId = "";
+    let isCollapsed = true;
+
+    if (selectedInstanceDetails) {
+      instanceName = selectedInstanceDetails.instanceName;
+      instanceId = selectedInstanceDetails.instanceId;
+      isCollapsed = false;
+    }
+
+    setSelectedInstance((prevState) => ({
+      ...prevState,
+      name: instanceName,
+      id: instanceId,
+    }));
+
+    setIsCollapsed(isCollapsed);
+  }, [courseInstanceMapping, training]);
+
+  useEffect(() => {
+    createInstanceList();
+  }, [
+    enrolledInstanceId,
+    training.instances.length,
+    locale,
+    training.loFormat,
+  ]);
+
+  useEffect(() => {
+    if (enrolledTrainingInstance && isParentFlexLP && !areAllInstancesRetired) {
+      // Initalization
+      // If the user is enrolled and the parent LO is a Flex LP
+      // Mapping the selected instance to the course
+
+      let shouldMapInstanceToCourse = null;
+
+      if (isCompleted) {
+        shouldMapInstanceToCourse = 1;
+      } else if (isParentLOEnrolled) {
+        shouldMapInstanceToCourse = isCompleted;
+      }
+
+      if (shouldMapInstanceToCourse !== null) {
+        setSelectedInstanceInfo(
+          enrolledTrainingInstance.id,
+          trainingId,
+          training.localizedMetadata[0].name,
+          false,
+          enrolledTrainingInstance.localizedMetadata[0].name,
+          contentModuleDuration,
+          shouldMapInstanceToCourse
+        );
+      }
+    }
+  }, []);
 
   const createInstanceList = () => {
     if (!training.instances || !training.instances.length) {
@@ -118,10 +203,8 @@ const PrimeCourseItemContainer: React.FC<{
 
     Promise.all(
       training.instances.map(async (instance) => {
-        if (
-          instance.state !== RETIRED ||
-          (instance.state === RETIRED && instance.enrollment)
-        ) {
+        const isInstanceRetired = instance.state === RETIRED;
+        if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {
           const item: any = {};
           item.id = instance.id;
           item.name = getPreferredLocalizedMetadata(
@@ -135,36 +218,10 @@ const PrimeCourseItemContainer: React.FC<{
     ).then((instanceList) => setInstanceList(instanceList.filter(Boolean)));
   };
 
-  useEffect(() => {
-    createInstanceList();
-  }, [
-    enrolledInstanceId,
-    training.instances.length,
-    locale,
-    training.loFormat,
-  ]);
-
-  const [isCollapsed, setIsCollapsed] = useState(true);
-
-  const clickHandler = () => {
-    setIsCollapsed((prevState) => !prevState);
-  };
-
-  const [showModule, setShowModule] = useState("");
-
-  const trainingInstance = filterTrainingInstance(training);
-
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
       return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
     }, [training.localizedMetadata, locale]);
-
-  const noOfModules = filterLoReourcesBasedOnResourceType(
-    trainingInstance,
-    "Content"
-  ).length;
-
-  const isEnrolled = checkIsEnrolled(training?.enrollment);
 
   function enrolledInstanceName() {
     const enrolledInstanceInfo = instanceList.find(
@@ -176,13 +233,21 @@ const PrimeCourseItemContainer: React.FC<{
       return enrolledInstanceInfo.name;
     }
   }
-  const state = training.enrollment?.state;
 
-  const moduleReources = filterLoReourcesBasedOnResourceType(
+  const moduleResources = filterLoReourcesBasedOnResourceType(
     trainingInstance,
     CONTENT
   );
-  const contentModuleDuration = getDuration(moduleReources, locale);
+
+  const numModules = moduleResources.length;
+  const contentModuleDuration = getDuration(moduleResources, locale);
+
+  const isDifferentInstanceSelected = () => {
+    return (
+      (primaryEnrollment && enrolledInstanceId !== selectedInstance.id) ||
+      (!primaryEnrollment && isParentLOEnrolled)
+    );
+  };
 
   const filteredInstanceList = instanceList.filter((item: any) => {
     if (!isEnrolled || !item.enrollment || enrolledInstanceId === item.id) {
@@ -190,164 +255,58 @@ const PrimeCourseItemContainer: React.FC<{
     }
   });
 
-  function sendInstanceIdHandler(key: any) {
+  function updateInstanceIdHandler(key: any) {
     let selectedInstance = filteredInstanceList.find((item) => item.id === key);
 
     // If key is list index
     if (!selectedInstance && key) {
       selectedInstance = filteredInstanceList[parseInt(key)];
     }
+    let updateEnrollButtonState = false;
 
-    setShowModule(selectedInstance?.name);
-
-    if (training.enrollment) {
-      if (enrolledInstanceId === selectedInstance?.id) {
-        sendInstanceId(
-          selectedInstance?.id,
-          training.id,
-          name,
-          false,
-          selectedInstance?.name,
-          contentModuleDuration
-        );
-      } else {
-        sendInstanceId(
-          selectedInstance?.id,
-          training.id,
-          name,
-          true,
-          selectedInstance?.name,
-          contentModuleDuration
-        );
-      }
-    } else {
-      if (isParentLOEnrolled) {
-        sendInstanceId(
-          selectedInstance?.id,
-          training.id,
-          name,
-          true,
-          selectedInstance?.name,
-          contentModuleDuration
-        );
-      } else {
-        sendInstanceId(
-          selectedInstance?.id,
-          training.id,
-          name,
-          false,
-          selectedInstance?.name,
-          contentModuleDuration
-        );
-      }
+    if (isDifferentInstanceSelected()) {
+      updateEnrollButtonState = true;
     }
+
+    setSelectedInstanceInfo(
+      selectedInstance.id,
+      trainingId,
+      name,
+      updateEnrollButtonState,
+      selectedInstance.name,
+      contentModuleDuration
+    );
   }
 
-  useEffect(() => {
-    if (state === COMPLETED && isFlexible) {
-      sendInstanceId(
-        training.enrollment.loInstance.id,
-        training.id,
-        name,
-        false,
-        training.enrollment.loInstance.localizedMetadata[0].name,
-        contentModuleDuration,
-        true
-      );
-    }
-
-    if (
-      isFlexible &&
-      isParentLOEnrolled &&
-      training.enrollment &&
-      training.enrollment.loInstance
-    ) {
-      setIsCollapsed(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (
-      isFlexible &&
-      selectedInstanceInfo &&
-      !(selectedInstanceInfo![
-        training?.id as keyof typeof selectedInstanceInfo
-      ] as any)
-    ) {
-      setShowModule("");
-      setIsCollapsed(true);
-    }
-  }, [training.enrollment]);
-
-  const getSelectedKey = () => {
-    return (
-      (
-        selectedInstanceInfo![
-          training?.id as keyof typeof selectedInstanceInfo
-        ] as any
-      )?.instanceId || ""
-    );
-  };
-
-  const getSelectedTrainingInstance = (selectedInstanceId: string) => {
+  const getSelectedTrainingInstance = (instanceId: string) => {
     const instance = training.instances.find((instance) => {
-      return instance.id === selectedInstanceId;
+      return instance.id === instanceId;
     });
     return instance || trainingInstance;
   };
 
+  const dropdownClassName = styles.picker;
+  // for mazda flex lp
+  // `${styles.picker} ${
+  //   noSeatAvailable && styles.dropdownError
+  // }`
+
   const getInstanceSelectDropdown = () => {
-    if (isEnrolled && isParentLOEnrolled) {
-      if (training.enrollment.loInstance) {
-        return (
-          <Picker
-            UNSAFE_className={styles.picker}
-            placeholder={enrolledInstanceName()}
-            onSelectionChange={(key: any) => {
-              sendInstanceIdHandler(key);
-            }}
-            isDisabled={state === COMPLETED}
-          >
-            {filteredInstanceList!.map((item: any, index: number) => (
-              <Item key={index}>{item.name}</Item>
-            ))}
-          </Picker>
-        );
-      } else {
-        return (
-          // Enrolled courses inside flex lp, for which instance not selected
-          <Picker
-            UNSAFE_className={styles.picker}
-            placeholder={
-              !showModule
-                ? GetTranslation(
-                    "alm.training.flexlp.instanceChooseMessage",
-                    true
-                  )
-                : showModule
-            }
-            onSelectionChange={(key: any) => {
-              sendInstanceIdHandler(key);
-            }}
-          >
-            {filteredInstanceList!.map((item: any, index: number) => (
-              <Item key={index}>{item.name}</Item>
-            ))}
-          </Picker>
-        );
-      }
+    let instanceName = selectedInstance.name;
+
+    if (isEnrolled && isParentLOEnrolled && enrolledTrainingInstance) {
+      instanceName = enrolledInstanceName();
     }
 
     return (
       <Picker
-        UNSAFE_className={styles.picker}
+        UNSAFE_className={dropdownClassName}
         placeholder={
-          !showModule
-            ? GetTranslation("alm.training.flexlp.instanceChooseMessage", true)
-            : showModule
+          instanceName ||
+          GetTranslation("alm.training.flexlp.instanceChooseMessage", true)
         }
-        onSelectionChange={(key: any) => sendInstanceIdHandler(key)}
+        onSelectionChange={(key: any) => updateInstanceIdHandler(key)}
+        isDisabled={isCompleted}
       >
         {filteredInstanceList!.map((item: any) => (
           <Item key={item.id}>{item.name}</Item>
@@ -356,7 +315,69 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
-  const getCourseInstancesDropdown = () => {
+  const checkEnrollment =
+    isParentLOEnrolled && isEnrolled && enrolledInstanceId;
+
+  const isDifferentFromEnrolledInstance = () => {
+    return selectedInstance.id && enrolledInstanceId !== selectedInstance.id;
+  };
+
+  const getInstanceInfo = () => {
+    // For Mazda flex lp changes
+    // if (noSeatAvailable) {
+    //   return (
+    //     <div
+    //       className={styles.flexLPSeatLimitError}
+    //       data-automationid={`${name}-seat-limit-label`}
+    //     >
+    //       {ERROR_ICON_SVG()}
+    //       <span
+    //         dangerouslySetInnerHTML={{
+    //           __html: GetTranslation("alm.error.flexlp.seatLimit", true),
+    //         }}
+    //       />
+    //     </div>
+    //   );
+    // }
+
+    if (
+      enrolledTrainingInstance &&
+      enrolledTrainingInstance.unenrollmentDeadline &&
+      checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance) &&
+      !isDifferentFromEnrolledInstance()
+    ) {
+      const unenrollmentDeadline = modifyTime(
+        enrolledTrainingInstance.unenrollmentDeadline,
+        locale
+      );
+      return (
+        <div className={styles.unenrollmentDeadline}>
+          {formatMessage(
+            {
+              id: `alm.overview.unenrollment.deadline.passed`,
+            },
+            { x: unenrollmentDeadline }
+          )}
+        </div>
+      );
+    }
+
+    if (!(checkEnrollment && isDifferentFromEnrolledInstance())) {
+      return;
+    }
+
+    return (
+      <div
+        className={styles.instanceSwitch}
+        data-automationid={`${name}-switch-instance-label`}
+        dangerouslySetInnerHTML={{
+          __html: GetTranslation("alm.training.flexlp.switch.instance", true),
+        }}
+      />
+    );
+  };
+
+  const getInstancesDropdownContainer = () => {
     return (
       <div className={styles.instanceSelectContainer}>
         <div className={styles.instanceSelectDropdown}>
@@ -367,19 +388,7 @@ const PrimeCourseItemContainer: React.FC<{
             {GetTranslation("alm.overview.flexlp.dialog.instance", true)}
           </span>
           {getInstanceSelectDropdown()}
-        </div>
-        {isParentLOEnrolled &&
-          isEnrolled &&
-          enrolledInstanceId &&
-          (getSelectedKey() !== "" &&
-          enrolledInstanceId !== getSelectedKey() ? (
-            <div
-              className={styles.flexLPUpdate}
-              data-automationid={`${name}-switch-instance-label`}
-            >
-              {GetTranslation("alm.training.flexlp.switch.instance", true)}
-            </div>
-          ) : (
+          {checkEnrollment && !isDifferentFromEnrolledInstance() && (
             <div
               className={styles.isEnrolled}
               data-automationid={`${name}-enrolled-label`}
@@ -387,15 +396,29 @@ const PrimeCourseItemContainer: React.FC<{
               <CheckmarkCircle aria-hidden="true" />
               {GetTranslation("alm.catalog.filter.enrolled")}
             </div>
-          ))}
+          )}
+        </div>
+        {getInstanceInfo()}
       </div>
     );
   };
 
+  const selectedCourses = () => {
+    if (showUnselectedLOs) {
+      return courseInstanceMapping;
+    }
+    return {};
+  };
+
+  const isTrainingLocked =
+    primaryEnrollment &&
+    primaryEnrollment.progressPercent === 0 &&
+    !arePrerequisiteEnforcedAndCompleted(training);
+
   return (
     <>
-      {(Object.keys(selectedCourses).indexOf(training.id) === -1 ||
-        !isFlexible) && (
+      {(Object.keys(selectedCourses).indexOf(trainingId) === -1 ||
+        !isParentFlexLP) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
             name={name}
@@ -410,31 +433,38 @@ const PrimeCourseItemContainer: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
-            isFlexible={isFlexible}
-            isTrainingLocked={isTrainingLocked}
+            parentHasEnforcedPrerequisites={
+              parentHasEnforcedPrerequisites || isTrainingLocked
+            }
           />
-          {isFlexible && (
+          {isParentFlexLP && (
             <>
-              {filteredInstanceList.length > 0 && getCourseInstancesDropdown()}
-              {getSelectedKey() === "" && (
+              {filteredInstanceList.length > 0 &&
+                getInstancesDropdownContainer()}
+              {!selectedInstance.id && (
                 // show line separator only when no instance is selected
                 <hr className={styles.contentSeparator} />
               )}
             </>
           )}
-          {(!isFlexible || showModule !== "" || getSelectedKey() !== "") && (
+          {(!isParentFlexLP ||
+            selectedInstance.name ||
+            selectedInstance.id) && (
             <div className={styles.collapsibleContainer}>
-              <Button variant="overBackground" isQuiet onPress={clickHandler}>
+              <Button
+                variant="overBackground"
+                onPress={() => setIsCollapsed((prevState) => !prevState)}
+              >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>
-              {noOfModules > 0 && isCollapsed && (
+              {numModules > 0 && isCollapsed && (
                 <span
                   className={styles.count}
                   data-automationid={`${name}-modules-count`}
                 >
-                  {noOfModules}{" "}
+                  {numModules}{" "}
                   {GetTranslation(
-                    noOfModules == 1
+                    numModules == 1
                       ? "alm.training.module"
                       : "alm.training.modules",
                     true
@@ -447,8 +477,8 @@ const PrimeCourseItemContainer: React.FC<{
             <PrimeCourseOverview
               training={training}
               trainingInstance={
-                isFlexible
-                  ? getSelectedTrainingInstance(getSelectedKey())
+                isParentFlexLP
+                  ? getSelectedTrainingInstance(selectedInstance.id)
                   : trainingInstance
               }
               showDuration={false}
@@ -458,7 +488,7 @@ const PrimeCourseItemContainer: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
-              isParentFlexLP={isFlexible}
+              isParentFlexLP={isParentFlexLP}
               notes={notes}
               updateNote={updateNote}
               deleteNote={deleteNote}
@@ -467,7 +497,9 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              isTrainingLocked={isTrainingLocked}
+              parentHasEnforcedPrerequisites={
+                parentHasEnforcedPrerequisites || isTrainingLocked
+              }
             />
           ) : null}
         </li>

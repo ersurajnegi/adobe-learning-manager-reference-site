@@ -961,6 +961,8 @@ export interface PrimeUser {
   userUniqueId: string;
   account: PrimeAccount;
   manager: PrimeUser;
+  points: number;
+  rank: number;
 }
 
 export interface PrimeUserBadge {
@@ -1234,6 +1236,9 @@ export interface JsonApiResponse {
   resourceIdentifier: PrimeResourceIdentifier;
   resourceIdentifierList: PrimeResourceIdentifier[];
   links?: JsonApiResponseLinks;
+  leaderBoardUserList: PrimeUser[];
+  leaderBoardUser: PrimeUser;
+  gamificationSettingsList: PrimeGamificationSettings[];
 }
 
 export interface JsonApiResponseLinks {
@@ -1297,4 +1302,13 @@ export interface PrimeUserRecommendationPreferences {
 export interface PrimeRecommendationCriteriaStrip
   extends PrimeUserRecommendationPreferences {
   stripType: string;
+}
+
+export interface PrimeGamificationSettings {
+  count: number;
+  description: string;
+  enabled: boolean;
+  name: string;
+  points: number;
+  type: string;
 }

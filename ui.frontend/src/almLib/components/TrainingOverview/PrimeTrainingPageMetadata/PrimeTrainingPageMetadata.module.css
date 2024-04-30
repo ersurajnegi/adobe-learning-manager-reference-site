@@ -18,12 +18,8 @@ governing permissions and limitations under the License.
 .commonButton {
   width: 100%;
 }
-
-.buyNowContainer {
-  background: var(--prime-color-nc4);
-  border-radius: 2px;
-  padding: 20px;
-  margin-bottom: 20px;
+.container {
+  margin-top: 48px;
 }
 
 .crsStsButtonPreBookSection {
@@ -145,9 +141,9 @@ governing permissions and limitations under the License.
   padding-top: 5px;
 }
 .bottomContainer {
-  margin-top: 24px;
   min-width: 280px;
   width: 100%;
+  margin-top: 24px;
 }
 .unenrollButton {
   color: var(--prime-color-black);
@@ -259,7 +255,12 @@ governing permissions and limitations under the License.
   padding-bottom: 24px;
 }
 .paddingSeperatorForBorderContainer {
-  margin-bottom: 48px;
+  margin-top: 48px;
+}
+.skillLevel {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
 }
 .badge svg {
   transform: scale(1.5);
@@ -339,7 +340,7 @@ governing permissions and limitations under the License.
   display: flex;
   width: 100%;
   border-bottom: 1px solid var(--prime-color-nc4);
-  margin-bottom: 20px;
+  margin-top: 48px;
 }
 
 .ratingSubmitButton {

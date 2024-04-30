@@ -31,6 +31,11 @@ import {
   UPDATE_SNIPPET_ON_LOAD,
   OPEN_SNIPPET_TYPE_DIALOG,
   CLOSE_SNIPPET_TYPE_DIALOG,
+  UPDATE_PRODUCTS_FILTERS,
+  UPDATE_ROLES_FILTERS,
+  UPDATE_LEVELS_FILTERS,
+  CLEAR_LEVELS,
+  UPDATE_SORT,
 } from "./actionTypes";
 
 export const loadTrainings = (payload: any): AnyAction => ({
@@ -71,6 +76,25 @@ export const updateTagsFilter = (payload: string): AnyAction => ({
 export const updateCitiesFilter = (payload: string): AnyAction => ({
   type: UPDATE_CITIES_FILTERS,
   payload,
+});
+
+export const updateProductsFilter = (payload: string): AnyAction => ({
+  type: UPDATE_PRODUCTS_FILTERS,
+  payload,
+});
+
+export const updateRolesFilter = (payload: string): AnyAction => ({
+  type: UPDATE_ROLES_FILTERS,
+  payload,
+});
+
+export const updateLevelsFilter = (payload: string): AnyAction => ({
+  type: UPDATE_LEVELS_FILTERS,
+  payload,
+});
+
+export const clearLevelsFilter = (): AnyAction => ({
+  type: CLEAR_LEVELS,
 });
 
 export const updateDurationFilter = (payload: any): AnyAction => ({
@@ -128,4 +152,9 @@ export const onOpenSearchInList = (payload: any): AnyAction => ({
 
 export const onCloseSearchInList = (): AnyAction => ({
   type: CLOSE_SNIPPET_TYPE_DIALOG,
+});
+
+export const updateSortOrder = (payload: any): AnyAction => ({
+  type: UPDATE_SORT,
+  payload,
 });

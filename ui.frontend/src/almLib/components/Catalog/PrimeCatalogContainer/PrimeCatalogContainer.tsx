@@ -19,6 +19,7 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
 } from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
@@ -35,11 +36,14 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
-import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
-import { customPicker } from "../../../hooks/useCustomPicker";
+import { CARD_VIEW, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
+import { ALMCustomPicker } from "../../Common/ALMCustomPicker";
+import { getAvailableSortOptions } from "../../../utils/sort";
+import { updateSortOrder } from "../../../store";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -65,15 +69,10 @@ const PrimeCatalogContainer = (props: any) => {
   const hideSearchInput = getALMConfig().hideSearchInput;
 
   const setInitialView = () => {
-    return getALMObject().storage.getItem("CARD_VIEW") || TILE_VIEW;
+    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
   };
   const [view, setView] = useState(setInitialView());
-  const sortByDropdown = [
-    GetTranslation("alm.picker.sort.mostRecommended"),
-    GetTranslation("alm.picker.sort.recentlyPublished"),
-    GetTranslation("alm.picker.sort.nameAZ"),
-    GetTranslation("alm.picker.sort.nameZA"),
-  ];
+
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
@@ -198,6 +197,24 @@ const PrimeCatalogContainer = (props: any) => {
       {searchHtml}
     </div>
   );
+
+  const handleOptionSelected = (selectedOptionId: string) => {
+    dispatch(updateSortOrder(selectedOptionId));
+  };
+
+  const renderSortPicker = () => {
+    const sortOptions = getAvailableSortOptions(
+      account as PrimeAccount,
+      GetTranslation
+    );
+    return (
+      <ALMCustomPicker
+        options={sortOptions.availableSortOptions}
+        onOptionSelected={handleOptionSelected}
+        defaultSelectedOptionId={sortOptions.defaultOption}
+      ></ALMCustomPicker>
+    );
+  };
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -229,7 +246,7 @@ const PrimeCatalogContainer = (props: any) => {
               <div className={styles.sortAndChangeLayoutContainer}>
                 <div>{GetTranslation("alm.picker.sortBy")}</div>
                 <div className={styles.picker} data-automationid="sortType">
-                  {customPicker(sortByDropdown)}
+                  {renderSortPicker()}
                 </div>
                 <div
                   className={`${styles.viewButton} ${
@@ -284,8 +301,6 @@ const PrimeCatalogContainer = (props: any) => {
                     user={user!}
                     account={user!.account}
                     view={view}
-                    filterState={filterState}
-                    updateFilters={updateFilters}
                   ></PrimeTrainingsContainer>
                 )
               )}

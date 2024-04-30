@@ -199,6 +199,7 @@ const PrimeAuthorPage = (props: any) => {
                 <ALMCustomPicker
                   options={sortByDropdown}
                   onOptionSelected={handleOptionSelected}
+                  defaultSelectedOptionId={sortByDropdown[0].id}
                 />
               </div>
               <div className={styles.toggle}>

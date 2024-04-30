@@ -30,9 +30,12 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import styles from "./PrimeTrainingsContainer.module.css";
 import {
   getALMObject,
-  navigateToLo,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
+  updateURLParams,
+  navigateToLo,
 } from "../../../utils/global";
+import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 import {
   showAuthorInfo,
   showRating,
@@ -44,7 +47,7 @@ import {
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { ALMLoader } from "../../Common/ALMLoader";
-import { getActiveInstances } from "../../../utils/catalog";
+import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -55,6 +58,7 @@ const PrimeTrainingsContainer: React.FC<{
   almDomain?: string;
   user: PrimeUser;
   account: PrimeAccount;
+  view: string;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -64,8 +68,15 @@ const PrimeTrainingsContainer: React.FC<{
   almDomain,
   user,
   account,
+  view,
 }) => {
   const { formatMessage } = useIntl();
+  const elementRef = useRef(null);
+  useLoadMore({
+    items: trainings,
+    callback: loadMoreTraining,
+    elementRef,
+  });
   const { enrollmentHandler, updateLearningObject } = useCatalog();
   const loadMoreTrainingsRef = useRef(null);
   useLoadMore({
@@ -74,13 +85,9 @@ const PrimeTrainingsContainer: React.FC<{
     loadMoreTrainingsRef,
   });
 
-  const setInitialView = () => {
-    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
-  };
   const isListView = () => {
     return view === LIST_VIEW;
   };
-  const [view, setView] = useState(setInitialView());
 
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
@@ -96,7 +103,6 @@ const PrimeTrainingsContainer: React.FC<{
     }
     navigateToLo(training);
   };
-
 
   const listHtml = trainings?.length ? (
     <ul
@@ -115,31 +121,25 @@ const PrimeTrainingsContainer: React.FC<{
             almDomain={almDomain}
           ></PrimeTrainingList>
         ) : (
-          <PrimeTrainingCardV2
-            training={training}
-            account={account!}
-            user={user!}
-            signUpURL={signUpURL}
-            almDomain={almDomain}
-            showRating={showRating(training, account!)}
-            showProgressBar={!!training?.enrollment}
-            showSkills={true}
-            showEffectivenessIndex={true}
-            showAuthorInfo={showAuthorInfo(training)}
-            handleLoEnrollment={handleLoEnrollment}
-            handleActionClick={() => navigateToLo(training)}
-            updateLearningObject={updateLearningObject}
-            handlePlayerLaunch={launchPlayerHandler}
-            handleLoNameClick={handleLoNameClick}
-          ></PrimeTrainingCardV2>
-          //  <PrimeTrainingCard
-          //   training={training}
-          //  key={training.id}
-          //   guest={guest}
-          //   signUpURL={signUpURL}
-          //   almDomain={almDomain}
-
-          // ></PrimeTrainingCard>
+          <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
+            <PrimeTrainingCardV2
+              training={training}
+              account={account!}
+              user={user!}
+              signUpURL={signUpURL}
+              almDomain={almDomain}
+              showRating={showRating(training, account!)}
+              showProgressBar={!!training?.enrollment}
+              showSkills={true}
+              showEffectivenessIndex={true}
+              showAuthorInfo={showAuthorInfo(training)}
+              handleLoEnrollment={handleLoEnrollment}
+              handleActionClick={() => navigateToLo(training)}
+              updateLearningObject={updateLearningObject}
+              handlePlayerLaunch={launchPlayerHandler}
+              handleLoNameClick={handleLoNameClick}
+            ></PrimeTrainingCardV2>
+          </div>
         )
       )}
     </ul>
@@ -155,37 +155,14 @@ const PrimeTrainingsContainer: React.FC<{
 
   return (
     <>
-      {/* will be changed */}
-      {isListView() && (
-        <div
-          className={styles.viewButton}
-          onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-          data-automationid="trainingsTileView"
-        >
-          <ClassicGridView />
-        </div>
-      )}
-      {!isListView() && (
-        <div
-          className={styles.viewButton}
-          onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-          data-automationid="trainingsListView"
-        >
-          <ViewList />
-        </div>
-      )}
-
       <div
         className={styles.primeTrainingsContainer}
         data-automationid="trainingsContainer"
       >
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
-        <div
-          ref={loadMoreTrainingsRef}
-          id="load-more-trainings"
-          data-automationid="loadMoreTrainingsLoader"
-        >
+
+        <div ref={elementRef} id="load-more-trainings">
           {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
         </div>
       </div>

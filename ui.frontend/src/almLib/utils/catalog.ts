@@ -83,7 +83,7 @@ const getCatalogParamsForAPI = async (
   catalogState: string
 ): Promise<Array<string>> => {
   const catalogFilterFromStorage = await getOrUpdateCatalogFilters();
-  const catalogFilterFromState = catalogState.split(",");
+  const catalogFilterFromState = splitStringIntoArray(catalogState);
   let returnValue = "";
   catalogFilterFromStorage?.forEach((item) => {
     if (catalogFilterFromState.indexOf(item.name) > -1) {
@@ -91,7 +91,7 @@ const getCatalogParamsForAPI = async (
     }
   });
 
-  return returnValue.split(",");
+  return splitStringIntoArray(returnValue);
 };
 
 export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
@@ -100,29 +100,29 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
 
   if (catalogAttributes?.showFilters === "true") {
     if (catalogAttributes?.loTypes === "true") {
-      params["filter.loTypes"] = filterState.loTypes.split(",");
+      params["filter.loTypes"] = splitStringIntoArray(filterState.loTypes);
     }
 
     if (filterState.skillName && catalogAttributes?.skillName === "true") {
-      params["filter.skillName"] = filterState.skillName.split(",");
+      params["filter.skillName"] = splitStringIntoArray(filterState.skillName);
     }
     if (filterState.tagName && catalogAttributes?.tagName === "true") {
-      params["filter.tagName"] = filterState.tagName.split(",");
+      params["filter.tagName"] = splitStringIntoArray(filterState.tagName);
     }
     if (
       filterState.learnerState &&
       catalogAttributes?.learnerState === "true"
     ) {
-      params["filter.learnerState"] = filterState.learnerState.split(",");
+      params["filter.learnerState"] = splitStringIntoArray(filterState.learnerState);
     }
     if (filterState.loFormat && catalogAttributes?.loFormat === "true") {
-      params["filter.loFormat"] = filterState.loFormat.split(",");
+      params["filter.loFormat"] = splitStringIntoArray(filterState.loFormat);
     }
     if (filterState.duration && catalogAttributes?.duration === "true") {
-      params["filter.duration.range"] = filterState.duration.split(",");
+      params["filter.duration.range"] = splitStringIntoArray(filterState.duration);
     }
     if (filterState.skillLevel && catalogAttributes?.skillLevel === "true") {
-      params["filter.skill.level"] = filterState.skillLevel.split(",");
+      params["filter.skill.level"] = splitStringIntoArray(filterState.skillLevel);
     }
     if (filterState.catalogs && catalogAttributes?.catalogs === "true") {
       params["filter.catalogIds"] = await getCatalogParamsForAPI(
@@ -130,10 +130,10 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
       );
     }
     if (filterState.price && catalogAttributes?.price === "true") {
-      params["filter.priceRange"] = filterState.price.split(",");
+      params["filter.priceRange"] = splitStringIntoArray(filterState.price);
     }
     if (filterState.cities && catalogAttributes?.cities === "true") {
-      params["filter.cityName"] = filterState.cities.split(",");
+      params["filter.cityName"] = splitStringIntoArray(filterState.cities);
     }
   }
   params["filter.ignoreEnhancedLP"] = false;
@@ -158,22 +158,22 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   } = filterState;
   let filters: any = {
     terms: {
-      loSkillLevels: skillLevel ? filterState.skillLevel.split(",") : null,
-      loType: loTypes ? filterState.loTypes.split(",") : null,
-      deliveryType: loFormat ? filterState.loFormat.split(",") : null,
-      loSkillNames: skillName ? filterState.skillName.split(",") : null,
-      tags: tagName ? filterState.tagName.split(",") : null,
-      catalogNames: catalogs ? catalogs.split(",") : null,
-      cities: cities ? cities.split(",") : null,
+      loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
+      loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
+      deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
+      loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
+      tags: tagName ? splitStringIntoArray(filterState.tagName) : null,
+      catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
+      cities: cities ? splitStringIntoArray(cities) : null,
     },
     range: {},
   };
   //range object
   if (duration) {
-    const durations = duration.split(",");
+    const durations = splitStringIntoArray(duration);
     let durationFilter: DurationFilter[] = [];
     durations.forEach((item) => {
-      const [minValue, maxValue] = item.split("-");
+      const [minValue, maxValue] = splitStringIntoArray(item, "-");
       durationFilter.push({
         lte: parseInt(maxValue),
         gte: parseInt(minValue),
@@ -213,7 +213,7 @@ export function getIndividualFiltersForCommerce(
     }
   });
 
-  const loTypes = filterState[type as keyof CatalogFilterState].split(",");
+  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState]);
   let value: any[] = [];
   loTypes.forEach((element) => {
     if (optionsMap[element]) {
@@ -228,4 +228,8 @@ export function sortList(list: Array<any>, paramName: string) {
   return [...list].sort((a, b) =>
     a[paramName]?.trim().localeCompare(b[paramName]?.trim())
   );
+}
+
+export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
+  return input.split(delimiter);
 }

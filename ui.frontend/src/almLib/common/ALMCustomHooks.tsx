@@ -55,14 +55,14 @@ class ALMCustomHooks implements ICustomHooks {
       : DEFAULT_SEARCH_SNIPPETTYPE;
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-
-    const params: QueryParams = await getParamsForCatalogApi(filterState);
-    params["sort"] = sort;
+    const requestBody = await getParamsForCatalogApi(filterState);
+    const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
-    params["include"] = DEFUALT_LO_INCLUDE;
-    params["filter.ignoreEnhancedLP"] = false;
+    params["sort"] = sort;
     params["enforcedFields[learningObject]"] = includeParams;
-    let url = `${this.primeApiURL}/learningObjects`;
+    params["include"] = DEFUALT_LO_INCLUDE;
+
+    let url = `${this.primeApiURL}/learningObjects/query`;
     if (searchText && catalogAttributes?.showSearch === "true") {
       updateURLParams({ snippetType: snippetType });
 
@@ -72,13 +72,18 @@ class ALMCustomHooks implements ICustomHooks {
       //TO DO check the include if needed
       params["snippetType"] = snippetType;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
-      params["language"] = getALMConfig().useConfigLocale
+      requestBody["language"] = getALMConfig().useConfigLocale
         ? getALMConfig().locale
         : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
     }
-    const response = await RestAdapter.get({
+    const response = await RestAdapter.post({
       url,
-      params: params,
+      params,
+      body: JSON.stringify(requestBody),
+      method: "POST",
+      headers: {
+        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+      },
     });
     const parsedResponse = JsonApiParse(response);
     return {

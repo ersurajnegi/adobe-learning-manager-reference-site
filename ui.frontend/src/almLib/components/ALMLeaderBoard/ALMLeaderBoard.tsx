@@ -46,12 +46,6 @@ const PrimeLoLeaderBoard: React.FC<{
   const [leaderBoardUserList, setLeaderBoardUserList] = useState(
     [] as PrimeUser[]
   );
-  const enrollment = getEnrollment(training, trainingInstanceId);
-  const isEnolled = checkIsEnrolled(enrollment);
-  const showLeaderBoard = () => {
-    const isLp = training.loType === LEARNING_PROGRAM;
-    return isLp && isEnolled;
-  };
   const toggle = () => {
     setIsCollapsed((prevState) => !prevState);
   };
@@ -168,7 +162,7 @@ const PrimeLoLeaderBoard: React.FC<{
       </>
     );
   };
-  return showLeaderBoard() ? (
+  return (
     <div
       className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}
       data-automationid="leaderboard-container"
@@ -190,6 +184,6 @@ const PrimeLoLeaderBoard: React.FC<{
       </div>
       {!isCollapsed && showLeaderBoardData()}
     </div>
-  ) : null;
+  );
 };
 export default PrimeLoLeaderBoard;

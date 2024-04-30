@@ -2158,6 +2158,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showLeaderBoard = () => {
+    const isLp = training.loType === LEARNING_PROGRAM;
+    // const isGamificationEnabled; get this for this training
+    if (!isLp || (isLp && !isEnrolled)) {
+      return;
+    }
     return (
       <PrimeLoLeaderBoard
         training={training}

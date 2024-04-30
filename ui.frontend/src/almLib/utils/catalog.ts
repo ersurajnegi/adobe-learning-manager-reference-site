@@ -79,9 +79,9 @@ export const getOrUpdateCatalogFilters = async (): Promise<
   } catch (e) {}
 };
 
-const getCatalogParamsForAPi = async (
+const getCatalogParamsForAPI = async (
   catalogState: string
-): Promise<string> => {
+): Promise<Array<string>> => {
   const catalogFilterFromStorage = await getOrUpdateCatalogFilters();
   const catalogFilterFromState = catalogState.split(",");
   let returnValue = "";
@@ -91,51 +91,52 @@ const getCatalogParamsForAPi = async (
     }
   });
 
-  return returnValue;
+  return returnValue.split(",");
 };
 
 export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
-  const params: QueryParams = {};
+  const params: any = {};
   const catalogAttributes = getALMAttribute("catalogAttributes");
 
   if (catalogAttributes?.showFilters === "true") {
     if (catalogAttributes?.loTypes === "true") {
-      params["filter.loTypes"] = filterState.loTypes;
+      params["filter.loTypes"] = filterState.loTypes.split(",");
     }
 
     if (filterState.skillName && catalogAttributes?.skillName === "true") {
-      params["filter.skillName"] = filterState.skillName;
+      params["filter.skillName"] = filterState.skillName.split(",");
     }
     if (filterState.tagName && catalogAttributes?.tagName === "true") {
-      params["filter.tagName"] = filterState.tagName;
+      params["filter.tagName"] = filterState.tagName.split(",");
     }
     if (
       filterState.learnerState &&
       catalogAttributes?.learnerState === "true"
     ) {
-      params["filter.learnerState"] = filterState.learnerState;
+      params["filter.learnerState"] = filterState.learnerState.split(",");
     }
     if (filterState.loFormat && catalogAttributes?.loFormat === "true") {
-      params["filter.loFormat"] = filterState.loFormat;
+      params["filter.loFormat"] = filterState.loFormat.split(",");
     }
     if (filterState.duration && catalogAttributes?.duration === "true") {
-      params["filter.duration.range"] = filterState.duration;
+      params["filter.duration.range"] = filterState.duration.split(",");
     }
     if (filterState.skillLevel && catalogAttributes?.skillLevel === "true") {
-      params["filter.skill.level"] = filterState.skillLevel;
+      params["filter.skill.level"] = filterState.skillLevel.split(",");
     }
     if (filterState.catalogs && catalogAttributes?.catalogs === "true") {
-      params["filter.catalogIds"] = await getCatalogParamsForAPi(
+      params["filter.catalogIds"] = await getCatalogParamsForAPI(
         filterState.catalogs
       );
     }
     if (filterState.price && catalogAttributes?.price === "true") {
-      params["filter.priceRange"] = filterState.price;
+      params["filter.priceRange"] = filterState.price.split(",");
     }
     if (filterState.cities && catalogAttributes?.cities === "true") {
-      params["filter.cityName"] = filterState.cities;
+      params["filter.cityName"] = filterState.cities.split(",");
     }
   }
+  params["filter.ignoreEnhancedLP"] = false;
   return params;
 }
 

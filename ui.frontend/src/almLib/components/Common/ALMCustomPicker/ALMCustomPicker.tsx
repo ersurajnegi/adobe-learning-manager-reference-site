@@ -24,7 +24,9 @@ const ALMCustomPicker: React.FC<{
       onSelectionChange={(key) => handleOptionSelected(key)}
     >
       {options.map((option) => (
-        <Item key={option.id}>{option.name}</Item>
+        <Item key={option.id} data-automationid={option.name}>
+          {option.name}
+        </Item>
       ))}
     </Picker>
   );

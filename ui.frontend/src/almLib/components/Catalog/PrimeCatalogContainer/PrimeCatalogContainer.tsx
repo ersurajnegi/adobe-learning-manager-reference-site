@@ -60,6 +60,8 @@ const PrimeCatalogContainer = (props: any) => {
     hasMoreItems,
     updatePriceFilter,
     updateSnippet,
+    enrollmentHandler,
+    updateLearningObject,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -302,6 +304,8 @@ const PrimeCatalogContainer = (props: any) => {
                     user={user!}
                     account={user!.account}
                     view={view}
+                    enrollmentHandler={enrollmentHandler}
+                    updateLearningObject={updateLearningObject}
                   ></PrimeTrainingsContainer>
                 )
               )}

@@ -9,39 +9,26 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeAccount,
   PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import {
-  CARD_VIEW,
-  JOBAID,
-  LIST_VIEW,
-  TILE_VIEW,
-} from "../../../utils/constants";
+import { JOBAID, LIST_VIEW } from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
-import ViewList from "@spectrum-icons/workflow/ViewList";
-import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import {
-  getALMObject,
-  getQueryParamsFromUrl,
-  setTrainingsLayout,
-  updateURLParams,
-  navigateToLo,
-} from "../../../utils/global";
-import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
+import { navigateToLo } from "../../../utils/global";
 import {
   showAuthorInfo,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
-import { useCatalog, useLoadMore } from "../../../hooks";
+import { useLoadMore } from "../../../hooks";
 import {
   launchPlayerHandler,
   openJobAid,
@@ -59,6 +46,11 @@ const PrimeTrainingsContainer: React.FC<{
   user: PrimeUser;
   account: PrimeAccount;
   view: string;
+  updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
+  enrollmentHandler: (
+    loId: any,
+    instanceId: any
+  ) => Promise<PrimeLearningObjectInstanceEnrollment>;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -69,15 +61,11 @@ const PrimeTrainingsContainer: React.FC<{
   user,
   account,
   view,
+  updateLearningObject,
+  enrollmentHandler,
 }) => {
   const { formatMessage } = useIntl();
-  const elementRef = useRef(null);
-  useLoadMore({
-    items: trainings,
-    callback: loadMoreTraining,
-    elementRef,
-  });
-  const { enrollmentHandler, updateLearningObject } = useCatalog();
+
   const loadMoreTrainingsRef = useRef(null);
   useLoadMore({
     items: trainings,
@@ -162,7 +150,7 @@ const PrimeTrainingsContainer: React.FC<{
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
 
-        <div ref={elementRef} id="load-more-trainings">
+        <div ref={loadMoreTrainingsRef} id="load-more-trainings">
           {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
         </div>
       </div>

@@ -31,8 +31,9 @@
 .contactAdminButton {
   border: none;
   background: transparent;
-  color: var(--prime-color-nc4);
+  color: var(--prime-color-primary);
   cursor: pointer;
+  font-family: inherit;
 }
 
 .marginOnly {

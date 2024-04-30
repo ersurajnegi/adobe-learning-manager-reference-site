@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  PrimeGamificationSettings,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeUser,
@@ -26,6 +25,8 @@ import { checkIsEnrolled } from "../../utils/overview";
 import { getEnrollment } from "../../utils/hooks";
 import { useConfirmationAlert } from "../../common/Alert/useConfirmationAlert";
 import { useIntl } from "react-intl";
+import e from "express";
+
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;
   trainingInstanceId: PrimeLearningObjectInstance;
@@ -33,31 +34,31 @@ const PrimeLoLeaderBoard: React.FC<{
   const { training, trainingInstanceId } = props;
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage } = useIntl();
+  const {
+    leaderBoardList,
+    currentUser,
+    fetchLoRules,
+    gamificationSettingsList,
+  } = useLeaderBoard(training, trainingInstanceId);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
   const [learnersDisplay, setLearnersDisplay] = useState("none");
   const [leaderBoardUserList, setLeaderBoardUserList] = useState(
     [] as PrimeUser[]
   );
-  function getShowLeaderBoard() {
-    const enrollment = getEnrollment(training, trainingInstanceId);
-    const isEnolled = checkIsEnrolled(enrollment);
+  const enrollment = getEnrollment(training, trainingInstanceId);
+  const isEnolled = checkIsEnrolled(enrollment);
+  const showLeaderBoard = () => {
     const isLp = training.loType === LEARNING_PROGRAM;
-    return isLp && isEnolled ? true : false;
-  }
-  const showLeaderBoard = getShowLeaderBoard();
-  const {
-    leaderBoardList,
-    currentUser,
-    fetchLoRules,
-    gamificationSettingsList,
-  } = useLeaderBoard(training, trainingInstanceId, showLeaderBoard);
+    return isLp && isEnolled;
+  };
   const toggle = () => {
     setIsCollapsed((prevState) => !prevState);
   };
   const getCollapseOrExpandImage = () => {
     return isCollapsed ? <ChevronDown size="S" /> : <ChevronUp size="S" />;
   };
+
   const isCurrentUserInExistingList = (
     leaderBoardList: PrimeUser[],
     currentUser: PrimeUser
@@ -71,28 +72,26 @@ const PrimeLoLeaderBoard: React.FC<{
     return [...leaderBoardList.slice(0, 3), currentUser];
   };
   useEffect(() => {
-    if (showLeaderBoard) {
-      const getLeaderBoardData = () => {
-        const isLeaderboardEmpty =
-          leaderBoardList.length === 0 || leaderBoardList[0]?.points === 0;
-        const isCurrentUserInList = isCurrentUserInExistingList(
-          leaderBoardList,
-          currentUser
-        );
-        const learnersDisplayType = isLeaderboardEmpty
-          ? NONE
-          : isCurrentUserInList
-          ? ALL_LEARNERS
-          : TOP_LEARNERS;
-        const updatedLeaderBoardList = isCurrentUserInList
-          ? leaderBoardList
-          : getTopThreeLearners(leaderBoardList);
+    const getLeaderBoardData = () => {
+      const isLeaderboardEmpty =
+        leaderBoardList.length === 0 || leaderBoardList[0]?.points === 0;
+      const isCurrentUserInList = isCurrentUserInExistingList(
+        leaderBoardList,
+        currentUser
+      );
+      const learnersDisplayType = isLeaderboardEmpty
+        ? NONE
+        : isCurrentUserInList
+        ? ALL_LEARNERS
+        : TOP_LEARNERS;
+      const updatedLeaderBoardList = isCurrentUserInList
+        ? leaderBoardList
+        : getTopThreeLearners(leaderBoardList);
 
-        setLearnersDisplay(learnersDisplayType);
-        setLeaderBoardUserList(updatedLeaderBoardList);
-      };
-      getLeaderBoardData();
-    }
+      setLearnersDisplay(learnersDisplayType);
+      setLeaderBoardUserList(updatedLeaderBoardList);
+    };
+    getLeaderBoardData();
   }, [leaderBoardList, currentUser]);
 
   const getLearnerName = (user: PrimeUser) => {
@@ -102,7 +101,7 @@ const PrimeLoLeaderBoard: React.FC<{
     return user.name;
   };
 
-  const leaderBoardStatus = useCallback(() => {
+  const leaderBoardData = useCallback(() => {
     const showNoActivity = GetTranslation(
       "alm.lo.leaderboard.noActivity",
       true
@@ -141,7 +140,7 @@ const PrimeLoLeaderBoard: React.FC<{
     return (
       <>
         <div className={styles.seperator}></div>
-        {leaderBoardStatus()}
+        {leaderBoardData()}
         <div className={styles.seperator}></div>
       </>
     );
@@ -169,8 +168,7 @@ const PrimeLoLeaderBoard: React.FC<{
       </>
     );
   };
-  if (!showLeaderBoard) return null;
-  return (
+  return showLeaderBoard() ? (
     <div
       className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}
       data-automationid="leaderboard-container"
@@ -192,6 +190,6 @@ const PrimeLoLeaderBoard: React.FC<{
       </div>
       {!isCollapsed && showLeaderBoardData()}
     </div>
-  );
+  ) : null;
 };
 export default PrimeLoLeaderBoard;

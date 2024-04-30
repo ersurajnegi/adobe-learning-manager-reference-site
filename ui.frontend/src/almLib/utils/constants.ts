@@ -133,3 +133,6 @@ export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
 export const LIKEABILITY = "likeability";
 export const L1_QUALITATIVE = "l1Qualitative";
+export const NONE = "none";
+export const ALL_LEARNERS = "allLearners";
+export const TOP_LEARNERS = "topLearners";

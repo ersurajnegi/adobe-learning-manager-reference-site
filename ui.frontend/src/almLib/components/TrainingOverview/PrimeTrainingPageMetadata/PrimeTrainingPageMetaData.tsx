@@ -110,6 +110,7 @@ import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
+import { PrimeLoLeaderBoard } from "../../ALMLeaderBoard";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
 import {
@@ -1843,9 +1844,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               key={skill.name}
               data-automationid={skill.name}
             >
-              {skill.name} -
-              <span className={styles.headerText}>
-                {skill.levelName}
+              {skill.name} -{" "}
+              <span className={styles.skillLevel}>
+                {skill.levelName}{" "}
                 {formatMessage(
                   { id: "alm.training.skill.credits" },
                   { x: skill.credits }
@@ -2155,8 +2156,22 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     ) : null;
   };
+
+  const showLeaderBoard = () => {
+    const isLp = training.loType === LEARNING_PROGRAM;
+    // const isGamificationEnabled; get this for this training
+    if (!isLp || (isLp && !isEnrolled)) {
+      return;
+    }
+    return (
+      <PrimeLoLeaderBoard
+        training={training}
+        trainingInstanceId={trainingInstance}
+      />
+    );
+  };
   return (
-    <section className={styles.container}>
+    <section>
       {enrollButtonNotAvailableText ? (
         <div className={styles.actionContainer}>
           <p>{enrollButtonNotAvailableText}</p>
@@ -2309,6 +2324,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       {loType === COURSE && (
         <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
       )}
+      {/* Show leaderboard stats*/}
+      {showLeaderBoard()}
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && (
         <div className={`${styles.submitRatingBox} ${styles.borderContainer}`}>
@@ -2323,7 +2340,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           />
         </div>
       )}
-      <section className={styles.borderContainer}>
+      <section className={` ${styles.borderContainer} ${styles.container}`}>
         {isCompletionStatusAvailable && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
@@ -2413,9 +2430,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* UnEnroll button container */}
       {canUnenroll && (
         <div className={styles.commonContainer}>
-          <div
-            className={` ${styles.bottomContainer} ${styles.paddingSeperatorForBorderContainer}`}
-          >
+          <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}
               disabled={isUnenrollmentDeadlinePassed}

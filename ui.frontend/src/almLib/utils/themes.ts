@@ -7,8 +7,8 @@ import {
 } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import {
-  CARD_HEIGHT_UPDATED,
-  CARD_WIDTH_UPDATED,
+  CARD_HEIGHT,
+  CARD_WIDTH,
   CATALOG_CARD_HEIGHT,
   CardProperties,
   IThemeData,
@@ -279,14 +279,14 @@ function GetCardProperties(): CardProperties {
         height: 110,
         showActionElement: false,
         cardLoadingImage: CUSTOM_CARD_LOADING_SVG(),
-        width: CARD_WIDTH_UPDATED,
+        width: CARD_WIDTH,
         ...cardLayout,
       } as CardProperties;
     }
   }
   return {
-    height: CARD_HEIGHT_UPDATED,
-    width: CARD_WIDTH_UPDATED,
+    height: CARD_HEIGHT,
+    width: CARD_WIDTH,
     showActionElement: true,
     cardLoadingImage: CARD_LOADING_SVG(),
   } as CardProperties;

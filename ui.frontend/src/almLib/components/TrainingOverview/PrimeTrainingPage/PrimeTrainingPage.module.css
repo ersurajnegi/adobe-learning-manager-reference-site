@@ -25,7 +25,7 @@ governing permissions and limitations under the License.
   padding: 20px 0;
 }
 .trainingOverviewContainer {
-  gap: 24px;
+  gap: 14px;
   display: flex;
   flex-direction: column;
 }
@@ -52,10 +52,6 @@ governing permissions and limitations under the License.
   display: flex;
   padding: 24px 0 12px 0;
   border-bottom: 1px solid var(--prime-color-neutral-1);
-}
-
-.noSectionHeader {
-  display: none;
 }
 
 .sectionName {
@@ -419,5 +415,5 @@ img {
 
 .radioGroup {
   position: relative;
-  margin-top: 12px;
+  margin-top: 8px;
 }

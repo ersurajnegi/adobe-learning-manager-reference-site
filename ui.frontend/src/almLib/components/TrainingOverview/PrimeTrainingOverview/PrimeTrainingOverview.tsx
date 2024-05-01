@@ -56,6 +56,7 @@ const PrimeTrainingOverview: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
+  selectedLoList: any;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
@@ -71,7 +72,7 @@ const PrimeTrainingOverview: React.FC<{
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
-    isFlexible,
+    isFlexible: isParentFlexLP,
     courseInstanceMapping,
     notes,
     updateNote,
@@ -79,16 +80,17 @@ const PrimeTrainingOverview: React.FC<{
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    selectedLoList,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
-    const courseIdList = Object.keys(courseInstanceMapping);
+    const courseIdList = Object.keys(selectedLoList);
     if (courseIdList.length === 0) {
       return false;
     }
-    const allCourses = getCoursesInsideFlexLP(training, isFlexible);
+    const allCourses = getCoursesInsideFlexLP(training, true);
     const allSelected = allCourses.every((subLO) =>
       courseIdList.includes(subLO.id)
     );
@@ -100,7 +102,7 @@ const PrimeTrainingOverview: React.FC<{
       {trainings?.map((training) => {
         const loType = training.loType;
         if (loType === COURSE) {
-          if (showUnselectedLOs && !isFlexible) {
+          if (showUnselectedLOs && !isParentFlexLP) {
             return;
           }
           return (
@@ -118,7 +120,7 @@ const PrimeTrainingOverview: React.FC<{
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 setSelectedInstanceInfo={setSelectedInstanceInfo}
-                isParentFlexLP={isFlexible}
+                isParentFlexLP={isParentFlexLP}
                 notes={notes}
                 updateNote={updateNote}
                 deleteNote={deleteNote}
@@ -132,13 +134,12 @@ const PrimeTrainingOverview: React.FC<{
             </React.Fragment>
           );
         } else if (loType === LEARNING_PROGRAM) {
+          const isFlexLP = training.instances[0].isFlexible;
           if (
-            (showUnselectedLOs &&
-              isFlexible &&
-              areAllCoursesSelected(training)) ||
-            (showUnselectedLOs && !training.instances[0].isFlexible)
+            showUnselectedLOs &&
+            isFlexLP &&
+            areAllCoursesSelected(training)
           ) {
-            // assuming one instance of LP
             return;
           }
           return (
@@ -156,6 +157,7 @@ const PrimeTrainingOverview: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               setSelectedInstanceInfo={setSelectedInstanceInfo}
               courseInstanceMapping={courseInstanceMapping}
+              selectedLoList={selectedLoList}
               notes={notes}
               updateNote={updateNote}
               deleteNote={deleteNote}

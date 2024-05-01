@@ -38,7 +38,7 @@ import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
 
 // navya - check this according to parent div width
-const DESCRIPTION_LENGTH = 200;
+const DESCRIPTION_LENGTH = 160;
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -77,7 +77,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     : "";
 
   const { cardBgStyle } = useCardIcon(training);
-
+  const isDefaultTileIcon =
+    cardBgStyle.background?.includes("default_card_icons");
+  const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
@@ -259,7 +261,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={styles.card}
+          className={`${styles.card} ${
+            isDefaultTileIcon && styles.defaultCardTiles
+          }`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
@@ -279,11 +283,34 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           <p
             className={styles.description}
             data-automationid={`${name}-description`}
+            title={trainingDescription}
           >
-            {getTrimmedText(overview || description, DESCRIPTION_LENGTH)}
+            {getTrimmedText(trainingDescription, DESCRIPTION_LENGTH)}
           </p>
         </div>
       </div>
+      {parentHasEnforcedPrerequisites && (
+        <div
+          className={styles.prerequisiteMessage}
+          data-automationid="complete-prerequisite-message"
+        >
+          <LockClosed aria-hidden="true" />
+          <a
+            aria-label={name}
+            tabIndex={0}
+            role="link"
+            onClick={loClickHandler}
+            data-automationid={`${name}-prerequisite`}
+          >
+            {formatMessage(
+              {
+                id: "alm.overview.complete.prerequisite.message",
+              },
+              { loType: training.loType }
+            )}
+          </a>
+        </div>
+      )}
     </div>
   );
 };

@@ -107,8 +107,7 @@ export const useTrainingPage = (
       courseName: string,
       isInstanceUpdated: boolean,
       instanceName: string,
-      contentModuleDuration: number,
-      isCompleted = false
+      contentModuleDuration: number
     ) => {
       setCourseInstanceMapping((prevSelectedInstanceInfo: any) => {
         return {
@@ -122,19 +121,6 @@ export const useTrainingPage = (
           },
         };
       });
-
-      if (isCompleted) {
-        // Initialisation - checking completed lists
-        const loList = { ...selectedLoList };
-        loList[courseId] = {
-          instanceId: selectedInstanceId,
-          name: courseName,
-          isInstanceUpdated: isInstanceUpdated,
-          instanceName: instanceName,
-          courseDuration: contentModuleDuration,
-        };
-        setSelectedLoList({ ...loList });
-      }
     },
     [courseInstanceMapping]
   );

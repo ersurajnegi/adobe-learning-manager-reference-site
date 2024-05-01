@@ -23,6 +23,7 @@ import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToParentPathStack,
+  useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
@@ -34,9 +35,10 @@ import {
 } from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
+import { ALMStarRating } from "../../ALMRatings";
 
 // navya - check this according to parent div width
-const DESCRIPTION_LENGTH = 200;
+const DESCRIPTION_LENGTH = 160;
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -52,8 +54,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isPreviewEnabled?: boolean;
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
-  isFlexible: boolean;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props) => {
   const {
     name,
@@ -68,8 +69,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isPreviewEnabled = false,
     isParentLOEnrolled = false,
     parentLoName,
-    isFlexible,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -77,15 +77,21 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     : "";
 
   const { cardBgStyle } = useCardIcon(training);
-
+  const isDefaultTileIcon =
+    cardBgStyle.background?.includes("default_card_icons");
+  const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
-  const isLocked = isTrainingLocked && !isprerequisiteLO;
+  const isLocked = parentHasEnforcedPrerequisites && !isprerequisiteLO;
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
+
+  const avgRating = training.rating?.averageRating;
+  const ratingsCount = training.rating?.ratingsCount;
+  const showRating = useCanShowRating(training) && avgRating !== 0;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -156,6 +162,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     return <div className={styles.metadata__separator}></div>;
   };
 
+  const getStarRating = () => {
+    return (
+      <div className={styles.starRating}>
+        <ALMStarRating avgRating={avgRating} ratingsCount={ratingsCount} />
+      </div>
+    );
+  };
+
   return (
     <div
       className={`${styles.headerContainer} ${
@@ -187,7 +201,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : (
             ""
           )}
-          {!isprerequisiteLO && training.duration && (
+          {!isprerequisiteLO && training.duration ? (
             <>
               {getSeparatorDot()}
               <div data-automationid={`${name}-duration`}>
@@ -197,6 +211,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
                 )}
               </div>
             </>
+          ) : (
+            ``
           )}
           {showMandatoryLabel && (
             <>
@@ -223,6 +239,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
               <LockClosed aria-hidden="true" />
             </div>
           )}
+          {showRating && getStarRating()}
         </div>
         {isPreviewable ? (
           <span className={styles.previewable}>
@@ -235,11 +252,18 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         ) : (
           ""
         )}
-        {statusText && isParentLOEnrolled && showStatus()}
+        {statusText && isParentLOEnrolled && (
+          <>
+            {showRating && getSeparatorDot()}
+            {showStatus()}
+          </>
+        )}
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={styles.card}
+          className={`${styles.card} ${
+            isDefaultTileIcon && styles.defaultCardTiles
+          }`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
@@ -259,11 +283,34 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           <p
             className={styles.description}
             data-automationid={`${name}-description`}
+            title={trainingDescription}
           >
-            {getTrimmedText(overview || description, DESCRIPTION_LENGTH)}
+            {getTrimmedText(trainingDescription, DESCRIPTION_LENGTH)}
           </p>
         </div>
       </div>
+      {parentHasEnforcedPrerequisites && (
+        <div
+          className={styles.prerequisiteMessage}
+          data-automationid="complete-prerequisite-message"
+        >
+          <LockClosed aria-hidden="true" />
+          <a
+            aria-label={name}
+            tabIndex={0}
+            role="link"
+            onClick={loClickHandler}
+            data-automationid={`${name}-prerequisite`}
+          >
+            {formatMessage(
+              {
+                id: "alm.overview.complete.prerequisite.message",
+              },
+              { loType: training.loType }
+            )}
+          </a>
+        </div>
+      )}
     </div>
   );
 };

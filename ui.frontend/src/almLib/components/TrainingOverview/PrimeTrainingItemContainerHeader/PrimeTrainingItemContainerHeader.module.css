@@ -20,6 +20,7 @@ governing permissions and limitations under the License.
   margin-bottom: 8px;
   justify-content: space-between;
   font-size: var(--prime-font-size-14);
+  align-items: center;
 }
 
 .metadataContents {
@@ -27,6 +28,11 @@ governing permissions and limitations under the License.
   align-items: center;
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
+  width: 100%;
+}
+
+.starRating {
+  margin-left: auto;
 }
 
 .metadata__separator {
@@ -52,6 +58,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-link);
   cursor: pointer;
+  padding-right: 10px;
 }
 .previewable svg {
   fill: var(--prime-color-link);
@@ -66,7 +73,12 @@ governing permissions and limitations under the License.
   width: 72px;
   height: 38px;
   margin-right: 12px;
+  margin-top: 4px;
   border-radius: 3px;
+}
+
+.defaultCardTiles {
+  background-size: 40px 20px !important;
 }
 
 .trainingDetials {
@@ -86,7 +98,7 @@ governing permissions and limitations under the License.
 }
 
 .description {
-  margin-top: 8px;
+  margin-top: 4px;
   letter-spacing: 0px;
   opacity: 1;
   font-size: var(--prime-font-size-14);
@@ -103,6 +115,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
   display: flex;
+  padding-right: 10px;
 }
 
 .trainingCompleted {
@@ -145,11 +158,24 @@ governing permissions and limitations under the License.
   height: 18px;
 }
 
-/* override css for LP */
-/* .isPartOfLP.headerContainer {
-  border: 1px solid var(--prime-color-nc4);
-  border-bottom: none;
-} */
+.prerequisiteMessage {
+  color: var(--prime-color-link);
+  opacity: 0.5;
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.prerequisiteMessage a {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.prerequisiteMessage svg {
+  height: 15px;
+  width: 15px;
+}
 
 @media screen and (max-width: 450px) {
   .title {

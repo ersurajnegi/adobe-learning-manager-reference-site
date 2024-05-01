@@ -69,7 +69,7 @@ const PrimeCourseOverview: React.FC<{
     loId: string,
     loInstanceId: string
   ) => Promise<void | undefined>;
-  isTrainingLocked: boolean;
+  parentHasEnforcedPrerequisites: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -90,7 +90,7 @@ const PrimeCourseOverview: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    isTrainingLocked,
+    parentHasEnforcedPrerequisites,
   } = props;
 
   const { locale } = useIntl();
@@ -204,7 +204,8 @@ const PrimeCourseOverview: React.FC<{
     sendNotesOnMail(training.id, trainingInstance.id);
   };
 
-  const isLocked = isTrainingLocked && training.enrollment?.state !== COMPLETED;
+  const isLocked =
+    parentHasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED;
 
   return (
     <Tabs
@@ -257,7 +258,7 @@ const PrimeCourseOverview: React.FC<{
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                isTrainingLocked={isLocked}
+                parentHasEnforcedPrerequisites={isLocked}
               ></PrimeModuleList>
             </>
           )}
@@ -294,7 +295,7 @@ const PrimeCourseOverview: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            isTrainingLocked={isLocked}
+            parentHasEnforcedPrerequisites={isLocked}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -311,7 +312,7 @@ const PrimeCourseOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              isTrainingLocked={isLocked}
+              parentHasEnforcedPrerequisites={isLocked}
             ></PrimeModuleList>
           </Item>
         )}

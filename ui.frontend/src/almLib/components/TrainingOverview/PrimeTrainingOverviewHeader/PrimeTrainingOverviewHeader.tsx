@@ -56,7 +56,6 @@ interface trainingOverviewProps {
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   instanceSummary: PrimeLoInstanceSummary;
-  isFlexible: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -74,7 +73,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     training,
     updateBookMark,
     instanceSummary,
-    isFlexible,
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -214,7 +212,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       );
     }
   };
-  const shouldShowRating = useCanShowRating(training);
+
   const enrollmentCountButtonDisplay = () => {
     return (
       showEnrollmentCount && (
@@ -411,7 +409,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           <div className={styles.right}>
             {(displayAvgStarRating() || enrollmentCountButtonDisplay()) && (
               <div className={styles.ratingAndEnrollment}>
-                {shouldShowRating && avgRating !== 0 && (
+                {showRating && avgRating !== 0 && (
                   <div data-automationid="avgRating">
                     {displayAvgStarRating()}
                   </div>

@@ -23,6 +23,14 @@ governing permissions and limitations under the License.
 .moduleDescription {
   font-size: var(--prime-font-size-14);
   text-align: justify;
+  display: flex;
+  align-items: center;
+}
+
+.moduleDescription svg {
+  width: 30px;
+  height: 32px;
+  fill: var(--prime-progress-color);
 }
 
 .headerContainer {

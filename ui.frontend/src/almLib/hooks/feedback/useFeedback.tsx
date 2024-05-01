@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   PrimeFeedbackQuestion,
   PrimeLearningObject,
@@ -25,20 +25,19 @@ import {
   LIKEABILITY,
   SCALE_TEN,
 } from "../../utils/constants";
-// import { onModalClose } from "../../components/ALMFeedback/PrimeFeedbackWrapper";
-const { fetchNotifications, updateNotification } = useNotifications();
+import { getUserId } from "../../utils/widgets/utils";
+import { AlmModalDialog } from "../../components/Common/AlmModalDialog";
 
 export const useFeedback = (widget?: Widget) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
   const baseApiUrl = getALMConfig().primeApiURL;
+  const { GetNotificationsForUser, updateNotification } = useNotifications();
   const [notificationsReceived, setNotificationsReceived] = useState(false);
   const [numRetries, setNumRetries] = useState(0);
   const [loNotificationMap, setLoNotificationMap] = useState<
     Map<string, PrimeUserNotification>
   >(new Map());
-  const [allNotificationsReceived, setAllNotificationsReceived] =
-    useState(false);
   const [orderedFeedbackLO, setOrderedFeedbackLO] = useState(
     [] as PrimeLearningObject[]
   );
@@ -49,130 +48,21 @@ export const useFeedback = (widget?: Widget) => {
     useState<PrimeLearningObjectInstanceEnrollment>();
   const [enrolledInstance, setEnrolledInstance] =
     useState<PrimeLearningObjectInstance>();
-  const [closeL1Feedback, setCloseL1Feedback] = useState(false);
+  const [closeL1Feedback, setCloseL1Feedback] = useState(true);
+  const [launchL1FeedbackDialog, setLaunchL1FeedbackDialog] = useState(false);
   const showL1Feedback = widget?.attributes?.showL1Feedback;
 
-  const getFeedbackEnabledSubLOs_lxpv = (
-    playerLaunchTimeStamp: number,
-    subLOs: PrimeLearningObject[]
-  ) => {
-    const playerLaunchTimeStampValue =
-      playerLaunchTimeStamp || getALMObject().playerLaunchTimeStamp || 0;
-    return subLOs.filter((subLo) => {
-      return (
-        subLo.enrollment.progressPercent === 100 &&
-        new Date(subLo.enrollment.dateCompleted).getTime() >
-          playerLaunchTimeStampValue &&
-        subLo.enrollment.loInstance.l1FeedbackInfo &&
-        subLo.enrollment.loInstance.l1FeedbackInfo.showAutomatically
-      );
-    });
-  };
-
-  const getNotificationsForLos = (
-    learningObjects: PrimeLearningObject[],
+  const getFilteredNotificationForFeedback = async (
     notificationParams: QueryParams
   ) => {
-    setNotificationsReceived(false);
-    setNumRetries(0);
-    if (learningObjects.length === 0) {
-      //   onModalClose;
-      return;
-    }
-    SendMessageToParent(
-      { type: PrimeEvent.L1_FEEDBACK_LAUNCHED },
-      GetPrimeEmitEventLinks()
+    const notificationResponse = await GetNotificationsForUser(
+      notificationParams
     );
-    // showFeedbackLoader(
-    //   true,
-    //   false,
-    //   false,
-    //   GetTranslation("text.provideFeedback"),
-    //   GetTranslation("text.generatingFeedback")
-    // );
-    getAndRetryNotificationsForLOs(learningObjects, notificationParams);
-    console.log("Setting interval for lo");
-    if (notificationsReceived || loNotificationMap.size >= 10) {
-      //   hideFeedbackLoader();
-      //   launchL1FeedbackDialog();
-      return;
-    }
-    const interval = setInterval(async () => {
-      if (numRetries == 2) {
-        clearInterval(interval);
-        //   hideFeedbackLoader();
-        console.log("Max retries done interval for lo");
-        setNumRetries(0);
-
-        if (loNotificationMap.size > 0) {
-          //launchL1FeedbackDialog();
-          return;
-        }
-        //   showFeedbackLoader(
-        //     false,
-        //     true,
-        //     true,
-        //     GetTranslation("text.feedbackTakingLonger"),
-        //     GetTranslation("text.sendNotification")
-        //   );
-      } else {
-        setNumRetries((prevNumRetries) => prevNumRetries + 1);
-        await getAndRetryNotificationsForLOs(
-          learningObjects,
-          notificationParams
-        );
-        if (notificationsReceived || loNotificationMap.size >= 10) {
-          clearInterval(interval);
-          //   hideFeedbackLoader();
-          //   launchL1FeedbackDialog();
-          return;
-        }
-      }
-    }, 3000);
+    const parsedNotificationResponse = JsonApiParse(notificationResponse);
+    return parsedNotificationResponse.userNotificationList;
   };
 
-  const getAndRetryNotificationsForLOs = (
-    learningObjects: PrimeLearningObject[],
-    notificationParams: QueryParams
-  ) => {
-    if (notificationsReceived || loNotificationMap.size >= 10) {
-      return;
-    }
-    const updatedLoNotificationMap = new Map(loNotificationMap);
-    const orderedFeedbackLO_lxpv = [] as PrimeLearningObject[];
-    fetchNotifications().then((notificationResponse) => {
-      const parsedNotificationResponse = JsonApiParse(notificationResponse);
-      const notifications = parsedNotificationResponse.userNotificationList;
-      setAllNotificationsReceived(true);
-      setOrderedFeedbackLO([]);
-      learningObjects.forEach((lo) => {
-        const filteredNotification = notifications.filter((notification) => {
-          return notification.modelIds.indexOf(lo.id) != -1;
-        });
-        if (filteredNotification) {
-          filteredNotification.map((filterNotif) => {
-            if (!filterNotif.actionTaken) {
-              updatedLoNotificationMap.set(lo.id, filterNotif);
-              orderedFeedbackLO_lxpv.push(lo);
-            }
-          });
-        } else {
-          setAllNotificationsReceived(false);
-        }
-      });
-      if (allNotificationsReceived) {
-        setNotificationsReceived(true);
-      }
-      setLoNotificationMap(updatedLoNotificationMap);
-      setOrderedFeedbackLO(orderedFeedbackLO_lxpv);
-    });
-  };
-
-  const fetchLo = async (
-    trainingId: string,
-    trainingInstanceId: string,
-    playerLaunchTimeStamp: number
-  ) => {
+  const fetchCurrentLo = async (trainingId: string) => {
     const params: QueryParams = {};
     params["include"] =
       "subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo";
@@ -192,65 +82,7 @@ export const useFeedback = (widget?: Widget) => {
       }
     });
     const parsedResponse = JsonApiParse(response);
-    const learningObject = parsedResponse.learningObject;
-    setLearningObject(learningObject);
-    const enrolledInstance = trainingInstanceId
-      ? (learningObject.instances || []).find(
-          (instance) => instance.id === trainingInstanceId
-        )
-      : learningObject.enrollment.loInstance;
-    setEnrolledInstance(enrolledInstance);
-    const enrollment = enrolledInstance?.enrollment
-      ? enrolledInstance.enrollment
-      : learningObject.enrollment;
-    setEnrollment(enrollment);
-    setProgressPercent(enrollment.progressPercent);
-    if (
-      learningObject.loType === LEARNING_PROGRAM &&
-      progressPercent != 100 &&
-      enrolledInstance?.enabledL1FeedbackForEachCourse
-    ) {
-      const feedbackEnabledSubLOs = getFeedbackEnabledSubLOs_lxpv(
-        playerLaunchTimeStamp,
-        learningObject.subLOs
-      );
-      await getNotificationsForLos(feedbackEnabledSubLOs, notificationParams);
-      return;
-    }
-    const l1FeedbackInfo = enrolledInstance?.l1FeedbackInfo;
-    let feedbackEnabledSubLos: PrimeLearningObject[] = [];
-    if (learningObject.loType == LEARNING_PROGRAM) {
-      notificationParams["userSelectedChannels"] = LP_L1_FEEDBACK_CHANNEL;
-    }
-    if (enrolledInstance && enrolledInstance.enabledL1FeedbackForEachCourse) {
-      notificationParams[
-        "userSelectedChannels"
-      ] = `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
-      const subLOs = parsedResponse.learningObject.subLOs;
-      feedbackEnabledSubLos = getFeedbackEnabledSubLOs_lxpv(
-        playerLaunchTimeStamp,
-        subLOs
-      );
-    }
-    if (
-      l1FeedbackInfo &&
-      (l1FeedbackInfo.showAutomatically || showL1Feedback)
-    ) {
-      feedbackEnabledSubLos = [learningObject, ...feedbackEnabledSubLos];
-    }
-    if (getWidgetConfig().emitL1FeedbackLaunchEvent) {
-      SendMessageToParent(
-        {
-          type: PrimeEvent.HANDLE_L1_FEEDBACK,
-          loId: learningObject.id,
-          loType: learningObject.loType,
-        },
-        GetPrimeEmitEventLinks()
-      );
-    } else {
-      await getNotificationsForLos(feedbackEnabledSubLos, notificationParams);
-    }
-    return;
+    return parsedResponse.learningObject;
   };
 
   const submitL1Feedback = async (
@@ -378,12 +210,14 @@ export const useFeedback = (widget?: Widget) => {
     }
   };
   return {
-    fetchLo,
+    fetchCurrentLo,
     orderedFeedbackLO,
     learningObject,
     submitL1Feedback,
     closeL1Feedback,
     showError,
     loNotificationMap,
+    launchL1FeedbackDialog,
+    getFilteredNotificationForFeedback,
   };
 };

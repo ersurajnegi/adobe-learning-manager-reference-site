@@ -14,10 +14,7 @@ import {
   PrimeUserNotification,
 } from "../../models";
 import { Prime, PrimeEvent } from "../../utils/widgets/common";
-import {
-  GetDefaultEventTarget,
-  PrimeDispatchEvent,
-} from "../../utils/widgets/base/EventHandlingBase";
+import { PrimeDispatchEvent } from "../../utils/widgets/base/EventHandlingBase";
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -88,11 +85,9 @@ const PrimeFeedbackDialog: React.FC<{
     training: PrimeLearningObject,
     l1FeedbackInfo: PrimeFeedbackInfo
   ) => {
-    PrimeDispatchEvent(
-      GetDefaultEventTarget(),
-      PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED,
-      false
-    );
+    // PrimeDispatchEvent(
+    //   document.addEventListener(PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED, false)
+    // );
     const localizedData = getPreferredLocalizedMetadata(
       training.localizedMetadata,
       locale

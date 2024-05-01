@@ -15,6 +15,16 @@
   width: 100%;
   z-index: 1;
 }
+.modalLoader {
+  margin-left: 10px;
+  background-size: contain;
+  height: 16px;
+  width: 16px;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  margin: auto;
+}
 .feedback_dialog {
   top: 56px;
   color: var(--prime-color-popup-color);

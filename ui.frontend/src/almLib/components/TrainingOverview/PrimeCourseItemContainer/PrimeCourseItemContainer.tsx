@@ -134,6 +134,13 @@ const PrimeCourseItemContainer: React.FC<{
     ? enrolledTrainingInstance.id
     : null;
 
+  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
+  const hasEnforcedPrerequisites =
+    parentHasEnforcedPrerequisites ||
+    (primaryEnrollment &&
+      primaryEnrollment.progressPercent === 0 &&
+      !arePrerequisiteEnforcedAndCompleted(training));
+
   useEffect(() => {
     const selectedInstanceDetails = getCourseInstanceMapping(
       courseInstanceMapping,
@@ -174,23 +181,14 @@ const PrimeCourseItemContainer: React.FC<{
       // If the user is enrolled and the parent LO is a Flex LP
       // Mapping the selected instance to the course
 
-      let shouldMapInstanceToCourse = null;
-
-      if (isCompleted) {
-        shouldMapInstanceToCourse = 1;
-      } else if (isParentLOEnrolled) {
-        shouldMapInstanceToCourse = isCompleted;
-      }
-
-      if (shouldMapInstanceToCourse !== null) {
+      if (isCompleted || isParentLOEnrolled) {
         setSelectedInstanceInfo(
           enrolledTrainingInstance.id,
           trainingId,
           training.localizedMetadata[0].name,
           false,
           enrolledTrainingInstance.localizedMetadata[0].name,
-          contentModuleDuration,
-          shouldMapInstanceToCourse
+          contentModuleDuration
         );
       }
     }
@@ -410,11 +408,6 @@ const PrimeCourseItemContainer: React.FC<{
     return {};
   };
 
-  const isTrainingLocked =
-    primaryEnrollment &&
-    primaryEnrollment.progressPercent === 0 &&
-    !arePrerequisiteEnforcedAndCompleted(training);
-
   return (
     <>
       {(Object.keys(selectedCourses).indexOf(trainingId) === -1 ||
@@ -433,9 +426,7 @@ const PrimeCourseItemContainer: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
-            parentHasEnforcedPrerequisites={
-              parentHasEnforcedPrerequisites || isTrainingLocked
-            }
+            parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
           />
           {isParentFlexLP && (
             <>
@@ -497,9 +488,7 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              parentHasEnforcedPrerequisites={
-                parentHasEnforcedPrerequisites || isTrainingLocked
-              }
+              parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
             />
           ) : null}
         </li>

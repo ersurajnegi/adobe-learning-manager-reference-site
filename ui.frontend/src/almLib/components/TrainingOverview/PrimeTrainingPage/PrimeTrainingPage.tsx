@@ -652,37 +652,20 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const areAllInstancesOfSectionSelected = (section: PrimeSections) => {
-    if (!showUnselectedLOs) {
-      return false;
-    }
-
     const selectedLoObj = Object.keys(selectedLoList);
 
-    if (selectedLoObj.length === 0) {
-      return false;
-    }
+    return section.loIds.every((id) => {
+      const lo = training.subLOs.find((subLO) => subLO.id === id);
 
-    let allSelected = false;
-
-    allSelected = section.loIds.every((id) => {
-      if (selectedLoObj.includes(id)) {
-        return true;
-      }
-
-      const subLo = allCoursesInsideFlexLP.find((subLO) => {
-        return subLO.id === id;
-      });
-
-      if (
-        subLo?.enrollment &&
-        subLo.enrollment.state != COMPLETED &&
-        checkEnrollmentValidity(subLo.enrollment)
-      ) {
-        return true;
+      if (lo?.loType === COURSE) {
+        return !isFlexible || selectedLoObj.includes(lo.id);
+      } else {
+        return (
+          !lo?.instances[0].isFlexible ||
+          lo?.subLOs.every((subLO) => selectedLoObj.includes(subLO.id))
+        );
       }
     });
-
-    return allSelected;
   };
 
   const isProofUploaded = () => {
@@ -775,15 +758,8 @@ const PrimeTrainingPage = (props: any) => {
       locale
     );
 
-    const hasContent =
-      name ||
-      !section.mandatory ||
-      (section.mandatory && section.mandatoryLOCount !== section.loIds?.length);
-
     return (
-      <div
-        className={hasContent ? styles.sectionHeader : styles.noSectionHeader}
-      >
+      <div className={styles.sectionHeader}>
         {name && (
           <h3
             className={styles.sectionName}
@@ -1079,6 +1055,7 @@ const PrimeTrainingPage = (props: any) => {
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
                   courseInstanceMapping={{}}
@@ -1087,9 +1064,10 @@ const PrimeTrainingPage = (props: any) => {
               {loType === LEARNING_PROGRAM &&
                 sections.map((section, index) => {
                   //Flex LP case - If all LO instances inside section is either selected or completed
-                  const fullSectionSelected =
-                    areAllInstancesOfSectionSelected(section);
-                  if (fullSectionSelected) {
+                  if (
+                    showUnselectedLOs &&
+                    areAllInstancesOfSectionSelected(section)
+                  ) {
                     return;
                   }
                   const trainingIds = section.loIds;
@@ -1133,6 +1111,7 @@ const PrimeTrainingPage = (props: any) => {
                         downloadNotes={downloadNotes}
                         sendNotesOnMail={sendNotesOnMail}
                         lastPlayingLoResourceId={lastPlayingLoResourceId}
+                        selectedLoList={selectedLoList}
                         showUnselectedLOs={showUnselectedLOs}
                         parentHasEnforcedPrerequisites={
                           hasEnforcedPrerequisites

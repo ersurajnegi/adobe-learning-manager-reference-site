@@ -41,6 +41,7 @@ const PrimeLPItemContainer: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   courseInstanceMapping: any;
+  selectedLoList: any;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -78,6 +79,7 @@ const PrimeLPItemContainer: React.FC<{
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     courseInstanceMapping,
+    selectedLoList,
     notes,
     updateNote,
     deleteNote,
@@ -136,8 +138,9 @@ const PrimeLPItemContainer: React.FC<{
             // There will only be list of courses inside nested LP
             if (
               showUnselectedLOs &&
-              getCourseInstanceMapping(courseInstanceMapping, subLo.id)
+              getCourseInstanceMapping(selectedLoList, subLo.id)
             ) {
+              // If instance is already selected, then not showing under unselected tab in flex lp
               return;
             }
             return (
@@ -165,6 +168,7 @@ const PrimeLPItemContainer: React.FC<{
                   }
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
+                  showMandatoryLabel={showMandatoryLabel}
                 ></PrimeCourseItemContainer>
               </div>
             );

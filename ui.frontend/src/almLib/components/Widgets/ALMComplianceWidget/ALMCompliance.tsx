@@ -319,7 +319,7 @@ const ALMCompliance: React.FC<{
     enrollment: PrimeLearningObjectInstanceEnrollment
   ) {
     if (!widget?.attributes!.disableLinks) {
-      SendLinkEvent(getLoViewRefLink(enrollment));
+      getALMObject().navigateFromComplianceWidget(enrollment);
     }
   }
 

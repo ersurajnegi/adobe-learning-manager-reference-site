@@ -162,3 +162,13 @@ export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
 export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
+
+export const NONE = "none";
+export const ALL_LEARNERS = "allLearners";
+export const TOP_LEARNERS = "topLearners";
+export const ENROLL_ACTION = "enroll";
+export const WAITING_ACTION = "waiting";
+export const UPDATE_ENROLLMENT_ACTION = "updateEnrollment";
+export const PENDING_APPROVAL_ACTION = "pendingApproval";
+export const PENDING_ACCEPTANCE_ACTION = "pendingAcceptance";
+export const ADD_TO_CART_ACTION = "addToCart";

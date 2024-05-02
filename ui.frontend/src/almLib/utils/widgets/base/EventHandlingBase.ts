@@ -17,9 +17,6 @@ import {
 import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, containsElement, containsSubstr, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
-import {
-  GetPrimeWindow,
-} from '../windowWrapper';
 
 let _parentWindow: Window;
 let _widgetParentEl: Element;
@@ -49,9 +46,7 @@ export function PrimeDispatchEvent(
   }
 }
 
-export function GetDefaultEventTarget(): EventTarget {
-  return GetPrimeWindow();
-}
+
 
 export function PrimeLogEvent(eventName: string, eventProps?: any) {
   try {
@@ -64,20 +59,7 @@ export function PrimeLogEvent(eventName: string, eventProps?: any) {
     console.log('lepEx', ex);
   }
 }
-// export function PrimeLogInit() {
-//   //Init with hostname and csrf/oauth token
-//   try {
-//     const lepClientLog = (window as any)['lepclientlog'];
-//     if (lepClientLog) {
-//       lepClientLog.setHostNameAndAccount(GetPrimeHostName(), GetPrimeAccount().id);
-//       const auth = GetPrimeAuth();
-//       lepClientLog.setCsrfToken(auth.csrfToken);
-//       lepClientLog.setOAuthToken(auth.accessToken);
-//     }
-//   } catch (ex) {
-//     console.log('lepEx', ex);
-//   }
-// }
+
 
 const __primeLinks: Record<string, PrimeLink> = {};
 function addToPrimeLinksMap(primeLink: PrimeLink): string {

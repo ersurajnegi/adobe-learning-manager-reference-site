@@ -170,9 +170,11 @@ governing permissions and limitations under the License.
   align-items: center;
   flex-direction: column;
   margin: 0;
-  background-color: var(--prime-color-neutral-4);
+  border: 1px solid var(--prime-color-neutral-3);
   border-radius: 8px;
+  border-style: dashed;
   height: inherit;
+  padding-top: 26px;
 }
 
 .emptyContent {

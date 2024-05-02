@@ -9,7 +9,11 @@ import {
 import { PrimeUser } from "../../../models";
 import { GetTranslation, GetTranslationReplaced, GetTranslationsReplaced } from "../../../utils/translationService";
 import { BRONZE_LEVEL_SVG, GOLD_LEVEL_SVG, EMPTY_STATE_CARD, PLATINUM_LEVEL_SVG, SILVER_LEVEL_SVG } from "../../../utils/inline_svg";
-import { CARD_HEIGHT_UPDATED, CARD_WIDTH_EXCLUDING_PADDING, WIDGET_HEIGHT } from "../../../utils/widgets/common";
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH_EXCLUDING_PADDING,
+  WIDGET_HEIGHT,
+} from "../../../utils/widgets/common";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 
 const MAX_NUM_COMPETITORS = 5;
@@ -295,16 +299,20 @@ const ALMLeaderboard = (props:any) =>{
 
     const renderLeaderboard = () => {
         return (
-            <section 
-             style={{ width:cardWidth , height: `${CARD_HEIGHT_UPDATED}px`}} 
-             className={styles.lbWidgetContainer} 
-             data-automationid="ALMLeaderboardWidget"
-             tabIndex={1}>
-                <div className={styles.levelContainer}  data-automationid="ALMLeaderboardLevelContainer"> 
-                    {levelToRender()}
-                </div>
-                {renderCompetitorsList()}
-            </section>
+          <section
+            style={{ width: cardWidth, height: `${CARD_HEIGHT}px` }}
+            className={styles.lbWidgetContainer}
+            data-automationid="ALMLeaderboardWidget"
+            tabIndex={1}
+          >
+            <div
+              className={styles.levelContainer}
+              data-automationid="ALMLeaderboardLevelContainer"
+            >
+              {levelToRender()}
+            </div>
+            {renderCompetitorsList()}
+          </section>
         );
     }
 

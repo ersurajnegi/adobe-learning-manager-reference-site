@@ -14,7 +14,7 @@ import styles from "./ALMSocialLearning.module.css";
 import { DEFAULT_USER_AVATAR_SVG } from "../../../utils/inline_svg";
 import SOCIAL_EMPTY_STATE from "../../../assets/images/social_empty_state.svg";
 import {
-  CARD_HEIGHT_UPDATED,
+  CARD_HEIGHT,
   CARD_WIDTH_EXCLUDING_PADDING,
   WIDGET_HEIGHT,
   Widget,
@@ -108,7 +108,7 @@ const ALMSocialLearning: React.FC<{
       </h2>
       <section
         id="socialContainer"
-        style={{ height: `${CARD_HEIGHT_UPDATED}px` }}
+        style={{ height: `${CARD_HEIGHT}px` }}
         role="complementary"
         aria-labelledby="header"
         data-automationid="social-card"

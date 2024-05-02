@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { GetPrimeEmitEventLinks } from "../../../utils/global";
 import {
-  PrimeDispatchEvent,
   SendMessageToParent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { PrimeEvent } from "../../../utils/widgets/common";
@@ -9,16 +8,14 @@ import styles from "./AlmModalDialog.module.css";
 import { GetTranslation } from "../../../utils/translationService";
 import { CROSS_ICON } from "../../../utils/inline_svg";
 
-const dispatchEvent = (event: PrimeEvent) => {
-  PrimeDispatchEvent(document, event, false);
-};
 const AlmModalDialog: React.FC<{
   title: string;
   showCrossButton: boolean;
   showCloseButton: boolean;
   body: string;
+  closeDialog?: () => void;
 }> = (props) => {
-  const { title, showCloseButton, showCrossButton, body } = props;
+  const { title, showCloseButton, showCrossButton, body,closeDialog } = props;
   const connectedCallback = () => {
     SendMessageToParent(
       { type: PrimeEvent.MODAL_DIALOG_LAUNCHED },
@@ -28,18 +25,6 @@ const AlmModalDialog: React.FC<{
   useEffect(() => {
     connectedCallback();
   }, []);
-  const closeDialog = () => {
-    const primeModalDialogContainer = document.getElementById(
-      "primeModalDialogContainer"
-    );
-    if (primeModalDialogContainer) {
-      primeModalDialogContainer.style.display = "none";
-      primeModalDialogContainer.remove();
-      document.body.style.overflow = "";
-      document.body.style.overflowX = "hidden";
-      dispatchEvent(PrimeEvent.MODAL_DIALOG_CLOSED);
-    }
-  };
   return (
     <div
       className={`${styles.modalDialogOverlay} ${styles.modalFadeIn}`}
@@ -59,7 +44,7 @@ const AlmModalDialog: React.FC<{
                 </button>
               </div>
             )}
-            <div style={{ fontSize: "20px" }}>{title}</div>
+            <div className = {styles.modalTitle}>{title}</div>
           </div>
           <div className={styles.modalBody}>
             <div className={styles.modalBootstrapDialogBody}>{body}</div>

@@ -125,6 +125,9 @@
   text-shadow: none;
   width: 30px;
 }
+.modalTitle{
+  font-size: var(--prime-font-size-20);
+}
 
 .modalCloseButton:after {
   display: block;

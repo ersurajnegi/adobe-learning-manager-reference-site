@@ -112,28 +112,23 @@ const PrimeFeedbackWrapper: React.FC<{
       </div>
     );
   };
-
+  const closeAlmModalDialog = () =>{
+    setGeneratingFeedback(false)
+    setIsFeedbackTakingLonger(false);
+  }
   const openAlmModalDialog = (
     showCrossButton: boolean,
     showCloseButton: boolean,
     body: any
   ) => {
-    const primeModalDialogContainer = document.createElement("div");
-    primeModalDialogContainer.id = "primeModalDialogContainer";
-    primeModalDialogContainer.style.zIndex = "100";
-    document.body.style.overflow = "hidden";
-    document.body.appendChild(primeModalDialogContainer);
-    const modalContainer =
-      document.getElementById("primeModalDialogContainer") ??
-      document.createElement("div");
-    return ReactDOM.createPortal(
+      return(
       <AlmModalDialog
         title={feedbackTitle}
         showCrossButton={showCrossButton}
         showCloseButton={showCloseButton}
         body={body}
-      />,
-      modalContainer
+        closeDialog = {() =>closeAlmModalDialog()}
+      />
     );
   };
 
@@ -211,7 +206,6 @@ const PrimeFeedbackWrapper: React.FC<{
       { type: PrimeEvent.L1_FEEDBACK_LAUNCHED },
       GetPrimeEmitEventLinks()
     );
-
     setGeneratingFeedback(true);
     await getAndRetryNotificationsForLOs(learningObjects, notificationParams);
     console.log("Setting interval for LO");
@@ -235,7 +229,7 @@ const PrimeFeedbackWrapper: React.FC<{
         setGeneratingFeedback(false);
         setIsFeedbackTakingLonger(true);
       } else {
-        setNumRetries(numRetries + 1);
+        setNumRetries((prev) => prev + 1);
         await getAndRetryNotificationsForLOs(
           learningObjects,
           notificationParams
@@ -250,6 +244,7 @@ const PrimeFeedbackWrapper: React.FC<{
       }
     }, 3000);
   };
+
   const getAndRetryNotificationsForLOs = async (
     learningObjects: PrimeLearningObject[],
     notificationParams: QueryParams
@@ -283,7 +278,6 @@ const PrimeFeedbackWrapper: React.FC<{
       setNotificationsReceived(true);
     }
   };
-
   const launchL1Feedback = () => {
     const learningObject = orderedFeedbackLO.shift();
     if (!learningObject) {

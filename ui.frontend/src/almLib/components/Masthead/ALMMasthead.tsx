@@ -43,16 +43,17 @@ type Dimensions = {
 
 const IMAGE = "IMAGE";
 const VIDEO = "VIDEO";
+const MIN_HEIGHT = 187;
+const MAX_HEIGHT = 360;
+const speed = 5000;
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements } = useMasthead();
   let mastHeads = props.mastHeads;
   // const MIN_WIDTH = 300;
-  const MIN_HEIGHT = 187;
-  const MAX_HEIGHT = 360;
+
   let translate = 0;
-  const speed = 5000;
-  const slides = document.querySelector("#slides") as HTMLElement;
+  const slidesRef = useRef<HTMLDivElement>(null);
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
@@ -61,9 +62,9 @@ const ALMMasthead = (props: any) => {
   let rightArrowDisabled = false;
   let leftArrowDisabled = false;
   let hideDots = false;
-  const resourceTemplate = "banner_${locale}.png";
+
   const defaultMastHead: MastHeadData = {
-    contentUrl: GetManifestResourcePath(resourceTemplate)!,
+    contentUrl: require(`../../assets/images/masthead/banner_${locale}.png`),
     contentType: IMAGE,
     contentSources: [],
   };
@@ -151,7 +152,6 @@ const ALMMasthead = (props: any) => {
     setMastHeadDimensions(
       getMastHeadDimensions(mastHeads?.length ? "medium" : "moderate")
     );
-    // const resourceTemplate = "banner_${locale}.png";
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
       let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;
@@ -268,7 +268,7 @@ const ALMMasthead = (props: any) => {
   };
 
   const getNumElements = () => {
-    return mastHeads ? mastHeads.length : mastHeadsArray.length;
+    return (mastHeads || mastHeadsArray).length;
   };
 
   const continueButtonClickHandler = () => {
@@ -456,7 +456,7 @@ const ALMMasthead = (props: any) => {
     if (videoMap.has(0)) {
       videoPlayer(videoMap.get(0), resetInterval, true);
     }
-
+    const slides = slidesRef.current;
     const focusEventsList = ["mouseenter", "focusin", "activate"];
     const focusoutEventList = ["focusout", "mouseleave", "onblur"];
     focusEventsList.forEach((event) => {
@@ -660,7 +660,7 @@ const ALMMasthead = (props: any) => {
                 : ""}
             </p>
             <div
-              id="slides"
+              ref={slidesRef}
               className={styles.primeSlides}
               style={{
                 maxWidth: mastHeadDimensions.width,

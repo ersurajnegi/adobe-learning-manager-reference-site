@@ -500,9 +500,7 @@ const CalendarWidget = (props: any) => {
                         : -1
                     }
                     aria-current={isDayCurrentDate ? "date" : "false"}
-                    onClick={(e) =>
-                      showDetailView(e, sessionsForTheCurrentMonth)
-                    }
+                    onClick={(e) => showDetailView(e)}
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
@@ -573,7 +571,7 @@ const CalendarWidget = (props: any) => {
     setSelectedCities(updatedCities);
   };
 
-  async function showDetailView(event: any, sessionsForTheCurrentMonth?: any) {
+  async function showDetailView(event: any) {
     // event!.preventDefault();
     // event!.stopPropagation();
 

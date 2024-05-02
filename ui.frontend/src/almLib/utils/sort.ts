@@ -1,4 +1,14 @@
 import { PrimeAccount } from "../models";
+import {
+  SORT_A_TO_Z_PARAM,
+  SORT_DUE_DATE_PARAM,
+  SORT_EFFECTIVENESS_PARAM,
+  SORT_MOST_RECOMMENDED_PARAM,
+  SORT_RATING_PARAM,
+  SORT_RECENTLY_PUBLISHED_PARAM,
+  SORT_RELEVANCE_PARAM,
+  SORT_Z_TO_A_PARAM,
+} from "./constants";
 import { getQueryParamsFromUrl } from "./global";
 
 interface SortOption {
@@ -12,54 +22,67 @@ interface SortConfig {
 
 const sortConfigs: SortConfig = {
   default: {
-    options: ["name", "-name", "-date"],
-    defaultOption: "-date",
+    options: [
+      SORT_A_TO_Z_PARAM,
+      SORT_Z_TO_A_PARAM,
+      SORT_RECENTLY_PUBLISHED_PARAM,
+    ],
+    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,
   },
   myLearning: {
-    options: ["name", "-name", "dueDate"],
-    defaultOption: "-dueDate",
+    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_DUE_DATE_PARAM],
+    defaultOption: SORT_DUE_DATE_PARAM,
   },
   catalog: {
     options: [
-      "name",
-      "-name",
-      "-date",
-      "-recommendationScore",
-      "effectiveness",
-      "-rating",
+      SORT_A_TO_Z_PARAM,
+      SORT_Z_TO_A_PARAM,
+      SORT_RECENTLY_PUBLISHED_PARAM,
+      SORT_MOST_RECOMMENDED_PARAM,
+      SORT_EFFECTIVENESS_PARAM,
+      SORT_RATING_PARAM,
     ],
-    defaultOption: "-date",
+    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,
   },
   search: {
     options: [
-      "name",
-      "-name",
-      "-date",
-      "effectiveness",
-      "-rating",
-      "relevance",
+      SORT_A_TO_Z_PARAM,
+      SORT_Z_TO_A_PARAM,
+      SORT_RECENTLY_PUBLISHED_PARAM,
+      SORT_EFFECTIVENESS_PARAM,
+      SORT_RATING_PARAM,
+      SORT_RELEVANCE_PARAM,
     ],
-    defaultOption: "relevance",
+    defaultOption: SORT_RELEVANCE_PARAM,
   },
 };
 
 //To check - make it work without passing the getTranslation function
 export const allSortOptions = (GetTranslation: Function) => {
   return [
-    { id: "-date", name: GetTranslation("alm.picker.sort.recentlyPublished") },
-    { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
-    { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
-    { id: "dueDate", name: GetTranslation("alm.picker.sort.dueDate") },
     {
-      id: "-recommendationScore",
+      id: SORT_RECENTLY_PUBLISHED_PARAM,
+      name: GetTranslation("alm.picker.sort.recentlyPublished"),
+    },
+    { id: SORT_A_TO_Z_PARAM, name: GetTranslation("alm.picker.sort.nameAZ") },
+    { id: SORT_Z_TO_A_PARAM, name: GetTranslation("alm.picker.sort.nameZA") },
+    {
+      id: SORT_DUE_DATE_PARAM,
+      name: GetTranslation("alm.picker.sort.dueDate"),
+    },
+    {
+      id: SORT_MOST_RECOMMENDED_PARAM,
       name: GetTranslation("alm.picker.sort.mostRecommended"),
     },
     {
-      id: "effectiveness",
+      id: SORT_EFFECTIVENESS_PARAM,
       name: GetTranslation("alm.picker.sort.effectiveness", true),
     },
-    { id: "-rating", name: GetTranslation("alm.picker.sort.rating") },
-    { id: "relevance", name: GetTranslation("alm.picker.sort.relevance") },
+    { id: SORT_RATING_PARAM, name: GetTranslation("alm.picker.sort.rating") },
+    {
+      id: SORT_RELEVANCE_PARAM,
+      name: GetTranslation("alm.picker.sort.relevance"),
+    },
   ];
 };
 
@@ -80,16 +103,16 @@ export const getAvailableSortOptions = (
     ({ options: sortType, defaultOption } = sortConfigs[searchOrCatalog]);
 
     if (isPrlEnabled && searchOrCatalog === "catalog") {
-      defaultOption = "-recommendationScore";
+      defaultOption = SORT_MOST_RECOMMENDED_PARAM;
     }
 
     const shouldKeep = (type: string) => {
       switch (type) {
-        case "-recommendationScore":
+        case SORT_MOST_RECOMMENDED_PARAM:
           return isPrlEnabled;
-        case "effectiveness":
+        case SORT_EFFECTIVENESS_PARAM:
           return account?.showEffectiveness;
-        case "-rating":
+        case SORT_RATING_PARAM:
           return account?.showRating;
         default:
           return true;

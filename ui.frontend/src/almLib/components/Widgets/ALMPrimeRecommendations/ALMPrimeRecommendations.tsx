@@ -7,6 +7,7 @@ import { Widget, WidgetType } from "../../../utils/widgets/common";
 import styles from "./ALMPrimeRecommendations.module.css";
 import {
   getALMConfig,
+  getALMObject,
   getALMUser,
   getWidgetConfig,
 } from "../../../utils/global";
@@ -19,8 +20,7 @@ import { makeStripsConfig } from "./recommendations.helper";
 import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { RestAdapter } from "../../../utils/restAdapter";
-import { handleLinkClick } from "../../../utils/widgets/utils";
-import { CPENEW } from "../../../utils/constants";
+import { CPENEW, EDIT, VIEW } from "../../../utils/constants";
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;
@@ -201,9 +201,7 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-view-skills"
               className={styles.skillLinkReco}
-              onClick={(event) =>
-                handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`)
-              }
+              onClick={getALMObject().navigateToSkillsPage(VIEW)}
             >
               {GetTranslation("lo.strip.view")}
             </a>
@@ -212,9 +210,7 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-update-skills"
               className={styles.skillLinkReco}
-              onClick={(event) =>
-                handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`)
-              }
+              onClick={getALMObject().navigateToSkillsPage(EDIT)}
             >
               {GetTranslation("lo.strip.update")}
             </a>

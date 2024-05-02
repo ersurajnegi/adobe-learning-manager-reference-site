@@ -1,5 +1,20 @@
-import { PrimeUser } from '../../../models';
-import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMUser, getWindowObject } from '../../global';
+import {
+  BADGE_PAGE_LINK,
+  CATALOG_PAGE_LINKS,
+  COURSE,
+  COURSE_INSTANCE,
+  LEADERBOARD_PAGE_LINKS,
+  LEARNING_PROGRAM,
+  LO_INSTANCE_PAGE_LINKS,
+  LO_OVERVIEW_PAGE_LINKS,
+  MODE,
+  SKILL_PAGE_LINKS,
+  SOCIAL,
+  SOCIAL_ALL_BOARDS_PATH,
+  SOCIAL_LINKS,
+  SOCIAL_POST_LINK
+} from '../../constants';
+import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, containsElement, containsSubstr, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
 
@@ -94,17 +109,42 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
 
     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
 
-    //send to parent window
-    if (ShouldEmitEventLinks()) {
-      SendMessageToParent(
-        { type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath },
-        GetPrimeEmitEventLinks()
+    const link = interpolatedPath.split("#/")[1];
+    const linkType = refLink_lxpv.split("?")[0];
+
+    const config = getALMObject();
+    if (containsElement(CATALOG_PAGE_LINKS, linkType)) {
+      const paramsArr =
+        containsSubstr(link, "?")
+          ? link.split("?")[1].split("&")
+          : [];
+      const paramObj = {} as any;
+      (paramsArr as any).forEach((param: string) => {
+        const keyValue = param.split("=");
+        paramObj[keyValue[0]] = keyValue[1];
+      });
+      config.navigateToCatalogPage(paramObj);
+    } else if (containsSubstr(SKILL_PAGE_LINKS, linkType)) {
+      const mode = link.split(`${MODE}=`)[1];
+      config.navigateToSkillsPage(mode);
+    } else if (containsSubstr(LEADERBOARD_PAGE_LINKS, linkType)) {
+      config.navigateToLeaderboardPage();
+    } else if (containsSubstr(BADGE_PAGE_LINK, linkType)) {
+      config.navigateToBadgesPage();
+    } else if (containsElement(SOCIAL_LINKS, linkType)) {
+      config.navigateToSocial(
+        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, "") : SOCIAL_ALL_BOARDS_PATH
       );
+    } else if (containsElement(LO_OVERVIEW_PAGE_LINKS, linkType)) {
+      const loDetails = link.split("/");
+      config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);
+    } else if (containsElement(LO_INSTANCE_PAGE_LINKS, linkType)) {
+      const loDetails = link.split("/");
+      const loType =
+        loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM;
+      config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
     }
-    // else {
-    //   //NEGI: Handle redirections here.
-    //   window.location.href = GetPrimeHostName() + interpolatedPath;
-    // }
+    //to-do: add preview links 
   }
 }
 export function SendMessageToParent(msg: any, target: string) {
@@ -215,7 +255,7 @@ export function GetSkillsPageLink() {
 
 const ALL_BOARDS_PAGE_LINK = {
   refLink_lxpv: 'primelink:allboardsPageLink',
-  desktopLink_lxpv: LEARNER_PREFIX + '#/social/all-boards',
+  desktopLink_lxpv: LEARNER_PREFIX + `#/social${SOCIAL_ALL_BOARDS_PATH}`,
 };
 export function GetAllBoardsPageLink() {
   return addToPrimeLinksMap(ALL_BOARDS_PAGE_LINK);

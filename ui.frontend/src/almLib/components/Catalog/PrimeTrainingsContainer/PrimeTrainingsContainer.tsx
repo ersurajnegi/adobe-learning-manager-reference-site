@@ -28,23 +28,21 @@ import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import { getALMObject, setTrainingsLayout } from "../../../utils/global";
-import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
+import {
+  getALMObject,
+  navigateToLo,
+  setTrainingsLayout,
+} from "../../../utils/global";
 import {
   showAuthorInfo,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
-import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
-import { enrollTraining, getTraining } from "../../../utils/lo-utils";
 import { useCatalog, useLoadMore } from "../../../hooks";
 import {
-  getLoViewRefLink,
-  handleLinkCLick,
   launchPlayerHandler,
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { getActiveInstances } from "../../../utils/catalog";
 
@@ -96,21 +94,9 @@ const PrimeTrainingsContainer: React.FC<{
       openJobAid(training, resourceLocation);
       return;
     }
-    handleLinkClick(training);
+    navigateToLo(training);
   };
 
-  const handleLinkClick = (training: PrimeLearningObject) => {
-    const activeInstances = getActiveInstances(training);
-    if (!activeInstances || activeInstances?.length === 1) {
-      getALMObject().navigateToTrainingOverviewPage(training.id);
-    } else {
-      getALMObject().navigateToInstancePage(training.id);
-    }
-  };
-
-  const handleActionClick = (training: PrimeLearningObject) => {
-    handleLinkClick(training);
-  };
 
   const listHtml = trainings?.length ? (
     <ul
@@ -141,7 +127,7 @@ const PrimeTrainingsContainer: React.FC<{
             showEffectivenessIndex={true}
             showAuthorInfo={showAuthorInfo(training)}
             handleLoEnrollment={handleLoEnrollment}
-            handleActionClick={handleActionClick}
+            handleActionClick={() => navigateToLo(training)}
             updateLearningObject={updateLearningObject}
             handlePlayerLaunch={launchPlayerHandler}
             handleLoNameClick={handleLoNameClick}

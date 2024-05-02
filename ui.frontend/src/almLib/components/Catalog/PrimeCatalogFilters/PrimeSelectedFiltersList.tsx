@@ -77,7 +77,7 @@ const PrimeSelectedFiltersList = (props: any) => {
   return (
     <div className={styles.selectedFiltersContainer}>
       {filtersToRender.map((filter, filterIndex) => (
-        <div key={filterIndex} className={styles.selectedFilter}>
+        <button key={filterIndex} className={styles.selectedFilter}>
           <span
             className={styles.selectedFilterText}
             title={filter.labelToShow}
@@ -94,7 +94,7 @@ const PrimeSelectedFiltersList = (props: any) => {
           >
             {CLOSE_SVG()}
           </span>
-        </div>
+        </button>
       ))}
       {selectedFilters.length > 5 ? (
         <button

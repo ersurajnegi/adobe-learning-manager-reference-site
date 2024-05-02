@@ -8,11 +8,12 @@
   height: 24px;
   padding: 4px 10px;
   font-size: var(--prime-font-size-12);
-  border: 1px solid var(--prime-color-body);
+  border: 1.5px solid var(--prime-color-body);
   border-radius: 4px;
   margin-right: 8px;
   margin-bottom: 8px;
   align-items: center;
+  background-color: var(--prime-color-white);
 }
 
 .selectedFiltersContainer {

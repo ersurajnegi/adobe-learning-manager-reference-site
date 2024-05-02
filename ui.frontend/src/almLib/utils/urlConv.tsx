@@ -1,4 +1,5 @@
 import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION } from "./constants";
+import { containsElement } from "./global";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
     "skillLevel": {
@@ -147,13 +148,13 @@ export function convertToLearnerDesktopParams(){
     let learnerDesktopQueryParams = EMPTY_STR;
     for (const key in dataMap) {
         const currentParam = formatParam(key);
-        if (REACT_DYNAMIC_FILTERS.indexOf(currentParam) > -1) {
+        if (containsElement(REACT_DYNAMIC_FILTERS, currentParam)) {
             const paramValue = [];
             for (const value of dataMap[key]) {
                 paramValue.push("\"" + value.toString() + "\"");
             }
             learnerDesktopQueryParams += getFormattedQp(LEARNER_DESKTOP_PARAMS_MAP[currentParam], `[${paramValue.toString()}]`);
-        } else if (LEARNER_DESKTOP_PARAMS.indexOf(currentParam) > -1) {
+        } else if (containsElement(LEARNER_DESKTOP_PARAMS, currentParam)) {
             learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
         } else {
             for (const value of dataMap[key]) {
@@ -176,9 +177,9 @@ export function convertToReactParams( params : any){
     const keys = Object.keys(params);
     const dataMap = {} as any;
     for (const key of keys) {
-        if (LEARNER_DESKTOP_DYNAMIC_FITLERS.indexOf(key) > -1) {
+        if (containsElement(LEARNER_DESKTOP_DYNAMIC_FITLERS, key)) {
             dataMap[REACT_PARAMS_MAP[key]] = formatString(params[key]);
-        } else if (LEARNER_DESKTOP_PARAMS.indexOf(key) > -1) {
+        } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
             dataMap[key] = params[key].toString();
             if (key === SELECTED_SORT_OPTION && dataMap[key] === "") {
               dataMap[key] = CATALOG_DEFAULT_SORT;

@@ -588,3 +588,15 @@ export function navigateToLo(training: PrimeLearningObject) {
     getALMObject().navigateToInstancePage(training.id);
   }
 }
+
+function isPresent(value: any) {
+  return value > -1;
+}
+
+export function containsElement(arr: string[], element: string) {
+  return isPresent(arr.indexOf(element));
+}
+
+export function containsSubstr(str: string, subStr: string) {
+  return isPresent(str.indexOf(subStr));
+}

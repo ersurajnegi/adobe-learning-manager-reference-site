@@ -14,7 +14,7 @@ import {
   SOCIAL_LINKS,
   SOCIAL_POST_LINK
 } from '../../constants';
-import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMObject, getALMUser, getWindowObject } from '../../global';
+import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, containsElement, containsSubstr, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
 import {
@@ -105,18 +105,6 @@ function addToPrimeLinksMap(primeLink: PrimeLink): string {
 
 //   _widgetParentEl.addEventListener('click', onLinkClick);
 // }
-
-function isPresent(value: any) {
-  return value > -1;
-}
-
-function containsElement(arr: string[], element: string) {
-  return isPresent(arr.indexOf(element))
-}
-
-function containsSubstr(str: string, subStr: string) {
-  return isPresent(str.indexOf(subStr));
-}
 
 export async function SendLinkEvent(refLink_lxpv: string | null) {
   if (refLink_lxpv) {

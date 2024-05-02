@@ -135,6 +135,40 @@ export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
 export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
 export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
-export const CATALOG_PATH = "catalog/index";
-export const SKILL_PATH = "newLearnerSkillPage";
 export const MODE = "mode";
+export const SELECTED_SORT_OPTION = "selectedSortOption";
+export const CATALOG_DEFAULT_SORT = '-date';
+export const SOCIAL = "social";
+export const COURSE_INSTANCE = "courseInstance";
+export const PRIME_LINK = "primelink";
+export const SOCIAL_POST_LINK = `${PRIME_LINK}:postsLink`;
+export const CATALOG_PAGE_LINKS = [
+  `${PRIME_LINK}:homePageLink`,
+  `${PRIME_LINK}:catalogPageLink`,
+  `${PRIME_LINK}:catalogPrlPageLink`,
+  `${PRIME_LINK}:catalogOverviewPageLink`,
+  `${PRIME_LINK}:catalogGroupFilterLink`,
+  `${PRIME_LINK}:catalogAllGroupFilterLink`,
+  `${PRIME_LINK}:myLearningPageLink`,
+];
+export const LO_OVERVIEW_PAGE_LINKS = [
+  `${PRIME_LINK}:coursePageLink`,
+  `${PRIME_LINK}:certPageLink`,
+  `${PRIME_LINK}:lpPageLink`,
+];
+export const LO_INSTANCE_PAGE_LINKS = [`${PRIME_LINK}:ciPageLink`, `${PRIME_LINK}:lpiPageLink`];
+export const SOCIAL_LINKS = [`${PRIME_LINK}:allboardsPageLink`, SOCIAL_POST_LINK];
+export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
+export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
+export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
+export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
+
+export const NONE = "none";
+export const ALL_LEARNERS = "allLearners";
+export const TOP_LEARNERS = "topLearners";
+export const ENROLL_ACTION = "enroll";
+export const WAITING_ACTION = "waiting";
+export const UPDATE_ENROLLMENT_ACTION = "updateEnrollment";
+export const PENDING_APPROVAL_ACTION = "pendingApproval";
+export const PENDING_ACCEPTANCE_ACTION = "pendingAcceptance";
+export const ADD_TO_CART_ACTION = "addToCart";

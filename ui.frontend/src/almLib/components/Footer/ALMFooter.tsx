@@ -36,7 +36,9 @@ const ALMFooter = (props: any) => {
   }
 
   const getSeparator = () => {
-    return <span className={styles.footerSeparator}>|</span>;
+    return (
+      <span className={props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator}></span>
+    );
   };
 
   const getFooterLabel = (footerData: any) => {

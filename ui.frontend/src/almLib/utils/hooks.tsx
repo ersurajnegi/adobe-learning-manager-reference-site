@@ -15,6 +15,7 @@ import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
   PrimeResource,
@@ -176,21 +177,28 @@ const filterTrainingInstance = (
   const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
-  if (primaryEnrollment) {
+  const isValidEnrollment = checkEnrollmentValidity(primaryEnrollment);
+  if (primaryEnrollment && isValidEnrollment) {
     instances = [...instances, primaryEnrollment.loInstance];
   }
 
   const trainingInstances = instances.filter((instance) => {
-    if (instance) {
-      if (instanceId) {
-        return instance.id === instanceId;
-      } else if (primaryEnrollment && primaryEnrollment.loInstance) {
-        return instance.id === primaryEnrollment.loInstance.id;
-      } else {
-        return instance.isDefault; //&& instance.state == "Active";
-      }
+    if (!instance) {
+      return [];
     }
+
+    if (instanceId) {
+      return instance.id === instanceId;
+    } else if (
+      primaryEnrollment &&
+      isValidEnrollment &&
+      primaryEnrollment.loInstance
+    ) {
+      return instance.id === primaryEnrollment.loInstance.id;
+    }
+    return instance.isDefault; //&& instance.state == "Active";
   });
+
   return trainingInstances.length
     ? trainingInstances[0]
     : ({} as PrimeLearningObjectInstance);
@@ -212,7 +220,6 @@ const useCanShowRating = (training: PrimeLearningObject) => {
     account?.showRating
   );
 };
-
 
 const filteredResource = (
   loResource: PrimeLearningObjectResource,
@@ -352,13 +359,13 @@ const getLocalizedData = (
 
 export function setHttp(link: string): string {
   if (link.search(/^http[s]?:\/\//) == -1) {
-    link = 'http://' + link;
+    link = "http://" + link;
   }
   return link;
 }
 
 const getDuration = (
-  learningObjectResources: PrimeLearningObjectResource[], 
+  learningObjectResources: PrimeLearningObjectResource[],
   locale: string
 ) => {
   let duration = 0;
@@ -371,56 +378,54 @@ const getDuration = (
   return duration;
 };
 
-const findCoursesInsideFlexLP = (training: PrimeLearningObject, isFlexible=true): PrimeLearningObject[] => {
-  const result: PrimeLearningObject[] = [];
+const getCoursesInsideFlexLP = (
+  training: PrimeLearningObject,
+  isFlexible: boolean
+): PrimeLearningObject[] => {
+  if (!training.subLOs) {
+    return [];
+  }
 
-  const findCourses = (lp: PrimeLearningObject) => {
-    if (lp && lp.subLOs && isFlexible) { // Check if subLO has .subLOs
-      for (const sub of lp.subLOs) {
-        if (sub.loType === COURSE) {
-          result.push(sub);
-        } else if (sub.loType === LEARNING_PROGRAM && sub.instances[0].isFlexible) {
-          findCourses(sub);
-        }
+  return training.subLOs.reduce(
+    (result: PrimeLearningObject[], subLO: PrimeLearningObject) => {
+      if (subLO.loType === COURSE && isFlexible) {
+        result.push(subLO);
+      } else if (
+        subLO.loType === LEARNING_PROGRAM &&
+        subLO.instances[0].isFlexible
+      ) {
+        result.push(...subLO.subLOs);
       }
-    }
-  };
-
-  findCourses(training);
-
-  return result;
+      return result;
+    },
+    []
+  );
 };
 
-const findRetiredCoursesInsideFlexLP = (training: PrimeLearningObject, isFlexible: boolean): PrimeLearningObject[] => {
-
-  const allCourses = findCoursesInsideFlexLP(training, isFlexible);
-
-  const retiredCourses = allCourses.filter((lo) =>
-    lo.instances.every((instance) => instance.state === RETIRED)
-  );
-
-  return retiredCourses;
-}
-
-const findFlexlpInsideLP = (training: PrimeLearningObject): boolean => {
-
-  const findFlexLP = (lp: PrimeLearningObject): boolean => {
-    if (lp.subLOs) {
-      for (const sub of lp.subLOs) {
-        // assuming one instance only
-        if (sub.loType === LEARNING_PROGRAM && sub.instances[0].isFlexible) {
-          return true;
-        }
-        // Recursively search in sub-LO
-        if (findFlexLP(sub)) {
-          return true;
-        }
-      }
-    }
+const hasFlexibleChildLP = (training: PrimeLearningObject): boolean => {
+  if (!training.subLOs) {
     return false;
-  };
+  }
+  for (const subLO of training.subLOs) {
+    // checking first instance
+    if (subLO.loType === LEARNING_PROGRAM && subLO.instances[0].isFlexible) {
+      return true;
+    }
+  }
+  return false;
+};
 
-  return findFlexLP(training);
+const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
+  return (
+    Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId]
+  );
+};
+
+const checkEnrollmentValidity = (
+  enrollment: PrimeLearningObjectInstanceEnrollment
+) => {
+  // when there is no enrolled instance
+  return enrollment && !enrollment.id.includes("-1");
 };
 
 export {
@@ -447,7 +452,8 @@ export {
   getTrainingUrl,
   getLocalizedData,
   getDuration,
-  findCoursesInsideFlexLP,
-  findRetiredCoursesInsideFlexLP,
-  findFlexlpInsideLP
+  getCoursesInsideFlexLP,
+  hasFlexibleChildLP,
+  getCourseInstanceMapping,
+  checkEnrollmentValidity,
 };

@@ -161,7 +161,7 @@ export interface ALM {
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
   navigateFromComplianceWidget: Function;
-  navigateToSocialBoard: Function;
+  navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
@@ -316,7 +316,6 @@ export function updateURLParams(params: any) {
     window.location.protocol +
     "//" +
     window.location.host +
-    window.location.pathname +
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
@@ -589,4 +588,16 @@ export function navigateToLo(training: PrimeLearningObject) {
   } else {
     getALMObject().navigateToInstancePage(training.id);
   }
+}
+
+function isPresent(value: any) {
+  return value > -1;
+}
+
+export function containsElement(arr: string[], element: string) {
+  return isPresent(arr.indexOf(element));
+}
+
+export function containsSubstr(str: string, subStr: string) {
+  return isPresent(str.indexOf(subStr));
 }

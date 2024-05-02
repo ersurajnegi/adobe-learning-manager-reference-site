@@ -27,9 +27,7 @@ const customElementMap: Record<string, WidgetCEHelperBase> = {};
 //     return undefined;
 // }
 
-export function GetPrimeWindow(): PrimeWindow {
-  return <PrimeWindow>(window as unknown);
-}
+
 export function GetPrimeObj(): Prime {
   return prime as Prime;
 }

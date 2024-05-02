@@ -56,7 +56,6 @@ interface trainingOverviewProps {
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   instanceSummary: PrimeLoInstanceSummary;
-  isFlexible: boolean;
   updateBookMark: (
     isBookmarked: boolean,
     loId: any
@@ -74,7 +73,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     training,
     updateBookMark,
     instanceSummary,
-    isFlexible,
   } = props;
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -89,7 +87,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     !enrollment && enrollmentCount !== undefined ? true : false;
   const formatLabel = useMemo(() => {
     if (training.loType === COURSE) {
-      return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+      return format
+        ? GetTranslation(`${formatMap[format]}`, true).toUpperCase()
+        : "";
     } else if (training.loType === LEARNING_PROGRAM) {
       return GetTranslation(`alm.training.learningProgram`, true);
     }
@@ -205,14 +205,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             ratingsCount={training?.rating?.ratingsCount}
           />
           <p>
-            ({training?.rating?.ratingsCount}
+            ({training?.rating?.ratingsCount}{" "}
             {GetTranslation("alm.text.ratings")})
           </p>
         </div>
       );
     }
   };
-  const shouldShowRating = useCanShowRating(training);
+
   const enrollmentCountButtonDisplay = () => {
     return (
       showEnrollmentCount && (
@@ -409,7 +409,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           <div className={styles.right}>
             {(displayAvgStarRating() || enrollmentCountButtonDisplay()) && (
               <div className={styles.ratingAndEnrollment}>
-                {shouldShowRating && avgRating !== 0 && (
+                {showRating && avgRating !== 0 && (
                   <div data-automationid="avgRating">
                     {displayAvgStarRating()}
                   </div>

@@ -80,6 +80,7 @@ import {
   VIDEO_SVG,
   VIRTUAL_CLASSROOM_SVG,
   XLS_SVG,
+  ERROR_ICON_SVG,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisiteEnforcedAndCompleted,
@@ -1227,6 +1228,7 @@ const getDescriptionTemplate = (
   if (isClassroomOrVC && !hasSessionDetails) {
     return (
       <div className={styles.moduleDescription}>
+        {ERROR_ICON_SVG()}
         {formatMessage({
           id: "alm.module.session.detail",
           defaultMessage: "No session details have been updated",
@@ -1481,29 +1483,31 @@ const getSessionsTemplate = (
               )}
             </>
           )}
-          <div
-            className={styles.metadata}
-            data-automationid={`${moduleName}-vc-link-container`}
-          >
-            {getSessionMetaDataIcon(LINK_SVG(), `${moduleName}-url-icon`)}
-            <div className={styles.details}>
-              <span
-                className={styles.detailsHeader}
-                data-automationid={`${moduleName}-url-header`}
-              >
-                {GetTranslation("alm.overview.session.vc.link.header", true)}
-              </span>
-              <a
-                className={styles.link}
-                href={resource.location}
-                target="_blank"
-                rel="noreferrer"
-                data-automationid={`${moduleName}-url`}
-              >
-                {GetTranslation("alm.overview.vc.url", true)}
-              </a>
+          {resource.location && (
+            <div
+              className={styles.metadata}
+              data-automationid={`${moduleName}-vc-link-container`}
+            >
+              {getSessionMetaDataIcon(LINK_SVG(), `${moduleName}-url-icon`)}
+              <div className={styles.details}>
+                <span
+                  className={styles.detailsHeader}
+                  data-automationid={`${moduleName}-url-header`}
+                >
+                  {GetTranslation("alm.overview.session.vc.link.header", true)}
+                </span>
+                <a
+                  className={styles.link}
+                  href={resource.location}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-automationid={`${moduleName}-url`}
+                >
+                  {GetTranslation("alm.overview.vc.url", true)}
+                </a>
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
       {resource.room && (

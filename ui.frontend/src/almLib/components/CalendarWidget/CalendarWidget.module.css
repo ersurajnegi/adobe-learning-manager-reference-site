@@ -56,11 +56,11 @@
   color: var(--prime-color-neutral-1);
 }
 
-:host,
+/* :host,
 .primelxp-calendar-ce {
   padding: 10px;
   display: flex;
-}
+} */
 
 .widgetContainer *:focus {
   outline-color: var(--prime-color-secondary);
@@ -258,10 +258,6 @@
   margin-bottom: 14px;
 }
 
-.primelxp-lo-detail:not(:first-child) {
-  /* padding-top: 10px; */
-}
-
 .loImageContainer {
   width: 54px;
   height: 54px;
@@ -300,17 +296,6 @@
   flex-direction: column;
   width: calc(100% - 64px);
   padding-left: 8px;
-}
-
-.primelxp-lo-description {
-  width: 100%;
-  font-size: 13px;
-  font-weight: 500;
-  font-stretch: normal;
-  font-style: normal;
-  line-height: 1.2;
-  letter-spacing: normal;
-  color: var(--lxp-nc0);
 }
 
 .loDescriptionCourseType {

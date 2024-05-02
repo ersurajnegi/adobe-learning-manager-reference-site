@@ -10,14 +10,14 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { getQueryParamsFromUrl } from "../../../utils/global";
 import styles from "./PrimeSelectedFiltersList.module.css"; //change it
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import { getFilterLabel } from "../../../utils/filters";
 import { GetTranslation } from "../../../utils/translationService";
 
-const maxFiltersAtOneGo = 5;
+const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
   const { filterState, updateFilters } = props;
   const queryParams = getQueryParamsFromUrl();
@@ -66,9 +66,13 @@ const PrimeSelectedFiltersList = (props: any) => {
   };
 
   // Render the selected filters
-  const filtersToRender = showAll
-    ? [...selectedFilters]
-    : selectedFilters.slice(0, maxFiltersAtOneGo);
+  const filtersToRender = useMemo(() => {
+    if (showAll) {
+      return [...selectedFilters];
+    } else {
+      return selectedFilters.slice(0, maxVisibleFilters);
+    }
+  }, [selectedFilters, showAll, maxVisibleFilters]);
 
   return (
     <div className={styles.selectedFiltersContainer}>

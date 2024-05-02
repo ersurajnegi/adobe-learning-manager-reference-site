@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import Close from "@spectrum-icons/workflow/Close";
 import Filter from "@spectrum-icons/workflow/Filter";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
 import {
@@ -83,17 +83,15 @@ const PrimeCatalogContainer = (props: any) => {
     })();
   }, []);
 
-  const defaultCatalogHeading = isTranslated(
-    GetTranslation("alm.catalog.header", true)
-  )
-    ? GetTranslation("alm.catalog.header", true)
-    : "";
+  const defaultCatalogHeading = useMemo(() => {
+    const catalogHeader = GetTranslation("alm.catalog.header", true);
+    return isTranslated(catalogHeader) ? catalogHeader : "";
+  }, []);
 
-  const defaultCatalogDescription = isTranslated(
-    GetTranslation("alm.text.catalog.summary", true)
-  )
-    ? GetTranslation("alm.text.catalog.summary", true)
-    : "";
+  const defaultCatalogDescription = useMemo(() => {
+    const catalogSummary = GetTranslation("alm.text.catalog.summary", true);
+    return isTranslated(catalogSummary) ? catalogSummary : "";
+  }, []);
 
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>

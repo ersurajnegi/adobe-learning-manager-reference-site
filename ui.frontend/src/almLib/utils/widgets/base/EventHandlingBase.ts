@@ -1,4 +1,19 @@
-import { COURSE, COURSE_INSTANCE, LEARNING_PROGRAM, MODE, SOCIAL, SOCIAL_POST_LINK } from '../../constants';
+import {
+  BADGE_PAGE_LINK,
+  CATALOG_PAGE_LINKS,
+  COURSE,
+  COURSE_INSTANCE,
+  LEADERBOARD_PAGE_LINKS,
+  LEARNING_PROGRAM,
+  LO_INSTANCE_PAGE_LINKS,
+  LO_OVERVIEW_PAGE_LINKS,
+  MODE,
+  SKILL_PAGE_LINKS,
+  SOCIAL,
+  SOCIAL_ALL_BOARDS_PATH,
+  SOCIAL_LINKS,
+  SOCIAL_POST_LINK
+} from '../../constants';
 import { GetPrimeEmitEventLinks, ShouldEmitEventLinks, getALMObject, getALMUser, getWindowObject } from '../../global';
 import { PrimeEvent, Dimensions } from '../common';
 import { interpolateTemplate, getTemplateVariables } from '../utils';
@@ -91,12 +106,16 @@ function addToPrimeLinksMap(primeLink: PrimeLink): string {
 //   _widgetParentEl.addEventListener('click', onLinkClick);
 // }
 
+function isPresent(value: any) {
+  return value > -1;
+}
+
 function containsElement(arr: string[], element: string) {
-  return arr.indexOf(element) > -1;
+  return isPresent(arr.indexOf(element))
 }
 
 function containsSubstr(str: string, subStr: string) {
-  return str.indexOf(subStr) > -1;
+  return isPresent(str.indexOf(subStr));
 }
 
 export async function SendLinkEvent(refLink_lxpv: string | null) {
@@ -122,36 +141,9 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
 
     const link = interpolatedPath.split("#/")[1];
     const linkType = refLink_lxpv.split("?")[0];
-    
-    const catalogPathLinks = [
-      "primelink:homePageLink",
-      "primelink:catalogPageLink",
-      "primelink:catalogPrlPageLink",
-      "primelink:catalogOverviewPageLink",
-      "primelink:catalogGroupFilterLink",
-      "primelink:catalogAllGroupFilterLink",
-      "primelink:myLearningPageLink"
-    ];
-
-    const loOverviewPageLinks = [
-      "primelink:coursePageLink",
-      "primelink:certPageLink",
-      "primelink:lpPageLink",
-    ];
-
-    const loInstancePageLinks = [
-      "primelink:ciPageLink",
-      "primelink:lpiPageLink",
-    ];
-    
-    const socialLinks = ["primelink:allboardsPageLink", SOCIAL_POST_LINK];
-
-    const skillPageLink = "primelink:skillsPageLink";
-    const leaderBoardPageLink = "primelink:leaderboardPageLink";
-    const badgePageLink = 'primelink:badgesPageLink';
 
     const config = getALMObject();
-    if (containsElement(catalogPathLinks, linkType)) {
+    if (containsElement(CATALOG_PAGE_LINKS, linkType)) {
       const paramsArr =
         containsSubstr(link, "?")
           ? link.split("?")[1].split("&")
@@ -162,21 +154,21 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
         paramObj[keyValue[0]] = keyValue[1];
       });
       config.navigateToCatalogPage(paramObj);
-    } else if (containsSubstr(skillPageLink, linkType)) {
+    } else if (containsSubstr(SKILL_PAGE_LINKS, linkType)) {
       const mode = link.split(`${MODE}=`)[1];
       config.navigateToSkillsPage(mode);
-    } else if (containsSubstr(leaderBoardPageLink, linkType)) {
+    } else if (containsSubstr(LEADERBOARD_PAGE_LINKS, linkType)) {
       config.navigateToLeaderboardPage();
-    } else if (containsSubstr(badgePageLink, linkType)) {
+    } else if (containsSubstr(BADGE_PAGE_LINK, linkType)) {
       config.navigateToBadgesPage();
-    } else if (containsElement(socialLinks, linkType)) {
+    } else if (containsElement(SOCIAL_LINKS, linkType)) {
       config.navigateToSocial(
-        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, "") : "/all-boards"
+        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, "") : SOCIAL_ALL_BOARDS_PATH
       );
-    } else if (containsElement(loOverviewPageLinks, linkType)) {
+    } else if (containsElement(LO_OVERVIEW_PAGE_LINKS, linkType)) {
       const loDetails = link.split("/");
       config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);
-    } else if (containsElement(loInstancePageLinks, linkType)) {
+    } else if (containsElement(LO_INSTANCE_PAGE_LINKS, linkType)) {
       const loDetails = link.split("/");
       const loType =
         loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM;
@@ -293,7 +285,7 @@ export function GetSkillsPageLink() {
 
 const ALL_BOARDS_PAGE_LINK = {
   refLink_lxpv: 'primelink:allboardsPageLink',
-  desktopLink_lxpv: LEARNER_PREFIX + '#/social/all-boards',
+  desktopLink_lxpv: LEARNER_PREFIX + `#/social${SOCIAL_ALL_BOARDS_PATH}`,
 };
 export function GetAllBoardsPageLink() {
   return addToPrimeLinksMap(ALL_BOARDS_PAGE_LINK);

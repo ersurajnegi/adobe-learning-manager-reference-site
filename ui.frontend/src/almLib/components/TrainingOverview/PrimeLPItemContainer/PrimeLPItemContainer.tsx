@@ -65,6 +65,7 @@ const PrimeLPItemContainer: React.FC<{
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     training,
@@ -88,6 +89,7 @@ const PrimeLPItemContainer: React.FC<{
     lastPlayingLoResourceId,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
+    isTrainingLocked,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -126,6 +128,7 @@ const PrimeLPItemContainer: React.FC<{
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
         parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+        isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>
         <Button variant="overBackground" isQuiet onPress={clickHandler}>
@@ -169,6 +172,7 @@ const PrimeLPItemContainer: React.FC<{
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
                   showMandatoryLabel={showMandatoryLabel}
+                  isTrainingLocked={isTrainingLocked}
                 ></PrimeCourseItemContainer>
               </div>
             );

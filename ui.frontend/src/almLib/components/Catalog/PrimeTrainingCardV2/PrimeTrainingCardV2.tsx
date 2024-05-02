@@ -26,7 +26,7 @@ import {
   PrimeUser,
 } from "../../../models/PrimeModels";
 import {
-  convertSecondsToTimeText,
+  convertSecondsToHourAndMinsText,
   modifyTimeDDMMYY,
 } from "../../../utils/dateTime";
 import {
@@ -378,7 +378,9 @@ const PrimeTrainingCardV2: React.FC<{
                 data-reflink={link}
                 title={recoReasonModel[0].modelValues.group_name}
                 onClick={() => {
-                  getALMObject().navigateToCatalogPage({ selectedGroups: recoReasonModel[0].modelId});
+                  getALMObject().navigateToCatalogPage({
+                    selectedGroups: recoReasonModel[0].modelId,
+                  });
                 }}
               >
                 {recoReasonModel[0].modelValues.group_name}
@@ -721,7 +723,7 @@ const PrimeTrainingCardV2: React.FC<{
               }`}
               data-automationid={`${name}-duration`}
             >
-              {convertSecondsToTimeText(training.duration)}
+              {convertSecondsToHourAndMinsText(training.duration)}
             </div>
             {showProgressBar && (
               <ProgressBar

@@ -33,7 +33,7 @@ import {
 import { useCardIcon } from "../../utils/hooks";
 import { GetTileImageFromId } from "../../utils/themes";
 import {
-  CARD_HEIGHT_UPDATED,
+  CARD_HEIGHT,
   CARD_WIDTH_EXCLUDING_PADDING,
   DOUBLE_CARD_WIDTH_EXCLUDING_PADDING,
   WIDGET_HEIGHT,
@@ -45,7 +45,7 @@ import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh } = props;
   const DAYS_IN_A_YEAR = 365;
-  const cardHeight = CARD_HEIGHT_UPDATED;
+  const cardHeight = CARD_HEIGHT;
   const CALENDAR_VIEWS = {
     CALENDAR: "CALENDAR",
     FILTER: "FILTER",

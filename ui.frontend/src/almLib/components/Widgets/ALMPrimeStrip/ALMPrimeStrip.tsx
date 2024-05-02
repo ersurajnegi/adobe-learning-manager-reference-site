@@ -610,7 +610,7 @@ const ALMPrimeStrip: React.FC<{
                       "primelxp-update-skills",
                       styles.seeAll,
                       "lo.strip.update",
-                      `${GetSkillsPageLink()}?mode=update`
+                      `${GetSkillsPageLink()}?mode=${EDIT}`
                     )}
                   </>
                 )}

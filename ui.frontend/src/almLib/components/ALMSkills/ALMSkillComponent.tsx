@@ -180,10 +180,18 @@ const ALMSkillComponent = () => {
 
   const editSkillInterest = async () => {
     await fetchSkills();
-    setMode(EDIT);
+    if (mode !== EDIT) {
+      setMode(EDIT);
+    }
     setSelectedTab(INTERNAL);
     scrollToSkillsSection();
   };
+
+  useEffect(() => {
+    if (initialMode === EDIT) {
+      editSkillInterest();
+    }
+  }, []);
 
   const saveSkillInterest = async () => {
     const selectedInterestArr = [...selectedInterest];

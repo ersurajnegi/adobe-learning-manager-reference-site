@@ -50,7 +50,7 @@ const ALMSocialLearning: React.FC<{
 
   function onExploreClick() {
     if (!isSocialLinkDisabled()) {
-      getALMObject().navigateToSocialBoard();
+      getALMObject().navigateToSocial();
     }
   }
 
@@ -147,10 +147,7 @@ const ALMSocialLearning: React.FC<{
                       pointerEvents: isSocialLinkDisabled() ? "none" : "auto",
                     }}
                     onClick={() =>
-                      getALMObject().navigateToSocialBoard(
-                        post.parent.id,
-                        post.id
-                      )
+                      getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`)
                     }
                     aria-label={GetTranslationsReplaced("text.viewPost", {
                       postNum: index + 1,

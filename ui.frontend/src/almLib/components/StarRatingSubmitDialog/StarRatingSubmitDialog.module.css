@@ -8,11 +8,12 @@
 .ratingSubmitButton {
   align-self: center;
   border-width: thin !important;
-  font-weight: 400 !important;
+  font-weight: 400;
   min-width: 5rem;
-  margin-top: 10px;
 }
-
+.submitButton {
+  margin-top: 20px;
+}
 .ratingSubmitButton:hover {
   color: var(--prime-color-white);
   background-color: var(--prime-color-primary);

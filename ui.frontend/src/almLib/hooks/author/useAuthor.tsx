@@ -28,7 +28,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../utils/translationService";
 
-export const useAuthor = (authorId: string) => {
+export const useAuthor = (authorId: string, authorType: string) => {
   //To Do: need to check a better way of doing this
   const [state, setState] = useState<{
     isLoading: boolean;
@@ -37,6 +37,7 @@ export const useAuthor = (authorId: string) => {
   const { isLoading, errorCode } = state;
   const [trainings, setTrainings] = useState([] as PrimeLearningObject[]);
   const [totalTrainings, setTotalTrainings] = useState(0);
+  const [authorDetails, setAuthorDetails] = useState({} as PrimeUser);
   const { sort, next } = useSelector((state: State) => state.catalog);
   const baseApiUrl = getALMConfig().primeApiURL;
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
@@ -44,23 +45,32 @@ export const useAuthor = (authorId: string) => {
   const { filters, filterState, updateFilters, updatePriceFilter } =
     useFilter();
   const dispatch = useDispatch();
-
   const fetchTrainings = useCallback(
     async (selectedKey) => {
       try {
         const queryParam: QueryParams = {};
-        queryParam["filter.authorIds"] = authorId;
+        const postBody = {
+          "filter.authors": [
+            {
+              authorId: parseInt(authorId),
+              authorType: authorType,
+            },
+          ],
+        };
+        const headers = { "content-type": "application/json" };
         queryParam["sort"] = selectedKey;
         queryParam["include"] = "skills.skillLevel.skill";
-        const url = `${baseApiUrl}learningObjects`;
+        const url = `${baseApiUrl}learningObjects/query`;
         const response = await RestAdapter.ajax({
           url: url,
-          method: "GET",
+          method: "POST",
           params: queryParam,
+          body: JSON.stringify(postBody),
+          headers: headers,
         });
         const parsedResponse = JsonApiParse(response);
         setTrainings(parsedResponse.learningObjectList);
-        setTotalTrainings(parsedResponse.learningObjectList.length);
+        setTotalTrainings((parsedResponse as any)?.meta.count);
         setState({ isLoading: false, errorCode: "" });
       } catch (error: any) {
         dispatch(loadTrainings([] as PrimeLearningObject[]));
@@ -69,8 +79,23 @@ export const useAuthor = (authorId: string) => {
     },
     [dispatch, authorId]
   );
-
+  const getUserDetails = async (userId: string) => {
+    try {
+      const url = `${baseApiUrl}users/${userId}`;
+      let response = await RestAdapter.ajax({
+        url: url,
+        method: "GET",
+      });
+      const parsedResponse = JsonApiParse(response);
+      setAuthorDetails(parsedResponse.user);
+    } catch (error) {
+      throw new Error("Failed to get user details");
+    }
+  };
   useEffect(() => {
+    if (authorType === "Internal") {
+      getUserDetails(authorId);
+    }
     fetchTrainings("-date");
   }, [fetchTrainings]);
   const updateLearningObject = async (
@@ -151,5 +176,6 @@ export const useAuthor = (authorId: string) => {
     hasMoreItems: Boolean(next),
     updatePriceFilter,
     fetchTrainings,
+    authorDetails,
   };
 };

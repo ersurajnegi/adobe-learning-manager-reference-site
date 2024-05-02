@@ -99,6 +99,7 @@ export const useTrainingPage = (
   }>({});
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
+  const isCertification = training?.loType === "certification" || trainingId.includes("certification");
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -740,8 +741,10 @@ export const useTrainingPage = (
   const getRelatedLOsList = async () => {
     const getRelatedCourses = await getAllRelatedLos(3, "recommendations");
     setRelatedCourses(getRelatedCourses || []);
-    const getRelatedLPs = await getAllRelatedLos(3, "learningPrograms");
-    setRelatedLPs(getRelatedLPs || []);
+    if(!isCertification){
+      const getRelatedLPs = await getAllRelatedLos(3, "learningPrograms");
+      setRelatedLPs(getRelatedLPs || []);
+    }
     try {
     } catch (error) {}
   };

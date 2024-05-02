@@ -1099,12 +1099,9 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showAuthors =
     showAuthorInfo === "true" &&
-    training.authorNames?.length > 0 &&
+    training.authorDetails &&
+    training.authorDetails?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
-  var legacyAuthorNames = new Set(training.authorNames);
-  training.authors?.forEach((author) => {
-    legacyAuthorNames.delete(author.name);
-  });
 
   const showEnrollmentDeadline =
     !enrollment && trainingInstance.enrollmentDeadline;
@@ -1919,7 +1916,45 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
-
+  const navigateToAuthorPage = (author: any) => {
+    if (author.authorType == "External") {
+      alm.navigateToAuthorPage(author.authorId, true, author.authorName);
+    } else {
+      alm.navigateToAuthorPage(author.id);
+    }
+  };
+  const getAuthorDetails = (author: any, isLegacy: boolean) => {
+    const keyValue = isLegacy ? author.authorId : author.id;
+    const authorName = isLegacy ? author.authorName : author.name;
+    return (
+      <div key={keyValue}>
+        <div className={styles.authorHeader} data-automationid="avatar-image">
+          {isLegacy ? (
+            <span
+              className={styles.cpauthorcircle}
+              data-automationid="default-avatar"
+            >
+              {DEFAULT_USER_SVG()}
+            </span>
+          ) : (
+            <img
+              className={styles.cpauthorcircle}
+              src={author.avatarUrl}
+              aria-hidden="true"
+              alt="Author Avatar"
+            />
+          )}
+          <a
+            className={styles.authorNames}
+            data-automationid={`author-name- ${authorName}`}
+            onClick={() => navigateToAuthorPage(author)}
+          >
+            {authorName}
+          </a>
+        </div>
+      </div>
+    );
+  };
   const showAuthorDetails = () => {
     return (
       showAuthors && (
@@ -1933,46 +1968,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               {GetTranslation("alm.text.author(s)")}
             </div>
           </div>
-          {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
-            return (
-              <div
-                className={styles.authorHeader}
-                key={`authors-${legacyAuthorName}`}
-                data-automationid={legacyAuthorName}
-              >
-                <span
-                  className={styles.cpauthorcircle}
-                  data-automationid="default-avatar"
-                >
-                  {DEFAULT_USER_SVG()}
-                </span>
-                <p className={styles.authorNames}>{legacyAuthorName}</p>
-              </div>
-            );
+          {training.authorDetails?.map((author) => {
+            if (author.authorType == "External") {
+              return getAuthorDetails(author, true);
+            }
           })}
           {training.authors?.map((author) => {
-            return (
-              <div key={author.id}>
-                <div
-                  className={styles.authorHeader}
-                  data-automationid="avatar-image"
-                >
-                  <img
-                    className={styles.cpauthorcircle}
-                    src={author.avatarUrl}
-                    aria-hidden="true"
-                    alt="Author Avatar"
-                  />
-                  <a
-                    className={styles.authorNames}
-                    data-automationid="author-name"
-                    onClick={() => alm.navigateToAuthorPage(author.id)}
-                  >
-                    {author.name}
-                  </a>
-                </div>
-              </div>
-            );
+            return getAuthorDetails(author, false);
           })}
         </div>
       )

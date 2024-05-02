@@ -150,7 +150,11 @@ const PrimeTrainingsContainer: React.FC<{
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
 
-        <div ref={loadMoreTrainingsRef} id="load-more-trainings">
+        <div
+          ref={loadMoreTrainingsRef}
+          id="load-more-trainings"
+          data-automationid="loadMoreTrainingsLoader"
+        >
           {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
         </div>
       </div>

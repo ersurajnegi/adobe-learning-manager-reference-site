@@ -11,6 +11,8 @@ import {
   AUTHOR_ID_STR,
   IS_LEGACY_AUTHOR,
   AUTHOR_NAME,
+  INTERNAL_STR,
+  EXTERNAL_STR,
 } from "../../utils/constants";
 import {
   ACTIVE_GRID_VIEW,
@@ -44,7 +46,7 @@ const PrimeAuthorPage = (props: any) => {
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
   const authorId = pathParams[AUTHOR_ID_STR];
-  const authorType = queryParam[IS_LEGACY_AUTHOR] ? "External" : "Internal";
+  const authorType = queryParam[IS_LEGACY_AUTHOR] ? EXTERNAL_STR : INTERNAL_STR;
   const authorName = queryParam[AUTHOR_NAME];
   const {
     trainings,
@@ -68,7 +70,7 @@ const PrimeAuthorPage = (props: any) => {
   const setInitialView = () => {
     return getALMObject().storage.getItem(TILE_VIEW) || TILE_VIEW;
   };
-
+  const isAuthorExternal = authorType === EXTERNAL_STR;
   const isListView = () => {
     return view === LIST_VIEW;
   };
@@ -163,7 +165,7 @@ const PrimeAuthorPage = (props: any) => {
     </p>
   );
   const getAuthorImage = () => {
-    if (authorType === "External") {
+    if (isAuthorExternal) {
       return (
         <span className={styles.avatar} data-automationid="default-avatar">
           {DEFAULT_USER_SVG()}
@@ -174,12 +176,12 @@ const PrimeAuthorPage = (props: any) => {
       <img
         className={styles.avatar}
         src={authorDetails.avatarUrl}
-        alt="author-avatar"
+        alt={GetTranslation("author.Avatar.text")}
       />
     );
   };
   const getAuthorName = useCallback(() => {
-    if (authorType === "External") {
+    if (isAuthorExternal) {
       return authorName;
     }
     return authorDetails.name;

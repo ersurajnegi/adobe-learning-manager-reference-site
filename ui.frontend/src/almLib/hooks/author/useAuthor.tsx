@@ -27,6 +27,7 @@ import { useSearch } from "../catalog/useSearch";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../utils/translationService";
+import { INTERNAL_STR } from "../../utils/constants";
 
 export const useAuthor = (authorId: string, authorType: string) => {
   //To Do: need to check a better way of doing this
@@ -82,7 +83,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
   const getUserDetails = async (userId: string) => {
     try {
       const url = `${baseApiUrl}users/${userId}`;
-      let response = await RestAdapter.ajax({
+      const response = await RestAdapter.ajax({
         url: url,
         method: "GET",
       });
@@ -93,7 +94,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     }
   };
   useEffect(() => {
-    if (authorType === "Internal") {
+    if (authorType === INTERNAL_STR) {
       getUserDetails(authorId);
     }
     fetchTrainings("-date");

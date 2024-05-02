@@ -26,8 +26,11 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
+  CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  LEARNING_PROGRAMS,
+  RECOMMENDATIONS,
   WAITING,
 } from "../../utils/constants";
 import {
@@ -99,7 +102,8 @@ export const useTrainingPage = (
   }>({});
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
-  const isCertification = training?.loType === "certification" || trainingId.includes("certification");
+  const isCertification =
+    training?.loType === CERTIFICATION || trainingId.includes("certification");
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -735,24 +739,24 @@ export const useTrainingPage = (
   }, [dispatch, instanceId, training]);
 
   useEffect(() => {
-    getRelatedLOsList();
+    getThreeRelatedLOs();
   }, [trainingId]);
 
-  const getRelatedLOsList = async () => {
-    const getRelatedCourses = await getAllRelatedLos(3, "recommendations");
+  const getThreeRelatedLOs = async () => {
+    const getRelatedCourses = await getAllRelatedLos(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
-    if(!isCertification){
-      const getRelatedLPs = await getAllRelatedLos(3, "learningPrograms");
+    if (!isCertification) {
+      const getRelatedLPs = await getAllRelatedLos(LEARNING_PROGRAMS);
       setRelatedLPs(getRelatedLPs || []);
     }
     try {
     } catch (error) {}
   };
-  const getAllRelatedLos = useCallback(async (limit: number, type: string) => {
+  const getAllRelatedLos = useCallback(async (type: string) => {
     try {
       let url = "";
       const params: QueryParams = {};
-      params["limit"] = limit;
+      params["limit"] = 3;
       params["type"] = type;
       url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
       let response = await RestAdapter.ajax({

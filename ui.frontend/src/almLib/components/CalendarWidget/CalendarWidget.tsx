@@ -4,10 +4,10 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../utils/translationService";
-import { CALENDAR_ICON_SVG, FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
+import { FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
 import { useEffect, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
-import { getALMUser } from "../../utils/global";
+import { getALMUser, getWidgetConfig } from "../../utils/global";
 import {
   ONE_DAY,
   add,
@@ -28,20 +28,24 @@ import {
   GetCoursePageLink,
   GetLPPageLink,
   GetShowCourseInstancePreviewPageLink,
+  SendLinkEvent,
 } from "../../utils/widgets/base/EventHandlingBase";
 import { useCardIcon } from "../../utils/hooks";
 import { GetTileImageFromId } from "../../utils/themes";
+import {
+  CARD_HEIGHT_UPDATED,
+  CARD_WIDTH_EXCLUDING_PADDING,
+  DOUBLE_CARD_WIDTH_EXCLUDING_PADDING,
+  WIDGET_HEIGHT,
+} from "../../utils/widgets/common";
+import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
 
 //hook - look for prime config in url/ send message to parent for the config
 
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh } = props;
   const DAYS_IN_A_YEAR = 365;
-  const SINGLE_CARD_WIDTH = `${widget.layoutAttributes?.widthInNumber - 20}px`; 
-  const DOUBLE_CARD_WIDTH =  `${widget.layoutAttributes?.widthInNumber - 20}px`; //redundant
-  const CARD_WIDTH_INCLUDING_PADDING = 300;
-  const CARD_HEIGHT_INCLUDING_PADDING = 320;
-  const WIDGET_REF = "com.adobe.captivateprime.calendar";
+  const cardHeight = CARD_HEIGHT_UPDATED;
   const CALENDAR_VIEWS = {
     CALENDAR: "CALENDAR",
     FILTER: "FILTER",
@@ -54,16 +58,17 @@ const CalendarWidget = (props: any) => {
   const [noOfCards, setNoOfCards] = useState(
     widget.layoutAttributes?.cardsToShow
   );
-  const [userId, setUserId] = useState("");
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>(
     []
   );
   const [daysTemplate, setDaysTemplate] = useState<JSX.Element[]>([]);
-  const [detailViewTitleDay, setDetailViewTitleDay] = useState(1);
-  const [detailViewTitleMonth, setDetailViewTitleMonth] = useState("");
-  const [detailViewTitleYear, setDetailViewTitleYear] = useState(1999);
+  const [detailViewTitle, setDetailViewTitle] = useState({
+    day: 1,
+    month: "",
+    year: 1999,
+  });
   const [cpCalendarData, setCpCalendarData] = useState<null | {
     [id: number]: PrimeUserCalendar[][][];
   }>(null);
@@ -71,7 +76,7 @@ const CalendarWidget = (props: any) => {
   const [calendarViewEvent, setCalendarViewEvent] = useState<Event>();
   const [sessionsForTheCurrentMonth, setSessionsForTheCurrentMonth] =
     useState<any>([]);
-  const [lastFocusedDayElement, setLastFocusedDayElement] = useState(null);
+  const [lastFocusedDayElement, setLastFocusedDayElement] = useState<any>();
   const [lastSelectedDate, setLastSelectedDate] = useState("");
   const [singleCalendarView, setSingleCalendarView] = useState(
     CALENDAR_VIEWS.CALENDAR
@@ -82,7 +87,8 @@ const CalendarWidget = (props: any) => {
   const [selectedCities, setSelectedCities] = useState(new Set());
   const [viewEnrolledSessionsOnly, setViewEnrolledSessionsOnly] =
     useState(false);
-  const [dayOfWeek, setDayOfWeek] = useState([
+
+  const dayOfWeek = [
     GetTranslation("cw.weeks.sun"),
     GetTranslation("cw.weeks.mon"),
     GetTranslation("cw.weeks.tue"),
@@ -90,8 +96,9 @@ const CalendarWidget = (props: any) => {
     GetTranslation("cw.weeks.thu"),
     GetTranslation("cw.weeks.fri"),
     GetTranslation("cw.weeks.sat"),
-  ]);
-  const [dayOfWeekFullName, setDayOfWeekFullName] = useState([
+  ];
+
+  const dayOfWeekFullName = [
     GetTranslation("cw.weeks.sunday"),
     GetTranslation("cw.weeks.monday"),
     GetTranslation("cw.weeks.tuesday"),
@@ -99,7 +106,7 @@ const CalendarWidget = (props: any) => {
     GetTranslation("cw.weeks.thursday"),
     GetTranslation("cw.weeks.friday"),
     GetTranslation("cw.weeks.saturday"),
-  ]);
+  ];
   const months = [
     GetTranslation("cw.months.jan"),
     GetTranslation("cw.months.feb"),
@@ -117,10 +124,40 @@ const CalendarWidget = (props: any) => {
   const [locations, setLocations] = useState([]);
   const isSingleCalender = noOfCards === 1;
   const isFilterApplied = selectedCities.size > 0 || viewEnrolledSessionsOnly;
+  const totalWidgetWidth = isSingleCalender
+    ? CARD_WIDTH_EXCLUDING_PADDING
+    : DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
 
   useEffect(() => {
     setNoOfCards(widget.layoutAttributes?.cardsToShow || 1);
   }, [doRefresh]);
+
+  useEffect(() => {
+    const lastSelectedDateBlockScoped = new Date(lastSelectedDate);
+    if (
+      lastSelectedDateBlockScoped.getFullYear() === year &&
+      lastSelectedDateBlockScoped.getMonth() === month
+    ) {
+      addSelectedClass(lastSelectedDate);
+    } else {
+      removeSelectedClass();
+    }
+    setLastFocusedDayElement(null);
+  }, [daysTemplate, lastSelectedDate]);
+
+  useEffect(() => {
+    // connected callback
+    document.addEventListener("keydown", keydown);
+
+    return () => {
+      // disconnected callback
+      document.removeEventListener("keydown", keydown);
+    };
+  }, []);
+
+  const getActiveElement = () => {
+    return document.activeElement;
+  };
 
   function processCalendarData(parsedResponse: any) {
     try {
@@ -196,17 +233,18 @@ const CalendarWidget = (props: any) => {
     });
     return data;
   }
+  //remove selected class based on lastSelectedDate
   function removeSelectedClass() {
     document
-      .querySelectorAll("span.primelxp-calendar-day")
-      .forEach((el: Element) => el.classList.remove("primelxp-selected"));
+      .querySelectorAll(`span.${styles.day}`)
+      .forEach((el: Element) => el.classList.remove(styles.selected));
   }
   function addSelectedClass(date: string) {
     const element = document.querySelector(
-      `button[data-of-day="${date}"] span.primelxp-calendar-day`
+      `button[data-of-day="${date}"] span.${styles.day}`
     );
     if (element) {
-      element.classList.add("primelxp-selected");
+      element.classList.add(styles.selected);
     }
   }
   function getCPrimeCalendarDataForMonth(year: number, month: number) {
@@ -237,6 +275,142 @@ const CalendarWidget = (props: any) => {
     }
   }
 
+  // const moveFocusToDetailViewFirstItem = () => {
+  //   // await updateComplete;
+  //   const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
+  //   const firstGoToElement: any =
+  //     document.querySelectorAll(selectedClasses)?.[0];
+  //   if (firstGoToElement) {
+  //     firstGoToElement.focus();
+  //   }
+  // };
+
+  const moveFocusToDetailViewLastItem = () => {
+    //await this.updateComplete;
+    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
+    const allLinks = document.querySelectorAll(selectedClasses);
+    const lastGoToElement: any = allLinks?.[allLinks?.length - 1];
+
+    if (lastGoToElement) {
+      lastGoToElement.focus();
+    }
+  };
+
+  const keydown = (event: any) => {
+    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
+    const allCourseLinks = document.querySelectorAll(selectedClasses);
+    if (event.key === "Escape") {
+      if (lastFocusedDayElement) {
+        lastFocusedDayElement.focus();
+        const dateButton = lastFocusedDayElement;
+        dateButton.setAttribute("aria-pressed", "false");
+      }
+      if (noOfCards === 1) {
+        handleSessionsListBack();
+      }
+      if (noOfCards === 2) {
+        makeDetailViewNonTabable();
+      }
+    } else if (
+      event.shiftKey &&
+      event.key === "Tab" &&
+      getActiveElement() &&
+      getActiveElement() === allCourseLinks?.[0]
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      moveFocusToDetailViewLastItem();
+    } else if (
+      !event.shiftKey &&
+      event.key === "Tab" &&
+      getActiveElement() &&
+      getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      moveFocusToDetailViewFirstItem();
+    } else if (event.key === "ArrowDown") {
+      handleArrowKeys(event, 7, false);
+    } else if (event.key === "ArrowRight") {
+      handleArrowKeys(event, 1, false);
+    } else if (event.key === "ArrowUp") {
+      handleArrowKeys(event, 7, true);
+    } else if (event.key === "ArrowLeft") {
+      handleArrowKeys(event, 1, true);
+    }
+  };
+
+  const makeDetailViewNonTabable = () => {
+    document.querySelectorAll(styles.loLink).forEach((button: Element) => {
+      button.setAttribute("tabindex", "-1");
+    });
+  };
+
+  const daysInMonth = (date: Date) => {
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+    return new Date(year, month, 0).getDate();
+  };
+
+  const handleArrowKeys = (event: any, days: number, isPastDate: boolean) => {
+    const element = getActiveElement();
+    if (!element) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    const selectedDateStr = element.getAttribute("data-of-day");
+
+    if (selectedDateStr) {
+      const selectedDate = new Date(selectedDateStr);
+      if (!sessionsForTheCurrentMonth[selectedDate.getDate()]) {
+        element.setAttribute("tabindex", "-1");
+        element.setAttribute("aria-pressed", "false");
+      }
+      const dayOfMonth = selectedDate.getDate();
+      if (isPastDate) {
+        days = days * -1;
+        if (dayOfMonth + days < 1) {
+          generatePreviousMonth();
+          focusDateElement(selectedDate, days);
+        } else {
+          focusDateElement(selectedDate, days);
+        }
+      } else {
+        if (dayOfMonth + days > daysInMonth(selectedDate)) {
+          generateNextMonth();
+          focusDateElement(selectedDate, days);
+        } else {
+          focusDateElement(selectedDate, days);
+        }
+      }
+    }
+  };
+
+  const focusDateElement = (date: Date, days: number) => {
+    const todaysDate = new Date();
+    todaysDate.setHours(0, 0, 0, 0);
+    const todaysDateStr = todaysDate.toISOString();
+
+    const todayButton = document.querySelector(
+      `button[data-of-day="${todaysDateStr}"`
+    );
+    if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
+      todayButton.setAttribute("tabindex", "-1");
+      todayButton.setAttribute("aria-pressed", "false");
+    }
+    const nextDateStr = new Date(
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
+    ).toISOString();
+    const nextElement: any = document.querySelector(
+      `button[data-of-day="${nextDateStr}"`
+    );
+    nextElement?.setAttribute("tabindex", "0");
+    nextElement?.focus();
+    setLastFocusedDayElement(nextElement);
+  };
+
   async function generateMonthFor(
     year: number,
     month: number,
@@ -246,6 +420,7 @@ const CalendarWidget = (props: any) => {
     if (lastFocusedElement) {
       lastFocusedElement.setAttribute("tabindex", "-1");
     }
+    setSessionsForTheCurrentMonth({});
     const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(
       year,
       month
@@ -282,7 +457,7 @@ const CalendarWidget = (props: any) => {
         col++
       ) {
         if (row === 0 && col < firstDayOfTheMonth) {
-          rowsTemplate.push(<td className="primelxp-calendar-days"></td>);
+          rowsTemplate.push(<td className={styles.days}></td>);
         } else {
           const curDate = new Date(year, month, day, 0, 0, 0, 0);
           const dayOfWeek = curDate.getDay();
@@ -302,21 +477,17 @@ const CalendarWidget = (props: any) => {
           const ariaLabel = sessionsForTheCurrentMonthLoc[day]
             ? GetTranslationReplaced("text.calendar.session.planned", dateText)
             : dateText;
-          const calendarDayClass = `primelxp-calendar-day${
-            isDayCurrentDate ? " primelxp-today" : ""
-          }${
-            sessionsForTheCurrentMonthLoc[day]
-              ? " primelxp-calendar-has-session"
-              : ""
-          }`;
+          const calendarDayClass = `${styles.day} ${
+            isDayCurrentDate ? styles.today : ""
+          }${sessionsForTheCurrentMonthLoc[day] ? styles.hasSession : ""}`;
           if (noOfCards === 2) {
             rowsTemplate.push(
               <>
-                <td className="primelxp-calendar-days">
+                <td className={styles.days}>
                   <button
                     id={`primelxp-calendar-date-${date}`}
                     data-automationid={`primelxp-calendar-date-${formattedDate}`}
-                    className="primelxp-calendar-day-button"
+                    className={styles.dayButton}
                     tabIndex={
                       sessionsForTheCurrentMonthLoc[day]
                         ? 0
@@ -329,13 +500,15 @@ const CalendarWidget = (props: any) => {
                         : -1
                     }
                     aria-current={isDayCurrentDate ? "date" : "false"}
-                    onClick={(e) => showDetailView(e)}
+                    onClick={(e) =>
+                      showDetailView(e, sessionsForTheCurrentMonth)
+                    }
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
                   >
                     <span
-                      className={`primelxp-calendar-day-double ${calendarDayClass}`}
+                      className={`${styles.calendarDayDouble} ${calendarDayClass}`}
                       aria-hidden="true"
                     >
                       {day}
@@ -346,11 +519,11 @@ const CalendarWidget = (props: any) => {
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(
-              <td className="primelxp-calendar-days">
+              <td className={styles.days}>
                 <button
                   id="primelxp-calendar-date-${date}"
                   data-automationid="primelxp-calendar-date-${formattedDate}"
-                  className="primelxp-calendar-day-button"
+                  className={styles.dayButton}
                   onClick={(e) => showSingleCalendarDetailView(e)}
                   data-of-day={date}
                   aria-current={isDayCurrentDate ? "date" : "false"}
@@ -387,18 +560,6 @@ const CalendarWidget = (props: any) => {
     }
     setDaysTemplate(daysTemplate);
   }
-  useEffect(() => {
-    const lastSelectedDateBlockScoped = new Date(lastSelectedDate);
-    if (
-      lastSelectedDateBlockScoped.getFullYear() === year &&
-      lastSelectedDateBlockScoped.getMonth() === month
-    ) {
-      addSelectedClass(lastSelectedDate);
-    } else {
-      removeSelectedClass();
-    }
-    setLastFocusedDayElement(null);
-  }, [daysTemplate]);
 
   const toggleCitySelection = (name: string) => {
     const updatedCities = new Set(selectedCities);
@@ -412,7 +573,7 @@ const CalendarWidget = (props: any) => {
     setSelectedCities(updatedCities);
   };
 
-  async function showDetailView(event: any) {
+  async function showDetailView(event: any, sessionsForTheCurrentMonth?: any) {
     // event!.preventDefault();
     // event!.stopPropagation();
 
@@ -456,20 +617,20 @@ const CalendarWidget = (props: any) => {
   useEffect(() => {
     moveFocusToDetailViewFirstItem();
     makeDetailViewTabable();
-    scrollToTopOfDetailView(".primelxp-calendar-detail-body");
+    scrollToTopOfDetailView(`.${styles.detailBody}`);
   }, [lastFocusedDayElement]);
 
   function moveFocusToDetailViewFirstItem() {
-    const firstGoToElement: any = document.querySelectorAll(
-      ".primelxp-calendar-detail-container .primelxp-lo-link"
-    )?.[0];
+    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
+    const firstGoToElement: any =
+      document.querySelectorAll(selectedClasses)?.[0];
     if (firstGoToElement) {
       firstGoToElement.focus();
     }
   }
   function makeDetailViewTabable() {
     document
-      .querySelectorAll(".primelxp-lo-link")
+      .querySelectorAll(`.${styles.loLink}`)
       .forEach((button: Element) => {
         button.setAttribute("tabindex", "0");
       });
@@ -514,47 +675,12 @@ const CalendarWidget = (props: any) => {
   }
 
   function handleClickOnSessions(entry: PrimeUserCalendar) {
-    //need to handle the if condition
-    // if (!this.widget.attributes!.disableLinks) {
-    //  SendLinkEvent(getLoViewRefLink(entry));
-    // }
-    // window.location.href;
+    const config = getWidgetConfig();
+    if (!config?.disableLinks) {
+      SendLinkEvent(getLoViewRefLink(entry));
+    }
   }
 
-  //   export function SendLinkEvent(refLink_lxpv: string | null) {
-  //   if (refLink_lxpv) {
-  //     const url = new URL(refLink_lxpv);
-  //    // const primeLink = __primeLinks[url.protocol + url.pathname];
-  //     const searchParams = url.searchParams;
-  //     const keys = new Set(searchParams.keys());
-  //     keys.add('accountId');
-  //     keys.add('userId');
-  //     let values = [...searchParams.values()];
-  //     for (let ii = 0; ii < values.length; ++ii) {
-  //       values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
-  //     }
-  //     values.push(GetPrimeAccount().id);
-  //     values.push(GetPrimeUser().id);
-
-  //     // Have to encode the values because the desktopLink_lxpv is encoded
-  //     values = values.map(v => encodeURIComponent(v));
-
-  //     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
-  //     // if(!PrimeLink || url.hash || !AreSetsEqual(keys, PrimeLink._PrimeLinkParams!)) {
-  //     //     throw new Error("unknown link or incorrect params" + refLink_lxpv);
-  //     // }
-
-  //     //send to parent window
-  //     if (ShouldEmitEventLinks()) {
-  //       SendMessageToParent(
-  //         {type: 'acapPrimeLink', primelink: refLink_lxpv, desktoplink: interpolatedPath},
-  //         GetPrimeEmitEventLinks()
-  //       );
-  //     } else {
-  //       window.location.href = GetPrimeHostName() + interpolatedPath;
-  //     }
-  //   }
-  // }
   const DetailView = (props: {
     entry: any;
     handleClickOnSessions: (entry: any) => void;
@@ -563,14 +689,14 @@ const CalendarWidget = (props: any) => {
     const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
       useCardIcon(entry.course);
     let imageUrl = entry.course.imageUrl;
-    let previewImageClass = "primelxp-lo-image-img";
+    let previewImageClass = styles.loImage;
     let previewImageContainerClass = "";
     const loDetailClass = ""; //need to check - used to disable links
 
     if (!imageUrl) {
       imageUrl = GetTileImageFromId(entry.course.id);
-      previewImageClass = "primelxp-lo-defaultImg";
-      previewImageContainerClass = "primelxp-lo-defaultImg-container";
+      previewImageClass = styles.loDefaultImg;
+      previewImageContainerClass = styles.loDefaultImgContainer;
     }
     let location = "";
     if (entry.room) {
@@ -581,13 +707,9 @@ const CalendarWidget = (props: any) => {
     }
 
     return (
-      <div
-        className="primelxp-lo-detail"
-        role="listitem"
-        key={entry.courseName}
-      >
+      <div className={styles.loDetail} role="listitem" key={entry.courseName}>
         <div
-          className={`primelxp-lo-image-container ${previewImageContainerClass}`}
+          className={`${styles.loImageContainer} ${previewImageContainerClass}`}
           style={{ ...listThumbnailBgStyle }}
         >
           {entry.imageUrl ? (
@@ -603,9 +725,9 @@ const CalendarWidget = (props: any) => {
             ""
           )}
         </div>
-        <div className="primelxp-lo-description-container">
-          <div className="primelxp-overflow-ellipsis">
-            <span className="primelxp-lo-sessiontime">
+        <div className={styles.loDescriptionContainer}>
+          <div className={styles.overflowEllipsis}>
+            <span className={styles.loSessiontime}>
               {GetFormattedSessionTimeForCalendar(
                 entry.dateStart,
                 entry.dateEnd,
@@ -613,18 +735,18 @@ const CalendarWidget = (props: any) => {
               )}
             </span>
             {entry.location ? (
-              <div>
-                <span className="primelxp-sub-text"> | </span>
-                <span className="primelxp-sub-text" title={entry.location}>
+              <>
+                <div className={styles.separatorDot}></div>
+                <div className={styles.subText} title={entry.location}>
                   {entry.location}
-                </span>
-              </div>
+                </div>
+              </>
             ) : (
               ""
             )}
           </div>
           <div
-            className="primelxp-lo-session-name"
+            className={styles.loSessionName}
             id={`sessionname-${entry.sessionName}`}
             data-automationid={`sessionname-${entry.sessionName}`}
             title={`sessionname-${entry.sessionName}`}
@@ -632,7 +754,7 @@ const CalendarWidget = (props: any) => {
             {entry.sessionName}
           </div>
           <button
-            className={`primelxp-lo-course-name ${loDetailClass}`}
+            className={`${styles.loCourseName} ${styles.loDetailClass}`}
             onClick={() => handleClickOnSessions(entry)}
             id={`coursename-${entry.courseName}`}
             data-automationid={`coursename-${entry.courseName}`}
@@ -640,38 +762,38 @@ const CalendarWidget = (props: any) => {
           >
             {entry.courseName}
           </button>
-          <div className="primelxp-lo-description-course-type">
+          <div className={styles.loDescriptionCourseType}>
             {entry.enrolled && entry.enrolledToCourseInstance ? (
               entry.course.enrollment?.state === "PENDING_APPROVAL" ||
               entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ? (
                 <div
-                  className="primelxp-lo-state primelxp-pending"
+                  className={`${styles.loState} ${styles.pending}`}
                   id={`lo-state-${entry.courseName}`}
                   data-automationid={`lo-state-${entry.courseName}`}
                 >
-                  <div className="pending-indicator"></div>
+                  <div className={styles.pendingIndicator}></div>
                   {GetTranslation("cw.session.pending")}
                 </div>
               ) : (
                 <div
-                  className="primelxp-lo-state primelxp-lo-courses-type primelxp-enrolled"
+                  className={`${styles.loState} ${styles.loCoursesType} ${styles.enrolled}`}
                   id={`lo-state-${entry.courseName}`}
                   data-automationid={`lo-state-${entry.courseName}`}
                 >
-                  <div className="enrolled-indicator"></div>
+                  <div className={styles.enrolledIndicator}></div>
                   {GetTranslation("cw.session.enrolled")}
                 </div>
               )
             ) : (
               <div
-                className="primelxp-lo-session-type"
+                className={styles.loSessionType}
                 title={
                   entry.courseType === "VC"
                     ? GetTranslation("cw.lo.session.type.vc", true)
                     : GetTranslation("cw.lo.session.type.cr", true)
                 }
               >
-                <label className="primelxp-lo-courses-type">
+                <label className={styles.loCoursesType}>
                   {entry.courseType === "VC"
                     ? TransformToUpperCase(
                         GetTranslation("cw.lo.session.type.vc", true),
@@ -709,27 +831,30 @@ const CalendarWidget = (props: any) => {
         />
       );
     });
-
-    if (detailViewTemplate.length >= 4) {
-      detailViewTemplate.push(
-        <div
-          style={{
-            position: "sticky",
-            zIndex: "1",
-            bottom: "0",
-            background:
-              "linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.79) 84.5%)",
-            height: "15px",
-          }}
-        ></div>
-      );
-    }
+    //Adds gradient
+    // if (detailViewTemplate.length >= 4) {
+    //   detailViewTemplate.push(
+    //     <div
+    //       style={{
+    //         position: "sticky",
+    //         zIndex: "1",
+    //         bottom: "0",
+    //         background:
+    //           "linear-gradient(180deg, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.79) 84.5%)",
+    //         height: "15px",
+    //       }}
+    //     ></div>
+    //   );
+    // }
 
     // bug - month changes
     setDetailViewTemplate(detailViewTemplate);
-    setDetailViewTitleMonth(months[month]);
-    setDetailViewTitleDay(day);
-    setDetailViewTitleYear(year);
+    setDetailViewTitle({
+      ...detailViewTitle,
+      day: day,
+      month: months[month],
+      year: year,
+    });
   }
 
   async function showSingleCalendarDetailView(event: any) {
@@ -741,7 +866,7 @@ const CalendarWidget = (props: any) => {
     if (calendarViewEvent) {
       showDetailView(calendarViewEvent);
     }
-  }, [calendarViewEvent]);
+  }, [calendarViewEvent, sessionsForTheCurrentMonth]);
   async function generateNextMonth(focusDates = false): Promise<void> {
     let yearCopy = year;
     let monthCopy = month;
@@ -757,13 +882,17 @@ const CalendarWidget = (props: any) => {
   }
 
   async function generatePreviousMonth(focusDates = false): Promise<void> {
+    let prevMonth;
+    let yearLoc = year;
     if (month === 0) {
-      setMonth(11);
-      setYear(year - 1);
+      prevMonth = 11;
+      yearLoc = year - 1;
     } else {
-      setMonth(month - 1);
+      prevMonth = month - 1;
     }
-    await generateMonthFor(year, month, focusDates);
+    setMonth(prevMonth);
+    setYear(yearLoc);
+    await generateMonthFor(yearLoc, prevMonth, focusDates);
   }
   async function getData() {
     const userResponse = await getALMUser();
@@ -796,12 +925,12 @@ const CalendarWidget = (props: any) => {
       generateMonthFor(year, month);
     }
     generateDetailView(
-      sessionsForTheCurrentMonthLoc[detailViewTitleDay]
-        ? sessionsForTheCurrentMonthLoc[detailViewTitleDay]
+      sessionsForTheCurrentMonthLoc[detailViewTitle.day]
+        ? sessionsForTheCurrentMonthLoc[detailViewTitle.day]
         : [],
-      detailViewTitleDay
+      detailViewTitle.day
     );
-  }, [cpCalendarData, month]);
+  }, [cpCalendarData]);
 
   useEffect(() => {
     generateMonthFor(year, month);
@@ -816,42 +945,42 @@ const CalendarWidget = (props: any) => {
     setDoubleCalendarView(view);
   }
 
-  //   const keyDownBind = (event:any ) => keydown(event);
+  const keyDownBind = (event: any) => keydown(event);
 
-  //const isSingleCalender = noOfCards === 1;
   const handleApplyFilterClick = () => {
     const allSessions = allCalenderSession;
-    let filtredSessions: any[] = [];
+    let filteredSessions: any[] = [];
     if (allSessions) {
-      filtredSessions = allCalenderSession;
+      filteredSessions = allCalenderSession;
     }
     if (selectedCities.size !== 0) {
-      filtredSessions = filtredSessions.filter((session: PrimeUserCalendar) => {
-        return selectedCities.has(session?.room?.city);
-      });
+      filteredSessions = filteredSessions.filter(
+        (session: PrimeUserCalendar) => {
+          return selectedCities.has(session?.room?.city);
+        }
+      );
     }
     if (viewEnrolledSessionsOnly) {
-      filtredSessions = filtredSessions.filter((session: PrimeUserCalendar) => {
-        return session.enrolled && session.enrolledToCourseInstance;
-      });
+      filteredSessions = filteredSessions.filter(
+        (session: PrimeUserCalendar) => {
+          return session.enrolled && session.enrolledToCourseInstance;
+        }
+      );
     }
-    setCpCalendarData(getFormatedSession(filtredSessions));
-    // getData();
+    setCpCalendarData(getFormatedSession(filteredSessions));
     handleFilterClick(CALENDAR_VIEWS.CALENDAR);
   };
 
   const viewEnrolledSessionChange = () => {
-    setViewEnrolledSessionsOnly(!viewEnrolledSessionsOnly); //change to not of prevState
+    setViewEnrolledSessionsOnly((prevState) => !prevState); //change to not of prevState
   };
 
   const emptyCalendar = () => {
     return (
-      <div className={styles.primelxpCalendarEmptyBody}>
-        <div className={styles.primelxpCalendarEmptyBodyIcon}>
-          {EMPTY_STATE_CARD()}
-        </div>
+      <div className={styles.calendarEmptyBody}>
+        <div className={styles.calendarEmptyBodyIcon}>{EMPTY_STATE_CARD()}</div>
         <div
-          className={styles.primelxpCalendarEmptyBodyString}
+          className={styles.calendarEmptyBodyString}
           data-automationid="primelxp-calendar-nosessions"
         >
           {GetTranslation("cw.empty.detail.message")}
@@ -865,7 +994,7 @@ const CalendarWidget = (props: any) => {
   ) {
     return (
       <div
-        className="primelxp-calendar-container"
+        className={styles.calendarContainer}
         style={{ width: containerWidth }}
       >
         <div
@@ -873,11 +1002,11 @@ const CalendarWidget = (props: any) => {
           data-automationid="id-calendar-header-title"
           role="heading"
           aria-level={2}
-          className="primelxp-sr-only"
+          className={styles.srOnly}
           aria-label={GetTranslation("cw.aria.label.calendar.body")}
         ></div>
         {/* <div > */}
-        <h2 className="primelxp-calendar-header" role="presentation">
+        <h2 className={styles.calendarHeader} role="presentation">
           <button
             tabIndex={0}
             aria-label={GetTranslation("cw.aria.label.pre.month")}
@@ -885,10 +1014,10 @@ const CalendarWidget = (props: any) => {
             id="calendar-previous-month"
             data-automationid="calendar-previous-month"
           >
-            <div className="primelxp-calendar-left-arrow"></div>
+            <div className={styles.leftArrow}></div>
           </button>
           <div
-            className="primelxp-calendar-header-title"
+            className={styles.calendarHeaderTitle}
             title={`${GetTranslationsReplaced("cw.calendar.view.title", {
               month: months[month],
               year: year,
@@ -903,33 +1032,30 @@ const CalendarWidget = (props: any) => {
             tabIndex={0}
             aria-label={GetTranslation("cw.aria.label.next.month")}
             onClick={() => generateNextMonth(true)}
-            id="calendar-next-month"
-            data-automationid="calendar-next-month"
+            id={styles.nextMonth}
+            data-automationid="nextMonth"
           >
-            <div className="primelxp-calendar-right-arrow"></div>
+            <div className={styles.rightArrow}></div>
           </button>
         </h2>
 
-        <table className="primelxp-calendar-body " role="grid">
-          <thead className="primelxp-calendar-weeks-container">
-            {dayOfWeek.map((day) => (
+        <table className={styles.calendarBody} role="grid">
+          <thead className={styles.weeksContainer}>
+            {dayOfWeek.map((day, index) => (
               <th
                 scope="col"
-                className={styles.primelxpCalendarWeeks}
-                key={day}
+                className={styles.calendarWeeks}
+                key={`${day}${index}`}
               >
                 {day}
               </th>
             ))}
           </thead>
-          <tbody className="primelxp-calendar-days-container">
-            {daysTemplate}
-          </tbody>
+          <tbody className={styles.daysContainer}>{daysTemplate}</tbody>
         </table>
-        {/* </div> */}
-        <div className="primelxp-calendar-session-filter primelxp-p-x-20">
+        <div className={`${styles.sessionFilter} ${styles.containerPadding}`}>
           <button
-            className="primelxp-filter-btn"
+            className={styles.filterBtn}
             tabIndex={0}
             aria-label={GetTranslation("cw.filter.session")}
             onClick={() => handleFilterClick(CALENDAR_VIEWS.FILTER)}
@@ -937,8 +1063,8 @@ const CalendarWidget = (props: any) => {
             data-automationid="calendar-filter-sessions"
           >
             <span
-              className={`primelxp-filter-icon ${
-                isFilterApplied ? "primelxp-dot" : ""
+              className={`${styles.filterIcon} ${
+                isFilterApplied ? styles.dot : ""
               }`}
             >
               {FILTER_ICON()}
@@ -952,52 +1078,52 @@ const CalendarWidget = (props: any) => {
   function renderSessionsListView(containerWidth: "100%" | "50%") {
     return (
       <div
-        className="primelxp-calendar-detail-container primelxp-p-x-20"
+        className={`${styles.calendarDetailContainer} ${styles.containerPadding}`}
         style={{ width: containerWidth }}
-        id={`${detailViewTitleMonth}_${detailViewTitleDay}_${detailViewTitleYear}`}
-        data-automationid={`${detailViewTitleMonth}_${detailViewTitleDay}_${detailViewTitleYear}`}
+        id={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}
+        data-automationid={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}
       >
         <div
           role="none"
-          className="primelxp-sr-only"
+          className={styles.srOnly}
           aria-label={GetTranslation(
             "cw.aria.label.instruction.to.enter.tooltip.detail.body"
           )}
         ></div>
-        <div className="primelxp-calendar-detail-header">
+        <div className={styles.calendarDetailHeader}>
           {isSingleCalender ? (
             <button
               tabIndex={0}
-              className="primelxp-lo-link"
+              className={styles.loLink}
               aria-label={GetTranslation("cw.aria.label.pre.month")}
               onClick={() => handleSessionsListBack()}
-              id="calendar-previous-month"
+              id={styles.previousMonth}
               data-automationid="calendar-previous-month"
             >
-              <div className="primelxp-calendar-left-arrow"></div>
+              <div className={styles.leftArrow}></div>
             </button>
           ) : (
             ""
           )}
           <div
-            className="primelxp-calendar-detail-header-title"
+            className={styles.calendarDetailHeaderTitle}
             title={GetTranslationsReplaced("cw.detail.view.date.title", {
-              month: detailViewTitleMonth,
-              day: detailViewTitleDay,
-              year: detailViewTitleYear,
+              month: detailViewTitle.month,
+              day: detailViewTitle.day,
+              year: detailViewTitle.year,
             })}
           >
             <time>
               {GetTranslationsReplaced("cw.detail.view.date.title", {
-                month: detailViewTitleMonth,
-                day: detailViewTitleDay,
-                year: detailViewTitleYear,
+                month: detailViewTitle.month,
+                day: detailViewTitle.day,
+                year: detailViewTitle.year,
               })}
             </time>
           </div>
         </div>
         <div
-          className="primelxp-calendar-detail-body"
+          className={styles.detailBody}
           aria-label={GetTranslation("text.calendar.planned.sessions")}
           role="list"
         >
@@ -1005,7 +1131,7 @@ const CalendarWidget = (props: any) => {
         </div>
         <div
           role="none"
-          className="primelxp-sr-only"
+          className={styles.srOnly}
           aria-label={GetTranslation(
             "cw.aria.label.instruction.to.leave.tooltip.detail.body"
           )}
@@ -1028,30 +1154,29 @@ const CalendarWidget = (props: any) => {
   function renderFilterView() {
     return (
       <div
-        className="primelxp-calendar-filter-container primelxp-p-x-20"
+        className={`${styles.calendarfilterContainer} ${styles.containerPadding}`}
         style={{ width: "100%" }}
-        id={`${detailViewTitleMonth}_${detailViewTitleDay}_${detailViewTitleYear}`}
-        data-automationid={`${detailViewTitleMonth}_${detailViewTitleDay}_${detailViewTitleYear}`}
+        id={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}
+        data-automationid={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}
       >
         <div
           role="none"
-          className="primelxp-sr-only"
+          className={styles.srOnly}
           aria-label={GetTranslation(
             "cw.aria.label.instruction.to.enter.tooltip.detail.body"
           )}
         ></div>
-        <div className="primelxp-calendar-detail-header">
-          <span className="primelxp-filter-icon">{FILTER_ICON()}</span>
-          <div className="primelxp-calendar-detail-header-title">
+        <div className={styles.calendarDetailHeader}>
+          <div className={styles.calendarDetailHeaderTitle}>
             {GetTranslation("cw.filter.session")}
           </div>
         </div>
         <div
-          className="primelxp-calendar-detail-body"
+          className={styles.detailBody}
           aria-label={GetTranslation("text.calendar.planned.sessions")}
           role="list"
         >
-          <div className="primelxp-checkbox-item">
+          <div className={styles.checkboxItem}>
             <input
               type="checkbox"
               id="view-enrolled-only"
@@ -1062,15 +1187,15 @@ const CalendarWidget = (props: any) => {
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
             </label>
           </div>
-          <div className="primelxp-horizontal-separator"></div>
+          <div className={styles.horizontalSeparator}></div>
           {locations.length > 0 ? (
             <div>
-              <div className="primelxp-filter-location-list">
+              <div className={styles.filterLocationList}>
                 {GetTranslation("cw.filter.trainingLocations")}
               </div>
               <div>
                 {locations.map((location) => (
-                  <div className="primelxp-checkbox-item" key={location}>
+                  <div className={styles.checkboxItem} key={location}>
                     <input
                       type="checkbox"
                       id={location}
@@ -1078,7 +1203,7 @@ const CalendarWidget = (props: any) => {
                       onClick={() => toggleCitySelection(location)}
                     />
                     <label
-                      className="primelxp-overflow-ellipsis"
+                      className={styles.overflowEllipsis}
                       title={location}
                       htmlFor={location}
                     >
@@ -1092,9 +1217,9 @@ const CalendarWidget = (props: any) => {
             ""
           )}
         </div>
-        <div className="primelxp-calendar-session-filter">
+        <div className={styles.sessionFilter}>
           <button
-            className="primelxp-filter-apply"
+            className={styles.applyFilter}
             tabIndex={0}
             aria-label={GetTranslation("cw.filter.apply")}
             onClick={() => handleApplyFilterClick()}
@@ -1107,7 +1232,7 @@ const CalendarWidget = (props: any) => {
         </div>
         <div
           role="none"
-          className="primelxp-sr-only"
+          className={styles.srOnly}
           aria-label={GetTranslation(
             "cw.aria.label.instruction.to.leave.tooltip.detail.body"
           )}
@@ -1121,10 +1246,7 @@ const CalendarWidget = (props: any) => {
 
     switch (singleCalendarView) {
       case CALENDAR_VIEWS.CALENDAR:
-        viewToRender = renderCalendarView(
-          `100%`,
-          "primelxp-calendar-body-single"
-        );
+        viewToRender = renderCalendarView(`100%`, styles.calendarBodySingle);
         break;
       case CALENDAR_VIEWS.FILTER:
         viewToRender = renderFilterView();
@@ -1135,13 +1257,10 @@ const CalendarWidget = (props: any) => {
     }
     return (
       <section
-        className="primelxp-calendar-widget"
+        className={styles.widgetContainer}
         role="complementary"
         aria-labelledby="id-calendar-header-title"
-        style={{
-          width: `${SINGLE_CARD_WIDTH}`,
-          height: `${CARD_HEIGHT_INCLUDING_PADDING}px`,
-        }} 
+        style={{ width: `${totalWidgetWidth}px`, height: `${cardHeight}px` }}
       >
         {viewToRender}
       </section>
@@ -1155,7 +1274,7 @@ const CalendarWidget = (props: any) => {
         viewToRender = (
           <>
             {renderCalendarView("50%")}
-            <div role="separator" className="primelxp-separator"></div>
+            <div role="separator" className={styles.separator}></div>
             {renderSessionsListView("50%")}
           </>
         );
@@ -1166,12 +1285,12 @@ const CalendarWidget = (props: any) => {
     }
     return (
       <section
-        className="primelxp-calendar-widget"
+        className={styles.widgetContainer}
         role="complementary"
         aria-labelledby="id-calendar-header-title"
         style={{
-          width: `${DOUBLE_CARD_WIDTH}`,
-          height: `${CARD_HEIGHT_INCLUDING_PADDING}px`,
+          width: `${totalWidgetWidth}px`,
+          height: `${cardHeight}px`,
         }}
       >
         {viewToRender}
@@ -1179,16 +1298,23 @@ const CalendarWidget = (props: any) => {
     );
   }
 
+  const calendarStr = GetTranslation("calendar");
   return (
-    <div>
-      {/* <h1>Hello I am calendar </h1>
-      <div className={styles.small}>{CALENDAR_ICON_SVG()}</div>
-      <div className={styles.small}>{FILTER_ICON()}</div> */}
-      {isSingleCalender
-        ? renderSingleViewCalendar()
-        : renderDoubleViewCalendar()}
-      {/* {emptyCalendar()} */}
-    </div>
+    <ALMErrorBoundary>
+      <div>
+        <h2
+          data-automationid="calendar-header"
+          aria-labelledby={calendarStr}
+          role="heading"
+          className={styles.header}
+        >
+          {calendarStr}
+        </h2>
+        {isSingleCalender
+          ? renderSingleViewCalendar()
+          : renderDoubleViewCalendar()}
+      </div>
+    </ALMErrorBoundary>
   );
 };
 

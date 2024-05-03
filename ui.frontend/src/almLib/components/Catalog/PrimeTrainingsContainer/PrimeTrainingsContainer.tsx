@@ -46,6 +46,7 @@ import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
 import { enrollTraining, getTraining } from "../../../utils/lo-utils";
 import { useCatalog, useLoadMore } from "../../../hooks";
 import {
+  isLoPriceEnabled,
   launchPlayerHandler,
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
@@ -99,7 +100,7 @@ const PrimeTrainingsContainer: React.FC<{
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
-
+  console.log(trainings);
   const handleLoNameClick = (
     training: PrimeLearningObject,
     resourceLocation?: string
@@ -145,6 +146,7 @@ const PrimeTrainingsContainer: React.FC<{
               updateLearningObject={updateLearningObject}
               handlePlayerLaunch={launchPlayerHandler}
               handleLoNameClick={handleLoNameClick}
+              showPrice={isLoPriceEnabled(training, account)}
             ></PrimeTrainingCardV2>
           </div>
         )

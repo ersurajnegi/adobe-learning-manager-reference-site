@@ -245,7 +245,7 @@ governing permissions and limitations under the License.
 }
 
 .selectedView {
-  border: 1px solid var(--prime-color-primary);
+  border: 1.5px solid var(--prime-color-primary);
   color: var(--prime-color-primary);
   border-radius: 4px;
 }

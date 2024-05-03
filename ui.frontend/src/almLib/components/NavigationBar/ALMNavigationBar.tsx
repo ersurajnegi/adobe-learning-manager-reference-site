@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getRegistrationsURLs } from "../../utils/global";
 import ShowMenu from "@spectrum-icons/workflow/ShowMenu";
 import Close from "@spectrum-icons/workflow/Close";
+import { GetTranslation } from "../../utils/translationService";
 
 const ALMNavigationBar = (props: any) => {
   const location = useLocation();
@@ -91,7 +92,7 @@ const ALMNavigationBar = (props: any) => {
         className={styles.catalogButton}
         onClick={goToCatalogPage}
       >
-        {formatMessage({ id: "alm.text.catalog" })}
+        {GetTranslation("alm.text.catalog", true)}
       </Link>
     );
   };

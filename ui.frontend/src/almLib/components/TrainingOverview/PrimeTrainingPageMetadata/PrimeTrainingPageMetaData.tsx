@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import Money from "@spectrum-icons/workflow/Money";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -80,6 +80,7 @@ import {
   ADD_TO_CART_ACTION,
   PENDING_APPROVAL_ACTION,
   PENDING_ACCEPTANCE_ACTION,
+  EXTERNAL_STR,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -1099,12 +1100,9 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showAuthors =
     showAuthorInfo === "true" &&
-    training.authorNames?.length > 0 &&
+    training.authorDetails &&
+    training.authorDetails?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
-  var legacyAuthorNames = new Set(training.authorNames);
-  training.authors?.forEach((author) => {
-    legacyAuthorNames.delete(author.name);
-  });
 
   const showEnrollmentDeadline =
     !enrollment && trainingInstance.enrollmentDeadline;
@@ -1742,8 +1740,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  const isCompletionStatusAvailable =
-    mandatoryModulesCount || coreContentCompleted;
+  const isCompletionStatusAvailable = useCallback(() => {
+    //Adding true/false because it was rendering the number on UI
+    return mandatoryModulesCount || coreContentCompleted ? true : false;
+  }, [mandatoryModulesCount, coreContentCompleted]);
+
   const showCompletionStatus = () => {
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
@@ -1919,7 +1920,47 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
-
+  const isAuthorExternal = (author: any) => {
+    return author.authorType == EXTERNAL_STR;
+  };
+  const navigateToAuthorPage = (author: any) => {
+    if (isAuthorExternal(author)) {
+      alm.navigateToAuthorPage(author.authorId, true, author.authorName);
+    } else {
+      alm.navigateToAuthorPage(author.id);
+    }
+  };
+  const getAuthorDetails = (author: any, isLegacy: boolean) => {
+    const keyValue = isLegacy ? author.authorId : author.id;
+    const authorName = isLegacy ? author.authorName : author.name;
+    return (
+      <div key={keyValue}>
+        <div className={styles.authorHeader} data-automationid="avatar-image">
+          {isLegacy ? (
+            <span
+              className={styles.cpauthorcircle}
+              data-automationid="default-avatar"
+            >
+              {DEFAULT_USER_SVG()}
+            </span>
+          ) : (
+            <img
+              className={styles.cpauthorcircle}
+              src={author.avatarUrl}
+              alt={GetTranslation("author.Avatar.text")}
+            />
+          )}
+          <a
+            className={styles.authorNames}
+            data-automationid={`author-name- ${authorName}`}
+            onClick={() => navigateToAuthorPage(author)}
+          >
+            {authorName}
+          </a>
+        </div>
+      </div>
+    );
+  };
   const showAuthorDetails = () => {
     return (
       showAuthors && (
@@ -1933,46 +1974,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               {GetTranslation("alm.text.author(s)")}
             </div>
           </div>
-          {Array.from(legacyAuthorNames).map((legacyAuthorName) => {
-            return (
-              <div
-                className={styles.authorHeader}
-                key={`authors-${legacyAuthorName}`}
-                data-automationid={legacyAuthorName}
-              >
-                <span
-                  className={styles.cpauthorcircle}
-                  data-automationid="default-avatar"
-                >
-                  {DEFAULT_USER_SVG()}
-                </span>
-                <p className={styles.authorNames}>{legacyAuthorName}</p>
-              </div>
-            );
+          {training.authorDetails?.map((author) => {
+            if (isAuthorExternal(author)) {
+              return getAuthorDetails(author, true);
+            }
           })}
           {training.authors?.map((author) => {
-            return (
-              <div key={author.id}>
-                <div
-                  className={styles.authorHeader}
-                  data-automationid="avatar-image"
-                >
-                  <img
-                    className={styles.cpauthorcircle}
-                    src={author.avatarUrl}
-                    aria-hidden="true"
-                    alt="Author Avatar"
-                  />
-                  <a
-                    className={styles.authorNames}
-                    data-automationid="author-name"
-                    onClick={() => alm.navigateToAuthorPage(author.id)}
-                  >
-                    {author.name}
-                  </a>
-                </div>
-              </div>
-            );
+            return getAuthorDetails(author, false);
           })}
         </div>
       )
@@ -2341,9 +2349,21 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div
           className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}
         >
+          <div
+            className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}
+          >
+            <button
+              className={`${styles.previewButton} almButton secondary`}
+              onClick={toggle}
+              data-automationid="bookmark"
+            >
+              {getBookMarkStatus()}
+            </button>
+          </div>
+          <div className={styles.preBmSeperator}></div>
           <div className={styles.backgroundButton}>
             <button
-              className={`${styles.previewButton} almButton primary`}
+              className={`${styles.previewButton} almButton secondary`}
               disabled={!areAllInstancesSelected()}
               onClick={previewHandler}
               data-automationid="preview"
@@ -2351,18 +2371,6 @@ const PrimeTrainingPageMetaData: React.FC<{
               {formatMessage({
                 id: `alm.overview.button.preview`,
               })}
-            </button>
-          </div>
-          <div className={styles.preBmSeperator}></div>
-          <div
-            className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}
-          >
-            <button
-              className={`${styles.previewButton} almButton primary`}
-              onClick={toggle}
-              data-automationid="bookmark"
-            >
-              {getBookMarkStatus()}
             </button>
           </div>
         </div>
@@ -2402,7 +2410,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       <section className={` ${styles.borderContainer} ${styles.container}`}>
-        {isCompletionStatusAvailable && (
+        {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>

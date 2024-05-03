@@ -20,7 +20,7 @@ import {
   PrimeNote,
 } from "../../../models/PrimeModels";
 import { COMPLETED, CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
-import { convertSecondsToTimeText } from "../../../utils/dateTime";
+import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
 import {
   filterLoReourcesBasedOnResourceType,
   getDuration,
@@ -70,6 +70,7 @@ const PrimeCourseOverview: React.FC<{
     loInstanceId: string
   ) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
+  isTrainingLocked: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -91,6 +92,7 @@ const PrimeCourseOverview: React.FC<{
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     parentHasEnforcedPrerequisites,
+    isTrainingLocked,
   } = props;
 
   const { locale } = useIntl();
@@ -205,12 +207,16 @@ const PrimeCourseOverview: React.FC<{
   };
 
   const isLocked =
-    parentHasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED;
+    isTrainingLocked ||
+    (parentHasEnforcedPrerequisites &&
+      training.enrollment?.state !== COMPLETED);
 
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
-      UNSAFE_className={isPartOfLP ? styles.isPartOfLP : ""}
+      UNSAFE_className={`
+        ${isPartOfLP && styles.isPartOfLP}
+          ${isTrainingLocked && styles.tabsDisabled}`}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -239,7 +245,7 @@ const PrimeCourseOverview: React.FC<{
                   </div>
                   {showDuration && (
                     <div className={styles.time}>
-                      {convertSecondsToTimeText(preWorkDuration)}
+                      {convertSecondsToHourAndMinsText(preWorkDuration)}
                     </div>
                   )}
                 </header>
@@ -258,7 +264,7 @@ const PrimeCourseOverview: React.FC<{
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                parentHasEnforcedPrerequisites={isLocked}
+                isLocked={isLocked}
               ></PrimeModuleList>
             </>
           )}
@@ -274,7 +280,7 @@ const PrimeCourseOverview: React.FC<{
                     {GetTranslation("alm.text.coreContent", true)}
                   </div>
                   <div className={styles.time}>
-                    {convertSecondsToTimeText(contentModuleDuration)}
+                    {convertSecondsToHourAndMinsText(contentModuleDuration)}
                   </div>
                 </header>
               </div>
@@ -295,7 +301,7 @@ const PrimeCourseOverview: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            parentHasEnforcedPrerequisites={isLocked}
+            isLocked={isLocked}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -312,7 +318,7 @@ const PrimeCourseOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              parentHasEnforcedPrerequisites={isLocked}
+              isLocked={isLocked}
             ></PrimeModuleList>
           </Item>
         )}

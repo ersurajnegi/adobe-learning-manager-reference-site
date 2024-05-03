@@ -28,12 +28,17 @@ const ALMFooter = (props: any) => {
     : props.learnerHelpLinks;
 
   let footerDataRows = [];
-  for (let i = 0; i < learnerHelpLinks.length; i++) {
-    footerDataRows.push(learnerHelpLinks[i].localizedHelpLink);
+  
+  if (learnerHelpLinks) {
+    for (let i = 0; i < learnerHelpLinks.length; i++) {
+      footerDataRows.push(learnerHelpLinks[i].localizedHelpLink);
+    }
   }
 
   const getSeparator = () => {
-    return <span className={styles.footerSeparator}>|</span>;
+    return (
+      <span className={props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator}></span>
+    );
   };
 
   const getFooterLabel = (footerData: any) => {

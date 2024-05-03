@@ -2,7 +2,11 @@ import { boolean } from "yargs";
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
 import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { getWidgetConfig, getWindowObject } from "../../../utils/global";
+import {
+  getWidgetConfig,
+  getWindowObject,
+  navigateToLo,
+} from "../../../utils/global";
 import { ACTIVE, CERTIFICATION, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
 import { GetCertPageLink, GetCourseInstancePageLink, GetCoursePageLink, GetLPInstancePageLink, GetLPPageLink, GetPlayerOpenLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { LaunchPlayer } from "../../../utils/playback-utils";
@@ -156,9 +160,11 @@ export const openJobAid = (training: PrimeLearningObject, url?: string): void =>
     win?.focus();
 }
 
-export const handleLinkCLick = (training: PrimeLearningObject, widget: Widget) => {
-    const loViewRefLink = getLoViewRefLink(training);
-    if (!widget?.attributes?.disableLinks) {
-        SendLinkEvent(loViewRefLink);
-    }
+export const handleLinkCLick = (
+  training: PrimeLearningObject,
+  widget: Widget
+) => {
+  if (!widget?.attributes?.disableLinks) {
+    navigateToLo(training);
+  }
 };

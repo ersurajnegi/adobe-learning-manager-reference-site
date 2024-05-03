@@ -25,7 +25,7 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
-import { COURSE } from "../../utils/constants";
+import { ALM_LEARNER_UPDATE_URL, COURSE } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import { clearParentLoDetails, getEnrolledInstancesCount, hasSingleActiveInstance, isEnrolledInAutoInstance, useCardIcon } from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
@@ -34,6 +34,7 @@ import {
   getPreferredLocalizedMetadata,
   GetTranslation,
 } from "../../utils/translationService";
+import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
@@ -137,10 +138,16 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       alm.navigateToTrainingOverviewPage(training.id, defaultInstance[0]?.id);
       return;
     }
-    window.parent.postMessage({ "origin" : window.origin , 'instancePageUrl' : `instancePage=${training.id}`,'instancePage': true,  "type": "ALM_LEARNER"}  , "*");
-
+    SendMessageToParent({
+      origin: window.origin,
+      instancePageUrl: `instancePage=${training.id}`,
+      instancePage: true,
+      type: ALM_LEARNER_UPDATE_URL,
+    },
+      "*"
+    );
     alm.navigateToInstancePage(training.id);
-  }, [training , almAlert]);
+  }, [training, almAlert]);
 
   return {
     id,

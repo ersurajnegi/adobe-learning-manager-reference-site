@@ -156,7 +156,10 @@ export function InitThemeData(
 ): void {
   themeDataOverrides = themeDataOverrides || {};
   const themeData: PrimeThemeData = JSON.parse(themeDataStr);
+  const config = getALMConfig();
+  const configThemeData = config.themeData;
   const tileColors =
+    configThemeData?.tileColors ||
     themeDataOverrides.tileColors ||
     themesMap[themeData.name] ||
     themesMap["Prime Default"];
@@ -195,7 +198,15 @@ export function InitThemeData(
     sidebarIconColor: themeData.sidebarIconColor,
     brandColor: themeData.brandColor,
   };
-  const config = getALMConfig();
+  if (configThemeData?.homePageBackgroundColor) {
+    theme["homePageBackgroundColor"] = configThemeData?.homePageBackgroundColor;
+  }
+  if (configThemeData?.homePageBackgroundImage) {
+    theme["homePageBackgroundImage"] = configThemeData?.homePageBackgroundImage;
+  }
+  if (configThemeData?.fonts) {
+    theme["fonts"] = configThemeData?.fonts;
+  }
   config.themeData = theme;
   config._cardProperties = GetCardProperties();
   InitFromPrimeTheme();
@@ -217,6 +228,9 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     sidebarColor,
     sidebarIconColor,
     primeThemeColors,
+    homePageBackgroundColor,
+    homePageBackgroundImage,
+    fonts,
   } = theme;
 
   setCssVariable("--prime-color-primary", primaryColor);
@@ -252,6 +266,19 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   });
 
   setCssVariable("--prime-font-family", theme.themeOverrides.fontNames);
+  const background = homePageBackgroundImage
+    ? `url(${homePageBackgroundImage})`
+    : homePageBackgroundColor;
+  if (background) {
+    setCssVariable("--prime-background", background);
+  }
+  if (fonts) {
+    AddStyleToHead(fonts.fontFace, "global");
+  }
+  setCssVariable(
+    "--prime-font-family",
+    fonts ? fonts.fontName : theme.themeOverrides.fontNames
+  );
 }
 export function InitFromPrimeTheme() {
   theme = getALMConfig().themeData;

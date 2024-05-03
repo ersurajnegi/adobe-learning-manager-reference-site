@@ -85,6 +85,7 @@ const PrimeCourseItemContainer: React.FC<{
   parentHasEnforcedPrerequisites: boolean;
   courseInstanceMapping: any;
   showUnselectedLOs: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     training,
@@ -108,6 +109,7 @@ const PrimeCourseItemContainer: React.FC<{
     parentHasEnforcedPrerequisites,
     courseInstanceMapping,
     showUnselectedLOs,
+    isTrainingLocked,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -427,6 +429,7 @@ const PrimeCourseItemContainer: React.FC<{
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
             parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+            isTrainingLocked={isTrainingLocked}
           />
           {isParentFlexLP && (
             <>
@@ -489,6 +492,7 @@ const PrimeCourseItemContainer: React.FC<{
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+              isTrainingLocked={isTrainingLocked}
             />
           ) : null}
         </li>

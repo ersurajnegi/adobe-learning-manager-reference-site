@@ -16,13 +16,14 @@ import {
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
-import { ENGLISH_LOCALE } from "../utils/constants";
+import { ALM_LEARNER_ADD_TO_SEARCH, ENGLISH_LOCALE } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
   getALMConfig,
   getALMUser,
   getQueryParamsFromUrl,
+  sendEvent,
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
@@ -70,7 +71,9 @@ class ALMCustomHooks implements ICustomHooks {
       params["sort"] = "relevance";
       params["query"] = searchText;
       //TO DO check the include if needed
-      params["snippetType"] = snippetType;
+      const currentLink = new URL(window.location.href);
+      params["snippetType"] =
+        currentLink.searchParams?.get("snippetType") || snippetType;
       params["include"] = DEFAULT_SEARCH_INCLUDE;
       requestBody["language"] = getALMConfig().useConfigLocale
         ? getALMConfig().locale
@@ -86,6 +89,9 @@ class ALMCustomHooks implements ICustomHooks {
       },
     });
     const parsedResponse = JsonApiParse(response);
+    if (searchText && parsedResponse.learningObjectList.length > 0) {
+      sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
+    }
     return {
       trainings: parsedResponse.learningObjectList || [],
       next: parsedResponse.links?.next || "",

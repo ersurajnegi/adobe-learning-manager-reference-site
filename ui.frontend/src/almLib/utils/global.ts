@@ -22,6 +22,7 @@ import { InitThemeData } from "./themes";
 import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
+  ALM_LEARNER_UPDATE_URL,
   AUTUMN_THEME,
   CARD_VIEW,
   CARNIVAL_THEME,
@@ -34,6 +35,7 @@ import {
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
+import { getActiveInstances } from "./catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -47,8 +49,15 @@ export interface PrimeTheme {
   sidebarColor: string;
   sidebarIconColor: string;
   brandColor: string;
+  homePageBackgroundColor?: string;
+  homePageBackgroundImage?: string;
+  fonts?: ExternalFont;
 }
 
+export interface ExternalFont {
+  fontName: string;
+  fontFace: string;
+}
 export interface PrimeThemeColors {
   backgroundColor: string;
   color: string;
@@ -106,10 +115,17 @@ export interface PrimeConfig {
   theme: IThemeData;
   _cardProperties: CardProperties;
   homePageLayoutConfig?: HomePageLayoutConfig;
+  customInjections: PrimeInjection;
 }
+
 export interface HomePageLayoutConfig {
-  layoutMode: "",
-  widgets: [],
+  layoutMode: "";
+  widgets: [];
+}
+
+export interface PrimeInjection {
+  tileColors: string[];
+  homePageBackground: string;
 }
 
 export interface WidgetConfig {
@@ -144,6 +160,11 @@ export interface ALM {
   navigateToBadgesPage: Function;
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
+  navigateFromComplianceWidget: Function;
+  navigateToSocial: Function;
+  navigateToMyLearningPage: Function;
+  navigateToLeaderboardPage: Function;
+  navigateToSkillsPage: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -295,7 +316,6 @@ export function updateURLParams(params: any) {
     window.location.protocol +
     "//" +
     window.location.host +
-    window.location.pathname +
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
@@ -305,7 +325,7 @@ export function updateURLParams(params: any) {
       data: convertToLearnerDesktopParams(),
       origin: window.origin,
       href: newurl,
-      type: "ALM_LEARNER",
+      type: ALM_LEARNER_UPDATE_URL,
     },
     "*"
   );
@@ -520,11 +540,12 @@ export const checkIfLinkedInLearningCourse = (
 };
 
 //Consumed Externally by Learner Web App
-export function sendEvent(type: string) {
+export function sendEvent(type: string, body = "") {
   if (window.parent[0]) {
     window.parent[0].postMessage(
       {
         type: type,
+        body: body,
       },
       "*"
     );
@@ -557,4 +578,25 @@ export function getTrimmedText(text: string, lengthToShow: number) {
     return text.substring(0, lengthToShow) + "...";
   }
   return text;
+}
+
+export function navigateToLo(training: PrimeLearningObject) {
+  const activeInstances = getActiveInstances(training);
+  if (!activeInstances || activeInstances?.length === 1) {
+    getALMObject().navigateToTrainingOverviewPage(training.id);
+  } else {
+    getALMObject().navigateToInstancePage(training.id);
+  }
+}
+
+function isPresent(value: any) {
+  return value > -1;
+}
+
+export function containsElement(arr: string[], element: string) {
+  return isPresent(arr.indexOf(element));
+}
+
+export function containsSubstr(str: string, subStr: string) {
+  return isPresent(str.indexOf(subStr));
 }

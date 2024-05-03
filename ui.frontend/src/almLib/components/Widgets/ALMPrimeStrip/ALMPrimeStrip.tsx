@@ -36,6 +36,7 @@ import {
 import {
   IsFlexibleWidth,
   getALMConfig,
+  getALMObject,
   getWidgetConfig,
   getWindowObject,
 } from "../../../utils/global";
@@ -55,10 +56,11 @@ import {
   showRecommendedReason,
   showSkills,
 } from "./ALMPrimeStrip.helper";
-import { INDIVIDUAL, JOBAID } from "../../../utils/constants";
+import { EDIT, INDIVIDUAL, JOBAID, VIEW } from "../../../utils/constants";
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 import {
   handleLinkCLick,
+  isLoPriceEnabled,
   launchPlayerHandler,
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
@@ -607,7 +609,7 @@ const ALMPrimeStrip: React.FC<{
                       "primelxp-update-skills",
                       styles.seeAll,
                       "lo.strip.update",
-                      `${GetSkillsPageLink()}?mode=update`
+                      `${GetSkillsPageLink()}?mode=${EDIT}`
                     )}
                   </>
                 )}
@@ -662,6 +664,7 @@ const ALMPrimeStrip: React.FC<{
   const getFooterTemplate = useCallback(() => {
     const stripNum = widget.attributes?.stripNum;
     const stipCount = maxStripCount;
+    const config = getALMObject();
     if (
       stripNum &&
       (stripNum == BASE_AOI_STRIP_COUNT || (stripNum == 1 && stipCount == 1)) &&
@@ -677,9 +680,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                onClick={(event: any) => {
-                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
-                }}
+                onClick={config.navigateToSkillsPage(VIEW)}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.view")}
@@ -688,9 +689,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                onClick={(event: any) => {
-                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
-                }}
+                onClick={config.navigateToSkillsPage(EDIT)}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.update")}
@@ -732,9 +731,7 @@ const ALMPrimeStrip: React.FC<{
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
                 className={styles.skillLinkReco}
-                onClick={(event: any) => {
-                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=view`);
-                }}
+                onClick={config.navigateToSkillsPage(VIEW)}
               >
                 {GetTranslation("lo.strip.view")}
               </a>
@@ -744,9 +741,7 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 className={styles.skillLinkReco}
-                onClick={(event: any) => {
-                  handleLinkClick(event, `${GetSkillsPageLink()}?mode=update`);
-                }}
+                onClick={config.navigateToSkillsPage(EDIT)}
               >
                 {GetTranslation("lo.strip.update")}
               </a>
@@ -849,6 +844,7 @@ const ALMPrimeStrip: React.FC<{
         showEffectivenessIndex={showEffectivenessIndex(item, account)}
         showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
+        showPrice={isLoPriceEnabled(item, account)}
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
           widget,
           account

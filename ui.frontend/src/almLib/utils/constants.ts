@@ -25,9 +25,12 @@ export const PREVIEW = "PREVIEW";
 export const ENROLL = "ENROLL";
 export const ADD_TO_CART = "ADD_TO_CART";
 export const LEARNING_PROGRAM = "learningProgram";
+export const LEARNING_PROGRAMS = "learningPrograms";
 export const TRAINING_ID_STR = "trainingId";
 export const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";
 export const AUTHOR_ID_STR = "author";
+export const IS_LEGACY_AUTHOR = "isLegacyAuthor";
+export const AUTHOR_NAME = "authorName";
 export const ENROLLED = "ENROLLED";
 export const REJECTED = "REJECTED";
 export const COMPLETED = "COMPLETED";
@@ -115,6 +118,9 @@ export const ADMIN_DEFINED = "ADMIN_DEFINED";
 export const INDUSTRY_ALIGNED = "INDUSTRY_ALIGNED";
 export const INTERNAL = "internal";
 export const EXTERNAL = "external";
+export const INTERNAL_STR = "Internal";
+export const EXTERNAL_STR = "External";
+export const RECOMMENDATIONS = "recommendations";
 export const RECOMMENDATION_PRODUCTS = "recommendationProducts";
 export const RECOMMENDATION_ROLES = "recommendationRoles";
 export const BEGINNER = "BEGINNER";
@@ -127,12 +133,51 @@ export const INDIVIDUAL = "individual";
 export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
 export const CARD_VIEW = "CARD_VIEW";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
 export const LIKEABILITY = "likeability";
 export const L1_QUALITATIVE = "l1Qualitative";
+
+export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
+export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
+export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
+export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
+export const MODE = "mode";
+export const SELECTED_SORT_OPTION = "selectedSortOption";
+export const CATALOG_DEFAULT_SORT = "-date";
+export const SOCIAL = "social";
+export const COURSE_INSTANCE = "courseInstance";
+export const PRIME_LINK = "primelink";
+export const SOCIAL_POST_LINK = `${PRIME_LINK}:postsLink`;
+export const CATALOG_PAGE_LINKS = [
+  `${PRIME_LINK}:homePageLink`,
+  `${PRIME_LINK}:catalogPageLink`,
+  `${PRIME_LINK}:catalogPrlPageLink`,
+  `${PRIME_LINK}:catalogOverviewPageLink`,
+  `${PRIME_LINK}:catalogGroupFilterLink`,
+  `${PRIME_LINK}:catalogAllGroupFilterLink`,
+  `${PRIME_LINK}:myLearningPageLink`,
+];
+export const LO_OVERVIEW_PAGE_LINKS = [
+  `${PRIME_LINK}:coursePageLink`,
+  `${PRIME_LINK}:certPageLink`,
+  `${PRIME_LINK}:lpPageLink`,
+];
+export const LO_INSTANCE_PAGE_LINKS = [
+  `${PRIME_LINK}:ciPageLink`,
+  `${PRIME_LINK}:lpiPageLink`,
+];
+export const SOCIAL_LINKS = [
+  `${PRIME_LINK}:allboardsPageLink`,
+  SOCIAL_POST_LINK,
+];
+export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
+export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
+export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
+export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
+
 export const NONE = "none";
 export const ALL_LEARNERS = "allLearners";
 export const TOP_LEARNERS = "topLearners";

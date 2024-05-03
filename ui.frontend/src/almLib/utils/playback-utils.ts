@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { ALM_PLAYER_CLOSE, ALM_PLAYER_LAUNCH } from "./constants";
 import {
   getAccessToken,
   getALMConfig,
@@ -35,7 +36,7 @@ const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
 }
 
 export function LaunchPlayer(props: any) {
-  sendEvent("ALM_PLAYER_LAUNCH");
+  sendEvent(ALM_PLAYER_LAUNCH);
   if (redirectToLoginAndAbort()) {
     return;
   }
@@ -46,7 +47,7 @@ export function LaunchPlayer(props: any) {
       props.callBackFn &&
         typeof props.callBackFn == "function" &&
         props.callBackFn();
-      sendEvent("ALM_PLAYER_CLOSE");
+      sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }
   };

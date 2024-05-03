@@ -20,6 +20,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLocalizationMetadata,
   PrimeRating,
+  PrimeSearchResult,
 } from "../models";
 import { ENGLISH_LOCALE } from "./constants";
 import { getALMConfig } from "./global";
@@ -51,6 +52,21 @@ export class Store {
 }
 
 function filterResponse(data: any, type: string) {
+  if (type === "learningObject") {
+    const searchMap: any = {};
+    data.data.forEach((searchResult: PrimeSearchResult) => {
+      searchMap[searchResult.id] = searchResult;
+    });
+    let retVal;
+    const filteredRes = data.included?.filter(
+      (item: { type: any }) => item.type === type
+    );
+    retVal = filteredRes.map((item: PrimeLearningObject) => {
+      item.snippets = searchMap[item.id].attributes.snippets || [];
+      return item;
+    });
+    return retVal;
+  }
   return data.included?.filter((item: { type: any }) => item.type === type);
 }
 
@@ -157,7 +173,7 @@ export class ObjectWrapper {
     if (attr === "_transient") return this.dataObject._transient;
 
     if (this.dataObject === undefined) return;
-
+    if (attr === "snippets") return this.dataObject.snippets;
     let retval;
     if (this.dataObject.hasOwnProperty("attributes")) {
       //check in attributes
@@ -246,9 +262,8 @@ export function JsonApiRelationshipUpdate(
   //Add relationship - For now going with simple update
   //This might require a refactor if we need lot more functionality
   //like array, or deletes or no rel exists etc
-  obj['relationships'][relName] = { data: relationRefToUpdate };
+  obj["relationships"][relName] = { data: relationRefToUpdate };
 }
-
 
 // export interface IJsonApiPaginatee {
 //     consumeResults(results: JsonApiResponse): void;

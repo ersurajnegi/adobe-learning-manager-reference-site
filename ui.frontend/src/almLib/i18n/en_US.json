@@ -855,5 +855,8 @@
   "lpi.earlyCompletion.text": "First ${count} |||LEARNER||| to complete each ||COURSE|| get ${points} points",
   "lpi.betterResults.text": "Assessment score of ${count} and above gets ${points} points",
   "lpi.additionalLearning.text": "Launching/completion of additional learning like |||JOB_AID|||, Resources gets ${points} points",
-  "alm.filter.clearAll": "Clear all"
+  "alm.filter.clearAll": "Clear all",
+  "alm.text.snippetType.description": "Description",
+  "alm.text.overview": "Overview",
+  "alm.text.discussion": "Discussion"
 }

@@ -100,7 +100,7 @@ const PrimeTrainingsContainer: React.FC<{
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
-  console.log(trainings);
+
   const handleLoNameClick = (
     training: PrimeLearningObject,
     resourceLocation?: string

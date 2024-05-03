@@ -15,8 +15,11 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { JOBAID } from "../../../utils/constants";
+import {
+  PrimeLearningObject,
+  PrimeSearchSnippet,
+} from "../../../models/PrimeModels";
+import { JOBAID, LO_TYPES, SNIPPET_TYPES } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
 import { useCanShowRating } from "../../../utils/hooks";
@@ -46,6 +49,132 @@ const PrimeTrainingList: React.FC<{
   const avgRating = training?.rating?.averageRating;
   const ratingsCount = training?.rating?.ratingsCount;
 
+  interface SnippetTranslations {
+    note: string;
+    badgeName: string;
+    moduleName: string;
+    skillName: string;
+    skillDescription: string;
+    jobAidName: string;
+    jobAidDescription: string;
+    certificationName: string;
+    certificationDescription: string;
+    certificationOverview: string;
+    lpName: string;
+    lpDescription: string;
+    lpOverview: string;
+    courseName: string;
+    courseDescription: string;
+    courseOverview: string;
+    courseTag: string;
+    moduleTag: string;
+    jobAidTag: string;
+    lpTag: string;
+    embedLpTag: string;
+    discussion: string;
+    embedLpName: string;
+    embedLpDesc: string;
+    embedLpOverview: string;
+    recRoleName: string;
+    recProductName: string;
+  }
+
+  const snippetTranslations: SnippetTranslations = {
+    note: "alm.text.notes",
+    badgeName: "alm.text.badges.header",
+    moduleName: "alm.training.modules",
+    skillName: "alm.catalog.card.skills.label",
+    skillDescription: "alm.catalog.card.skills.label",
+    jobAidName: "alm.catalog.card.jobAid.plural",
+    jobAidDescription: "alm.text.snippetType.description",
+    certificationName: "alm.training.certification",
+    certificationDescription: "alm.text.snippetType.description",
+    certificationOverview: "alm.text.overview",
+    lpName: "alm.training.learningProgram",
+    lpDescription: "alm.text.snippetType.description",
+    lpOverview: "alm.text.overview",
+    courseName: "alm.catalog.card.course.plural",
+    courseDescription: "alm.text.snippetType.description",
+    courseOverview: "alm.text.overview",
+    courseTag: "alm.catalog.filter.tags.label",
+    moduleTag: "alm.catalog.filter.tags.label",
+    jobAidTag: "alm.catalog.filter.tags.label",
+    lpTag: "alm.catalog.filter.tags.label",
+    embedLpTag: "alm.catalog.filter.tags.label",
+    discussion: "alm.text.discussion",
+    embedLpName: "alm.training.learningProgram",
+    embedLpDesc: "alm.text.snippetType.description",
+    embedLpOverview: "alm.text.overview",
+    recRoleName: "alm.catalog.filter.roles.label",
+    recProductName: "alm.catalog.filter.products.label",
+  };
+
+  const renderSnippets = () => {
+    const snippetsArr = training.snippets;
+    return snippetsArr.map((snippet: PrimeSearchSnippet) => {
+      const snippetType = snippet.snippetType;
+      const snippetName = GetTranslation(
+        snippetTranslations[snippetType as keyof SnippetTranslations],
+        true
+      );
+      let addSnippet = true;
+
+      // Conditions not show snippets
+      switch (snippetType) {
+        case SNIPPET_TYPES.CERTIFICATION_NAME:
+          if (
+            training.loType === LO_TYPES.LEARNING_PROGRAM ||
+            training.loType === LO_TYPES.CERTIFICATION
+          )
+            addSnippet = false;
+          break;
+        case SNIPPET_TYPES.COURSE_NAME:
+          if (training.loType === LO_TYPES.COURSE) addSnippet = false;
+          break;
+        case SNIPPET_TYPES.COURSE_DESCRIPTION:
+        case SNIPPET_TYPES.COURSE_OVERVIEW:
+          if (
+            training.loType === LO_TYPES.LEARNING_PROGRAM ||
+            training.loType === LO_TYPES.CERTIFICATION
+          )
+            addSnippet = false;
+          break;
+        case SNIPPET_TYPES.LP_NAME:
+          if (
+            training.loType === LO_TYPES.LEARNING_PROGRAM ||
+            training.loType === LO_TYPES.CERTIFICATION
+          ) {
+            addSnippet = false;
+          }
+          break;
+        case SNIPPET_TYPES.JOB_AID_DESCRIPTION:
+          if (
+            training.loType === LO_TYPES.LEARNING_PROGRAM ||
+            training.loType === LO_TYPES.CERTIFICATION ||
+            training.loType === LO_TYPES.COURSE
+          ) {
+            addSnippet = false;
+          }
+          break;
+        case SNIPPET_TYPES.JOB_AID_NAME:
+          if (training.loType === LO_TYPES.JOB_AID) addSnippet = false;
+          break;
+        default:
+          break;
+      }
+
+      const htmlWithClass = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
+      return addSnippet ? (
+        <div className={styles.snippetContainer}>
+          {snippetName}:{" "}
+          <div dangerouslySetInnerHTML={{ __html: htmlWithClass }} />
+        </div>
+      ) : (
+        ""
+      );
+    });
+  };
+
   const skillsAsString = skillNames;
   const descriptionHtml = description ? (
     <p
@@ -59,6 +188,7 @@ const PrimeTrainingList: React.FC<{
   ) : (
     ""
   );
+
   const enrollmentHtml = enrollment ? (
     <>
       <ProgressBar
@@ -179,7 +309,8 @@ const PrimeTrainingList: React.FC<{
             </div>
           )}
         </div>
-        {descriptionHtml}
+
+        {training.snippets ? renderSnippets() : descriptionHtml}
         <div className={styles.loAdditionalData}>
           <div className={styles.loSkillsData}>
             {(hasCompletedTrainingHtml || skillsAsString) && (

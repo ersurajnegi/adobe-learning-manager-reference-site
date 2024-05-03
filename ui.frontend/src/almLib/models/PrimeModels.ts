@@ -438,6 +438,7 @@ export interface PrimeLearningObject {
   extensionOverrides?: PrimeExtensionOverride[];
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
+  snippets: PrimeSearchSnippet[];
   // price?: {
   //   currency: string;
   //   value: number;

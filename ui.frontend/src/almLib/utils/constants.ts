@@ -189,3 +189,20 @@ export const SORT_RATING_PARAM = "-rating";
 export const SORT_RELEVANCE_PARAM = "relevance";
 
 export const LEVELS = "levels";
+
+export const SNIPPET_TYPES = {
+  CERTIFICATION_NAME: "certificationName",
+  COURSE_NAME: "courseName",
+  COURSE_DESCRIPTION: "courseDescription",
+  COURSE_OVERVIEW: "courseOverview",
+  LP_NAME: "lpName",
+  JOB_AID_DESCRIPTION: "jobAidDescription",
+  JOB_AID_NAME: "jobAidName",
+};
+
+export const LO_TYPES = {
+  LEARNING_PROGRAM: "learningProgram",
+  CERTIFICATION: "certification",
+  COURSE: "course",
+  JOB_AID: "jobAid",
+};

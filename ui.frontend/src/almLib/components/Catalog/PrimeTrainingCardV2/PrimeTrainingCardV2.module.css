@@ -46,6 +46,9 @@ governing permissions and limitations under the License.
   background: var(--prime-color-black);
   text-transform: uppercase;
 }
+.price{
+  top: 40px;
+}
 .actionIcon {
   position: absolute;
   top: 8px;

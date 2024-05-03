@@ -15,7 +15,10 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { getCoursesInsideFlexLP } from "../../../utils/hooks";
+import {
+  getCoursesInsideFlexLP,
+  hasFlexibleChildLP,
+} from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 import { checkIsTrainingLocked } from "../../../utils/overview";
@@ -100,11 +103,19 @@ const PrimeTrainingOverview: React.FC<{
     return allSelected;
   };
 
+  const isFlexLPOrContainsFlexLP =
+    isParentFlexLP || hasFlexibleChildLP(parentLO);
+
   return (
     <>
       {trainings?.map((training) => {
         const loType = training.loType;
-        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+
+        // Enforced subLOs inside flex lp not handled
+        const isTrainingLocked =
+          !isFlexLPOrContainsFlexLP &&
+          checkIsTrainingLocked(parentLO, training);
+
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
             return;

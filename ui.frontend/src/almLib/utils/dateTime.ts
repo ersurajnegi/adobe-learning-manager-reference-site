@@ -268,65 +268,30 @@ export function convertSecondsToTimeText(time: number) {
   if (!time || time === 0) {
     return GetTranslationReplaced("alm.text.mins", "0");
   }
-  if (time === 1) {
-    return GetTranslation("alm.text.1sec");
+
+  const timeUnits = [
+    { unit: DAY_IN_SECONDS, type: "day" },
+    { unit: HOUR_IN_SECONDS, type: "hr" },
+    { unit: MINUTE_IN_SECONDS, type: "min" },
+    { unit: 1, type: "sec" },
+  ];
+
+  let result = "";
+  for (const { unit, type } of timeUnits) {
+    if (time >= unit) {
+      const value = Math.floor(time / unit);
+      time -= value * unit;
+      result += getDateText(value, type) + " ";
+    }
   }
-  if (time < MINUTE_IN_SECONDS) {
-    return GetTranslationReplaced("alm.text.secs", `${time}`);
-  }
-  if (time === MINUTE_IN_SECONDS) {
-    return GetTranslation("alm.text.1min");
-  }
-  if (time < HOUR_IN_SECONDS) {
-    const mins = Math.floor(time / MINUTE_IN_SECONDS);
-    const secs = time % MINUTE_IN_SECONDS;
-    const minsText =
-      mins === 1
-        ? GetTranslation("alm.text.1min")
-        : GetTranslationReplaced("alm.text.mins", `${mins}`);
-    const secsText =
-      secs === 1
-        ? GetTranslation("alm.text.1sec")
-        : GetTranslationReplaced("alm.text.secs", `${secs}`);
-    return `${minsText} ${secsText}`;
-  }
-  if (time < DAY_IN_SECONDS) {
-    const hours = Math.floor(time / HOUR_IN_SECONDS);
-    const mins = Math.floor((time % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);
-    const secs = time % MINUTE_IN_SECONDS;
-    const hoursText =
-      hours === 1
-        ? GetTranslation("alm.text.1hr")
-        : GetTranslationReplaced("alm.text.hrs", `${hours}`);
-    const minsText =
-      mins === 1
-        ? GetTranslation("alm.text.1min")
-        : GetTranslationReplaced("alm.text.mins", `${mins}`);
-    const secsText =
-      secs === 1
-        ? GetTranslation("alm.text.1sec")
-        : GetTranslationReplaced("alm.text.secs", `${secs}`);
-    return `${hoursText} ${minsText} ${secsText}`;
-  }
-  const days = Math.floor(time / DAY_IN_SECONDS);
-  const hours = Math.floor((time % DAY_IN_SECONDS) / HOUR_IN_SECONDS);
-  const mins = Math.floor((time % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);
-  const secs = time % MINUTE_IN_SECONDS;
-  const daysText =
-    days === 1
-      ? GetTranslation("alm.text.1day")
-      : GetTranslationReplaced("alm.text.days", `${days}`);
-  const hoursText =
-    hours === 1
-      ? GetTranslation("alm.text.1hr")
-      : GetTranslationReplaced("alm.text.hrs", `${hours}`);
-  const minsText =
-    mins === 1
-      ? GetTranslation("alm.text.1min")
-      : GetTranslationReplaced("alm.text.mins", `${mins}`);
-  const secsText =
-    secs === 1
-      ? GetTranslation("alm.text.1sec")
-      : GetTranslationReplaced("alm.text.secs", `${secs}`);
-  return `${daysText} ${hoursText} ${minsText} ${secsText}`;
+
+  return result.trim();
 }
+
+const getDateText = (time: number, type: string) => {
+  return time > 0
+    ? time === 1
+      ? GetTranslation(`alm.text.1${type}`)
+      : GetTranslationReplaced(`alm.text.${type}s`, `${time}`)
+    : "";
+};

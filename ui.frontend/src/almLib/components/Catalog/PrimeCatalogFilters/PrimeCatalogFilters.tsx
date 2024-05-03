@@ -70,6 +70,8 @@ const PrimeCatalogFilters = (props: any) => {
   const onChangeHandler = (data: UpdateFiltersEvent) => {
     updateFilters(data);
   };
+  // const [options, setOptions] = useState();
+  // const [filteredOptions, setFilteredOptions] = useState<any>();
   // const { searchSkills, filterState } = useFilter();
   const dispatch = useDispatch();
 
@@ -80,10 +82,8 @@ const PrimeCatalogFilters = (props: any) => {
     });
   };
 
-  const [filteredOptions, setFilteredOptions] = useState<any>();
-
   let [trainingPrice, setTrainingPrice] = useState({ start: 0, end: 100 });
-  const [options, setOptions] = useState();
+
   type OptionSearchFunctionMapper = {
     skillName: (query: string) => void;
   };
@@ -100,11 +100,11 @@ const PrimeCatalogFilters = (props: any) => {
   //   setFilteredOptions(filteredOptions);
   // };
 
-  useEffect(() => {
-    if (filteredOptions?.length) {
-      renderSkillFilter(filteredOptions);
-    }
-  }, [filteredOptions]);
+  // useEffect(() => {
+  //   if (filteredOptions?.length) {
+  //     renderSkillFilter(filteredOptions);
+  //   }
+  // }, [filteredOptions]);
 
   // const optionSearchFunctionMapper = {
   //   skillName: searchInSkillOptions,
@@ -258,8 +258,8 @@ const PrimeCatalogFilters = (props: any) => {
       if (filterState[filterType]) {
         resetFilterList(filterType);
       }
-      dispatch(clearAllFilters());
     });
+    dispatch(clearAllFilters());
   };
   const showClearFiltersButton = () => {
     const queryParams = getQueryParamsFromUrl();

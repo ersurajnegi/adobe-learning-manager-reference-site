@@ -9,6 +9,7 @@
   width: 72px;
   height: 37.45px;
   border-radius: 3px;
+  margin-top: 5px;
 }
 .loDetails {
   margin: 0 0px 12px 12px;
@@ -26,7 +27,7 @@
   font-weight: 400;
   width: 172px;
   line-height: 20px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -49,6 +50,7 @@
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
+  padding-left: 3px;
 }
 .bookMark {
   background: var(--prime-color-neutral-5);

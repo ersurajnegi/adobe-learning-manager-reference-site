@@ -80,7 +80,7 @@ const StarRatingSubmitDialog = (props: rating) => {
         </h3>
         <ALMStarRating ratingGiven={rating} submitRating={setRating} />
       </div>
-      <div className={styles.ratingSubmitButton}>
+      <div className={` ${styles.ratingSubmitButton} ${styles.submitButton}`}>
         <button
           className={`almButton secondary ${styles.ratingSubmitButton}`}
           type="submit"

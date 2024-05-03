@@ -858,5 +858,6 @@
   "alm.filter.clearAll": "Clear all",
   "alm.text.snippetType.description": "Description",
   "alm.text.overview": "Overview",
-  "alm.text.discussion": "Discussion"
+  "alm.text.discussion": "Discussion",
+  "author.Avatar.text": "Author Avatar"
 }

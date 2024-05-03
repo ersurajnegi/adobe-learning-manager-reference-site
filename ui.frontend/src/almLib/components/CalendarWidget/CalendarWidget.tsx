@@ -1009,7 +1009,7 @@ const CalendarWidget = (props: any) => {
             tabIndex={0}
             aria-label={GetTranslation("cw.aria.label.pre.month")}
             onClick={() => generatePreviousMonth(true)}
-            id="calendar-previous-month"
+            id={styles.previousMonth}
             data-automationid="calendar-previous-month"
           >
             <div className={styles.leftArrow}></div>

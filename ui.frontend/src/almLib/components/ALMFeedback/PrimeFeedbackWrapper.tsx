@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -6,7 +6,7 @@ import {
   PrimeUserNotification,
 } from "../../models/PrimeModels";
 import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
-import { Prime, PrimeEvent } from "../../utils/widgets/common";
+import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import {
   GetPrimeEmitEventLinks,
@@ -20,7 +20,6 @@ import { QueryParams } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
 import { ALMLoader } from "../Common/ALMLoader";
-import ReactDOM from "react-dom";
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
@@ -36,11 +35,9 @@ const PrimeFeedbackWrapper: React.FC<{
   const [progressPercent, setProgressPercent] = useState(0);
   const [enrollment, setEnrollment] =
     useState<PrimeLearningObjectInstanceEnrollment>();
-  const [notificationsReceived, setNotificationsReceived] = useState(false);
-  const [numRetries, setNumRetries] = useState(0);
-  const [loNotificationMap, setLoNotificationMap] = useState<
-    Map<string, PrimeUserNotification>
-  >(new Map());
+  const notificationsReceived = useRef<boolean>(false);
+  const numRetries = useRef<number>(0);
+  const loNotificationMap = useRef(new Map<string, PrimeUserNotification>());
   const [orderedFeedbackLO, setOrderedFeedbackLO] = useState(
     [] as PrimeLearningObject[]
   );
@@ -71,20 +68,12 @@ const PrimeFeedbackWrapper: React.FC<{
       PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED,
       onL1FeedbackClose
     );
-    // document.addEventListener(
-    //   "PrimeEvent.MODAL_DIALOG_CLOSED",
-    //   onModalClose_lxpv
-    // );
   };
   const disconnectedCallback = () => {
     document.removeEventListener(
-      "PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED",
+      PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED,
       onL1FeedbackClose
     );
-    // document.removeEventListener(
-    //   "PrimeEvent.MODAL_DIALOG_CLOSED",
-    //   onModalClose_lxpv
-    // );
   };
   useEffect(() => {
     connectedCallback();
@@ -112,22 +101,25 @@ const PrimeFeedbackWrapper: React.FC<{
       </div>
     );
   };
-  const closeAlmModalDialog = () =>{
-    setGeneratingFeedback(false)
+  const closeAlmModalDialog = () => {
+    setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
-  }
+  };
+  const closeFeedbackPopUp = () => {
+    setLaunchFeedbackDialog(false);
+  };
   const openAlmModalDialog = (
     showCrossButton: boolean,
     showCloseButton: boolean,
     body: any
   ) => {
-      return(
+    return (
       <AlmModalDialog
         title={feedbackTitle}
         showCrossButton={showCrossButton}
         showCloseButton={showCloseButton}
         body={body}
-        closeDialog = {() =>closeAlmModalDialog()}
+        closeDialog={() => closeAlmModalDialog()}
       />
     );
   };
@@ -196,8 +188,8 @@ const PrimeFeedbackWrapper: React.FC<{
     learningObjects: PrimeLearningObject[],
     notificationParams: QueryParams
   ) => {
-    setNotificationsReceived(false);
-    setNumRetries(0);
+    notificationsReceived.current = false;
+    numRetries.current = 0;
     if (learningObjects.length === 0) {
       // onModalClose();
       return;
@@ -207,35 +199,39 @@ const PrimeFeedbackWrapper: React.FC<{
       GetPrimeEmitEventLinks()
     );
     setGeneratingFeedback(true);
-    await getAndRetryNotificationsForLOs(learningObjects, notificationParams);
+    const allNotificationsReceived = await getAndRetryNotificationsForLOs(
+      learningObjects,
+      notificationParams
+    );
+    if (allNotificationsReceived) {
+      notificationsReceived.current = true;
+    }
     console.log("Setting interval for LO");
 
-    if (notificationsReceived || loNotificationMap.size >= 10) {
+    if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
       setGeneratingFeedback(false);
       setLaunchFeedbackDialog(true);
       return;
     }
     const interval = setInterval(async () => {
-      if (numRetries === 2) {
+      if (numRetries.current === 2) {
         clearInterval(interval);
         setGeneratingFeedback(false);
         console.log("Max retries done interval for LO");
-        setNumRetries(0);
-
-        if (loNotificationMap.size > 0) {
+        numRetries.current = 0;
+        if (loNotificationMap.current.size > 0) {
           setLaunchFeedbackDialog(true);
           return;
         }
         setGeneratingFeedback(false);
         setIsFeedbackTakingLonger(true);
       } else {
-        setNumRetries((prev) => prev + 1);
-        await getAndRetryNotificationsForLOs(
+        numRetries.current = numRetries.current + 1;
+        const allNotificationsReceived = await getAndRetryNotificationsForLOs(
           learningObjects,
           notificationParams
         );
-
-        if (notificationsReceived || loNotificationMap.size >= 10) {
+        if (allNotificationsReceived || loNotificationMap.current.size >= 10) {
           clearInterval(interval);
           setGeneratingFeedback(false);
           setLaunchFeedbackDialog(true);
@@ -249,7 +245,7 @@ const PrimeFeedbackWrapper: React.FC<{
     learningObjects: PrimeLearningObject[],
     notificationParams: QueryParams
   ) => {
-    if (notificationsReceived || loNotificationMap.size >= 10) {
+    if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
       return;
     }
     const notifications = await getFilteredNotificationForFeedback(
@@ -266,7 +262,10 @@ const PrimeFeedbackWrapper: React.FC<{
       if (filteredNotification.length > 0) {
         filteredNotification.forEach((filterNotif) => {
           if (!filterNotif.actionTaken) {
-            setLoNotificationMap((prevMap) => prevMap.set(lo.id, filterNotif));
+            loNotificationMap.current = loNotificationMap.current.set(
+              lo.id,
+              filterNotif
+            );
             setOrderedFeedbackLO((prevLOs) => [...prevLOs, lo]);
           }
         });
@@ -274,9 +273,7 @@ const PrimeFeedbackWrapper: React.FC<{
         allNotificationsReceived = false;
       }
     });
-    if (allNotificationsReceived) {
-      setNotificationsReceived(true);
-    }
+    return allNotificationsReceived;
   };
   const launchL1Feedback = () => {
     const learningObject = orderedFeedbackLO.shift();
@@ -284,18 +281,14 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const userNotification =
-      loNotificationMap.get(learningObject.id) || ({} as PrimeUserNotification);
-    // const feedbackContainer = document.createElement("div");
-    // feedbackContainer.id = "primeFeedbackContainer";
-    // feedbackContainer.style.zIndex = "100";
-    // feedbackContainer.setAttribute("tabindex", "-1");
-    // document.body.style.overflow = "hidden";
-    // document.body.appendChild(feedbackContainer);
+      loNotificationMap.current.get(learningObject.id) ||
+      ({} as PrimeUserNotification);
     return (
       <PrimeFeedbackDialog
         training={learningObject}
         userNotification={userNotification}
         trainingInstanceId={trainingInstanceId}
+        closeFeedbackPopUp={() => closeFeedbackPopUp()}
       ></PrimeFeedbackDialog>
     );
   };

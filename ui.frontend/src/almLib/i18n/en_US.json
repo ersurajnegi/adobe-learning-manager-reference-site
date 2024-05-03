@@ -690,7 +690,7 @@
   "errMsg.L1feedback": "Encountered an error while submitting L1 feedback.",
   "text.mandatory.question.error": "Mandatory questions need a response.",
   "text.done": "Done",
-  "text.numCharsLeft": "${x} characters left",
+  "text.numCharsLeft": "{{x}} characters left",
   "text.feedbackRequest": "Feedback Request",
   "text.provideFeedback": "You have been requested to provide feedback.",
   "text.generatingFeedback": "Please wait while we generate the feedback form...",

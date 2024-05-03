@@ -125,7 +125,7 @@
   text-shadow: none;
   width: 30px;
 }
-.modalTitle{
+.modalTitle {
   font-size: var(--prime-font-size-20);
 }
 
@@ -134,7 +134,7 @@
 }
 .modalPrimaryButton {
   color: #fff;
-  background: #4283d0;
+  background: var(--prime-color-primary);
   font-size: 14px;
   border: 1px solid transparent;
   border-radius: 30px;

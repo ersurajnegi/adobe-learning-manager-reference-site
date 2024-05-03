@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { GetPrimeEmitEventLinks } from "../../../utils/global";
-import {
-  SendMessageToParent,
-} from "../../../utils/widgets/base/EventHandlingBase";
+import { SendMessageToParent } from "../../../utils/widgets/base/EventHandlingBase";
 import { PrimeEvent } from "../../../utils/widgets/common";
 import styles from "./AlmModalDialog.module.css";
 import { GetTranslation } from "../../../utils/translationService";
@@ -15,7 +13,7 @@ const AlmModalDialog: React.FC<{
   body: string;
   closeDialog?: () => void;
 }> = (props) => {
-  const { title, showCloseButton, showCrossButton, body,closeDialog } = props;
+  const { title, showCloseButton, showCrossButton, body, closeDialog } = props;
   const connectedCallback = () => {
     SendMessageToParent(
       { type: PrimeEvent.MODAL_DIALOG_LAUNCHED },
@@ -44,7 +42,7 @@ const AlmModalDialog: React.FC<{
                 </button>
               </div>
             )}
-            <div className = {styles.modalTitle}>{title}</div>
+            <div className={styles.modalTitle}>{title}</div>
           </div>
           <div className={styles.modalBody}>
             <div className={styles.modalBootstrapDialogBody}>{body}</div>

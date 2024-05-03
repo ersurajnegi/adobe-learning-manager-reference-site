@@ -27,6 +27,7 @@ import {
 } from "../../utils/constants";
 import { getUserId } from "../../utils/widgets/utils";
 import { AlmModalDialog } from "../../components/Common/AlmModalDialog";
+import { useIntl } from "react-intl";
 
 export const useFeedback = (widget?: Widget) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
@@ -51,6 +52,7 @@ export const useFeedback = (widget?: Widget) => {
   const [closeL1Feedback, setCloseL1Feedback] = useState(true);
   const [launchL1FeedbackDialog, setLaunchL1FeedbackDialog] = useState(false);
   const showL1Feedback = widget?.attributes?.showL1Feedback;
+  const { locale } = useIntl();
 
   const getFilteredNotificationForFeedback = async (
     notificationParams: QueryParams
@@ -146,7 +148,7 @@ export const useFeedback = (widget?: Widget) => {
       answeredQuestion.questionId = question.questionId;
       answeredQuestion.mandatory = isMandatory;
       answeredQuestion.questionType = questionType;
-      // answeredQuestion.userResponseLocale = GetUserLocale().replace("-", "_");
+      answeredQuestion.userResponseLocale = locale.replace("-", "_");
       if (answer.length > 0) {
         answeredQuestions.push(answeredQuestion);
       }

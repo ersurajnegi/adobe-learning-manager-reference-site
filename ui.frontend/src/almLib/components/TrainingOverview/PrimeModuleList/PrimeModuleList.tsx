@@ -16,8 +16,15 @@ import {
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
 import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
-import { getEnrollment } from "../../../utils/hooks";
-import { arePrerequisiteEnforcedAndCompleted } from "../../../utils/overview";
+import {
+  filterLoReourcesBasedOnResourceType,
+  getEnrollment,
+} from "../../../utils/hooks";
+import {
+  arePrerequisiteEnforcedAndCompleted,
+  checkLoResourceForModuleLocking,
+  isNonBlockingChecklistModule,
+} from "../../../utils/overview";
 import { PrimeModuleItem } from "../PrimeModuleItem";
 import styles from "./PrimeModuleList.module.css";
 
@@ -35,7 +42,7 @@ const PrimeModuleList: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-  parentHasEnforcedPrerequisites: boolean;
+  isLocked: boolean;
 }> = (props) => {
   const {
     loResources,
@@ -51,58 +58,93 @@ const PrimeModuleList: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    parentHasEnforcedPrerequisites,
+    isLocked,
   } = props;
-
-  const isNonBlockingChecklistModule = (
-    loResource: PrimeLearningObjectResource
-  ) => {
-    return (
-      loResource.resourceSubType === CHECKLIST &&
-      !loResource.isChecklistMandatory
-    );
-  };
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
-    index: number
+    loResourceIndex: number
   ): boolean => {
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+    if (isLocked) {
       return true;
     }
     if (!training.isSubLoOrderEnforced) {
       return false;
     }
-    const enrollment = getEnrollment(training, trainingInstance);
-
-    if (!enrollment) {
-      if (index == 0) {
-        return false;
-      }
-      return true;
-    }
-    const loResourceGrades = enrollment.loResourceGrades;
 
     // If the module is a prework or testout, it should be unlocked
     if (loResource.loResourceType !== CONTENT) {
       return false;
     }
 
-    if (index === 0) {
+    let coreContentResources = filterLoReourcesBasedOnResourceType(
+      trainingInstance,
+      CONTENT
+    );
+    const isFirstModuleOfCoreContent =
+      coreContentResources[0].id === loResource.id;
+    if (isFirstModuleOfCoreContent) {
       return false;
     }
-    const previousResourceId = loResources[index - 1]?.id;
-    const filteredPreviousResourceGrade = loResourceGrades.filter(
-      (loResourceGrade) => loResourceGrade.id.search(previousResourceId) > -1
+
+    const checklistResources = filterLoReourcesBasedOnResourceType(
+      trainingInstance,
+      CHECKLIST
     );
-    if (
-      filteredPreviousResourceGrade.length &&
-      !filteredPreviousResourceGrade[0].hasPassed
-    ) {
-      if (isNonBlockingChecklistModule(loResources[index - 1])) {
-        return loResources[index - 1].checklistEvaluationStatus === PENDING;
+
+    const enrollment = getEnrollment(training, trainingInstance);
+    if (!enrollment || !isParentLOEnrolled) {
+      if (loResourceIndex == 0) {
+        return false;
       }
       return true;
+    }
+
+    // A. if previousResourceGrade (i.e enrollment is there)
+    // ----> 1. if previous resource checklistEvaluationStatus is pending -> Lock the (current) module
+    // ----> 2. if previous resource is non-blocking checklist module -> Unlock the (current) module
+    // ----> 3. if previous resource hasPassed -> Unlock the (current) module
+    // ----> 4. if previous resource has blocking checklist module (mandatory) and not passed -> Lock the (current) module
+    // B. if previousResourceGrade is not there (no enrollment) -> Lock the (current) module
+
+    const loResourceGrades = enrollment.loResourceGrades;
+    if (checklistResources.length > 0 && loResourceIndex >= 0) {
+      const previousResource = coreContentResources[loResourceIndex - 1];
+      const previousResourceId = previousResource?.id;
+      const filteredPreviousResourceGrade = loResourceGrades.filter(
+        (loResourceGrade) => loResourceGrade.id.search(previousResourceId) > -1
+      );
+      if (!filteredPreviousResourceGrade.length) {
+        return true;
+      }
+
+      if (previousResource.checklistEvaluationStatus === PENDING) {
+        return true;
+      }
+
+      if (
+        isNonBlockingChecklistModule(previousResource) ||
+        filteredPreviousResourceGrade[0].hasPassed
+      ) {
+        return false;
+      }
+
+      return true;
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////////
+
+    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+      // prerequisite enforced and not completed
+      return true;
+    }
+
+    if (training.isSubLoOrderEnforced) {
+      return checkLoResourceForModuleLocking(
+        loResource,
+        training,
+        trainingInstance
+      );
     }
 
     return false;
@@ -112,7 +154,7 @@ const PrimeModuleList: React.FC<{
     <ul
       className={`${styles.moduleListContainer} ${
         isPartOfLP ? styles.isPartOfLP : ""
-      } ${parentHasEnforcedPrerequisites && styles.locked}`}
+      }`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (

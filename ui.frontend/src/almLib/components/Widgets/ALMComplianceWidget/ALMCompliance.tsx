@@ -53,9 +53,10 @@ import {
   GetCertPageLink,
   GetCourseInstancePreviewPageLink,
   GetLPPageLink,
+  SendLinkEvent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
-import {Divider} from "@adobe/react-spectrum";
+import { Divider } from "@adobe/react-spectrum";
 import { getALMObject } from "../../../utils/global";
 
 export const COMPLIANCE_WIDGET_NAME = "compliance-widget";

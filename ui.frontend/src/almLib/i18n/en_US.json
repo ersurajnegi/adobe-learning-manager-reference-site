@@ -843,5 +843,6 @@
   "lpi.additionalLearning.title": "Additional Learning",
   "lpi.earlyCompletion.text": "First ${count} |||LEARNER||| to complete each ||COURSE|| get ${points} points",
   "lpi.betterResults.text": "Assessment score of ${count} and above gets ${points} points",
-  "lpi.additionalLearning.text": "Launching/completion of additional learning like |||JOB_AID|||, Resources gets ${points} points"
+  "lpi.additionalLearning.text": "Launching/completion of additional learning like |||JOB_AID|||, Resources gets ${points} points",
+  "author.Avatar.text": "Author Avatar"
 }

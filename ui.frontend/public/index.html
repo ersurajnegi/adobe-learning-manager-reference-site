@@ -292,9 +292,14 @@
         window.location = url;
       };
 
-      const navigateToAuthorPage = (authorId) => {
+      const navigateToAuthorPage = (authorId, isLegacyAuthor, authorName) => {
         const { authorPath } = getALMConfig();
-        const url = getUrl(authorPath, { author: authorId });
+        const queryParams = { author: authorId };
+        let url = getUrl(authorPath, queryParams);
+        if (isLegacyAuthor !== undefined && authorName !== undefined) {
+          url +=
+            "?authorName=" + authorName + "&isLegacyAuthor=" + isLegacyAuthor;
+        }
         window.location = url;
       };
       const navigateToCatalogPage = () => {

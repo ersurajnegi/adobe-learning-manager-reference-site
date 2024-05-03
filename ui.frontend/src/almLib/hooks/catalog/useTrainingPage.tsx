@@ -26,8 +26,11 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
+  CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  LEARNING_PROGRAMS,
+  RECOMMENDATIONS,
   WAITING,
 } from "../../utils/constants";
 import {
@@ -99,6 +102,8 @@ export const useTrainingPage = (
   }>({});
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
+  const isCertification =
+    training?.loType === CERTIFICATION || trainingId.includes("certification");
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -734,18 +739,20 @@ export const useTrainingPage = (
   }, [dispatch, instanceId, training]);
 
   useEffect(() => {
-    getRelatedLOsList();
+    getRelatedLOs();
   }, [trainingId]);
 
-  const getRelatedLOsList = async () => {
-    const getRelatedCourses = await getAllRelatedLos(3, "recommendations");
+  const getRelatedLOs = async () => {
+    const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
-    const getRelatedLPs = await getAllRelatedLos(3, "learningPrograms");
-    setRelatedLPs(getRelatedLPs || []);
+    if (!isCertification) {
+      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
+      setRelatedLPs(getRelatedLPs || []);
+    }
     try {
     } catch (error) {}
   };
-  const getAllRelatedLos = useCallback(async (limit: number, type: string) => {
+  const getRelatedLoList = useCallback(async (type: string, limit = 3) => {
     try {
       let url = "";
       const params: QueryParams = {};

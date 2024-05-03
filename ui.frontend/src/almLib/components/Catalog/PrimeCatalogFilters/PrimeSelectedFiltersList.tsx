@@ -77,14 +77,14 @@ const PrimeSelectedFiltersList = (props: any) => {
   return (
     <div className={styles.selectedFiltersContainer}>
       {filtersToRender.map((filter, filterIndex) => (
-        <button key={filterIndex} className={styles.selectedFilter}>
+        <div key={filterIndex} className={styles.selectedFilter}>
           <span
             className={styles.selectedFilterText}
             title={filter.labelToShow}
           >
             {filter.labelToShow}
           </span>
-          <span
+          <button
             className={styles.removeFilterButton}
             onClick={() => removeFilter(filter)}
             tabIndex={0}
@@ -93,8 +93,8 @@ const PrimeSelectedFiltersList = (props: any) => {
             data-automationid={`removeFilter${filter.labelToShow}`}
           >
             {CLOSE_SVG()}
-          </span>
-        </button>
+          </button>
+        </div>
       ))}
       {selectedFilters.length > 5 ? (
         <button

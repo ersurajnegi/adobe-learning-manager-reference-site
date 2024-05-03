@@ -1,5 +1,8 @@
 .removeFilterButton {
   cursor: pointer;
+  border: 0px;
+  background: inherit;
+  padding: 0px;
 }
 
 .selectedFilter {

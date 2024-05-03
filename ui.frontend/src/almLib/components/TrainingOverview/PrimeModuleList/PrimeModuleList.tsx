@@ -77,7 +77,7 @@ const PrimeModuleList: React.FC<{
       return false;
     }
 
-    let coreContentResources = filterLoReourcesBasedOnResourceType(
+    const coreContentResources = filterLoReourcesBasedOnResourceType(
       trainingInstance,
       CONTENT
     );

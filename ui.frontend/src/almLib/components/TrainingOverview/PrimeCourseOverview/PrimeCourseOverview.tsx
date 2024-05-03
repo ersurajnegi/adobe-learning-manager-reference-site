@@ -206,11 +206,6 @@ const PrimeCourseOverview: React.FC<{
     sendNotesOnMail(training.id, trainingInstance.id);
   };
 
-  const isLocked =
-    isTrainingLocked ||
-    (parentHasEnforcedPrerequisites &&
-      training.enrollment?.state !== COMPLETED);
-
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -264,7 +259,7 @@ const PrimeCourseOverview: React.FC<{
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                isLocked={isLocked}
+                isLocked={isTrainingLocked}
               ></PrimeModuleList>
             </>
           )}
@@ -301,7 +296,7 @@ const PrimeCourseOverview: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            isLocked={isLocked}
+            isLocked={isTrainingLocked}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -318,7 +313,7 @@ const PrimeCourseOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              isLocked={isLocked}
+              isLocked={isTrainingLocked}
             ></PrimeModuleList>
           </Item>
         )}

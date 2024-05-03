@@ -27,6 +27,7 @@ import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation, formatMap } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";
+import { canAddSnippet } from "../../../utils/lo-utils";
 
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
@@ -117,51 +118,8 @@ const PrimeTrainingList: React.FC<{
         snippetTranslations[snippetType as keyof SnippetTranslations],
         true
       );
-      let addSnippet = true;
-
+      let addSnippet = canAddSnippet(snippetType, training);
       // Conditions not show snippets
-      switch (snippetType) {
-        case SNIPPET_TYPES.CERTIFICATION_NAME:
-          if (
-            training.loType === LO_TYPES.LEARNING_PROGRAM ||
-            training.loType === LO_TYPES.CERTIFICATION
-          )
-            addSnippet = false;
-          break;
-        case SNIPPET_TYPES.COURSE_NAME:
-          if (training.loType === LO_TYPES.COURSE) addSnippet = false;
-          break;
-        case SNIPPET_TYPES.COURSE_DESCRIPTION:
-        case SNIPPET_TYPES.COURSE_OVERVIEW:
-          if (
-            training.loType === LO_TYPES.LEARNING_PROGRAM ||
-            training.loType === LO_TYPES.CERTIFICATION
-          )
-            addSnippet = false;
-          break;
-        case SNIPPET_TYPES.LP_NAME:
-          if (
-            training.loType === LO_TYPES.LEARNING_PROGRAM ||
-            training.loType === LO_TYPES.CERTIFICATION
-          ) {
-            addSnippet = false;
-          }
-          break;
-        case SNIPPET_TYPES.JOB_AID_DESCRIPTION:
-          if (
-            training.loType === LO_TYPES.LEARNING_PROGRAM ||
-            training.loType === LO_TYPES.CERTIFICATION ||
-            training.loType === LO_TYPES.COURSE
-          ) {
-            addSnippet = false;
-          }
-          break;
-        case SNIPPET_TYPES.JOB_AID_NAME:
-          if (training.loType === LO_TYPES.JOB_AID) addSnippet = false;
-          break;
-        default:
-          break;
-      }
 
       const htmlWithClass = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
       return addSnippet ? (

@@ -60,6 +60,7 @@ import { EDIT, INDIVIDUAL, JOBAID, VIEW } from "../../../utils/constants";
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 import {
   handleLinkCLick,
+  isLoPriceEnabled,
   launchPlayerHandler,
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
@@ -840,6 +841,7 @@ const ALMPrimeStrip: React.FC<{
         showEffectivenessIndex={showEffectivenessIndex(item, account)}
         showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
+        showPrice={isLoPriceEnabled(item, account)}
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
           widget,
           account

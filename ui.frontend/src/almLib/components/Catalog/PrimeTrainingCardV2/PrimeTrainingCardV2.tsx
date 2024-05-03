@@ -67,6 +67,7 @@ import {
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
+import { getFormattedPrice } from "../../../utils/price";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -102,6 +103,7 @@ const PrimeTrainingCardV2: React.FC<{
   showActionButton?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
+  showPrice?: boolean;
   enableAnnouncementRecoUGWLink?: boolean;
   recoReason?: any;
   recoReasonModel?: any;
@@ -129,6 +131,7 @@ const PrimeTrainingCardV2: React.FC<{
   showActionButton = true,
   showRecommendedReason,
   showAuthorInfo,
+  showPrice,
   enableAnnouncementRecoUGWLink,
   recoReason,
   recoReasonModel,
@@ -378,7 +381,9 @@ const PrimeTrainingCardV2: React.FC<{
                 data-reflink={link}
                 title={recoReasonModel[0].modelValues.group_name}
                 onClick={() => {
-                  getALMObject().navigateToCatalogPage({ selectedGroups: recoReasonModel[0].modelId});
+                  getALMObject().navigateToCatalogPage({
+                    selectedGroups: recoReasonModel[0].modelId,
+                  });
                 }}
               >
                 {recoReasonModel[0].modelValues.group_name}
@@ -714,6 +719,11 @@ const PrimeTrainingCardV2: React.FC<{
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
             {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
+            {showPrice && (
+              <div className={`${styles.loFormat} ${styles.price}`}>
+                {getFormattedPrice(training.price)}
+              </div>
+            )}
             {showEnrolledButton && getEnrolledIconTemplate()}
             <div
               className={`${styles.duration} ${

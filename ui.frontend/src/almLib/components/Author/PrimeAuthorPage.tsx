@@ -38,6 +38,7 @@ import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
+import { isLoPriceEnabled } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -147,6 +148,7 @@ const PrimeAuthorPage = (props: any) => {
                 user={authorDetails}
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
+                showPrice={isLoPriceEnabled(training, account)}
                 showRating={true}
                 showActionButton={false}
                 showRecommendedReason={true}

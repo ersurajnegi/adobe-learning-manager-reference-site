@@ -739,24 +739,24 @@ export const useTrainingPage = (
   }, [dispatch, instanceId, training]);
 
   useEffect(() => {
-    getThreeRelatedLOs();
+    getRelatedLOs();
   }, [trainingId]);
 
-  const getThreeRelatedLOs = async () => {
-    const getRelatedCourses = await getAllRelatedLos(RECOMMENDATIONS);
+  const getRelatedLOs = async () => {
+    const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
-      const getRelatedLPs = await getAllRelatedLos(LEARNING_PROGRAMS);
+      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
       setRelatedLPs(getRelatedLPs || []);
     }
     try {
     } catch (error) {}
   };
-  const getAllRelatedLos = useCallback(async (type: string) => {
+  const getRelatedLoList = useCallback(async (type: string, limit = 3) => {
     try {
       let url = "";
       const params: QueryParams = {};
-      params["limit"] = 3;
+      params["limit"] = limit;
       params["type"] = type;
       url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
       let response = await RestAdapter.ajax({

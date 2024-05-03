@@ -26,7 +26,7 @@ import {
   PrimeUser,
 } from "../../../models/PrimeModels";
 import {
-  convertSecondsToTimeText,
+  convertSecondsToHourAndMinsText,
   modifyTimeDDMMYY,
 } from "../../../utils/dateTime";
 import {
@@ -50,7 +50,6 @@ import {
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { handleLinkClick } from "../../../utils/widgets/utils";
 import { CONTINUE, CPENEW, JOBAID, VIEW } from "../../../utils/constants";
 import {
   InvocationType,
@@ -65,9 +64,10 @@ import {
   isExtensionAllowed,
   isLinkedinLO,
 } from "./PrimeTrainingCardV2.helper";
-import { getWidgetConfig } from "../../../utils/global";
+import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
+import { getFormattedPrice } from "../../../utils/price";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -103,6 +103,7 @@ const PrimeTrainingCardV2: React.FC<{
   showActionButton?: boolean;
   showRecommendedReason?: boolean;
   showAuthorInfo?: boolean;
+  showPrice?: boolean;
   enableAnnouncementRecoUGWLink?: boolean;
   recoReason?: any;
   recoReasonModel?: any;
@@ -130,6 +131,7 @@ const PrimeTrainingCardV2: React.FC<{
   showActionButton = true,
   showRecommendedReason,
   showAuthorInfo,
+  showPrice,
   enableAnnouncementRecoUGWLink,
   recoReason,
   recoReasonModel,
@@ -378,8 +380,10 @@ const PrimeTrainingCardV2: React.FC<{
                 href="#"
                 data-reflink={link}
                 title={recoReasonModel[0].modelValues.group_name}
-                onClick={(event: any) => {
-                  handleLinkClick(event, link);
+                onClick={() => {
+                  getALMObject().navigateToCatalogPage({
+                    selectedGroups: recoReasonModel[0].modelId,
+                  });
                 }}
               >
                 {recoReasonModel[0].modelValues.group_name}
@@ -715,6 +719,11 @@ const PrimeTrainingCardV2: React.FC<{
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
             {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
+            {showPrice && (
+              <div className={`${styles.loFormat} ${styles.price}`}>
+                {getFormattedPrice(training.price)}
+              </div>
+            )}
             {showEnrolledButton && getEnrolledIconTemplate()}
             <div
               className={`${styles.duration} ${
@@ -722,7 +731,7 @@ const PrimeTrainingCardV2: React.FC<{
               }`}
               data-automationid={`${name}-duration`}
             >
-              {convertSecondsToTimeText(training.duration)}
+              {convertSecondsToHourAndMinsText(training.duration)}
             </div>
             {showProgressBar && (
               <ProgressBar

@@ -27,7 +27,7 @@
 }
 
 .dialog {
-  color: var(--prime-color-neutral-4);
+  color: var(--prime-color-white);
   background-color: var(--prime-color-body);
   border: 4px solid var(--prime-color-neutral-1);
   border-radius: 0;
@@ -36,7 +36,7 @@
   min-width: 15rem;
   padding: 16px 32px 16px 12px;
   position: relative;
-  font-size: var(----prime-font-size-16);
+  font-size: var(--prime-font-size-16);
 }
 
 .alertbackdrop .alert .error {

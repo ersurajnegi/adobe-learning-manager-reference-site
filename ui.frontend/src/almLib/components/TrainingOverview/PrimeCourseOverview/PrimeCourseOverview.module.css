@@ -54,7 +54,7 @@ governing permissions and limitations under the License.
 }
 
 .tablist {
-  padding: 24px 0px;
+  padding: 12px 0px 24px 0px;
   width: auto;
 }
 
@@ -103,4 +103,8 @@ governing permissions and limitations under the License.
   fill: var(--prime-color-link);
   width: 18px;
   height: 18px;
+}
+
+.tabsDisabled {
+  opacity: 0.5;
 }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import styles from "./ALMLeaderboard.module.css"
 import { useLeaderboard } from "../../../hooks/widgets/leaderboard/useLeaderboard";
-import { getALMAccount, getALMUser, getWidgetConfig } from "../../../utils/global";
+import {
+  getALMAccount,
+  getALMObject,
+  getWidgetConfig,
+} from "../../../utils/global";
 import { PrimeUser } from "../../../models";
 import { GetTranslation, GetTranslationReplaced, GetTranslationsReplaced } from "../../../utils/translationService";
 import { BRONZE_LEVEL_SVG, GOLD_LEVEL_SVG, EMPTY_STATE_CARD, PLATINUM_LEVEL_SVG, SILVER_LEVEL_SVG } from "../../../utils/inline_svg";
-import { GetLeaderBoardPageLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import {
   CARD_HEIGHT,
   CARD_WIDTH_EXCLUDING_PADDING,
@@ -139,8 +142,8 @@ const ALMLeaderboard = (props:any) =>{
     }
 
     function handleExploreClick(){
-        if(!isLeaderboardLinkDisabled()){
-            SendLinkEvent(`${GetLeaderBoardPageLink()}#leaderboard`)
+        if (!isLeaderboardLinkDisabled()) {
+          getALMObject().navigateToLeaderboardPage();
         }
     }
 

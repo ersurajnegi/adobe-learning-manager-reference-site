@@ -998,6 +998,7 @@ const PrimeTrainingPage = (props: any) => {
                       trainingInstance={instance}
                       overview={overview}
                       richTextOverview={richTextOverview}
+                      launchPlayerHandler={launchPlayerHandler}
                       isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
                       showMandatoryLabel={showMandatoryLabel}
                       isprerequisiteLO={true}
@@ -1006,6 +1007,7 @@ const PrimeTrainingPage = (props: any) => {
                       parentLoName={loName}
                       key={name}
                       parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                      isTrainingLocked={false}
                     />
                     <hr className={styles.prequisiteCourseSeparator} />
                   </section>
@@ -1034,6 +1036,7 @@ const PrimeTrainingPage = (props: any) => {
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                  isTrainingLocked={false}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1044,6 +1047,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
+                  parentLO={training}
                   isPartOfLP={loType === CERTIFICATION}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -1097,6 +1101,7 @@ const PrimeTrainingPage = (props: any) => {
                         isPreviewEnabled={isPreviewEnabled}
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
+                        parentLO={training}
                         parentLoName={loName}
                         setTimeBetweenAttemptEnabled={
                           setTimeBetweenAttemptEnabled

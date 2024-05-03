@@ -16,7 +16,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
 } from "../../../models/PrimeModels";
-import { COMPLETED, STARTED } from "../../../utils/constants";
+import { COMPLETED, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -36,9 +36,10 @@ import {
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
+import { storeActionInNonLoggedMode } from "../../../utils/overview";
 
 // navya - check this according to parent div width
-const DESCRIPTION_LENGTH = 160;
+const DESCRIPTION_LENGTH = 180;
 
 const PrimeTrainingItemContainerHeader: React.FC<{
   name: string;
@@ -47,7 +48,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   richTextOverview: string;
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
-  launchPlayerHandler?: Function;
+  launchPlayerHandler: Function;
   isPartOfLP?: boolean;
   showMandatoryLabel?: boolean;
   isprerequisiteLO?: boolean;
@@ -55,6 +56,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     name,
@@ -70,6 +72,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isParentLOEnrolled = false,
     parentLoName,
     parentHasEnforcedPrerequisites,
+    isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
   const authorNames = training.authorNames?.length
@@ -86,7 +89,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
-  const isLocked = parentHasEnforcedPrerequisites && !isprerequisiteLO;
+  const isLocked =
+    isTrainingLocked || (parentHasEnforcedPrerequisites && !isprerequisiteLO);
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
 
   const avgRating = training.rating?.averageRating;
@@ -126,6 +130,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   };
 
   const loClickHandler = debounce(onClickHandler);
+
+  const previewHandler = async () => {
+    storeActionInNonLoggedMode(PREVIEW);
+    launchPlayerHandler({ id: training.id });
+  };
 
   let statusText = "";
   let showCompletionMark = false;
@@ -239,10 +248,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
               <LockClosed aria-hidden="true" />
             </div>
           )}
-          {showRating && getStarRating()}
         </div>
+        {showRating && getStarRating()}
         {isPreviewable ? (
-          <span className={styles.previewable}>
+          <span
+            className={styles.previewable}
+            tabIndex={0}
+            data-automationId={`${name}-preview`}
+            onClick={previewHandler}
+          >
             {formatMessage({
               id: "alm.module.session.preview",
               defaultMessage: "Preview",

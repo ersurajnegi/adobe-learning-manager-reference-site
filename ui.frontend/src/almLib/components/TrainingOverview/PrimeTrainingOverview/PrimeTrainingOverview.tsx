@@ -18,6 +18,7 @@ import {
 import { getCoursesInsideFlexLP } from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
+import { checkIsTrainingLocked } from "../../../utils/overview";
 
 const COURSE = "course";
 const LEARNING_PROGRAM = "learningProgram";
@@ -29,6 +30,7 @@ const PrimeTrainingOverview: React.FC<{
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
+  parentLO: PrimeLearningObject;
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
@@ -68,6 +70,7 @@ const PrimeTrainingOverview: React.FC<{
     isPreviewEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
+    parentLO,
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
@@ -101,6 +104,7 @@ const PrimeTrainingOverview: React.FC<{
     <>
       {trainings?.map((training) => {
         const loType = training.loType;
+        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
             return;
@@ -130,6 +134,7 @@ const PrimeTrainingOverview: React.FC<{
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 showUnselectedLOs={showUnselectedLOs}
                 courseInstanceMapping={courseInstanceMapping}
+                isTrainingLocked={isTrainingLocked}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -166,6 +171,7 @@ const PrimeTrainingOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              isTrainingLocked={isTrainingLocked}
             ></PrimeLPItemContainer>
           );
         }

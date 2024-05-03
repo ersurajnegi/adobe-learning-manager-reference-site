@@ -22,6 +22,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeResource,
@@ -43,7 +44,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import {
-  convertSecondsToTimeText,
+  convertSecondsToHourAndMinsText,
   GetFormattedDate,
 } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
@@ -300,7 +301,7 @@ const PrimeModuleItem: React.FC<{
     }
   }, [loResource]);
 
-  const durationText = convertSecondsToTimeText(
+  const durationText = convertSecondsToHourAndMinsText(
     resource.authorDesiredDuration || resource.desiredDuration || 0
   );
 
@@ -331,7 +332,8 @@ const PrimeModuleItem: React.FC<{
     locale,
     showSessionTranscript,
     isParentFlexLP,
-    name
+    name,
+    enrollment
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -412,6 +414,9 @@ const PrimeModuleItem: React.FC<{
       value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1)
     );
   };
+
+  const isParentEnrollmentValid =
+    (isPartOfLP && isParentLOEnrolled) || !isPartOfLP;
 
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
@@ -1091,7 +1096,7 @@ const PrimeModuleItem: React.FC<{
             )}
             {moduleIcon}
 
-            {gradeHasPassed() ? (
+            {gradeHasPassed() && isParentEnrollmentValid ? (
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
               </span>
@@ -1112,9 +1117,7 @@ const PrimeModuleItem: React.FC<{
                 <span aria-label={resource.contentType}></span>
                 {name}{" "}
                 {showPreWorkLabel
-                  ? formatMessage({
-                      id: "alm.module.prework",
-                    })
+                  ? GetTranslation("alm.module.prework", true)
                   : ""}
               </span>
               {isLastPlayedModule ? (
@@ -1164,14 +1167,17 @@ const PrimeModuleItem: React.FC<{
                     </button>
                   </div>
                 )}
-                {!isUploading && showFileSubmission() && (
+                {isParentEnrollmentValid && (
                   <>
-                    {getSeparatorDot()}
-                    {getFileUploadSection(isClassroomOrVC, submissionState)}
+                    {!isUploading && showFileSubmission() && (
+                      <>
+                        {getSeparatorDot()}
+                        {getFileUploadSection(isClassroomOrVC, submissionState)}
+                      </>
+                    )}
+                    {attemptDescription()}
                   </>
                 )}
-                {((isPartOfLP && isParentLOEnrolled) || !isPartOfLP) &&
-                  attemptDescription()}
                 {canPlay && (
                   <span
                     className={styles.checklistStatus}
@@ -1267,7 +1273,8 @@ const getSessionsTemplate = (
   locale: string,
   showSessionTranscript: Function,
   isParentFlexLP: boolean,
-  moduleName: string
+  moduleName: string,
+  enrollment: PrimeLearningObjectInstanceEnrollment
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1288,6 +1295,21 @@ const getSessionsTemplate = (
         {iconSvg}
       </div>
     );
+  };
+
+  const showVcLink = (resource: PrimeResource) => {
+    if (!resource.location) {
+      return false;
+    }
+
+    if (!resource.completionDeadline) {
+      return true;
+    }
+    if (!enrollment) {
+      return false;
+    }
+    const completionDate = new Date(resource.completionDeadline);
+    return completionDate >= new Date();
   };
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
@@ -1483,7 +1505,7 @@ const getSessionsTemplate = (
               )}
             </>
           )}
-          {resource.location && (
+          {showVcLink(resource) && (
             <div
               className={styles.metadata}
               data-automationid={`${moduleName}-vc-link-container`}

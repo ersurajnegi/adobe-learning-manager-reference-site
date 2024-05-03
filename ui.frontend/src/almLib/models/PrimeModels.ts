@@ -85,6 +85,9 @@ export interface PrimeAccountFilterPanelSetting {
   tag: boolean;
   type: boolean;
   groups: boolean;
+  recommendationLevel: boolean;
+  recommendationProduct: boolean;
+  recommendationRole: boolean;
 }
 
 export interface PRLCriteria {

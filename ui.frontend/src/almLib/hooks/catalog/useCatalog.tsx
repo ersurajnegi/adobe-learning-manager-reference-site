@@ -51,8 +51,13 @@ export const useCatalog = () => {
   let { trainings } = useSelector((state: State) => state.catalog);
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
-  const { filters, filterState, updateFilters, updatePriceFilter } =
-    useFilter();
+  const {
+    filters,
+    filterState,
+    updateFilters,
+    updatePriceFilter,
+    resetFilterList,
+  } = useFilter();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -105,6 +110,9 @@ export const useCatalog = () => {
     filters.duration,
     filters.catalogs,
     filters.price,
+    filters.products,
+    filters.roles,
+    filters.levels,
     query,
     sort,
   ]);
@@ -148,6 +156,9 @@ export const useCatalog = () => {
       filters.duration,
       filters.catalogs,
       filters.cities,
+      filters.products,
+      filters.roles,
+      filters.levels,
       query,
       sort,
     ]
@@ -224,5 +235,6 @@ export const useCatalog = () => {
     hasMoreItems: Boolean(next),
     updatePriceFilter,
     updateSnippet,
+    resetFilterList,
   };
 };

@@ -62,6 +62,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateSnippet,
     enrollmentHandler,
     updateLearningObject,
+    resetFilterList,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -154,6 +155,7 @@ const PrimeCatalogContainer = (props: any) => {
           catalogAttributes={catalogAttributes}
           updatePriceFilter={updatePriceFilter}
           account={account}
+          resetFilterList={resetFilterList}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -245,27 +247,31 @@ const PrimeCatalogContainer = (props: any) => {
                   : defaultCatalogDescription}
               </div>
               <div className={styles.sortAndChangeLayoutContainer}>
-                <div>{GetTranslation("alm.picker.sortBy")}</div>
+                <div className={styles.sortText}>
+                  {GetTranslation("alm.picker.sortBy")}
+                </div>
                 <div className={styles.picker} data-automationid="sortType">
                   {renderSortPicker()}
                 </div>
-                <div
-                  className={`${styles.viewButton} ${
-                    view === TILE_VIEW ? styles.selectedView : ""
-                  }`}
-                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-                  data-automationid="trainingsTileView"
-                >
-                  <ClassicGridView />
-                </div>
-                <div
-                  className={`${styles.viewButton} ${
-                    view === LIST_VIEW ? styles.selectedView : ""
-                  }`}
-                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-                  data-automationid="trainingsListView"
-                >
-                  <ViewList />
+                <div className={styles.changeLayoutContainer}>
+                  <div
+                    className={`${styles.viewButton} ${
+                      view === TILE_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                    data-automationid="trainingsTileView"
+                  >
+                    <ClassicGridView />
+                  </div>
+                  <div
+                    className={`${styles.viewButton} ${
+                      view === LIST_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                    data-automationid="trainingsListView"
+                  >
+                    <ViewList />
+                  </div>
                 </div>
               </div>
             </div>

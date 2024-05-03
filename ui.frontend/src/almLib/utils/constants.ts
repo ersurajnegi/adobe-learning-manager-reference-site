@@ -187,3 +187,5 @@ export const SORT_MOST_RECOMMENDED_PARAM = "-recommendationScore";
 export const SORT_EFFECTIVENESS_PARAM = "effectiveness";
 export const SORT_RATING_PARAM = "-rating";
 export const SORT_RELEVANCE_PARAM = "relevance";
+
+export const LEVELS = "levels";

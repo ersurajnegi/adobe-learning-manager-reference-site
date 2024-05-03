@@ -36,6 +36,7 @@ import {
   UPDATE_LEVELS_FILTERS,
   CLEAR_LEVELS,
   UPDATE_SORT,
+  CLEAR_ALL,
 } from "./actionTypes";
 
 export const loadTrainings = (payload: any): AnyAction => ({
@@ -120,6 +121,10 @@ export const resetSearchText = (): AnyAction => ({
 export const updateFiltersOnLoad = (payload: any): AnyAction => ({
   type: UPDATE_FILTERS_ON_LOAD,
   payload,
+});
+
+export const clearAllFilters = (): AnyAction => ({
+  type: CLEAR_ALL,
 });
 
 export const paginateTrainings = (payload: {

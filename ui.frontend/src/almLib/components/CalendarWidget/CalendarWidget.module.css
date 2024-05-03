@@ -497,3 +497,7 @@ span.calendarDayDouble:hover {
   float: left;
   display: flex;
 }
+
+.filterCheckbox {
+  margin-left: 0px;
+}

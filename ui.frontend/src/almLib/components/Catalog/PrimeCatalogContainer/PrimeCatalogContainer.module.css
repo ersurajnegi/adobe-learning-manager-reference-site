@@ -214,33 +214,34 @@ governing permissions and limitations under the License.
 .catalogDescription {
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
-  margin-bottom: 10px;
   width: 58%;
 }
 .picker {
   position: relative;
   float: left;
   min-height: 1px;
-  padding: 3px 10px 0 10px;
+  padding: 0px 10px;
+  height: 32px;
 }
 
 .sortAndChangeLayoutContainer {
   display: flex;
   justify-content: flex-end;
   width: 40%;
-  float: right;
   height: 32px;
-  padding-bottom: 10px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .viewButton {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  padding: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 6px 6px;
   cursor: pointer;
-  align-items: center;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .selectedView {
@@ -252,5 +253,13 @@ governing permissions and limitations under the License.
 .catalogDescriptionContainer {
   display: flex;
   justify-content: space-between;
-  padding-top: 10px;
+  align-items: center;
+}
+
+.changeLayoutContainer {
+  display: flex;
+}
+
+.sortText {
+  padding-top: 4px;
 }

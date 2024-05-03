@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { PRLCriteria, PrimeAccount } from "../models";
 import {
   updateCatalogsFilter,
   updateDurationFilter,
@@ -20,7 +21,11 @@ import {
   updateSkillNameFilter,
   updateTagsFilter,
   updateCitiesFilter,
+  updateProductsFilter,
+  updateRolesFilter,
+  updateLevelsFilter,
 } from "../store/actions/catalog/action";
+import { CatalogFilterState } from "../store/reducers/catalog";
 import { getQueryParamsFromUrl } from "./global";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
@@ -216,6 +221,9 @@ export const ACTION_MAP = {
   catalogs: updateCatalogsFilter,
   price: updatePriceFilter,
   cities: updateCitiesFilter,
+  products: updateProductsFilter,
+  roles: updateRolesFilter,
+  levels: updateLevelsFilter,
 };
 
 export interface UpdateFiltersEvent {
@@ -223,6 +231,7 @@ export interface UpdateFiltersEvent {
   checked?: boolean;
   label?: string;
   data?: any;
+  resetLevels?: boolean;
 }
 
 export interface FilterState {
@@ -318,4 +327,56 @@ export const getFilterLabel = (value: any, filter: { list: any[] }) => {
         label: item[0]?.label,
       }
     : { label: "", labelToShow: "" };
+};
+
+export const canShowLevelsForProducts = (
+  account: PrimeAccount,
+  filterState: CatalogFilterState
+): boolean => {
+  const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
+  const isPRLCriteriaEnabled = prlCriteria.enabled;
+  const isAnyProductSelected = (filterState?.products as any)?.list?.some(
+    (item: { checked: boolean }) => item.checked
+  );
+  return (
+    isPRLCriteriaEnabled &&
+    filterPanelSetting.recommendationLevel &&
+    prlCriteria.products?.levelsEnabled &&
+    isAnyProductSelected
+  );
+};
+export const canShowLevelsForRoles = (
+  account: PrimeAccount,
+  filterState: CatalogFilterState
+): boolean => {
+  const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
+  const isPRLCriteriaEnabled = prlCriteria.enabled;
+  const isAnyRoleSelected = (filterState?.roles as any)?.list?.some(
+    (item: { checked: boolean }) => item.checked
+  );
+  return (
+    isPRLCriteriaEnabled &&
+    filterPanelSetting.recommendationLevel &&
+    prlCriteria.roles?.levelsEnabled &&
+    isAnyRoleSelected
+  );
+};
+
+export const canResetLevelsFilter = (
+  prlCriteria: PRLCriteria,
+  filterState: any
+): boolean => {
+  const { products, roles } = filterState;
+
+  const isAnyProductSelected = products?.list?.some(
+    (item: { checked: boolean }) => item.checked
+  );
+  const isAnyRoleSelected = roles?.list?.some(
+    (item: { checked: boolean }) => item.checked
+  );
+
+  return (
+    (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||
+    (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
+  );
 };

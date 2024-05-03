@@ -17,24 +17,44 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import { JOBAID, LIST_VIEW } from "../../../utils/constants";
+import {
+  CARD_VIEW,
+  JOBAID,
+  LIST_VIEW,
+  TILE_VIEW,
+} from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
+import ViewList from "@spectrum-icons/workflow/ViewList";
+import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import { navigateToLo } from "../../../utils/global";
+import {
+  getALMObject,
+  getQueryParamsFromUrl,
+  setTrainingsLayout,
+  updateURLParams,
+  navigateToLo,
+} from "../../../utils/global";
+import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 import {
   showAuthorInfo,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
-import { useLoadMore } from "../../../hooks";
+import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
+import { enrollTraining, getTraining } from "../../../utils/lo-utils";
+import { useCatalog, useLoadMore } from "../../../hooks";
 import {
   launchPlayerHandler,
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { ALMLoader } from "../../Common/ALMLoader";
+import { GetTranslation } from "../../../utils/translationService";
 import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
+import { FilterState, UpdateFiltersEvent } from "../../../utils/filters";
+import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -46,11 +66,11 @@ const PrimeTrainingsContainer: React.FC<{
   user: PrimeUser;
   account: PrimeAccount;
   view: string;
-  updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
   enrollmentHandler: (
     loId: any,
     instanceId: any
   ) => Promise<PrimeLearningObjectInstanceEnrollment>;
+  updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -61,16 +81,15 @@ const PrimeTrainingsContainer: React.FC<{
   user,
   account,
   view,
-  updateLearningObject,
   enrollmentHandler,
+  updateLearningObject,
 }) => {
   const { formatMessage } = useIntl();
-
-  const loadMoreTrainingsRef = useRef(null);
+  const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
     callback: loadMoreTraining,
-    loadMoreTrainingsRef,
+    elementRef,
   });
 
   const isListView = () => {
@@ -149,9 +168,8 @@ const PrimeTrainingsContainer: React.FC<{
       >
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
-
         <div
-          ref={loadMoreTrainingsRef}
+          ref={elementRef}
           id="load-more-trainings"
           data-automationid="loadMoreTrainingsLoader"
         >

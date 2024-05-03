@@ -1180,6 +1180,7 @@ const CalendarWidget = (props: any) => {
               id="view-enrolled-only"
               onClick={() => viewEnrolledSessionChange()}
               checked={viewEnrolledSessionsOnly}
+              className={styles.filterCheckbox}
             />
             <label htmlFor="view-enrolled-only">
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
@@ -1199,6 +1200,7 @@ const CalendarWidget = (props: any) => {
                       id={location}
                       checked={selectedCities?.has(location)}
                       onClick={() => toggleCitySelection(location)}
+                      className={styles.filterCheckbox}
                     />
                     <label
                       className={styles.overflowEllipsis}

@@ -64,6 +64,7 @@ class ALMCustomHooks implements ICustomHooks {
     params["include"] = DEFUALT_LO_INCLUDE;
 
     let url = `${this.primeApiURL}/learningObjects/query`;
+    let response;
     if (searchText && catalogAttributes?.showSearch === "true") {
       updateURLParams({ snippetType: snippetType });
 
@@ -78,16 +79,21 @@ class ALMCustomHooks implements ICustomHooks {
       requestBody["language"] = getALMConfig().useConfigLocale
         ? getALMConfig().locale
         : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
+      response = await RestAdapter.get({
+        url,
+        params,
+      });
+    } else {
+      response = await RestAdapter.post({
+        url,
+        params,
+        body: JSON.stringify(requestBody),
+        method: "POST",
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
+      });
     }
-    const response = await RestAdapter.post({
-      url,
-      params,
-      body: JSON.stringify(requestBody),
-      method: "POST",
-      headers: {
-        "Content-Type": "application/vnd.api+json;charset=UTF-8",
-      },
-    });
     const parsedResponse = JsonApiParse(response);
     if (searchText && parsedResponse.learningObjectList.length > 0) {
       sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
@@ -103,8 +109,9 @@ class ALMCustomHooks implements ICustomHooks {
     searchText: string,
     url: string
   ) {
-    const response = await RestAdapter.get({
+    const response = await RestAdapter.post({
       url,
+      method: "POST",
     });
 
     const parsedResponse = JsonApiParse(response);

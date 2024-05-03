@@ -176,6 +176,8 @@ const skillName: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.skillName;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -190,6 +192,8 @@ const tagName: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.tagName;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -204,6 +208,8 @@ const cities: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.cities;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -218,6 +224,8 @@ const products: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.products;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -232,6 +240,8 @@ const roles: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.roles;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -245,15 +255,11 @@ const levels: Reducer<string, AnyAction> = (
     case UPDATE_LEVELS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
-      return action.payload.roles;
+      return action.payload.levels;
     case CLEAR_ALL:
     case CLEAR_LEVELS:
       // eslint-disable-next-line no-case-declarations
-      const prev: { [x: string]: boolean } = {};
-      for (const key in state as any) {
-        prev[key] = false;
-      }
-      return prev;
+      return "";
     default:
       return state || "";
   }
@@ -268,6 +274,8 @@ const loTypes: Reducer<string, AnyAction> = (
       return action.payload || DEFUALT_FILTERS_VALUE["loTypes"];
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.loTypes;
+    case CLEAR_ALL:
+      return DEFUALT_FILTERS_VALUE["loTypes"];
     default:
       return state || DEFUALT_FILTERS_VALUE["loTypes"];
   }
@@ -282,6 +290,8 @@ const learnerState: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.learnerState;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -296,6 +306,8 @@ const loFormat: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.loFormat;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -310,6 +322,8 @@ const duration: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.duration;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -324,6 +338,8 @@ const price: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.price;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }

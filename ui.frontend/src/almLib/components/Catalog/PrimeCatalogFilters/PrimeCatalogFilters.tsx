@@ -9,18 +9,25 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { RangeSlider, NumberField } from "@adobe/react-spectrum";
+import { RangeSlider, NumberField, SearchField } from "@adobe/react-spectrum";
 import { useEffect, useState } from "react";
-import { UpdateFiltersEvent } from "../../../utils/filters";
-import { getALMObject } from "../../../utils/global";
+import {
+  UpdateFiltersEvent,
+  canResetLevelsFilter,
+  canShowLevelsForProducts,
+  canShowLevelsForRoles,
+} from "../../../utils/filters";
+import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
 import { isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import { ALMLoader } from "../../Common/ALMLoader";
 import styles from "./PrimeCatalogFilters.module.css";
 import PrimeCheckbox from "./PrimeCheckBox";
+import { clearAllFilters, clearLevelsFilter } from "../../../store";
+import { useDispatch } from "react-redux";
+import { LEVELS } from "../../../utils/constants";
 
 const PrimeCatalogFilters = (props: any) => {
-  //const { formatMessage } = useIntl();
   const {
     loTypes,
     learnerState,
@@ -33,12 +40,38 @@ const PrimeCatalogFilters = (props: any) => {
     duration,
     catalogs,
     price,
+    products,
+    roles,
+    levels,
   } = props.filterState;
-  const { updateFilters, catalogAttributes, updatePriceFilter } = props;
+  const {
+    filterState,
+    updateFilters,
+    catalogAttributes,
+    updatePriceFilter,
+    account,
+    resetFilterList,
+  } = props;
+
+  useEffect(() => {
+    const { levels } = filterState;
+    const { prlCriteria } = account;
+    if (!prlCriteria || !prlCriteria.enabled || !levels) {
+      return;
+    }
+
+    if (canResetLevelsFilter(prlCriteria, filterState)) {
+      resetFilterList(LEVELS);
+      dispatch(clearLevelsFilter());
+    }
+  }, [filterState.products, filterState.roles]);
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
+
   const onChangeHandler = (data: UpdateFiltersEvent) => {
     updateFilters(data);
   };
+  // const { searchSkills, filterState } = useFilter();
+  const dispatch = useDispatch();
 
   const priceChangeHandler = (data: any) => {
     updatePriceFilter({
@@ -46,7 +79,38 @@ const PrimeCatalogFilters = (props: any) => {
       data,
     });
   };
+
+  const [filteredOptions, setFilteredOptions] = useState<any>();
+
   let [trainingPrice, setTrainingPrice] = useState({ start: 0, end: 100 });
+  const [options, setOptions] = useState();
+  type OptionSearchFunctionMapper = {
+    skillName: (query: string) => void;
+  };
+
+  // const searchInSkillOptions = async (query: string) => {
+  //   const filteredResponse = await searchSkills(query);
+  //   const filteredSkillList = filteredResponse.skillList;
+  //   const filteredSkillNames = new Set(
+  //     filteredSkillList?.map((item) => item.name)
+  //   );
+  //   const filteredOptions = skillName.list.filter((item: any) =>
+  //     filteredSkillNames.has(item.label || item.value)
+  //   );
+  //   setFilteredOptions(filteredOptions);
+  // };
+
+  useEffect(() => {
+    if (filteredOptions?.length) {
+      renderSkillFilter(filteredOptions);
+    }
+  }, [filteredOptions]);
+
+  // const optionSearchFunctionMapper = {
+  //   skillName: searchInSkillOptions,
+  //   // need to add mappings , if needed in future to search in other filters
+  // };
+
   useEffect(() => {
     if (price) {
       setTrainingPrice({
@@ -61,6 +125,57 @@ const PrimeCatalogFilters = (props: any) => {
     return <ALMLoader />;
   }
 
+  const renderSkillFilter = (filteredOptions?: any) => {
+    return (
+      <>
+        {renderSearchField(true, "skillName")}
+        {renderOptions(filteredOptions ? filteredOptions : skillName)};
+      </>
+    );
+  };
+  const renderSearchField = (
+    showSearchField: boolean,
+    filterType: keyof OptionSearchFunctionMapper
+  ) => {
+    if (showSearchField) {
+      return (
+        <>
+          {/* <SearchField
+            onSubmit={(query) => {
+              optionSearchFunctionMapper[filterType](query);
+            }}
+          /> */}
+          ;
+        </>
+      );
+    }
+  };
+
+  const renderOptions = (filter: any) => {
+    {
+      const option = (item: any) => (
+        <li key={item.value}>
+          <PrimeCheckbox
+            filterType={filter.type!}
+            label={item.label}
+            checked={item.checked}
+            changeHandler={onChangeHandler}
+            isListDynamic={filter.isListDynamic}
+            data-automationid={`input-${item.label}:::selected:::${item.checked}`}
+          />
+        </li>
+      );
+
+      return (
+        <ul className={styles.listContainer}>
+          {filter?.list?.map((item: any) => {
+            return option(item);
+          })}
+        </ul>
+      );
+    }
+  };
+
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
     if (
       !filter ||
@@ -69,24 +184,34 @@ const PrimeCatalogFilters = (props: any) => {
     ) {
       return "";
     }
+    // const canSearchInOptions = () => {
+    //   if (filter?.type === "skillName") {
+    //     return true;
+    //   }
+    //   //change to switch case, if adding searchable filters
+    //   return false;
+    // };
     return catalogAttributes[filter.type] === "true" ? (
       <div key={filter.type} className={styles.container}>
         <h3 className={styles.typeLabel} data-automationid="filtersText">
           {GetTranslation(filter?.label, true)}
         </h3>
+        {/* {renderSearchField(canSearchInOptions(), filter?.type)} */}
+
         <ul className={styles.listContainer}>
           {filter.list?.map((item: any) => (
             <li key={item.value}>
               <PrimeCheckbox
                 filterType={filter.type!}
                 label={item.label}
-                checked={item.checked}
+                checked={item.checked} // need to edit to handle search and non search scenarios
                 changeHandler={onChangeHandler}
                 isListDynamic={filter.isListDynamic}
                 automationId={`input-${item.label}:::selected:::${item.checked}`}
               />
             </li>
           ))}
+          {/* {renderOptions(filter)} */}
         </ul>
       </div>
     ) : (
@@ -101,7 +226,6 @@ const PrimeCatalogFilters = (props: any) => {
       changeTrainingPriceHandle(type, value);
     }
   };
-
   const changeTrainingPriceHandle = (type: string, value: any) => {
     value = parseInt(value || 0);
 
@@ -129,13 +253,39 @@ const PrimeCatalogFilters = (props: any) => {
     });
   };
 
+  const resetAllFilters = () => {
+    Object.keys(filterState).forEach((filterType: string) => {
+      if (filterState[filterType]) {
+        resetFilterList(filterType);
+      }
+      dispatch(clearAllFilters());
+    });
+  };
+  const showClearFiltersButton = () => {
+    const queryParams = getQueryParamsFromUrl();
+    for (let qp in queryParams) {
+      const filterType = filterState[qp];
+      if (filterType) {
+        return (
+          <button
+            className={styles.clearAllFiltersBtn}
+            onClick={() => resetAllFilters()}
+          >
+            {GetTranslation("alm.filter.clearAll")}
+          </button>
+        );
+      }
+    }
+  };
   return (
     <>
       <div className={styles.primeFilterContainer}>
-        <h3 className={styles.filtersLabel}>
-          {" "}
-          {GetTranslation("alm.catalog.filters")}
-        </h3>
+        <div className={styles.filterHeader}>
+          <h3 className={styles.filtersLabel}>
+            {GetTranslation("alm.catalog.filters")}
+          </h3>
+          {showClearFiltersButton()}
+        </div>
         {/* catalog Filter start */}
         {renderFilterList(catalogs)}
         {/* catalog Filter ends */}
@@ -155,6 +305,20 @@ const PrimeCatalogFilters = (props: any) => {
         {/* skillName Filter start */}
         {renderFilterList(skillName)}
         {/* skillName Filter ends */}
+
+        {/* products Filter start */}
+        {renderFilterList(products)}
+
+        {canShowLevelsForProducts(account, filterState) &&
+          renderFilterList(levels)}
+        {/* products Filter ends */}
+
+        {/* roles Filter start */}
+        {renderFilterList(roles)}
+
+        {canShowLevelsForRoles(account, filterState) &&
+          renderFilterList(levels)}
+        {/* roles Filter ends */}
 
         {/* skillLevel Filter start */}
         {renderFilterList(skillLevel)}

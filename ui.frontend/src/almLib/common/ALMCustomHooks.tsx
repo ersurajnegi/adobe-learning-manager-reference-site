@@ -57,7 +57,7 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
     const requestBody = await getParamsForCatalogApi(filterState);
-    const params: QueryParams = {};
+    let params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
     params["enforcedFields[learningObject]"] = includeParams;
@@ -66,33 +66,16 @@ class ALMCustomHooks implements ICustomHooks {
     let url = `${this.primeApiURL}/learningObjects/query`;
     let response;
     if (searchText && catalogAttributes?.showSearch === "true") {
-      updateURLParams({ snippetType: snippetType });
-
-      url = `${this.primeApiURL}/search`;
-      params["sort"] = "relevance";
-      params["query"] = searchText;
-      //TO DO check the include if needed
-      const currentLink = new URL(window.location.href);
-      params["snippetType"] =
-        currentLink.searchParams?.get("snippetType") || snippetType;
-      params["include"] = DEFAULT_SEARCH_INCLUDE;
-      requestBody["language"] = getALMConfig().useConfigLocale
-        ? getALMConfig().locale
-        : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
-      response = await RestAdapter.get({
-        url,
+      response = await this.handleSearchRequest(
+        searchText,
+        snippetType,
+        filterState,
         params,
-      });
+        requestBody,
+        user
+      );
     } else {
-      response = await RestAdapter.post({
-        url,
-        params,
-        body: JSON.stringify(requestBody),
-        method: "POST",
-        headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
-        },
-      });
+      response = await this.handleNonSearchRequest(url, params, requestBody);
     }
     const parsedResponse = JsonApiParse(response);
     if (searchText && parsedResponse.learningObjectList.length > 0) {
@@ -103,17 +86,70 @@ class ALMCustomHooks implements ICustomHooks {
       next: parsedResponse.links?.next || "",
     };
   }
+  async handleSearchRequest(
+    searchText: string,
+    snippetType: string,
+    filterState: CatalogFilterState,
+    params: QueryParams,
+    requestBody: any,
+    user: PrimeUser
+  ) {
+    updateURLParams({ snippetType: snippetType });
+
+    let url = `${this.primeApiURL}/search`;
+    params["sort"] = "relevance";
+    params["query"] = searchText;
+    params = {
+      ...params,
+      ...(await getParamsForCatalogApi(filterState)),
+    };
+
+    const currentLink = new URL(window.location.href);
+    params["snippetType"] =
+      currentLink.searchParams?.get("snippetType") || snippetType;
+    params["include"] = DEFAULT_SEARCH_INCLUDE;
+    requestBody["language"] = getALMConfig().useConfigLocale
+      ? getALMConfig().locale
+      : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
+    return await RestAdapter.get({
+      url,
+      params,
+    });
+  }
+
+  async handleNonSearchRequest(
+    url: string,
+    params: QueryParams,
+    requestBody: any
+  ) {
+    return await RestAdapter.post({
+      url,
+      params,
+      body: JSON.stringify(requestBody),
+      method: "POST",
+      headers: {
+        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+      },
+    });
+  }
+
   async loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
     url: string
   ) {
-    const response = await RestAdapter.post({
-      url,
-      method: "POST",
-    });
-
+    let response;
+    if (searchText) {
+      response = await RestAdapter.get({
+        url,
+      });
+    } else {
+      response = await RestAdapter.post({
+        url,
+        method: "POST",
+      });
+    }
     const parsedResponse = JsonApiParse(response);
 
     return {

@@ -162,6 +162,10 @@ const PrimeModuleItem: React.FC<{
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
+  const areEnforcedPrereqNotCompleted =
+    !arePrerequisiteEnforcedAndCompleted(training);
+
+  const isModuleLocked = !canPlay && !isPreworkModule;
 
   useEffect(() => {
     if (showCannotSkipDialog) {
@@ -169,7 +173,7 @@ const PrimeModuleItem: React.FC<{
         "alm.overview.cannot.skip.ordered.module",
         true
       );
-      if (!arePrerequisiteEnforcedAndCompleted(training)) {
+      if (areEnforcedPrereqNotCompleted) {
         messages = GetTranslation(
           "alm.overview.cannot.skip.prerequisite.module",
           true
@@ -331,9 +335,13 @@ const PrimeModuleItem: React.FC<{
     formatMessage,
     locale,
     showSessionTranscript,
+    isPartOfLP,
+    isParentLOEnrolled,
     isParentFlexLP,
     name,
-    enrollment
+    enrollment,
+    areEnforcedPrereqNotCompleted,
+    isModuleLocked
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -1100,7 +1108,7 @@ const PrimeModuleItem: React.FC<{
               <span className={styles.modulePassed}>
                 <CheckmarkCircle aria-hidden="true" />
               </span>
-            ) : !canPlay && !isPreworkModule ? (
+            ) : isModuleLocked ? (
               <span className={styles.moduleLocked}>
                 <LockClosed aria-hidden="true" />
               </span>
@@ -1272,9 +1280,13 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
+  isPartOfLP: boolean,
+  isParentLOEnrolled: boolean,
   isParentFlexLP: boolean,
   moduleName: string,
-  enrollment: PrimeLearningObjectInstanceEnrollment
+  enrollment: PrimeLearningObjectInstanceEnrollment,
+  areEnforcedPrereqNotCompleted: boolean,
+  isModuleLocked: boolean
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1298,25 +1310,23 @@ const getSessionsTemplate = (
   };
 
   const showVcLink = (resource: PrimeResource) => {
-    if (!resource.location) {
+    if (
+      (isPartOfLP && !isParentLOEnrolled) ||
+      (!isPartOfLP && isModuleLocked)
+    ) {
       return false;
     }
 
-    if (!resource.completionDeadline) {
-      return true;
-    }
-    if (!enrollment) {
-      return false;
-    }
-    const completionDate = new Date(resource.completionDeadline);
-    return completionDate >= new Date();
+    return enrollment ? true : false;
   };
+
+  const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
   return (
     <div className={styles.metaDataContainer}>
-      <div className={styles.metadata} data-automationid={`${moduleName}-date`}>
+      <div className={metadataClass} data-automationid={`${moduleName}-date`}>
         {getSessionMetaDataIcon(
           CALENDAR_SVG(),
           `${moduleName}-dateAndTime-icon`
@@ -1328,13 +1338,17 @@ const getSessionsTemplate = (
           >
             {GetTranslation("alm.overview.session.date.header")}
           </span>
-          <span data-automationid={`${moduleName}-dateAndTime`}>
-            {timeInfo.dateText} {timeInfo.timeText}
+          <span
+            className={styles.sessionDate}
+            data-automationid={`${moduleName}-dateAndTime`}
+          >
+            <span>{timeInfo.dateText}</span>
+            <span>{timeInfo.timeText}</span>
           </span>
         </div>
       </div>
       <div
-        className={styles.metadata}
+        className={metadataClass}
         data-automationid={`${moduleName}-duration`}
       >
         {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-duration-icon`)}
@@ -1352,7 +1366,7 @@ const getSessionsTemplate = (
       </div>
       {showSeatLimit && (
         <div
-          className={styles.metadata}
+          className={metadataClass}
           data-automationid={`${moduleName}-seat-limit`}
         >
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
@@ -1371,7 +1385,7 @@ const getSessionsTemplate = (
       )}
       {!showSeatLimit && isClassroomOrVC && (
         <div
-          className={styles.metadata}
+          className={metadataClass}
           data-automationid={`${moduleName}-seat-limit`}
         >
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
@@ -1389,7 +1403,7 @@ const getSessionsTemplate = (
         </div>
       )}
       <div
-        className={styles.metadata}
+        className={metadataClass}
         data-automationid={`${moduleName}-instructor`}
       >
         {getSessionMetaDataIcon(
@@ -1413,7 +1427,7 @@ const getSessionsTemplate = (
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>
               <div
-                className={styles.metadata}
+                className={metadataClass}
                 data-automationid={`${moduleName}-recordings`}
               >
                 {getSessionMetaDataIcon(
@@ -1461,7 +1475,7 @@ const getSessionsTemplate = (
               </div>
               {showSessionTranscript() && (
                 <div
-                  className={styles.metadata}
+                  className={metadataClass}
                   data-automationid={`${moduleName}-transcript`}
                 >
                   {getSessionMetaDataIcon(
@@ -1518,15 +1532,19 @@ const getSessionsTemplate = (
                 >
                   {GetTranslation("alm.overview.session.vc.link.header", true)}
                 </span>
-                <a
-                  className={styles.link}
-                  href={resource.location}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-automationid={`${moduleName}-url`}
-                >
-                  {GetTranslation("alm.overview.vc.url", true)}
-                </a>
+                {areEnforcedPrereqNotCompleted ? (
+                  GetTranslation("alm.overview.vc.prereq.url.disabled", true)
+                ) : (
+                  <a
+                    className={styles.link}
+                    href={resource.location}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-automationid={`${moduleName}-url`}
+                  >
+                    {GetTranslation("alm.overview.vc.url", true)}
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -1631,7 +1649,6 @@ const getTimeInfo = (
   ) {
     dateText = GetFormattedDate(dateStart, locale);
   } else {
-    // navya - date format not correct
     let startDate = GetFormattedDate(dateStart, locale);
     let endDate = GetFormattedDate(completionDeadline, locale);
     dateText = formatMessage(

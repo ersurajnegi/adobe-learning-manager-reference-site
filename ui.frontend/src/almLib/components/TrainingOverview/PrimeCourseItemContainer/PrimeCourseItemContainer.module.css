@@ -100,6 +100,10 @@ governing permissions and limitations under the License.
   border-right: 1px solid var(--prime-color-neutral-3);
 }
 
+.locked {
+  opacity: 0.5;
+}
+
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;

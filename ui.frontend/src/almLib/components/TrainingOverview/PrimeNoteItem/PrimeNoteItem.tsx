@@ -94,7 +94,6 @@ const PrimeNoteItem: React.FC<{
           className={editContent}
           value={valueOfNotes}
           onChange={(e) => setValueOfNotes(e.target.value)}
-          //navya - check number of rows to show below
           rows={5}
         ></textarea>
         <div className={controlActions}>

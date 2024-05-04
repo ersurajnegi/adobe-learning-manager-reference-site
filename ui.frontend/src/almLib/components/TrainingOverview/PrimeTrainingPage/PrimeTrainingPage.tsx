@@ -551,7 +551,6 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getUploadFileSection = () => {
-    // navya - need to check - max filename length to show
     return (
       <span
         className={styles.fileUpload}
@@ -716,11 +715,28 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getTrainingDuration = () => {
-    const duration = isFlexible ? timeDuration() : training.duration;
+    const duration = isFlexible
+      ? timeDuration()
+      : loType !== COURSE
+      ? getSubLOsDuration(training)
+      : training.duration;
+
     if (duration === 0) {
       return GetTranslation("alm.notAvailable");
     }
     return convertSecondsToTimeText(duration);
+  };
+
+  const getSubLOsDuration = (training: PrimeLearningObject) => {
+    let duration = 0;
+    for (const subLO of training.subLOs) {
+      if (subLO.loType === COURSE) {
+        duration += subLO.duration;
+      } else {
+        duration += getSubLOsDuration(subLO);
+      }
+    }
+    return duration;
   };
 
   const getFileUploadNote = (state: string) => {
@@ -962,10 +978,15 @@ const PrimeTrainingPage = (props: any) => {
 
               {prerequisiteLOs ? (
                 <h2 className={styles.trainingPrequisiteLabel}>
-                  {GetTranslation(
-                    "alm.training.overviewPrequisite.label",
-                    true
-                  )}
+                  {loType === COURSE
+                    ? GetTranslation(
+                        "alm.training.overviewPrequisite.courses.label",
+                        true
+                      )
+                    : GetTranslation(
+                        "alm.training.overviewPrequisite.label",
+                        true
+                      )}
                 </h2>
               ) : (
                 ""
@@ -999,7 +1020,7 @@ const PrimeTrainingPage = (props: any) => {
                       overview={overview}
                       richTextOverview={richTextOverview}
                       launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
+                      isPartOfLP={loType === LEARNING_PROGRAM}
                       showMandatoryLabel={showMandatoryLabel}
                       isprerequisiteLO={true}
                       isPreviewEnabled={false}

@@ -35,6 +35,7 @@
   "alm.catalog.filter.skills.level.label": "||SKILL|| Levels",
   "alm.catalog.filter.duration.label": "Duration",
   "alm.catalog.filter.price.label": "Price",
+  "alm.catalog.filter.priceRange.label": "Price Range",
   "alm.catalog.filter.cities.label": "Locations",
   "alm.catalog.card.complete.label": "Complete",
   "alm.catalog.card.skills.label": "|||SKILL|||",
@@ -865,5 +866,7 @@
   "alm.search.social.results": "{{socialLearningResultsCount}} results in ||SOCIAL|| Learning",
   "alm.search.contentMarketPlace.results": "{{contentMarketPlaceResultsCount}} |||COURSE||| in Content Marketplace",
   "alm.search.formal.results": "${formalResultsCount} results for ",
-  "alm.text.searchResults": "Search Results"
+  "alm.search.results.text": "Search Results",
+  "alm.catalog.filter.price.free": "Free",
+  "alm.catalog.filter.price.paid": "Paid"
 }

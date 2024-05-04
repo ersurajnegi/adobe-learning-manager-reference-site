@@ -229,7 +229,7 @@ class ALMCustomHooks implements ICustomHooks {
     const isMyLearning = queryParams.myLearning === "true";
 
     let maxPrice = 0;
-    if (isCommerceEnabled()) {
+    if (true) {
       try {
         const response = await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
@@ -305,8 +305,8 @@ class ALMCustomHooks implements ICustomHooks {
         ...defaultFiltersState.catalogs,
         list: catalogList,
       },
-      price: {
-        ...defaultFiltersState.price,
+      priceRange: {
+        ...defaultFiltersState.priceRange,
         maxPrice: maxPrice,
       },
       cities: {

@@ -26,6 +26,7 @@ import {
   UPDATE_SKILLLEVEL_FILTERS,
   UPDATE_DURATION_FILTERS,
   UPDATE_CATALOGS_FILTERS,
+  UPDATE_PRICE_RANGE_FILTERS,
   UPDATE_PRICE_FILTERS,
   UPDATE_SNIPPET_TYPE,
   UPDATE_SNIPPET_ON_LOAD,
@@ -135,7 +136,12 @@ export const paginateTrainings = (payload: {
   payload,
 });
 
-export const updatePriceFilter = (payload: any): AnyAction => ({
+export const updatePriceRangeFilter = (payload: any): AnyAction => ({
+  type: UPDATE_PRICE_RANGE_FILTERS,
+  payload,
+});
+
+export const updatePriceFilter = (payload: string): AnyAction => ({
   type: UPDATE_PRICE_FILTERS,
   payload,
 });

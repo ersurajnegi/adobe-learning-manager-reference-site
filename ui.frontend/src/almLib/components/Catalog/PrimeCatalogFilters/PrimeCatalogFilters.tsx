@@ -39,6 +39,7 @@ const PrimeCatalogFilters = (props: any) => {
     skillLevel,
     duration,
     catalogs,
+    priceRange,
     price,
     products,
     roles,
@@ -48,7 +49,7 @@ const PrimeCatalogFilters = (props: any) => {
     filterState,
     updateFilters,
     catalogAttributes,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     account,
     resetFilterList,
   } = props;
@@ -70,14 +71,12 @@ const PrimeCatalogFilters = (props: any) => {
   const onChangeHandler = (data: UpdateFiltersEvent) => {
     updateFilters(data);
   };
-  // const [options, setOptions] = useState();
-  // const [filteredOptions, setFilteredOptions] = useState<any>();
-  // const { searchSkills, filterState } = useFilter();
+
   const dispatch = useDispatch();
 
   const priceChangeHandler = (data: any) => {
-    updatePriceFilter({
-      filterType: "price",
+    updatePriceRangeFilter({
+      filterType: "priceRange",
       data,
     });
   };
@@ -88,93 +87,19 @@ const PrimeCatalogFilters = (props: any) => {
     skillName: (query: string) => void;
   };
 
-  // const searchInSkillOptions = async (query: string) => {
-  //   const filteredResponse = await searchSkills(query);
-  //   const filteredSkillList = filteredResponse.skillList;
-  //   const filteredSkillNames = new Set(
-  //     filteredSkillList?.map((item) => item.name)
-  //   );
-  //   const filteredOptions = skillName.list.filter((item: any) =>
-  //     filteredSkillNames.has(item.label || item.value)
-  //   );
-  //   setFilteredOptions(filteredOptions);
-  // };
-
-  // useEffect(() => {
-  //   if (filteredOptions?.length) {
-  //     renderSkillFilter(filteredOptions);
-  //   }
-  // }, [filteredOptions]);
-
-  // const optionSearchFunctionMapper = {
-  //   skillName: searchInSkillOptions,
-  //   // need to add mappings , if needed in future to search in other filters
-  // };
-
   useEffect(() => {
-    if (price) {
+    if (priceRange) {
       setTrainingPrice({
-        start: price.list[0].value,
-        end: price.list[1].value || price.maxPrice,
+        start: priceRange.list[0].value,
+        end: priceRange.list[1].value || priceRange.maxPrice,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [price?.maxPrice]);
+  }, [priceRange?.maxPrice]);
 
   if (isLoading) {
     return <ALMLoader />;
   }
-
-  const renderSkillFilter = (filteredOptions?: any) => {
-    return (
-      <>
-        {renderSearchField(true, "skillName")}
-        {renderOptions(filteredOptions ? filteredOptions : skillName)};
-      </>
-    );
-  };
-  const renderSearchField = (
-    showSearchField: boolean,
-    filterType: keyof OptionSearchFunctionMapper
-  ) => {
-    if (showSearchField) {
-      return (
-        <>
-          {/* <SearchField
-            onSubmit={(query) => {
-              optionSearchFunctionMapper[filterType](query);
-            }}
-          /> */}
-          ;
-        </>
-      );
-    }
-  };
-
-  const renderOptions = (filter: any) => {
-    {
-      const option = (item: any) => (
-        <li key={item.value}>
-          <PrimeCheckbox
-            filterType={filter.type!}
-            label={item.label}
-            checked={item.checked}
-            changeHandler={onChangeHandler}
-            isListDynamic={filter.isListDynamic}
-            data-automationid={`input-${item.label}:::selected:::${item.checked}`}
-          />
-        </li>
-      );
-
-      return (
-        <ul className={styles.listContainer}>
-          {filter?.list?.map((item: any) => {
-            return option(item);
-          })}
-        </ul>
-      );
-    }
-  };
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
     if (
@@ -184,19 +109,12 @@ const PrimeCatalogFilters = (props: any) => {
     ) {
       return "";
     }
-    // const canSearchInOptions = () => {
-    //   if (filter?.type === "skillName") {
-    //     return true;
-    //   }
-    //   //change to switch case, if adding searchable filters
-    //   return false;
-    // };
+
     return catalogAttributes[filter.type] === "true" ? (
       <div key={filter.type} className={styles.container}>
         <h3 className={styles.typeLabel} data-automationid="filtersText">
           {GetTranslation(filter?.label, true)}
         </h3>
-        {/* {renderSearchField(canSearchInOptions(), filter?.type)} */}
 
         <ul className={styles.listContainer}>
           {filter.list?.map((item: any) => (
@@ -236,8 +154,8 @@ const PrimeCatalogFilters = (props: any) => {
         value = trainingPrice.end;
       }
     } else {
-      if (value > price.maxPrice) {
-        value = price.maxPrice;
+      if (value > priceRange.maxPrice) {
+        value = priceRange.maxPrice;
       } else if (value < trainingPrice.start) {
         value = trainingPrice.start;
       }
@@ -245,7 +163,7 @@ const PrimeCatalogFilters = (props: any) => {
 
     setTrainingPrice((price) => {
       let data = { ...price, [type]: value };
-      updatePriceFilter({
+      updatePriceRangeFilter({
         filterType: "price",
         data,
       });
@@ -333,20 +251,21 @@ const PrimeCatalogFilters = (props: any) => {
         {/* learnerState Filter ends */}
 
         {/* cities Filter start */}
-        {renderFilterList(cities)}
+        {/* {renderFilterList(cities)} */}
         {/* cities Filter ends */}
 
+        {isCommerceEnabled() && renderFilterList(price)}
         {/* Price Filter start */}
         {isCommerceEnabled() &&
-        catalogAttributes["price"] === "true" &&
-        price &&
-        price.maxPrice ? (
-          <div key={"price"} className={styles.container}>
+        catalogAttributes["priceRange"] === "true" &&
+        priceRange &&
+        priceRange.maxPrice ? (
+          <div key={"priceRange"} className={styles.container}>
             <h3
               className={`${styles.typeLabel} ${styles.price}`}
-              data-automationid="priceFilterLabel"
+              data-automationid="priceRangeFilterLabel"
             >
-              {GetTranslation("alm.catalog.filter.price.label", true)}
+              {GetTranslation("alm.catalog.filter.priceRange.label", true)}
             </h3>
             <div className={styles.listContainer}>
               <RangeSlider
@@ -354,7 +273,7 @@ const PrimeCatalogFilters = (props: any) => {
                 value={trainingPrice}
                 onChange={setTrainingPrice}
                 onChangeEnd={priceChangeHandler}
-                maxValue={price && price.maxPrice}
+                maxValue={priceRange && priceRange.maxPrice}
                 showValueLabel={false}
                 width={"100%"}
                 UNSAFE_className={styles.customSlider}
@@ -368,7 +287,7 @@ const PrimeCatalogFilters = (props: any) => {
                       changeTrainingPriceHandle("start", value)
                     }
                     minValue={0}
-                    maxValue={price && price.maxPrice}
+                    maxValue={priceRange && priceRange.maxPrice}
                     width={"100%"}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "start")}
                     data-automationid={`input::startprice:::${trainingPrice.start}`}
@@ -384,7 +303,7 @@ const PrimeCatalogFilters = (props: any) => {
                       changeTrainingPriceHandle("end", value)
                     }
                     minValue={0}
-                    maxValue={price && price.maxPrice}
+                    maxValue={priceRange && priceRange.maxPrice}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "end")}
                     width={"100%"}
                     data-automationid={`input::endprice:::${trainingPrice.end}`}

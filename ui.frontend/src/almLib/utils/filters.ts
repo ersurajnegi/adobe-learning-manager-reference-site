@@ -16,7 +16,7 @@ import {
   updateLearnerStateFilter,
   updateLoFormatFilter,
   updateLoTypesFilter,
-  updatePriceFilter,
+  updatePriceRangeFilter,
   updateSkillLevelFilter,
   updateSkillNameFilter,
   updateTagsFilter,
@@ -24,6 +24,7 @@ import {
   updateProductsFilter,
   updateRolesFilter,
   updateLevelsFilter,
+  updatePriceFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getQueryParamsFromUrl } from "./global";
@@ -168,9 +169,9 @@ export const filtersDefaultState: FilterState = {
       },
     ],
   },
-  price: {
-    type: "price",
-    label: "alm.catalog.filter.duration.label",
+  priceRange: {
+    type: "priceRange",
+    label: "alm.catalog.filter.priceRange.label",
     list: [
       {
         value: 0,
@@ -180,6 +181,22 @@ export const filtersDefaultState: FilterState = {
       {
         value: 0,
         label: "",
+        checked: false,
+      },
+    ],
+  },
+  price: {
+    type: "price",
+    label: "alm.catalog.filter.price.label",
+    list: [
+      {
+        value: "free",
+        label: "alm.catalog.filter.price.free",
+        checked: false,
+      },
+      {
+        value: "paid",
+        label: "alm.catalog.filter.price.paid",
         checked: false,
       },
     ],
@@ -219,11 +236,12 @@ export const ACTION_MAP = {
   skillLevel: updateSkillLevelFilter,
   duration: updateDurationFilter,
   catalogs: updateCatalogsFilter,
-  price: updatePriceFilter,
+  priceRange: updatePriceRangeFilter,
   cities: updateCitiesFilter,
   products: updateProductsFilter,
   roles: updateRolesFilter,
   levels: updateLevelsFilter,
+  price: updatePriceFilter,
 };
 
 export interface UpdateFiltersEvent {
@@ -245,6 +263,7 @@ export interface FilterState {
   skillLevel: FilterType;
   duration: FilterType;
   price: FilterType;
+  priceRange: FilterType;
 }
 
 export const updateFilterList = (
@@ -264,7 +283,7 @@ export const updateFilterList = (
   return list || [];
 };
 
-export const updatePriceFilterList = (
+export const updatePriceRangeFilterList = (
   list: any,
   filtersFromUrl: any,
   type: string
@@ -311,10 +330,10 @@ export const getDefaultFiltersState = () => {
     "duration"
   );
 
-  filtersDefault.price.list = updatePriceFilterList(
-    filtersDefault.price.list,
+  filtersDefault.priceRange.list = updatePriceRangeFilterList(
+    filtersDefault.priceRange.list,
     filtersFromUrl,
-    "price"
+    "priceRange"
   );
   return filtersDefault;
 };

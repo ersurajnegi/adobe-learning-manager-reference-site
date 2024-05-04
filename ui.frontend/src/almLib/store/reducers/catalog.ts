@@ -23,6 +23,7 @@ import {
   UPDATE_LOFORMAT_FILTERS,
   UPDATE_LOTYPES_FILTERS,
   UPDATE_PRICE_FILTERS,
+  UPDATE_PRICE_RANGE_FILTERS,
   UPDATE_SEARCH_TEXT,
   UPDATE_SKILLLEVEL_FILTERS,
   UPDATE_SKILLNAME_FILTERS,
@@ -39,6 +40,7 @@ import {
   CLEAR_LEVELS,
   CLEAR_ALL,
 } from "../actions/catalog/actionTypes";
+import { updateURLParams } from "../../utils/global";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -97,6 +99,7 @@ export interface CatalogFilterState {
   skillLevel: string;
   catalogs: string;
   price: string;
+  priceRange: string;
   cities: string;
   products: string;
   roles: string;
@@ -329,6 +332,22 @@ const duration: Reducer<string, AnyAction> = (
   }
 };
 
+const priceRange: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_PRICE_RANGE_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.priceRange;
+    case CLEAR_ALL:
+      return "";
+    default:
+      return state || "";
+  }
+};
+
 const price: Reducer<string, AnyAction> = (
   state: string | undefined,
   action: AnyAction
@@ -427,6 +446,8 @@ const skillLevel: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.skillLevel;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -440,6 +461,8 @@ const catalogs: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.catalogs;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -455,6 +478,7 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   skillLevel,
   catalogs,
   price,
+  priceRange,
   cities,
   products,
   roles,

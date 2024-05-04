@@ -60,7 +60,7 @@ const PrimeCatalogContainer = (props: any) => {
     catalogAttributes,
     isLoading,
     hasMoreItems,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     updateSnippet,
     enrollmentHandler,
     updateLearningObject,
@@ -92,7 +92,7 @@ const PrimeCatalogContainer = (props: any) => {
 
   useEffect(() => {
     if (query) {
-      setPageHeader(GetTranslation("alm.text.searchResults"));
+      setPageHeader(GetTranslation("alm.search.results.text"));
       searchResultsHtml();
     } else {
       setPageHeader(props.heading ? props.heading : defaultCatalogHeading);
@@ -171,7 +171,7 @@ const PrimeCatalogContainer = (props: any) => {
           filterState={filterState}
           updateFilters={updateFilters}
           catalogAttributes={catalogAttributes}
-          updatePriceFilter={updatePriceFilter}
+          updatePriceRangeFilter={updatePriceRangeFilter}
           account={account}
           resetFilterList={resetFilterList}
         ></PrimeCatalogFilters>

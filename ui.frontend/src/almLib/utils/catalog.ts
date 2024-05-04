@@ -145,7 +145,14 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
       );
     }
     if (filterState.price && catalogAttributes?.price === "true") {
-      params["filter.priceRange"] = splitStringIntoArray(filterState.price);
+      params["filter.price"] = filterState.price;
+      //api fails for 2 strings in an array - checked on mobile immersive, we toggle
+      //between paid and price in the API POST body - check with public api team
+    }
+    if (filterState.priceRange && catalogAttributes?.priceRange === "true") {
+      params["filter.priceRange"] = splitStringIntoArray(
+        filterState.priceRange
+      );
     }
     if (filterState.cities && catalogAttributes?.cities === "true") {
       params["filter.cityName"] = splitStringIntoArray(filterState.cities);

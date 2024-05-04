@@ -43,7 +43,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
-  const { filters, filterState, updateFilters, updatePriceFilter } =
+  const { filters, filterState, updateFilters, updatePriceRangeFilter } =
     useFilter();
   const dispatch = useDispatch();
   const fetchTrainings = useCallback(
@@ -175,7 +175,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     isLoading,
     errorCode,
     hasMoreItems: Boolean(next),
-    updatePriceFilter,
+    updatePriceRangeFilter,
     fetchTrainings,
     authorDetails,
   };

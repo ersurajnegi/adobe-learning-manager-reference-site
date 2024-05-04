@@ -56,7 +56,7 @@ export const useCatalog = () => {
     filters,
     filterState,
     updateFilters,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     resetFilterList,
   } = useFilter();
   const dispatch = useDispatch();
@@ -237,7 +237,7 @@ export const useCatalog = () => {
     isLoading,
     errorCode,
     hasMoreItems: Boolean(next),
-    updatePriceFilter,
+    updatePriceRangeFilter,
     updateSnippet,
     resetFilterList,
     metaData,

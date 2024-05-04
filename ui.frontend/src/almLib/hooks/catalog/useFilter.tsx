@@ -79,7 +79,7 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
-  const updatePriceFilter = (data: UpdateFiltersEvent) => {
+  const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload = `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
@@ -161,7 +161,7 @@ export const useFilter = () => {
     updateFilters,
     isLoading,
     filters: computedFilters,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     setFilterState,
     searchSkills,
     resetFilterList,

@@ -84,6 +84,7 @@ class ALMCustomHooks implements ICustomHooks {
     return {
       trainings: parsedResponse.learningObjectList || [],
       next: parsedResponse.links?.next || "",
+      meta: parsedResponse.meta,
     };
   }
   async handleSearchRequest(
@@ -95,6 +96,7 @@ class ALMCustomHooks implements ICustomHooks {
     user: PrimeUser
   ) {
     updateURLParams({ snippetType: snippetType });
+    params["includeContentMarketplaceCount"] = true;
 
     let url = `${this.primeApiURL}/search`;
     params["sort"] = "relevance";

@@ -469,10 +469,10 @@ export interface PrimeLearningObjectInstance {
   enrollment: PrimeLearningObjectInstanceEnrollment;
 }
 
-export interface authorDetailsForLo{
-  authorId : string,
-  authorName : string,
-  authorType :string
+export interface authorDetailsForLo {
+  authorId: string;
+  authorName: string;
+  authorType: string;
 }
 
 export interface PrimeLearningObjectInstanceEnrollment {
@@ -1191,6 +1191,7 @@ export interface JsonApiResponse {
   minimalAccountList: PrimeMinimalAccount[];
   multipleAttempt: PrimeMultipleAttempt;
   multipleAttemptList: PrimeMultipleAttempt[];
+  meta: object;
   note: PrimeNote;
   noteList: PrimeNote[];
   poll: PrimePoll;

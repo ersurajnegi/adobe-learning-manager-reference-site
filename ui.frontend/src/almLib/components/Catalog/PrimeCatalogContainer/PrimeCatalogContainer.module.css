@@ -263,3 +263,15 @@ governing permissions and limitations under the License.
 .sortText {
   padding-top: 4px;
 }
+
+.searchQuery {
+  font-weight: var(--prime-font-weight-700);
+}
+
+.clearSearch {
+  cursor: pointer;
+  border: 0px;
+  background-color: transparent;
+  padding: 0px;
+  margin-left: 10px;
+}

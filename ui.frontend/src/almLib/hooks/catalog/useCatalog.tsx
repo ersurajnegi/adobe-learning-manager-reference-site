@@ -49,6 +49,7 @@ export const useCatalog = () => {
   const { isLoading, errorCode } = state;
   const { sort, next } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
+  const [metaData, setMetaData] = useState({} as any);
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
   const {
@@ -91,10 +92,13 @@ export const useCatalog = () => {
         query
       );
       dispatch(loadTrainings(response));
+      const meta = response?.meta || {};
+      setMetaData(meta);
       setState({ isLoading: false, errorCode: "" });
     } catch (error: any) {
       dispatch(loadTrainings([] as PrimeLearningObject[]));
       setState({ isLoading: false, errorCode: error.status });
+      setMetaData({});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -236,5 +240,6 @@ export const useCatalog = () => {
     updatePriceFilter,
     updateSnippet,
     resetFilterList,
+    metaData,
   };
 };

@@ -20,6 +20,7 @@ import {
   getALMAttribute,
   getALMConfig,
   getItemFromStorage,
+  getQueryParamsFromUrl,
   setItemToStorage,
 } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
@@ -98,6 +99,14 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
   const params: any = {};
   const catalogAttributes = getALMAttribute("catalogAttributes");
 
+  const queryParams = getQueryParamsFromUrl();
+  let isMyLearning = false;
+  if (queryParams.myLearning === "true") {
+    isMyLearning = true;
+  }
+  if (isMyLearning === true) {
+    params["filter.learnerState"] = ["enrolled", "completed", "started"];
+  }
   if (catalogAttributes?.showFilters === "true") {
     if (catalogAttributes?.loTypes === "true") {
       params["filter.loTypes"] = splitStringIntoArray(filterState.loTypes);
@@ -113,16 +122,22 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
       filterState.learnerState &&
       catalogAttributes?.learnerState === "true"
     ) {
-      params["filter.learnerState"] = splitStringIntoArray(filterState.learnerState);
+      params["filter.learnerState"] = splitStringIntoArray(
+        filterState.learnerState
+      );
     }
     if (filterState.loFormat && catalogAttributes?.loFormat === "true") {
       params["filter.loFormat"] = splitStringIntoArray(filterState.loFormat);
     }
     if (filterState.duration && catalogAttributes?.duration === "true") {
-      params["filter.duration.range"] = splitStringIntoArray(filterState.duration);
+      params["filter.duration.range"] = splitStringIntoArray(
+        filterState.duration
+      );
     }
     if (filterState.skillLevel && catalogAttributes?.skillLevel === "true") {
-      params["filter.skill.level"] = splitStringIntoArray(filterState.skillLevel);
+      params["filter.skill.level"] = splitStringIntoArray(
+        filterState.skillLevel
+      );
     }
     if (filterState.catalogs && catalogAttributes?.catalogs === "true") {
       params["filter.catalogIds"] = await getCatalogParamsForAPI(
@@ -158,10 +173,16 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   } = filterState;
   let filters: any = {
     terms: {
-      loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
+      loSkillLevels: skillLevel
+        ? splitStringIntoArray(filterState.skillLevel)
+        : null,
       loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
-      deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
+      deliveryType: loFormat
+        ? splitStringIntoArray(filterState.loFormat)
+        : null,
+      loSkillNames: skillName
+        ? splitStringIntoArray(filterState.skillName)
+        : null,
       tags: tagName ? splitStringIntoArray(filterState.tagName) : null,
       catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
       cities: cities ? splitStringIntoArray(cities) : null,
@@ -213,7 +234,9 @@ export function getIndividualFiltersForCommerce(
     }
   });
 
-  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState]);
+  const loTypes = splitStringIntoArray(
+    filterState[type as keyof CatalogFilterState]
+  );
   let value: any[] = [];
   loTypes.forEach((element) => {
     if (optionsMap[element]) {
@@ -230,6 +253,9 @@ export function sortList(list: Array<any>, paramName: string) {
   );
 }
 
-export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
+export function splitStringIntoArray(
+  input: string,
+  delimiter = ","
+): Array<string> {
   return input.split(delimiter);
 }

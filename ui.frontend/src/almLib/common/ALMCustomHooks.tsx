@@ -224,6 +224,7 @@ class ALMCustomHooks implements ICustomHooks {
   async getFilters() {
     const config = getALMConfig();
     const queryParams = getQueryParamsFromUrl();
+    const isMyLearning = queryParams.myLearning === "true";
 
     let maxPrice = 0;
     if (isCommerceEnabled()) {
@@ -282,6 +283,12 @@ class ALMCustomHooks implements ICustomHooks {
     }));
     catalogList = updateFilterList(catalogList, queryParams, "catalogs");
     const defaultFiltersState = getDefaultFiltersState();
+    if (isMyLearning) {
+      defaultFiltersState.learnerState.list =
+        defaultFiltersState?.learnerState?.list?.filter(
+          (item) => item.value !== "notenrolled"
+        );
+    }
     return {
       ...defaultFiltersState,
       skillName: {

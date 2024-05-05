@@ -85,6 +85,7 @@ const PrimeCourseItemContainer: React.FC<{
   parentHasEnforcedPrerequisites: boolean;
   courseInstanceMapping: any;
   showUnselectedLOs: boolean;
+  isTrainingLocked: boolean;
 }> = (props) => {
   const {
     training,
@@ -108,6 +109,7 @@ const PrimeCourseItemContainer: React.FC<{
     parentHasEnforcedPrerequisites,
     courseInstanceMapping,
     showUnselectedLOs,
+    isTrainingLocked,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -133,13 +135,6 @@ const PrimeCourseItemContainer: React.FC<{
   const enrolledInstanceId = enrolledTrainingInstance
     ? enrolledTrainingInstance.id
     : null;
-
-  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
-  const hasEnforcedPrerequisites =
-    parentHasEnforcedPrerequisites ||
-    (primaryEnrollment &&
-      primaryEnrollment.progressPercent === 0 &&
-      !arePrerequisiteEnforcedAndCompleted(training));
 
   useEffect(() => {
     const selectedInstanceDetails = getCourseInstanceMapping(
@@ -377,7 +372,11 @@ const PrimeCourseItemContainer: React.FC<{
 
   const getInstancesDropdownContainer = () => {
     return (
-      <div className={styles.instanceSelectContainer}>
+      <div
+        className={`${styles.instanceSelectContainer} ${
+          isTrainingLocked ? styles.locked : ``
+        }`}
+      >
         <div className={styles.instanceSelectDropdown}>
           <span
             className={styles.instanceLabel}
@@ -408,6 +407,16 @@ const PrimeCourseItemContainer: React.FC<{
     return {};
   };
 
+  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
+  const hasEnforcedPrerequisites =
+    parentHasEnforcedPrerequisites ||
+    (training.enrollment?.progressPercent === 0 &&
+      !arePrerequisiteEnforcedAndCompleted(training));
+
+  const isTrainingDisabled =
+    isTrainingLocked ||
+    (hasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED);
+
   return (
     <>
       {(Object.keys(selectedCourses).indexOf(trainingId) === -1 ||
@@ -426,7 +435,8 @@ const PrimeCourseItemContainer: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
-            parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+            isTrainingLocked={isTrainingLocked}
           />
           {isParentFlexLP && (
             <>
@@ -488,7 +498,8 @@ const PrimeCourseItemContainer: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+              parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              isTrainingLocked={isTrainingDisabled}
             />
           ) : null}
         </li>

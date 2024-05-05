@@ -413,6 +413,7 @@ export interface PrimeLearningObject {
   tags: string[];
   type: string;
   unenrollmentAllowed: boolean;
+  authorDetails?: authorDetailsForLo[];
   whoShouldTake?: string[];
   uniqueId: string;
   catalogLabels: PrimeCatalogLables[];
@@ -463,6 +464,12 @@ export interface PrimeLearningObjectInstance {
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
   enrollment: PrimeLearningObjectInstanceEnrollment;
+}
+
+export interface authorDetailsForLo{
+  authorId : string,
+  authorName : string,
+  authorType :string
 }
 
 export interface PrimeLearningObjectInstanceEnrollment {

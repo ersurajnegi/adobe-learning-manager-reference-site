@@ -1,7 +1,18 @@
 import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "./constants";
-import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
+import {
+  PrimeThemeData,
+  PrimeTheme,
+  PrimeThemeColors,
+  getALMConfig,
+} from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
-import { CARD_HEIGHT, CARD_WIDTH, CATALOG_CARD_HEIGHT, CardProperties, IThemeData } from "./widgets/common";
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  CATALOG_CARD_HEIGHT,
+  CardProperties,
+  IThemeData,
+} from "./widgets/common";
 import { GetTrimmedValues } from "./widgets/utils";
 
 export const defaultTheme = [
@@ -94,52 +105,49 @@ export const themesMap: { [key: string]: Array<string> } = {
   ],
 };
 
-
-
-
 let theme: PrimeTheme;
 const primeThemesMap: { [key: string]: PrimeThemeColors } = {
   Autumn: {
-    backgroundColor: '#454545',
-    color: '#c7c7c7',
-    subtleText: '#8f8f8f',
-    textAreaBorder: '#787878',
-    textAreaBackground: '#161616',
+    backgroundColor: "#454545",
+    color: "#c7c7c7",
+    subtleText: "#8f8f8f",
+    textAreaBorder: "#787878",
+    textAreaBackground: "#161616",
   },
   Carnival: {
-    backgroundColor: '#f5f5f5',
-    color: '#4a4a4a',
-    subtleText: '#939393',
-    textAreaBorder: '#bcbcbc',
-    textAreaBackground: '#fff',
+    backgroundColor: "#f5f5f5",
+    color: "#4a4a4a",
+    subtleText: "#939393",
+    textAreaBorder: "#bcbcbc",
+    textAreaBackground: "#fff",
   },
-  'Prime Default': {
-    backgroundColor: '#292929',
-    color: '#bfbfbf',
-    subtleText: '#7f7f7f',
-    textAreaBorder: '#565656',
-    textAreaBackground: '#161616',
+  "Prime Default": {
+    backgroundColor: "#292929",
+    color: "#bfbfbf",
+    subtleText: "#7f7f7f",
+    textAreaBorder: "#565656",
+    textAreaBackground: "#161616",
   },
   Pebbles: {
-    backgroundColor: '#454545',
-    color: '#c7c7c7',
-    subtleText: '#8f8f8f',
-    textAreaBorder: '#787878',
-    textAreaBackground: '#161616',
+    backgroundColor: "#454545",
+    color: "#c7c7c7",
+    subtleText: "#8f8f8f",
+    textAreaBorder: "#787878",
+    textAreaBackground: "#161616",
   },
-  'Winter Sky': {
-    backgroundColor: '#f5f5f5',
-    color: '#4A4A4A',
-    subtleText: '#939393',
-    textAreaBorder: '#bcbcbc',
-    textAreaBackground: '#fff',
+  "Winter Sky": {
+    backgroundColor: "#f5f5f5",
+    color: "#4A4A4A",
+    subtleText: "#939393",
+    textAreaBorder: "#bcbcbc",
+    textAreaBackground: "#fff",
   },
   Vivid: {
-    backgroundColor: '#232323',
-    color: '#ECECEC',
-    subtleText: '#ECECEC',
-    textAreaBorder: '#707070',
-    textAreaBackground: '#161616',
+    backgroundColor: "#232323",
+    color: "#ECECEC",
+    subtleText: "#ECECEC",
+    textAreaBorder: "#707070",
+    textAreaBackground: "#161616",
   },
 };
 export function InitThemeData(
@@ -191,12 +199,10 @@ export function InitThemeData(
     brandColor: themeData.brandColor,
   };
   if (configThemeData?.homePageBackgroundColor) {
-    theme["homePageBackgroundColor"] =
-      configThemeData?.homePageBackgroundColor;
+    theme["homePageBackgroundColor"] = configThemeData?.homePageBackgroundColor;
   }
   if (configThemeData?.homePageBackgroundImage) {
-    theme["homePageBackgroundImage"] =
-      configThemeData?.homePageBackgroundImage;
+    theme["homePageBackgroundImage"] = configThemeData?.homePageBackgroundImage;
   }
   if (configThemeData?.fonts) {
     theme["fonts"] = configThemeData?.fonts;
@@ -256,7 +262,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
 export function InitFromPrimeTheme() {
   theme = getALMConfig().themeData;
   if (theme.themeOverrides.globalCssText) {
-    AddStyleToHead(theme.themeOverrides.globalCssText, 'global');
+    AddStyleToHead(theme.themeOverrides.globalCssText, "global");
   }
   let fontNames = theme.themeOverrides.fontNames;
   if (fontNames) {
@@ -266,14 +272,15 @@ export function InitFromPrimeTheme() {
       fontNames = fontNames[0];
     }
   }
-  theme.themeOverrides.fontNames = fontNames || 'adobe-clean';
-  theme.themeOverrides.componentCssText = theme.themeOverrides.componentCssText || {};
+  theme.themeOverrides.fontNames = fontNames || "adobe-clean";
+  theme.themeOverrides.componentCssText =
+    theme.themeOverrides.componentCssText || {};
 }
 
 function GetCardProperties(): CardProperties {
   if (theme && theme.themeOverrides.cardLayout) {
     const cardLayout = theme.themeOverrides.cardLayout;
-    if (cardLayout.cardLayoutName == 'compact') {
+    if (cardLayout.cardLayoutName == "compact") {
       return {
         height: 110,
         showActionElement: false,
@@ -295,12 +302,17 @@ export const getTileImageIndex = (id: string) => {
 };
 
 export function GetTileImageFromId(id: string): string {
-  return `https://cpcontents.adobe.com/public/images/default_card_icons/${getTileImageIndex(id).toString()}.svg`;
+  return `https://cpcontents.adobe.com/public/images/default_card_icons/${getTileImageIndex(
+    id
+  ).toString()}.svg`;
 }
 
-export function AddStyleToHead(styleContent: string | undefined, styleId: string) {
+export function AddStyleToHead(
+  styleContent: string | undefined,
+  styleId: string
+) {
   if (styleContent) {
-    const styleEl = document.createElement('style');
+    const styleEl = document.createElement("style");
     styleEl.textContent = styleContent;
     styleEl.id = styleId;
     document.head.appendChild(styleEl);
@@ -322,15 +334,6 @@ export function AddStyleSheetToHead(
 
 
 export function GetTileColor(id: string): string {
-
-  // navya - need to check
-
-  // const cardLayout = GetCustomCardLayout();
-  // if (cardLayout && cardLayout.cardPrimaryColor) {
-  //     return cardLayout.cardPrimaryColor;
-  // }
-  // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
-
   return GetTileColorFromIndex(getTileImageIndex(id));
 }
 

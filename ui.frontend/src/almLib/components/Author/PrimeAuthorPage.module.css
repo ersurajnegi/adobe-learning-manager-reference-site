@@ -24,10 +24,10 @@
   padding-bottom: 16px;
 }
 .avatar {
-  vertical-align: middle;
-  box-sizing: inherit;
-  width: 110px;
+  display: inline-block;
   height: 110px;
+  width: 110px;
+  vertical-align: top;
   border-radius: 50%;
 }
 

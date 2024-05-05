@@ -157,6 +157,23 @@ export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
     if (filterState.cities && catalogAttributes?.cities === "true") {
       params["filter.cityName"] = splitStringIntoArray(filterState.cities);
     }
+    if (filterState.products && catalogAttributes?.products === "true") {
+      params["filter.products"] = splitStringIntoArray(filterState.products);
+    }
+    if (filterState.roles && catalogAttributes?.roles === "true") {
+      params["filter.roles"] = splitStringIntoArray(filterState.roles);
+    }
+    if (filterState.levels && catalogAttributes?.levels === "true") {
+      params["filter.levels"] = splitStringIntoArray(filterState.levels);
+    }
+    if (
+      filterState.announcedGroups &&
+      catalogAttributes?.announcedGroups === "true"
+    ) {
+      params["filter.announcedGroups"] = splitStringIntoArray(
+        filterState.announcedGroups
+      );
+    }
   }
   params["filter.ignoreEnhancedLP"] = false;
   return params;

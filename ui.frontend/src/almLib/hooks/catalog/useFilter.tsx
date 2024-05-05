@@ -132,30 +132,6 @@ export const useFilter = () => {
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
 
-  const SKILL_SEARCH_PAGE_LIMIT = 10;
-  const searchSkills = useCallback(
-    async (query: string) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
-      const params: QueryParams = {
-        "page[limit]": SKILL_SEARCH_PAGE_LIMIT,
-        autoCompleteMode: true,
-        sort: "relevance",
-        "filter.loTypes": "skill",
-        matchType: "phrase",
-        persistSearchHistory: true,
-        highlightResults: false,
-      };
-      params.query = query;
-      let response: any = await RestAdapter.get({
-        url: `${baseApiUrl}/search`,
-        params: params,
-      });
-      const parsedResponse = JsonApiParse(response);
-      return parsedResponse;
-    },
-    [dispatch]
-  );
-
   return {
     filterState,
     updateFilters,
@@ -163,7 +139,6 @@ export const useFilter = () => {
     filters: computedFilters,
     updatePriceRangeFilter,
     setFilterState,
-    searchSkills,
     resetFilterList,
   };
 };

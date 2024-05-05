@@ -313,7 +313,7 @@ const PrimeCatalogContainer = (props: any) => {
               {!hideSearchInput && searchContainerHTML}
             </div>
 
-            <div className={styles.catalogDescriptionContainer}>
+            <div className={styles.descriptionContainer}>
               <div
                 className={styles.catalogDescription}
                 tabIndex={0}

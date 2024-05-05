@@ -212,3 +212,20 @@ export const LO_TYPES = {
   COURSE: "course",
   JOB_AID: "jobAid",
 };
+
+export const FILTER = {
+  ROLES: "roles",
+  LEVELS: "levels",
+  PRODUCTS: "products",
+  ANNOUNCEMENT_GROUPS: "announcementGroups",
+  SKILL_NAME: "skillName",
+  TAG_NAME: "tagName",
+  CITIES: "cities",
+  CATALOGS: "catalogs",
+  ANNOUNCED_GROUPS: "announcedGroups",
+};
+
+export const PRODUCT = "product";
+export const ROLE = "role";
+export const LEVEL = "level";
+export const NOT_ENROLLED = "notenrolled";

@@ -1009,7 +1009,7 @@ const CalendarWidget = (props: any) => {
             tabIndex={0}
             aria-label={GetTranslation("cw.aria.label.pre.month")}
             onClick={() => generatePreviousMonth(true)}
-            id={styles.previousMonth}
+            className={styles.previousMonth}
             data-automationid="calendar-previous-month"
           >
             <div className={styles.leftArrow}></div>
@@ -1095,7 +1095,6 @@ const CalendarWidget = (props: any) => {
               className={styles.loLink}
               aria-label={GetTranslation("cw.aria.label.pre.month")}
               onClick={() => handleSessionsListBack()}
-              id={styles.previousMonth}
               data-automationid="calendar-previous-month"
             >
               <div className={styles.leftArrow}></div>

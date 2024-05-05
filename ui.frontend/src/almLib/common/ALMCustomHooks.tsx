@@ -22,7 +22,15 @@ import {
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
-import { ALM_LEARNER_ADD_TO_SEARCH, ENGLISH_LOCALE } from "../utils/constants";
+import {
+  ALM_LEARNER_ADD_TO_SEARCH,
+  ENGLISH_LOCALE,
+  FILTER,
+  LEVEL,
+  NOT_ENROLLED,
+  PRODUCT,
+  ROLE,
+} from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
@@ -63,13 +71,12 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
     const requestBody = await getParamsForCatalogApi(filterState);
-    let params: QueryParams = {};
+    const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
     params["enforcedFields[learningObject]"] = includeParams;
     params["include"] = DEFUALT_LO_INCLUDE;
 
-    let url = `${this.primeApiURL}/learningObjects/query`;
     let response;
     if (searchText && catalogAttributes?.showSearch === "true") {
       response = await this.handleSearchRequest(
@@ -81,7 +88,7 @@ class ALMCustomHooks implements ICustomHooks {
         user
       );
     } else {
-      response = await this.handleNonSearchRequest(url, params, requestBody);
+      response = await this.handleNonSearchRequest(params, requestBody);
     }
     const parsedResponse = JsonApiParse(response);
     if (searchText && parsedResponse.learningObjectList.length > 0) {
@@ -104,7 +111,7 @@ class ALMCustomHooks implements ICustomHooks {
     updateURLParams({ snippetType: snippetType });
     params["includeContentMarketplaceCount"] = true;
 
-    let url = `${this.primeApiURL}/search`;
+    const url = `${this.primeApiURL}search`;
     params["sort"] = "relevance";
     params["query"] = searchText;
     params = {
@@ -116,20 +123,18 @@ class ALMCustomHooks implements ICustomHooks {
     params["snippetType"] =
       currentLink.searchParams?.get("snippetType") || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
+    const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale
-      ? getALMConfig().locale
-      : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
+      ? configLocale
+      : user.contentLocale || configLocale || ENGLISH_LOCALE;
     return await RestAdapter.get({
       url,
       params,
     });
   }
 
-  async handleNonSearchRequest(
-    url: string,
-    params: QueryParams,
-    requestBody: any
-  ) {
+  async handleNonSearchRequest(params: QueryParams, requestBody: any) {
+    const url = `${this.primeApiURL}learningObjects/query`;
     return await RestAdapter.post({
       url,
       params,
@@ -246,41 +251,44 @@ class ALMCustomHooks implements ICustomHooks {
         console.error(e);
       }
     }
-
+    const dataEndpoint = `${config.primeApiURL}data`;
     const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] =
       await Promise.all([
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.skillName=true`,
+          url: `${dataEndpoint}?filter.skillName=true`,
         }),
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.tagName=true`,
+          url: `${dataEndpoint}?filter.tagName=true`,
         }),
         getOrUpdateCatalogFilters(),
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.cityName=true`,
+          url: `${dataEndpoint}?filter.cityName=true`,
         }),
       ]);
     const response = await getALMUser();
     const user = response?.user;
     const userId = user?.id;
-    const account = response?.user?.account;
+    const account = user?.account;
     const prlCriteria = account?.prlCriteria;
+
     const announcedGroupsPromise = await RestAdapter.get({
       url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
     });
 
+    async function fetchRecommendationData(recommendationCriteria: string) {
+      return await RestAdapter.get({
+        url: `${dataEndpoint}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
+      });
+    }
+
     let productsPromise;
     if (prlCriteria?.products?.enabled) {
-      productsPromise = await RestAdapter.get({
-        url: `${config.primeApiURL}/data?filter.recommendationCriteria=product&filter.showAllRecommendationCriteria=true`,
-      });
+      productsPromise = fetchRecommendationData(PRODUCT);
     }
 
     let rolesPromise;
     if (prlCriteria?.roles?.enabled) {
-      rolesPromise = await RestAdapter.get({
-        url: `${config.primeApiURL}data?filter.recommendationCriteria=role&filter.showAllRecommendationCriteria=true`,
-      });
+      rolesPromise = fetchRecommendationData(ROLE);
     }
 
     let levelsPromise;
@@ -288,9 +296,7 @@ class ALMCustomHooks implements ICustomHooks {
       prlCriteria?.roles?.levelsEnabled ||
       prlCriteria?.products?.levelsEnabled
     ) {
-      levelsPromise = await RestAdapter.get({
-        url: `${config.primeApiURL}data?filter.recommendationCriteria=level&filter.showAllRecommendationCriteria=true`,
-      });
+      levelsPromise = fetchRecommendationData(LEVEL);
     }
 
     const roles = rolesPromise ? JsonApiParse(rolesPromise)?.data?.names : null;
@@ -299,7 +305,7 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    rolesList = updateFilterList(rolesList, queryParams, "roles");
+    rolesList = updateFilterList(rolesList, queryParams, FILTER.ROLES);
 
     const levels = levelsPromise
       ? JsonApiParse(levelsPromise)?.data?.names
@@ -309,7 +315,7 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    levelsList = updateFilterList(levelsList, queryParams, "levels");
+    levelsList = updateFilterList(levelsList, queryParams, FILTER.LEVELS);
 
     const products = productsPromise
       ? JsonApiParse(productsPromise)?.data?.names
@@ -319,7 +325,7 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    productsList = updateFilterList(productsList, queryParams, "products");
+    productsList = updateFilterList(productsList, queryParams, FILTER.PRODUCTS);
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
       : null;
@@ -334,7 +340,7 @@ class ALMCustomHooks implements ICustomHooks {
     announcedGroupsList = updateFilterList(
       announcedGroupsList,
       queryParams,
-      "announcementGroups"
+      FILTER.ANNOUNCED_GROUPS
     );
 
     const skills = JsonApiParse(skillsPromise)?.data?.names;
@@ -343,7 +349,7 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    skillsList = updateFilterList(skillsList, queryParams, "skillName");
+    skillsList = updateFilterList(skillsList, queryParams, FILTER.SKILL_NAME);
 
     const tags = JsonApiParse(tagsPromise)?.data?.names;
     let tagsList = tags?.map((item: string) => ({
@@ -351,7 +357,7 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    tagsList = updateFilterList(tagsList, queryParams, "tagName");
+    tagsList = updateFilterList(tagsList, queryParams, FILTER.TAG_NAME);
 
     const cities = JsonApiParse(citiesPromise)?.data?.names;
     let citiesList = cities?.map((item: string) => ({
@@ -359,19 +365,19 @@ class ALMCustomHooks implements ICustomHooks {
       label: item,
       checked: false,
     }));
-    citiesList = updateFilterList(citiesList, queryParams, "cities");
+    citiesList = updateFilterList(citiesList, queryParams, FILTER.CITIES);
 
     let catalogList = catalogPromise?.map((item: any) => ({
       value: item.name,
       label: item.name,
       checked: false,
     }));
-    catalogList = updateFilterList(catalogList, queryParams, "catalogs");
+    catalogList = updateFilterList(catalogList, queryParams, FILTER.CATALOGS);
     const defaultFiltersState = getDefaultFiltersState();
     if (isMyLearning) {
       defaultFiltersState.learnerState.list =
-        defaultFiltersState?.learnerState?.list?.filter(
-          (item) => item.value !== "notenrolled"
+        defaultFiltersState.learnerState.list?.filter(
+          (item) => item.value !== NOT_ENROLLED
         );
     }
     return {

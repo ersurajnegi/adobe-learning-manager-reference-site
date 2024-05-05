@@ -178,3 +178,5 @@ export const UPDATE_ENROLLMENT_ACTION = "updateEnrollment";
 export const PENDING_APPROVAL_ACTION = "pendingApproval";
 export const PENDING_ACCEPTANCE_ACTION = "pendingAcceptance";
 export const ADD_TO_CART_ACTION = "addToCart";
+export const EXTERNAL_FONT_FACE = "externalFontFace";
+export const STYLE_SHEET = "stylesheet";

@@ -261,7 +261,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           <span
             className={styles.previewable}
             tabIndex={0}
-            data-automationId={`${name}-preview`}
+            data-automationid={`${name}-preview`}
             onClick={previewHandler}
           >
             {formatMessage({

@@ -1462,10 +1462,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [isEnrolled, loType, subLOs]);
 
   const renderResources = (training: PrimeLearningObject) => {
-    return training?.supplementaryResources?.map((item) => {
+    return training?.supplementaryResources?.map((item, index) => {
       if (enrollment) {
         return (
-          <div className={styles.loResources} data-automationid={item.name}>
+          <div
+            className={styles.loResources}
+            data-automationid={item.name}
+            key={index}
+          >
             <a
               href={item.location}
               download

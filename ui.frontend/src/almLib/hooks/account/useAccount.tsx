@@ -24,13 +24,21 @@ import { getALMAccount } from "../../utils/global";
 
 export const useAccount = () => {
   const [account, setAccount] = useState({} as PrimeAccount);
-  const getAccount = async () => {
-    const accountInfo = await getALMAccount();
-    setAccount(accountInfo);
-  };
 
   useEffect(() => {
+    let isMounted = true; // flag to track whether the component is mounted
+
+    const getAccount = async () => {
+      const accountInfo = await getALMAccount();
+      if (isMounted) {
+        setAccount(accountInfo);
+      }
+    };
+
     getAccount();
+    return () => {
+      isMounted = false; // cleanup function to avoid memory leaks
+    };
   }, []);
 
   return {

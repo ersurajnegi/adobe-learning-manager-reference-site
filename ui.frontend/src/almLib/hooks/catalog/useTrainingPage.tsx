@@ -78,11 +78,17 @@ export const useTrainingPage = (
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
     isPreviewEnabled: false,
+    isFlexLPValidationEnabled: false,
     isLoading: true,
     errorCode: "",
   });
-  const { trainingInstance, isPreviewEnabled, isLoading, errorCode } =
-    currentState;
+  const {
+    trainingInstance,
+    isPreviewEnabled,
+    isFlexLPValidationEnabled,
+    isLoading,
+    errorCode,
+  } = currentState;
   const [instanceSummary, setInstanceSummary] = useState(
     {} as PrimeLoInstanceSummary
   );
@@ -169,6 +175,8 @@ export const useTrainingPage = (
           setCurrentState({
             trainingInstance,
             isPreviewEnabled: account.enableModulePreview || false,
+            isFlexLPValidationEnabled:
+              account.flexLPValidationsEnabled || false,
             isLoading: false,
             errorCode: "",
           });
@@ -178,6 +186,7 @@ export const useTrainingPage = (
         setCurrentState({
           trainingInstance: {} as PrimeLearningObjectInstance,
           isPreviewEnabled: false,
+          isFlexLPValidationEnabled: false,
           isLoading: false,
           errorCode: error.status,
         });
@@ -861,6 +870,7 @@ export const useTrainingPage = (
     instanceBadge,
     instanceSummary,
     isPreviewEnabled,
+    isFlexLPValidationEnabled,
     enrollmentHandler,
     launchPlayerHandler,
     updateEnrollmentHandler,

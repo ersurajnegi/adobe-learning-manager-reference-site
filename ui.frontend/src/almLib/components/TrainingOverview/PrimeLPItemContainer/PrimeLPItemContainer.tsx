@@ -35,6 +35,7 @@ const PrimeLPItemContainer: React.FC<{
   isParentLOEnrolled: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
+  isFlexLPValidationEnabled: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
@@ -73,6 +74,7 @@ const PrimeLPItemContainer: React.FC<{
     isPartOfLP = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
+    isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
     parentLoName,
@@ -153,6 +155,7 @@ const PrimeLPItemContainer: React.FC<{
                   launchPlayerHandler={launchPlayerHandler}
                   isPartOfLP={isPartOfLP}
                   isPreviewEnabled={isPreviewEnabled}
+                  isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={training.enrollment ? true : false}
                   parentLoName={parentLoName}

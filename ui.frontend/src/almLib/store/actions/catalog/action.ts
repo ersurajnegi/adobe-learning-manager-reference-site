@@ -35,6 +35,7 @@ import {
   UPDATE_PRODUCTS_FILTERS,
   UPDATE_ROLES_FILTERS,
   UPDATE_LEVELS_FILTERS,
+  UPDATE_ANNOUNCED_GROUPS_FILTERS,
   CLEAR_LEVELS,
   UPDATE_SORT,
   CLEAR_ALL,
@@ -92,6 +93,11 @@ export const updateRolesFilter = (payload: string): AnyAction => ({
 
 export const updateLevelsFilter = (payload: string): AnyAction => ({
   type: UPDATE_LEVELS_FILTERS,
+  payload,
+});
+
+export const updateAnnouncedGroupsFilter = (payload: string): AnyAction => ({
+  type: UPDATE_ANNOUNCED_GROUPS_FILTERS,
   payload,
 });
 

@@ -44,6 +44,7 @@ const PrimeCatalogFilters = (props: any) => {
     products,
     roles,
     levels,
+    announcedGroups,
   } = props.filterState;
   const {
     filterState,
@@ -254,7 +255,10 @@ const PrimeCatalogFilters = (props: any) => {
         {/* {renderFilterList(cities)} */}
         {/* cities Filter ends */}
 
+        {renderFilterList(announcedGroups)}
+
         {isCommerceEnabled() && renderFilterList(price)}
+
         {/* Price Filter start */}
         {isCommerceEnabled() &&
         catalogAttributes["priceRange"] === "true" &&

@@ -25,6 +25,7 @@ import {
   updateRolesFilter,
   updateLevelsFilter,
   updatePriceFilter,
+  updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getQueryParamsFromUrl } from "./global";
@@ -113,6 +114,30 @@ export const filtersDefaultState: FilterState = {
   skillName: {
     type: "skillName",
     label: "alm.catalog.filter.skills.label",
+    list: [],
+    isListDynamic: true,
+  },
+  products: {
+    type: "products",
+    label: "alm.catalog.filter.products.label",
+    list: [],
+    isListDynamic: true,
+  },
+  roles: {
+    type: "roles",
+    label: "alm.catalog.filter.roles.label",
+    list: [],
+    isListDynamic: true,
+  },
+  levels: {
+    type: "levels",
+    label: "alm.catalog.filter.levels.label",
+    list: [],
+    isListDynamic: true,
+  },
+  announcedGroups: {
+    type: "announcedGroups",
+    label: "alm.catalog.filter.announcedGroups.label",
     list: [],
     isListDynamic: true,
   },
@@ -242,6 +267,7 @@ export const ACTION_MAP = {
   roles: updateRolesFilter,
   levels: updateLevelsFilter,
   price: updatePriceFilter,
+  announcedGroups: updateAnnouncedGroupsFilter,
 };
 
 export interface UpdateFiltersEvent {
@@ -264,6 +290,10 @@ export interface FilterState {
   duration: FilterType;
   price: FilterType;
   priceRange: FilterType;
+  products: FilterType;
+  roles: FilterType;
+  levels: FilterType;
+  announcedGroups: FilterType;
 }
 
 export const updateFilterList = (

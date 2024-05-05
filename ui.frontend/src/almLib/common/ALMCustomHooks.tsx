@@ -9,7 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge } from "..";
+import {
+  MaxPrice,
+  PrimeLearningObject,
+  PrimeUser,
+  PrimeUserBadge,
+  PrimeUserGroup,
+} from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
@@ -229,7 +235,7 @@ class ALMCustomHooks implements ICustomHooks {
     const isMyLearning = queryParams.myLearning === "true";
 
     let maxPrice = 0;
-    if (true) {
+    if (isCommerceEnabled()) {
       try {
         const response = await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
@@ -254,6 +260,83 @@ class ALMCustomHooks implements ICustomHooks {
           url: `${config.primeApiURL}data?filter.cityName=true`,
         }),
       ]);
+    const response = await getALMUser();
+    const user = response?.user;
+    const userId = user?.id;
+    const account = response?.user?.account;
+    const prlCriteria = account?.prlCriteria;
+    const announcedGroupsPromise = await RestAdapter.get({
+      url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+    });
+
+    let productsPromise;
+    if (prlCriteria?.products?.enabled) {
+      productsPromise = await RestAdapter.get({
+        url: `${config.primeApiURL}/data?filter.recommendationCriteria=product&filter.showAllRecommendationCriteria=true`,
+      });
+    }
+
+    let rolesPromise;
+    if (prlCriteria?.roles?.enabled) {
+      rolesPromise = await RestAdapter.get({
+        url: `${config.primeApiURL}data?filter.recommendationCriteria=role&filter.showAllRecommendationCriteria=true`,
+      });
+    }
+
+    let levelsPromise;
+    if (
+      prlCriteria?.roles?.levelsEnabled ||
+      prlCriteria?.products?.levelsEnabled
+    ) {
+      levelsPromise = await RestAdapter.get({
+        url: `${config.primeApiURL}data?filter.recommendationCriteria=level&filter.showAllRecommendationCriteria=true`,
+      });
+    }
+
+    const roles = rolesPromise ? JsonApiParse(rolesPromise)?.data?.names : null;
+    let rolesList = roles?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    rolesList = updateFilterList(rolesList, queryParams, "roles");
+
+    const levels = levelsPromise
+      ? JsonApiParse(levelsPromise)?.data?.names
+      : null;
+    let levelsList = levels?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    levelsList = updateFilterList(levelsList, queryParams, "levels");
+
+    const products = productsPromise
+      ? JsonApiParse(productsPromise)?.data?.names
+      : null;
+    let productsList = products?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    productsList = updateFilterList(productsList, queryParams, "products");
+    let announcedGroups: any = announcedGroupsPromise
+      ? JsonApiParse(announcedGroupsPromise)?.userGroupList
+      : null;
+    announcedGroups = announcedGroups.map((group: PrimeUserGroup) => {
+      return group.name;
+    });
+    let announcedGroupsList = announcedGroups?.map((item: string) => ({
+      value: item,
+      label: item,
+      checked: false,
+    }));
+    announcedGroupsList = updateFilterList(
+      announcedGroupsList,
+      queryParams,
+      "announcementGroups"
+    );
+
     const skills = JsonApiParse(skillsPromise)?.data?.names;
     let skillsList = skills?.map((item: string) => ({
       value: item,
@@ -312,6 +395,28 @@ class ALMCustomHooks implements ICustomHooks {
       cities: {
         ...defaultFiltersState.cities,
         list: citiesList,
+      },
+      ...(products && {
+        products: {
+          ...defaultFiltersState.products,
+          list: productsList,
+        },
+      }),
+      ...(roles && {
+        roles: {
+          ...defaultFiltersState.roles,
+          list: rolesList,
+        },
+      }),
+      ...(levels && {
+        levels: {
+          ...defaultFiltersState.levels,
+          list: levelsList,
+        },
+      }),
+      announcedGroups: {
+        ...defaultFiltersState.announcedGroups,
+        list: announcedGroupsList,
       },
     };
     // return { skillsList, tagsList, catalogList };

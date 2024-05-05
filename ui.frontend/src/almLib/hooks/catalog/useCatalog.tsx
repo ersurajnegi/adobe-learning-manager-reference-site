@@ -163,6 +163,7 @@ export const useCatalog = () => {
       filters.products,
       filters.roles,
       filters.levels,
+      filters.announcedGroups,
       query,
       sort,
     ]

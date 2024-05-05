@@ -37,6 +37,7 @@ import {
   UPDATE_ROLES_FILTERS,
   UPDATE_LEVELS_FILTERS,
   UPDATE_SORT,
+  UPDATE_ANNOUNCED_GROUPS_FILTERS,
   CLEAR_LEVELS,
   CLEAR_ALL,
 } from "../actions/catalog/actionTypes";
@@ -104,6 +105,7 @@ export interface CatalogFilterState {
   products: string;
   roles: string;
   levels: string;
+  announcedGroups: string;
 }
 
 export interface CatalogState {
@@ -262,6 +264,22 @@ const levels: Reducer<string, AnyAction> = (
     case CLEAR_ALL:
     case CLEAR_LEVELS:
       // eslint-disable-next-line no-case-declarations
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const announcedGroups: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_ANNOUNCED_GROUPS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.announcedGroups;
+    case CLEAR_ALL:
       return "";
     default:
       return state || "";
@@ -483,6 +501,7 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   products,
   roles,
   levels,
+  announcedGroups,
 });
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({

@@ -1,3 +1,4 @@
+import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "./constants";
 import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig, getALMObject } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import { CARD_HEIGHT, CARD_WIDTH, CATALOG_CARD_HEIGHT, CardProperties, IThemeData } from "./widgets/common";
@@ -245,7 +246,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable("--prime-background", background);
   }
   if (fonts) {
-    AddStyleToHead(fonts.fontFace, "global");
+    AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);
   }
   setCssVariable(
     "--prime-font-family",
@@ -306,6 +307,18 @@ export function AddStyleToHead(styleContent: string | undefined, styleId: string
   }
 }
 
+export function AddStyleSheetToHead(
+  styleContent: string | undefined,
+  styleId: string
+) {
+  if (styleContent && !document.getElementById(styleId)) {
+    const linkElement = document.createElement("link");
+    linkElement.rel = STYLE_SHEET;
+    linkElement.id = styleId;
+    linkElement.href = styleContent;
+    document.head.appendChild(linkElement);
+  }
+}
 
 
 export function GetTileColor(id: string): string {

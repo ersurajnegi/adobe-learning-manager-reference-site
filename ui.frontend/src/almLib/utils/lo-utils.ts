@@ -1,4 +1,8 @@
-import { JsonApiResponse, PrimeLearningObject } from "../models";
+import {
+  JsonApiResponse,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+} from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
@@ -107,4 +111,13 @@ export const canAddSnippet = (
       break;
   }
   return addSnippet;
+export const getInstanceSummary = async (
+  trainingInstance: PrimeLearningObjectInstance
+) => {
+  return await APIServiceInstance.getTrainingInstanceSummary(
+    trainingInstance.learningObject.id,
+    trainingInstance.id
+  )
+    .then((response) => response?.loInstanceSummary)
+    .catch((error) => console.log(error));
 };

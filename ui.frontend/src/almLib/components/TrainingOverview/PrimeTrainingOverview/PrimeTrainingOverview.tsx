@@ -32,6 +32,7 @@ const PrimeTrainingOverview: React.FC<{
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
+  isFlexLPValidationEnabled?: boolean;
   updateFileSubmissionUrl: Function;
   parentLO: PrimeLearningObject;
   parentLoName: string;
@@ -71,6 +72,7 @@ const PrimeTrainingOverview: React.FC<{
     isPartOfLP = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
+    isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLO,
@@ -129,6 +131,7 @@ const PrimeTrainingOverview: React.FC<{
                 isPartOfLP={isPartOfLP}
                 showMandatoryLabel={showMandatoryLabel}
                 isPreviewEnabled={isPreviewEnabled}
+                isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 parentLoName={parentLoName}
@@ -166,6 +169,7 @@ const PrimeTrainingOverview: React.FC<{
               isPartOfLP={isPartOfLP}
               showMandatoryLabel={showMandatoryLabel}
               isPreviewEnabled={isPreviewEnabled}
+              isFlexLPValidationEnabled={isFlexLPValidationEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               parentLoName={parentLoName}

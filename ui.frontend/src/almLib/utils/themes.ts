@@ -1,3 +1,4 @@
+import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "./constants";
 import {
   PrimeThemeData,
   PrimeTheme,
@@ -251,7 +252,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable("--prime-background", background);
   }
   if (fonts) {
-    AddStyleToHead(fonts.fontFace, "global");
+    AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);
   }
   setCssVariable(
     "--prime-font-family",
@@ -317,6 +318,20 @@ export function AddStyleToHead(
     document.head.appendChild(styleEl);
   }
 }
+
+export function AddStyleSheetToHead(
+  styleContent: string | undefined,
+  styleId: string
+) {
+  if (styleContent && !document.getElementById(styleId)) {
+    const linkElement = document.createElement("link");
+    linkElement.rel = STYLE_SHEET;
+    linkElement.id = styleId;
+    linkElement.href = styleContent;
+    document.head.appendChild(linkElement);
+  }
+}
+
 
 export function GetTileColor(id: string): string {
   return GetTileColorFromIndex(getTileImageIndex(id));

@@ -229,3 +229,5 @@ export const PRODUCT = "product";
 export const ROLE = "role";
 export const LEVEL = "level";
 export const NOT_ENROLLED = "notenrolled";
+export const EXTERNAL_FONT_FACE = "externalFontFace";
+export const STYLE_SHEET = "stylesheet";

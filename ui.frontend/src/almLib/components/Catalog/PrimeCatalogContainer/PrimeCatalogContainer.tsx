@@ -74,10 +74,10 @@ const PrimeCatalogContainer = (props: any) => {
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
 
-  const setInitialView = () => {
+  const getInitialView = () => {
     return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
   };
-  const [view, setView] = useState(setInitialView());
+  const [view, setView] = useState(getInitialView());
 
   const defaultCatalogHeading = useMemo(() => {
     const catalogHeader = GetTranslation("alm.catalog.header", true);
@@ -93,7 +93,6 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     if (query) {
       setPageHeader(GetTranslation("alm.search.results.text"));
-      searchResultsHtml();
     } else {
       setPageHeader(props.heading ? props.heading : defaultCatalogHeading);
     }
@@ -102,8 +101,9 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
-      setUser(response?.user || ({} as PrimeUser));
-      setAccount(response?.user?.account || ({} as PrimeAccount));
+      const user = response?.user;
+      setUser(user || ({} as PrimeUser));
+      setAccount(user?.account || ({} as PrimeAccount));
     })();
   }, []);
 
@@ -218,7 +218,7 @@ const PrimeCatalogContainer = (props: any) => {
     </div>
   );
 
-  const handleOptionSelected = (selectedOptionId: string) => {
+  const handleSelectedOption = (selectedOptionId: string) => {
     dispatch(updateSortOrder(selectedOptionId));
     updateURLParams({ sort: selectedOptionId });
   };
@@ -231,16 +231,16 @@ const PrimeCatalogContainer = (props: any) => {
     return (
       <ALMCustomPicker
         options={sortOptions.availableSortOptions}
-        onOptionSelected={handleOptionSelected}
-        defaultSelectedOptionId={sortOptions?.defaultOption}
+        onOptionSelected={handleSelectedOption}
+        defaultSelectedOptionId={sortOptions.defaultOption}
       ></ALMCustomPicker>
     );
   };
 
-  const searchResultsHtml = () => (
+  const renderSearchResultsDescription = () => (
     <>
       <span>
-        {formalResultsCount !== undefined && (
+        {formalResultsCount >= 0 && (
           <span>
             {GetTranslationsReplaced(
               "alm.search.formal.results",
@@ -287,7 +287,6 @@ const PrimeCatalogContainer = (props: any) => {
       <button
         className={styles.clearSearch}
         onClick={resetSearch}
-        tabIndex={0}
         data-automationid="closeSearch"
       >
         {CLOSE_SVG()}
@@ -323,7 +322,7 @@ const PrimeCatalogContainer = (props: any) => {
                   ? props.description != null
                     ? props.description
                     : defaultCatalogDescription
-                  : searchResultsHtml()}
+                  : renderSearchResultsDescription()}
               </div>
               <div className={styles.sortAndChangeLayoutContainer}>
                 <div className={styles.sortText}>

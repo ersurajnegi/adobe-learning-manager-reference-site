@@ -118,14 +118,12 @@ const PrimeTrainingList: React.FC<{
         snippetTranslations[snippetType as keyof SnippetTranslations],
         true
       );
-      let addSnippet = canAddSnippet(snippetType, training);
-      // Conditions not show snippets
-
-      const htmlWithClass = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
+      const addSnippet = canAddSnippet(snippetType, training);
+      const snippetHtml = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
       return addSnippet ? (
         <div className={styles.snippetContainer}>
           {snippetName}:{" "}
-          <div dangerouslySetInnerHTML={{ __html: htmlWithClass }} />
+          <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
         </div>
       ) : (
         ""

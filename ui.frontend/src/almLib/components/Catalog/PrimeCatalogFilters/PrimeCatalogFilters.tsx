@@ -277,7 +277,7 @@ const PrimeCatalogFilters = (props: any) => {
                 value={trainingPrice}
                 onChange={setTrainingPrice}
                 onChangeEnd={priceChangeHandler}
-                maxValue={priceRange && priceRange.maxPrice}
+                maxValue={priceRange.maxPrice}
                 showValueLabel={false}
                 width={"100%"}
                 UNSAFE_className={styles.customSlider}
@@ -291,7 +291,7 @@ const PrimeCatalogFilters = (props: any) => {
                       changeTrainingPriceHandle("start", value)
                     }
                     minValue={0}
-                    maxValue={priceRange && priceRange.maxPrice}
+                    maxValue={priceRange.maxPrice}
                     width={"100%"}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "start")}
                     data-automationid={`input::startprice:::${trainingPrice.start}`}
@@ -307,7 +307,7 @@ const PrimeCatalogFilters = (props: any) => {
                       changeTrainingPriceHandle("end", value)
                     }
                     minValue={0}
-                    maxValue={priceRange && priceRange.maxPrice}
+                    maxValue={priceRange.maxPrice}
                     onKeyUp={(event) => inputEnterKeyHandler(event, "end")}
                     width={"100%"}
                     data-automationid={`input::endprice:::${trainingPrice.end}`}

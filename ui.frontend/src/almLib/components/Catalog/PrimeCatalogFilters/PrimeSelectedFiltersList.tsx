@@ -87,8 +87,6 @@ const PrimeSelectedFiltersList = (props: any) => {
           <button
             className={styles.removeFilterButton}
             onClick={() => removeFilter(filter)}
-            tabIndex={0}
-            role="button"
             aria-label={filter.labelToShow}
             data-automationid={`removeFilter${filter.labelToShow}`}
           >
@@ -96,7 +94,7 @@ const PrimeSelectedFiltersList = (props: any) => {
           </button>
         </div>
       ))}
-      {selectedFilters.length > 5 ? (
+      {selectedFilters.length > maxVisibleFilters ? (
         <button
           className={styles.showFiltersButton}
           onClick={() => toggleShowAll()}

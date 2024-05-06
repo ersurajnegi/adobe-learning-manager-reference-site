@@ -68,8 +68,8 @@ const PrimeTrainingsContainer: React.FC<{
   account: PrimeAccount;
   view: string;
   enrollmentHandler: (
-    loId: any,
-    instanceId: any
+    loId: string,
+    instanceId: string
   ) => Promise<PrimeLearningObjectInstanceEnrollment>;
   updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
 }> = ({

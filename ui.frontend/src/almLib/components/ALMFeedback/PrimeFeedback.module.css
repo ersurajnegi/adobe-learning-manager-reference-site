@@ -1,9 +1,4 @@
 .feedback_overlay {
-  -webkit-box-shadow: 0;
-  -moz-box-shadow: 0;
-  -ms-box-shadow: 0;
-  -o-box-shadow: 0;
-  box-shadow: 0;
   background-color: rgba(0, 0, 0, 0.4);
   display: block;
   height: 100%;
@@ -29,10 +24,6 @@
   top: 56px;
   color: var(--prime-color-popup-color);
   border-color: var(--prime-color-popup-color);
-  -webkit-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-  -moz-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-  -ms-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-  -o-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   background: var(--prime-color-popup-background);
   border: 0 solid var(--prime-color-neutral-3);

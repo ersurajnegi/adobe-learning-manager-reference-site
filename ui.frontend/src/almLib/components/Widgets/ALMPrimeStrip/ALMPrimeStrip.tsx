@@ -139,6 +139,7 @@ const ALMPrimeStrip: React.FC<{
   const [launchFeedback, setLaunchFeedback] = useState(false);
   const [feedbackTrainingId, setFeedbackTrainingId] = useState<string>("");
   const [trainingInstanceId, setTrainingInstanceId] = useState<string>("");
+  const [playerTimeStamp, setPlayerTimeStamp] = useState(0);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     fetchMore();
@@ -875,6 +876,7 @@ const ALMPrimeStrip: React.FC<{
   ) => {
     setFeedbackTrainingId(trainingId);
     setTrainingInstanceId(trainingInstanceId);
+    setPlayerTimeStamp(playerLaunchTimeStamp);
     setLaunchFeedback(true);
   };
   const handleLoNameClick = (
@@ -896,7 +898,7 @@ const ALMPrimeStrip: React.FC<{
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
-          playerLaunchTimeStamp={0}
+          playerLaunchTimeStamp={playerTimeStamp}
         />
       )}
       <section

@@ -167,13 +167,23 @@ export class ObjectWrapper {
     }
   }
   public get(attr: string) {
-    if (attr === "id") return this.id_lxpv;
-    if (attr === "type") return this.type_lxpv;
-    if (attr === "__storedataobj") return this.dataObject;
-    if (attr === "_transient") return this.dataObject._transient;
+    if (attr === "id") {
+      return this.id_lxpv;
+    }
+    if (attr === "type") {
+      return this.type_lxpv;
+    }
+    if (attr === "__storedataobj") {
+      return this.dataObject;
+    }
+    if (attr === "_transient") {
+      return this.dataObject._transient;
+    }
 
     if (this.dataObject === undefined) return;
-    if (attr === "snippets") return this.dataObject.snippets;
+    if (attr === "snippets") {
+      return this.dataObject.snippets;
+    }
     let retval;
     if (this.dataObject.hasOwnProperty("attributes")) {
       //check in attributes

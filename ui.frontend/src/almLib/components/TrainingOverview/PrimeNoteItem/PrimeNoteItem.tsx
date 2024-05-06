@@ -87,7 +87,7 @@ const PrimeNoteItem: React.FC<{
     return (
       <div
         className={noteWithoutMarker}
-        data-automationid={`${markerText}-content`}
+        data-automationid={`${valueOfNotes}-content`}
       >
         <textarea
           id="noteEditor"
@@ -100,7 +100,7 @@ const PrimeNoteItem: React.FC<{
           <button
             className={styles.actionButton}
             onClick={deleteNoteHandler}
-            data-automationid={`${markerText}-delete-button`}
+            data-automationid={`${valueOfNotes}-delete-button`}
           >
             {GetTranslation("alm.text.delete")}
           </button>
@@ -109,7 +109,7 @@ const PrimeNoteItem: React.FC<{
             onClick={
               valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler
             }
-            data-automationid={`${markerText}-update-button`}
+            data-automationid={`${valueOfNotes}-update-button`}
           >
             {GetTranslation("alm.text.done")}
           </button>
@@ -185,7 +185,7 @@ const PrimeNoteItem: React.FC<{
         title={GetTranslation("alm.text.clickToEdit")}
         className={noteTextClass}
         onClick={editNotesHandler}
-        data-automationid={`${markerText}-content`}
+        data-automationid={`${valueOfNotes}-content`}
       >
         {valueOfNotes}
       </div>

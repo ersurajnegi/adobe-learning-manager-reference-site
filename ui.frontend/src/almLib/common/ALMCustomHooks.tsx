@@ -282,20 +282,19 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     let productsPromise;
-    if (prlCriteria?.products?.enabled) {
+    const prlProducts = prlCriteria?.products;
+    const prlRoles = prlCriteria?.roles;
+    if (prlProducts?.enabled) {
       productsPromise = fetchRecommendationData(PRODUCT);
     }
 
     let rolesPromise;
-    if (prlCriteria?.roles?.enabled) {
+    if (prlRoles?.enabled) {
       rolesPromise = fetchRecommendationData(ROLE);
     }
 
     let levelsPromise;
-    if (
-      prlCriteria?.roles?.levelsEnabled ||
-      prlCriteria?.products?.levelsEnabled
-    ) {
+    if (prlRoles?.levelsEnabled || prlProducts?.levelsEnabled) {
       levelsPromise = fetchRecommendationData(LEVEL);
     }
 

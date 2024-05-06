@@ -46,6 +46,8 @@ const VIDEO = "VIDEO";
 const MIN_HEIGHT = 187;
 const MAX_HEIGHT = 360;
 const speed = 5000;
+const LEFT = "left";
+const RIGHT = "right";
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements } = useMasthead();
@@ -104,7 +106,7 @@ const ALMMasthead = (props: any) => {
     const announcementsRes = await getAnnouncements();
     const parsedResponse = JsonApiParse(announcementsRes);
     const announcements = parsedResponse.adminAnnouncementList || [];
-    let mastHeads = [];
+    const mastHeads = [];
     for (let i = 0; i < announcements.length; i++) {
       let actionUrl = announcements[i].actionUrl;
       if (actionUrl && !IsAnyUrl(actionUrl)) {
@@ -287,7 +289,7 @@ const ALMMasthead = (props: any) => {
     const currIndex = -translate / 100;
     if (index === currIndex) {
       return;
-    } else if (direction === "right") {
+    } else if (direction === RIGHT) {
       translate = translate === 0 ? (numElements - 1) * -100 : translate + 100;
     } else {
       translate =
@@ -475,9 +477,9 @@ const ALMMasthead = (props: any) => {
         let direction = "";
         const key = e.which || e.keyCode || 0;
         if (key === 39) {
-          direction = "left";
+          direction = LEFT;
         } else if (key === 37) {
-          direction = "right";
+          direction = RIGHT;
         }
         showTablist();
         if (direction) {
@@ -597,14 +599,14 @@ const ALMMasthead = (props: any) => {
   };
 
   const renderArrowButton = (direction: "left" | "right"): JSX.Element => {
-    const id = direction === "left" ? "rotateLeft" : "rotateRight";
+    const id = direction === LEFT ? "rotateLeft" : "rotateRight";
     const disabled =
-      direction === "left" ? leftArrowDisabled : rightArrowDisabled;
+      direction === LEFT ? leftArrowDisabled : rightArrowDisabled;
     const tabIndex = disabled ? -1 : 0;
-    const onClick = () => swipe(direction === "left" ? "right" : "left");
+    const onClick = () => swipe(direction === LEFT ? RIGHT : LEFT);
     const ariaLabelId =
-      direction === "left" ? "alm.text.previousSlide" : "alm.text.nextSlide";
-    const icon = direction === "left" ? <ChevronLeft /> : <ChevronRight />;
+      direction === LEFT ? "alm.text.previousSlide" : "alm.text.nextSlide";
+    const icon = direction === LEFT ? <ChevronLeft /> : <ChevronRight />;
 
     return (
       <button
@@ -682,11 +684,9 @@ const ALMMasthead = (props: any) => {
                           "?"
                         )[0];
                     }
+                    return getMastHeadImage(imageName, contentUrl, id);
                   }
-
-                  return mastHead.contentType === IMAGE
-                    ? getMastHeadImage(imageName, contentUrl, id)
-                    : getMastHeadVideo(mastHead, id);
+                  return getMastHeadVideo(mastHead, id);
                 })}
               </ul>
               <div className={styles.primeMastheadDots}>
@@ -716,8 +716,8 @@ const ALMMasthead = (props: any) => {
                   </div>
                   <div className={styles.primeMastheadNavIcons}>
                     <div className={styles.primeMastheadIconsContainer}>
-                      {renderArrowButton("left")}
-                      {renderArrowButton("right")}
+                      {renderArrowButton(LEFT)}
+                      {renderArrowButton(RIGHT)}
                     </div>
                   </div>
                 </div>

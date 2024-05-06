@@ -52,6 +52,7 @@ const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements } = useMasthead();
   let mastHeads = props.mastHeads;
+  type DIRECTION = typeof LEFT | typeof RIGHT;
   // const MIN_WIDTH = 300;
 
   let translate = 0;
@@ -598,7 +599,7 @@ const ALMMasthead = (props: any) => {
     );
   };
 
-  const renderArrowButton = (direction: "left" | "right"): JSX.Element => {
+  const renderArrowButton = (direction: DIRECTION): JSX.Element => {
     const id = direction === LEFT ? "rotateLeft" : "rotateRight";
     const disabled =
       direction === LEFT ? leftArrowDisabled : rightArrowDisabled;

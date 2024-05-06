@@ -148,27 +148,21 @@ const PrimeCatalogFilters = (props: any) => {
       changeTrainingPriceHandle(type, value);
     }
   };
-  const changeTrainingPriceHandle = (type: string, value: any) => {
-    value = parseInt(value || 0);
-
+  const changeTrainingPriceHandle = (type: string, value: number | string) => {
+    let parsedValue = parseInt((value as string) || "0");
     if (type === START) {
-      if (value < 0) {
-        value = 0;
-      } else if (value > trainingPrice.end) {
-        value = trainingPrice.end;
-      }
+      parsedValue = Math.max(0, Math.min(parsedValue, trainingPrice.end));
     } else {
-      if (value > priceRange.maxPrice) {
-        value = priceRange.maxPrice;
-      } else if (value < trainingPrice.start) {
-        value = trainingPrice.start;
-      }
+      parsedValue = Math.min(
+        priceRange.maxPrice,
+        Math.max(parsedValue, trainingPrice.start)
+      );
     }
 
     setTrainingPrice((price) => {
-      let data = { ...price, [type]: value };
+      let data = { ...price, [type]: parsedValue };
       updatePriceRangeFilter({
-        filterType: "price",
+        filterType: PRICE_RANGE,
         data,
       });
       return data;
@@ -276,7 +270,7 @@ const PrimeCatalogFilters = (props: any) => {
             </h3>
             <div className={styles.listContainer}>
               <RangeSlider
-                label="Range"
+                label={GetTranslation("alm.catalog.filter.priceRange.label")}
                 value={trainingPrice}
                 onChange={setTrainingPrice}
                 onChangeEnd={priceChangeHandler}

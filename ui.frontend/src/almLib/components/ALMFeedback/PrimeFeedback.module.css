@@ -112,12 +112,6 @@
   content: " ";
   display: table;
 }
-.feedback_leftAligned {
-  float: left;
-}
-.feedback_rightAligned {
-  float: right;
-}
 .feedback_l1_radio_button_container {
   margin-right: 24px;
 }
@@ -186,7 +180,6 @@ input.feedback_input_radio:checked + label.feedback_radio {
   background: none;
   border: 0;
   color: inherit;
-  cursor: pointer;
   font-size: var(--prime-font-size-22);
   font-weight: bold;
   height: 30px;

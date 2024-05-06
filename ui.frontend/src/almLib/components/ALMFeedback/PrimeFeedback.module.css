@@ -193,7 +193,6 @@ input.feedback_input_radio:checked + label.feedback_radio {
   line-height: 30px;
   margin: 0;
   margin-right: -10px;
-  opacity: 1;
   padding: 0;
   text-align: center;
   text-shadow: none;
@@ -260,10 +259,6 @@ input.feedback_input_radio:checked + label.feedback_radio {
   background-color: #dff0d8;
   border-color: #d6e9c6;
   color: #3c763d;
-}
-.feedback_hidden {
-  display: none !important;
-  visibility: hidden !important;
 }
 .feedback_alert_danger {
   background-color: #f2dede;

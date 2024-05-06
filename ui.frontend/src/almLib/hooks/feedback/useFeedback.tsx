@@ -62,7 +62,7 @@ export const useFeedback = (widget?: Widget) => {
       "content-type": "application/vnd.api+json;charset=UTF-8",
     };
     try {
-      const response = await RestAdapter.ajax({
+      const response = await RestAdapter.post({
         url: `${baseApiUrl}/enrollments/${enrollment?.id}/l1Feedback`,
         method: "POST",
         body: JSON.stringify(requestBody),

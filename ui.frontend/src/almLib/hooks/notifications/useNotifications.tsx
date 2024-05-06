@@ -212,7 +212,7 @@ export const useNotifications = () => {
     setIsLoading(true);
 
     const response = await RestAdapter.get({
-      url: `${config.primeApiURL}//announcements/${id}`,
+      url: `${config.primeApiURL}/announcements/${id}`,
     });
     const parsedResponse = JsonApiParse(response)?.adminAnnouncement;
 
@@ -236,7 +236,7 @@ export const useNotifications = () => {
     retryCount = 0
   ) => {
     try {
-      await RestAdapter.ajax({
+      await RestAdapter.patch({
         url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
         method: "PATCH",
         body: JSON.stringify(requestBody),

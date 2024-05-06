@@ -1,8 +1,4 @@
 .modalDialogOverlay {
-  -webkit-box-shadow: 0;
-  -moz-box-shadow: 0;
-  -ms-box-shadow: 0;
-  -o-box-shadow: 0;
   box-shadow: 0;
   background-color: rgba(0, 0, 0, 0.4);
   display: block;
@@ -106,7 +102,6 @@
   font-size: 20px;
 }
 .modalCloseButton {
-  opacity: 1;
   cursor: pointer;
   float: right;
   background-size: 120%;
@@ -119,7 +114,6 @@
   line-height: 30px;
   margin: 0;
   margin-right: -10px;
-  opacity: 1;
   padding: 0;
   text-align: center;
   text-shadow: none;
@@ -133,7 +127,7 @@
   display: block;
 }
 .modalPrimaryButton {
-  color: #fff;
+  color: var(--prime-color-white);
   background: var(--prime-color-primary);
   font-size: 14px;
   border: 1px solid transparent;
@@ -154,26 +148,6 @@
   -ms-user-select: none;
   user-select: none;
   overflow: visible;
-}
-.feedback_alert {
-  padding: 15px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  margin-bottom: 20px;
-}
-.feedback_alert_success {
-  background-color: #dff0d8;
-  border-color: #d6e9c6;
-  color: #3c763d;
-}
-.feedback_hidden {
-  display: none !important;
-  visibility: hidden !important;
-}
-.feedback_alert_danger {
-  background-color: #f2dede;
-  border-color: #ebccd1;
-  color: #a94442;
 }
 @media screen and (max-width: 760px) {
   .modalDialog {

@@ -27,7 +27,6 @@ const AlmModalDialog: React.FC<{
     <div
       className={`${styles.modalDialogOverlay} ${styles.modalFadeIn}`}
       tabIndex={-1}
-      style={{ display: "block" }}
     >
       <div className={styles.modalDialog}>
         <div className={styles.modalDialogContent}>

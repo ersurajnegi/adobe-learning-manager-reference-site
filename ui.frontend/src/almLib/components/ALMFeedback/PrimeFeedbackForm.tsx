@@ -21,15 +21,19 @@ const PrimeFeedbackForm: React.FC<{
   isMandatory,
 }) => {
   const { locale } = useIntl();
+  const fiveHundred = 500;
+  const questionValue = (
+    questionItem: PrimeFeedbackQuestion,
+    locale: string
+  ) => {
+    return questionItem?.localizedMetadata.find((text) => text.locale == locale)
+      ?.name;
+  };
   const getQuestionText = useCallback(
     (questionItem: PrimeFeedbackQuestion) => {
-      let questionText = questionItem?.localizedMetadata.find(
-        (text) => text.locale == locale
-      )?.name;
+      let questionText = questionValue(questionItem, locale);
       if (!questionText) {
-        questionText = questionItem?.localizedMetadata.find(
-          (text) => text.locale == "en-US"
-        )?.name;
+        questionText = questionValue(questionItem, "en-US");
       }
       return questionText;
     },
@@ -102,14 +106,14 @@ const PrimeFeedbackForm: React.FC<{
     const id = eventTarget?.id;
     const textAreaElement = document.getElementById(id) as HTMLTextAreaElement;
     if (!textAreaElement) return;
-    const len = Math.min(textAreaElement.value.length, 500);
+    const len = Math.min(textAreaElement.value.length, fiveHundred);
     const divElement = document.getElementById(
       `${id}-charCount`
     ) as HTMLDivElement;
     if (divElement) {
       divElement.innerText = GetTranslationReplaced(
         "text.numCharsLeft",
-        (500 - len).toString()
+        (fiveHundred - len).toString()
       );
     }
   };
@@ -120,7 +124,7 @@ const PrimeFeedbackForm: React.FC<{
           id={questionItem.questionId}
           data-automationid={questionItem.questionId}
           className={styles.feedback_textArea}
-          maxLength={500}
+          maxLength={fiveHundred}
           onKeyUp={countChar}
         ></textarea>
         <div
@@ -128,7 +132,7 @@ const PrimeFeedbackForm: React.FC<{
           id={`${questionItem.questionId}-charCount`}
           data-automationid={`${questionItem.questionId}-charCount`}
         >
-          {GetTranslationReplaced("text.numCharsLeft", "500")}
+          {GetTranslationReplaced("text.numCharsLeft", fiveHundred.toString())}
         </div>
       </div>
     );

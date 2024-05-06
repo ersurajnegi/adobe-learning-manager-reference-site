@@ -62,20 +62,27 @@ const PrimeFeedbackDialog: React.FC<{
   });
   const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] =
     useState(false);
-  const [feedbackSubmittionFailed, setFeedbackSubmittionFailed] =
+  const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] =
     useState(false);
   const isLp = training.loType === LEARNING_PROGRAM;
-  const feedbackSubmitTimmer = 2000;
-
+  const feedbackSubmitTimer = 2000;
+  const isMandatoryAnswerErrorText = GetTranslation(
+    "text.mandatory.question.error"
+  );
+  const l1FeedbackSubmittedSuccessMessage = GetTranslation(
+    "succMsg.L1Feedback.submitted"
+  );
+  const feedbackNotSubmittedErrorMessage = GetTranslation("errMsg.L1feedback");
   const connectedCallback = () => {
-    const newEnrolledInstance = training.enrollment.loInstance;
-    const enrollment = newEnrolledInstance.enrollment
-      ? newEnrolledInstance.enrollment
-      : training.enrollment;
-    setEnrolledInstance(newEnrolledInstance);
+    const trainingEnrollment = training.enrollment;
+    const enrolledInstance = trainingEnrollment.loInstance;
+    const enrollment = enrolledInstance.enrollment
+      ? enrolledInstance.enrollment
+      : trainingEnrollment;
+    setEnrolledInstance(enrolledInstance);
     setEnrollment(enrollment);
-    newEnrolledInstance &&
-      launchL1Feedback(training, newEnrolledInstance.l1FeedbackInfo);
+    enrolledInstance &&
+      launchL1Feedback(training, enrolledInstance.l1FeedbackInfo);
   };
 
   useEffect(() => {
@@ -234,15 +241,15 @@ const PrimeFeedbackDialog: React.FC<{
       updateNotificationFunction();
       setTimeout(() => {
         closeFeedbackPopUp();
-      }, feedbackSubmitTimmer);
+      }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
       if (errorInfo === "Feedback for the LO is already given.") {
         updateNotificationFunction();
-        setFeedbackSubmittionFailed(true);
+        setFeedbackSubmissionFailed(true);
         setTimeout(() => {
           closeFeedbackPopUp();
-        }, feedbackSubmitTimmer);
+        }, feedbackSubmitTimer);
       }
     }
   };
@@ -258,7 +265,7 @@ const PrimeFeedbackDialog: React.FC<{
             className={styles.feedback_close}
             onClick={closeFeedbackPopUp}
           >
-            <img src={CrossIcon} alt="Close" />
+            <img src={CrossIcon} alt={GetTranslation("text.close")} />
           </button>
           <div>
             {isLp
@@ -300,10 +307,10 @@ const PrimeFeedbackDialog: React.FC<{
                   role="alert"
                   id="l1-fb-error-msg"
                   aria-live="assertive"
-                  aria-label={GetTranslation("text.mandatory.question.error")}
+                  aria-label={isMandatoryAnswerErrorText}
                   className={styles.feedback_errorMsg_label}
                 >
-                  {GetTranslation("text.mandatory.question.error")}
+                  {isMandatoryAnswerErrorText}
                 </label>
               </span>
             </div>
@@ -317,24 +324,22 @@ const PrimeFeedbackDialog: React.FC<{
             data-automationid="l1-fb-status-success"
             role="alert"
             aria-live="assertive"
-            aria-label={GetTranslation("succMsg.L1Feedback.submitted")}
+            aria-label={l1FeedbackSubmittedSuccessMessage}
             className={` ${styles.feedback_alert} ${styles.feedback_alert_success}   `}
           >
-            <p aria-hidden="true">
-              {GetTranslation("succMsg.L1Feedback.submitted")}
-            </p>
+            <p aria-hidden="true">{l1FeedbackSubmittedSuccessMessage}</p>
           </div>
         )}
-        {feedbackSubmittionFailed && (
+        {feedbackSubmissionFailed && (
           <div
             id="l1-fb-status-error"
             data-automationId="l1-fb-status-error"
             role="alert"
             aria-live="assertive"
-            aria-label={GetTranslation("errMsg.L1feedback")}
+            aria-label={feedbackNotSubmittedErrorMessage}
             className={`${styles.feedback_alert} ${styles.feedback_alert_danger} `}
           >
-            <p aria-hidden="true">{GetTranslation("errMsg.L1feedback")}</p>
+            <p aria-hidden="true">{feedbackNotSubmittedErrorMessage}</p>
           </div>
         )}
         <div className={styles.feedback_l1feedback_footer}>

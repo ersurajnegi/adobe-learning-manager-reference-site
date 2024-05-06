@@ -143,7 +143,7 @@ export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
-export const CATALOG_DEFAULT_SORT = "-date";
+
 export const SOCIAL = "social";
 export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";
@@ -231,3 +231,5 @@ export const LEVEL = "level";
 export const NOT_ENROLLED = "notenrolled";
 export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
+
+export const PRICE_RANGE = "priceRange";

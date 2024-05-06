@@ -95,80 +95,102 @@ const getCatalogParamsForAPI = async (
   return splitStringIntoArray(returnValue);
 };
 
+const isAttributeEnabled = (attribute: string) => {
+  return attribute === "true";
+};
+
 export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
   const params: any = {};
   const catalogAttributes = getALMAttribute("catalogAttributes");
 
   const queryParams = getQueryParamsFromUrl();
-  let isMyLearning = false;
-  if (queryParams.myLearning === "true") {
-    isMyLearning = true;
-  }
-  if (isMyLearning === true) {
+  if (isAttributeEnabled(queryParams.myLearning)) {
     params["filter.learnerState"] = ["enrolled", "completed", "started"];
   }
-  if (catalogAttributes?.showFilters === "true") {
-    if (catalogAttributes?.loTypes === "true") {
+
+  if (isAttributeEnabled(catalogAttributes?.showFilters)) {
+    if (isAttributeEnabled(catalogAttributes?.loTypes)) {
       params["filter.loTypes"] = splitStringIntoArray(filterState.loTypes);
     }
 
-    if (filterState.skillName && catalogAttributes?.skillName === "true") {
+    if (
+      filterState.skillName &&
+      isAttributeEnabled(catalogAttributes?.skillName)
+    ) {
       params["filter.skillName"] = splitStringIntoArray(filterState.skillName);
     }
-    if (filterState.tagName && catalogAttributes?.tagName === "true") {
+    if (filterState.tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
       params["filter.tagName"] = splitStringIntoArray(filterState.tagName);
     }
     if (
       filterState.learnerState &&
-      catalogAttributes?.learnerState === "true"
+      isAttributeEnabled(catalogAttributes?.learnerState)
     ) {
       params["filter.learnerState"] = splitStringIntoArray(
         filterState.learnerState
       );
     }
-    if (filterState.loFormat && catalogAttributes?.loFormat === "true") {
+    if (
+      filterState.loFormat &&
+      isAttributeEnabled(catalogAttributes?.loFormat)
+    ) {
       params["filter.loFormat"] = splitStringIntoArray(filterState.loFormat);
     }
-    if (filterState.duration && catalogAttributes?.duration === "true") {
+    if (
+      filterState.duration &&
+      isAttributeEnabled(catalogAttributes?.duration)
+    ) {
       params["filter.duration.range"] = splitStringIntoArray(
         filterState.duration
       );
     }
-    if (filterState.skillLevel && catalogAttributes?.skillLevel === "true") {
+    if (
+      filterState.skillLevel &&
+      isAttributeEnabled(catalogAttributes?.skillLevel)
+    ) {
       params["filter.skill.level"] = splitStringIntoArray(
         filterState.skillLevel
       );
     }
-    if (filterState.catalogs && catalogAttributes?.catalogs === "true") {
+    if (
+      filterState.catalogs &&
+      isAttributeEnabled(catalogAttributes?.catalogs)
+    ) {
       params["filter.catalogIds"] = await getCatalogParamsForAPI(
         filterState.catalogs
       );
     }
-    if (filterState.price && catalogAttributes?.price === "true") {
+    if (filterState.price && isAttributeEnabled(catalogAttributes?.price)) {
       params["filter.price"] = filterState.price;
       //api fails for 2 strings in an array - checked on mobile immersive, we toggle
       //between paid and price in the API POST body - check with public api team
     }
-    if (filterState.priceRange && catalogAttributes?.priceRange === "true") {
+    if (
+      filterState.priceRange &&
+      isAttributeEnabled(catalogAttributes?.priceRange)
+    ) {
       params["filter.priceRange"] = splitStringIntoArray(
         filterState.priceRange
       );
     }
-    if (filterState.cities && catalogAttributes?.cities === "true") {
+    if (filterState.cities && isAttributeEnabled(catalogAttributes?.cities)) {
       params["filter.cityName"] = splitStringIntoArray(filterState.cities);
     }
-    if (filterState.products && catalogAttributes?.products === "true") {
+    if (
+      filterState.products &&
+      isAttributeEnabled(catalogAttributes?.products)
+    ) {
       params["filter.products"] = splitStringIntoArray(filterState.products);
     }
-    if (filterState.roles && catalogAttributes?.roles === "true") {
+    if (filterState.roles && isAttributeEnabled(catalogAttributes?.roles)) {
       params["filter.roles"] = splitStringIntoArray(filterState.roles);
     }
-    if (filterState.levels && catalogAttributes?.levels === "true") {
+    if (filterState.levels && isAttributeEnabled(catalogAttributes?.levels)) {
       params["filter.levels"] = splitStringIntoArray(filterState.levels);
     }
     if (
       filterState.announcedGroups &&
-      catalogAttributes?.announcedGroups === "true"
+      isAttributeEnabled(catalogAttributes?.announcedGroups)
     ) {
       params["filter.announcedGroups"] = splitStringIntoArray(
         filterState.announcedGroups
@@ -195,7 +217,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
     cities,
     catalogs,
   } = filterState;
-  let filters: any = {
+  const filters: any = {
     terms: {
       loSkillLevels: skillLevel
         ? splitStringIntoArray(filterState.skillLevel)
@@ -216,7 +238,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   //range object
   if (duration) {
     const durations = splitStringIntoArray(duration);
-    let durationFilter: DurationFilter[] = [];
+    const durationFilter: DurationFilter[] = [];
     durations.forEach((item) => {
       const [minValue, maxValue] = splitStringIntoArray(item, "-");
       durationFilter.push({

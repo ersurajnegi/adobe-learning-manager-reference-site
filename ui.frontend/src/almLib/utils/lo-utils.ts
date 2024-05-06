@@ -63,55 +63,28 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
   }
 };
 
+const lpCertSet = new Set([LO_TYPES.LEARNING_PROGRAM, LO_TYPES.CERTIFICATION]);
+const courseSet = new Set([LO_TYPES.COURSE]);
+const DISALLOWED_LO_TYPES: Record<string, Set<string>> = {
+  [SNIPPET_TYPES.CERTIFICATION_NAME]: lpCertSet,
+
+  [SNIPPET_TYPES.COURSE_NAME]: courseSet,
+  [SNIPPET_TYPES.COURSE_DESCRIPTION]: lpCertSet,
+  [SNIPPET_TYPES.COURSE_OVERVIEW]: lpCertSet,
+
+  [SNIPPET_TYPES.LP_NAME]: lpCertSet,
+  [SNIPPET_TYPES.JOB_AID_DESCRIPTION]: new Set([...lpCertSet, ...courseSet]),
+  [SNIPPET_TYPES.JOB_AID_NAME]: new Set([LO_TYPES.JOB_AID]),
+};
+
 export const canAddSnippet = (
   snippetType: string,
   training: PrimeLearningObject
 ) => {
-  let addSnippet = true;
-  switch (snippetType) {
-    case SNIPPET_TYPES.CERTIFICATION_NAME:
-      if (
-        training.loType === LO_TYPES.LEARNING_PROGRAM ||
-        training.loType === LO_TYPES.CERTIFICATION
-      )
-        addSnippet = false;
-      break;
-    case SNIPPET_TYPES.COURSE_NAME:
-      if (training.loType === LO_TYPES.COURSE) addSnippet = false;
-      break;
-    case SNIPPET_TYPES.COURSE_DESCRIPTION:
-    case SNIPPET_TYPES.COURSE_OVERVIEW:
-      if (
-        training.loType === LO_TYPES.LEARNING_PROGRAM ||
-        training.loType === LO_TYPES.CERTIFICATION
-      )
-        addSnippet = false;
-      break;
-    case SNIPPET_TYPES.LP_NAME:
-      if (
-        training.loType === LO_TYPES.LEARNING_PROGRAM ||
-        training.loType === LO_TYPES.CERTIFICATION
-      ) {
-        addSnippet = false;
-      }
-      break;
-    case SNIPPET_TYPES.JOB_AID_DESCRIPTION:
-      if (
-        training.loType === LO_TYPES.LEARNING_PROGRAM ||
-        training.loType === LO_TYPES.CERTIFICATION ||
-        training.loType === LO_TYPES.COURSE
-      ) {
-        addSnippet = false;
-      }
-      break;
-    case SNIPPET_TYPES.JOB_AID_NAME:
-      if (training.loType === LO_TYPES.JOB_AID) addSnippet = false;
-      break;
-    default:
-      break;
-  }
-  return addSnippet;
+  const disallowedLoTypes = DISALLOWED_LO_TYPES[snippetType];
+  return !(disallowedLoTypes && disallowedLoTypes.has(training.loType));
 };
+
 export const getInstanceSummary = async (
   trainingInstance: PrimeLearningObjectInstance
 ) => {

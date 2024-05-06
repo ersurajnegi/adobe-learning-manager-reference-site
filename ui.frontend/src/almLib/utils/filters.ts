@@ -384,9 +384,7 @@ export const canShowLevelsForProducts = (
 ): boolean => {
   const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
   const isPRLCriteriaEnabled = prlCriteria.enabled;
-  const isAnyProductSelected = (filterState?.products as any)?.list?.some(
-    (item: { checked: boolean }) => item.checked
-  );
+  const isAnyProductSelected = isAnyItemSelected(filterState.products);
   return (
     isPRLCriteriaEnabled &&
     filterPanelSetting.recommendationLevel &&
@@ -400,9 +398,7 @@ export const canShowLevelsForRoles = (
 ): boolean => {
   const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
   const isPRLCriteriaEnabled = prlCriteria.enabled;
-  const isAnyRoleSelected = (filterState?.roles as any)?.list?.some(
-    (item: { checked: boolean }) => item.checked
-  );
+  const isAnyRoleSelected = isAnyItemSelected(filterState.roles);
   return (
     isPRLCriteriaEnabled &&
     filterPanelSetting.recommendationLevel &&
@@ -411,18 +407,18 @@ export const canShowLevelsForRoles = (
   );
 };
 
+function isAnyItemSelected(items: any) {
+  return items?.list?.some((item: { checked: boolean }) => item.checked);
+}
+
 export const canResetLevelsFilter = (
   prlCriteria: PRLCriteria,
   filterState: any
 ): boolean => {
   const { products, roles } = filterState;
 
-  const isAnyProductSelected = products?.list?.some(
-    (item: { checked: boolean }) => item.checked
-  );
-  const isAnyRoleSelected = roles?.list?.some(
-    (item: { checked: boolean }) => item.checked
-  );
+  const isAnyProductSelected = isAnyItemSelected(products);
+  const isAnyRoleSelected = isAnyItemSelected(roles);
 
   return (
     (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||

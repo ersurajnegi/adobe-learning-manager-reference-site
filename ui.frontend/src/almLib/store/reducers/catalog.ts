@@ -56,6 +56,8 @@ const TAGS_SNIPPET =
   "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
 const DISCUSSION_SNIPPET = "discussion";
 
+const lo_types = "loTypes";
+
 export interface SearchDropdownFilterItem {
   value: string;
   label: string;
@@ -292,13 +294,13 @@ const loTypes: Reducer<string, AnyAction> = (
 ) => {
   switch (action.type) {
     case UPDATE_LOTYPES_FILTERS:
-      return action.payload || DEFUALT_FILTERS_VALUE["loTypes"];
+      return action.payload || DEFUALT_FILTERS_VALUE[lo_types];
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.loTypes;
     case CLEAR_ALL:
-      return DEFUALT_FILTERS_VALUE["loTypes"];
+      return DEFUALT_FILTERS_VALUE[lo_types];
     default:
-      return state || DEFUALT_FILTERS_VALUE["loTypes"];
+      return state || DEFUALT_FILTERS_VALUE[lo_types];
   }
 };
 

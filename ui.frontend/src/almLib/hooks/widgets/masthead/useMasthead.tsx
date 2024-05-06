@@ -16,18 +16,17 @@ import { getALMConfig } from "../../../utils/global";
 import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 import { RestAdapter } from "../../../utils/restAdapter";
 
-export function useMasthead(){
-    const baseApiUrl = getALMConfig().primeApiURL;
-    const getAnnouncements= async () => {
-            const response = await RestAdapter.get({
-            url: `${baseApiUrl}/announcements`,
-            params: {sort: '-liveDate'},
-        });
-        return response;
-    }
-    
-    return{
-        getAnnouncements
-    }
-    
+export function useMasthead() {
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const getAnnouncements = async () => {
+    const response = await RestAdapter.get({
+      url: `${baseApiUrl}announcements`,
+      params: { sort: "-liveDate" },
+    });
+    return response;
+  };
+
+  return {
+    getAnnouncements,
+  };
 }

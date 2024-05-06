@@ -25,7 +25,10 @@ import styles from "./PrimeCatalogFilters.module.css";
 import PrimeCheckbox from "./PrimeCheckBox";
 import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
-import { LEVELS } from "../../../utils/constants";
+import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
+
+const START = "start";
+const END = "end";
 
 const PrimeCatalogFilters = (props: any) => {
   const {
@@ -77,7 +80,7 @@ const PrimeCatalogFilters = (props: any) => {
 
   const priceChangeHandler = (data: any) => {
     updatePriceRangeFilter({
-      filterType: "priceRange",
+      filterType: PRICE_RANGE,
       data,
     });
   };
@@ -148,7 +151,7 @@ const PrimeCatalogFilters = (props: any) => {
   const changeTrainingPriceHandle = (type: string, value: any) => {
     value = parseInt(value || 0);
 
-    if (type === "start") {
+    if (type === START) {
       if (value < 0) {
         value = 0;
       } else if (value > trainingPrice.end) {
@@ -261,10 +264,10 @@ const PrimeCatalogFilters = (props: any) => {
 
         {/* Price Filter start */}
         {isCommerceEnabled() &&
-        catalogAttributes["priceRange"] === "true" &&
+        catalogAttributes[PRICE_RANGE] === "true" &&
         priceRange &&
         priceRange.maxPrice ? (
-          <div key={"priceRange"} className={styles.container}>
+          <div key={PRICE_RANGE} className={styles.container}>
             <h3
               className={`${styles.typeLabel} ${styles.price}`}
               data-automationid="priceRangeFilterLabel"
@@ -288,12 +291,12 @@ const PrimeCatalogFilters = (props: any) => {
                   <NumberField
                     value={trainingPrice.start}
                     onChange={(value) =>
-                      changeTrainingPriceHandle("start", value)
+                      changeTrainingPriceHandle(START, value)
                     }
                     minValue={0}
                     maxValue={priceRange.maxPrice}
                     width={"100%"}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, "start")}
+                    onKeyUp={(event) => inputEnterKeyHandler(event, START)}
                     data-automationid={`input::startprice:::${trainingPrice.start}`}
                   ></NumberField>
                 </div>
@@ -303,12 +306,10 @@ const PrimeCatalogFilters = (props: any) => {
                 <div>
                   <NumberField
                     value={trainingPrice.end}
-                    onChange={(value) =>
-                      changeTrainingPriceHandle("end", value)
-                    }
+                    onChange={(value) => changeTrainingPriceHandle(END, value)}
                     minValue={0}
                     maxValue={priceRange.maxPrice}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, "end")}
+                    onKeyUp={(event) => inputEnterKeyHandler(event, END)}
                     width={"100%"}
                     data-automationid={`input::endprice:::${trainingPrice.end}`}
                   ></NumberField>

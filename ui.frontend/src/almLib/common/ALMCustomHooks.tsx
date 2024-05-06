@@ -299,47 +299,34 @@ class ALMCustomHooks implements ICustomHooks {
       levelsPromise = fetchRecommendationData(LEVEL);
     }
 
-    const roles = rolesPromise ? JsonApiParse(rolesPromise)?.data?.names : null;
-    let rolesList = roles?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    rolesList = updateFilterList(rolesList, queryParams, FILTER.ROLES);
+    function getFilterNames(promise: any) {
+      return promise ? JsonApiParse(promise)?.data?.names : null;
+    }
 
-    const levels = levelsPromise
-      ? JsonApiParse(levelsPromise)?.data?.names
-      : null;
-    let levelsList = levels?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    levelsList = updateFilterList(levelsList, queryParams, FILTER.LEVELS);
+    const roles = getFilterNames(rolesPromise);
+    const levels = getFilterNames(levelsPromise);
+    const products = getFilterNames(productsPromise);
 
-    const products = productsPromise
-      ? JsonApiParse(productsPromise)?.data?.names
-      : null;
-    let productsList = products?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    productsList = updateFilterList(productsList, queryParams, FILTER.PRODUCTS);
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
       : null;
-    announcedGroups = announcedGroups.map((group: PrimeUserGroup) => {
+    announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
       return group.name;
     });
-    let announcedGroupsList = announcedGroups?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    announcedGroupsList = updateFilterList(
-      announcedGroupsList,
-      queryParams,
+
+    function createAndUpdateFilterList(data: any, filterType: string) {
+      let list = data?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      return updateFilterList(list, queryParams, filterType);
+    }
+    const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
+    const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
+    const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);
+    const announcedGroupsList = createAndUpdateFilterList(
+      announcedGroups,
       FILTER.ANNOUNCED_GROUPS
     );
 

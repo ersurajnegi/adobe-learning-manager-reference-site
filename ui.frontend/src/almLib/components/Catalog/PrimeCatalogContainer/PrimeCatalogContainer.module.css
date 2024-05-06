@@ -217,8 +217,6 @@ governing permissions and limitations under the License.
   width: 58%;
 }
 .picker {
-  position: relative;
-  float: left;
   min-height: 1px;
   padding: 0px 10px;
   height: 32px;

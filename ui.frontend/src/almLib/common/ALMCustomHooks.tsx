@@ -9,14 +9,29 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge } from "..";
+import { get } from "http";
+import {
+  MaxPrice,
+  PrimeLearningObject,
+  PrimeUser,
+  PrimeUserBadge,
+  PrimeUserGroup,
+} from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
-import { ALM_LEARNER_ADD_TO_SEARCH, ENGLISH_LOCALE } from "../utils/constants";
+import {
+  ALM_LEARNER_ADD_TO_SEARCH,
+  ENGLISH_LOCALE,
+  FILTER,
+  LEVEL,
+  NOT_ENROLLED,
+  PRODUCT,
+  ROLE,
+} from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
@@ -63,23 +78,65 @@ class ALMCustomHooks implements ICustomHooks {
     params["enforcedFields[learningObject]"] = includeParams;
     params["include"] = DEFUALT_LO_INCLUDE;
 
-    let url = `${this.primeApiURL}/learningObjects/query`;
+    let response;
     if (searchText && catalogAttributes?.showSearch === "true") {
-      updateURLParams({ snippetType: snippetType });
-
-      url = `${this.primeApiURL}/search`;
-      params["sort"] = "relevance";
-      params["query"] = searchText;
-      //TO DO check the include if needed
-      const currentLink = new URL(window.location.href);
-      params["snippetType"] =
-        currentLink.searchParams?.get("snippetType") || snippetType;
-      params["include"] = DEFAULT_SEARCH_INCLUDE;
-      requestBody["language"] = getALMConfig().useConfigLocale
-        ? getALMConfig().locale
-        : user.contentLocale || getALMConfig().locale || ENGLISH_LOCALE;
+      response = await this.handleSearchRequest(
+        searchText,
+        snippetType,
+        filterState,
+        params,
+        requestBody,
+        user
+      );
+    } else {
+      response = await this.handleNonSearchRequest(params, requestBody);
     }
-    const response = await RestAdapter.post({
+    const parsedResponse = JsonApiParse(response);
+    if (searchText && parsedResponse.learningObjectList.length > 0) {
+      sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
+    }
+    return {
+      trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || "",
+      meta: parsedResponse.meta,
+    };
+  }
+  async handleSearchRequest(
+    searchText: string,
+    snippetType: string,
+    filterState: CatalogFilterState,
+    params: QueryParams,
+    requestBody: any,
+    user: PrimeUser
+  ) {
+    updateURLParams({ snippetType: snippetType });
+    params["includeContentMarketplaceCount"] = true;
+
+    const url = `${this.primeApiURL}search`;
+    params["sort"] = "relevance";
+    params["query"] = searchText;
+    params = {
+      ...params,
+      ...(await getParamsForCatalogApi(filterState)),
+    };
+
+    const currentLink = new URL(window.location.href);
+    params["snippetType"] =
+      currentLink.searchParams?.get("snippetType") || snippetType;
+    params["include"] = DEFAULT_SEARCH_INCLUDE;
+    const configLocale = getALMConfig().locale;
+    requestBody["language"] = getALMConfig().useConfigLocale
+      ? configLocale
+      : user.contentLocale || configLocale || ENGLISH_LOCALE;
+    return await RestAdapter.get({
+      url,
+      params,
+    });
+  }
+
+  async handleNonSearchRequest(params: QueryParams, requestBody: any) {
+    const url = `${this.primeApiURL}learningObjects/query`;
+    return await RestAdapter.post({
       url,
       params,
       body: JSON.stringify(requestBody),
@@ -88,25 +145,25 @@ class ALMCustomHooks implements ICustomHooks {
         "Content-Type": "application/vnd.api+json;charset=UTF-8",
       },
     });
-    const parsedResponse = JsonApiParse(response);
-    if (searchText && parsedResponse.learningObjectList.length > 0) {
-      sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
-    }
-    return {
-      trainings: parsedResponse.learningObjectList || [],
-      next: parsedResponse.links?.next || "",
-    };
   }
+
   async loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
     url: string
   ) {
-    const response = await RestAdapter.get({
-      url,
-    });
-
+    let response;
+    if (searchText) {
+      response = await RestAdapter.get({
+        url,
+      });
+    } else {
+      response = await RestAdapter.post({
+        url,
+        method: "POST",
+      });
+    }
     const parsedResponse = JsonApiParse(response);
 
     return {
@@ -181,6 +238,7 @@ class ALMCustomHooks implements ICustomHooks {
   async getFilters() {
     const config = getALMConfig();
     const queryParams = getQueryParamsFromUrl();
+    const isMyLearning = queryParams.myLearning === "true";
 
     let maxPrice = 0;
     if (isCommerceEnabled()) {
@@ -194,51 +252,100 @@ class ALMCustomHooks implements ICustomHooks {
         console.error(e);
       }
     }
-
+    const dataEndpoint = `${config.primeApiURL}data`;
     const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] =
       await Promise.all([
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.skillName=true`,
+          url: `${dataEndpoint}?filter.skillName=true`,
         }),
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.tagName=true`,
+          url: `${dataEndpoint}?filter.tagName=true`,
         }),
         getOrUpdateCatalogFilters(),
         RestAdapter.get({
-          url: `${config.primeApiURL}data?filter.cityName=true`,
+          url: `${dataEndpoint}?filter.cityName=true`,
         }),
       ]);
-    const skills = JsonApiParse(skillsPromise)?.data?.names;
-    let skillsList = skills?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    skillsList = updateFilterList(skillsList, queryParams, "skillName");
+    const response = await getALMUser();
+    const user = response?.user;
+    const userId = user?.id;
+    const account = user?.account;
+    const prlCriteria = account?.prlCriteria;
 
-    const tags = JsonApiParse(tagsPromise)?.data?.names;
-    let tagsList = tags?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    tagsList = updateFilterList(tagsList, queryParams, "tagName");
+    const announcedGroupsPromise = await RestAdapter.get({
+      url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+    });
 
-    const cities = JsonApiParse(citiesPromise)?.data?.names;
-    let citiesList = cities?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    citiesList = updateFilterList(citiesList, queryParams, "cities");
+    async function fetchRecommendationData(recommendationCriteria: string) {
+      return await RestAdapter.get({
+        url: `${dataEndpoint}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
+      });
+    }
 
-    let catalogList = catalogPromise?.map((item: any) => ({
-      value: item.name,
-      label: item.name,
-      checked: false,
-    }));
-    catalogList = updateFilterList(catalogList, queryParams, "catalogs");
+    let productsPromise;
+    const prlProducts = prlCriteria?.products;
+    const prlRoles = prlCriteria?.roles;
+    if (prlProducts?.enabled) {
+      productsPromise = fetchRecommendationData(PRODUCT);
+    }
+
+    let rolesPromise;
+    if (prlRoles?.enabled) {
+      rolesPromise = fetchRecommendationData(ROLE);
+    }
+
+    let levelsPromise;
+    if (prlRoles?.levelsEnabled || prlProducts?.levelsEnabled) {
+      levelsPromise = fetchRecommendationData(LEVEL);
+    }
+
+    function getFilterNames(promise: any) {
+      return promise ? JsonApiParse(promise)?.data?.names : null;
+    }
+
+    const roles = getFilterNames(rolesPromise);
+    const levels = getFilterNames(levelsPromise);
+    const products = getFilterNames(productsPromise);
+    const skills = getFilterNames(skillsPromise);
+    const tags = getFilterNames(tagsPromise);
+    const cities = getFilterNames(citiesPromise);
+    const catalog = getFilterNames(catalogPromise);
+
+    let announcedGroups: any = announcedGroupsPromise
+      ? JsonApiParse(announcedGroupsPromise)?.userGroupList
+      : null;
+    announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
+      return group.name;
+    });
+
+    function createAndUpdateFilterList(data: any, filterType: string) {
+      let list = data?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      return updateFilterList(list, queryParams, filterType);
+    }
+    const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
+    const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
+    const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);
+    const announcedGroupsList = createAndUpdateFilterList(
+      announcedGroups,
+      FILTER.ANNOUNCED_GROUPS
+    );
+
+    const skillsList = createAndUpdateFilterList(skills, FILTER.SKILL_NAME);
+    const tagsList = createAndUpdateFilterList(tags, FILTER.TAG_NAME);
+    const citiesList = createAndUpdateFilterList(cities, FILTER.CITIES);
+    const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
+
     const defaultFiltersState = getDefaultFiltersState();
+    if (isMyLearning) {
+      defaultFiltersState.learnerState.list =
+        defaultFiltersState.learnerState.list?.filter(
+          (item) => item.value !== NOT_ENROLLED
+        );
+    }
     return {
       ...defaultFiltersState,
       skillName: {
@@ -253,13 +360,35 @@ class ALMCustomHooks implements ICustomHooks {
         ...defaultFiltersState.catalogs,
         list: catalogList,
       },
-      price: {
-        ...defaultFiltersState.price,
+      priceRange: {
+        ...defaultFiltersState.priceRange,
         maxPrice: maxPrice,
       },
       cities: {
         ...defaultFiltersState.cities,
         list: citiesList,
+      },
+      ...(products && {
+        products: {
+          ...defaultFiltersState.products,
+          list: productsList,
+        },
+      }),
+      ...(roles && {
+        roles: {
+          ...defaultFiltersState.roles,
+          list: rolesList,
+        },
+      }),
+      ...(levels && {
+        levels: {
+          ...defaultFiltersState.levels,
+          list: levelsList,
+        },
+      }),
+      announcedGroups: {
+        ...defaultFiltersState.announcedGroups,
+        list: announcedGroupsList,
       },
     };
     // return { skillsList, tagsList, catalogList };

@@ -146,7 +146,6 @@ export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
-export const CATALOG_DEFAULT_SORT = "-date";
 export const SOCIAL = "social";
 export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";
@@ -187,5 +186,52 @@ export const UPDATE_ENROLLMENT_ACTION = "updateEnrollment";
 export const PENDING_APPROVAL_ACTION = "pendingApproval";
 export const PENDING_ACCEPTANCE_ACTION = "pendingAcceptance";
 export const ADD_TO_CART_ACTION = "addToCart";
+
+export const SORT_A_TO_Z_PARAM = "name";
+export const SORT_Z_TO_A_PARAM = "-name";
+export const SORT_RECENTLY_PUBLISHED_PARAM = "-date";
+export const SORT_DUE_DATE_PARAM = "dueDate";
+export const SORT_MOST_RECOMMENDED_PARAM = "-recommendationScore";
+export const SORT_EFFECTIVENESS_PARAM = "effectiveness";
+export const SORT_RATING_PARAM = "-rating";
+export const SORT_RELEVANCE_PARAM = "relevance";
+
+export const LEVELS = "levels";
+
+export const SNIPPET_TYPES = {
+  CERTIFICATION_NAME: "certificationName",
+  COURSE_NAME: "courseName",
+  COURSE_DESCRIPTION: "courseDescription",
+  COURSE_OVERVIEW: "courseOverview",
+  LP_NAME: "lpName",
+  JOB_AID_DESCRIPTION: "jobAidDescription",
+  JOB_AID_NAME: "jobAidName",
+};
+
+export const LO_TYPES = {
+  LEARNING_PROGRAM: "learningProgram",
+  CERTIFICATION: "certification",
+  COURSE: "course",
+  JOB_AID: "jobAid",
+};
+
+export const FILTER = {
+  ROLES: "roles",
+  LEVELS: "levels",
+  PRODUCTS: "products",
+  ANNOUNCEMENT_GROUPS: "announcementGroups",
+  SKILL_NAME: "skillName",
+  TAG_NAME: "tagName",
+  CITIES: "cities",
+  CATALOGS: "catalogs",
+  ANNOUNCED_GROUPS: "announcedGroups",
+};
+
+export const PRODUCT = "product";
+export const ROLE = "role";
+export const LEVEL = "level";
+export const NOT_ENROLLED = "notenrolled";
 export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
+
+export const PRICE_RANGE = "priceRange";

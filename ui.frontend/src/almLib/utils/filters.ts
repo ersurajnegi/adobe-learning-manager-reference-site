@@ -9,19 +9,27 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { PRLCriteria, PrimeAccount } from "../models";
 import {
   updateCatalogsFilter,
   updateDurationFilter,
   updateLearnerStateFilter,
   updateLoFormatFilter,
   updateLoTypesFilter,
-  updatePriceFilter,
+  updatePriceRangeFilter,
   updateSkillLevelFilter,
   updateSkillNameFilter,
   updateTagsFilter,
   updateCitiesFilter,
+  updateProductsFilter,
+  updateRolesFilter,
+  updateLevelsFilter,
+  updatePriceFilter,
+  updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
+import { CatalogFilterState } from "../store/reducers/catalog";
 import { getQueryParamsFromUrl } from "./global";
+import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
     type: "loTypes",
@@ -109,6 +117,30 @@ export const filtersDefaultState: FilterState = {
     list: [],
     isListDynamic: true,
   },
+  products: {
+    type: "products",
+    label: "alm.catalog.filter.products.label",
+    list: [],
+    isListDynamic: true,
+  },
+  roles: {
+    type: "roles",
+    label: "alm.catalog.filter.roles.label",
+    list: [],
+    isListDynamic: true,
+  },
+  levels: {
+    type: "levels",
+    label: "alm.catalog.filter.levels.label",
+    list: [],
+    isListDynamic: true,
+  },
+  announcedGroups: {
+    type: "announcedGroups",
+    label: "alm.catalog.filter.announcedGroups.label",
+    list: [],
+    isListDynamic: true,
+  },
   tagName: {
     type: "tagName",
     label: "alm.catalog.filter.tags.label",
@@ -162,9 +194,9 @@ export const filtersDefaultState: FilterState = {
       },
     ],
   },
-  price: {
-    type: "price",
-    label: "alm.catalog.filter.duration.label",
+  priceRange: {
+    type: "priceRange",
+    label: "alm.catalog.filter.priceRange.label",
     list: [
       {
         value: 0,
@@ -174,6 +206,22 @@ export const filtersDefaultState: FilterState = {
       {
         value: 0,
         label: "",
+        checked: false,
+      },
+    ],
+  },
+  price: {
+    type: "price",
+    label: "alm.catalog.filter.price.label",
+    list: [
+      {
+        value: "free",
+        label: "alm.catalog.filter.price.free",
+        checked: false,
+      },
+      {
+        value: "paid",
+        label: "alm.catalog.filter.price.paid",
         checked: false,
       },
     ],
@@ -213,8 +261,13 @@ export const ACTION_MAP = {
   skillLevel: updateSkillLevelFilter,
   duration: updateDurationFilter,
   catalogs: updateCatalogsFilter,
-  price: updatePriceFilter,
+  priceRange: updatePriceRangeFilter,
   cities: updateCitiesFilter,
+  products: updateProductsFilter,
+  roles: updateRolesFilter,
+  levels: updateLevelsFilter,
+  price: updatePriceFilter,
+  announcedGroups: updateAnnouncedGroupsFilter,
 };
 
 export interface UpdateFiltersEvent {
@@ -222,6 +275,7 @@ export interface UpdateFiltersEvent {
   checked?: boolean;
   label?: string;
   data?: any;
+  resetLevels?: boolean;
 }
 
 export interface FilterState {
@@ -235,6 +289,11 @@ export interface FilterState {
   skillLevel: FilterType;
   duration: FilterType;
   price: FilterType;
+  priceRange: FilterType;
+  products: FilterType;
+  roles: FilterType;
+  levels: FilterType;
+  announcedGroups: FilterType;
 }
 
 export const updateFilterList = (
@@ -254,7 +313,7 @@ export const updateFilterList = (
   return list || [];
 };
 
-export const updatePriceFilterList = (
+export const updatePriceRangeFilterList = (
   list: any,
   filtersFromUrl: any,
   type: string
@@ -301,10 +360,68 @@ export const getDefaultFiltersState = () => {
     "duration"
   );
 
-  filtersDefault.price.list = updatePriceFilterList(
-    filtersDefault.price.list,
+  filtersDefault.priceRange.list = updatePriceRangeFilterList(
+    filtersDefault.priceRange.list,
     filtersFromUrl,
-    "price"
+    "priceRange"
   );
   return filtersDefault;
+};
+
+export const getFilterLabel = (value: any, filter: { list: any[] }) => {
+  const item = filter.list.filter((item: any) => item.value === value);
+  return item && item.length
+    ? {
+        labelToShow: GetTranslation(item[0]?.label, true),
+        label: item[0]?.label,
+      }
+    : { label: "", labelToShow: "" };
+};
+
+export const canShowLevelsForProducts = (
+  account: PrimeAccount,
+  filterState: CatalogFilterState
+): boolean => {
+  const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
+  const isPRLCriteriaEnabled = prlCriteria.enabled;
+  const isAnyProductSelected = isAnyItemSelected(filterState.products);
+  return (
+    isPRLCriteriaEnabled &&
+    filterPanelSetting.recommendationLevel &&
+    prlCriteria.products?.levelsEnabled &&
+    isAnyProductSelected
+  );
+};
+export const canShowLevelsForRoles = (
+  account: PrimeAccount,
+  filterState: CatalogFilterState
+): boolean => {
+  const { filterPanelSetting, prlCriteria = {} as PRLCriteria } = account;
+  const isPRLCriteriaEnabled = prlCriteria.enabled;
+  const isAnyRoleSelected = isAnyItemSelected(filterState.roles);
+  return (
+    isPRLCriteriaEnabled &&
+    filterPanelSetting.recommendationLevel &&
+    prlCriteria.roles?.levelsEnabled &&
+    isAnyRoleSelected
+  );
+};
+
+function isAnyItemSelected(items: any) {
+  return items?.list?.some((item: { checked: boolean }) => item.checked);
+}
+
+export const canResetLevelsFilter = (
+  prlCriteria: PRLCriteria,
+  filterState: any
+): boolean => {
+  const { products, roles } = filterState;
+
+  const isAnyProductSelected = isAnyItemSelected(products);
+  const isAnyRoleSelected = isAnyItemSelected(roles);
+
+  return (
+    (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||
+    (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
+  );
 };

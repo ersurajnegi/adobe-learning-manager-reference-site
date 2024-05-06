@@ -23,6 +23,7 @@ import {
   UPDATE_LOFORMAT_FILTERS,
   UPDATE_LOTYPES_FILTERS,
   UPDATE_PRICE_FILTERS,
+  UPDATE_PRICE_RANGE_FILTERS,
   UPDATE_SEARCH_TEXT,
   UPDATE_SKILLLEVEL_FILTERS,
   UPDATE_SKILLNAME_FILTERS,
@@ -32,7 +33,15 @@ import {
   UPDATE_SNIPPET_ON_LOAD,
   OPEN_SNIPPET_TYPE_DIALOG,
   CLOSE_SNIPPET_TYPE_DIALOG,
+  UPDATE_PRODUCTS_FILTERS,
+  UPDATE_ROLES_FILTERS,
+  UPDATE_LEVELS_FILTERS,
+  UPDATE_SORT,
+  UPDATE_ANNOUNCED_GROUPS_FILTERS,
+  CLEAR_LEVELS,
+  CLEAR_ALL,
 } from "../actions/catalog/actionTypes";
+import { updateURLParams } from "../../utils/global";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -46,6 +55,8 @@ const BADGES_SNIPPET = "badgeName";
 const TAGS_SNIPPET =
   "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
 const DISCUSSION_SNIPPET = "discussion";
+
+const lo_types = "loTypes";
 
 export interface SearchDropdownFilterItem {
   value: string;
@@ -91,7 +102,12 @@ export interface CatalogFilterState {
   skillLevel: string;
   catalogs: string;
   price: string;
+  priceRange: string;
   cities: string;
+  products: string;
+  roles: string;
+  levels: string;
+  announcedGroups: string;
 }
 
 export interface CatalogState {
@@ -151,6 +167,8 @@ const sort: Reducer<
   action: AnyAction
 ) => {
   switch (action.type) {
+    case UPDATE_SORT:
+      return action.payload;
     default:
       return state || "-date";
   }
@@ -165,6 +183,8 @@ const skillName: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.skillName;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -179,6 +199,8 @@ const tagName: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.tagName;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -193,6 +215,74 @@ const cities: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.cities;
+    case CLEAR_ALL:
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const products: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_PRODUCTS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.products;
+    case CLEAR_ALL:
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const roles: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_ROLES_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.roles;
+    case CLEAR_ALL:
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const levels: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_LEVELS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.levels;
+    case CLEAR_ALL:
+    case CLEAR_LEVELS:
+      // eslint-disable-next-line no-case-declarations
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const announcedGroups: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_ANNOUNCED_GROUPS_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.announcedGroups;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -204,11 +294,13 @@ const loTypes: Reducer<string, AnyAction> = (
 ) => {
   switch (action.type) {
     case UPDATE_LOTYPES_FILTERS:
-      return action.payload || DEFUALT_FILTERS_VALUE["loTypes"];
+      return action.payload || DEFUALT_FILTERS_VALUE[lo_types];
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.loTypes;
+    case CLEAR_ALL:
+      return DEFUALT_FILTERS_VALUE[lo_types];
     default:
-      return state || DEFUALT_FILTERS_VALUE["loTypes"];
+      return state || DEFUALT_FILTERS_VALUE[lo_types];
   }
 };
 
@@ -221,6 +313,8 @@ const learnerState: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.learnerState;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -235,6 +329,8 @@ const loFormat: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.loFormat;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -249,6 +345,24 @@ const duration: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.duration;
+    case CLEAR_ALL:
+      return "";
+    default:
+      return state || "";
+  }
+};
+
+const priceRange: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_PRICE_RANGE_FILTERS:
+      return action.payload;
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.priceRange;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -263,6 +377,8 @@ const price: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.price;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -327,6 +443,7 @@ const next: Reducer<string, AnyAction> = (
     case UPDATE_DURATION_FILTERS:
     case UPDATE_TAGS_FILTERS:
     case UPDATE_CITIES_FILTERS:
+    case UPDATE_PRODUCTS_FILTERS:
     case UPDATE_SKILLLEVEL_FILTERS:
     case UPDATE_SEARCH_TEXT:
     case RESET_SEARCH_TEXT:
@@ -349,6 +466,8 @@ const skillLevel: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.skillLevel;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -362,6 +481,8 @@ const catalogs: Reducer<string, AnyAction> = (
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.catalogs;
+    case CLEAR_ALL:
+      return "";
     default:
       return state || "";
   }
@@ -377,7 +498,12 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   skillLevel,
   catalogs,
   price,
+  priceRange,
   cities,
+  products,
+  roles,
+  levels,
+  announcedGroups,
 });
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({

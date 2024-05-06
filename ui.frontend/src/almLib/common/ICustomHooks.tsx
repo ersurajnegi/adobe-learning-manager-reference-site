@@ -22,7 +22,9 @@ export default interface ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     searchText: string
-  ): Promise<{ trainings: PrimeLearningObject[]; next: any } | undefined>;
+  ): Promise<
+    { trainings: PrimeLearningObject[]; next: any; meta?: object } | undefined
+  >;
   loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -55,9 +57,9 @@ export default interface ICustomHooks {
     params: QueryParams
   ): Promise<
     | {
-        badgeList : PrimeUserBadge[];
-        links: {next: any}
-    }
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
     | undefined
   >;
   loadMoreBadges(url: string): Promise<JsonApiResponse | undefined>;

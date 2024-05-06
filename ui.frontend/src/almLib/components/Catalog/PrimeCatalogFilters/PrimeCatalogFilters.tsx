@@ -85,11 +85,15 @@ const PrimeCatalogFilters = (props: any) => {
     });
   };
 
-  let [trainingPrice, setTrainingPrice] = useState({ start: 0, end: 100 });
+  const INITIAL_START = 0;
+  const INITIAL_END = 0;
 
-  type OptionSearchFunctionMapper = {
-    skillName: (query: string) => void;
-  };
+  type TrainingPrice = { start: number; end: number };
+
+  const [trainingPrice, setTrainingPrice] = useState<TrainingPrice>({
+    start: INITIAL_START,
+    end: INITIAL_END,
+  });
 
   useEffect(() => {
     if (priceRange) {

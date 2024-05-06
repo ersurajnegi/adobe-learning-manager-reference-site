@@ -111,6 +111,7 @@ export const canAddSnippet = (
       break;
   }
   return addSnippet;
+};
 export const getInstanceSummary = async (
   trainingInstance: PrimeLearningObjectInstance
 ) => {

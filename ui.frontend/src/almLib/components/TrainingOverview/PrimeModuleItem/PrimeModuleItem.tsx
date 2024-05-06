@@ -1121,6 +1121,7 @@ const PrimeModuleItem: React.FC<{
               <span
                 className={styles.title}
                 data-automationid={`${name}-module-title`}
+                title={name}
               >
                 <span aria-label={resource.contentType}></span>
                 {name}{" "}

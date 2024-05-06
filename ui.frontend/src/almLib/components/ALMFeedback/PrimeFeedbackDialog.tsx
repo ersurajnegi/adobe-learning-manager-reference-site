@@ -12,6 +12,7 @@ import {
   PrimeFeedbackQuestion,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeUserNotification,
 } from "../../models";
 import { PrimeEvent } from "../../utils/widgets/common";
@@ -21,63 +22,82 @@ import {
   getPreferredLocalizedMetadata,
 } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
-import { LEARNING_PROGRAM } from "../../utils/constants";
+import {
+  L1_QUALITATIVE,
+  LEARNING_PROGRAM,
+  LIKEABILITY,
+  SCALE_TEN,
+} from "../../utils/constants";
 import { useFeedback } from "../../hooks/feedback/useFeedback";
-import { GetPrimeEmitEventLinks } from "../../utils/global";
+import {
+  GetPrimeEmitEventLinks,
+  getALMUser,
+  getWidgetConfig,
+} from "../../utils/global";
 import PrimeFeedbackForm from "./PrimeFeedbackForm";
 import CrossIcon from "../../assets/images/close_gray_normal.png";
+import { useNotifications } from "../../hooks";
+import { getUserId } from "../../utils/widgets/utils";
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
   userNotification: PrimeUserNotification;
-  trainingInstanceId: string;
   closeFeedbackPopUp: () => void;
-}> = ({
-  training,
-  userNotification,
-  trainingInstanceId,
-  closeFeedbackPopUp,
-}) => {
-  const { submitL1Feedback, closeL1Feedback, showError } = useFeedback();
+}> = ({ training, userNotification, closeFeedbackPopUp }) => {
+  const { submitL1Feedback } = useFeedback();
+  const { updateNotification } = useNotifications();
+  const showErrorRef = useRef(false);
+  const [showError, setShowError] = useState(false);
   const { locale } = useIntl();
+  const isMobile = getWidgetConfig().isMobile;
   const [enrolledInstance, setEnrolledInstance] =
     useState<PrimeLearningObjectInstance>();
+  const [enrollment, setEnrollment] =
+    useState<PrimeLearningObjectInstanceEnrollment>();
   const [state, setState] = useState({
     loName: "",
     questions: [] as PrimeFeedbackQuestion[],
     likeabilityQuestionValues: [] as string[],
     scaleTenQuestionValues: [] as number[],
   });
-  const [submitFeedback, setSubmitFeedback] = useState(false);
+  const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] =
+    useState(false);
+  const [feedbackSubmittionFailed, setFeedbackSubmittionFailed] =
+    useState(false);
   const isLp = training.loType === LEARNING_PROGRAM;
+  const feedbackSubmitTimmer = 2000;
+
   const connectedCallback = () => {
-    const newEnrolledInstance = trainingInstanceId
-      ? training.instances.find((i) => i.id === trainingInstanceId)
-      : training.enrollment.loInstance;
+    const newEnrolledInstance = training.enrollment.loInstance;
+    const enrollment = newEnrolledInstance.enrollment
+      ? newEnrolledInstance.enrollment
+      : training.enrollment;
     setEnrolledInstance(newEnrolledInstance);
+    setEnrollment(enrollment);
     newEnrolledInstance &&
       launchL1Feedback(training, newEnrolledInstance.l1FeedbackInfo);
   };
+
   useEffect(() => {
     connectedCallback();
-  }, [training, trainingInstanceId]);
+  }, [training]);
 
   const userNotificationBody = useMemo(() => {
-    let userNotificationData: PrimeUserNotification =
+    const userNotificationData: PrimeUserNotification =
       {} as PrimeUserNotification;
     userNotificationData.channel = userNotification.channel;
     userNotificationData.modelIds = userNotification.modelIds;
-    userNotification.dateCreated = userNotification.dateCreated;
-    userNotification.actionTaken = true;
-    userNotification.message = userNotification.message;
-    userNotification.modelNames = userNotification.modelNames;
-    userNotification.modelTypes = userNotification.modelTypes;
-    userNotification.read = userNotification.read;
-    userNotification.role = userNotification.role;
+    userNotificationData.dateCreated = userNotification.dateCreated;
+    userNotificationData.actionTaken = true;
+    userNotificationData.message = userNotification.message;
+    userNotificationData.modelNames = userNotification.modelNames;
+    userNotificationData.modelTypes = userNotification.modelTypes;
+    userNotificationData.read = userNotification.read;
+    userNotificationData.role = userNotification.role;
     const notificationData: any = {};
     notificationData["id"] = userNotification.id;
     notificationData["type"] = "userNotification";
-    notificationData["attributes"] = userNotification;
+    notificationData["attributes"] = userNotificationData;
     const requestBody: any = {};
     requestBody["data"] = notificationData;
     return requestBody;
@@ -114,14 +134,117 @@ const PrimeFeedbackDialog: React.FC<{
     }));
   };
 
+  const updateNotificationFunction = async () => {
+    const userId = await getUserId();
+    userId &&
+      updateNotification(userId, userNotification.id, userNotificationBody);
+  };
+
+  const getFeedbackSubmissionDetails = () => {
+    let showMandatoryError = false;
+    let score = 0;
+    const answeredQuestions: PrimeFeedbackQuestion[] = [];
+    state.questions.forEach((question: PrimeFeedbackQuestion) => {
+      const questionId = `${question.questionType}-${question.questionId}`;
+      const isMandatory = question.mandatory;
+      const questionType = question.questionType;
+      let answer = "";
+      const answeredQuestion: PrimeFeedbackQuestion = {
+        id: "",
+        _transient: null,
+        answer: "",
+        mandatory: false,
+        questionId: "",
+        questionType: "",
+        localizedMetadata: [],
+        userResponseLocale: "",
+      };
+
+      if (questionType === SCALE_TEN) {
+        for (let i = 0; i < state.scaleTenQuestionValues.length; i++) {
+          const inputElement = document.getElementById(
+            `${questionId}-${i}`
+          ) as HTMLInputElement;
+          if (inputElement && inputElement.checked) {
+            answer = inputElement.value;
+            score = parseInt(answer) * 10;
+          }
+        }
+      } else if (questionType === LIKEABILITY) {
+        for (let i = 0; i < state.likeabilityQuestionValues.length; i++) {
+          const inputElement = document.getElementById(
+            `${questionId}-${i}`
+          ) as HTMLInputElement;
+          if (inputElement && inputElement.checked) {
+            answer = inputElement.value;
+          }
+        }
+      } else if (questionType === L1_QUALITATIVE) {
+        const textAreaElement = document.getElementById(
+          `${question.questionId}`
+        ) as HTMLTextAreaElement;
+        const answerText = textAreaElement.value;
+        if (answerText && answerText.length > 0) {
+          answer = answerText;
+        }
+      }
+      if (isMandatory && answer.length === 0) {
+        showMandatoryError = true;
+      }
+      answeredQuestion.answer = answer;
+      answeredQuestion.questionId = question.questionId;
+      answeredQuestion.mandatory = isMandatory;
+      answeredQuestion.questionType = questionType;
+      answeredQuestion.userResponseLocale = locale.replace("-", "_");
+      if (answer.length > 0) {
+        answeredQuestions.push(answeredQuestion);
+      }
+    });
+    if (showMandatoryError) {
+      setShowError(true);
+      return;
+    }
+    setShowError(false);
+    const feedbackInfo: PrimeFeedbackInfo = {
+      id: "",
+      _transient: null,
+      score: 0,
+      showAutomatically: false,
+      type: "",
+      questions: [],
+    };
+    feedbackInfo.showAutomatically =
+      enrollment?.loInstance.l1FeedbackInfo.showAutomatically || false;
+    feedbackInfo.questions = answeredQuestions;
+    feedbackInfo.score = score;
+    const feedbackBody: any = {};
+    feedbackBody["id"] = enrollment?.id;
+    feedbackBody["type"] = "learningObjectInstanceEnrollment";
+    feedbackBody["attributes"] = feedbackInfo;
+    return feedbackBody;
+  };
   const handleSubmitButton = () => {
-    submitL1Feedback(
-      state.questions,
-      state.scaleTenQuestionValues,
-      state.likeabilityQuestionValues,
-      userNotificationBody,
-      userNotification
-    );
+    const feedbackBody = getFeedbackSubmissionDetails();
+    if (!feedbackBody) {
+      return;
+    }
+    try {
+      const response = submitL1Feedback(enrollment, feedbackBody);
+      setFeedbackSubmittedSuccessfully(true);
+      updateNotificationFunction();
+      setTimeout(() => {
+        closeFeedbackPopUp();
+      }, feedbackSubmitTimmer);
+    } catch (error: any) {
+      const errorInfo = JSON.parse(error.responseText).source.info;
+      if (errorInfo === "Feedback for the LO is already given.") {
+        updateNotificationFunction();
+        setFeedbackSubmittionFailed(true);
+        setTimeout(() => {
+          closeFeedbackPopUp();
+        }, feedbackSubmitTimmer);
+      }
+    }
   };
   const getHeaderDetails = () => {
     return (
@@ -170,7 +293,7 @@ const PrimeFeedbackDialog: React.FC<{
               key={questionItem.id}
             />
           ))}
-          {/* {showError ? (
+          {showError ? (
             <div>
               <span>
                 <label
@@ -186,35 +309,37 @@ const PrimeFeedbackDialog: React.FC<{
             </div>
           ) : (
             ""
-          )} */}
+          )}
         </div>
-        {/* <div
-          id="l1-fb-status-success"
-          data-automationId="l1-fb-status-success"
-          role="alert"
-          aria-live="assertive"
-          aria-label={GetTranslation("succMsg.L1Feedback.submitted")}
-          className="primelxp-alert primelxp-alert-success primelxp-hidden"
-        >
-          <p aria-hidden="true">
-            {GetTranslation("succMsg.L1Feedback.submitted")}
-          </p>
-        </div> */}
-        {/* <div
-          id="l1-fb-status-error"
-          data-automationId="l1-fb-status-error"
-          role="alert"
-          aria-live="assertive"
-          aria-label={GetTranslation("errMsg.L1feedback")}
-          className="primelxp-alert primelxp-alert-danger primelxp-hidden"
-        >
-          <p aria-hidden="true">${GetTranslation("errMsg.L1feedback")}</p>
-        </div> */}
-        {/* <div className="primelxp-l1feedback-footer">
-          {isMobile_lxpv ? "" : <div className="primelxp-tenCols"></div>} */}
-        {/* Add mobile code  */}
+        {feedbackSubmittedSuccessfully && (
+          <div
+            id="l1-fb-status-success"
+            data-automationid="l1-fb-status-success"
+            role="alert"
+            aria-live="assertive"
+            aria-label={GetTranslation("succMsg.L1Feedback.submitted")}
+            className={` ${styles.feedback_alert} ${styles.feedback_alert_success}   `}
+          >
+            <p aria-hidden="true">
+              {GetTranslation("succMsg.L1Feedback.submitted")}
+            </p>
+          </div>
+        )}
+        {feedbackSubmittionFailed && (
+          <div
+            id="l1-fb-status-error"
+            data-automationId="l1-fb-status-error"
+            role="alert"
+            aria-live="assertive"
+            aria-label={GetTranslation("errMsg.L1feedback")}
+            className={`${styles.feedback_alert} ${styles.feedback_alert_danger} `}
+          >
+            <p aria-hidden="true">{GetTranslation("errMsg.L1feedback")}</p>
+          </div>
+        )}
         <div className={styles.feedback_l1feedback_footer}>
-          <div className={styles.feedback_twoCols}>
+          {isMobile ? "" : <div className={styles.feedback_tenCols}> </div>}
+          <div className={isMobile ? "" : styles.feedback_twoCols}>
             <button
               type="button"
               id="l1Feedback-submit"
@@ -226,7 +351,6 @@ const PrimeFeedbackDialog: React.FC<{
             </button>
           </div>
         </div>
-        {/* </div> */}
       </div>
     </div>
   );

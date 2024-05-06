@@ -127,7 +127,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const fetchLoDetails = async () => {
     const notificationParams: QueryParams = {};
     notificationParams["userSelectedChannels"] = COURSE_L1_FEEDBACK_CHANNEL;
-    const learningObject = await fetchCurrentLo(trainingId);
+    const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
     setLearningObject(learningObject);
     const enrolledInstance = trainingInstanceId
       ? (learningObject.instances || []).find(
@@ -142,7 +142,7 @@ const PrimeFeedbackWrapper: React.FC<{
     setProgressPercent(enrollment.progressPercent);
     if (
       learningObject.loType === LEARNING_PROGRAM &&
-      progressPercent != 100 &&
+      enrollment.progressPercent != 100 &&
       enrolledInstance?.enabledL1FeedbackForEachCourse
     ) {
       const feedbackEnabledSubLOs = getFeedbackEnabledSubLOs_lxpv(
@@ -191,7 +191,7 @@ const PrimeFeedbackWrapper: React.FC<{
     notificationsReceived.current = false;
     numRetries.current = 0;
     if (learningObjects.length === 0) {
-      // onModalClose();
+      closeFeedbackPopUp();
       return;
     }
     SendMessageToParent(
@@ -287,8 +287,8 @@ const PrimeFeedbackWrapper: React.FC<{
       <PrimeFeedbackDialog
         training={learningObject}
         userNotification={userNotification}
-        trainingInstanceId={trainingInstanceId}
         closeFeedbackPopUp={() => closeFeedbackPopUp()}
+        key={learningObject.id}
       ></PrimeFeedbackDialog>
     );
   };
@@ -306,20 +306,10 @@ const PrimeFeedbackWrapper: React.FC<{
     ) {
       setLaunchFeedbackDialog(true);
     } else {
-      // onModalClose_lxpv();
+      closeFeedbackPopUp();
     }
   };
 
-  // function onModalClose() {
-  //   SendMessageToParent(
-  //     {
-  //       type: PrimeEvent.L1_FEEDBACK_CLOSED,
-  //       notificationIds: notificationIds,
-  //     },
-  //     GetPrimeEmitEventLinks()
-  //   );
-  //   // CloseL1Feedback();
-  // }
   return (
     <>
       {generatingFeedback &&

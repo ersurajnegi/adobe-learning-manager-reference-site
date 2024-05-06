@@ -15,7 +15,10 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { getCoursesInsideFlexLP } from "../../../utils/hooks";
+import {
+  getCoursesInsideFlexLP,
+  hasFlexibleChildLP,
+} from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 import { checkIsTrainingLocked } from "../../../utils/overview";
@@ -29,6 +32,7 @@ const PrimeTrainingOverview: React.FC<{
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
+  isFlexLPValidationEnabled?: boolean;
   updateFileSubmissionUrl: Function;
   parentLO: PrimeLearningObject;
   parentLoName: string;
@@ -68,6 +72,7 @@ const PrimeTrainingOverview: React.FC<{
     isPartOfLP = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
+    isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     parentLO,
@@ -100,11 +105,19 @@ const PrimeTrainingOverview: React.FC<{
     return allSelected;
   };
 
+  const isFlexLPOrContainsFlexLP =
+    isParentFlexLP || hasFlexibleChildLP(parentLO);
+
   return (
     <>
       {trainings?.map((training) => {
         const loType = training.loType;
-        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+
+        // Enforced subLOs inside flex lp not handled
+        const isTrainingLocked =
+          !isFlexLPOrContainsFlexLP &&
+          checkIsTrainingLocked(parentLO, training);
+
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
             return;
@@ -118,6 +131,7 @@ const PrimeTrainingOverview: React.FC<{
                 isPartOfLP={isPartOfLP}
                 showMandatoryLabel={showMandatoryLabel}
                 isPreviewEnabled={isPreviewEnabled}
+                isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 parentLoName={parentLoName}
@@ -155,6 +169,7 @@ const PrimeTrainingOverview: React.FC<{
               isPartOfLP={isPartOfLP}
               showMandatoryLabel={showMandatoryLabel}
               isPreviewEnabled={isPreviewEnabled}
+              isFlexLPValidationEnabled={isFlexLPValidationEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               parentLoName={parentLoName}

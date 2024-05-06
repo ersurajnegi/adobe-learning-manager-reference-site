@@ -100,6 +100,10 @@ governing permissions and limitations under the License.
   border-right: 1px solid var(--prime-color-neutral-3);
 }
 
+.locked {
+  opacity: 0.5;
+}
+
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
@@ -157,6 +161,10 @@ governing permissions and limitations under the License.
   fill: var(--prime-color-body);
   width: 18px;
   height: 18px;
+}
+
+.dropdownError > div > button {
+  border-color: var(--prime-error-color);
 }
 
 .instanceSelectContainer {
@@ -217,10 +225,14 @@ governing permissions and limitations under the License.
 .instanceSwitch {
   color: var(--prime-progress-color);
 }
-
+.instanceMetaData,
 .unenrollmentDeadline,
 .instanceSwitch {
   padding-left: 60px;
+}
+
+.instanceMetaData {
+  color: var(--prime-color-neutral-1);
 }
 
 .flexLPSeatLimitError {

@@ -24,6 +24,9 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-22);
   line-height: 29px;
   color: var(--prime-color-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .emptyDonut {

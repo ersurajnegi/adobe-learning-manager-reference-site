@@ -36,9 +36,11 @@ import {
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
-import { storeActionInNonLoggedMode } from "../../../utils/overview";
+import {
+  arePrerequisiteEnforcedAndCompleted,
+  storeActionInNonLoggedMode,
+} from "../../../utils/overview";
 
-// navya - check this according to parent div width
 const DESCRIPTION_LENGTH = 180;
 
 const PrimeTrainingItemContainerHeader: React.FC<{
@@ -89,8 +91,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const isPreviewable =
     isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
+  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
+  const hasEnforcedPrerequisites =
+    parentHasEnforcedPrerequisites ||
+    (training.enrollment?.progressPercent === 0 &&
+      !arePrerequisiteEnforcedAndCompleted(training));
+
   const isLocked =
-    isTrainingLocked || (parentHasEnforcedPrerequisites && !isprerequisiteLO);
+    isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO);
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
 
   const avgRating = training.rating?.averageRating;
@@ -189,11 +197,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
-          <div
-            className={styles.authorNames}
-            data-automationid={`${name}-loType`}
-          >
-            {GetTranslation(`cpw.loType.${loType}`, true)}
+          <div className={styles.loType} data-automationid={`${name}-loType`}>
+            {isPartOfLP
+              ? GetTranslation(`cpw.loType.${loType}`, true)
+              : loFormat}
           </div>
           {isprerequisiteLO && !loType ? (
             ""
@@ -254,7 +261,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           <span
             className={styles.previewable}
             tabIndex={0}
-            data-automationId={`${name}-preview`}
+            data-automationid={`${name}-preview`}
             onClick={previewHandler}
           >
             {formatMessage({
@@ -303,7 +310,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           </p>
         </div>
       </div>
-      {parentHasEnforcedPrerequisites && (
+      {hasEnforcedPrerequisites && isPartOfLP && !isprerequisiteLO && (
         <div
           className={styles.prerequisiteMessage}
           data-automationid="complete-prerequisite-message"

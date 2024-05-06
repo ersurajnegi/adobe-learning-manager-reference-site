@@ -153,6 +153,12 @@ const PrimeCourseOverview: React.FC<{
         accumulator: INotesByNamesAndId,
         note: PrimeNote
       ) {
+        // Needs to be handled by public api
+        // Issue - deleted module notes are still coming in notes list
+        if (!note.loResource) {
+          return accumulator;
+        }
+
         const metaData = getPreferredLocalizedMetadata(
           note?.loResource?.localizedMetadata,
           locale
@@ -205,11 +211,6 @@ const PrimeCourseOverview: React.FC<{
   const handleNotesMailing = () => {
     sendNotesOnMail(training.id, trainingInstance.id);
   };
-
-  const isLocked =
-    isTrainingLocked ||
-    (parentHasEnforcedPrerequisites &&
-      training.enrollment?.state !== COMPLETED);
 
   return (
     <Tabs
@@ -264,7 +265,7 @@ const PrimeCourseOverview: React.FC<{
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                isLocked={isLocked}
+                isLocked={isTrainingLocked}
               ></PrimeModuleList>
             </>
           )}
@@ -301,7 +302,7 @@ const PrimeCourseOverview: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            isLocked={isLocked}
+            isLocked={isTrainingLocked}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -318,7 +319,7 @@ const PrimeCourseOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-              isLocked={isLocked}
+              isLocked={isTrainingLocked}
             ></PrimeModuleList>
           </Item>
         )}

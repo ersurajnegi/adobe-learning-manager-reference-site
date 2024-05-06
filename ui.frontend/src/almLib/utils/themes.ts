@@ -1,9 +1,9 @@
+import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "./constants";
 import {
   PrimeThemeData,
   PrimeTheme,
   PrimeThemeColors,
   getALMConfig,
-  getALMObject,
 } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import {
@@ -273,7 +273,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable("--prime-background", background);
   }
   if (fonts) {
-    AddStyleToHead(fonts.fontFace, "global");
+    AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);
   }
   setCssVariable(
     "--prime-font-family",
@@ -340,15 +340,20 @@ export function AddStyleToHead(
   }
 }
 
+export function AddStyleSheetToHead(
+  styleContent: string | undefined,
+  styleId: string
+) {
+  if (styleContent && !document.getElementById(styleId)) {
+    const linkElement = document.createElement("link");
+    linkElement.rel = STYLE_SHEET;
+    linkElement.id = styleId;
+    linkElement.href = styleContent;
+    document.head.appendChild(linkElement);
+  }
+}
+
 export function GetTileColor(id: string): string {
-  // navya - need to check
-
-  // const cardLayout = GetCustomCardLayout();
-  // if (cardLayout && cardLayout.cardPrimaryColor) {
-  //     return cardLayout.cardPrimaryColor;
-  // }
-  // return theme.tileColors_lxpv[getId(idToUseWithNumber)];
-
   return GetTileColorFromIndex(getTileImageIndex(id));
 }
 

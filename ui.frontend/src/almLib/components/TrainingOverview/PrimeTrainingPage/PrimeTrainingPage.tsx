@@ -136,6 +136,7 @@ const PrimeTrainingPage = (props: any) => {
     jobAidClickHandler,
     addToCartHandler,
     isPreviewEnabled,
+    isFlexLPValidationEnabled,
     alternateLanguages,
     updateFileSubmissionUrl,
     updateRating,
@@ -184,6 +185,7 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofFileName, setCertProofFileName] = useState("");
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
   const [certProofUploadDate, setCertProofUploadDate] = useState("");
+  const [trainingDuration, setTrainingDuration] = useState("");
 
   useEffect(() => {
     if (certProofFileName) {
@@ -297,6 +299,48 @@ const PrimeTrainingPage = (props: any) => {
     }
   }, [training?.id]);
 
+  const courseIdList = Object.keys(courseInstanceMapping);
+
+  const getDuration = (
+    training: PrimeLearningObject,
+    trainingInstance: PrimeLearningObjectInstance
+  ) => {
+    const duration =
+      training.loType !== COURSE
+        ? getSubLOsDuration(training, trainingInstance.isFlexible)
+        : training.duration;
+
+    if (duration === 0) {
+      return GetTranslation("alm.notAvailable");
+    }
+    return convertSecondsToTimeText(duration);
+  };
+
+  const getSubLOsDuration = (
+    training: PrimeLearningObject,
+    isFlexible: boolean
+  ) => {
+    let duration = 0;
+    for (const subLO of training.subLOs) {
+      if (subLO.loType === COURSE) {
+        if (isFlexible && courseIdList.includes(subLO.id)) {
+          duration += courseInstanceMapping[subLO.id].courseDuration;
+        } else {
+          duration += subLO.duration;
+        }
+      } else {
+        duration += getSubLOsDuration(subLO, subLO.instances[0].isFlexible);
+      }
+    }
+    return duration;
+  };
+
+  useEffect(() => {
+    if (training && trainingInstance) {
+      setTrainingDuration(getDuration(training, trainingInstance));
+    }
+  }, [training, courseInstanceMapping]);
+
   function coursesViewHandler(value: string) {
     let selectedCourses = {};
     let showUnselectedLOs = false;
@@ -307,9 +351,6 @@ const PrimeTrainingPage = (props: any) => {
     setShowUnselectedLOs(showUnselectedLOs);
     setSelectedLoList(courseInstanceMapping);
   }
-
-  const courseIdList = Object.keys(courseInstanceMapping);
-  const selectedInstanceInfo = Object.values(courseInstanceMapping);
 
   const areAllInstancesSelected = () => {
     const areAllCoursesSelected =
@@ -333,20 +374,6 @@ const PrimeTrainingPage = (props: any) => {
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
   }
-
-  const timeDuration = () => {
-    if (training?.id) {
-      if (areAllInstancesSelected()) {
-        return training.duration;
-      }
-      let sum = 0;
-      Object.values(selectedInstanceInfo)?.forEach((items: any) => {
-        sum += items.courseDuration;
-      });
-      return sum;
-    }
-    return 0;
-  };
 
   if (isLoading || !training || isInstancePageLoading) {
     return <ALMLoader classes={styles.loader} />;
@@ -551,7 +578,6 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getUploadFileSection = () => {
-    // navya - need to check - max filename length to show
     return (
       <span
         className={styles.fileUpload}
@@ -713,14 +739,6 @@ const PrimeTrainingPage = (props: any) => {
         />
       </div>
     );
-  };
-
-  const getTrainingDuration = () => {
-    const duration = isFlexible ? timeDuration() : training.duration;
-    if (duration === 0) {
-      return GetTranslation("alm.notAvailable");
-    }
-    return convertSecondsToTimeText(duration);
   };
 
   const getFileUploadNote = (state: string) => {
@@ -914,7 +932,7 @@ const PrimeTrainingPage = (props: any) => {
                   >
                     {GetTranslation("alm.overview.total.duration")}
                   </span>
-                  : {getTrainingDuration()}
+                  : {trainingDuration}
                 </span>
               )}
               {showCertProof() && (
@@ -962,10 +980,15 @@ const PrimeTrainingPage = (props: any) => {
 
               {prerequisiteLOs ? (
                 <h2 className={styles.trainingPrequisiteLabel}>
-                  {GetTranslation(
-                    "alm.training.overviewPrequisite.label",
-                    true
-                  )}
+                  {loType === COURSE
+                    ? GetTranslation(
+                        "alm.training.overviewPrequisite.courses.label",
+                        true
+                      )
+                    : GetTranslation(
+                        "alm.training.overviewPrequisite.label",
+                        true
+                      )}
                 </h2>
               ) : (
                 ""
@@ -999,7 +1022,7 @@ const PrimeTrainingPage = (props: any) => {
                       overview={overview}
                       richTextOverview={richTextOverview}
                       launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={prerequisiteLO.loType === LEARNING_PROGRAM}
+                      isPartOfLP={loType === LEARNING_PROGRAM}
                       showMandatoryLabel={showMandatoryLabel}
                       isprerequisiteLO={true}
                       isPreviewEnabled={false}
@@ -1099,6 +1122,7 @@ const PrimeTrainingPage = (props: any) => {
                           section.mandatoryLOCount === section.loIds?.length
                         }
                         isPreviewEnabled={isPreviewEnabled}
+                        isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                         updateFileSubmissionUrl={updateFileSubmissionUrl}
                         isParentLOEnrolled={isEnrolled}
                         parentLO={training}

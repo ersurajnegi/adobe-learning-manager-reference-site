@@ -26,6 +26,7 @@ export interface PrimeAccount {
   enableSocialLearning: boolean;
   enableModulePreview: boolean;
   exploreSkills: boolean;
+  flexLPValidationsEnabled: boolean;
   gamificationEnabled: boolean;
   hideRetiredTrainings: boolean;
   instanceSwitchEnabled: boolean;
@@ -466,10 +467,10 @@ export interface PrimeLearningObjectInstance {
   enrollment: PrimeLearningObjectInstanceEnrollment;
 }
 
-export interface authorDetailsForLo{
-  authorId : string,
-  authorName : string,
-  authorType :string
+export interface authorDetailsForLo {
+  authorId: string;
+  authorName: string;
+  authorType: string;
 }
 
 export interface PrimeLearningObjectInstanceEnrollment {

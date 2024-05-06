@@ -163,6 +163,10 @@ governing permissions and limitations under the License.
   height: 18px;
 }
 
+.dropdownError > div > button {
+  border-color: var(--prime-error-color);
+}
+
 .instanceSelectContainer {
   padding-left: 85px;
   gap: 8px;
@@ -221,10 +225,14 @@ governing permissions and limitations under the License.
 .instanceSwitch {
   color: var(--prime-progress-color);
 }
-
+.instanceMetaData,
 .unenrollmentDeadline,
 .instanceSwitch {
   padding-left: 60px;
+}
+
+.instanceMetaData {
+  color: var(--prime-color-neutral-1);
 }
 
 .flexLPSeatLimitError {

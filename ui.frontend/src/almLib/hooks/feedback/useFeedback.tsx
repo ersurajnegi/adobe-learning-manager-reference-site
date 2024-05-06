@@ -1,0 +1,81 @@
+import { useState } from "react";
+import {
+  PrimeFeedbackQuestion,
+  PrimeLearningObject,
+  PrimeUserNotification,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
+  PrimeFeedbackInfo,
+} from "../../models";
+import { getALMConfig } from "../../utils/global";
+import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { Widget } from "../../utils/widgets/common";
+import { useNotifications } from "../notifications/useNotifications";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { L1_QUALITATIVE, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
+import { useIntl } from "react-intl";
+
+export const useFeedback = (widget?: Widget) => {
+  const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const { GetNotificationsForUser } = useNotifications();
+
+  const getFilteredNotificationForFeedback = async (
+    notificationParams: QueryParams
+  ) => {
+    const notificationResponse = await GetNotificationsForUser(
+      notificationParams
+    );
+    const parsedNotificationResponse = JsonApiParse(notificationResponse);
+    return parsedNotificationResponse.userNotificationList;
+  };
+
+  const fetchCurrentLo = async (
+    trainingId: string,
+    closeFeedbackPopUp: Function
+  ) => {
+    const params: QueryParams = {};
+    params["include"] =
+      "subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo";
+    const notificationParams: QueryParams = {};
+    notificationParams["userSelectedChannels"] = COURSE_L1_FEEDBACK_CHANNEL;
+
+    const response = await RestAdapter.get({
+      url: `${baseApiUrl}/learningObjects/${trainingId}`,
+      params: params,
+    }).catch((e) => {
+      if (e.status == 400) {
+        closeFeedbackPopUp();
+      }
+    });
+    const parsedResponse = JsonApiParse(response);
+    return parsedResponse.learningObject;
+  };
+
+  const submitL1Feedback = async (
+    enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
+    feedbackBody: any
+  ) => {
+    const requestBody: any = {};
+    requestBody["data"] = feedbackBody;
+    const headers = {
+      "content-type": "application/vnd.api+json;charset=UTF-8",
+    };
+    try {
+      const response = await RestAdapter.post({
+        url: `${baseApiUrl}/enrollments/${enrollment?.id}/l1Feedback`,
+        method: "POST",
+        body: JSON.stringify(requestBody),
+        headers: headers,
+      });
+      return response;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  return {
+    fetchCurrentLo,
+    submitL1Feedback,
+    getFilteredNotificationForFeedback,
+  };
+};

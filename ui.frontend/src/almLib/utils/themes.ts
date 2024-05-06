@@ -227,6 +227,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     tileColors,
     sidebarColor,
     sidebarIconColor,
+    primeThemeColors,
     homePageBackgroundColor,
     homePageBackgroundImage,
     fonts,
@@ -237,7 +238,26 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   setCssVariable("--prime-brand-color", brandColor);
   setCssVariable("--prime-color-secondary", secondaryColor);
   setCssVariable("--prime-color-sidebarColor", sidebarColor);
-
+  setCssVariable(
+    "--prime-color-popup-background",
+    primeThemeColors?.backgroundColor || "#292929"
+  );
+  setCssVariable(
+    "--prime-color-popup-color",
+    primeThemeColors?.color || "#bfbfbf"
+  );
+  setCssVariable(
+    "--prime-color-popup-subtle-text",
+    primeThemeColors?.subtleText || "#7f7f7f"
+  );
+  setCssVariable(
+    "--prime-color-popup-text-area-border",
+    primeThemeColors?.textAreaBorder || "#565656"
+  );
+  setCssVariable(
+    "--prime-color-popup-text-area-background",
+    primeThemeColors?.textAreaBackground || "#161616"
+  );
   neutralColors.forEach((color, index) => {
     setCssVariable(`${"--prime-color-neutral-"}${index + 1}`, color);
   });
@@ -245,6 +265,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     setCssVariable(`${"--prime-tile-"}${index + 1}`, color);
   });
 
+  setCssVariable("--prime-font-family", theme.themeOverrides.fontNames);
   const background = homePageBackgroundImage
     ? `url(${homePageBackgroundImage})`
     : homePageBackgroundColor;
@@ -331,7 +352,6 @@ export function AddStyleSheetToHead(
     document.head.appendChild(linkElement);
   }
 }
-
 
 export function GetTileColor(id: string): string {
   return GetTileColorFromIndex(getTileImageIndex(id));

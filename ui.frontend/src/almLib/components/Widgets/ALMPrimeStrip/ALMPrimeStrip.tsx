@@ -64,6 +64,7 @@ import {
   launchPlayerHandler,
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -135,7 +136,10 @@ const ALMPrimeStrip: React.FC<{
     disableRightNavIcon,
     disableLeftNavIcon,
   } = state;
-
+  const [launchFeedback, setLaunchFeedback] = useState(false);
+  const [feedbackTrainingId, setFeedbackTrainingId] = useState<string>("");
+  const [trainingInstanceId, setTrainingInstanceId] = useState<string>("");
+  const [playerTimeStamp, setPlayerTimeStamp] = useState(0);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     fetchMore();
@@ -860,10 +864,21 @@ const ALMPrimeStrip: React.FC<{
         handleLoNameClick={handleLoNameClick}
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
+        handleLaunchL1Feedback={launchL1Feedback}
       ></PrimeTrainingCardV2>
     );
   };
 
+  const launchL1Feedback = (
+    trainingId: string,
+    trainingInstanceId: string,
+    playerLaunchTimeStamp: number
+  ) => {
+    setFeedbackTrainingId(trainingId);
+    setTrainingInstanceId(trainingInstanceId);
+    setPlayerTimeStamp(playerLaunchTimeStamp);
+    setLaunchFeedback(true);
+  };
   const handleLoNameClick = (
     training: PrimeLearningObject,
     resourceLocation?: string
@@ -877,9 +892,15 @@ const ALMPrimeStrip: React.FC<{
   const handleActionClick = (training: PrimeLearningObject) => {
     handleLinkCLick(training, widget);
   };
-
   return (
     <>
+      {launchFeedback && (
+        <PrimeFeedbackWrapper
+          trainingId={feedbackTrainingId}
+          trainingInstanceId={trainingInstanceId}
+          playerLaunchTimeStamp={playerTimeStamp}
+        />
+      )}
       <section
         style={{
           display: hideList ? "none" : "",

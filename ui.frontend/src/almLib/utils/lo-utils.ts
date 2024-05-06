@@ -5,7 +5,13 @@ import {
 } from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
-import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID, OTHER } from "./constants";
+import {
+  DEFAULT_INCLUDE_LO_OVERVIEW,
+  JOBAID,
+  LO_TYPES,
+  OTHER,
+  SNIPPET_TYPES,
+} from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 
@@ -55,6 +61,28 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
   } catch (e) {
     console.log("Error while calling job aid " + e);
   }
+};
+
+const lpCertSet = new Set([LO_TYPES.LEARNING_PROGRAM, LO_TYPES.CERTIFICATION]);
+const courseSet = new Set([LO_TYPES.COURSE]);
+const DISALLOWED_LO_TYPES: Record<string, Set<string>> = {
+  [SNIPPET_TYPES.CERTIFICATION_NAME]: lpCertSet,
+
+  [SNIPPET_TYPES.COURSE_NAME]: courseSet,
+  [SNIPPET_TYPES.COURSE_DESCRIPTION]: lpCertSet,
+  [SNIPPET_TYPES.COURSE_OVERVIEW]: lpCertSet,
+
+  [SNIPPET_TYPES.LP_NAME]: lpCertSet,
+  [SNIPPET_TYPES.JOB_AID_DESCRIPTION]: new Set([...lpCertSet, ...courseSet]),
+  [SNIPPET_TYPES.JOB_AID_NAME]: new Set([LO_TYPES.JOB_AID]),
+};
+
+export const canAddSnippet = (
+  snippetType: string,
+  training: PrimeLearningObject
+) => {
+  const disallowedLoTypes = DISALLOWED_LO_TYPES[snippetType];
+  return !(disallowedLoTypes && disallowedLoTypes.has(training.loType));
 };
 
 export const getInstanceSummary = async (

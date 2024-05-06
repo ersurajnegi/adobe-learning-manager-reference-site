@@ -497,3 +497,18 @@ span.calendarDayDouble:hover {
   float: left;
   display: flex;
 }
+
+.filterCheckbox {
+  margin-left: 0px;
+}
+.previousMonth {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

@@ -9,9 +9,10 @@ interface Option {
 const ALMCustomPicker: React.FC<{
   options: Option[];
   onOptionSelected: (selectedOption: string) => void;
+  defaultSelectedOptionId: string;
 }> = (props) => {
-  const { options, onOptionSelected } = props;
-  const defaultSelectedKey = options[0]?.id;
+  const { options, onOptionSelected, defaultSelectedOptionId } = props;
+  const defaultSelectedKey = defaultSelectedOptionId;
   const handleOptionSelected = (key: React.Key) => {
     const selectedOption = options.find((option) => option.id === key);
     selectedOption && onOptionSelected(selectedOption.id);
@@ -23,7 +24,9 @@ const ALMCustomPicker: React.FC<{
       onSelectionChange={(key) => handleOptionSelected(key)}
     >
       {options.map((option) => (
-        <Item key={option.id}>{option.name}</Item>
+        <Item key={option.id} data-automationid={option.name}>
+          {option.name}
+        </Item>
       ))}
     </Picker>
   );

@@ -88,9 +88,9 @@ const PrimeAuthorPage = (props: any) => {
     getALMObject().storage.setItem(TILE_VIEW, view);
   };
   const sortByDropdown = [
-    { id: "-date", name: GetTranslation("alm.author.sort.recentlyPublished") },
-    { id: "name", name: GetTranslation("alm.author.sort.nameAZ") },
-    { id: "-name", name: GetTranslation("alm.author.sort.nameZA") },
+    { id: "-date", name: GetTranslation("alm.picker.sort.recentlyPublished") },
+    { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
+    { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
   ];
   const handleOptionSelected = (selectedOption: string) => {
     fetchTrainings(selectedOption);
@@ -232,12 +232,13 @@ const PrimeAuthorPage = (props: any) => {
             </div>
             <div className={styles.right}>
               <div className={styles.sort}>
-                {formatMessage({ id: "alm.author.sortBy" })}
+                {formatMessage({ id: "alm.picker.sortBy" })}
               </div>
               <div className={styles.picker}>
                 <ALMCustomPicker
                   options={sortByDropdown}
                   onOptionSelected={handleOptionSelected}
+                  defaultSelectedOptionId={sortByDropdown[0].id}
                 />
               </div>
               <div className={styles.toggle}>

@@ -9,11 +9,12 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeAccount,
   PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
 import {
@@ -30,21 +31,31 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import styles from "./PrimeTrainingsContainer.module.css";
 import {
   getALMObject,
-  navigateToLo,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
+  updateURLParams,
+  navigateToLo,
 } from "../../../utils/global";
+import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 import {
   showAuthorInfo,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
+import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
+import { enrollTraining, getTraining } from "../../../utils/lo-utils";
 import { useCatalog, useLoadMore } from "../../../hooks";
 import {
+  isLoPriceEnabled,
   launchPlayerHandler,
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { ALMLoader } from "../../Common/ALMLoader";
-import { getActiveInstances } from "../../../utils/catalog";
+import { GetTranslation } from "../../../utils/translationService";
+import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
+import { FilterState, UpdateFiltersEvent } from "../../../utils/filters";
+import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -55,6 +66,12 @@ const PrimeTrainingsContainer: React.FC<{
   almDomain?: string;
   user: PrimeUser;
   account: PrimeAccount;
+  view: string;
+  enrollmentHandler: (
+    loId: string,
+    instanceId: string
+  ) => Promise<PrimeLearningObjectInstanceEnrollment>;
+  updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -64,23 +81,21 @@ const PrimeTrainingsContainer: React.FC<{
   almDomain,
   user,
   account,
+  view,
+  enrollmentHandler,
+  updateLearningObject,
 }) => {
   const { formatMessage } = useIntl();
-  const { enrollmentHandler, updateLearningObject } = useCatalog();
-  const loadMoreTrainingsRef = useRef(null);
+  const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
     callback: loadMoreTraining,
-    loadMoreTrainingsRef,
+    elementRef,
   });
 
-  const setInitialView = () => {
-    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
-  };
   const isListView = () => {
     return view === LIST_VIEW;
   };
-  const [view, setView] = useState(setInitialView());
 
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
@@ -96,7 +111,6 @@ const PrimeTrainingsContainer: React.FC<{
     }
     navigateToLo(training);
   };
-
 
   const listHtml = trainings?.length ? (
     <ul
@@ -115,31 +129,26 @@ const PrimeTrainingsContainer: React.FC<{
             almDomain={almDomain}
           ></PrimeTrainingList>
         ) : (
-          <PrimeTrainingCardV2
-            training={training}
-            account={account!}
-            user={user!}
-            signUpURL={signUpURL}
-            almDomain={almDomain}
-            showRating={showRating(training, account!)}
-            showProgressBar={!!training?.enrollment}
-            showSkills={true}
-            showEffectivenessIndex={true}
-            showAuthorInfo={showAuthorInfo(training)}
-            handleLoEnrollment={handleLoEnrollment}
-            handleActionClick={() => navigateToLo(training)}
-            updateLearningObject={updateLearningObject}
-            handlePlayerLaunch={launchPlayerHandler}
-            handleLoNameClick={handleLoNameClick}
-          ></PrimeTrainingCardV2>
-          //  <PrimeTrainingCard
-          //   training={training}
-          //  key={training.id}
-          //   guest={guest}
-          //   signUpURL={signUpURL}
-          //   almDomain={almDomain}
-
-          // ></PrimeTrainingCard>
+          <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
+            <PrimeTrainingCardV2
+              training={training}
+              account={account!}
+              user={user!}
+              signUpURL={signUpURL}
+              almDomain={almDomain}
+              showRating={showRating(training, account!)}
+              showProgressBar={!!training?.enrollment}
+              showSkills={true}
+              showEffectivenessIndex={true}
+              showAuthorInfo={showAuthorInfo(training)}
+              handleLoEnrollment={handleLoEnrollment}
+              handleActionClick={() => navigateToLo(training)}
+              updateLearningObject={updateLearningObject}
+              handlePlayerLaunch={launchPlayerHandler}
+              handleLoNameClick={handleLoNameClick}
+              showPrice={isLoPriceEnabled(training, account)}
+            ></PrimeTrainingCardV2>
+          </div>
         )
       )}
     </ul>
@@ -155,26 +164,6 @@ const PrimeTrainingsContainer: React.FC<{
 
   return (
     <>
-      {/* will be changed */}
-      {isListView() && (
-        <div
-          className={styles.viewButton}
-          onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-          data-automationid="trainingsTileView"
-        >
-          <ClassicGridView />
-        </div>
-      )}
-      {!isListView() && (
-        <div
-          className={styles.viewButton}
-          onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-          data-automationid="trainingsListView"
-        >
-          <ViewList />
-        </div>
-      )}
-
       <div
         className={styles.primeTrainingsContainer}
         data-automationid="trainingsContainer"
@@ -182,7 +171,7 @@ const PrimeTrainingsContainer: React.FC<{
         {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
         {listHtml}
         <div
-          ref={loadMoreTrainingsRef}
+          ref={elementRef}
           id="load-more-trainings"
           data-automationid="loadMoreTrainingsLoader"
         >

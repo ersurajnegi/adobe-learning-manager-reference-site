@@ -12,13 +12,21 @@ governing permissions and limitations under the License.
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import Close from "@spectrum-icons/workflow/Close";
 import Filter from "@spectrum-icons/workflow/Filter";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
-import { getALMConfig, getALMUser } from "../../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  getALMUser,
+  setTrainingsLayout,
+  updateURLParams,
+} from "../../../utils/global";
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import {
   GetTranslation,
+  GetTranslationReplaced,
+  GetTranslationsReplaced,
   isTranslated,
 } from "../../../utils/translationService";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
@@ -30,6 +38,14 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
+import { CARD_VIEW, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+
+import ViewList from "@spectrum-icons/workflow/ViewList";
+import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
+import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
+import { ALMCustomPicker } from "../../Common/ALMCustomPicker";
+import { getAvailableSortOptions } from "../../../utils/sort";
+import { updateSortOrder } from "../../../store";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -44,27 +60,57 @@ const PrimeCatalogContainer = (props: any) => {
     catalogAttributes,
     isLoading,
     hasMoreItems,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     updateSnippet,
+    enrollmentHandler,
+    updateLearningObject,
+    resetFilterList,
+    metaData,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [user, setUser] = useState(null as PrimeUser | null);
+  const [account, setAccount] = useState(null as PrimeAccount | null);
   const dispatch = useDispatch();
   const hideSearchInput = getALMConfig().hideSearchInput;
+
+  const getInitialView = () => {
+    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
+  };
+  const [view, setView] = useState(getInitialView());
+
+  const defaultCatalogHeading = useMemo(() => {
+    const catalogHeader = GetTranslation("alm.catalog.header", true);
+    return isTranslated(catalogHeader) ? catalogHeader : "";
+  }, []);
+
+  const [pageHeader, setPageHeader] = useState(defaultCatalogHeading);
+
+  const socialLearningResultsCount = metaData?.informalCount;
+  const formalResultsCount = metaData?.formalCount || 0;
+  const contentMarketPlaceResultsCount = metaData?.contentMarketPlaceCount;
+
+  useEffect(() => {
+    if (query) {
+      setPageHeader(GetTranslation("alm.search.results.text"));
+    } else {
+      setPageHeader(props.heading ? props.heading : defaultCatalogHeading);
+    }
+  }, [query, props.heading]);
 
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
-      setUser(response?.user || ({} as PrimeUser));
+      const user = response?.user;
+      setUser(user || ({} as PrimeUser));
+      setAccount(user?.account || ({} as PrimeAccount));
     })();
   }, []);
 
-  const defaultCatalogHeading = isTranslated(
-    GetTranslation("alm.catalog.header", true)
-  )
-    ? GetTranslation("alm.catalog.header", true)
-    : "";
+  const defaultCatalogDescription = useMemo(() => {
+    const catalogSummary = GetTranslation("alm.text.catalog.summary", true);
+    return isTranslated(catalogSummary) ? catalogSummary : "";
+  }, []);
 
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>
@@ -111,7 +157,7 @@ const PrimeCatalogContainer = (props: any) => {
   };
 
   const filtersHtml =
-    catalogAttributes?.showFilters === "true" ? (
+    catalogAttributes?.showFilters === "true" && account ? (
       <div className={filtersCss}>
         <Button
           UNSAFE_className={styles.closeIcon}
@@ -125,7 +171,9 @@ const PrimeCatalogContainer = (props: any) => {
           filterState={filterState}
           updateFilters={updateFilters}
           catalogAttributes={catalogAttributes}
-          updatePriceFilter={updatePriceFilter}
+          updatePriceRangeFilter={updatePriceRangeFilter}
+          account={account}
+          resetFilterList={resetFilterList}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -169,6 +217,82 @@ const PrimeCatalogContainer = (props: any) => {
       {searchHtml}
     </div>
   );
+
+  const handleSelectedOption = (selectedOptionId: string) => {
+    dispatch(updateSortOrder(selectedOptionId));
+    updateURLParams({ sort: selectedOptionId });
+  };
+
+  const renderSortPicker = () => {
+    const sortOptions = getAvailableSortOptions(
+      account as PrimeAccount,
+      GetTranslation
+    );
+    return (
+      <ALMCustomPicker
+        options={sortOptions.availableSortOptions}
+        onOptionSelected={handleSelectedOption}
+        defaultSelectedOptionId={sortOptions.defaultOption}
+      ></ALMCustomPicker>
+    );
+  };
+
+  const renderSearchResultsDescription = () => (
+    <>
+      <span>
+        {formalResultsCount >= 0 && (
+          <span>
+            {GetTranslationsReplaced(
+              "alm.search.formal.results",
+              {
+                formalResultsCount: formalResultsCount,
+              },
+              true
+            )}
+            <span className={styles.searchQuery}>{query}</span>
+          </span>
+        )}
+        {socialLearningResultsCount > 0 && (
+          <>
+            {" & "}
+            <a
+              href="#"
+              onClick={() =>
+                getALMObject().navigateToSocial(`/search?searchString=${query}`)
+              }
+            >
+              {GetTranslationReplaced(
+                "alm.search.social.results",
+                socialLearningResultsCount,
+                true
+              )}
+            </a>
+          </>
+        )}
+
+        {contentMarketPlaceResultsCount > 0 && (
+          <>
+            {" & "}
+            {/* need to add onClick - learnerApp should handle  */}
+            <a href="#">
+              {GetTranslationReplaced(
+                "alm.search.contentMarketPlace.results",
+                contentMarketPlaceResultsCount,
+                true
+              )}
+            </a>
+          </>
+        )}
+      </span>
+      <button
+        className={styles.clearSearch}
+        onClick={resetSearch}
+        data-automationid="closeSearch"
+      >
+        {CLOSE_SVG()}
+      </button>
+    </>
+  );
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -180,23 +304,57 @@ const PrimeCatalogContainer = (props: any) => {
                 tabIndex={0}
                 data-automationid="catalogHeading"
               >
-                {props.heading ? props.heading : defaultCatalogHeading}
+                {pageHeader}
               </h1>
+
               {filtersButtonForMobileHTML}
 
               {!hideSearchInput && searchContainerHTML}
             </div>
 
-            {props.description && (
+            <div className={styles.descriptionContainer}>
               <div
                 className={styles.catalogDescription}
                 tabIndex={0}
                 data-automationid="catalogDescription"
               >
-                {props.description}
+                {!query
+                  ? props.description != null
+                    ? props.description
+                    : defaultCatalogDescription
+                  : renderSearchResultsDescription()}
               </div>
-            )}
-            {catalogAttributes?.showSearch === "true" && showingSearchHtml}
+              <div className={styles.sortAndChangeLayoutContainer}>
+                <div className={styles.sortText}>
+                  {GetTranslation("alm.picker.sortBy")}
+                </div>
+                <div className={styles.picker} data-automationid="sortType">
+                  {renderSortPicker()}
+                </div>
+                <div className={styles.changeLayoutContainer}>
+                  <div
+                    className={`${styles.viewButton} ${
+                      view === TILE_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                    data-automationid="trainingsTileView"
+                  >
+                    <ClassicGridView />
+                  </div>
+                  <div
+                    className={`${styles.viewButton} ${
+                      view === LIST_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                    data-automationid="trainingsListView"
+                  >
+                    <ViewList />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* {catalogAttributes?.showSearch === "true" && showingSearchHtml} */}
           </div>
           <div
             className={styles.filtersAndListConatiner}
@@ -209,10 +367,15 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={showFiltersOnMobile ? "true" : "false"}
               data-automationid="catalogTrainingsContainer"
             >
+              <PrimeSelectedFiltersList
+                filterState={filterState}
+                updateFilters={updateFilters}
+              />
               {isLoading ? (
                 <ALMLoader classes={styles.loader} />
               ) : (
-                user && (
+                user &&
+                view && (
                   <PrimeTrainingsContainer
                     trainings={trainings}
                     loadMoreTraining={loadMoreTraining}
@@ -222,6 +385,9 @@ const PrimeCatalogContainer = (props: any) => {
                     almDomain={props.almDomain}
                     user={user!}
                     account={user!.account}
+                    view={view}
+                    enrollmentHandler={enrollmentHandler}
+                    updateLearningObject={updateLearningObject}
                   ></PrimeTrainingsContainer>
                 )
               )}

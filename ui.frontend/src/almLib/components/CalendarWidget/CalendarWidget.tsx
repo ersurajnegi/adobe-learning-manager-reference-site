@@ -500,9 +500,7 @@ const CalendarWidget = (props: any) => {
                         : -1
                     }
                     aria-current={isDayCurrentDate ? "date" : "false"}
-                    onClick={(e) =>
-                      showDetailView(e, sessionsForTheCurrentMonth)
-                    }
+                    onClick={(e) => showDetailView(e)}
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
@@ -573,7 +571,7 @@ const CalendarWidget = (props: any) => {
     setSelectedCities(updatedCities);
   };
 
-  async function showDetailView(event: any, sessionsForTheCurrentMonth?: any) {
+  async function showDetailView(event: any) {
     // event!.preventDefault();
     // event!.stopPropagation();
 
@@ -1011,7 +1009,7 @@ const CalendarWidget = (props: any) => {
             tabIndex={0}
             aria-label={GetTranslation("cw.aria.label.pre.month")}
             onClick={() => generatePreviousMonth(true)}
-            id="calendar-previous-month"
+            className={styles.previousMonth}
             data-automationid="calendar-previous-month"
           >
             <div className={styles.leftArrow}></div>
@@ -1097,7 +1095,6 @@ const CalendarWidget = (props: any) => {
               className={styles.loLink}
               aria-label={GetTranslation("cw.aria.label.pre.month")}
               onClick={() => handleSessionsListBack()}
-              id={styles.previousMonth}
               data-automationid="calendar-previous-month"
             >
               <div className={styles.leftArrow}></div>
@@ -1182,6 +1179,7 @@ const CalendarWidget = (props: any) => {
               id="view-enrolled-only"
               onClick={() => viewEnrolledSessionChange()}
               checked={viewEnrolledSessionsOnly}
+              className={styles.filterCheckbox}
             />
             <label htmlFor="view-enrolled-only">
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
@@ -1201,6 +1199,7 @@ const CalendarWidget = (props: any) => {
                       id={location}
                       checked={selectedCities?.has(location)}
                       onClick={() => toggleCitySelection(location)}
+                      className={styles.filterCheckbox}
                     />
                     <label
                       className={styles.overflowEllipsis}

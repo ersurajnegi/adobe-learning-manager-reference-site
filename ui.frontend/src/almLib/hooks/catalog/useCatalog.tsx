@@ -49,10 +49,16 @@ export const useCatalog = () => {
   const { isLoading, errorCode } = state;
   const { sort, next } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
+  const [metaData, setMetaData] = useState({} as any);
   const { query, handleSearch, resetSearch, getSearchSuggestions } =
     useSearch();
-  const { filters, filterState, updateFilters, updatePriceFilter } =
-    useFilter();
+  const {
+    filters,
+    filterState,
+    updateFilters,
+    updatePriceRangeFilter,
+    resetFilterList,
+  } = useFilter();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -86,10 +92,13 @@ export const useCatalog = () => {
         query
       );
       dispatch(loadTrainings(response));
+      const meta = response?.meta || {};
+      setMetaData(meta);
       setState({ isLoading: false, errorCode: "" });
     } catch (error: any) {
       dispatch(loadTrainings([] as PrimeLearningObject[]));
       setState({ isLoading: false, errorCode: error.status });
+      setMetaData({});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -105,6 +114,9 @@ export const useCatalog = () => {
     filters.duration,
     filters.catalogs,
     filters.price,
+    filters.products,
+    filters.roles,
+    filters.levels,
     query,
     sort,
   ]);
@@ -148,6 +160,10 @@ export const useCatalog = () => {
       filters.duration,
       filters.catalogs,
       filters.cities,
+      filters.products,
+      filters.roles,
+      filters.levels,
+      filters.announcedGroups,
       query,
       sort,
     ]
@@ -222,7 +238,9 @@ export const useCatalog = () => {
     isLoading,
     errorCode,
     hasMoreItems: Boolean(next),
-    updatePriceFilter,
+    updatePriceRangeFilter,
     updateSnippet,
+    resetFilterList,
+    metaData,
   };
 };

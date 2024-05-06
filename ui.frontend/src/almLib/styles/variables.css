@@ -43,6 +43,7 @@ governing permissions and limitations under the License.
   --prime-container-max-width-tablet: 930px;
   --prime-container-max-width-desktop: 990px;
   --prime-container-max-width-above-desktop: 1084px;
+  --prime-catalog-container-max-width-desktop: 1212px;
   --prime-container-width: 90%;
 
   --prime-background: var(--prime-color-white);

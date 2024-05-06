@@ -87,6 +87,9 @@ export interface PrimeAccountFilterPanelSetting {
   tag: boolean;
   type: boolean;
   groups: boolean;
+  recommendationLevel: boolean;
+  recommendationProduct: boolean;
+  recommendationRole: boolean;
 }
 
 export interface PRLCriteria {
@@ -438,6 +441,7 @@ export interface PrimeLearningObject {
   extensionOverrides?: PrimeExtensionOverride[];
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
+  snippets: PrimeSearchSnippet[];
   // price?: {
   //   currency: string;
   //   value: number;
@@ -1189,6 +1193,7 @@ export interface JsonApiResponse {
   minimalAccountList: PrimeMinimalAccount[];
   multipleAttempt: PrimeMultipleAttempt;
   multipleAttemptList: PrimeMultipleAttempt[];
+  meta: object;
   note: PrimeNote;
   noteList: PrimeNote[];
   poll: PrimePoll;

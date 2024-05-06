@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
 import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
@@ -22,23 +22,29 @@ import {
   FilterType,
   UpdateFiltersEvent,
 } from "../../utils/filters";
-import { getALMObject, getQueryParamsFromUrl, updateURLParams } from "../../utils/global";
+import {
+  getALMConfig,
+  getALMObject,
+  getQueryParamsFromUrl,
+  updateURLParams,
+} from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
+import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
 export const useFilter = () => {
-
-
   const emptyFilterState = {} as FilterState;
-  const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
+  const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] =
+    useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector(
     (state: State) => state.catalog.filterState
   );
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
-  if(queryParams.instancePage){
-    window.history.replaceState(null,'','/catalog/index?')
-    getALMObject().navigateToInstancePage(queryParams.instancePage)
+  if (queryParams.instancePage) {
+    window.history.replaceState(null, "", "/catalog/index?");
+    getALMObject().navigateToInstancePage(queryParams.instancePage);
   }
   //----------------------------------------------
   const [isLoading, setIsLoading] = useState(true);
@@ -57,7 +63,9 @@ export const useFilter = () => {
   };
 
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
-    const filters = setToFalse ? filtersDefaultState[data.filterType as keyof FilterState] : filterState[data.filterType as keyof FilterState]!;
+    const filters = setToFalse
+      ? filtersDefaultState[data.filterType as keyof FilterState]
+      : filterState[data.filterType as keyof FilterState]!;
     let payload = "";
 
     filters.list?.forEach((item) => {
@@ -71,7 +79,7 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
-  const updatePriceFilter = (data: UpdateFiltersEvent) => {
+  const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload = `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
@@ -84,7 +92,6 @@ export const useFilter = () => {
   useEffect(() => {
     const queryParams = getQueryParamsFromUrl();
 
-
     const getFilters = async () => {
       try {
         const filters = await APIServiceInstance.getFilters();
@@ -94,17 +101,24 @@ export const useFilter = () => {
         console.log(error);
       }
     };
-    
-    getFilters();   
-    const updatedFilters = { ...filtersFromState, ...queryParams  };
+
+    getFilters();
+    const updatedFilters = { ...filtersFromState, ...queryParams };
     dispatch(updateFiltersOnLoad(updatedFilters));
-    
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const resetFilterList = (filterType: string) => {
+    updateURLParams({ [filterType as string]: "" });
+    const filters = filterState[filterType as keyof FilterState]!;
+    filters.list?.forEach((item) => (item.checked = false));
+    setFilterState({ ...filterState, [filterType]: { ...filters } });
+  };
+
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
-    window.history.replaceState(null, 'null', convertJsonToUri(queryParams));
+    window.history.replaceState(null, "null", convertJsonToUri(queryParams));
     updateURLParams(queryParams);
     setLearnerDesktopParamsConverted(true);
     return queryParams;
@@ -112,7 +126,7 @@ export const useFilter = () => {
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    if (!learnerDesktopParamsConverted && queryParams.isEmber === 'true'){
+    if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
       queryParams = getReactQueryParams(queryParams);
     }
     return { ...filtersFromState, ...queryParams };
@@ -123,7 +137,8 @@ export const useFilter = () => {
     updateFilters,
     isLoading,
     filters: computedFilters,
-    updatePriceFilter,
+    updatePriceRangeFilter,
     setFilterState,
+    resetFilterList,
   };
 };

@@ -24,9 +24,7 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
-import {
-  GetFormattedDate,
-} from "../../../utils/widgets/utils";
+import { GetFormattedDate } from "../../../utils/widgets/utils";
 
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
@@ -34,6 +32,7 @@ import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { DELETED } from "../../../utils/constants";
 
 const secondsInSevenDays = 604800;
+const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
 
 const ALMSocialLearning: React.FC<{
   widget: Widget;
@@ -42,6 +41,9 @@ const ALMSocialLearning: React.FC<{
 
   const { locale } = useIntl();
   const hideExploreButton = emptyView || showExploreBox;
+  const headerWidth = hideExploreButton
+    ? CARD_WIDTH_EXCLUDING_PADDING
+    : HEADER_WIDTH_WITHOUT_EXPLORE_BTN;
 
   function isSocialLinkDisabled() {
     const config = getWidgetConfig();
@@ -102,6 +104,7 @@ const ALMSocialLearning: React.FC<{
         data-automationid="social-header"
         title={GetTranslation("socialFeed", true)}
         className={`${styles.header} ${emptyView ? styles.headerCenter : ""}`}
+        style={{ width: `${headerWidth}px` }}
         role="heading"
       >
         {GetTranslation("socialFeed", true)}
@@ -147,7 +150,9 @@ const ALMSocialLearning: React.FC<{
                       pointerEvents: isSocialLinkDisabled() ? "none" : "auto",
                     }}
                     onClick={() =>
-                      getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`)
+                      getALMObject().navigateToSocial(
+                        `/board/${post.parent.id}?postId=${post.id}`
+                      )
                     }
                     aria-label={GetTranslationsReplaced("text.viewPost", {
                       postNum: index + 1,

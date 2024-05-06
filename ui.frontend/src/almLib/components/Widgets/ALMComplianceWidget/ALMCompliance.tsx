@@ -1151,6 +1151,8 @@ const ALMCompliance: React.FC<{
     );
   }
 
+  const widgetTitle = GetTranslation("cpw.detail.header", true);
+
   return (
     <ALMErrorBoundary>
       <div
@@ -1161,10 +1163,11 @@ const ALMCompliance: React.FC<{
         <h2
           className={styles.containerHeader}
           data-automationid="compliance-header"
-          aria-labelledby={GetTranslation("cpw.detail.header", true)}
+          aria-labelledby={widgetTitle}
           role="heading"
+          title={widgetTitle}
         >
-          {GetTranslation("cpw.detail.header", true)}
+          {widgetTitle}
         </h2>
         {isSingleCompliance()
           ? renderSingleViewCompliance()

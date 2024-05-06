@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { get } from "http";
 import {
   MaxPrice,
   PrimeLearningObject,
@@ -305,6 +306,10 @@ class ALMCustomHooks implements ICustomHooks {
     const roles = getFilterNames(rolesPromise);
     const levels = getFilterNames(levelsPromise);
     const products = getFilterNames(productsPromise);
+    const skills = getFilterNames(skillsPromise);
+    const tags = getFilterNames(tagsPromise);
+    const cities = getFilterNames(citiesPromise);
+    const catalog = getFilterNames(catalogPromise);
 
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
@@ -329,36 +334,11 @@ class ALMCustomHooks implements ICustomHooks {
       FILTER.ANNOUNCED_GROUPS
     );
 
-    const skills = JsonApiParse(skillsPromise)?.data?.names;
-    let skillsList = skills?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    skillsList = updateFilterList(skillsList, queryParams, FILTER.SKILL_NAME);
+    const skillsList = createAndUpdateFilterList(skills, FILTER.SKILL_NAME);
+    const tagsList = createAndUpdateFilterList(tags, FILTER.TAG_NAME);
+    const citiesList = createAndUpdateFilterList(cities, FILTER.CITIES);
+    const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
 
-    const tags = JsonApiParse(tagsPromise)?.data?.names;
-    let tagsList = tags?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    tagsList = updateFilterList(tagsList, queryParams, FILTER.TAG_NAME);
-
-    const cities = JsonApiParse(citiesPromise)?.data?.names;
-    let citiesList = cities?.map((item: string) => ({
-      value: item,
-      label: item,
-      checked: false,
-    }));
-    citiesList = updateFilterList(citiesList, queryParams, FILTER.CITIES);
-
-    let catalogList = catalogPromise?.map((item: any) => ({
-      value: item.name,
-      label: item.name,
-      checked: false,
-    }));
-    catalogList = updateFilterList(catalogList, queryParams, FILTER.CATALOGS);
     const defaultFiltersState = getDefaultFiltersState();
     if (isMyLearning) {
       defaultFiltersState.learnerState.list =

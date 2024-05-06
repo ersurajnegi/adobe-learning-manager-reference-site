@@ -26,18 +26,25 @@ export const useAccount = () => {
   const [account, setAccount] = useState({} as PrimeAccount);
 
   useEffect(() => {
-    let isMounted = true; // flag to track whether the component is mounted
+    const abortController = new AbortController();
 
     const getAccount = async () => {
-      const accountInfo = await getALMAccount();
-      if (isMounted) {
+      try {
+        const accountInfo = await getALMAccount();
         setAccount(accountInfo);
+      } catch (error: any) {
+        if (error.name === "AbortError") {
+          return;
+        } else {
+          throw error;
+        }
       }
     };
 
     getAccount();
     return () => {
-      isMounted = false; // cleanup function to avoid memory leaks
+      abortController.abort();
+      setAccount({} as PrimeAccount); // Clearing the account state to avoid setting state on an unmounted component
     };
   }, []);
 

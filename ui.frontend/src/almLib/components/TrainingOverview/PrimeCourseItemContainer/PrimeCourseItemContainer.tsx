@@ -177,41 +177,28 @@ const PrimeCourseItemContainer: React.FC<{
   }, [courseInstanceMapping, training]);
 
   useEffect(() => {
-    let isMounted = true; // flag to track whether the component is mounted
-
     const createInstanceList = async () => {
       if (!training.instances || !training.instances.length) {
         return;
       }
 
-      const instanceList = await Promise.all(
-        training.instances.map(async (instance) => {
-          const isInstanceRetired = instance.state === RETIRED;
-          if (
-            !isInstanceRetired ||
-            (isInstanceRetired && instance.enrollment)
-          ) {
-            const item: any = {};
-            item.id = instance.id;
-            item.name = getPreferredLocalizedMetadata(
-              instance.localizedMetadata,
-              locale
-            )?.name;
-            item.enrollment = getEnrollment(training, instance);
-            return item;
-          }
-        })
-      );
+      const instanceList = training.instances.map((instance) => {
+        const isInstanceRetired = instance.state === RETIRED;
+        if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {
+          const item: any = {};
+          item.id = instance.id;
+          item.name = getPreferredLocalizedMetadata(
+            instance.localizedMetadata,
+            locale
+          )?.name;
+          item.enrollment = getEnrollment(training, instance);
+          return item;
+        }
+      });
 
-      if (isMounted) {
-        setInstanceList(instanceList.filter(Boolean));
-      }
+      setInstanceList(instanceList.filter(Boolean));
     };
     createInstanceList();
-
-    return () => {
-      isMounted = false; // cleanup function to avoid memory leaks
-    };
   }, [
     enrolledInstanceId,
     training.instances.length,

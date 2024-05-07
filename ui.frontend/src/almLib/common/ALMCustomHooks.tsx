@@ -154,6 +154,7 @@ class ALMCustomHooks implements ICustomHooks {
     url: string
   ) {
     let response;
+    const requestBody = await getParamsForCatalogApi(filterState);
     if (searchText) {
       response = await RestAdapter.get({
         url,
@@ -162,6 +163,10 @@ class ALMCustomHooks implements ICustomHooks {
       response = await RestAdapter.post({
         url,
         method: "POST",
+        body: JSON.stringify(requestBody),
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
       });
     }
     const parsedResponse = JsonApiParse(response);
@@ -286,17 +291,17 @@ class ALMCustomHooks implements ICustomHooks {
     const prlProducts = prlCriteria?.products;
     const prlRoles = prlCriteria?.roles;
     if (prlProducts?.enabled) {
-      productsPromise = fetchRecommendationData(PRODUCT);
+      productsPromise = await fetchRecommendationData(PRODUCT);
     }
 
     let rolesPromise;
     if (prlRoles?.enabled) {
-      rolesPromise = fetchRecommendationData(ROLE);
+      rolesPromise = await fetchRecommendationData(ROLE);
     }
 
     let levelsPromise;
     if (prlRoles?.levelsEnabled || prlProducts?.levelsEnabled) {
-      levelsPromise = fetchRecommendationData(LEVEL);
+      levelsPromise = await fetchRecommendationData(LEVEL);
     }
 
     function getFilterNames(promise: any) {

@@ -146,7 +146,7 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
     } else if (containsElement(LO_PREVIEW_PAGE_LINKS, linkType)) {
       const loDetails = link.split("/");
-      const loId = `${COURSE}:${loDetails[1]}`;
+      const loId = `${loDetails[0]}:${loDetails[1]}`;
       let instanceId = loDetails.length > 2 ? `${loId}_${loDetails[3]}` : undefined;
       if (instanceId) {
         config.navigateToTrainingOverviewPage(loId, instanceId);

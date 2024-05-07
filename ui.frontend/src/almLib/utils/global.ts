@@ -27,6 +27,7 @@ import {
   AUTUMN_THEME,
   CARD_VIEW,
   CARNIVAL_THEME,
+  CART_DATA,
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
@@ -613,3 +614,15 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
   }
   return true;
 };
+
+export function setCartData(data: any) {
+  const cartData = data.body;
+  if (cartData) {
+      const cartDataObj = JSON.parse(cartData);
+      setItemToStorage(CART_DATA, cartDataObj);
+  }
+}
+
+export function getSkuId(trainingId : string) {
+  return trainingId.replace("_", ":");
+} 

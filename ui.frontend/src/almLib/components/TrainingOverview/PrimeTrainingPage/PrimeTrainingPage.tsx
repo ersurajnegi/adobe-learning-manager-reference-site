@@ -135,6 +135,8 @@ const PrimeTrainingPage = (props: any) => {
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
+    addToCartNativeHandler,
+    buyNowNativeHandler,
     isPreviewEnabled,
     isFlexLPValidationEnabled,
     alternateLanguages,
@@ -1165,6 +1167,8 @@ const PrimeTrainingPage = (props: any) => {
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
                 addToCartHandler={addToCartHandler}
+                addToCartNativeHandler={addToCartNativeHandler}
+                buyNowNativeHandler={buyNowNativeHandler}
                 updateEnrollmentHandler={updateEnrollmentHandler}
                 jobAidClickHandler={jobAidClickHandler}
                 isPreviewEnabled={isPreviewEnabled}

@@ -136,7 +136,9 @@ const PrimeCourseOverview: React.FC<{
   const showNotesTab = showNotes && !isPartOfLP;
   const showTestout = testOutResources?.length !== 0;
   const showTabs = showTestout || showNotesTab;
-  const classNames = `${styles.tablist} ${showTabs ? "" : styles.hide}`;
+  const classNames = `${styles.tablist} ${
+    isPartOfLP ? "" : styles.tablistInsideParentLO
+  } ${showTabs ? "" : styles.hide}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
@@ -153,12 +155,6 @@ const PrimeCourseOverview: React.FC<{
         accumulator: INotesByNamesAndId,
         note: PrimeNote
       ) {
-        // Needs to be handled by public api
-        // Issue - deleted module notes are still coming in notes list
-        if (!note.loResource) {
-          return accumulator;
-        }
-
         const metaData = getPreferredLocalizedMetadata(
           note?.loResource?.localizedMetadata,
           locale
@@ -181,6 +177,16 @@ const PrimeCourseOverview: React.FC<{
     };
     return filterNotesByModuleName(notes);
   }, [notes]);
+
+  const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
+    // when module is deleted, notes will be shown at the end
+    return notes.sort((a, b) => {
+      if (!a.moduleId) return 1;
+      if (!b.moduleId) return -1;
+      return 0;
+    });
+  };
+
   const sortNotesByModuleResourceIds = useMemo(() => {
     const moduleIds = getModuleId;
     return notesByModuleName.sort(
@@ -341,31 +347,42 @@ const PrimeCourseOverview: React.FC<{
                     <span>{GetTranslation("alm.text.email", true)}</span>
                   </p>
                 </div>
-                {notesByModuleName.map((item: INotesbyModuleName) => (
-                  <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div
-                      className={styles.moduleContainer}
-                      data-automationid={`${item.moduleName}`}
-                    >
-                      <p className={styles.moduleName}>
-                        <span
-                          dangerouslySetInnerHTML={{
-                            __html: GetTranslation("alm.text.moduleName", true),
-                          }}
-                        />
-                        {item.moduleName}
-                      </p>
-                    </div>
-                    <PrimeNoteList
-                      training={training}
-                      trainingInstance={trainingInstance}
-                      notes={item.notes}
-                      updateNote={updateNote}
-                      deleteNote={deleteNote}
-                      launchPlayerHandler={launchPlayerHandler}
-                    />
-                  </React.Fragment>
-                ))}
+                {sortNotesWithModuleCheck(notesByModuleName).map(
+                  (item: INotesbyModuleName) => (
+                    <React.Fragment key={`notes-${item.moduleName}`}>
+                      <div
+                        className={styles.moduleContainer}
+                        data-automationid={`${item.moduleName}`}
+                      >
+                        <p className={styles.moduleName}>
+                          {item.moduleName ? (
+                            <>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: GetTranslation(
+                                    "alm.text.moduleName",
+                                    true
+                                  ),
+                                }}
+                              />
+                            </>
+                          ) : (
+                            GetTranslation("alm.text.notesWithoutModule", true)
+                          )}
+                          {item.moduleName}
+                        </p>
+                      </div>
+                      <PrimeNoteList
+                        training={training}
+                        trainingInstance={trainingInstance}
+                        notes={item.notes}
+                        updateNote={updateNote}
+                        deleteNote={deleteNote}
+                        launchPlayerHandler={launchPlayerHandler}
+                      />
+                    </React.Fragment>
+                  )
+                )}
               </>
             ) : (
               <div className={styles.notesNotPresent}>

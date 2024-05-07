@@ -125,10 +125,10 @@ const PrimeNoteItem: React.FC<{
     multipleAttempt?.stopAttemptOnSuccessfulComplete;
   const filteredResourceGrades =
     trainingInstance.enrollment?.loResourceGrades.filter(
-      (loResourceGrade) => loResourceGrade.id.search(noteLoResource.id) !== -1
+      (loResourceGrade) => loResourceGrade.id.search(noteLoResource?.id) !== -1
     );
-  const learnerAttemptInfo = noteLoResource.learnerAttemptInfo;
-  const multipleAttemptEnabled = noteLoResource.multipleAttemptEnabled;
+  const learnerAttemptInfo = noteLoResource?.learnerAttemptInfo;
+  const multipleAttemptEnabled = noteLoResource?.multipleAttemptEnabled;
 
   const loResourceGrade = filteredResourceGrades?.length
     ? filteredResourceGrades[0]
@@ -197,8 +197,8 @@ const PrimeNoteItem: React.FC<{
   };
 
   const formattedNoteMarker = (note: PrimeNote) => {
-    const moduleType = noteLoResource.resourceType;
-    const contentType = noteLoResource.resources[0].contentType;
+    const moduleType = noteLoResource?.resourceType;
+    const contentType = noteLoResource?.resources[0].contentType;
     const note_marker = parseInt(note.marker);
 
     if (moduleType !== ELEARNING) {

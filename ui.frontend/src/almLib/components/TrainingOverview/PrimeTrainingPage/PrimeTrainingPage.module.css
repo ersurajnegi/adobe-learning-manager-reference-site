@@ -205,6 +205,7 @@ img {
   background-color: var(--prime-color-neutral-4);
   border: 1px solid var(--prime-color-neutral-2);
   border-radius: 100px;
+  font-size: var(--prime-font-size-14);
 }
 
 .fileSubmissionLabel span {
@@ -217,7 +218,7 @@ img {
 
 .fileSubmissionLabel::after {
   position: absolute;
-  width: 15%;
+  width: 20%;
   top: 0;
   right: 0;
   bottom: 0;
@@ -250,7 +251,7 @@ img {
 
 .fileSubmissionContainer {
   text-transform: none;
-  gap: 12px;
+  gap: 10px;
   display: flex;
   padding-top: 24px;
   font-weight: var(--prime-font-weight-700);
@@ -259,13 +260,13 @@ img {
 .uploadFileBox {
   display: flex;
   flex-direction: column;
-  width: 60%;
+  width: 75%;
 }
 
 .enterCompletionDate {
   display: flex;
   flex-direction: column;
-  width: 25%;
+  width: 22%;
 }
 
 .completionDateInput {
@@ -275,6 +276,7 @@ img {
   border-radius: 100px;
   display: flex;
   justify-content: space-evenly;
+  font-size: var(--prime-font-size-12);
 }
 
 .submissionLink {
@@ -416,4 +418,8 @@ img {
 .radioGroup {
   position: relative;
   margin-top: 8px;
+}
+
+.radioGroup > div > div > label {
+  font-weight: var(--prime-font-weight-400);
 }

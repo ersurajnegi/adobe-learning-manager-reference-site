@@ -156,8 +156,7 @@ const PrimeTrainingOverview: React.FC<{
           const isFlexLP = training.instances[0].isFlexible;
           if (
             showUnselectedLOs &&
-            isFlexLP &&
-            areAllCoursesSelected(training)
+            (!isFlexLP || (isFlexLP && areAllCoursesSelected(training)))
           ) {
             return;
           }

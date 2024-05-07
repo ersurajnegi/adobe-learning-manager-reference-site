@@ -10,7 +10,7 @@
 }
 
 .authorBox {
-  width: 256px;
+  width: 200px;
   margin-top: 10px;
 }
 
@@ -51,7 +51,8 @@
 }
 
 .authorLoContainer {
-  width: calc(100% - 256px);
+  width: calc(100% - 200px);
+  margin-left: 50px;
 }
 .loCard {
   width: var(--prime-card-width);
@@ -93,20 +94,14 @@
   box-sizing: inherit;
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-600);
-  float: right;
-  margin-right: 10px;
-}
-
-.sort {
-  position: relative;
-  float: left;
-  min-height: 1px;
-  padding-top: 10px;
+  display: flex;
+  align-items: center;
 }
 
 .toggle {
-  display: inline-flex;
+  display: flex;
   vertical-align: middle;
+  align-items: center;
 }
 .viewButton {
   background: var(--prime-color-neutral-5);
@@ -118,6 +113,7 @@
   flex-wrap: wrap;
   list-style: none;
   padding: 0;
+  gap: 20px;
 }
 
 .primeTrainingsList {
@@ -155,13 +151,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 940px;
+  width: 956px;
 }
 .picker {
   position: relative;
-  float: left;
-  min-height: 1px;
-  padding: 3px 10px 0 10px;
+  padding: 0px 10px 0 10px;
 }
 
 .pick {

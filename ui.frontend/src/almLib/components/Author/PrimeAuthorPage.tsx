@@ -38,7 +38,10 @@ import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
-import { isLoPriceEnabled } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import {
+  isLoPriceEnabled,
+  launchPlayerHandler,
+} from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -150,10 +153,11 @@ const PrimeAuthorPage = (props: any) => {
                 showSkills={true}
                 showPrice={isLoPriceEnabled(training, account)}
                 showRating={true}
-                showActionButton={false}
+                showActionButton={true}
                 showRecommendedReason={true}
                 handleLoEnrollment={handleLoEnrollment}
                 updateLearningObject={updateLearningObject}
+                handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
               ></PrimeTrainingCardV2>
             </div>
@@ -231,9 +235,7 @@ const PrimeAuthorPage = (props: any) => {
               )}
             </div>
             <div className={styles.right}>
-              <div className={styles.sort}>
-                {formatMessage({ id: "alm.picker.sortBy" })}
-              </div>
+              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
               <div className={styles.picker}>
                 <ALMCustomPicker
                   options={sortByDropdown}

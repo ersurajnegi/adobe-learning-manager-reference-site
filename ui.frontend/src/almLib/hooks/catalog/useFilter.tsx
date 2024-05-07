@@ -26,6 +26,7 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  needsLearnerDesktopUrlChange,
   updateURLParams,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
@@ -118,9 +119,12 @@ export const useFilter = () => {
 
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
-    window.history.replaceState(null, "null", convertJsonToUri(queryParams));
-    updateURLParams(queryParams);
-    setLearnerDesktopParamsConverted(true);
+    const url = new URL(window.location.href);
+    if (needsLearnerDesktopUrlChange(url.hash)) {
+      window.history.replaceState(null, "null", convertJsonToUri(queryParams));
+      updateURLParams(queryParams);
+      setLearnerDesktopParamsConverted(true);
+    }
     return queryParams;
   };
 

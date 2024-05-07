@@ -1,7 +1,4 @@
-import {
-  SORT_RECENTLY_PUBLISHED_PARAM,
-  SELECTED_SORT_OPTION,
-} from "./constants";
+import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION, SORT } from "./constants";
 import { containsElement } from "./global";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
@@ -43,6 +40,11 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
   selectedRecommendationRoles: "selectedRecommendationRoles",
   selectedPrlLevels: "selectedPrlLevels",
   selectedGroups: "selectedGroups",
+  sort: "selectedSortOption",
+  price: {
+    free: "freeSelected=true",
+    paid: "paidSelected=true",
+  },
 } as any;
 
 const REACT_PARAMS_MAP = {
@@ -83,18 +85,40 @@ const REACT_PARAMS_MAP = {
   selectedRecommendationRoles: "selectedRecommendationRoles",
   selectedPrlLevels: "selectedPrlLevels",
   selectedGroups: "selectedGroups",
+  selectedSortOption: "sort",
+  price: {
+    free: "freeSelected",
+    paid: "paidSelected",
+  },
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
   "searchText",
   "snippetType",
-  "searchText",
-  "snippetType",
-  "selectedSortOption",
   "allGroupsSelected",
   "mode",
   "myLearning",
+  "authorName",
+  "isLegacyAuthor",
 ];
+
+const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
+  dueDate: "dueDate",
+  name: "alpha",
+  "-name": "-alpha",
+  "-recommendationScore": "-recommendationScore",
+  "-date": "-date",
+  "-rating": "-loRating",
+} as any;
+
+const REACT_DESKTOP_SORT_PARAMS_MAP = {
+  dueDate: "dueDate",
+  alpha: "name",
+  "-alpha": "-name",
+  "-recommendationScore": "-recommendationScore",
+  "-date": "-date",
+  "-loRating": "-rating",
+} as any;
 
 const REACT_DYNAMIC_FILTERS = [
   "tagName",
@@ -105,6 +129,7 @@ const REACT_DYNAMIC_FILTERS = [
   "selectedRecommendationRoles",
   "selectedPrlLevels",
   "selectedGroups",
+  "sort",
 ];
 
 const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
@@ -116,6 +141,7 @@ const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
   "selectedRecommendationRoles",
   "selectedPrlLevels",
   "selectedGroups",
+  "selectedSortOption",
 ];
 const EMPTY_STR = "";
 
@@ -152,13 +178,20 @@ export function convertToLearnerDesktopParams() {
     const currentParam = formatParam(key);
     if (containsElement(REACT_DYNAMIC_FILTERS, currentParam)) {
       const paramValue = [];
-      for (const value of dataMap[key]) {
-        paramValue.push('"' + value.toString() + '"');
+      if (currentParam === SORT) {
+        learnerDesktopQueryParams += getFormattedQp(
+          LEARNER_DESKTOP_PARAMS_MAP[currentParam],
+          LEARNER_DESKTOP_SORT_PARAMS_MAP[dataMap[key]]
+        );
+      } else {
+        for (const value of dataMap[key]) {
+          paramValue.push('"' + value.toString() + '"');
+        }
+        learnerDesktopQueryParams += getFormattedQp(
+          LEARNER_DESKTOP_PARAMS_MAP[currentParam],
+          `[${paramValue.toString()}]`
+        );
       }
-      learnerDesktopQueryParams += getFormattedQp(
-        LEARNER_DESKTOP_PARAMS_MAP[currentParam],
-        `[${paramValue.toString()}]`
-      );
     } else if (containsElement(LEARNER_DESKTOP_PARAMS, currentParam)) {
       learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
     } else {
@@ -185,12 +218,14 @@ export function convertToReactParams(params: any) {
   const dataMap = {} as any;
   for (const key of keys) {
     if (containsElement(LEARNER_DESKTOP_DYNAMIC_FITLERS, key)) {
-      dataMap[REACT_PARAMS_MAP[key]] = formatString(params[key]);
+      const sortOption = params[key] || CATALOG_DEFAULT_SORT;
+      dataMap[REACT_PARAMS_MAP[key]] = formatString(
+        key === SELECTED_SORT_OPTION
+          ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption]
+          : params[key]
+      );
     } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
       dataMap[key] = params[key].toString();
-      if (key === SELECTED_SORT_OPTION && dataMap[key] === "") {
-        dataMap[key] = SORT_RECENTLY_PUBLISHED_PARAM;
-      }
     } else {
       const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];
       if (reactQueryParam !== undefined) {

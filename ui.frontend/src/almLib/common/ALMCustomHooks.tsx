@@ -20,6 +20,8 @@ import {
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
+  fetchRecommendationData,
+  getFilterNames,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
@@ -245,76 +247,109 @@ class ALMCustomHooks implements ICustomHooks {
     const queryParams = getQueryParamsFromUrl();
     const isMyLearning = queryParams.myLearning === "true";
 
-    let maxPrice = 0;
-    if (isCommerceEnabled()) {
-      try {
-        const response = await RestAdapter.get({
-          url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
-        });
-        const parsedResponse: MaxPrice = JSON.parse(response as string);
-        maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
-      } catch (e) {
-        console.error(e);
-      }
-    }
     const dataEndpoint = `${config.primeApiURL}data`;
-    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] =
-      await Promise.all([
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.skillName=true`,
-        }),
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.tagName=true`,
-        }),
-        getOrUpdateCatalogFilters(),
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.cityName=true`,
-        }),
-      ]);
+
     const response = await getALMUser();
     const user = response?.user;
     const userId = user?.id;
     const account = user?.account;
     const prlCriteria = account?.prlCriteria;
 
-    const announcedGroupsPromise = await RestAdapter.get({
-      url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
-    });
-
-    async function fetchRecommendationData(recommendationCriteria: string) {
-      return await RestAdapter.get({
-        url: `${dataEndpoint}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
-      });
+    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    const promises = [];
+    if (catalogAttributes?.skillName === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.skillName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+    if (catalogAttributes?.tagName === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.tagName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+    if (catalogAttributes?.catalogs === "true") {
+      promises.push(getOrUpdateCatalogFilters());
+    } else {
+      promises.push(null);
+    }
+    if (catalogAttributes?.cities === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.cityName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
     }
 
-    let productsPromise;
-    const prlProducts = prlCriteria?.products;
-    const prlRoles = prlCriteria?.roles;
-    if (prlProducts?.enabled) {
-      productsPromise = await fetchRecommendationData(PRODUCT);
+    if (prlCriteria?.products?.enabled) {
+      promises.push(fetchRecommendationData(PRODUCT, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    let rolesPromise;
-    if (prlRoles?.enabled) {
-      rolesPromise = await fetchRecommendationData(ROLE);
+    if (prlCriteria?.roles?.enabled) {
+      promises.push(fetchRecommendationData(ROLE, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    let levelsPromise;
-    if (prlRoles?.levelsEnabled || prlProducts?.levelsEnabled) {
-      levelsPromise = await fetchRecommendationData(LEVEL);
+    if (
+      prlCriteria?.roles?.levelsEnabled ||
+      prlCriteria?.products?.levelsEnabled
+    ) {
+      promises.push(fetchRecommendationData(LEVEL, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    function getFilterNames(promise: any) {
-      return promise ? JsonApiParse(promise)?.data?.names : null;
+    if (catalogAttributes?.groups) {
+      promises.push(
+        await RestAdapter.get({
+          url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+        })
+      );
+    } else {
+      promises.push(null);
     }
 
-    const roles = getFilterNames(rolesPromise);
-    const levels = getFilterNames(levelsPromise);
-    const products = getFilterNames(productsPromise);
+    if (isCommerceEnabled()) {
+      promises.push(
+        await RestAdapter.get({
+          url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+
+    const [
+      skillsPromise,
+      tagsPromise,
+      catalogPromise,
+      citiesPromise,
+      productsPromise,
+      rolesPromise,
+      levelsPromise,
+      announcedGroupsPromise,
+      pricePromise,
+    ] = await Promise.all(promises);
+
+    const roles = getFilterNames(productsPromise);
+    const levels = getFilterNames(rolesPromise);
+    const products = getFilterNames(levelsPromise);
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
-    const catalog = getFilterNames(catalogPromise);
+    const catalog = (catalogPromise as any).map((item: any) => item.name);
 
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
@@ -322,6 +357,9 @@ class ALMCustomHooks implements ICustomHooks {
     announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
       return group.name;
     });
+    let maxPrice = 0;
+    const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
+    maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
 
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: string) => ({

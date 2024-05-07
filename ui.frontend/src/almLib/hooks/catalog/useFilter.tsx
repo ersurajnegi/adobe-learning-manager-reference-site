@@ -23,6 +23,7 @@ import {
   UpdateFiltersEvent,
 } from "../../utils/filters";
 import {
+  containsSubstr,
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
@@ -31,6 +32,7 @@ import {
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { AUTHOR_ID_STR } from "../../utils/constants";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -116,11 +118,23 @@ export const useFilter = () => {
     setFilterState({ ...filterState, [filterType]: { ...filters } });
   };
 
+  const needsLearnerDesktopUrlChange = (hash: string) => {
+    const staticRoutes = [AUTHOR_ID_STR];
+    for (let i = 0; i < staticRoutes.length; i++) {
+      if (containsSubstr(hash, `#/${staticRoutes[i]}`)) {
+        return false;
+      }
+    }
+    return true;
+  };
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
-    window.history.replaceState(null, "null", convertJsonToUri(queryParams));
-    updateURLParams(queryParams);
-    setLearnerDesktopParamsConverted(true);
+    const url = new URL(window.location.href);
+    if (needsLearnerDesktopUrlChange(url.hash)) {
+      window.history.replaceState(null, "null", convertJsonToUri(queryParams));
+      updateURLParams(queryParams);
+      setLearnerDesktopParamsConverted(true);
+    }
     return queryParams;
   };
 

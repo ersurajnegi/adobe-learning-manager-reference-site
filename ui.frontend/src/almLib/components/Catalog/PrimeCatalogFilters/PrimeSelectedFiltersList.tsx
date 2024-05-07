@@ -16,6 +16,7 @@ import styles from "./PrimeSelectedFiltersList.module.css"; //change it
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import { getFilterLabel } from "../../../utils/filters";
 import { GetTranslation } from "../../../utils/translationService";
+import { splitStringIntoArray } from "../../../utils/catalog";
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
@@ -34,19 +35,19 @@ const PrimeSelectedFiltersList = (props: any) => {
   }, [filterState]);
 
   const getAllSelectedFilters = () => {
-    const tempSelectedFilters = [];
+    const selectedFilters = [];
 
     for (let qp in queryParams) {
       if (Object.hasOwnProperty.call(filterState, qp)) {
         const filterType = filterState[qp];
         if (filterType) {
           const filters = queryParams[qp];
-          const filtersArr = filters?.split(",");
+          const filtersArr = splitStringIntoArray(filters);
 
           if (filtersArr?.length) {
             for (let filter of filtersArr) {
               const labelObj = getFilterLabel(filter, filterType);
-              tempSelectedFilters.push({
+              selectedFilters.push({
                 checked: true,
                 filterType: qp,
                 labelToShow: filterType.isListDynamic
@@ -59,7 +60,7 @@ const PrimeSelectedFiltersList = (props: any) => {
         }
       }
     }
-    setSelectedFilters(tempSelectedFilters);
+    setSelectedFilters(selectedFilters);
   };
 
   const removeFilter = (filter: any) => {

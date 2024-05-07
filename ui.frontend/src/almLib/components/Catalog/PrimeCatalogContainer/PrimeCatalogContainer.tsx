@@ -66,6 +66,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateLearningObject,
     resetFilterList,
     metaData,
+    areFiltersLoading,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -167,14 +168,18 @@ const PrimeCatalogContainer = (props: any) => {
         >
           <Close aria-label="Close" />
         </Button>
-        <PrimeCatalogFilters
-          filterState={filterState}
-          updateFilters={updateFilters}
-          catalogAttributes={catalogAttributes}
-          updatePriceRangeFilter={updatePriceRangeFilter}
-          account={account}
-          resetFilterList={resetFilterList}
-        ></PrimeCatalogFilters>
+        {areFiltersLoading ? (
+          <ALMLoader classes={styles.loader} />
+        ) : (
+          <PrimeCatalogFilters
+            filterState={filterState}
+            updateFilters={updateFilters}
+            catalogAttributes={catalogAttributes}
+            updatePriceRangeFilter={updatePriceRangeFilter}
+            account={account}
+            resetFilterList={resetFilterList}
+          ></PrimeCatalogFilters>
+        )}
       </div>
     ) : (
       ""

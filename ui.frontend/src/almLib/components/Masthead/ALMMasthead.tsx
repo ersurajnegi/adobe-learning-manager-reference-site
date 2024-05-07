@@ -50,7 +50,7 @@ const LEFT = "left";
 const RIGHT = "right";
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
-  const { getAnnouncements } = useMasthead();
+  const { getAnnouncements, mastheadImageMap } = useMasthead();
   let mastHeads = props.mastHeads;
   type DIRECTION = typeof LEFT | typeof RIGHT;
   // const MIN_WIDTH = 300;
@@ -67,7 +67,7 @@ const ALMMasthead = (props: any) => {
   let hideDots = false;
 
   const defaultMastHead: MastHeadData = {
-    contentUrl: require(`../../assets/images/masthead/banner_${locale}.png`),
+    contentUrl: mastheadImageMap[locale as keyof typeof mastheadImageMap] || "",
     contentType: IMAGE,
     contentSources: [],
   };

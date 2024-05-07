@@ -58,6 +58,7 @@ export const useCatalog = () => {
     updateFilters,
     updatePriceRangeFilter,
     resetFilterList,
+    areFiltersLoading,
   } = useFilter();
   const dispatch = useDispatch();
 
@@ -114,9 +115,11 @@ export const useCatalog = () => {
     filters.duration,
     filters.catalogs,
     filters.price,
+    filters.priceRange,
     filters.products,
     filters.roles,
     filters.levels,
+    //on checking with learner app this should be userGroupsByRecommendation
     query,
     sort,
   ]);
@@ -242,5 +245,6 @@ export const useCatalog = () => {
     updateSnippet,
     resetFilterList,
     metaData,
+    areFiltersLoading,
   };
 };

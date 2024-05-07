@@ -37,22 +37,24 @@ const PrimeSelectedFiltersList = (props: any) => {
     const tempSelectedFilters = [];
 
     for (let qp in queryParams) {
-      const filterType = filterState[qp];
-      if (filterType) {
-        const filters = queryParams[qp];
-        const filtersArr = filters?.split(",");
+      if (Object.hasOwnProperty.call(filterState, qp)) {
+        const filterType = filterState[qp];
+        if (filterType) {
+          const filters = queryParams[qp];
+          const filtersArr = filters?.split(",");
 
-        if (filtersArr?.length) {
-          for (let filter of filtersArr) {
-            const labelObj = getFilterLabel(filter, filterType);
-            tempSelectedFilters.push({
-              checked: true,
-              filterType: qp,
-              labelToShow: filterType.isListDynamic
-                ? filter
-                : labelObj.labelToShow,
-              label: labelObj.label,
-            });
+          if (filtersArr?.length) {
+            for (let filter of filtersArr) {
+              const labelObj = getFilterLabel(filter, filterType);
+              tempSelectedFilters.push({
+                checked: true,
+                filterType: qp,
+                labelToShow: filterType.isListDynamic
+                  ? filter
+                  : labelObj.labelToShow,
+                label: labelObj.label,
+              });
+            }
           }
         }
       }

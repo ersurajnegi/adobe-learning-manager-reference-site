@@ -23,6 +23,7 @@ import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   ALM_LEARNER_UPDATE_URL,
+  AUTHOR_ID_STR,
   AUTUMN_THEME,
   CARD_VIEW,
   CARNIVAL_THEME,
@@ -602,3 +603,13 @@ export function containsElement(arr: string[], element: string) {
 export function containsSubstr(str: string, subStr: string) {
   return isPresent(str.indexOf(subStr));
 }
+
+export const needsLearnerDesktopUrlChange = (hash: string) => {
+  const staticRoutes = [AUTHOR_ID_STR];
+  for (let i = 0; i < staticRoutes.length; i++) {
+    if (containsSubstr(hash, `#/${staticRoutes[i]}`)) {
+      return false;
+    }
+  }
+  return true;
+};

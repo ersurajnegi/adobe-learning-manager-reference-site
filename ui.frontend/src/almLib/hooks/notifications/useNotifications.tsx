@@ -69,7 +69,7 @@ const channels = [
   "announcement::received",
 ];
 export const useNotifications = () => {
-  const { notifications, next , announcements } = useSelector(
+  const { notifications, next, announcements } = useSelector(
     (state: State) => state.notification
   );
   const [isLoading, setIsLoading] = useState(false);
@@ -85,7 +85,6 @@ export const useNotifications = () => {
   };
 
   const pageLimit = 6;
-
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -189,7 +188,7 @@ export const useNotifications = () => {
   const redirectOverviewPage = useCallback((notif) => {
     let alm = getALMObject();
     let trainingId = notif.modelIds[0];
-    let trainingInstanceId = (notif.metadata ? notif.metadata[0].id : "");
+    let trainingInstanceId = notif.metadata ? notif.metadata[0].id : "";
     let isJobAid = false;
     if (notif.modelTypes[0] === "learningObject") {
       notif.modelIds!.forEach((item: string) => {
@@ -205,21 +204,56 @@ export const useNotifications = () => {
     alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
     return;
   }, []);
-  const fetchAnnouncements= async (id : string)=>{
+  const fetchAnnouncements = async (id: string) => {
     const userId = await getUserId();
-      if (!userId) {
-        return;
-      }
-      setIsLoading(true);
+    if (!userId) {
+      return;
+    }
+    setIsLoading(true);
 
-      const response = await RestAdapter.get({
-        url: `${config.primeApiURL}//announcements/${id}`,
+    const response = await RestAdapter.get({
+      url: `${config.primeApiURL}/announcements/${id}`,
+    });
+    const parsedResponse = JsonApiParse(response)?.adminAnnouncement;
+
+    dispatch(loadAnnouncements(parsedResponse));
+    setIsLoading(false);
+  };
+  const GetNotificationsForUser = async (params: QueryParams) => {
+    const userId = await getUserId();
+    if (!userId) {
+      return;
+    }
+    return await RestAdapter.get({
+      url: `${config.primeApiURL}/users/${userId}/userNotifications`,
+      params: params,
+    });
+  };
+  const updateNotification = async (
+    userId: string,
+    userNotificationId: string,
+    requestBody: PrimeUserNotification,
+    retryCount = 0
+  ) => {
+    try {
+      await RestAdapter.patch({
+        url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
+        method: "PATCH",
+        body: JSON.stringify(requestBody),
+        headers: { "content-type": "application/vnd.api+json;charset=UTF-8" },
       });
-      const parsedResponse = JsonApiParse(response)?.adminAnnouncement;
-      
-      dispatch(loadAnnouncements(parsedResponse));
-      setIsLoading(false);
-  }
+    } catch (e) {
+      if (retryCount < 2) {
+        updateNotification(
+          userId,
+          userNotificationId,
+          requestBody,
+          retryCount + 1
+        );
+      }
+    }
+  };
+
   return {
     notifications,
     announcements,
@@ -231,5 +265,7 @@ export const useNotifications = () => {
     redirectOverviewPage,
     pollUnreadNotificationCount,
     fetchAnnouncements,
+    updateNotification,
+    GetNotificationsForUser,
   };
 };

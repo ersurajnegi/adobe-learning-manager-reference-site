@@ -67,6 +67,7 @@ import {
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
+import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
 
 const UNDO_ACTIONS = {
@@ -117,6 +118,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleLoNameClick?: Function;
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
+  handleLaunchL1Feedback?: Function;
 }> = ({
   widget,
   training,
@@ -145,6 +147,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleLoNameClick,
   handleActionClick,
   handlePlayerLaunch,
+  handleLaunchL1Feedback,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment } =
     useTrainingCard(training);
@@ -164,6 +167,7 @@ const PrimeTrainingCardV2: React.FC<{
     useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
+  const hunderedPercentProgress = 100;
 
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
@@ -680,12 +684,24 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const handlePlayerClose = (event: any) => {
+  const handlePlayerClose = async (event: any) => {
     const trainingId = event?.detail?.loId;
     if (!trainingId || trainingId !== training.id) {
       return;
     }
     updateLearningObject && updateLearningObject(trainingId);
+    const response =
+      updateLearningObject && (await updateLearningObject(trainingId));
+    if (hunderedPercentProgress != response?.enrollment?.progressPercent) {
+      return;
+    } else {
+      handleLaunchL1Feedback &&
+        handleLaunchL1Feedback(
+          response?.id,
+          response?.enrollment?.loInstance.id,
+          GetPrimeObj()._playerLaunchTimeStamp
+        );
+    }
   };
 
   const loNameClickHandler = async (

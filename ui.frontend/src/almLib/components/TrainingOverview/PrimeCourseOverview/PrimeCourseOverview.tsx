@@ -153,6 +153,12 @@ const PrimeCourseOverview: React.FC<{
         accumulator: INotesByNamesAndId,
         note: PrimeNote
       ) {
+        // Needs to be handled by public api
+        // Issue - deleted module notes are still coming in notes list
+        if (!note.loResource) {
+          return accumulator;
+        }
+
         const metaData = getPreferredLocalizedMetadata(
           note?.loResource?.localizedMetadata,
           locale

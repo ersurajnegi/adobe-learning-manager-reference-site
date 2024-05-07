@@ -136,6 +136,9 @@ export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
 export const CARD_VIEW = "CARD_VIEW";
 export const DELETED = "DELETED";
+export const SCALE_TEN = "scaleTen";
+export const LIKEABILITY = "likeability";
+export const L1_QUALITATIVE = "l1Qualitative";
 
 export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
 export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
@@ -143,7 +146,6 @@ export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
-
 export const SOCIAL = "social";
 export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";

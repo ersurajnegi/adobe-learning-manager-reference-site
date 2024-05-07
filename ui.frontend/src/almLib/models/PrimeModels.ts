@@ -61,6 +61,7 @@ export interface PrimeAccount {
   expireSubmissionDuration?: number;
   prlCriteria: PRLCriteria;
   learnerCustomInjections: string;
+  multiItemCartEnabled: boolean;
 }
 
 export interface CssInjection {

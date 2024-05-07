@@ -238,3 +238,10 @@ export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
 
 export const PRICE_RANGE = "priceRange";
+
+export const ADD_TO_CART_NATIVE_ACTION = "addToCartNative";
+export const BUY_NOW_NATIVE_ACTION = "buyNowNative";
+export const ALM_CART_DATA = "ALM_CART_DATA" ;
+export const ALM_FETCH_CART = "ALM_FETCH_CART" ;
+export const CART_DATA = "cartData";
+export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";

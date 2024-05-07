@@ -52,6 +52,12 @@ export default interface ICustomHooks {
   addProductToCart(
     sku: string
   ): Promise<{ items: any; totalQuantity: Number; error: any }>;
+  addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }>;
+  buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }>;
   getUsersBadges(
     userId: string,
     params: QueryParams

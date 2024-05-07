@@ -95,3 +95,5 @@ export const getInstanceSummary = async (
     .then((response) => response?.loInstanceSummary)
     .catch((error) => console.log(error));
 };
+
+export const defaultCartValues = { redirectionUrl:"", error: [""] };

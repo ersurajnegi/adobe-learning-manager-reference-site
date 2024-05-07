@@ -255,6 +255,8 @@
   "alm.profile.fields.saveProfileChanges": "Save Changes",
   "alm.profile.skills.cancel": "Cancel",
   "alm.addToCart": "Add to cart - {x}",
+  "alm.addToCartNative": "Add to cart for {x}",
+  "alm.buyNowNative": "Buy now for {x}",
   "alm.addToCart.general.error": "An error occurred while adding {loType}.",
   "alm.addedToCart": "Added to cart",
   "alm.flexlp.addToCart": "||INSTANCE|| selection required for purchase",

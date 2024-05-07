@@ -39,6 +39,7 @@ import {
   getALMUser,
   getQueryParamsFromUrl,
   sendEvent,
+  getSkuId,
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
@@ -46,6 +47,7 @@ import { isCommerceEnabled } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
+import { defaultCartValues } from "../utils/lo-utils";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
@@ -401,6 +403,50 @@ class ALMCustomHooks implements ICustomHooks {
   async addProductToCart(sku: string) {
     const defaultCartValues = { items: [], totalQuantity: 0, error: null };
     return { ...defaultCartValues, error: true };
+  }
+  async addProductToCartNative(trainingId: string) {
+    try {
+      // Magento SKU has format loType:loId:loInstanceId ; Public API training instance id is of the format loType:loId_loInstanceId
+      // so fetching the magento sku formatId from public api trainingId
+      const skuId = getSkuId(trainingId);
+      const params: QueryParams = {
+        skuId: skuId,
+      };
+      const response: any = await RestAdapter.post({
+        url: `${this.primeApiURL}ecommerce/cart/items`,
+        method: "POST",
+        params,
+      });
+      const redirectionUrl = response;
+      return {
+        redirectionUrl,
+        error: [],
+      };
+    } catch (error: any) {
+      return { ...defaultCartValues };
+    }
+  }
+  async buyNowNative(trainingId: string) {
+    try {
+      // Magento SKU has format loType:loId:loInstanceId ; Public API trainingId is of the format loType:loId_loInstanceId
+      // so fetching the magento sku formatId from public api trainingId
+      const skuId = getSkuId(trainingId);
+      const params: QueryParams = {
+        skuId: skuId,
+      };
+      const response: any = await RestAdapter.post({
+        url: `${this.primeApiURL}ecommerce/orders`,
+        method: "POST",
+        params,
+      });
+      const redirectionUrl = response;
+      return {
+        redirectionUrl,
+        error: [],
+      };
+    } catch (error: any) {
+      return { ...defaultCartValues };
+    }
   }
   async getUsersBadges(
     userId: string,

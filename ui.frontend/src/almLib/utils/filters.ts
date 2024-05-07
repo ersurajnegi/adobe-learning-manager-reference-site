@@ -28,6 +28,7 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
+import { PRICE_RANGE } from "./constants";
 import { getQueryParamsFromUrl } from "./global";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
@@ -368,8 +369,14 @@ export const getDefaultFiltersState = () => {
   return filtersDefault;
 };
 
-export const getFilterLabel = (value: any, filter: { list: any[] }) => {
-  const item = filter.list.filter((item: any) => item.value === value);
+export const getFilterLabel = (value: any, filter: FilterType) => {
+  const item = filter?.list?.filter((item: any) => item.value === value);
+  if (filter.type === PRICE_RANGE) {
+    return {
+      labelToShow: value,
+      label: value,
+    };
+  }
   return item && item.length
     ? {
         labelToShow: GetTranslation(item[0]?.label, true),

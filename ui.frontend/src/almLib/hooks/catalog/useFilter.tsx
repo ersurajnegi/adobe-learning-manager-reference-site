@@ -48,7 +48,7 @@ export const useFilter = () => {
     getALMObject().navigateToInstancePage(queryParams.instancePage);
   }
   //----------------------------------------------
-  const [isLoading, setIsLoading] = useState(true);
+  const [areFiltersLoading, setAreFiltersLoading] = useState(true);
   const dispatch = useDispatch();
 
   const setFiltersAndDispatch = (
@@ -97,7 +97,7 @@ export const useFilter = () => {
       try {
         const filters = await APIServiceInstance.getFilters();
         setFilterState(filters);
-        setIsLoading(false);
+        setAreFiltersLoading(false);
       } catch (error) {
         console.log(error);
       }
@@ -139,7 +139,7 @@ export const useFilter = () => {
   return {
     filterState,
     updateFilters,
-    isLoading,
+    areFiltersLoading,
     filters: computedFilters,
     updatePriceRangeFilter,
     setFilterState,

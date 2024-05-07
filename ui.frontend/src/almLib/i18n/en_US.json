@@ -871,5 +871,6 @@
   "alm.search.results.text": "Search Results",
   "alm.catalog.filter.price.free": "Free",
   "alm.catalog.filter.price.paid": "Paid",
-  "alm.catalog.filter.announcedGroups.label": "Groups"
+  "alm.catalog.filter.announcedGroups.label": "Groups",
+  "alm.catalog.filter.range.label": "Range"
 }

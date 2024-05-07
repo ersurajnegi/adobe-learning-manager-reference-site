@@ -358,9 +358,11 @@ class ALMCustomHooks implements ICustomHooks {
       return group.name;
     });
     let maxPrice = 0;
-    const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
-    maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
-
+    if (isCommerceEnabled()) {
+      const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
+      maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
+    }
+   
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: string) => ({
         value: item,

@@ -1,16 +1,17 @@
 @import "../../styles/variables.css";
 
-.dashboard {
-  min-height: 1000px;
-  min-width: 1400px;
+.pageContainer {
   background: var(--prime-color-neutral-5);
   padding-top: 57px;
   font-family: var(--prime-font-family);
   display: flex;
+  max-width: var(--prime-catalog-container-max-width-desktop);
+  margin: 0 auto;
 }
 
 .authorBox {
-  margin: 57px 150px 0px 214px;
+  width: 256px;
+  margin-top: 10px;
 }
 
 .profile {
@@ -50,8 +51,7 @@
 }
 
 .authorLoContainer {
-  width: 925px;
-  margin: 57px 213px 0px 0px;
+  width: calc(100% - 256px);
 }
 .loCard {
   width: var(--prime-card-width);
@@ -155,6 +155,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 940px;
 }
 .picker {
   position: relative;
@@ -172,4 +173,17 @@
   height: 20px;
   border: none;
   float: left;
+}
+@media screen and (max-width: 1024px) {
+  .pageContainer {
+    max-width: var(--prime-container-max-width-tablet);
+    padding: 0;
+  }
+}
+@media screen and (max-width: 450px) {
+  .pageContainer {
+    width: 100%;
+    max-width: var(--prime-container-max-width-mobile);
+    padding: 0 20px;
+  }
 }

@@ -39,6 +39,7 @@ import {
 import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
 import {
   showAuthorInfo,
+  showEffectivenessIndex,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
@@ -139,7 +140,7 @@ const PrimeTrainingsContainer: React.FC<{
               showRating={showRating(training, account!)}
               showProgressBar={!!training?.enrollment}
               showSkills={true}
-              showEffectivenessIndex={true}
+              showEffectivenessIndex={showEffectivenessIndex(training, account)}
               showAuthorInfo={showAuthorInfo(training)}
               handleLoEnrollment={handleLoEnrollment}
               handleActionClick={() => navigateToLo(training)}

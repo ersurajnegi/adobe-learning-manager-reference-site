@@ -1092,7 +1092,7 @@ const CalendarWidget = (props: any) => {
           {isSingleCalender ? (
             <button
               tabIndex={0}
-              className={styles.loLink}
+              className={styles.previousMonth}
               aria-label={GetTranslation("cw.aria.label.pre.month")}
               onClick={() => handleSessionsListBack()}
               data-automationid="calendar-previous-month"

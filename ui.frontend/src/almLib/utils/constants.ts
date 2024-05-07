@@ -167,6 +167,10 @@ export const LO_OVERVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:certPageLink`,
   `${PRIME_LINK}:lpPageLink`,
 ];
+export const LO_PREVIEW_PAGE_LINKS = [
+  `${PRIME_LINK}:courseInstancePreviewPageLink`,
+  `${PRIME_LINK}:courseInstancePreviewPageShowLink`,
+];
 export const LO_INSTANCE_PAGE_LINKS = [
   `${PRIME_LINK}:ciPageLink`,
   `${PRIME_LINK}:lpiPageLink`,

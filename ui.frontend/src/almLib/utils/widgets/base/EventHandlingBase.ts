@@ -7,6 +7,7 @@ import {
   LEARNING_PROGRAM,
   LO_INSTANCE_PAGE_LINKS,
   LO_OVERVIEW_PAGE_LINKS,
+  LO_PREVIEW_PAGE_LINKS,
   MODE,
   SKILL_PAGE_LINKS,
   SOCIAL,
@@ -143,8 +144,16 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       const loType =
         loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM;
       config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
+    } else if (containsElement(LO_PREVIEW_PAGE_LINKS, linkType)) {
+      const loDetails = link.split("/");
+      const loId = `${COURSE}:${loDetails[1]}`;
+      let instanceId = loDetails.length > 2 ? `${loId}_${loDetails[3]}` : undefined;
+      if (instanceId) {
+        config.navigateToTrainingOverviewPage(loId, instanceId);
+      } else {
+        config.navigateToTrainingOverviewPage(loId);
+      }
     }
-    //to-do: add preview links 
   }
 }
 export function SendMessageToParent(msg: any, target: string) {

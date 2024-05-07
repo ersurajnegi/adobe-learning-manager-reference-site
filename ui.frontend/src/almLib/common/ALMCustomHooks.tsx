@@ -278,7 +278,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (catalogAttributes?.catalogs === "true") {
       promises.push(getOrUpdateCatalogFilters());
     } else {
-      promises.push(null);
+      promises.push([]);
     }
     if (catalogAttributes?.cities === "true") {
       promises.push(

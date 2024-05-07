@@ -190,7 +190,7 @@ const PrimeAuthorPage = (props: any) => {
   }, [authorDetails, authorType]);
   return (
     <Provider theme={lightTheme} colorScheme="light">
-      <div className={styles.dashboard}>
+      <div className={styles.pageContainer}>
         <div className={styles.authorBox}>
           <div className={styles.back} data-automationid="back-button">
             <button

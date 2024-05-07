@@ -2057,6 +2057,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {productsOrRole.name}
                 {productsOrRole.levels && (
                   <span>
+                    {" "}
                     ({getProductOrRoleLevel(productsOrRole.levels[0])})
                   </span>
                 )}

@@ -241,6 +241,9 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-400);
   padding-left: 28px;
   padding-top: 8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .instancesText {
   font-size: var(--prime-font-size-14);

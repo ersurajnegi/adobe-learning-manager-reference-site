@@ -327,6 +327,7 @@
   "alm.text.coreContent": "||CORE_CONTENT||",
   "alm.text.noNotes": "You have no notes.",
   "alm.text.notesSentMessage": "Notes have been mailed to your email account",
+  "alm.text.notesWithoutModule": "Notes of deleted |||MODULE|||",
   "alm.text.avgRatingLabel": "Rating {averageRating} out of 5 from {ratingsCount} user(s)",
   "alm.text.provideRating": "Rate this {training}",
   "alm.text.submit": "Submit",

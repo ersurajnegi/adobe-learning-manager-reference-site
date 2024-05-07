@@ -54,7 +54,7 @@ governing permissions and limitations under the License.
   font-family: var(--prime-font-family);
   position: absolute;
   top: 5px;
-  left: 238px;
+  right: 0px;
   padding: 0px;
   cursor: pointer;
   background: none;

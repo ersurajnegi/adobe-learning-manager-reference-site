@@ -23,9 +23,11 @@ import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   ALM_LEARNER_UPDATE_URL,
+  AUTHOR_ID_STR,
   AUTUMN_THEME,
   CARD_VIEW,
   CARNIVAL_THEME,
+  CART_DATA,
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
@@ -165,6 +167,7 @@ export interface ALM {
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
+  navigateToContentMarketplace: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -601,3 +604,25 @@ export function containsElement(arr: string[], element: string) {
 export function containsSubstr(str: string, subStr: string) {
   return isPresent(str.indexOf(subStr));
 }
+
+export const needsLearnerDesktopUrlChange = (hash: string) => {
+  const staticRoutes = [AUTHOR_ID_STR];
+  for (let i = 0; i < staticRoutes.length; i++) {
+    if (containsSubstr(hash, `#/${staticRoutes[i]}`)) {
+      return false;
+    }
+  }
+  return true;
+};
+
+export function setCartData(data: any) {
+  const cartData = data.body;
+  if (cartData) {
+      const cartDataObj = JSON.parse(cartData);
+      setItemToStorage(CART_DATA, cartDataObj);
+  }
+}
+
+export function getSkuId(trainingId : string) {
+  return trainingId.replace("_", ":");
+} 

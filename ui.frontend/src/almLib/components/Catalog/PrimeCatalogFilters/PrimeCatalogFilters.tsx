@@ -274,7 +274,7 @@ const PrimeCatalogFilters = (props: any) => {
             </h3>
             <div className={styles.listContainer}>
               <RangeSlider
-                label={GetTranslation("alm.catalog.filter.priceRange.label")}
+                label={GetTranslation("alm.catalog.filter.range.label")}
                 value={trainingPrice}
                 onChange={setTrainingPrice}
                 onChangeEnd={priceChangeHandler}

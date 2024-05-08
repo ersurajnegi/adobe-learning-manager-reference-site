@@ -41,6 +41,7 @@ import {
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { PrimeUserBadge } from "../models";
+import { defaultCartValues } from "../utils/lo-utils";
 
 const CART_ID = "CART_ID";
 const COMMERCE_FILTERS = "COMMERCE_FILTERS";
@@ -514,6 +515,16 @@ class CommerceCustomHooks implements ICustomHooks {
         error: [error?.message],
       };
     }
+  }
+  async addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
+  async buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
   }
   async getUsersBadges(
     userId: string,

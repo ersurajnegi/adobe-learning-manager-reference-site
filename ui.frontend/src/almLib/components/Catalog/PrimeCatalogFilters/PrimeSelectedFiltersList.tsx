@@ -16,6 +16,7 @@ import styles from "./PrimeSelectedFiltersList.module.css"; //change it
 import { CLOSE_SVG } from "../../../utils/inline_svg";
 import { getFilterLabel } from "../../../utils/filters";
 import { GetTranslation } from "../../../utils/translationService";
+import { splitStringIntoArray } from "../../../utils/catalog";
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
@@ -34,30 +35,32 @@ const PrimeSelectedFiltersList = (props: any) => {
   }, [filterState]);
 
   const getAllSelectedFilters = () => {
-    const tempSelectedFilters = [];
+    const selectedFilters = [];
 
     for (let qp in queryParams) {
-      const filterType = filterState[qp];
-      if (filterType) {
-        const filters = queryParams[qp];
-        const filtersArr = filters?.split(",");
+      if (Object.hasOwnProperty.call(filterState, qp)) {
+        const filterType = filterState[qp];
+        if (filterType) {
+          const filters = queryParams[qp];
+          const filtersArr = splitStringIntoArray(filters);
 
-        if (filtersArr?.length) {
-          for (let filter of filtersArr) {
-            const labelObj = getFilterLabel(filter, filterType);
-            tempSelectedFilters.push({
-              checked: true,
-              filterType: qp,
-              labelToShow: filterType.isListDynamic
-                ? filter
-                : labelObj.labelToShow,
-              label: labelObj.label,
-            });
+          if (filtersArr?.length) {
+            for (let filter of filtersArr) {
+              const labelObj = getFilterLabel(filter, filterType);
+              selectedFilters.push({
+                checked: true,
+                filterType: qp,
+                labelToShow: filterType.isListDynamic
+                  ? filter
+                  : labelObj.labelToShow,
+                label: labelObj.label,
+              });
+            }
           }
         }
       }
     }
-    setSelectedFilters(tempSelectedFilters);
+    setSelectedFilters(selectedFilters);
   };
 
   const removeFilter = (filter: any) => {

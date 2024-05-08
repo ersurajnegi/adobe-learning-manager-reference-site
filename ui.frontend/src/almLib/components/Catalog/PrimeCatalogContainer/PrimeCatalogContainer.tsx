@@ -66,6 +66,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateLearningObject,
     resetFilterList,
     metaData,
+    areFiltersLoading,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -273,8 +274,12 @@ const PrimeCatalogContainer = (props: any) => {
         {contentMarketPlaceResultsCount > 0 && (
           <>
             {" & "}
-            {/* need to add onClick - learnerApp should handle  */}
-            <a href="#">
+            <a
+              href="#"
+              onClick={() =>
+                getALMObject().navigateToContentMarketplace(`tab=SEARCH&keyword=${query}`)
+              }
+            >
               {GetTranslationReplaced(
                 "alm.search.contentMarketPlace.results",
                 contentMarketPlaceResultsCount,

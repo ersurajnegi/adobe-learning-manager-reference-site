@@ -255,6 +255,8 @@
   "alm.profile.fields.saveProfileChanges": "Save Changes",
   "alm.profile.skills.cancel": "Cancel",
   "alm.addToCart": "Add to cart - {x}",
+  "alm.addToCartNative": "Add to cart for {x}",
+  "alm.buyNowNative": "Buy now for {x}",
   "alm.addToCart.general.error": "An error occurred while adding {loType}.",
   "alm.addedToCart": "Added to cart",
   "alm.flexlp.addToCart": "||INSTANCE|| selection required for purchase",
@@ -327,6 +329,7 @@
   "alm.text.coreContent": "||CORE_CONTENT||",
   "alm.text.noNotes": "You have no notes.",
   "alm.text.notesSentMessage": "Notes have been mailed to your email account",
+  "alm.text.notesWithoutModule": "Notes of deleted |||MODULE|||",
   "alm.text.avgRatingLabel": "Rating {averageRating} out of 5 from {ratingsCount} user(s)",
   "alm.text.provideRating": "Rate this {training}",
   "alm.text.submit": "Submit",
@@ -871,5 +874,6 @@
   "alm.search.results.text": "Search Results",
   "alm.catalog.filter.price.free": "Free",
   "alm.catalog.filter.price.paid": "Paid",
-  "alm.catalog.filter.announcedGroups.label": "Groups"
+  "alm.catalog.filter.announcedGroups.label": "Groups",
+  "alm.catalog.filter.range.label": "Range"
 }

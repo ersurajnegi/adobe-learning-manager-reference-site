@@ -26,6 +26,7 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  needsLearnerDesktopUrlChange,
   updateURLParams,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
@@ -47,7 +48,7 @@ export const useFilter = () => {
     getALMObject().navigateToInstancePage(queryParams.instancePage);
   }
   //----------------------------------------------
-  const [isLoading, setIsLoading] = useState(true);
+  const [areFiltersLoading, setAreFiltersLoading] = useState(true);
   const dispatch = useDispatch();
 
   const setFiltersAndDispatch = (
@@ -96,7 +97,7 @@ export const useFilter = () => {
       try {
         const filters = await APIServiceInstance.getFilters();
         setFilterState(filters);
-        setIsLoading(false);
+        setAreFiltersLoading(false);
       } catch (error) {
         console.log(error);
       }
@@ -118,9 +119,12 @@ export const useFilter = () => {
 
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
-    window.history.replaceState(null, "null", convertJsonToUri(queryParams));
-    updateURLParams(queryParams);
-    setLearnerDesktopParamsConverted(true);
+    const url = new URL(window.location.href);
+    if (needsLearnerDesktopUrlChange(url.hash)) {
+      window.history.replaceState(null, "null", convertJsonToUri(queryParams));
+      updateURLParams(queryParams);
+      setLearnerDesktopParamsConverted(true);
+    }
     return queryParams;
   };
 
@@ -135,7 +139,7 @@ export const useFilter = () => {
   return {
     filterState,
     updateFilters,
-    isLoading,
+    areFiltersLoading,
     filters: computedFilters,
     updatePriceRangeFilter,
     setFilterState,

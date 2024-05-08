@@ -28,7 +28,8 @@ import {
 } from "./ALMCustomHooks";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
-import { PrimeLearningObject, PrimeUserBadge } from "../models";
+import { PrimeUserBadge } from "../models";
+import { defaultCartValues } from "../utils/lo-utils";
 
 interface ISortMap {
   date: string;
@@ -245,6 +246,16 @@ class ESCustomHooks implements ICustomHooks {
   async addProductToCart(sku: string) {
     const defaultCartValues = { items: [], totalQuantity: 0, error: null };
     return { ...defaultCartValues, error: true };
+  }
+  async addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
+  async buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
   }
   async getUsersBadges(
     userId: string,

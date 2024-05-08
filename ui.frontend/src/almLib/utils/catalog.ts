@@ -305,3 +305,14 @@ export function splitStringIntoArray(
 ): Array<string> {
   return input.split(delimiter);
 }
+
+
+export async function fetchRecommendationData(recommendationCriteria: string, url: string) {
+  return await RestAdapter.get({
+    url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
+  });
+}
+
+export function getFilterNames(promise: any) {
+  return promise ? JsonApiParse(promise)?.data?.names : null;
+}

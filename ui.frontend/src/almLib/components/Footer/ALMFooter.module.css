@@ -7,7 +7,6 @@
   z-index: 10;
   background: var(--prime-color-nc1);
   height: 70px;
-  margin-top: 20px;
 }
 
 .footer {
@@ -23,8 +22,8 @@
 .footerMenu {
   list-style-type: none;
   display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
+  margin-top: 18px;
+  margin-bottom: 50px;
 }
 
 .helpButton,

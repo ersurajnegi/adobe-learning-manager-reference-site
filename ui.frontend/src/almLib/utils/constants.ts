@@ -145,8 +145,11 @@ export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
 export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
+export const SORT = "sort";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
 export const SOCIAL = "social";
+export const CONTENT_MARKET_PLACE = "contentMarketplace";
+export const CATALOG_DEFAULT_SORT = "-date";
 export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";
 export const SOCIAL_POST_LINK = `${PRIME_LINK}:postsLink`;
@@ -163,6 +166,10 @@ export const LO_OVERVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:coursePageLink`,
   `${PRIME_LINK}:certPageLink`,
   `${PRIME_LINK}:lpPageLink`,
+];
+export const LO_PREVIEW_PAGE_LINKS = [
+  `${PRIME_LINK}:courseInstancePreviewPageLink`,
+  `${PRIME_LINK}:courseInstancePreviewPageShowLink`,
 ];
 export const LO_INSTANCE_PAGE_LINKS = [
   `${PRIME_LINK}:ciPageLink`,
@@ -235,3 +242,10 @@ export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
 
 export const PRICE_RANGE = "priceRange";
+
+export const ADD_TO_CART_NATIVE_ACTION = "addToCartNative";
+export const BUY_NOW_NATIVE_ACTION = "buyNowNative";
+export const ALM_CART_DATA = "ALM_CART_DATA" ;
+export const ALM_FETCH_CART = "ALM_FETCH_CART" ;
+export const CART_DATA = "cartData";
+export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";

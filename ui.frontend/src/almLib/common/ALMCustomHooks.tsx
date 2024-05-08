@@ -20,6 +20,8 @@ import {
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
+  fetchRecommendationData,
+  getFilterNames,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
@@ -39,6 +41,7 @@ import {
   getALMUser,
   getQueryParamsFromUrl,
   sendEvent,
+  getSkuId,
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
@@ -46,6 +49,7 @@ import { isCommerceEnabled } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
+import { defaultCartValues } from "../utils/lo-utils";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
@@ -191,6 +195,7 @@ class ALMCustomHooks implements ICustomHooks {
     url: string
   ) {
     let response;
+    const requestBody = await getParamsForCatalogApi(filterState);
     if (searchText) {
       response = await RestAdapter.get({
         url,
@@ -199,6 +204,10 @@ class ALMCustomHooks implements ICustomHooks {
       response = await RestAdapter.post({
         url,
         method: "POST",
+        body: JSON.stringify(requestBody),
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
       });
     }
     const parsedResponse = JsonApiParse(response);
@@ -277,76 +286,109 @@ class ALMCustomHooks implements ICustomHooks {
     const queryParams = getQueryParamsFromUrl();
     const isMyLearning = queryParams.myLearning === "true";
 
-    let maxPrice = 0;
-    if (isCommerceEnabled()) {
-      try {
-        const response = await RestAdapter.get({
-          url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
-        });
-        const parsedResponse: MaxPrice = JSON.parse(response as string);
-        maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
-      } catch (e) {
-        console.error(e);
-      }
-    }
     const dataEndpoint = `${config.primeApiURL}data`;
-    const [skillsPromise, tagsPromise, catalogPromise, citiesPromise] =
-      await Promise.all([
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.skillName=true`,
-        }),
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.tagName=true`,
-        }),
-        getOrUpdateCatalogFilters(),
-        RestAdapter.get({
-          url: `${dataEndpoint}?filter.cityName=true`,
-        }),
-      ]);
+
     const response = await getALMUser();
     const user = response?.user;
     const userId = user?.id;
     const account = user?.account;
     const prlCriteria = account?.prlCriteria;
 
-    const announcedGroupsPromise = await RestAdapter.get({
-      url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
-    });
-
-    async function fetchRecommendationData(recommendationCriteria: string) {
-      return await RestAdapter.get({
-        url: `${dataEndpoint}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
-      });
+    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    const promises = [];
+    if (catalogAttributes?.skillName === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.skillName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+    if (catalogAttributes?.tagName === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.tagName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+    if (catalogAttributes?.catalogs === "true") {
+      promises.push(getOrUpdateCatalogFilters());
+    } else {
+      promises.push([]);
+    }
+    if (catalogAttributes?.cities === "true") {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.cityName=true`,
+        })
+      );
+    } else {
+      promises.push(null);
     }
 
-    let productsPromise;
-    const prlProducts = prlCriteria?.products;
-    const prlRoles = prlCriteria?.roles;
-    if (prlProducts?.enabled) {
-      productsPromise = fetchRecommendationData(PRODUCT);
+    if (prlCriteria?.products?.enabled) {
+      promises.push(fetchRecommendationData(PRODUCT, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    let rolesPromise;
-    if (prlRoles?.enabled) {
-      rolesPromise = fetchRecommendationData(ROLE);
+    if (prlCriteria?.roles?.enabled) {
+      promises.push(fetchRecommendationData(ROLE, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    let levelsPromise;
-    if (prlRoles?.levelsEnabled || prlProducts?.levelsEnabled) {
-      levelsPromise = fetchRecommendationData(LEVEL);
+    if (
+      prlCriteria?.roles?.levelsEnabled ||
+      prlCriteria?.products?.levelsEnabled
+    ) {
+      promises.push(fetchRecommendationData(LEVEL, dataEndpoint));
+    } else {
+      promises.push(null);
     }
 
-    function getFilterNames(promise: any) {
-      return promise ? JsonApiParse(promise)?.data?.names : null;
+    if (catalogAttributes?.groups) {
+      promises.push(
+        await RestAdapter.get({
+          url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+        })
+      );
+    } else {
+      promises.push(null);
     }
 
-    const roles = getFilterNames(rolesPromise);
-    const levels = getFilterNames(levelsPromise);
-    const products = getFilterNames(productsPromise);
+    if (isCommerceEnabled()) {
+      promises.push(
+        await RestAdapter.get({
+          url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+
+    const [
+      skillsPromise,
+      tagsPromise,
+      catalogPromise,
+      citiesPromise,
+      productsPromise,
+      rolesPromise,
+      levelsPromise,
+      announcedGroupsPromise,
+      pricePromise,
+    ] = await Promise.all(promises);
+
+    const roles = getFilterNames(productsPromise);
+    const levels = getFilterNames(rolesPromise);
+    const products = getFilterNames(levelsPromise);
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
-    const catalog = getFilterNames(catalogPromise);
+    const catalog = (catalogPromise as any).map((item: any) => item.name);
 
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
@@ -354,7 +396,12 @@ class ALMCustomHooks implements ICustomHooks {
     announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
       return group.name;
     });
-
+    let maxPrice = 0;
+    if (isCommerceEnabled()) {
+      const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
+      maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
+    }
+   
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: string) => ({
         value: item,
@@ -433,6 +480,50 @@ class ALMCustomHooks implements ICustomHooks {
   async addProductToCart(sku: string) {
     const defaultCartValues = { items: [], totalQuantity: 0, error: null };
     return { ...defaultCartValues, error: true };
+  }
+  async addProductToCartNative(trainingId: string) {
+    try {
+      // Magento SKU has format loType:loId:loInstanceId ; Public API training instance id is of the format loType:loId_loInstanceId
+      // so fetching the magento sku formatId from public api trainingId
+      const skuId = getSkuId(trainingId);
+      const params: QueryParams = {
+        skuId: skuId,
+      };
+      const response: any = await RestAdapter.post({
+        url: `${this.primeApiURL}ecommerce/cart/items`,
+        method: "POST",
+        params,
+      });
+      const redirectionUrl = response;
+      return {
+        redirectionUrl,
+        error: [],
+      };
+    } catch (error: any) {
+      return { ...defaultCartValues };
+    }
+  }
+  async buyNowNative(trainingId: string) {
+    try {
+      // Magento SKU has format loType:loId:loInstanceId ; Public API trainingId is of the format loType:loId_loInstanceId
+      // so fetching the magento sku formatId from public api trainingId
+      const skuId = getSkuId(trainingId);
+      const params: QueryParams = {
+        skuId: skuId,
+      };
+      const response: any = await RestAdapter.post({
+        url: `${this.primeApiURL}ecommerce/orders`,
+        method: "POST",
+        params,
+      });
+      const redirectionUrl = response;
+      return {
+        redirectionUrl,
+        error: [],
+      };
+    } catch (error: any) {
+      return { ...defaultCartValues };
+    }
   }
   async getUsersBadges(
     userId: string,

@@ -24,7 +24,7 @@ import {
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
 import { useAccount, useProfile, useLoadMore } from "../../hooks";
-import icon from "../../assets/images/back.svg";
+import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
   getALMConfig,
@@ -201,7 +201,7 @@ const PrimeAuthorPage = (props: any) => {
               className={styles.btn}
               onClick={() => window.history.back()}
             >
-              <img src={icon} className={styles.backIcon} alt="" />
+              <div className={styles.backIcon}>{BACK_BUTTON_ICON()}</div>
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>

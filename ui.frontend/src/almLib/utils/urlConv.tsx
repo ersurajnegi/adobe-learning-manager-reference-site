@@ -36,9 +36,9 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
   skillName: "selectedCategories",
   cities: "selectedCities",
   catalogs: "selectedListableCatalogIds",
-  selectedRecommendationProducts: "selectedRecommendationProducts",
-  selectedRecommendationRoles: "selectedRecommendationRoles",
-  selectedPrlLevels: "selectedPrlLevels",
+  products: "selectedRecommendationProducts",
+  roles: "selectedRecommendationRoles",
+  levels: "selectedPrlLevels",
   selectedGroups: "selectedGroups",
   sort: "selectedSortOption",
   price: {
@@ -81,9 +81,9 @@ const REACT_PARAMS_MAP = {
   selectedCategories: "skillName",
   selectedCities: "cities",
   selectedListableCatalogIds: "catalogs",
-  selectedRecommendationProducts: "selectedRecommendationProducts",
-  selectedRecommendationRoles: "selectedRecommendationRoles",
-  selectedPrlLevels: "selectedPrlLevels",
+  selectedRecommendationProducts: "products",
+  selectedRecommendationRoles: "roles",
+  selectedPrlLevels: "levels",
   selectedGroups: "selectedGroups",
   selectedSortOption: "sort",
   price: {
@@ -109,6 +109,7 @@ const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-rating": "-loRating",
+  "relevance":"relevance"
 } as any;
 
 const REACT_DESKTOP_SORT_PARAMS_MAP = {
@@ -118,6 +119,7 @@ const REACT_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-loRating": "-rating",
+  "relevance": "relevance"
 } as any;
 
 const REACT_DYNAMIC_FILTERS = [
@@ -125,9 +127,9 @@ const REACT_DYNAMIC_FILTERS = [
   "skillName",
   "cities",
   "catalogs",
-  "selectedRecommendationProducts",
-  "selectedRecommendationRoles",
-  "selectedPrlLevels",
+  "products",
+  "roles",
+  "levels",
   "selectedGroups",
   "sort",
 ];

@@ -51,6 +51,19 @@ class APIService {
       url
     );
   }
+  public async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    return this.customHooks?.getTrainingsForAuthor(
+      authorId,
+      authorType,
+      sort,
+      url
+    );
+  }
   public async loadMore(url: string) {
     return this.customHooks?.loadMore(url);
   }
@@ -87,15 +100,19 @@ class APIService {
     }
     return this.customHooks.addProductToCart(sku);
   }
-  public async getUsersBadges(userId: string, params: QueryParams = {}):Promise< {
-      badgeList : PrimeUserBadge[];
-      links: {next: any}
-  }
-  | undefined
-> {
+  public async getUsersBadges(
+    userId: string,
+    params: QueryParams = {}
+  ): Promise<
+    | {
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
+    | undefined
+  > {
     return this.customHooks?.getUsersBadges(userId, params);
   }
-  public async loadMoreBadges(url: string){
+  public async loadMoreBadges(url: string) {
     return this.customHooks?.loadMoreBadges(url);
   }
 }

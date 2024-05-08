@@ -179,7 +179,7 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
     const pricesArray = filterState.price.split("-");
     filter[ALM_PRICE] = {
       from: pricesArray[0],
-      to: pricesArray[1] === "0" ? "0.0000000001": pricesArray[1] ,
+      to: pricesArray[1] === "0" ? "0.0000000001" : pricesArray[1],
     };
   }
   return filter;
@@ -215,7 +215,6 @@ const getOrUpdateFilters = async () => {
       items[tagsIndex].attribute_options,
       "label"
     );
-
 
     setItemToStorage(COMMERCE_FILTERS, items);
     return items;
@@ -318,6 +317,21 @@ class CommerceCustomHooks implements ICustomHooks {
       };
     } catch (error) {
       console.log(error);
+    }
+  }
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
     }
   }
   async loadMore(url: string) {
@@ -504,12 +518,13 @@ class CommerceCustomHooks implements ICustomHooks {
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise< {
-      badgeList : PrimeUserBadge[];
-      links: {next: any}
-  }
-  | undefined
-> {
+  ): Promise<
+    | {
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
+    | undefined
+  > {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getUsersBadges(userId, params);
     }

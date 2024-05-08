@@ -28,7 +28,7 @@ import {
 } from "./ALMCustomHooks";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
-import { PrimeUserBadge } from "../models";
+import { PrimeLearningObject, PrimeUserBadge } from "../models";
 
 interface ISortMap {
   date: string;
@@ -129,6 +129,22 @@ class ESCustomHooks implements ICustomHooks {
 
   async getTraining(id: string, params: QueryParams = {} as QueryParams) {
     return AkamaiCustomHooksInstance.getTraining(id, params);
+  }
+
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
+    }
   }
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     if (isUserLoggedIn()) {
@@ -233,12 +249,13 @@ class ESCustomHooks implements ICustomHooks {
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise<{
-      badgeList : PrimeUserBadge[];
-      links: {next: any}
-  }
-  | undefined
-> {
+  ): Promise<
+    | {
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
+    | undefined
+  > {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getUsersBadges(userId, params);
     }

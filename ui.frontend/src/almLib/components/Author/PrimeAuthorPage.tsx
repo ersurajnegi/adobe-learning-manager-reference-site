@@ -56,17 +56,17 @@ const PrimeAuthorPage = (props: any) => {
     trainings,
     totalTrainings,
     hasMoreItems,
+    loadMoreTraining,
     enrollmentHandler,
     updateLearningObject,
-    loadMoreTraining,
     fetchTrainings,
     authorDetails,
   } = useAuthor(authorId, authorType);
-  const loadMoreTrainingsRef = useRef(null);
+  const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
     callback: loadMoreTraining,
-    loadMoreTrainingsRef,
+    elementRef,
   });
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -201,7 +201,12 @@ const PrimeAuthorPage = (props: any) => {
               className={styles.btn}
               onClick={() => window.history.back()}
             >
-              <div className={styles.backIcon}>{BACK_BUTTON_ICON()}</div>
+              <div
+                className={styles.backIcon}
+                aria-label={GetTranslation("cpw.back.button.aria.label")}
+              >
+                {BACK_BUTTON_ICON()}
+              </div>
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>
@@ -251,7 +256,11 @@ const PrimeAuthorPage = (props: any) => {
           <div className={styles.top}>
             <div>
               {listHtml}
-              <div id="load-more-trainings" ref={loadMoreTrainingsRef}>
+              <div
+                ref={elementRef}
+                id="load-more-trainings"
+                data-automationid="loadMoreTrainingsLoader"
+              >
                 {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
               </div>
             </div>

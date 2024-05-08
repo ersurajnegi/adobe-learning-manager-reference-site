@@ -37,6 +37,14 @@ export default interface ICustomHooks {
       }
     | undefined
   >;
+  getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ): Promise<
+    { trainings: PrimeLearningObject[]; next: any; meta?: object } | undefined
+  >;
   loadMore(url: string): Promise<JsonApiResponse | undefined>;
   getTraining(id: string, params: QueryParams): Promise<PrimeLearningObject>;
   getTrainingInstanceSummary(

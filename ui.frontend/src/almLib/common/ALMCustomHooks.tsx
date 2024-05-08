@@ -101,6 +101,43 @@ class ALMCustomHooks implements ICustomHooks {
       meta: parsedResponse.meta,
     };
   }
+
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
+    const requestBody = {
+      "filter.authors": [
+        {
+          authorId: parseInt(authorId),
+          authorType: authorType,
+        },
+      ],
+    };
+    const params: QueryParams = {};
+    params["page[limit]"] = DEFAULT_PAGE_LIMIT;
+    params["sort"] = sort;
+    params["include"] = DEFUALT_LO_INCLUDE;
+    let response;
+    if (url) {
+      response = await RestAdapter.post({
+        url,
+        method: "POST",
+      });
+    } else {
+      response = await this.handleNonSearchRequest(params, requestBody);
+    }
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || "",
+      meta: parsedResponse.meta,
+    };
+  }
   async handleSearchRequest(
     searchText: string,
     snippetType: string,

@@ -681,7 +681,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => { config.navigateToSkillsPage(VIEW) }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.view")}
@@ -690,7 +690,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                onClick={config.navigateToSkillsPage(EDIT)}
+                onClick={() => { config.navigateToSkillsPage(EDIT) }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.update")}
@@ -732,7 +732,7 @@ const ALMPrimeStrip: React.FC<{
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
                 className={styles.skillLinkReco}
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => { config.navigateToSkillsPage(VIEW) }}
               >
                 {GetTranslation("lo.strip.view")}
               </a>
@@ -742,7 +742,7 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 className={styles.skillLinkReco}
-                onClick={config.navigateToSkillsPage(EDIT)}
+                onClick={() => { config.navigateToSkillsPage(EDIT) }}
               >
                 {GetTranslation("lo.strip.update")}
               </a>

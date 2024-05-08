@@ -112,8 +112,6 @@ class ALMCustomHooks implements ICustomHooks {
     sort: string,
     url?: string
   ) {
-    const userResponse = await getALMUser();
-    const user = userResponse?.user || ({} as PrimeUser);
     const requestBody = {
       "filter.authors": [
         {
@@ -401,7 +399,7 @@ class ALMCustomHooks implements ICustomHooks {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }
-   
+
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: string) => ({
         value: item,

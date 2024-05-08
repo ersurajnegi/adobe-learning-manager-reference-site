@@ -16,32 +16,31 @@ import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
 import {
   loadTrainings,
   paginateTrainings,
-} from "../../store/actions/catalog/action";
+} from "../../store/actions/author/action";
 import { State } from "../../store/state";
 import { getALMConfig } from "../../utils/global";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
 
-import { useFilter } from "../catalog/useFilter";
-import { useSearch } from "../catalog/useSearch";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../utils/translationService";
-import { INTERNAL_STR } from "../../utils/constants";
+import {
+  INTERNAL_STR,
+  SORT_RECENTLY_PUBLISHED_PARAM,
+} from "../../utils/constants";
 
 export const useAuthor = (authorId: string, authorType: string) => {
-  //To Do: need to check a better way of doing this
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
   }>({ isLoading: false, errorCode: "" });
   const { isLoading, errorCode } = state;
-  let { trainings } = useSelector((state: State) => state.catalog);
+  let { trainings, next } = useSelector(
+    (state: State) => state.authorTrainings
+  );
   const [totalTrainings, setTotalTrainings] = useState(0);
   const [authorDetails, setAuthorDetails] = useState({} as PrimeUser);
-  const { next } = useSelector((state: State) => state.catalog);
   const baseApiUrl = getALMConfig().primeApiURL;
-  const { query, handleSearch, resetSearch, getSearchSuggestions } =
-    useSearch();
   const dispatch = useDispatch();
   const fetchTrainings = useCallback(
     async (selectedKey) => {
@@ -52,12 +51,22 @@ export const useAuthor = (authorId: string, authorType: string) => {
           authorType,
           selectedKey
         );
-        dispatch(loadTrainings(response));
+        dispatch(
+          loadTrainings({
+            trainings: response?.trainings || [],
+            next: response?.next || "",
+          })
+        );
         const meta = response?.meta || {};
         setTotalTrainings((meta as any).count);
         setState({ isLoading: false, errorCode: "" });
       } catch (error: any) {
-        dispatch(loadTrainings([] as PrimeLearningObject[]));
+        dispatch(
+          loadTrainings({
+            trainings: [] as PrimeLearningObject[],
+            next: "",
+          })
+        );
         setState({ isLoading: false, errorCode: error.status });
       }
     },
@@ -80,7 +89,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     if (authorType === INTERNAL_STR) {
       getUserDetails(authorId);
     }
-    fetchTrainings("-date");
+    fetchTrainings(SORT_RECENTLY_PUBLISHED_PARAM);
   }, [fetchTrainings]);
   const updateLearningObject = async (
     loId: string
@@ -119,7 +128,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     []
   );
   const loadMoreTraining = useCallback(
-    async (selectedKey = "-date") => {
+    async (selectedKey = SORT_RECENTLY_PUBLISHED_PARAM) => {
       if (!next) return;
       try {
         const parsedResponse = await APIServiceInstance.getTrainingsForAuthor(
@@ -138,7 +147,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
         setState({ isLoading: false, errorCode: error.status });
       }
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch, next, query]
+    [dispatch, next]
   );
 
   return {
@@ -147,10 +156,6 @@ export const useAuthor = (authorId: string, authorType: string) => {
     loadMoreTraining,
     enrollmentHandler,
     updateLearningObject,
-    query,
-    handleSearch,
-    resetSearch,
-    getSearchSuggestions,
     isLoading,
     errorCode,
     hasMoreItems: Boolean(next),

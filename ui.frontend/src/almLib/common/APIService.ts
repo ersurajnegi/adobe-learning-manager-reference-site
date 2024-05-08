@@ -109,7 +109,7 @@ class APIService {
     const cartItems = getItemFromStorage(CART_DATA);
     if (cartItems) {
       const loId = trainingId.split(":")[1].split("_")[0];
-      let trainingAlreadyAdded = cartItems.find((item: any) => {
+      const trainingAlreadyAdded = cartItems.find((item: any) => {
         let trainingIdAddedInCommerceCart = item.sku.split(":")[1];
         return trainingIdAddedInCommerceCart === loId;
       });

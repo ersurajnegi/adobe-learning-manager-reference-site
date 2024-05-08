@@ -31,6 +31,7 @@ import {
   getALMObject,
   getPathParams,
   getQueryParamsFromUrl,
+  navigateToLo,
   setTrainingsLayout,
 } from "../../utils/global";
 import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
@@ -84,7 +85,7 @@ const PrimeAuthorPage = (props: any) => {
   const [view, setView] = useState(setInitialView());
 
   const navigateToLOPage = (training: PrimeLearningObject) => {
-    alm.navigateToTrainingOverviewPage(training.id);
+    navigateToLo(training);
   };
   const setCatalogView = (view: string) => {
     setView(view);

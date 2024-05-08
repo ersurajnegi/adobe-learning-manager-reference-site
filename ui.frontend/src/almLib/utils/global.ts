@@ -38,6 +38,8 @@ import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getActiveInstances } from "./catalog";
+import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -585,12 +587,8 @@ export function getTrimmedText(text: string, lengthToShow: number) {
 }
 
 export function navigateToLo(training: PrimeLearningObject) {
-  const activeInstances = getActiveInstances(training);
-  if (!activeInstances || activeInstances?.length === 1) {
-    getALMObject().navigateToTrainingOverviewPage(training.id);
-  } else {
-    getALMObject().navigateToInstancePage(training.id);
-  }
+  const loViewRefLink = getLoViewRefLink(training);
+  SendLinkEvent(loViewRefLink);
 }
 
 function isPresent(value: any) {

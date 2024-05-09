@@ -127,26 +127,20 @@ const PrimeAuthorPage = (props: any) => {
     );
   };
 
-  const lastElementOfTrainingList = trainings ? trainings.length - 1 : -1;
-
   const listHtml = trainings?.length ? (
     <ul
       className={
         isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
       }
     >
-      {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
       {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
-          <>
-            <li key={training.id}>
-              <PrimeTrainingList
-                training={training}
-                key={training.id}
-              ></PrimeTrainingList>
-            </li>
-            {index != lastElementOfTrainingList && <hr />}
-          </>
+          <li key={training.id}>
+            <PrimeTrainingList
+              training={training}
+              key={training.id}
+            ></PrimeTrainingList>
+          </li>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>

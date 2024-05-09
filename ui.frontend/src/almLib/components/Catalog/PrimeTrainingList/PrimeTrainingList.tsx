@@ -266,65 +266,61 @@ const PrimeTrainingList: React.FC<{
         )}
       </div>
 
-        {training.snippets ? renderSnippets() : descriptionHtml}
-        <div className={styles.loAdditionalData}>
-          <div className={styles.loSkillsData}>
-            {(hasCompletedTrainingHtml || skillsAsString) && (
-              <>
-                <span>
-                  {GetTranslation("alm.catalog.card.skills.label", true)}
-                </span>
-                :
-                <span>
-                  {skillsAsString
-                    ? splitStringIntoArray(skillsAsString)[0]
-                    : ""}
-                </span>
-              </>
-            )}
-          </div>
-          <div className={styles.loEnrollmentData}>
-            <div className={styles.loEnrollData}>
-              <div className={styles.starRating}>
-                {useCanShowRating(training) ? (
-                  avgRating !== 0 ? (
-                    <ALMStarRating
-                      avgRating={avgRating}
-                      ratingsCount={ratingsCount}
-                    />
-                  ) : (
-                    <p>{GetTranslation("alm.text.noRating.listView")}</p>
-                  )
+      {training.snippets ? renderSnippets() : descriptionHtml}
+      <div className={styles.loAdditionalData}>
+        <div className={styles.loSkillsData}>
+          {(hasCompletedTrainingHtml || skillsAsString) && (
+            <>
+              <span>
+                {GetTranslation("alm.catalog.card.skills.label", true)}
+              </span>
+              :
+              <span>
+                {skillsAsString ? splitStringIntoArray(skillsAsString)[0] : ""}
+              </span>
+            </>
+          )}
+        </div>
+        <div className={styles.loEnrollmentData}>
+          <div className={styles.loEnrollData}>
+            <div className={styles.starRating}>
+              {useCanShowRating(training) ? (
+                avgRating !== 0 ? (
+                  <ALMStarRating
+                    avgRating={avgRating}
+                    ratingsCount={ratingsCount}
+                  />
                 ) : (
-                  ""
-                )}
-              </div>
-              {enrollment && type !== JOBAID ? (
-                <>
-                  {enrollmentHtml}
-                  {completionDeadline && (
-                    <span className={styles.dueDateLabel}>
-                      {formatMessage(
-                        {
-                          id: "alm.catalog.card.due.date",
-                        },
-                        {
-                          "0": modifyTimeDDMMYY(completionDeadline, locale),
-                        }
-                      )}
-                    </span>
-                  )}
-                </>
+                  <p>{GetTranslation("alm.text.noRating.listView")}</p>
+                )
               ) : (
                 ""
               )}
             </div>
-            <div className={styles.actionButton}>{showStateButton()}</div>
+            {enrollment && type !== JOBAID ? (
+              <>
+                {enrollmentHtml}
+                {completionDeadline && (
+                  <span className={styles.dueDateLabel}>
+                    {formatMessage(
+                      {
+                        id: "alm.catalog.card.due.date",
+                      },
+                      {
+                        "0": modifyTimeDDMMYY(completionDeadline, locale),
+                      }
+                    )}
+                  </span>
+                )}
+              </>
+            ) : (
+              ""
+            )}
           </div>
+          <div className={styles.actionButton}>{showStateButton()}</div>
         </div>
-      </li>
-      <hr className={styles.primeVerticalSeparator}></hr>
-    </>
+      </div>
+    </li>
   );
 };
 

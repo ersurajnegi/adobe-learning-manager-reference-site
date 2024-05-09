@@ -35,6 +35,11 @@ governing permissions and limitations under the License.
   gap: 20px;
 }
 
+.primeTrainingsList li {
+  border-top: 1px solid var(--prime-color-neutral-3);
+  padding-top: 24px;
+}
+
 .noResults {
   text-align: center;
   font-size: var(--prime-font-size-24);

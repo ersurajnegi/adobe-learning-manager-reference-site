@@ -11,10 +11,9 @@ governing permissions and limitations under the License.
 */
 import { ALM_PLAYER_CLOSE, ALM_PLAYER_LAUNCH } from "./constants";
 import {
-  getAccessToken,
   getALMConfig,
   getALMObject,
-  getCsrfToken,
+  getAuthKey,
   GetPrimeEmitEventLinks,
   getWidgetConfig,
   getWindowObject,
@@ -22,18 +21,16 @@ import {
   sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
-import { PrimeDispatchEvent, SendMessageToParent } from "./widgets/base/EventHandlingBase";
+import {
+  PrimeDispatchEvent,
+  SendMessageToParent,
+} from "./widgets/base/EventHandlingBase";
 import { PrimeEvent } from "./widgets/common";
 // let currenttrainingId = "";
 
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
-  PrimeDispatchEvent(
-    document,
-    event,
-    false,
-    eventDetail
-  );
-}
+  PrimeDispatchEvent(document, event, false, eventDetail);
+};
 
 export function LaunchPlayer(props: any) {
   sendEvent(ALM_PLAYER_LAUNCH);
@@ -45,16 +42,14 @@ export function LaunchPlayer(props: any) {
       getWindowObject().removeEventListener("message", ClosePlayer);
       handlePlayerClose(props.trainingId);
       props.callBackFn &&
-        typeof props.callBackFn == "function" &&
+        typeof props.callBackFn === "function" &&
         props.callBackFn();
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }
   };
 
-
   getWindowObject().addEventListener("message", ClosePlayer, false);
-
 
   const playeURL: string = GetPlayerURl(
     props.trainingId,
@@ -66,7 +61,7 @@ export function LaunchPlayer(props: any) {
     props.isResetRequired
   );
   cleanUp();
-  const iframeDimension = getWidgetConfig().isMobile ? '70%' : '100%';
+  const iframeDimension = getWidgetConfig().isMobile ? "70%" : "100%";
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
   overlay.style.display = "grid";
@@ -125,10 +120,6 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
-export function getToken() {
-  return getALMConfig().csrfToken ? getCsrfToken() : getAccessToken();
-}
-
 export function GetPlayerURl(
   trainingId = "",
   moduleId = "",
@@ -136,14 +127,13 @@ export function GetPlayerURl(
   isMultienrolled: boolean,
   note_id: "",
   note_position: "",
-  isResetRequired= false
+  isResetRequired = false
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
-  const token = getToken();
-  const authKey = (primeConfig.csrfToken ? 'csrf_token' : 'access_token') + `=${token}`;  
+  const authKey = getAuthKey();
   //to-do handle preview/guest
   let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {

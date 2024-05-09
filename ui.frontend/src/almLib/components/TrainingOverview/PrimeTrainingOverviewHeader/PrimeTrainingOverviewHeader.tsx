@@ -37,7 +37,13 @@ import {
   PrimeLoInstanceSummary,
 } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
-import { COURSE, LEARNING_PROGRAM } from "../../../utils/constants";
+import {
+  CERTIFICATION,
+  COURSE,
+  EXTERNAL_STR,
+  INTERNAL_STR,
+  LEARNING_PROGRAM,
+} from "../../../utils/constants";
 import {
   getLoId,
   getLoName,
@@ -86,12 +92,18 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const showEnrollmentCount =
     !enrollment && enrollmentCount !== undefined ? true : false;
   const formatLabel = useMemo(() => {
-    if (training.loType === COURSE) {
-      return format
-        ? GetTranslation(`${formatMap[format]}`, true).toUpperCase()
-        : "";
-    } else if (training.loType === LEARNING_PROGRAM) {
-      return GetTranslation(`alm.training.learningProgram`, true);
+    switch (training.loType) {
+      case COURSE:
+        return format
+          ? GetTranslation(`${formatMap[format]}`, true).toUpperCase()
+          : "";
+      case LEARNING_PROGRAM:
+        return GetTranslation(`alm.training.learningProgram`, true);
+      case CERTIFICATION:
+        const certType = training.isExternal ? EXTERNAL_STR : INTERNAL_STR;
+        return (
+          certType + " " + GetTranslation("alm.training.certification", true)
+        );
     }
   }, [format]);
 
@@ -216,18 +228,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const enrollmentCountButtonDisplay = () => {
     return (
       showEnrollmentCount && (
-        <span className={styles.enrollmentLabel}>
-          <label className={styles.label}>
-            {formatMessage(
-              {
-                id: "alm.overview.enrollment.count",
-              },
-              {
-                0: enrollmentCount,
-              }
-            )}
-          </label>
-        </span>
+        <>
+          <label>{enrollmentCount}</label>
+          <span className={styles.enrollmentLabel}>
+            {GetTranslation("alm.overview.enrollment.count")}
+          </span>
+        </>
       )
     );
   };

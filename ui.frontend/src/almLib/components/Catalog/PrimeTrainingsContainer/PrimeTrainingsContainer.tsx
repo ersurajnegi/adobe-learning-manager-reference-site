@@ -112,6 +112,8 @@ const PrimeTrainingsContainer: React.FC<{
     navigateToLo(training);
   };
 
+  const lastElementOfTrainingList = trainings ? trainings.length - 1 : -1;
+
   const getListViewHtml = () => {
     return (
       <ul

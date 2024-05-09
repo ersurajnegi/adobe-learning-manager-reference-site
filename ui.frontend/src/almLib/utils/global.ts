@@ -617,9 +617,8 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 
 export function setCartData(data: any) {
   const cartData = data.body;
-  if (cartData) {
-      const cartDataObj = JSON.parse(cartData);
-      setItemToStorage(CART_DATA, cartDataObj);
+  if (cartData & cartData.length) {
+      setItemToStorage(CART_DATA, cartData);
   }
 }
 

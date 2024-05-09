@@ -72,7 +72,7 @@ const next: Reducer<string, AnyAction> = (
   switch (action.type) {
     case LOAD_TRAININGS:
     case PAGINATE_TRAININGS:
-      return action.payload?.next;
+      return action.payload?.next || '';
     default:
       return state || "";
   }

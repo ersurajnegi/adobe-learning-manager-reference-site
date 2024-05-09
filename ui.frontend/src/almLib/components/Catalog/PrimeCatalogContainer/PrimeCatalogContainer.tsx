@@ -298,6 +298,14 @@ const PrimeCatalogContainer = (props: any) => {
       </button>
     </>
   );
+  const gridButtonTitle = useMemo(
+    () => GetTranslation("alm.grid.view.aria", true),
+    []
+  );
+  const listButtonTitle = useMemo(
+    () => GetTranslation("alm.list.view.aria", true),
+    []
+  );
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -337,24 +345,28 @@ const PrimeCatalogContainer = (props: any) => {
                   {renderSortPicker()}
                 </div>
                 <div className={styles.changeLayoutContainer}>
-                  <div
+                  <button
                     className={`${styles.viewButton} ${
                       view === TILE_VIEW ? styles.selectedView : ""
                     }`}
                     onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
                     data-automationid="trainingsTileView"
+                    title={gridButtonTitle}
+                    aria-label={gridButtonTitle}
                   >
                     <ClassicGridView />
-                  </div>
-                  <div
+                  </button>
+                  <button
                     className={`${styles.viewButton} ${
                       view === LIST_VIEW ? styles.selectedView : ""
                     }`}
                     onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
                     data-automationid="trainingsListView"
+                    title={listButtonTitle}
+                    aria-label={listButtonTitle}
                   >
                     <ViewList />
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>
@@ -376,26 +388,23 @@ const PrimeCatalogContainer = (props: any) => {
                 filterState={filterState}
                 updateFilters={updateFilters}
               />
-              {isLoading ? (
-                <ALMLoader classes={styles.loader} />
-              ) : (
-                user &&
-                view && (
-                  <PrimeTrainingsContainer
-                    trainings={trainings}
-                    loadMoreTraining={loadMoreTraining}
-                    hasMoreItems={hasMoreItems}
-                    guest={props.guest}
-                    signUpURL={props.signUpURL}
-                    almDomain={props.almDomain}
-                    user={user!}
-                    account={user!.account}
-                    view={view}
-                    enrollmentHandler={enrollmentHandler}
-                    updateLearningObject={updateLearningObject}
-                  ></PrimeTrainingsContainer>
-                )
+              {user && view && (
+                <PrimeTrainingsContainer
+                  trainings={trainings}
+                  loadMoreTraining={loadMoreTraining}
+                  hasMoreItems={hasMoreItems}
+                  guest={props.guest}
+                  signUpURL={props.signUpURL}
+                  almDomain={props.almDomain}
+                  user={user!}
+                  account={user!.account}
+                  view={view}
+                  enrollmentHandler={enrollmentHandler}
+                  updateLearningObject={updateLearningObject}
+                  isloading={isLoading}
+                ></PrimeTrainingsContainer>
               )}
+              {isLoading ? <ALMLoader classes={styles.loader} /> : ""}
             </div>
           </div>
         </div>

@@ -50,7 +50,13 @@ import {
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, CPENEW, JOBAID, VIEW } from "../../../utils/constants";
+import {
+  CONTINUE,
+  CPENEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  VIEW,
+} from "../../../utils/constants";
 import {
   InvocationType,
   getExtension,
@@ -182,7 +188,10 @@ const PrimeTrainingCardV2: React.FC<{
 
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = "alm.card.published.date";
-    let dateText = training?.datePublished;
+    let dateText =
+      training?.loType === LEARNING_PROGRAM
+        ? training?.dateUpdated
+        : training?.datePublished;
     let id = "primelxp-datePublished";
 
     if (enrollment) {
@@ -204,7 +213,7 @@ const PrimeTrainingCardV2: React.FC<{
           id,
         }
       : {};
-  }, [enrollment]);
+  }, [training, enrollment]);
 
   const actionText = useMemo(() => {
     if (!showActionButton) {
@@ -388,8 +397,7 @@ const PrimeTrainingCardV2: React.FC<{
               {label}
               <a
                 className={styles.recoReasonGroupLink}
-                href="#"
-                data-reflink={link}
+                href="javascript:void(0)"
                 title={recoReasonModel[0].modelValues.group_name}
                 onClick={() => {
                   getALMObject().navigateToCatalogPage({
@@ -712,7 +720,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const loNameClickHandler = async (
-    event: React.MouseEvent<HTMLAnchorElement>
+    event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>
   ) => {
     event.stopPropagation();
     event.preventDefault();
@@ -747,15 +755,17 @@ const PrimeTrainingCardV2: React.FC<{
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {showEnrolledButton && getEnrolledIconTemplate()}
-            <div
-              className={`${styles.duration} ${
-                showProgressBar ? styles.enrolled : ""
-              }`}
-              data-automationid={`${name}-duration`}
-            >
-              {convertSecondsToHourAndMinsText(training.duration)}
-            </div>
+            {training.duration ? (
+              <div
+                className={`${styles.duration} ${
+                  showProgressBar ? styles.enrolled : ""
+                }`}
+                data-automationid={`${name}-duration`}
+              >
+                {convertSecondsToHourAndMinsText(training.duration)}
+              </div>
+            ) : null}
+
             {showProgressBar && (
               <ProgressBar
                 showValueLabel={false}
@@ -765,10 +775,13 @@ const PrimeTrainingCardV2: React.FC<{
               />
             )}
           </div>
-          <div className={styles.imageFlipContainer}>
+          <a
+            className={styles.imageFlipContainer}
+            role="anchor"
+            onClick={loNameClickHandler}
+          >
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
-            {showEnrolledButton && getEnrolledIconTemplate()}
             {/* Matching Parameters ends */}
 
             {/* Description Starts */}
@@ -794,7 +807,7 @@ const PrimeTrainingCardV2: React.FC<{
               </p>
             )}
             {/* Due/Published Date Ends */}
-          </div>
+          </a>
         </div>
         <div
           className={`${styles.lower} ${

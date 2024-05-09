@@ -12,6 +12,7 @@
 .authorBox {
   width: 200px;
   margin-top: 10px;
+  position: fixed;
 }
 
 .profile {
@@ -52,7 +53,7 @@
 
 .authorLoContainer {
   width: calc(100% - 200px);
-  margin-left: 50px;
+  margin-left: 250px;
 }
 .loCard {
   width: var(--prime-card-width);
@@ -63,7 +64,7 @@
   text-align: left;
   position: relative;
   border-radius: 4px;
-  background-color: var(--lxp-nc4);
+  margin-bottom: 10px;
 }
 .btn {
   font: inherit;
@@ -115,7 +116,6 @@
   flex-wrap: wrap;
   list-style: none;
   padding: 0;
-  gap: 20px;
 }
 
 .primeTrainingsList {
@@ -153,7 +153,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 956px;
+  width: 930px;
 }
 .picker {
   position: relative;

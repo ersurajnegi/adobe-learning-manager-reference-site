@@ -320,6 +320,21 @@ class CommerceCustomHooks implements ICustomHooks {
       console.log(error);
     }
   }
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
+    }
+  }
   async loadMore(url: string) {
     if (redirectToLoginAndAbort()) {
       return;

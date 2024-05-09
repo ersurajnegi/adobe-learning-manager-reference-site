@@ -226,6 +226,20 @@ export function getNativeExtensionToken(): string {
   return getALMObject().getNativeExtensionToken();
 }
 
+export const getTokenForNativeExtensions = () => {
+  if (getALMConfig().accessToken) {
+    return getALMObject().getAccessToken();
+  }
+  return getALMObject().getNativeExtensionToken();
+};
+
+export const getAuthKey = () => {
+  if (getALMConfig().csrfToken) {
+    return `csrf_token=${getCsrfToken()}`;
+  }
+  return `access_token=${getAccessToken()}`;
+};
+
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
@@ -622,11 +636,11 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 export function setCartData(data: any) {
   const cartData = data.body;
   if (cartData) {
-      const cartDataObj = JSON.parse(cartData);
-      setItemToStorage(CART_DATA, cartDataObj);
+    const cartDataObj = JSON.parse(cartData);
+    setItemToStorage(CART_DATA, cartDataObj);
   }
 }
 
-export function getSkuId(trainingId : string) {
+export function getSkuId(trainingId: string) {
   return trainingId.replace("_", ":");
-} 
+}

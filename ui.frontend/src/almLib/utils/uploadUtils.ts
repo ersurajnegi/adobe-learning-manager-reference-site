@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import Evaporate from "evaporate";
 
-import { sha256 as SHA256 } from 'js-sha256';
+import { sha256 as SHA256 } from "js-sha256";
 import store from "../../store/APIStore";
 import { PrimeUploadInfo } from "../models/PrimeModels";
 
@@ -20,10 +20,10 @@ import {
   SET_UPLOAD_NAME,
   SET_UPLOAD_PROGRESS,
 } from "../store/actions/fileUpload/actionTypes";
-import { getALMConfig, getALMObject } from "./global";
+import { getALMConfig, getAccessToken, getCsrfToken } from "./global";
 import { RestAdapter } from "./restAdapter";
 
-const sparkMD5 =require('spark-md5');
+const sparkMD5 = require("spark-md5");
 
 let evaporateInstance: any;
 let awsCredJsonObj: PrimeUploadInfo = {
@@ -67,8 +67,14 @@ export async function getUploadInfo() {
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getEvaporateConfig(): any {
-  const baseApiUrl = getALMConfig().primeApiURL;
-  const accessTokenString = "oauth " + getALMObject().getAccessToken();
+  const almConfig = getALMConfig();
+  const baseApiUrl = almConfig.primeApiURL;
+  const headers: any = { "Content-Type": "application/json" };
+  if (almConfig.csrfToken) {
+    headers["X-CSRF-TOKEN"] = getCsrfToken();
+  } else {
+    headers["authorization"] = `oauth ${getAccessToken()}`;
+  }
 
   return {
     aws_key: awsCredJsonObj.awsKey, // REQUIRED
@@ -79,10 +85,7 @@ function getEvaporateConfig(): any {
     signerUrl: `${baseApiUrl}uploadSigner`,
     awsSignatureVersion: "4",
     computeContentMd5: true,
-    signHeaders: {
-      "Content-Type": "application/json",
-      authorization: accessTokenString,
-    },
+    signHeaders: headers,
     aws_url: awsCredJsonObj.awsUrl,
     cryptoMd5Method: (data: any) => btoa(sparkMD5.ArrayBuffer.hash(data, true)),
     cryptoHexEncodedHash256: SHA256,

@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { getALMConfig, getAccessToken, getCsrfToken } from "../../../utils/global";
+import { getALMConfig, getAuthKey } from "../../../utils/global";
 import styles from "./PrimeCommunityObjectBody.module.css";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
@@ -53,14 +53,6 @@ const PrimeCommunityObjectBody = (props: any) => {
     );
   };
 
-  const getToken = () => {
-    return csrfToken ? getCsrfToken() : getAccessToken();
-  }
-
-  const getTokenQp = () => {
-    return (csrfToken ? 'csrf_token' : 'access_token');
-  }
-
   const getFormattedDescription = (description: string) => {
     if (description && description !== "") {
       description = linkifyHtml(description);
@@ -87,12 +79,8 @@ const PrimeCommunityObjectBody = (props: any) => {
   };
   const [fullDescription, setFullDescription] = useState(getDescription());
   const primeConfig = getALMConfig();
-  const token = getToken();
-  const iframeSrc = `${
-    primeConfig.almBaseURL
-  }/app/player?entity_type=${entityType}&entity_id=${
-    object.id
-  }&${getTokenQp() + `=${token}`}&player_type=inline`;
+  const authKey = getAuthKey();
+  const iframeSrc = `${primeConfig.almBaseURL}/app/player?entity_type=${entityType}&entity_id=${object.id}&${authKey}&player_type=inline`;
 
   const MAX_CHAR_SHOWN = 450;
   const DEFAULT_INDEX_VALUE = 2;
@@ -256,7 +244,9 @@ const PrimeCommunityObjectBody = (props: any) => {
                 />
               </div>
               <div
-                className={isFullScreen ? "" : styles.primeCommunityResourceExpand}
+                className={
+                  isFullScreen ? "" : styles.primeCommunityResourceExpand
+                }
               >
                 <button
                   className={styles.primeCommunityResourceExpandButton}

@@ -9,7 +9,7 @@ import { IsFlexibleWidth, getWidgetConfig, getWindowObject } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
-import { CPENEW } from '../constants';
+import { CPENEW, MODE, VIEW } from '../constants';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -606,7 +606,7 @@ export function getHeading(widget: Widget, account: PrimeAccount, query?: string
       if (widget.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL && extraDetails && extraDetails.skillName) {
         name += ' - ' + extraDetails.skillName;
       }
-      link = `${GetSkillsPageLink()}?mode=view`;
+      link = `${GetSkillsPageLink()}?${MODE}=${VIEW}`;
       needPaddedHeading = true;
       const forceHideExploreSkills = widget.attributes!.hideExploreSkills === true;
       // NEGI

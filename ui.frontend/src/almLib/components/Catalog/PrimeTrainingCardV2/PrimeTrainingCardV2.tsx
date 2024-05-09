@@ -50,7 +50,13 @@ import {
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, CPENEW, JOBAID, VIEW } from "../../../utils/constants";
+import {
+  CONTINUE,
+  CPENEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  VIEW,
+} from "../../../utils/constants";
 import {
   InvocationType,
   getExtension,
@@ -175,7 +181,10 @@ const PrimeTrainingCardV2: React.FC<{
 
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = "alm.card.published.date";
-    let dateText = training?.datePublished;
+    let dateText =
+      training?.loType === LEARNING_PROGRAM
+        ? training?.dateUpdated
+        : training?.datePublished;
     let id = "primelxp-datePublished";
 
     if (enrollment) {
@@ -197,7 +206,7 @@ const PrimeTrainingCardV2: React.FC<{
           id,
         }
       : {};
-  }, [enrollment]);
+  }, [training, enrollment]);
 
   const actionText = useMemo(() => {
     if (!showActionButton) {

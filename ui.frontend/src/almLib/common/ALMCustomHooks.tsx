@@ -345,9 +345,9 @@ class ALMCustomHooks implements ICustomHooks {
       pricePromise,
     ] = await Promise.all(promises);
 
-    const roles = getFilterNames(productsPromise);
-    const levels = getFilterNames(rolesPromise);
-    const products = getFilterNames(levelsPromise);
+    const roles = getFilterNames(rolesPromise);
+    const levels = getFilterNames(levelsPromise);
+    const products = getFilterNames(productsPromise);
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);

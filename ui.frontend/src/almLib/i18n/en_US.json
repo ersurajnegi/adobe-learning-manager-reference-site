@@ -875,5 +875,7 @@
   "alm.catalog.filter.price.free": "Free",
   "alm.catalog.filter.price.paid": "Paid",
   "alm.catalog.filter.announcedGroups.label": "Groups",
-  "alm.catalog.filter.range.label": "Range"
+  "alm.catalog.filter.range.label": "Range",
+  "alm.list.view.aria": "Show |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| in list view",
+  "alm.grid.view.aria": "Show |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| in Grid view"
 }

@@ -132,7 +132,10 @@ export const useCatalog = () => {
   //for pagination
   const loadMoreTraining = useCallback(
     async () => {
-      if (!next) return;
+      if (!next || isLoading) {
+        return;
+      }
+      setState({ isLoading: true, errorCode: "" });
       try {
         const parsedResponse = await APIServiceInstance.loadMoreTrainings(
           filters,
@@ -146,6 +149,7 @@ export const useCatalog = () => {
             next: parsedResponse!.links?.next || "",
           })
         );
+        setState({ isLoading: false, errorCode: "" });
       } catch (error: any) {
         setState({ isLoading: false, errorCode: error.status });
       }
@@ -169,6 +173,7 @@ export const useCatalog = () => {
       filters.announcedGroups,
       query,
       sort,
+      isLoading,
     ]
   );
   //check for multi-enrollment

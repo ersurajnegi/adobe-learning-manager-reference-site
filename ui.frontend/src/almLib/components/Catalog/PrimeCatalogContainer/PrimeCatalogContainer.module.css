@@ -235,6 +235,8 @@ governing permissions and limitations under the License.
   height: 32px;
   padding: 6px 6px;
   cursor: pointer;
+  border: 1.5px solid transparent;
+  background:none;
 
   svg {
     width: 18px;

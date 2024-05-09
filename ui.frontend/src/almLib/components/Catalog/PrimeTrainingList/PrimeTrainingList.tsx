@@ -28,6 +28,7 @@ import { GetTranslation, formatMap } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";
 import { canAddSnippet } from "../../../utils/lo-utils";
+import { splitStringIntoArray } from "../../../utils/catalog";
 
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
@@ -274,7 +275,12 @@ const PrimeTrainingList: React.FC<{
                 <span>
                   {GetTranslation("alm.catalog.card.skills.label", true)}
                 </span>
-                : <span>{skillsAsString}</span>
+                :
+                <span>
+                  {skillsAsString
+                    ? splitStringIntoArray(skillsAsString)[0]
+                    : ""}
+                </span>
               </>
             )}
           </div>

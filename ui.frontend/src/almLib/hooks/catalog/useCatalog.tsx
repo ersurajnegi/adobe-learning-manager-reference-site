@@ -87,6 +87,7 @@ export const useCatalog = () => {
   const fetchTrainings = useCallback(async () => {
     try {
       setState({ isLoading: true, errorCode: "" });
+      dispatch(loadTrainings([]));
       const response = await APIServiceInstance.getTrainings(
         filters,
         sort,

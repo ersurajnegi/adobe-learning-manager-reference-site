@@ -86,6 +86,7 @@ export interface PrimeConfig {
   esBaseUrl: string;
   accessToken: string;
   csrfToken: string;
+  nativeExtensionToken: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -173,6 +174,7 @@ export interface ALM {
   getALMUser: Function;
   getAccessToken: Function;
   getCsrfToken: Function;
+  getNativeExtensionToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -217,6 +219,10 @@ export function getAccessToken(): string {
 
 export function getCsrfToken(): string {
   return getALMObject().getCsrfToken();
+}
+
+export function getNativeExtensionToken(): string {
+  return getALMObject().getNativeExtensionToken();
 }
 
 export function getCommerceToken(): string {

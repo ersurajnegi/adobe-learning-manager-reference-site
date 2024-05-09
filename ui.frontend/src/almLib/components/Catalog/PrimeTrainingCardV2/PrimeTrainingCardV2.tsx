@@ -748,7 +748,6 @@ const PrimeTrainingCardV2: React.FC<{
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {showEnrolledButton && getEnrolledIconTemplate()}
             {training.duration ? (
               <div
                 className={`${styles.duration} ${
@@ -776,7 +775,6 @@ const PrimeTrainingCardV2: React.FC<{
           >
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
-            {showEnrolledButton && getEnrolledIconTemplate()}
             {/* Matching Parameters ends */}
 
             {/* Description Starts */}
@@ -785,7 +783,6 @@ const PrimeTrainingCardV2: React.FC<{
                 showPRLInfo ? styles.descriptionWithParams : ""
               }`}
             >
-              {/* ${styles.descriptionWithParam */}
               {description}
             </p>
             {/* Description Ends */}

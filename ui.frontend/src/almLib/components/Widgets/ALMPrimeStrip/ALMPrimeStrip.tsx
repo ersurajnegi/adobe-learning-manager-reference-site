@@ -56,7 +56,7 @@ import {
   showRecommendedReason,
   showSkills,
 } from "./ALMPrimeStrip.helper";
-import { EDIT, INDIVIDUAL, JOBAID, VIEW } from "../../../utils/constants";
+import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from "../../../utils/constants";
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 import {
   handleLinkCLick,
@@ -602,7 +602,7 @@ const ALMPrimeStrip: React.FC<{
                       "primelxp-view-skills",
                       `${styles.seeAll} ${styles.view}`,
                       "lo.strip.view",
-                      `${GetSkillsPageLink()}?mode=view`
+                      `${GetSkillsPageLink()}?${MODE}=${VIEW}`
                     )}
                     <span className={`${styles.seeAll} ${styles.view}`}>/</span>
                     {getStripLink(
@@ -610,7 +610,7 @@ const ALMPrimeStrip: React.FC<{
                       "primelxp-update-skills",
                       styles.seeAll,
                       "lo.strip.update",
-                      `${GetSkillsPageLink()}?mode=${EDIT}`
+                      `${GetSkillsPageLink()}?${MODE}=${update}`
                     )}
                   </>
                 )}
@@ -690,7 +690,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                onClick={() => { config.navigateToSkillsPage(EDIT) }}
+                onClick={() => { config.navigateToSkillsPage(update) }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.update")}
@@ -742,7 +742,7 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 className={styles.skillLinkReco}
-                onClick={() => { config.navigateToSkillsPage(EDIT) }}
+                onClick={() => { config.navigateToSkillsPage(update); }}
               >
                 {GetTranslation("lo.strip.update")}
               </a>

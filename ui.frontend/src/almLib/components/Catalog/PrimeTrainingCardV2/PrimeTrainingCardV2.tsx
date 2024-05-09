@@ -155,8 +155,15 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleLaunchL1Feedback,
 }) => {
-  const { format, skillNames, name, description, cardBgStyle, enrollment } =
-    useTrainingCard(training);
+  const {
+    format,
+    skillNames,
+    name,
+    description,
+    cardBgStyle,
+    enrollment,
+    overview,
+  } = useTrainingCard(training);
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(
@@ -783,7 +790,8 @@ const PrimeTrainingCardV2: React.FC<{
                 showPRLInfo ? styles.descriptionWithParams : ""
               }`}
             >
-              {description}
+              {/* ${styles.descriptionWithParam */}
+              {description || overview}
             </p>
             {/* Description Ends */}
 

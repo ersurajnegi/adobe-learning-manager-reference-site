@@ -201,7 +201,7 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-view-skills"
               className={styles.skillLinkReco}
-              onClick={getALMObject().navigateToSkillsPage(VIEW)}
+              onClick={() => { getALMObject().navigateToSkillsPage(VIEW) }}
             >
               {GetTranslation("lo.strip.view")}
             </a>
@@ -210,7 +210,7 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-update-skills"
               className={styles.skillLinkReco}
-              onClick={getALMObject().navigateToSkillsPage(EDIT)}
+              onClick={() => { getALMObject().navigateToSkillsPage(EDIT) }}
             >
               {GetTranslation("lo.strip.update")}
             </a>

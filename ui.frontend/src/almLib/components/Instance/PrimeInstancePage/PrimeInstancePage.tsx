@@ -25,6 +25,7 @@ import {
   getALMObject,
   getALMUser,
   getPathParams,
+  getTokenForNativeExtensions,
   isExtensionAllowed,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
@@ -72,11 +73,9 @@ const VIRTUAL_CLASSROOM = "Virtual Classroom";
 const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
-
   const [trainingId] = useState(() => {
-    
     let { instancePath } = getALMConfig();
-    
+
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);
     return pathParams[TRAINING_ID_STR];
   });
@@ -290,7 +289,7 @@ const PrimeInstancePage = () => {
       userId,
       loId: training?.id,
       loInstanceId,
-      authToken: getALMObject().getAccessToken(),
+      authToken: getTokenForNativeExtensions(),
       locale,
       invokePoint: loInstanceExtension.invocationType,
     };
@@ -691,26 +690,26 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
       ? listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
           const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-  
+
           if (dateA === null && dateB === null) {
             return 0;
           } else if (dateA === null) {
-            return 1; 
+            return 1;
           } else if (dateB === null) {
-            return -1; 
+            return -1;
           }
           return dateA.getTime() - dateB.getTime();
         })
       : listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
           const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-  
+
           if (dateA === null && dateB === null) {
             return 0;
           } else if (dateA === null) {
-            return -1; 
+            return -1;
           } else if (dateB === null) {
-            return 1; 
+            return 1;
           }
           return dateB.getTime() - dateA.getTime();
         });

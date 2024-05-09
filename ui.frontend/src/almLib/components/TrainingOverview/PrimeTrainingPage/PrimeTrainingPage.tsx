@@ -39,6 +39,7 @@ import {
   getALMUser,
   getPathParams,
   getQueryParamsFromUrl,
+  getTokenForNativeExtensions,
 } from "../../../utils/global";
 import {
   getCoursesInsideFlexLP,
@@ -47,7 +48,6 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
-  checkEnrollmentValidity,
 } from "../../../utils/hooks";
 import {
   CLOCK_SVG,
@@ -209,7 +209,7 @@ const PrimeTrainingPage = (props: any) => {
           userId,
           loId: training?.id,
           loInstanceId: trainingInstance?.id,
-          authToken: getALMObject().getAccessToken(),
+          authToken: getTokenForNativeExtensions(),
           locale,
           invokePoint: activeExtension.invocationType,
         };

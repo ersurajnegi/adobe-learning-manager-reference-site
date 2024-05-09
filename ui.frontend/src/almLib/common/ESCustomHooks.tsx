@@ -131,6 +131,22 @@ class ESCustomHooks implements ICustomHooks {
   async getTraining(id: string, params: QueryParams = {} as QueryParams) {
     return AkamaiCustomHooksInstance.getTraining(id, params);
   }
+
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
+    }
+  }
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainingInstanceSummary(

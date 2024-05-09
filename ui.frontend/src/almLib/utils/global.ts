@@ -38,6 +38,8 @@ import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getActiveInstances } from "./catalog";
+import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -85,6 +87,7 @@ export interface PrimeConfig {
   esBaseUrl: string;
   accessToken: string;
   csrfToken: string;
+  nativeExtensionToken?: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -172,6 +175,7 @@ export interface ALM {
   getALMUser: Function;
   getAccessToken: Function;
   getCsrfToken: Function;
+  getNativeExtensionToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -217,6 +221,24 @@ export function getAccessToken(): string {
 export function getCsrfToken(): string {
   return getALMObject().getCsrfToken();
 }
+
+export function getNativeExtensionToken(): string {
+  return getALMObject().getNativeExtensionToken();
+}
+
+export const getTokenForNativeExtensions = () => {
+  if (getALMConfig().accessToken) {
+    return getALMObject().getAccessToken();
+  }
+  return getALMObject().getNativeExtensionToken();
+};
+
+export const getAuthKey = () => {
+  if (getALMConfig().csrfToken) {
+    return `csrf_token=${getCsrfToken()}`;
+  }
+  return `access_token=${getAccessToken()}`;
+};
 
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
@@ -585,12 +607,8 @@ export function getTrimmedText(text: string, lengthToShow: number) {
 }
 
 export function navigateToLo(training: PrimeLearningObject) {
-  const activeInstances = getActiveInstances(training);
-  if (!activeInstances || activeInstances?.length === 1) {
-    getALMObject().navigateToTrainingOverviewPage(training.id);
-  } else {
-    getALMObject().navigateToInstancePage(training.id);
-  }
+  const loViewRefLink = getLoViewRefLink(training);
+  SendLinkEvent(loViewRefLink);
 }
 
 function isPresent(value: any) {
@@ -618,11 +636,11 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 export function setCartData(data: any) {
   const cartData = data.body;
   if (cartData) {
-      const cartDataObj = JSON.parse(cartData);
-      setItemToStorage(CART_DATA, cartDataObj);
+    const cartDataObj = JSON.parse(cartData);
+    setItemToStorage(CART_DATA, cartDataObj);
   }
 }
 
-export function getSkuId(trainingId : string) {
+export function getSkuId(trainingId: string) {
   return trainingId.replace("_", ":");
-} 
+}

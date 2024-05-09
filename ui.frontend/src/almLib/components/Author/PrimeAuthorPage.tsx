@@ -200,6 +200,7 @@ const PrimeAuthorPage = (props: any) => {
             <button
               className={styles.btn}
               onClick={() => window.history.back()}
+              data-automationid="Back-Button"
             >
               <div
                 className={styles.backIcon}

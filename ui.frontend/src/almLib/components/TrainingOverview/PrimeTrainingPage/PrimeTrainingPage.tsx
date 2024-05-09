@@ -39,6 +39,7 @@ import {
   getALMUser,
   getPathParams,
   getQueryParamsFromUrl,
+  getTokenForNativeExtensions,
 } from "../../../utils/global";
 import {
   getCoursesInsideFlexLP,
@@ -47,7 +48,6 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
-  checkEnrollmentValidity,
 } from "../../../utils/hooks";
 import {
   CLOCK_SVG,
@@ -135,6 +135,8 @@ const PrimeTrainingPage = (props: any) => {
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
+    addToCartNativeHandler,
+    buyNowNativeHandler,
     isPreviewEnabled,
     isFlexLPValidationEnabled,
     alternateLanguages,
@@ -207,7 +209,7 @@ const PrimeTrainingPage = (props: any) => {
           userId,
           loId: training?.id,
           loInstanceId: trainingInstance?.id,
-          authToken: getALMObject().getAccessToken(),
+          authToken: getTokenForNativeExtensions(),
           locale,
           invokePoint: activeExtension.invocationType,
         };
@@ -1165,6 +1167,8 @@ const PrimeTrainingPage = (props: any) => {
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
                 addToCartHandler={addToCartHandler}
+                addToCartNativeHandler={addToCartNativeHandler}
+                buyNowNativeHandler={buyNowNativeHandler}
                 updateEnrollmentHandler={updateEnrollmentHandler}
                 jobAidClickHandler={jobAidClickHandler}
                 isPreviewEnabled={isPreviewEnabled}

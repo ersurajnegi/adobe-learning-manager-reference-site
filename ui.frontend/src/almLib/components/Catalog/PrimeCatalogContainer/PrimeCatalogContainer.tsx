@@ -168,18 +168,14 @@ const PrimeCatalogContainer = (props: any) => {
         >
           <Close aria-label="Close" />
         </Button>
-        {areFiltersLoading ? (
-          <ALMLoader classes={styles.loader} />
-        ) : (
-          <PrimeCatalogFilters
-            filterState={filterState}
-            updateFilters={updateFilters}
-            catalogAttributes={catalogAttributes}
-            updatePriceRangeFilter={updatePriceRangeFilter}
-            account={account}
-            resetFilterList={resetFilterList}
-          ></PrimeCatalogFilters>
-        )}
+        <PrimeCatalogFilters
+          filterState={filterState}
+          updateFilters={updateFilters}
+          catalogAttributes={catalogAttributes}
+          updatePriceRangeFilter={updatePriceRangeFilter}
+          account={account}
+          resetFilterList={resetFilterList}
+        ></PrimeCatalogFilters>
       </div>
     ) : (
       ""

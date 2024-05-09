@@ -471,7 +471,14 @@ span.calendarDayDouble:hover {
 }
 
 .header {
+  color: var(--prime-color-body);
+  font-size: var(--prime-font-size-22);
+  line-height: 29px;
   margin: 0px 0px 16px 0px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
 }
 
 .rightArrow {

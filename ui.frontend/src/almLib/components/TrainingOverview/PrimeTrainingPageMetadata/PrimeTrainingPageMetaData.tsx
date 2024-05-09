@@ -38,8 +38,10 @@ import {
   WHO_SHOULD_ATTEND_ICON,
   DEFAULT_USER_SVG,
   Warning_ICON,
+  YELLOW_ALERT_ICON,
 } from "../../../utils/inline_svg";
 import {
+  PrimeAccount,
   PrimeExtension,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -80,7 +82,11 @@ import {
   ADD_TO_CART_ACTION,
   PENDING_APPROVAL_ACTION,
   PENDING_ACCEPTANCE_ACTION,
+  ADD_TO_CART_NATIVE_ACTION,
+  BUY_NOW_NATIVE_ACTION,
+  ALM_FETCH_CART,
   EXTERNAL_STR,
+  ERROR_ALREADY_ADDED,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -91,6 +97,7 @@ import {
   getQueryParamsFromUrl,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
+  sendEvent,
   updateURLParams,
 } from "../../../utils/global";
 import {
@@ -157,6 +164,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     totalQuantity: Number;
     error: any;
   }>;
+  addToCartNativeHandler: () => Promise<{
+    redirectionUrl: string;
+    error: any;
+  }>;
+  buyNowNativeHandler: () => Promise<{
+    redirectionUrl: string;
+    error: any;
+  }>;
   updateEnrollmentHandler: Function;
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
@@ -181,6 +196,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler,
   launchPlayerHandler,
   addToCartHandler,
+  addToCartNativeHandler,
+  buyNowNativeHandler,
   updateEnrollmentHandler,
   unEnrollmentHandler,
   jobAidClickHandler,
@@ -212,8 +229,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
+  const currentLocation = new URL(window.location.href);
+  const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
   const isPricingEnabled =
-    training.price && getALMConfig().usageType === ADOBE_COMMERCE;
+    training.price && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
 
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -226,6 +245,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   >([]);
 
   const isEnrolled = checkIsEnrolled(enrollment);
+  const [account, setAccount] = useState({} as PrimeAccount);
   const recommendationText = GetTranslation("alm.lo.recommended.for");
 
   const toggle = () => {
@@ -346,16 +366,23 @@ const PrimeTrainingPageMetaData: React.FC<{
     } else if (trainingInstance.state === RETIRED) {
       return REGISTER_INTEREST;
     } else if (isPricingEnabled) {
+      const isMultiItemCart = account.multiItemCartEnabled;
+      if (isEmber && isMultiItemCart) {
+        return ADD_TO_CART_NATIVE_ACTION;
+      } else if (isEmber && !isMultiItemCart) {
+        return BUY_NOW_NATIVE_ACTION;
+      }
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
     }
     return ENROLL_ACTION;
-  }, [enrollment, trainingInstance.state, isPricingEnabled]);
+  }, [enrollment, trainingInstance.state, isPricingEnabled, account]);
 
   useEffect(() => {
     const getAndSetOverviewExtension = async () => {
       const account = await getALMAccount();
+      setAccount(account);
       if (account) {
         const extension = getExtension(
           account.extensions,
@@ -476,9 +503,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const prerequisiteCompletionText = action === START &&
     !arePrerequisiteEnforcedAndCompleted(training) && (
       <p
-        className={`${styles.label} ${styles.centerAlign}`}
+        className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
       >
+        {YELLOW_ALERT_ICON()}
         {formatMessage(
           {
             id: "alm.overview.complete.prerequisite.message",
@@ -493,6 +521,20 @@ const PrimeTrainingPageMetaData: React.FC<{
       return formatMessage(
         {
           id: `alm.addToCart`,
+        },
+        { x: getFormattedPrice(training.price) }
+      );
+    } else if (action === ADD_TO_CART_NATIVE_ACTION) {
+      return formatMessage(
+        {
+          id: `alm.addToCartNative`,
+        },
+        { x: getFormattedPrice(training.price) }
+      );
+    } else if (action === BUY_NOW_NATIVE_ACTION) {
+      return formatMessage(
+        {
+          id: `alm.buyNowNative`,
         },
         { x: getFormattedPrice(training.price) }
       );
@@ -1063,6 +1105,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (e) {}
   };
 
+  const handleCartAction = useCallback(() => {
+    if (action === ADD_TO_CART_ACTION) {
+      addToCart();
+    } else if (action === ADD_TO_CART_NATIVE_ACTION) {
+      addToCartNative();
+    } else if (action === BUY_NOW_NATIVE_ACTION) {
+      buyNowNative();
+    }
+  }, [action]);
+
   const addToCart = async () => {
     try {
       storeActionInNonLoggedMode(ADD_TO_CART);
@@ -1091,6 +1143,52 @@ const PrimeTrainingPageMetaData: React.FC<{
             formatMessage({ id: "alm.addedToCart" }),
             AlertType.success
           );
+        }
+      }
+    } catch (e) {}
+  };
+
+  const addToCartNative = async () => {
+    try {
+      if (!isPrimeUserLoggedIn) return;
+      const { redirectionUrl, error } = await addToCartNativeHandler();
+      if (error && error.length) {
+        let errorKey = "alm.addToCart.general.error";
+        error?.forEach((item: any) => {
+          if (item && item === ERROR_ALREADY_ADDED) {
+            errorKey = "alm.overview.added.to.cart.error";
+          }
+        });
+        almAlert(
+          true,
+          formatMessage({ id: errorKey }, { loType: loType }),
+          AlertType.error
+        );
+      } else {
+        sendEvent(ALM_FETCH_CART);
+        almAlert(
+          true,
+          formatMessage({ id: "alm.addedToCart" }),
+          AlertType.success
+        );
+      }
+    } catch (e) {}
+  };
+
+  const buyNowNative = async () => {
+    try {
+      if (!isPrimeUserLoggedIn) return;
+      const { redirectionUrl, error } = await buyNowNativeHandler();
+      if (error && error.length) {
+        const errorKey = "alm.addToCart.general.error";
+        almAlert(
+          true,
+          formatMessage({ id: errorKey }, { loType: loType }),
+          AlertType.error
+        );
+      } else {
+        if (redirectionUrl) {
+          window.location.href = redirectionUrl;
         }
       }
     } catch (e) {}
@@ -2244,6 +2342,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       />
     );
   };
+  const showCartButton = [
+    ADD_TO_CART_ACTION,
+    ADD_TO_CART_NATIVE_ACTION,
+    BUY_NOW_NATIVE_ACTION,
+  ].includes(action);
   return (
     <section>
       {enrollButtonNotAvailableText ? (
@@ -2286,11 +2389,11 @@ const PrimeTrainingPageMetaData: React.FC<{
             </>
           )}
 
-          {action === ADD_TO_CART_ACTION && (
+          {showCartButton && (
             <>
               <button
                 className={`almButton primary ${styles.commonButton}`}
-                onClick={addToCart}
+                onClick={handleCartAction}
                 disabled={
                   !isTrainingSynced ||
                   !isSeatAvailable ||

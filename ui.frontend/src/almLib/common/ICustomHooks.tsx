@@ -37,6 +37,14 @@ export default interface ICustomHooks {
       }
     | undefined
   >;
+  getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ): Promise<
+    { trainings: PrimeLearningObject[]; next: any; meta?: object } | undefined
+  >;
   loadMore(url: string): Promise<JsonApiResponse | undefined>;
   getTraining(id: string, params: QueryParams): Promise<PrimeLearningObject>;
   getTrainingInstanceSummary(
@@ -52,6 +60,12 @@ export default interface ICustomHooks {
   addProductToCart(
     sku: string
   ): Promise<{ items: any; totalQuantity: Number; error: any }>;
+  addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }>;
+  buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }>;
   getUsersBadges(
     userId: string,
     params: QueryParams

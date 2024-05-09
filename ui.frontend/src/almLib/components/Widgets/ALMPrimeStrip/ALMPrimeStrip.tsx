@@ -681,7 +681,7 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => { config.navigateToSkillsPage(VIEW) }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.view")}
@@ -732,7 +732,7 @@ const ALMPrimeStrip: React.FC<{
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
                 className={styles.skillLinkReco}
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => { config.navigateToSkillsPage(VIEW) }}
               >
                 {GetTranslation("lo.strip.view")}
               </a>

@@ -41,6 +41,7 @@ import {
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { PrimeUserBadge } from "../models";
+import { defaultCartValues } from "../utils/lo-utils";
 
 const CART_ID = "CART_ID";
 const COMMERCE_FILTERS = "COMMERCE_FILTERS";
@@ -179,7 +180,7 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
     const pricesArray = filterState.price.split("-");
     filter[ALM_PRICE] = {
       from: pricesArray[0],
-      to: pricesArray[1] === "0" ? "0.0000000001": pricesArray[1] ,
+      to: pricesArray[1] === "0" ? "0.0000000001" : pricesArray[1],
     };
   }
   return filter;
@@ -215,7 +216,6 @@ const getOrUpdateFilters = async () => {
       items[tagsIndex].attribute_options,
       "label"
     );
-
 
     setItemToStorage(COMMERCE_FILTERS, items);
     return items;
@@ -318,6 +318,21 @@ class CommerceCustomHooks implements ICustomHooks {
       };
     } catch (error) {
       console.log(error);
+    }
+  }
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
     }
   }
   async loadMore(url: string) {
@@ -501,15 +516,26 @@ class CommerceCustomHooks implements ICustomHooks {
       };
     }
   }
+  async addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
+  async buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise< {
-      badgeList : PrimeUserBadge[];
-      links: {next: any}
-  }
-  | undefined
-> {
+  ): Promise<
+    | {
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
+    | undefined
+  > {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getUsersBadges(userId, params);
     }

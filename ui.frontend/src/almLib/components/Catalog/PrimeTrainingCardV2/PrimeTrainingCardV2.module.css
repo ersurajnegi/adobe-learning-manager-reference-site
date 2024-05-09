@@ -107,6 +107,7 @@ governing permissions and limitations under the License.
 .progressBar div[class$="spectrum-BarLoader-track"] {
   height: 100%;
   border-radius: 0px 0px 10px 10px;
+  background: var(--prime-color-white);
 }
 .progressBar div[class$="spectrum-BarLoader-fill"] {
   background: var(--prime-color-primary);
@@ -131,6 +132,7 @@ governing permissions and limitations under the License.
   white-space: break-spaces;
   position: absolute;
   top: 0;
+  backdrop-filter: blur(20px);
 }
 
 .description {

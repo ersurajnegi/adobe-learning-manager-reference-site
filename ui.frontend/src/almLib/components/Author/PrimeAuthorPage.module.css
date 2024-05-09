@@ -10,8 +10,9 @@
 }
 
 .authorBox {
-  width: 256px;
+  width: 200px;
   margin-top: 10px;
+  position: fixed;
 }
 
 .profile {
@@ -51,7 +52,8 @@
 }
 
 .authorLoContainer {
-  width: calc(100% - 256px);
+  width: calc(100% - 200px);
+  margin-left: 250px;
 }
 .loCard {
   width: var(--prime-card-width);
@@ -62,7 +64,7 @@
   text-align: left;
   position: relative;
   border-radius: 4px;
-  background-color: var(--lxp-nc4);
+  margin-bottom: 10px;
 }
 .btn {
   font: inherit;
@@ -74,6 +76,8 @@
   background: 0 0;
   border: none;
   padding: 0;
+  display: flex;
+  align-items: center;
 }
 
 .totalTrainingsDetails {
@@ -93,20 +97,14 @@
   box-sizing: inherit;
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-600);
-  float: right;
-  margin-right: 10px;
-}
-
-.sort {
-  position: relative;
-  float: left;
-  min-height: 1px;
-  padding-top: 10px;
+  display: flex;
+  align-items: center;
 }
 
 .toggle {
-  display: inline-flex;
+  display: flex;
   vertical-align: middle;
+  align-items: center;
 }
 .viewButton {
   background: var(--prime-color-neutral-5);
@@ -155,13 +153,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 940px;
+  width: 930px;
 }
 .picker {
   position: relative;
-  float: left;
-  min-height: 1px;
-  padding: 3px 10px 0 10px;
+  padding: 0px 10px 0 10px;
 }
 
 .pick {

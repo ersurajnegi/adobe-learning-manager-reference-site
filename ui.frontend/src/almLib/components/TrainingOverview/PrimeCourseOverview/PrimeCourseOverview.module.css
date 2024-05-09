@@ -54,8 +54,12 @@ governing permissions and limitations under the License.
 }
 
 .tablist {
-  padding: 12px 0px 24px 0px;
   width: auto;
+  padding-bottom: 24px;
+}
+
+.tablistInsideParentLO {
+  padding-top: 12px;
 }
 
 .hide {

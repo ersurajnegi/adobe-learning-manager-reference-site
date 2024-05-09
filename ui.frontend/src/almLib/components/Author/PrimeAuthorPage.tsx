@@ -24,7 +24,7 @@ import {
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
 import { useAccount, useProfile, useLoadMore } from "../../hooks";
-import icon from "../../assets/images/back.svg";
+import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
   getALMConfig,
@@ -39,7 +39,10 @@ import { GetTranslation } from "../../utils/translationService";
 import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
-import { isLoPriceEnabled } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import {
+  isLoPriceEnabled,
+  launchPlayerHandler,
+} from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -54,17 +57,17 @@ const PrimeAuthorPage = (props: any) => {
     trainings,
     totalTrainings,
     hasMoreItems,
+    loadMoreTraining,
     enrollmentHandler,
     updateLearningObject,
-    loadMoreTraining,
     fetchTrainings,
     authorDetails,
   } = useAuthor(authorId, authorType);
-  const loadMoreTrainingsRef = useRef(null);
+  const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
     callback: loadMoreTraining,
-    loadMoreTrainingsRef,
+    elementRef,
   });
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -151,10 +154,11 @@ const PrimeAuthorPage = (props: any) => {
                 showSkills={true}
                 showPrice={isLoPriceEnabled(training, account)}
                 showRating={true}
-                showActionButton={false}
+                showActionButton={true}
                 showRecommendedReason={true}
                 handleLoEnrollment={handleLoEnrollment}
                 updateLearningObject={updateLearningObject}
+                handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
               ></PrimeTrainingCardV2>
             </div>
@@ -197,8 +201,14 @@ const PrimeAuthorPage = (props: any) => {
             <button
               className={styles.btn}
               onClick={() => window.history.back()}
+              data-automationid="Back-Button"
             >
-              <img src={icon} className={styles.backIcon} alt="" />
+              <div
+                className={styles.backIcon}
+                aria-label={GetTranslation("cpw.back.button.aria.label")}
+              >
+                {BACK_BUTTON_ICON()}
+              </div>
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>
@@ -232,9 +242,7 @@ const PrimeAuthorPage = (props: any) => {
               )}
             </div>
             <div className={styles.right}>
-              <div className={styles.sort}>
-                {formatMessage({ id: "alm.picker.sortBy" })}
-              </div>
+              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
               <div className={styles.picker}>
                 <ALMCustomPicker
                   options={sortByDropdown}
@@ -250,7 +258,11 @@ const PrimeAuthorPage = (props: any) => {
           <div className={styles.top}>
             <div>
               {listHtml}
-              <div id="load-more-trainings" ref={loadMoreTrainingsRef}>
+              <div
+                ref={elementRef}
+                id="load-more-trainings"
+                data-automationid="loadMoreTrainingsLoader"
+              >
                 {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
               </div>
             </div>

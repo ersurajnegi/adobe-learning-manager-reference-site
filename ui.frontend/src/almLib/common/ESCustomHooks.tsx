@@ -29,6 +29,7 @@ import {
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { PrimeUserBadge } from "../models";
+import { defaultCartValues } from "../utils/lo-utils";
 
 interface ISortMap {
   date: string;
@@ -130,6 +131,22 @@ class ESCustomHooks implements ICustomHooks {
   async getTraining(id: string, params: QueryParams = {} as QueryParams) {
     return AkamaiCustomHooksInstance.getTraining(id, params);
   }
+
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getTrainingsForAuthor(
+        authorId,
+        authorType,
+        sort,
+        url
+      );
+    }
+  }
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainingInstanceSummary(
@@ -230,15 +247,26 @@ class ESCustomHooks implements ICustomHooks {
     const defaultCartValues = { items: [], totalQuantity: 0, error: null };
     return { ...defaultCartValues, error: true };
   }
+  async addProductToCartNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
+  async buyNowNative(
+    trainingId: string
+  ): Promise<{ redirectionUrl: string; error: Array<string> }> {
+    return { ...defaultCartValues };
+  }
   async getUsersBadges(
     userId: string,
     params: QueryParams
-  ): Promise<{
-      badgeList : PrimeUserBadge[];
-      links: {next: any}
-  }
-  | undefined
-> {
+  ): Promise<
+    | {
+        badgeList: PrimeUserBadge[];
+        links: { next: any };
+      }
+    | undefined
+  > {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getUsersBadges(userId, params);
     }

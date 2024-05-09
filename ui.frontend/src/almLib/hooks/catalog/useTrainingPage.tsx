@@ -379,6 +379,30 @@ export const useTrainingPage = (
     }
   }, [trainingInstance]);
 
+  const addToCartNativeHandler = useCallback(async (): Promise<{
+    redirectionUrl: string;
+    error: any;
+  }> => {
+    try {
+      return await APIServiceInstance.addProductToCartNative(
+        trainingInstance.id
+      );
+    } catch (error) {
+      return { redirectionUrl: "", error: error };
+    }
+  }, [trainingInstance]);
+
+  const buyNowNativeHandler = useCallback(async (): Promise<{
+    redirectionUrl: string;
+    error: any;
+  }> => {
+    try {
+      return await APIServiceInstance.buyNowNative(trainingInstance.id);
+    } catch (error) {
+      return { redirectionUrl: "", error: error };
+    }
+  }, [trainingInstance]);
+
   const getContentLocales = async () => {
     const account = await getALMAccount();
     const contentLocales = account.contentLocales;
@@ -877,6 +901,8 @@ export const useTrainingPage = (
     unEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
+    addToCartNativeHandler,
+    buyNowNativeHandler,
     errorCode,
     updateRating,
     updateFileSubmissionUrl,

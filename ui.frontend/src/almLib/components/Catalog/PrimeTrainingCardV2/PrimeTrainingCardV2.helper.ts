@@ -3,13 +3,14 @@ import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "
 import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import {
-  getWidgetConfig,
-  getWindowObject,
-  navigateToLo,
+    getWidgetConfig,
+    getWindowObject,
+    navigateToLo,
 } from "../../../utils/global";
 import { ACTIVE, CERTIFICATION, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from "../../../utils/constants";
 import { GetCertPageLink, GetCourseInstancePageLink, GetCoursePageLink, GetLPInstancePageLink, GetLPPageLink, GetPlayerOpenLink, SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { LaunchPlayer } from "../../../utils/playback-utils";
+import { ToastQueue } from "@react-spectrum/toast";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
     const instances = training.instances;
@@ -161,10 +162,16 @@ export const openJobAid = (training: PrimeLearningObject, url?: string): void =>
 }
 
 export const handleLinkCLick = (
-  training: PrimeLearningObject,
-  widget: Widget
+    training: PrimeLearningObject,
+    widget: Widget
 ) => {
-  if (!widget?.attributes?.disableLinks) {
-    navigateToLo(training);
-  }
+    if (!widget?.attributes?.disableLinks) {
+        navigateToLo(training);
+    }
 };
+
+export const showToast = (message: string, timeout = 2000): void => {
+    ToastQueue.neutral(message, {
+        timeout,
+    });
+}

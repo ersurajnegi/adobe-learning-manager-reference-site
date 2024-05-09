@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { SetStateAction, useCallback, useEffect, useState } from "react";
 import styles from "./ALMPrimeWidgets.module.css";
+import { ToastContainer, ToastQueue } from "@react-spectrum/toast";
 import {
   Widget,
   Dimensions,
@@ -36,6 +37,8 @@ import {
   setHomePageLayoutConfig,
 } from "../../../utils/global";
 import { PrimeAccount, PrimeUser } from "../../../models";
+import { Provider, lightTheme } from "@adobe/react-spectrum";
+import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 
 export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
 const MYINTEREST_RECO_WIDGET_REF =
@@ -336,17 +339,22 @@ const ALMPrimeWidgets: React.FC<{
   const { homePageLayoutConfig } = getALMConfig();
   return (
     <>
-      {initDone_lxpv && (
-        <div className={styles.container}>
-          <ALMSimpleRowLayoutEngine
-            config={homePageLayoutConfig}
-            doRefresh={doRefresh}
-            aoiStripCount={extraStripList_lxpv.length}
-            account={account!}
-            user={user!}
-          />
-        </div>
-      )}
+      <ALMErrorBoundary>
+        <Provider theme={lightTheme} colorScheme={"light"}>
+          {initDone_lxpv && (
+            <div className={styles.container}>
+              <ALMSimpleRowLayoutEngine
+                config={homePageLayoutConfig}
+                doRefresh={doRefresh}
+                aoiStripCount={extraStripList_lxpv.length}
+                account={account!}
+                user={user!}
+              />
+            </div>
+          )}
+          <ToastContainer />
+        </Provider>
+      </ALMErrorBoundary>
     </>
   );
 };

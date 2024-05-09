@@ -133,8 +133,7 @@ const PrimeAuthorPage = (props: any) => {
         isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
       }
     >
-      {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
-      {trainings?.map((training) =>
+      {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
           <li key={training.id}>
             <PrimeTrainingList

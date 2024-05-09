@@ -128,6 +128,11 @@
   gap: 20px;
 }
 
+.primeTrainingsList li {
+  border-top: 1px solid var(--prime-color-neutral-3);
+  padding-top: 24px;
+}
+
 .loadMoreContainer {
   display: flex;
   justify-content: center;

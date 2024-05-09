@@ -137,8 +137,8 @@ const PrimeTrainingList: React.FC<{
     <p
       className={styles.description}
       aria-label={description}
-      tabIndex={0}
-      data-automationid="trainingDescription"
+      data-automationid={`${name}-trainingDescription`}
+      title={description}
     >
       {description}
     </p>
@@ -234,98 +234,93 @@ const PrimeTrainingList: React.FC<{
   };
 
   return (
-    <>
-      <li className={styles.listItem}>
-        <div className={styles.listRow}>
+    <li className={styles.listItem}>
+      <div className={styles.listRow}>
+        <div
+          style={{ ...listThumbnailBgStyle }}
+          className={styles.loThumbnail}
+        ></div>
+        <div className={styles.loDetails} aria-label={name} tabIndex={0}>
           <div
-            style={{ ...listThumbnailBgStyle }}
-            className={styles.loThumbnail}
-          ></div>
-          <div className={styles.loDetails} aria-label={name} tabIndex={0}>
-            <div
-              className={styles.loName}
-              onClick={
-                guest
-                  ? () => {
-                      navigateToLogin(signUpURL, training.id, almDomain);
-                    }
-                  : cardClickHandler
-              }
-            >
-              {name}
-            </div>
-            <div className={styles.loType}>
-              <span className={styles.loType}>{trainingTypeLabel}</span>
-              <span className={styles.separatorDot}></span>
-              <span className={styles.loDeliveryType}>{formatLabel}</span>
-            </div>
+            className={styles.loName}
+            onClick={
+              guest
+                ? () => {
+                    navigateToLogin(signUpURL, training.id, almDomain);
+                  }
+                : cardClickHandler
+            }
+          >
+            {name}
           </div>
-          {isPaidLo() && (
-            <div className={styles.priceDiv}>
-              {isPaidLo() && <span className={styles.price}>{priceLabel}</span>}
-            </div>
+          <div className={styles.loType}>
+            <span className={styles.loType}>{trainingTypeLabel}</span>
+            <span className={styles.separatorDot}></span>
+            <span className={styles.loDeliveryType}>{formatLabel}</span>
+          </div>
+        </div>
+        {isPaidLo() && (
+          <div className={styles.priceDiv}>
+            {isPaidLo() && <span className={styles.price}>{priceLabel}</span>}
+          </div>
+        )}
+      </div>
+
+      {training.snippets ? renderSnippets() : descriptionHtml}
+      <div className={styles.loAdditionalData}>
+        <div className={styles.loSkillsData}>
+          {(hasCompletedTrainingHtml || skillsAsString) && (
+            <>
+              <span>
+                {GetTranslation("alm.catalog.card.skills.label", true)}
+              </span>
+              :
+              <span>
+                {skillsAsString ? splitStringIntoArray(skillsAsString)[0] : ""}
+              </span>
+            </>
           )}
         </div>
-
-        {training.snippets ? renderSnippets() : descriptionHtml}
-        <div className={styles.loAdditionalData}>
-          <div className={styles.loSkillsData}>
-            {(hasCompletedTrainingHtml || skillsAsString) && (
-              <>
-                <span>
-                  {GetTranslation("alm.catalog.card.skills.label", true)}
-                </span>
-                :
-                <span>
-                  {skillsAsString
-                    ? splitStringIntoArray(skillsAsString)[0]
-                    : ""}
-                </span>
-              </>
-            )}
-          </div>
-          <div className={styles.loEnrollmentData}>
-            <div className={styles.loEnrollData}>
-              <div className={styles.starRating}>
-                {useCanShowRating(training) ? (
-                  avgRating !== 0 ? (
-                    <ALMStarRating
-                      avgRating={avgRating}
-                      ratingsCount={ratingsCount}
-                    />
-                  ) : (
-                    <p>{GetTranslation("alm.text.noRating.listView")}</p>
-                  )
+        <div className={styles.loEnrollmentData}>
+          <div className={styles.loEnrollData}>
+            <div className={styles.starRating}>
+              {useCanShowRating(training) ? (
+                avgRating !== 0 ? (
+                  <ALMStarRating
+                    avgRating={avgRating}
+                    ratingsCount={ratingsCount}
+                  />
                 ) : (
-                  ""
-                )}
-              </div>
-              {enrollment && type !== JOBAID ? (
-                <>
-                  {enrollmentHtml}
-                  {completionDeadline && (
-                    <span className={styles.dueDateLabel}>
-                      {formatMessage(
-                        {
-                          id: "alm.catalog.card.due.date",
-                        },
-                        {
-                          "0": modifyTimeDDMMYY(completionDeadline, locale),
-                        }
-                      )}
-                    </span>
-                  )}
-                </>
+                  <p>{GetTranslation("alm.text.noRating.listView")}</p>
+                )
               ) : (
                 ""
               )}
             </div>
-            <div className={styles.actionButton}>{showStateButton()}</div>
+            {enrollment && type !== JOBAID ? (
+              <>
+                {enrollmentHtml}
+                {completionDeadline && (
+                  <span className={styles.dueDateLabel}>
+                    {formatMessage(
+                      {
+                        id: "alm.catalog.card.due.date",
+                      },
+                      {
+                        "0": modifyTimeDDMMYY(completionDeadline, locale),
+                      }
+                    )}
+                  </span>
+                )}
+              </>
+            ) : (
+              ""
+            )}
           </div>
+          <div className={styles.actionButton}>{showStateButton()}</div>
         </div>
-      </li>
-      <hr className={styles.primeVerticalSeparator}></hr>
-    </>
+      </div>
+    </li>
   );
 };
 

@@ -180,9 +180,13 @@ const PrimeCourseOverview: React.FC<{
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
-    return notes.sort((a, b) => {
-      if (!a.moduleId) return 1;
-      if (!b.moduleId) return -1;
+    return notes.sort((note1, note2) => {
+      if (!note1.moduleId) {
+        return 1;
+      }
+      if (!note2.moduleId) {
+        return -1;
+      }
       return 0;
     });
   };

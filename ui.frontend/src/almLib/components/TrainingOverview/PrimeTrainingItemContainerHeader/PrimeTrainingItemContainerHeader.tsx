@@ -187,6 +187,16 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     );
   };
 
+  const showPrereqLabel = () => {
+    return (
+      isPartOfLP &&
+      isParentLOEnrolled &&
+      !isprerequisiteLO &&
+      training.enrollment?.state !== COMPLETED &&
+      !arePrerequisiteEnforcedAndCompleted(training)
+    );
+  };
+
   return (
     <div
       className={`${styles.headerContainer} ${
@@ -310,7 +320,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           </p>
         </div>
       </div>
-      {hasEnforcedPrerequisites && isPartOfLP && !isprerequisiteLO && (
+      {showPrereqLabel() && (
         <div
           className={styles.prerequisiteMessage}
           data-automationid="complete-prerequisite-message"

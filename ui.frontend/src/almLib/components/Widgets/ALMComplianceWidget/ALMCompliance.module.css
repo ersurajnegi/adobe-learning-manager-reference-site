@@ -244,17 +244,23 @@ governing permissions and limitations under the License.
   margin: 0;
 }
 
+.detailBody::-webkit-scrollbar,
+.detailBody:hover::-webkit-scrollbar {
+  width: 5px;
+}
+
+.detailBody::-webkit-scrollbar-track,
+.detailBody::-webkit-scrollbar-thumb:hover {
+  background: none;
+}
+
 .detailBody:hover::-webkit-scrollbar-thumb {
   display: flex;
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
+  background: var(--prime-color-neutral-3);
 }
-
-.detailBody::-webkit-scrollbar-thumb {
-  display: hidden;
-}
-
 .loDetail {
   display: flex;
   flex-wrap: nowrap;

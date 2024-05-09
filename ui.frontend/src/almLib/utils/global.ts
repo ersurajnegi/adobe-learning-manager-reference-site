@@ -86,7 +86,7 @@ export interface PrimeConfig {
   esBaseUrl: string;
   accessToken: string;
   csrfToken: string;
-  nativeExtensionToken: string;
+  nativeExtensionToken?: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;

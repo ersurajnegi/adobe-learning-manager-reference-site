@@ -105,6 +105,41 @@ class ALMCustomHooks implements ICustomHooks {
       meta: parsedResponse.meta,
     };
   }
+
+  async getTrainingsForAuthor(
+    authorId: string,
+    authorType: string,
+    sort: string,
+    url?: string
+  ) {
+    const requestBody = {
+      "filter.authors": [
+        {
+          authorId: parseInt(authorId),
+          authorType: authorType,
+        },
+      ],
+    };
+    const params: QueryParams = {};
+    params["page[limit]"] = DEFAULT_PAGE_LIMIT;
+    params["sort"] = sort;
+    params["include"] = DEFUALT_LO_INCLUDE;
+    let response;
+    if (url) {
+      response = await RestAdapter.post({
+        url,
+        method: "POST",
+      });
+    } else {
+      response = await this.handleNonSearchRequest(params, requestBody);
+    }
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || "",
+      meta: parsedResponse.meta,
+    };
+  }
   async handleSearchRequest(
     searchText: string,
     snippetType: string,
@@ -345,9 +380,9 @@ class ALMCustomHooks implements ICustomHooks {
       pricePromise,
     ] = await Promise.all(promises);
 
-    const roles = getFilterNames(productsPromise);
-    const levels = getFilterNames(rolesPromise);
-    const products = getFilterNames(levelsPromise);
+    const roles = getFilterNames(rolesPromise);
+    const levels = getFilterNames(levelsPromise);
+    const products = getFilterNames(productsPromise);
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
@@ -364,7 +399,7 @@ class ALMCustomHooks implements ICustomHooks {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }
-   
+
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: string) => ({
         value: item,

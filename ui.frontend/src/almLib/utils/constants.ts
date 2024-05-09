@@ -107,8 +107,8 @@ export const FAILED = "failed";
 export const CPENEW = "CPENEW";
 export const CPE = "CPE";
 export const LMS = "LMS";
-export const EDIT = "edit";
 export const VIEW = "view";
+export const update = 'update';
 export const CONTINUE = "continue";
 export const GENERAL = "general";
 export const ADMIN_ASSIGN = "ADMIN_ASSIGN";
@@ -133,7 +133,7 @@ export const INDIVIDUAL = "individual";
 export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment";
+  "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances";
 export const CARD_VIEW = "CARD_VIEW";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
@@ -245,7 +245,7 @@ export const PRICE_RANGE = "priceRange";
 
 export const ADD_TO_CART_NATIVE_ACTION = "addToCartNative";
 export const BUY_NOW_NATIVE_ACTION = "buyNowNative";
-export const ALM_CART_DATA = "ALM_CART_DATA" ;
-export const ALM_FETCH_CART = "ALM_FETCH_CART" ;
+export const ALM_CART_DATA = "ALM_CART_DATA";
+export const ALM_FETCH_CART = "ALM_FETCH_CART";
 export const CART_DATA = "cartData";
 export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";

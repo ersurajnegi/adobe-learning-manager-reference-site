@@ -38,6 +38,7 @@ import {
   WHO_SHOULD_ATTEND_ICON,
   DEFAULT_USER_SVG,
   Warning_ICON,
+  YELLOW_ALERT_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeAccount,
@@ -502,9 +503,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const prerequisiteCompletionText = action === START &&
     !arePrerequisiteEnforcedAndCompleted(training) && (
       <p
-        className={`${styles.label} ${styles.centerAlign}`}
+        className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
       >
+        {YELLOW_ALERT_ICON()}
         {formatMessage(
           {
             id: "alm.overview.complete.prerequisite.message",

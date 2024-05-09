@@ -17,5 +17,8 @@ governing permissions and limitations under the License.
     flex-direction: row;
 }
 .singleWidgetContainer{
-    padding: 24px 10px 10px 10px;
+    padding: 24px 10px 24px 10px;
+}
+.mastheadContainer{
+    padding-top: 32px;
 }

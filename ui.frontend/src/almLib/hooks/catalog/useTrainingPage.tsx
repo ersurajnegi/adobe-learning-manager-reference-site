@@ -686,15 +686,19 @@ export const useTrainingPage = (
       let url = `${
         getALMConfig().primeApiURL
       }learningObjects/${loId}/instances/${loInstanceId}/note/download`;
-      url += csrfToken ? `?csrf_token=${getALMObject().getCsrfToken()}` : ``;
-      try {
-        const headers = {
-          Authorization: `oauth ${getAccessToken()}`,
-        };
 
-        const response = csrfToken
-          ? await fetch(url)
-          : await fetch(url, { headers });
+      try {
+        let response;
+        if (csrfToken) {
+          url += `?csrf_token=${getALMObject().getCsrfToken()}`;
+          response = await fetch(url);
+        } else {
+          const headers = {
+            Authorization: `oauth ${getAccessToken()}`,
+          };
+          response = await fetch(url, { headers });
+        }
+
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
 

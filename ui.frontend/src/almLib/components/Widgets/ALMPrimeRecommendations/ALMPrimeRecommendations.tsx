@@ -20,7 +20,7 @@ import { makeStripsConfig } from "./recommendations.helper";
 import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { RestAdapter } from "../../../utils/restAdapter";
-import { CPENEW, EDIT, VIEW } from "../../../utils/constants";
+import { CPENEW, update, VIEW } from "../../../utils/constants";
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;
@@ -210,7 +210,7 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-update-skills"
               className={styles.skillLinkReco}
-              onClick={() => { getALMObject().navigateToSkillsPage(EDIT) }}
+              onClick={() => { getALMObject().navigateToSkillsPage(update); }}
             >
               {GetTranslation("lo.strip.update")}
             </a>

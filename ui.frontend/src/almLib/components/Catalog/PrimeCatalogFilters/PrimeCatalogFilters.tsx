@@ -117,28 +117,35 @@ const PrimeCatalogFilters = (props: any) => {
     ) {
       return "";
     }
-
+    let classes = "";
+    let containerClasses = `${styles.container}`;
+    if (filter.type === "levels") {
+      classes += ` ${styles.levelsFilter}`;
+      containerClasses += ` ${styles.levelsFilterContainer}`;
+    }
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type} className={styles.container}>
-        <h3 className={styles.typeLabel} data-automationid="filtersText">
-          {GetTranslation(filter?.label, true)}
-        </h3>
+      <div key={filter.type} className={containerClasses}>
+        <div className={classes}>
+          <h3 className={styles.typeLabel} data-automationid="filtersText">
+            {GetTranslation(filter?.label, true)}
+          </h3>
 
-        <ul className={styles.listContainer}>
-          {filter.list?.map((item: any) => (
-            <li key={item.value}>
-              <PrimeCheckbox
-                filterType={filter.type!}
-                label={item.label}
-                checked={item.checked} // need to edit to handle search and non search scenarios
-                changeHandler={onChangeHandler}
-                isListDynamic={filter.isListDynamic}
-                automationId={`input-${item.label}:::selected:::${item.checked}`}
-              />
-            </li>
-          ))}
-          {/* {renderOptions(filter)} */}
-        </ul>
+          <ul className={styles.listContainer}>
+            {filter.list?.map((item: any) => (
+              <li key={item.value} className={styles.item}>
+                <PrimeCheckbox
+                  filterType={filter.type!}
+                  label={item.label}
+                  checked={item.checked} // need to edit to handle search and non search scenarios
+                  changeHandler={onChangeHandler}
+                  isListDynamic={filter.isListDynamic}
+                  automationId={`input-${item.label}:::selected:::${item.checked}`}
+                />
+              </li>
+            ))}
+            {/* {renderOptions(filter)} */}
+          </ul>
+        </div>
       </div>
     ) : (
       ""

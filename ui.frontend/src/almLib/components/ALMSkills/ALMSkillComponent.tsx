@@ -17,7 +17,7 @@ import { GetTranslation } from "../../utils/translationService";
 import { getALMAccount, isEmptyJson } from "../../utils/global";
 import {
   ADMIN_ASSIGN,
-  EDIT,
+  update,
   EXTERNAL,
   GENERAL,
   INTERNAL,
@@ -25,6 +25,7 @@ import {
   SKILL,
   USER_SELECTED,
   VIEW,
+  MODE,
 } from "../../utils/constants";
 import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
 import { ALMLoader } from "../Common/ALMLoader";
@@ -49,7 +50,7 @@ const ALMSkillComponent = () => {
   const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } =
     useSkills();
   const urlSearchParams = window.location.hash.split("?")[1];
-  const initialMode = urlSearchParams ? urlSearchParams.split("mode=")[1] : VIEW;
+  const initialMode = urlSearchParams ? urlSearchParams.split(`${MODE}=`)[1] : VIEW;
   const [mode, setMode] = useState(initialMode);
   const [selectedInterest, setSelectedInterest] = useState([] as string[]);
   const [isPrlEnabled, setIsPrlEnabled] = useState(false);
@@ -180,15 +181,15 @@ const ALMSkillComponent = () => {
 
   const editSkillInterest = async () => {
     await fetchSkills();
-    if (mode !== EDIT) {
-      setMode(EDIT);
+    if (mode !== update) {
+      setMode(update);
     }
     setSelectedTab(INTERNAL);
     scrollToSkillsSection();
   };
 
   useEffect(() => {
-    if (initialMode === EDIT) {
+    if (initialMode === update) {
       editSkillInterest();
     }
   }, []);
@@ -310,8 +311,8 @@ const ALMSkillComponent = () => {
     return mode === VIEW;
   };
 
-  const isEditMode = () => {
-    return mode === EDIT;
+  const isUpdateMode = () => {
+    return mode === update;
   };
 
   const isInternalTab = () => {
@@ -332,7 +333,7 @@ const ALMSkillComponent = () => {
       return;
     }
     setSelectedTab(tab);
-    if (mode === EDIT) {
+    if (mode === update) {
       if (tab === INTERNAL && filteredSkills.length === 0) {
         await fetchSkills();
       }
@@ -564,7 +565,7 @@ const ALMSkillComponent = () => {
     );
   };
 
-  const getEditModeSection = () => {
+  const getUpdateModeSection = () => {
     return (
       <>
         {isInternalTab() && (
@@ -649,7 +650,7 @@ const ALMSkillComponent = () => {
               "Modify Interest",
               editSkillInterest
             )}
-          {isEditMode() && (
+          {isUpdateMode() && (
             <>
               {getButton(
                 `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
@@ -709,7 +710,7 @@ const ALMSkillComponent = () => {
             <>
               {showTabs && getTabMenu()}
               {isViewMode() && getViewModeSection()}
-              {isEditMode() && getEditModeSection()}
+              {isUpdateMode() && getUpdateModeSection()}
               {getActionButtons()}
             </>
           )}

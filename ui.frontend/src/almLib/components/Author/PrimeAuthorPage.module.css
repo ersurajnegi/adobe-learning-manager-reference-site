@@ -116,6 +116,8 @@
   flex-wrap: wrap;
   list-style: none;
   padding: 0;
+  row-gap: 40px;
+  column-gap: 10px;
 }
 
 .primeTrainingsList {
@@ -126,6 +128,11 @@
   width: 100%;
   padding: 0;
   gap: 20px;
+}
+
+.primeTrainingsList li {
+  border-top: 1px solid var(--prime-color-neutral-3);
+  padding-top: 24px;
 }
 
 .loadMoreContainer {

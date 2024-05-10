@@ -190,7 +190,6 @@ const PrimeTrainingsContainer: React.FC<{
         className={styles.primeTrainingsContainer}
         data-automationid="trainingsContainer"
       >
-        {isListView && <hr className={styles.primeVerticalSeparator}></hr>}
         {getTrainingsHtml}
         <div
           ref={elementRef}

@@ -19,7 +19,7 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import { COMPLETED, CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
+import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
 import {
   filterLoReourcesBasedOnResourceType,
@@ -32,8 +32,8 @@ import {
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
-import Email from "@spectrum-icons/workflow/Email";
-import Download from "@spectrum-icons/workflow/Download";
+import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
+import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -340,13 +340,13 @@ const PrimeCourseOverview: React.FC<{
                 <div className={styles.notesActions}>
                   <p onClick={handleNotesDownload}>
                     <span aria-hidden="true" className={styles.downloadIcon}>
-                      <Download />
+                      {DOWNLOAD_ICON_ROUNDED()}
                     </span>
                     <span>{GetTranslation("alm.text.download", true)}</span>
                   </p>
                   <p onClick={handleNotesMailing}>
                     <span aria-hidden="true" className={styles.mailIcon}>
-                      <Email />
+                      <EmailOutline />
                     </span>
                     <span>{GetTranslation("alm.text.email", true)}</span>
                   </p>

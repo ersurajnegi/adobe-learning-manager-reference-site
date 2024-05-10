@@ -27,7 +27,7 @@
   "alm.catalog.filter.loType.label": "Type",
   "alm.catalog.filter.products.label": "|||PRODUCT|||",
   "alm.catalog.filter.roles.label": "|||ROLE|||",
-  "alm.catalog.filter.levels.label": "Levels",
+  "alm.catalog.filter.levels.label": "Level",
   "alm.catalog.filter.status.label": "Status",
   "alm.catalog.filter.format.label": "Format",
   "alm.catalog.filter.skills.label": "|||SKILL|||",

@@ -331,11 +331,13 @@ const PrimeTrainingCardV2: React.FC<{
   }, []);
 
   const getNotRatedTemplate = (handleClick = false) => {
+    const label = GetTranslation("text.notRated");
     return (
       <>
         <span
           className={styles.notRatedContainer}
-          aria-label={GetTranslation("text.notRated")}
+          aria-label={label}
+          title={label}
           onClick={() => handleClick && toggleEffectivenessDialog()}
         >
           {/*  this icons will be changed once confirmed from UX side */}
@@ -362,11 +364,16 @@ const PrimeTrainingCardV2: React.FC<{
     if (!rating || rating.ratingsCount == 0) {
       return getNotRatedTemplate();
     }
-    const ratingsCount = rating.ratingsCount;
-    const avgRating = rating.averageRating;
-
+    const { ratingsCount, averageRating: avgRating } = rating;
+    let messageId = "text.starRatingForUsers";
+    let messageParams: any = { avgRating, ratingsCount };
+    if (ratingsCount === 1) {
+      messageId = "text.starRatingForUser";
+      messageParams = { avgRating };
+    }
+    let ratingLabel = formatMessage({ id: messageId }, messageParams);
     return (
-      <div className={styles.ratingsContainer}>
+      <div className={styles.ratingsContainer} title={ratingLabel}>
         {<Star />}
         <span className={styles.rating}>{avgRating}/5</span> ({ratingsCount})
       </div>
@@ -739,6 +746,9 @@ const PrimeTrainingCardV2: React.FC<{
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog((value) => !value);
   };
+
+  const saveLabel = useMemo(() => GetTranslation("text.save"), []);
+  const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
   return (
     <>
       <div className={styles.card}>
@@ -849,7 +859,8 @@ const PrimeTrainingCardV2: React.FC<{
                     }`}
                     onClick={removeBookmarkHandler}
                     data-automationid={`${name}-unsave`}
-                    aria-label={GetTranslation("text.unsave")}
+                    aria-label={unSaveLabel}
+                    title={unSaveLabel}
                   >
                     {BOOKMARKED_ICON()}
                   </button>
@@ -862,7 +873,8 @@ const PrimeTrainingCardV2: React.FC<{
                     }`}
                     onClick={() => addBookmarkHandler(false)}
                     data-automationid={`${name}-save`}
-                    aria-label={GetTranslation("text.save")}
+                    aria-label={saveLabel}
+                    title={saveLabel}
                   >
                     {BOOKMARK_ICON()}
                   </button>
@@ -915,6 +927,7 @@ const PrimeTrainingCardV2: React.FC<{
                 className={styles.actionDontRecommend}
                 onClick={blockLORecommendationHandler}
                 data-automationid={`${name}-dontRecommend`}
+                title={GetTranslation("text.dontRecommendThis")}
               >
                 <Cancel />
               </button>

@@ -32,10 +32,10 @@ governing permissions and limitations under the License.
 }
 
 .primeCheckbox {
-  min-height: 25px !important;
+  align-items: center !important;
   cursor: pointer;
-  display: flex;
-  align-items: center;
+  display: flex !important;
+  min-height: 25px !important;
 }
 .primeCheckbox span[class*="spectrum-Checkbox-label"] {
   margin-top: 0px;

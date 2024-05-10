@@ -183,7 +183,7 @@ const PrimeTrainingsContainer: React.FC<{
       );
     }
     return isListView ? getListViewHtml() : getCardViewHtml();
-  }, [isListView, trainings?.length, formatMessage]);
+  }, [isListView, trainings?.length, formatMessage, isloading]);
   return (
     <>
       <div

@@ -206,9 +206,27 @@ const PrimeCatalogFilters = (props: any) => {
           </h3>
           {showClearFiltersButton()}
         </div>
+        {/* Group filter start */}
+        {renderFilterList(announcedGroups)}
+        {/* Group filter ends */}
+
         {/* catalog Filter start */}
         {renderFilterList(catalogs)}
         {/* catalog Filter ends */}
+
+        {/* products Filter start */}
+        {renderFilterList(products)}
+
+        {canShowLevelsForProducts(account, filterState) &&
+          renderFilterList(levels)}
+        {/* products Filter ends */}
+
+        {/* roles Filter start */}
+        {renderFilterList(roles)}
+
+        {canShowLevelsForRoles(account, filterState) &&
+          renderFilterList(levels)}
+        {/* roles Filter ends */}
 
         {/* loTypes Filter start */}
         {renderFilterList(loTypes)}
@@ -226,20 +244,6 @@ const PrimeCatalogFilters = (props: any) => {
         {renderFilterList(skillName)}
         {/* skillName Filter ends */}
 
-        {/* products Filter start */}
-        {renderFilterList(products)}
-
-        {canShowLevelsForProducts(account, filterState) &&
-          renderFilterList(levels)}
-        {/* products Filter ends */}
-
-        {/* roles Filter start */}
-        {renderFilterList(roles)}
-
-        {canShowLevelsForRoles(account, filterState) &&
-          renderFilterList(levels)}
-        {/* roles Filter ends */}
-
         {/* skillLevel Filter start */}
         {renderFilterList(skillLevel)}
         {/* skillLevel Filter ends */}
@@ -253,10 +257,8 @@ const PrimeCatalogFilters = (props: any) => {
         {/* learnerState Filter ends */}
 
         {/* cities Filter start */}
-        {/* {renderFilterList(cities)} */}
+        {renderFilterList(cities)}
         {/* cities Filter ends */}
-
-        {renderFilterList(announcedGroups)}
 
         {isCommerceEnabled() && renderFilterList(price)}
 

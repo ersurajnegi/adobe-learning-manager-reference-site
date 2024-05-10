@@ -66,9 +66,9 @@ import {
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
-  getLoViewRefLink,
   isExtensionAllowed,
   isLinkedinLO,
+  showToast,
 } from "./PrimeTrainingCardV2.helper";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
@@ -616,12 +616,10 @@ const PrimeTrainingCardV2: React.FC<{
         training.isBookmarked = true;
       }
     } catch {
-      //NEGI: need to show snackbar
-      if (isUndo) {
-        // Snackbar.open('Failed to undo saved course', {duration: 2000});
-      } else {
-        // Snackbar.open('Failed to save course', {duration: 2000});
-      }
+      const translationKey = isUndo
+        ? "alm.failed.to.undo.bookmark"
+        : "alm.failed.to.bookmark";
+      showToast(GetTranslation(translationKey, true));
     } finally {
       setUnsaveUndoTimeout(null);
       setLoadingType("");
@@ -636,15 +634,14 @@ const PrimeTrainingCardV2: React.FC<{
       let timeout = setTimeout(() => {
         if (widget?.type === WidgetTypeNew.BOOKMARKS) {
           removeItemFromList && removeItemFromList(training.id);
+          showToast(GetTranslation("savedcourse.removed", true));
         } else {
           setUndoContainerType("");
         }
       }, 3000);
       setUnsaveUndoTimeout(timeout);
     } catch {
-      // Snackbar.open(GetTranslation("savedcourse.remove.failed"), {
-      //   duration: 2000,
-      // });
+      showToast(GetTranslation("savedcourse.remove.failed", true));
     }
     setLoadingType("");
   };
@@ -655,7 +652,7 @@ const PrimeTrainingCardV2: React.FC<{
         (await handleBlockLORecommendation(training.id));
       setUndoContainerType(UNDO_ACTIONS.dontRecommend);
     } catch {
-      // Snackbar.open("Failed please try again", { duration: 2000 });
+      showToast(GetTranslation("alm.please.try.again"));
     }
   };
   const unblockLORecommendationHandler = async () => {
@@ -664,7 +661,7 @@ const PrimeTrainingCardV2: React.FC<{
         (await handleUnblockLORecommendation(training.id));
       setUndoContainerType("");
     } catch {
-      // Snackbar.open("Failed please try again", { duration: 2000 });
+      showToast(GetTranslation("alm.please.try.again"));
     }
   };
 

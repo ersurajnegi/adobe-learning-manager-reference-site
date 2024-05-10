@@ -27,7 +27,7 @@
   "alm.catalog.filter.loType.label": "Type",
   "alm.catalog.filter.products.label": "|||PRODUCT|||",
   "alm.catalog.filter.roles.label": "|||ROLE|||",
-  "alm.catalog.filter.levels.label": "Levels",
+  "alm.catalog.filter.levels.label": "Level",
   "alm.catalog.filter.status.label": "Status",
   "alm.catalog.filter.format.label": "Format",
   "alm.catalog.filter.skills.label": "|||SKILL|||",
@@ -765,9 +765,10 @@
   "text.modulesCompleted": "|||MODULE||| Completed",
   "lo.strip.showMore": "Show more",
   "lo.strip.showLess": "Show less",
-  "savedcourse.remove.failed": "failed to remove saved course",
-  "savedcourse.removed": "Course removed from 'My Saved Courses'",
-  "locard.removebookmark": "Remove from saved list",
+  "savedcourse.remove.failed": "Failed to remove saved ||COURSE||",
+  "savedcourse.removed": "||COURSE|| removed from 'My Saved |||COURSE|||'",
+  "alm.failed.to.bookmark": "Failed to save ||COURSE||",
+  "alm.failed.to.undo.bookmark": "Failed to undo saved ||COURSE||",
   "action.undo": "Undo",
   "prl.start.heading": "Build on your expertise with our tailored learning recommendations.",
   "prl.start.heading.extra": "Answer a few questions to personalize your learning recommendations.",
@@ -877,5 +878,6 @@
   "alm.catalog.filter.announcedGroups.label": "Groups",
   "alm.catalog.filter.range.label": "Range",
   "alm.list.view.aria": "Show |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| in list view",
-  "alm.grid.view.aria": "Show |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| in Grid view"
+  "alm.grid.view.aria": "Show |||COURSE|||/|||LEARNING_PATH|||/|||CERTIFICATION|||/|||JOB_AID||| in Grid view",
+  "alm.please.try.again": "Failed please try again"
 }

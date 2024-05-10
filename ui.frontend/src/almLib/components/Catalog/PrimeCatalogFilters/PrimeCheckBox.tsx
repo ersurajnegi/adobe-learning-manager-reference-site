@@ -37,7 +37,7 @@ const PrimeCheckbox: React.FC<{
       label,
     });
   };
-
+  const labelToShow = isListDynamic ? label : GetTranslation(label, true);
   return (
     <Checkbox
       onChange={onChangeHandler}
@@ -45,7 +45,7 @@ const PrimeCheckbox: React.FC<{
       UNSAFE_className={styles.primeCheckbox}
       {...(automationId ? { "data-automationId": automationId } : {})}
     >
-      {isListDynamic ? label : GetTranslation(label, true)}
+      <span title={labelToShow}>{labelToShow}</span>
     </Checkbox>
   );
 };

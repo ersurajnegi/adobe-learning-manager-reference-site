@@ -38,10 +38,7 @@ export const useCatalog = () => {
   const [catalogAttributes, setCatalogAttributes] = useState(() =>
     getPageAttributes("catalogContainer", "catalogAttributes")
   );
-  const updatedCatalogAttributed = getPageAttributes(
-    "catalogContainer",
-    "catalogAttributes"
-  );
+  const updatedCatalogAttributed = getPageAttributes("catalogContainer", "catalogAttributes");
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
@@ -50,8 +47,7 @@ export const useCatalog = () => {
   const { sort, next } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
   const [metaData, setMetaData] = useState({} as any);
-  const { query, handleSearch, resetSearch, getSearchSuggestions } =
-    useSearch();
+  const { query, handleSearch, resetSearch, getSearchSuggestions } = useSearch();
   const {
     filters,
     filterState,
@@ -73,7 +69,7 @@ export const useCatalog = () => {
   const updateSnippet = (checked: boolean, data: any) => {
     let payload = "";
 
-    defaultSearchInDropdownList.forEach((item) => {
+    defaultSearchInDropdownList.forEach(item => {
       if (item.label === data.label) {
         item.checked = checked;
       }
@@ -88,11 +84,7 @@ export const useCatalog = () => {
     try {
       setState({ isLoading: true, errorCode: "" });
       dispatch(loadTrainings([]));
-      const response = await APIServiceInstance.getTrainings(
-        filters,
-        sort,
-        query
-      );
+      const response = await APIServiceInstance.getTrainings(filters, sort, query);
       dispatch(loadTrainings(response));
       const meta = response?.meta || {};
       setMetaData(meta);
@@ -209,14 +201,12 @@ export const useCatalog = () => {
     [trainings]
   );
 
-  const updateLearningObject = async (
-    loId: string
-  ): Promise<PrimeLearningObject | Error> => {
+  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
       const response = await getTraining(loId);
 
       const list = [...trainings!];
-      const index = list.findIndex((item) => item.id === loId);
+      const index = list.findIndex(item => item.id === loId);
       list[index] = response!;
 
       trainings = [...list];

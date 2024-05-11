@@ -5,17 +5,8 @@ import { GetTranslation } from "../../../utils/translationService";
 import { GetSkillsPageLink } from "../../../utils/widgets/base/EventHandlingBase";
 import { Widget, WidgetType } from "../../../utils/widgets/common";
 import styles from "./ALMPrimeRecommendations.module.css";
-import {
-  getALMConfig,
-  getALMObject,
-  getALMUser,
-  getWidgetConfig,
-} from "../../../utils/global";
-import {
-  PrimeAccount,
-  PrimeRecommendationCriteriaStrip,
-  PrimeUser,
-} from "../../../models";
+import { getALMConfig, getALMObject, getALMUser, getWidgetConfig } from "../../../utils/global";
+import { PrimeAccount, PrimeRecommendationCriteriaStrip, PrimeUser } from "../../../models";
 import { makeStripsConfig } from "./recommendations.helper";
 import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
@@ -35,12 +26,10 @@ const ALMPrimeRecommendations: React.FC<{
 }> = ({ widget, doRefresh }) => {
   const [user, setUser] = useState(null as PrimeUser | null);
   const [account, setAccount] = useState(null as PrimeAccount | null);
-  const [recommendationCriteriaStripList, setRecommendationCriteriaStripList] =
-    useState([] as any[]);
-  const [
-    allRecommendationCriteriaStripList,
-    setAllRecommendationCriteriaStripList,
-  ] = useState([]);
+  const [recommendationCriteriaStripList, setRecommendationCriteriaStripList] = useState(
+    [] as any[]
+  );
+  const [allRecommendationCriteriaStripList, setAllRecommendationCriteriaStripList] = useState([]);
   const [doRefreshState, setDoRefreshState] = useState(false);
   useEffect(() => {
     (async () => {
@@ -51,14 +40,14 @@ const ALMPrimeRecommendations: React.FC<{
   }, []);
 
   useEffect(() => {
-    recommendationCriteriaStripList.forEach((strip) => {
+    recommendationCriteriaStripList.forEach(strip => {
       strip.layoutAttributes = {
         ...widget.layoutAttributes,
         id: strip.layoutAttributes.id,
       };
     });
     console.log(widget, recommendationCriteriaStripList);
-    setDoRefreshState((prev) => !prev);
+    setDoRefreshState(prev => !prev);
   }, [doRefresh]);
   useEffect(() => {
     async function fetchData() {
@@ -68,10 +57,7 @@ const ALMPrimeRecommendations: React.FC<{
       // ... rest of your logic here
 
       let allRecommendationCriteriaStripList = [];
-      if (
-        account?.recommendationAccountType === CPENEW &&
-        !account.prlCriteria.enabled
-      ) {
+      if (account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {
         MAX_STRIPS_TO_SHOW = 5;
         STRIPS_TO_LOAD_COUNT = 2;
         const ignoreStrip = new Set(["DISCOVERY_STRIP"]);
@@ -82,27 +68,24 @@ const ALMPrimeRecommendations: React.FC<{
           (response: any) => !ignoreStrip.has(response.stripType)
         );
         if (widget.attributes?.view === "consolidated") {
-          allRecommendationCriteriaStripList =
-            allRecommendationCriteriaStripList.filter(
-              (response: any) => response.stripType == "SUPER_RELEVANT_STRIP"
-            );
+          allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.filter(
+            (response: any) => response.stripType == "SUPER_RELEVANT_STRIP"
+          );
         } else if (widget.attributes?.view === "individual") {
-          allRecommendationCriteriaStripList =
-            allRecommendationCriteriaStripList.filter(
-              (response: any) => response.stripType != "SUPER_RELEVANT_STRIP"
-            );
+          allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.filter(
+            (response: any) => response.stripType != "SUPER_RELEVANT_STRIP"
+          );
         }
-        allRecommendationCriteriaStripList =
-          allRecommendationCriteriaStripList.slice(0, MAX_STRIPS_TO_SHOW);
+        allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.slice(
+          0,
+          MAX_STRIPS_TO_SHOW
+        );
       } else {
         allRecommendationCriteriaStripList = (
           parsedResponse as any
         ).recommendationCriteriaStripList.slice(0, MAX_STRIPS_TO_SHOW);
       }
-      const nextStripsSet = allRecommendationCriteriaStripList.splice(
-        0,
-        STRIPS_TO_LOAD_COUNT
-      );
+      const nextStripsSet = allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);
       const configuresStrips = makeStripsConfig(
         nextStripsSet,
         widget.attributes,
@@ -117,9 +100,7 @@ const ALMPrimeRecommendations: React.FC<{
   }, [user, account]);
 
   const getRecommendationStrips = (userId: string) => {
-    const url = `${
-      getALMConfig().primeApiURL
-    }/users/${userId}/recommendationStrips`;
+    const url = `${getALMConfig().primeApiURL}/users/${userId}/recommendationStrips`;
     return RestAdapter.ajax({
       url,
       method: "GET",
@@ -128,23 +109,14 @@ const ALMPrimeRecommendations: React.FC<{
 
   const handleLoadMore = useCallback(() => {
     let nextStripsSet: PrimeRecommendationCriteriaStrip[] = [];
-    if (
-      account?.recommendationAccountType === CPENEW &&
-      !account?.prlCriteria.enabled
-    ) {
+    if (account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled) {
       nextStripsSet = allRecommendationCriteriaStripList.splice(0, 3);
     } else {
-      nextStripsSet = allRecommendationCriteriaStripList.splice(
-        0,
-        STRIPS_TO_LOAD_COUNT
-      );
+      nextStripsSet = allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);
     }
 
     const configuresStrips = makeStripsConfig(nextStripsSet);
-    setRecommendationCriteriaStripList((prev) => [
-      ...prev,
-      ...configuresStrips,
-    ]);
+    setRecommendationCriteriaStripList(prev => [...prev, ...configuresStrips]);
   }, [allRecommendationCriteriaStripList.length, account, user]);
 
   const renderLoadMore = useCallback(() => {
@@ -160,10 +132,7 @@ const ALMPrimeRecommendations: React.FC<{
   }, [allRecommendationCriteriaStripList.length]);
   const showSkillInterestViewUpdate = useCallback(() => {
     let showSkillInterestViewUpdate = false;
-    if (
-      account?.recommendationAccountType === CPENEW &&
-      !account.prlCriteria.enabled
-    ) {
+    if (account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {
       widget.attributes?.view === "individual" &&
       !getWidgetConfig()?.isMobile &&
       account.exploreSkills
@@ -171,20 +140,14 @@ const ALMPrimeRecommendations: React.FC<{
         : (showSkillInterestViewUpdate = false);
     }
 
-    return (
-      showSkillInterestViewUpdate &&
-      !getWidgetConfig()?.hideSkillInterestViewUpdate
-    );
+    return showSkillInterestViewUpdate && !getWidgetConfig()?.hideSkillInterestViewUpdate;
   }, [account, user, widget.attributes?.view]);
 
   return (
     <>
       {recommendationCriteriaStripList.map((strip: Widget, index: number) => {
         return (
-          <div
-            key={strip.layoutAttributes?.id}
-            className={styles.recoStripContainer}
-          >
+          <div key={strip.layoutAttributes?.id} className={styles.recoStripContainer}>
             <ALMPrimeStrip
               widget={strip}
               doRefresh={doRefreshState}
@@ -201,7 +164,9 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-view-skills"
               className={styles.skillLinkReco}
-              onClick={() => { getALMObject().navigateToSkillsPage(VIEW) }}
+              onClick={() => {
+                getALMObject().navigateToSkillsPage(VIEW);
+              }}
             >
               {GetTranslation("lo.strip.view")}
             </a>
@@ -210,16 +175,16 @@ const ALMPrimeRecommendations: React.FC<{
               href="javascript:void(0)"
               data-automationid="primelxp-update-skills"
               className={styles.skillLinkReco}
-              onClick={() => { getALMObject().navigateToSkillsPage(update); }}
+              onClick={() => {
+                getALMObject().navigateToSkillsPage(update);
+              }}
             >
               {GetTranslation("lo.strip.update")}
             </a>
           </span>
         )}
         {allRecommendationCriteriaStripList.length > 0 && (
-          <div className={styles.loadMoreButtonContainer}>
-            {renderLoadMore()}
-          </div>
+          <div className={styles.loadMoreButtonContainer}>{renderLoadMore()}</div>
         )}
       </div>
     </>

@@ -8,12 +8,7 @@ import { FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
 import { useEffect, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
 import { getALMUser, getWidgetConfig } from "../../utils/global";
-import {
-  ONE_DAY,
-  add,
-  diffBetweenDates,
-  isAfter,
-} from "../../utils/widgets/dates";
+import { ONE_DAY, add, diffBetweenDates, isAfter } from "../../utils/widgets/dates";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { PrimeUserCalendar } from "../../models";
 
@@ -55,14 +50,10 @@ const CalendarWidget = (props: any) => {
   const { locale, formatMessage } = useIntl();
 
   const { config, getCPrimeCalendarData, getCities } = useCalendar();
-  const [noOfCards, setNoOfCards] = useState(
-    widget.layoutAttributes?.cardsToShow
-  );
+  const [noOfCards, setNoOfCards] = useState(widget.layoutAttributes?.cardsToShow);
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
-  const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>(
-    []
-  );
+  const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
   const [daysTemplate, setDaysTemplate] = useState<JSX.Element[]>([]);
   const [detailViewTitle, setDetailViewTitle] = useState({
     day: 1,
@@ -74,19 +65,13 @@ const CalendarWidget = (props: any) => {
   }>(null);
   const [allCalenderSession, setAllCalenderSession] = useState([]);
   const [calendarViewEvent, setCalendarViewEvent] = useState<Event>();
-  const [sessionsForTheCurrentMonth, setSessionsForTheCurrentMonth] =
-    useState<any>([]);
+  const [sessionsForTheCurrentMonth, setSessionsForTheCurrentMonth] = useState<any>([]);
   const [lastFocusedDayElement, setLastFocusedDayElement] = useState<any>();
   const [lastSelectedDate, setLastSelectedDate] = useState("");
-  const [singleCalendarView, setSingleCalendarView] = useState(
-    CALENDAR_VIEWS.CALENDAR
-  );
-  const [doubleCalendarView, setDoubleCalendarView] = useState(
-    CALENDAR_VIEWS.CALENDAR
-  );
+  const [singleCalendarView, setSingleCalendarView] = useState(CALENDAR_VIEWS.CALENDAR);
+  const [doubleCalendarView, setDoubleCalendarView] = useState(CALENDAR_VIEWS.CALENDAR);
   const [selectedCities, setSelectedCities] = useState(new Set());
-  const [viewEnrolledSessionsOnly, setViewEnrolledSessionsOnly] =
-    useState(false);
+  const [viewEnrolledSessionsOnly, setViewEnrolledSessionsOnly] = useState(false);
 
   const dayOfWeek = [
     GetTranslation("cw.weeks.sun"),
@@ -165,8 +150,7 @@ const CalendarWidget = (props: any) => {
         const dateStart = session.attributes.dateStart;
         const dateEnd = session.attributes.dateEnd;
         let diffBetweenDays = diffBetweenDates(dateStart, dateEnd, "d");
-        diffBetweenDays =
-          diffBetweenDays > DAYS_IN_A_YEAR ? DAYS_IN_A_YEAR : diffBetweenDays;
+        diffBetweenDays = diffBetweenDays > DAYS_IN_A_YEAR ? DAYS_IN_A_YEAR : diffBetweenDays;
         if (diffBetweenDays > 0) {
           const endDate = new Date(dateStart);
           const endTime = new Date(dateEnd);
@@ -182,11 +166,7 @@ const CalendarWidget = (props: any) => {
             if (isAfter(today, currentSlotStartDate)) {
               continue;
             }
-            const currentSlotEndDate = add(
-              currentSlotStartDate,
-              durationPerSession,
-              "ms"
-            );
+            const currentSlotEndDate = add(currentSlotStartDate, durationPerSession, "ms");
             if (isAfter(currentSlotEndDate, dateEnd)) {
               break;
             }
@@ -227,8 +207,7 @@ const CalendarWidget = (props: any) => {
 
       data[entryYear] = data[entryYear] || {};
       data[entryYear][entryMonth] = data[entryYear][entryMonth] || [];
-      data[entryYear][entryMonth][entryDate] =
-        data[entryYear][entryMonth][entryDate] || [];
+      data[entryYear][entryMonth][entryDate] = data[entryYear][entryMonth][entryDate] || [];
       data[entryYear][entryMonth][entryDate].push(entry);
     });
     return data;
@@ -240,9 +219,7 @@ const CalendarWidget = (props: any) => {
       .forEach((el: Element) => el.classList.remove(styles.selected));
   }
   function addSelectedClass(date: string) {
-    const element = document.querySelector(
-      `button[data-of-day="${date}"] span.${styles.day}`
-    );
+    const element = document.querySelector(`button[data-of-day="${date}"] span.${styles.day}`);
     if (element) {
       element.classList.add(styles.selected);
     }
@@ -254,20 +231,15 @@ const CalendarWidget = (props: any) => {
       const calendarDataForMonth = calendarDataForYear[month] || [];
       return calendarDataForMonth.map((daySessions: any[]) =>
         daySessions.sort((session1: any, session2: any) => {
-          const isSession1Enrolled =
-            session1.enrolled && session1.enrolledToCourseInstance;
-          const isSession2Enrolled =
-            session2.enrolled && session2.enrolledToCourseInstance;
+          const isSession1Enrolled = session1.enrolled && session1.enrolledToCourseInstance;
+          const isSession2Enrolled = session2.enrolled && session2.enrolledToCourseInstance;
           if (isSession1Enrolled && !isSession2Enrolled) {
             return -1;
           }
           if (!isSession1Enrolled && isSession2Enrolled) {
             return 1;
           }
-          return (
-            (new Date(session1.dateStart) as any) -
-            (new Date(session2.dateStart) as any)
-          );
+          return (new Date(session1.dateStart) as any) - (new Date(session2.dateStart) as any);
         })
       );
     } else {
@@ -393,9 +365,7 @@ const CalendarWidget = (props: any) => {
     todaysDate.setHours(0, 0, 0, 0);
     const todaysDateStr = todaysDate.toISOString();
 
-    const todayButton = document.querySelector(
-      `button[data-of-day="${todaysDateStr}"`
-    );
+    const todayButton = document.querySelector(`button[data-of-day="${todaysDateStr}"`);
     if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
       todayButton.setAttribute("tabindex", "-1");
       todayButton.setAttribute("aria-pressed", "false");
@@ -403,28 +373,19 @@ const CalendarWidget = (props: any) => {
     const nextDateStr = new Date(
       date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
     ).toISOString();
-    const nextElement: any = document.querySelector(
-      `button[data-of-day="${nextDateStr}"`
-    );
+    const nextElement: any = document.querySelector(`button[data-of-day="${nextDateStr}"`);
     nextElement?.setAttribute("tabindex", "0");
     nextElement?.focus();
     setLastFocusedDayElement(nextElement);
   };
 
-  async function generateMonthFor(
-    year: number,
-    month: number,
-    focusDates = false
-  ) {
+  async function generateMonthFor(year: number, month: number, focusDates = false) {
     const lastFocusedElement = lastFocusedDayElement! as HTMLElement;
     if (lastFocusedElement) {
       lastFocusedElement.setAttribute("tabindex", "-1");
     }
     setSessionsForTheCurrentMonth({});
-    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(
-      year,
-      month
-    );
+    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(year, month);
 
     setSessionsForTheCurrentMonth(sessionsForTheCurrentMonthLoc);
 
@@ -438,8 +399,7 @@ const CalendarWidget = (props: any) => {
         : false;
 
     const firstDayOfTheMonth = new Date(year, month).getDay();
-    const getTotalNumberOfDaysInThisMonth =
-      32 - new Date(year, month, 32).getDate();
+    const getTotalNumberOfDaysInThisMonth = 32 - new Date(year, month, 32).getDate();
 
     const maxRowsInACalendar = 6;
     const maxColumnInACalendar = 7;
@@ -463,11 +423,8 @@ const CalendarWidget = (props: any) => {
           const dayOfWeek = curDate.getDay();
           const dayStr = dayOfWeekFullName[dayOfWeek];
           const date = curDate.toISOString();
-          const isDayCurrentDate =
-            day === todaysDate.getDate() && setTodayInCalendar;
-          const dateText = `${dayStr}, ${
-            months[givenDate.getMonth()]
-          } ${day} ${year}`;
+          const isDayCurrentDate = day === todaysDate.getDate() && setTodayInCalendar;
+          const dateText = `${dayStr}, ${months[givenDate.getMonth()]} ${day} ${year}`;
 
           const formattedDate = curDate.toLocaleDateString("en-US", {
             day: "2-digit",
@@ -492,15 +449,15 @@ const CalendarWidget = (props: any) => {
                       sessionsForTheCurrentMonthLoc[day]
                         ? 0
                         : setTodayInCalendar
-                        ? isDayCurrentDate
-                          ? 0
-                          : -1
-                        : focusDates && day === 1
-                        ? 0
-                        : -1
+                          ? isDayCurrentDate
+                            ? 0
+                            : -1
+                          : focusDates && day === 1
+                            ? 0
+                            : -1
                     }
                     aria-current={isDayCurrentDate ? "date" : "false"}
-                    onClick={(e) => showDetailView(e)}
+                    onClick={e => showDetailView(e)}
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
@@ -522,7 +479,7 @@ const CalendarWidget = (props: any) => {
                   id="primelxp-calendar-date-${date}"
                   data-automationid="primelxp-calendar-date-${formattedDate}"
                   className={styles.dayButton}
-                  onClick={(e) => showSingleCalendarDetailView(e)}
+                  onClick={e => showSingleCalendarDetailView(e)}
                   data-of-day={date}
                   aria-current={isDayCurrentDate ? "date" : "false"}
                   aria-describedby="id-calendar-detail-tooltip"
@@ -532,12 +489,12 @@ const CalendarWidget = (props: any) => {
                     sessionsForTheCurrentMonthLoc[day]
                       ? 0
                       : setTodayInCalendar
-                      ? isDayCurrentDate
-                        ? 0
-                        : -1
-                      : focusDates && day == 1
-                      ? 0
-                      : -1
+                        ? isDayCurrentDate
+                          ? 0
+                          : -1
+                        : focusDates && day == 1
+                          ? 0
+                          : -1
                   }
                 >
                   <span className={calendarDayClass} aria-hidden="true">
@@ -551,9 +508,7 @@ const CalendarWidget = (props: any) => {
         }
       }
       if (rowsTemplate.length > 0) {
-        daysTemplate.push(
-          <tr style={{ display: "flex", width: "100%" }}>{rowsTemplate}</tr>
-        );
+        daysTemplate.push(<tr style={{ display: "flex", width: "100%" }}>{rowsTemplate}</tr>);
       }
     }
     setDaysTemplate(daysTemplate);
@@ -581,9 +536,7 @@ const CalendarWidget = (props: any) => {
     const lastTarget: any = lastFocusedDayElement;
     let lastSelectedDateCopy = lastSelectedDate;
     if (lastTarget) {
-      lastSelectedDateCopy = new Date(lastTarget.getAttribute("data-of-day"))
-        .getDate()
-        .toString();
+      lastSelectedDateCopy = new Date(lastTarget.getAttribute("data-of-day")).getDate().toString();
       setLastSelectedDate(lastSelectedDateCopy);
       if (!sessionsForTheCurrentMonth[lastSelectedDateCopy]) {
         lastTarget.setAttribute("tabindex", "-1");
@@ -596,12 +549,8 @@ const CalendarWidget = (props: any) => {
     currentTarget?.setAttribute("aria-pressed", "true");
     addSelectedClass(lastSelectedDate);
 
-    const day: number = new Date(
-      currentTarget?.getAttribute("data-of-day")
-    ).getDate();
-    const entries: Array<Record<string, unknown>> = sessionsForTheCurrentMonth[
-      day
-    ]
+    const day: number = new Date(currentTarget?.getAttribute("data-of-day")).getDate();
+    const entries: Array<Record<string, unknown>> = sessionsForTheCurrentMonth[day]
       ? sessionsForTheCurrentMonth[day]
       : [];
 
@@ -620,18 +569,15 @@ const CalendarWidget = (props: any) => {
 
   function moveFocusToDetailViewFirstItem() {
     const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const firstGoToElement: any =
-      document.querySelectorAll(selectedClasses)?.[0];
+    const firstGoToElement: any = document.querySelectorAll(selectedClasses)?.[0];
     if (firstGoToElement) {
       firstGoToElement.focus();
     }
   }
   function makeDetailViewTabable() {
-    document
-      .querySelectorAll(`.${styles.loLink}`)
-      .forEach((button: Element) => {
-        button.setAttribute("tabindex", "0");
-      });
+    document.querySelectorAll(`.${styles.loLink}`).forEach((button: Element) => {
+      button.setAttribute("tabindex", "0");
+    });
   }
   function scrollToTopOfDetailView(selector: string) {
     const element = document.querySelector(selector);
@@ -646,13 +592,9 @@ const CalendarWidget = (props: any) => {
     const loId = learningObject.id;
     switch (loType) {
       case "course":
-        const instanceClicked = learningObject.instances.filter(
-          (loInstance) => {
-            return (
-              loInstance.localizedMetadata[0].name === entry.courseInstanceName
-            );
-          }
-        );
+        const instanceClicked = learningObject.instances.filter(loInstance => {
+          return loInstance.localizedMetadata[0].name === entry.courseInstanceName;
+        });
         const instanceIdClicked =
           instanceClicked.length > 0 ? instanceClicked[0].id.split("_")[1] : "";
         if (entry.enrolled && !entry.enrolledToCourseInstance) {
@@ -679,13 +621,11 @@ const CalendarWidget = (props: any) => {
     }
   }
 
-  const DetailView = (props: {
-    entry: any;
-    handleClickOnSessions: (entry: any) => void;
-  }) => {
+  const DetailView = (props: { entry: any; handleClickOnSessions: (entry: any) => void }) => {
     const { entry } = props;
-    const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
-      useCardIcon(entry.course);
+    const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } = useCardIcon(
+      entry.course
+    );
     let imageUrl = entry.course.imageUrl;
     let previewImageClass = styles.loImage;
     let previewImageContainerClass = "";
@@ -714,10 +654,7 @@ const CalendarWidget = (props: any) => {
             <img
               className={previewImageClass}
               src={entry.imageUrl}
-              alt={GetTranslationReplaced(
-                "cw.aria.label.image.of.course",
-                entry.courseName
-              )}
+              alt={GetTranslationReplaced("cw.aria.label.image.of.course", entry.courseName)}
             />
           ) : (
             ""
@@ -726,11 +663,7 @@ const CalendarWidget = (props: any) => {
         <div className={styles.loDescriptionContainer}>
           <div className={styles.overflowEllipsis}>
             <span className={styles.loSessiontime}>
-              {GetFormattedSessionTimeForCalendar(
-                entry.dateStart,
-                entry.dateEnd,
-                locale
-              )}
+              {GetFormattedSessionTimeForCalendar(entry.dateStart, entry.dateEnd, locale)}
             </span>
             {entry.location ? (
               <>
@@ -793,14 +726,8 @@ const CalendarWidget = (props: any) => {
               >
                 <label className={styles.loCoursesType}>
                   {entry.courseType === "VC"
-                    ? TransformToUpperCase(
-                        GetTranslation("cw.lo.session.type.vc", true),
-                        locale
-                      )
-                    : TransformToUpperCase(
-                        GetTranslation("cw.lo.session.type.cr", true),
-                        locale
-                      )}
+                    ? TransformToUpperCase(GetTranslation("cw.lo.session.type.vc", true), locale)
+                    : TransformToUpperCase(GetTranslation("cw.lo.session.type.cr", true), locale)}
                 </label>
               </div>
             )}
@@ -810,10 +737,7 @@ const CalendarWidget = (props: any) => {
     );
   };
 
-  function generateDetailView(
-    entriesForDate: Array<Record<string, unknown>>,
-    day: number
-  ) {
+  function generateDetailView(entriesForDate: Array<Record<string, unknown>>, day: number) {
     const detailViewTemplate = [];
 
     if (!entriesForDate.length) {
@@ -823,10 +747,7 @@ const CalendarWidget = (props: any) => {
     entriesForDate.forEach((entry: any) => {
       const loDetailClass = ""; // need to check
       detailViewTemplate.push(
-        <DetailView
-          entry={entry}
-          handleClickOnSessions={handleClickOnSessions}
-        />
+        <DetailView entry={entry} handleClickOnSessions={handleClickOnSessions} />
       );
     });
     //Adds gradient
@@ -907,18 +828,13 @@ const CalendarWidget = (props: any) => {
     getData();
     const todaysDate = new Date().getDate();
     generateDetailView(
-      sessionsForTheCurrentMonth[todaysDate]
-        ? sessionsForTheCurrentMonth[todaysDate]
-        : [],
+      sessionsForTheCurrentMonth[todaysDate] ? sessionsForTheCurrentMonth[todaysDate] : [],
       todaysDate
     );
   }, [allCalenderSession?.length]);
 
   useEffect(() => {
-    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(
-      year,
-      month
-    );
+    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(year, month);
     if (singleCalendarView) {
       generateMonthFor(year, month);
     }
@@ -952,25 +868,21 @@ const CalendarWidget = (props: any) => {
       filteredSessions = allCalenderSession;
     }
     if (selectedCities.size !== 0) {
-      filteredSessions = filteredSessions.filter(
-        (session: PrimeUserCalendar) => {
-          return selectedCities.has(session?.room?.city);
-        }
-      );
+      filteredSessions = filteredSessions.filter((session: PrimeUserCalendar) => {
+        return selectedCities.has(session?.room?.city);
+      });
     }
     if (viewEnrolledSessionsOnly) {
-      filteredSessions = filteredSessions.filter(
-        (session: PrimeUserCalendar) => {
-          return session.enrolled && session.enrolledToCourseInstance;
-        }
-      );
+      filteredSessions = filteredSessions.filter((session: PrimeUserCalendar) => {
+        return session.enrolled && session.enrolledToCourseInstance;
+      });
     }
     setCpCalendarData(getFormatedSession(filteredSessions));
     handleFilterClick(CALENDAR_VIEWS.CALENDAR);
   };
 
   const viewEnrolledSessionChange = () => {
-    setViewEnrolledSessionsOnly((prevState) => !prevState); //change to not of prevState
+    setViewEnrolledSessionsOnly(prevState => !prevState); //change to not of prevState
   };
 
   const emptyCalendar = () => {
@@ -986,15 +898,9 @@ const CalendarWidget = (props: any) => {
       </div>
     );
   };
-  function renderCalendarView(
-    containerWidth: string,
-    calendarBodyExtraClass = ""
-  ) {
+  function renderCalendarView(containerWidth: string, calendarBodyExtraClass = "") {
     return (
-      <div
-        className={styles.calendarContainer}
-        style={{ width: containerWidth }}
-      >
+      <div className={styles.calendarContainer} style={{ width: containerWidth }}>
         <div
           id="id-calendar-header-title"
           data-automationid="id-calendar-header-title"
@@ -1040,11 +946,7 @@ const CalendarWidget = (props: any) => {
         <table className={styles.calendarBody} role="grid">
           <thead className={styles.weeksContainer}>
             {dayOfWeek.map((day, index) => (
-              <th
-                scope="col"
-                className={styles.calendarWeeks}
-                key={`${day}${index}`}
-              >
+              <th scope="col" className={styles.calendarWeeks} key={`${day}${index}`}>
                 {day}
               </th>
             ))}
@@ -1060,11 +962,7 @@ const CalendarWidget = (props: any) => {
             id="calendar-filter-sessions"
             data-automationid="calendar-filter-sessions"
           >
-            <span
-              className={`${styles.filterIcon} ${
-                isFilterApplied ? styles.dot : ""
-              }`}
-            >
+            <span className={`${styles.filterIcon} ${isFilterApplied ? styles.dot : ""}`}>
               {FILTER_ICON()}
             </span>
             {GetTranslation("cw.filter.session")}
@@ -1084,9 +982,7 @@ const CalendarWidget = (props: any) => {
         <div
           role="none"
           className={styles.srOnly}
-          aria-label={GetTranslation(
-            "cw.aria.label.instruction.to.enter.tooltip.detail.body"
-          )}
+          aria-label={GetTranslation("cw.aria.label.instruction.to.enter.tooltip.detail.body")}
         ></div>
         <div className={styles.calendarDetailHeader}>
           {isSingleCalender ? (
@@ -1129,9 +1025,7 @@ const CalendarWidget = (props: any) => {
         <div
           role="none"
           className={styles.srOnly}
-          aria-label={GetTranslation(
-            "cw.aria.label.instruction.to.leave.tooltip.detail.body"
-          )}
+          aria-label={GetTranslation("cw.aria.label.instruction.to.leave.tooltip.detail.body")}
         ></div>
       </div>
     );
@@ -1159,9 +1053,7 @@ const CalendarWidget = (props: any) => {
         <div
           role="none"
           className={styles.srOnly}
-          aria-label={GetTranslation(
-            "cw.aria.label.instruction.to.enter.tooltip.detail.body"
-          )}
+          aria-label={GetTranslation("cw.aria.label.instruction.to.enter.tooltip.detail.body")}
         ></div>
         <div className={styles.calendarDetailHeader}>
           <div className={styles.calendarDetailHeaderTitle}>
@@ -1192,7 +1084,7 @@ const CalendarWidget = (props: any) => {
                 {GetTranslation("cw.filter.trainingLocations")}
               </div>
               <div>
-                {locations.map((location) => (
+                {locations.map(location => (
                   <div className={styles.checkboxItem} key={location}>
                     <input
                       type="checkbox"
@@ -1201,11 +1093,7 @@ const CalendarWidget = (props: any) => {
                       onClick={() => toggleCitySelection(location)}
                       className={styles.filterCheckbox}
                     />
-                    <label
-                      className={styles.overflowEllipsis}
-                      title={location}
-                      htmlFor={location}
-                    >
+                    <label className={styles.overflowEllipsis} title={location} htmlFor={location}>
                       {location}
                     </label>
                   </div>
@@ -1232,9 +1120,7 @@ const CalendarWidget = (props: any) => {
         <div
           role="none"
           className={styles.srOnly}
-          aria-label={GetTranslation(
-            "cw.aria.label.instruction.to.leave.tooltip.detail.body"
-          )}
+          aria-label={GetTranslation("cw.aria.label.instruction.to.leave.tooltip.detail.body")}
         ></div>
       </div>
     );
@@ -1309,9 +1195,7 @@ const CalendarWidget = (props: any) => {
         >
           {calendarStr}
         </h2>
-        {isSingleCalender
-          ? renderSingleViewCalendar()
-          : renderDoubleViewCalendar()}
+        {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
       </div>
     </ALMErrorBoundary>
   );

@@ -75,12 +75,7 @@ const PrimeAnnouncementContainer: React.FC<{
 
   return (
     <Provider theme={defaultTheme}>
-      <DialogContainer
-        isDismissable
-        full
-        onDismiss={() => clickHandler()}
-        {...props}
-      >
+      <DialogContainer isDismissable full onDismiss={() => clickHandler()} {...props}>
         {isOpen && (
           <Dialog UNSAFE_className={styles.dialog}>
             <Content UNSAFE_className={styles.contentBody}>

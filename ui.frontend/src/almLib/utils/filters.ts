@@ -297,14 +297,8 @@ export interface FilterState {
   announcedGroups: FilterType;
 }
 
-export const updateFilterList = (
-  list: any,
-  filtersFromUrl: any,
-  type: string
-) => {
-  let filtersFromUrlTypeSplitArray = filtersFromUrl[type]
-    ? filtersFromUrl[type].split(",")
-    : [];
+export const updateFilterList = (list: any, filtersFromUrl: any, type: string) => {
+  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(",") : [];
 
   list?.forEach((item: any) => {
     if (filtersFromUrlTypeSplitArray?.includes(item.value)) {
@@ -314,14 +308,8 @@ export const updateFilterList = (
   return list || [];
 };
 
-export const updatePriceRangeFilterList = (
-  list: any,
-  filtersFromUrl: any,
-  type: string
-) => {
-  let filtersFromUrlTypeSplitArray = filtersFromUrl[type]
-    ? filtersFromUrl[type].split("-")
-    : [];
+export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type: string) => {
+  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split("-") : [];
 
   if (list.length && filtersFromUrlTypeSplitArray.length) {
     list[0].value = filtersFromUrlTypeSplitArray[0];
@@ -418,10 +406,7 @@ function isAnyItemSelected(items: any) {
   return items?.list?.some((item: { checked: boolean }) => item.checked);
 }
 
-export const canResetLevelsFilter = (
-  prlCriteria: PRLCriteria,
-  filterState: any
-): boolean => {
+export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any): boolean => {
   const { products, roles } = filterState;
 
   const isAnyProductSelected = isAnyItemSelected(products);

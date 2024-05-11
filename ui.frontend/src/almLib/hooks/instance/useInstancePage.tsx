@@ -26,10 +26,7 @@ import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 const DEFAULT_INCLUDE_LO_OVERVIEW =
   "enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance";
 
-export const useInstancePage = (
-  trainingId: string,
-  params: QueryParams = {}
-) => {
+export const useInstancePage = (trainingId: string, params: QueryParams = {}) => {
   const { locale } = useIntl();
   const [currentState, setCurrentState] = useState({
     training: {} as PrimeLearningObject,
@@ -44,10 +41,7 @@ export const useInstancePage = (
         queryParam["include"] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
         queryParam["useCache"] = true;
         queryParam["filter.ignoreEnhancedLP"] = false;
-        const response = await APIServiceInstance.getTraining(
-          trainingId,
-          queryParam
-        );
+        const response = await APIServiceInstance.getTraining(trainingId, queryParam);
         if (response) {
           setCurrentState({
             training: response,
@@ -82,9 +76,9 @@ export const useInstancePage = (
     const instances = training.instances;
     return instances?.length
       ? instances?.filter(
-          (instance) =>
-            ((instance.state === "Active" &&
-            checkIfCompletionDeadlineNotPassed(instance)) || (instance.enrollment ))
+          instance =>
+            (instance.state === "Active" && checkIfCompletionDeadlineNotPassed(instance)) ||
+            instance.enrollment
         )
       : [];
   }, [training.instances]);
@@ -99,12 +93,12 @@ export const useInstancePage = (
   );
 
   const getSummary = async (trainingInstance: PrimeLearningObjectInstance) => {
-    
     return await APIServiceInstance.getTrainingInstanceSummary(
       trainingInstance.learningObject.id,
       trainingInstance.id
-    ).then(response => response?.loInstanceSummary)
-    .catch(error => console.log(error));
+    )
+      .then(response => response?.loInstanceSummary)
+      .catch(error => console.log(error));
   };
 
   return {
@@ -121,6 +115,6 @@ export const useInstancePage = (
     activeInstances,
     selectInstanceHandler,
     errorCode,
-    getSummary
+    getSummary,
   };
 };

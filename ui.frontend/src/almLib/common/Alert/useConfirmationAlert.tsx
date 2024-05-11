@@ -17,7 +17,7 @@ const useConfirmationAlert = (): [
     secondaryActionLabel?: String,
     onPrimaryAction?: Function,
     onSecondaryAction?: Function
-  ) => void
+  ) => void,
 ] => {
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
 
@@ -42,7 +42,7 @@ const useConfirmationAlert = (): [
     setShowConfirmation(value);
     let backgroundEvent = new Event(value ? "almDisableBackground" : "almEnableBackground");
     document.dispatchEvent(backgroundEvent);
-  }
+  };
 
   const onPrimaryActionHandler = () => {
     handleShowConfirmation(false);

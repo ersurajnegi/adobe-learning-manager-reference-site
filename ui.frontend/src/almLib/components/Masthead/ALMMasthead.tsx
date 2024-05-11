@@ -131,9 +131,7 @@ const ALMMasthead = (props: any) => {
     mastHeads.forEach((mastHead, index) => {
       const contentType = mastHead.contentType;
       const value = `${contentType}-${index}`;
-      contentType === VIDEO
-        ? newVideoMap.set(index, value)
-        : newImageMap.set(index, value);
+      contentType === VIDEO ? newVideoMap.set(index, value) : newImageMap.set(index, value);
     });
     if (mastHeads.length === 0) {
       mastHeads.push(defaultMastHead);
@@ -152,17 +150,14 @@ const ALMMasthead = (props: any) => {
   };
 
   const getMastHeads = async () => {
-    setMastHeadDimensions(
-      getMastHeadDimensions(mastHeads?.length ? "medium" : "moderate")
-    );
+    setMastHeadDimensions(getMastHeadDimensions(mastHeads?.length ? "medium" : "moderate"));
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
       let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;
-      let mastHeadContent: PrimeMastHeadContentData =
-        getPreferredLocalizedMetadata(
-          mastHead.contentMetaData,
-          locale
-        ) as PrimeMastHeadContentData;
+      let mastHeadContent: PrimeMastHeadContentData = getPreferredLocalizedMetadata(
+        mastHead.contentMetaData,
+        locale
+      ) as PrimeMastHeadContentData;
       mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
       mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
@@ -170,9 +165,7 @@ const ALMMasthead = (props: any) => {
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
     const mastHeadsRes = await getMastHeadArray();
-    const mastHeadsData = mastHeadDataArray.length
-      ? mastHeadDataArray
-      : mastHeadsRes;
+    const mastHeadsData = mastHeadDataArray.length ? mastHeadDataArray : mastHeadsRes;
     if (mastHeadsData.length) {
       setMastHeadsArray(mastHeadsData);
       setMastHeadInitialized(true);
@@ -209,11 +202,7 @@ const ALMMasthead = (props: any) => {
     return getElement("#continue");
   };
 
-  const addOrRemoveFocusOnDot = (
-    identifier: string,
-    removeFocus?: boolean,
-    highLight = false
-  ) => {
+  const addOrRemoveFocusOnDot = (identifier: string, removeFocus?: boolean, highLight = false) => {
     const element = getElement(identifier);
 
     const classSelected = styles.primeMastheadSelectedDot;
@@ -246,11 +235,7 @@ const ALMMasthead = (props: any) => {
     }
   };
 
-  const updateUI = (
-    currIndex: number,
-    nextIndex: number,
-    highLight: boolean
-  ) => {
+  const updateUI = (currIndex: number, nextIndex: number, highLight: boolean) => {
     const numElements = getNumElements();
     const continueButton = getContinueButton();
     leftArrowDisabled = nextIndex === 0 ? true : false;
@@ -297,8 +282,8 @@ const ALMMasthead = (props: any) => {
         index !== undefined
           ? -index * 100
           : translate === (numElements - 1) * -100
-          ? 0
-          : translate - 100;
+            ? 0
+            : translate - 100;
     }
     const nextIndex = -translate / 100;
     updateUI(currIndex, nextIndex, highLight);
@@ -310,11 +295,7 @@ const ALMMasthead = (props: any) => {
     }
   };
 
-  const videoPlayer = (
-    id: string,
-    resetInterval: any,
-    shouldResetInterval = false
-  ) => {
+  const videoPlayer = (id: string, resetInterval: any, shouldResetInterval = false) => {
     const player = GetPrimeWindow().videojs(id);
     if (player.error()) {
       console.log(player.error());
@@ -462,19 +443,16 @@ const ALMMasthead = (props: any) => {
     const slides = slidesRef.current;
     const focusEventsList = ["mouseenter", "focusin", "activate"];
     const focusoutEventList = ["focusout", "mouseleave", "onblur"];
-    focusEventsList.forEach((event) => {
+    focusEventsList.forEach(event => {
       slides?.addEventListener(event, clear, true);
     });
-    focusoutEventList.forEach((event) => {
+    focusoutEventList.forEach(event => {
       slides?.addEventListener(event, resetInterval, true);
     });
 
     slides?.addEventListener("keyup", (e: any) => {
       const activeElement = getActiveElement();
-      if (
-        (activeElement && activeElement == primeDots) ||
-        primeDots?.contains(activeElement)
-      ) {
+      if ((activeElement && activeElement == primeDots) || primeDots?.contains(activeElement)) {
         let direction = "";
         const key = e.which || e.keyCode || 0;
         if (key === 39) {
@@ -553,32 +531,20 @@ const ALMMasthead = (props: any) => {
             autoPlay={true}
             aria-hidden="true"
           >
-            {mastHead.contentSources?.map(
-              (contentSource: any, index: number) => {
-                const urlStr = contentSource["src"];
-                if (urlStr && isValidHttpsUrl(urlStr)) {
-                  return (
-                    <source
-                      key={index}
-                      src={urlStr}
-                      type={contentSource["type"]}
-                    />
-                  );
-                }
-                return null; // Return null for the case where no <source> element is rendered
+            {mastHead.contentSources?.map((contentSource: any, index: number) => {
+              const urlStr = contentSource["src"];
+              if (urlStr && isValidHttpsUrl(urlStr)) {
+                return <source key={index} src={urlStr} type={contentSource["type"]} />;
               }
-            )}
+              return null; // Return null for the case where no <source> element is rendered
+            })}
           </video>
         </div>
       </li>
     );
   };
 
-  const getMastHeadImage = (
-    imageName: string,
-    contentUrl: string,
-    id: string
-  ) => {
+  const getMastHeadImage = (imageName: string, contentUrl: string, id: string) => {
     return (
       <li aria-roledescription="slide" key={id}>
         <div className={styles.primeMastheadMedia} aria-hidden="true">
@@ -601,12 +567,10 @@ const ALMMasthead = (props: any) => {
 
   const renderArrowButton = (direction: DIRECTION): JSX.Element => {
     const id = direction === LEFT ? "rotateLeft" : "rotateRight";
-    const disabled =
-      direction === LEFT ? leftArrowDisabled : rightArrowDisabled;
+    const disabled = direction === LEFT ? leftArrowDisabled : rightArrowDisabled;
     const tabIndex = disabled ? -1 : 0;
     const onClick = () => swipe(direction === LEFT ? RIGHT : LEFT);
-    const ariaLabelId =
-      direction === LEFT ? "alm.text.previousSlide" : "alm.text.nextSlide";
+    const ariaLabelId = direction === LEFT ? "alm.text.previousSlide" : "alm.text.nextSlide";
     const icon = direction === LEFT ? <ChevronLeft /> : <ChevronRight />;
 
     return (
@@ -614,11 +578,7 @@ const ALMMasthead = (props: any) => {
         id={id}
         disabled={disabled}
         tabIndex={tabIndex}
-        className={
-          disabled
-            ? styles.primeMastheadNavIconDisabled
-            : styles.primeMastheadIcon
-        }
+        className={disabled ? styles.primeMastheadNavIconDisabled : styles.primeMastheadIcon}
         aria-label={formatMessage({
           id: ariaLabelId,
         })}
@@ -680,10 +640,7 @@ const ALMMasthead = (props: any) => {
                   if (mastHead.contentType === IMAGE) {
                     const contentUrlSplitted = contentUrl?.split("/") || [];
                     if (contentUrlSplitted.length > 0) {
-                      imageName =
-                        contentUrlSplitted[contentUrlSplitted.length - 1].split(
-                          "?"
-                        )[0];
+                      imageName = contentUrlSplitted[contentUrlSplitted.length - 1].split("?")[0];
                     }
                     return getMastHeadImage(imageName, contentUrl, id);
                   }

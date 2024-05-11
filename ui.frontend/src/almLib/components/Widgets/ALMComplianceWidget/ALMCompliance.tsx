@@ -43,12 +43,7 @@ import {
   COMPLIANCE_UPCOMING_ICON,
 } from "../../../utils/inline_svg";
 import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
-import {
-  CERTIFICATION,
-  COURSE,
-  JOBAID,
-  LEARNING_PROGRAM,
-} from "../../../utils/constants";
+import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/constants";
 import {
   GetCertPageLink,
   GetCourseInstancePreviewPageLink,
@@ -87,27 +82,19 @@ const ALMCompliance: React.FC<{
   // compliance widget support 2 views
 
   const lastFocusedElement = useRef<HTMLElement | null>(null);
-  const [expandedSlice, setExpandedSlice] = useState<SVGPathElement | null>(
-    null
-  );
+  const [expandedSlice, setExpandedSlice] = useState<SVGPathElement | null>(null);
 
   const isDonutClickEventBound = useRef(false);
 
-  const [singleComplianceView, setSingleComplianceView] = useState(
-    COMPLIANCE_VIEWS.COMPLIANCE
-  );
-  const [doubleComplianceView, setDoubleComplianceView] = useState(
-    COMPLIANCE_VIEWS.COMPLIANCE
-  );
+  const [singleComplianceView, setSingleComplianceView] = useState(COMPLIANCE_VIEWS.COMPLIANCE);
+  const [doubleComplianceView, setDoubleComplianceView] = useState(COMPLIANCE_VIEWS.COMPLIANCE);
 
   function isSingleCompliance() {
     return noOfCards === 1;
   }
 
   //Compliance detial view template
-  const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>(
-    []
-  );
+  const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
   const totalWidgetWidth = isSingleCompliance()
     ? CARD_WIDTH_EXCLUDING_PADDING
     : DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
@@ -185,8 +172,7 @@ const ALMCompliance: React.FC<{
   }
 
   function moveFocusToDetailViewFirstItem() {
-    const firstElementOfEnrollmentList: any =
-      getAllNavigationLinksElement()?.[0];
+    const firstElementOfEnrollmentList: any = getAllNavigationLinksElement()?.[0];
     if (firstElementOfEnrollmentList) {
       firstElementOfEnrollmentList.focus();
     }
@@ -217,10 +203,7 @@ const ALMCompliance: React.FC<{
     const allCourseLinks = getAllNavigationLinksElement();
 
     // When pressed back button in concise view
-    if (
-      event.key === "Enter" &&
-      getActiveElement()?.classList[0] === "loLink"
-    ) {
+    if (event.key === "Enter" && getActiveElement()?.classList[0] === "loLink") {
       const interval = setInterval(() => {
         if (lastFocusedElement.current) {
           const lastFocusedDiv = querySelector(
@@ -286,21 +269,14 @@ const ALMCompliance: React.FC<{
     );
   };
 
-  function sortOverdueList(
-    enrollmentList: PrimeLearningObjectInstanceEnrollment[]
-  ) {
+  function sortOverdueList(enrollmentList: PrimeLearningObjectInstanceEnrollment[]) {
     const currentDate = new Date();
-    const pastDates = enrollmentList.filter(
-      (enrollment: PrimeLearningObjectInstanceEnrollment) => {
-        const completionDeadline = new Date(enrollment.completionDeadline);
-        return completionDeadline < currentDate;
-      }
-    );
+    const pastDates = enrollmentList.filter((enrollment: PrimeLearningObjectInstanceEnrollment) => {
+      const completionDeadline = new Date(enrollment.completionDeadline);
+      return completionDeadline < currentDate;
+    });
     const sortedPastDates = pastDates.sort(
-      (
-        a: PrimeLearningObjectInstanceEnrollment,
-        b: PrimeLearningObjectInstanceEnrollment
-      ) => {
+      (a: PrimeLearningObjectInstanceEnrollment, b: PrimeLearningObjectInstanceEnrollment) => {
         const dateA = new Date(a.completionDeadline);
         const dateB = new Date(b.completionDeadline);
         return dateB.getTime() - dateA.getTime();
@@ -316,9 +292,7 @@ const ALMCompliance: React.FC<{
     return [...sortedPastDates, ...futureDates];
   }
 
-  function handleClickOnSessions(
-    enrollment: PrimeLearningObjectInstanceEnrollment
-  ) {
+  function handleClickOnSessions(enrollment: PrimeLearningObjectInstanceEnrollment) {
     if (!widget?.attributes!.disableLinks) {
       getALMObject().navigateFromComplianceWidget(enrollment);
     }
@@ -334,174 +308,142 @@ const ALMCompliance: React.FC<{
     let enrollemntsList: PrimeLearningObjectInstanceEnrollment[];
 
     if (cpCatagorySelected.current == ALL_DEADLINES) {
-      enrollemntsList =
-        allEnrollmentsData.enrollmentList.learningObjectInstanceEnrollmentList;
+      enrollemntsList = allEnrollmentsData.enrollmentList.learningObjectInstanceEnrollmentList;
     } else {
       const category = getSelectedCategoryData(cpCatagorySelected.current);
-      enrollemntsList =
-        category.enrollmentList.learningObjectInstanceEnrollmentList;
+      enrollemntsList = category.enrollmentList.learningObjectInstanceEnrollmentList;
     }
 
     if (!enrollemntsList || enrollemntsList.length == 0) {
-      detailViewTemplate.push(
-        emptyCompliance(GetTranslation("cpw.empty.detail.message"))
-      );
+      detailViewTemplate.push(emptyCompliance(GetTranslation("cpw.empty.detail.message")));
     }
 
-    if (
-      cpCatagorySelected.current == ALL_DEADLINES ||
-      cpCatagorySelected.current == OVERDUE
-    ) {
+    if (cpCatagorySelected.current == ALL_DEADLINES || cpCatagorySelected.current == OVERDUE) {
       enrollemntsList = sortOverdueList(enrollemntsList);
     }
 
-    enrollemntsList?.forEach(
-      (enrollment: PrimeLearningObjectInstanceEnrollment, index: number) => {
-        let imageUrl = enrollment.learningObject.imageUrl;
-        let previewImageClass = styles.loImageImg;
-        let previewImageContainerClass = "";
-        const enrollmentSourceString = `${GetTranslation(
-          `cpw.loType.${enrollment.learningObject.loType}`,
-          true
-        )} : ${GetTranslation(
-          `cpw.training.${enrollment.enrollmentSource}`,
-          true
-        )}`;
+    enrollemntsList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment, index: number) => {
+      let imageUrl = enrollment.learningObject.imageUrl;
+      let previewImageClass = styles.loImageImg;
+      let previewImageContainerClass = "";
+      const enrollmentSourceString = `${GetTranslation(
+        `cpw.loType.${enrollment.learningObject.loType}`,
+        true
+      )} : ${GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}`;
 
-        const deadlineCategory = getDeadlineCategory(
-          enrollment.completionDeadline
-        );
-        const iconSvg =
-          deadlineCategory == OVERDUE
-            ? COMPLIANCE_OVERDUE_ICON()
-            : deadlineCategory == UPCOMING
+      const deadlineCategory = getDeadlineCategory(enrollment.completionDeadline);
+      const iconSvg =
+        deadlineCategory == OVERDUE
+          ? COMPLIANCE_OVERDUE_ICON()
+          : deadlineCategory == UPCOMING
             ? COMPLIANCE_UPCOMING_ICON()
             : COMPLIANCE_ONTRACK_ICON();
 
-        if (!imageUrl) {
-          imageUrl = GetTileImageFromId(enrollment.learningObject.id);
-          previewImageClass = styles.loDefaultImg;
-          previewImageContainerClass = "loDefaultImgContainer";
-        }
-        detailViewTemplate.push(
-          <li
-            className={styles.loDetail}
-            role="listitem"
-            key={`enrollment-${index}`}
-            data-automationid={`enrollment-${index}`}
+      if (!imageUrl) {
+        imageUrl = GetTileImageFromId(enrollment.learningObject.id);
+        previewImageClass = styles.loDefaultImg;
+        previewImageContainerClass = "loDefaultImgContainer";
+      }
+      detailViewTemplate.push(
+        <li
+          className={styles.loDetail}
+          role="listitem"
+          key={`enrollment-${index}`}
+          data-automationid={`enrollment-${index}`}
+        >
+          <span
+            className={`${styles.loImageContainer} ${styles[previewImageContainerClass]}`}
+            style={{
+              backgroundColor: GetTileColor(enrollment.learningObject.id),
+            }}
           >
-            <span
-              className={`${styles.loImageContainer} ${styles[previewImageContainerClass]}`}
-              style={{
-                backgroundColor: GetTileColor(enrollment.learningObject.id),
-              }}
-            >
-              {imageUrl ? (
-                <img
-                  className={previewImageClass}
-                  src={imageUrl}
-                  alt={GetTranslationReplaced(
-                    "cw.aria.label.image.of.course",
-                    enrollment.learningObject.localizedMetadata[0].name
-                  )}
-                />
-              ) : (
-                ""
-              )}
-            </span>
-            <span className={styles.loDescriptionContainer}>
-              <span className={styles.courseDetails}>
-                <h3
-                  className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
-                  data-automationid={
-                    enrollment.learningObject.localizedMetadata[0].name
+            {imageUrl ? (
+              <img
+                className={previewImageClass}
+                src={imageUrl}
+                alt={GetTranslationReplaced(
+                  "cw.aria.label.image.of.course",
+                  enrollment.learningObject.localizedMetadata[0].name
+                )}
+              />
+            ) : (
+              ""
+            )}
+          </span>
+          <span className={styles.loDescriptionContainer}>
+            <span className={styles.courseDetails}>
+              <h3
+                className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
+                data-automationid={enrollment.learningObject.localizedMetadata[0].name}
+                onClick={() => handleClickOnSessions(enrollment)}
+                onKeyDown={(event: any) => {
+                  if (event.key === "Enter") {
+                    handleClickOnSessions(enrollment);
                   }
-                  onClick={() => handleClickOnSessions(enrollment)}
-                  onKeyDown={(event: any) => {
-                    if (event.key === "Enter") {
-                      handleClickOnSessions(enrollment);
-                    }
-                  }}
-                  title={enrollment.learningObject.localizedMetadata[0].name}
-                  role="button"
-                >
-                  {enrollment.learningObject.localizedMetadata[0].name}
-                </h3>
-              </span>
+                }}
+                title={enrollment.learningObject.localizedMetadata[0].name}
+                role="button"
+              >
+                {enrollment.learningObject.localizedMetadata[0].name}
+              </h3>
+            </span>
 
+            <span
+              className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
+              data-automationid={`enrollment-source-${index.toString()}`}
+            >
               <span
-                className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
+                className="enrollmentSource"
+                title={enrollmentSourceString}
                 data-automationid={`enrollment-source-${index.toString()}`}
               >
-                <span
-                  className="enrollmentSource"
-                  title={enrollmentSourceString}
-                  data-automationid={`enrollment-source-${index.toString()}`}
-                >
-                  {GetTranslation(
-                    `cpw.loType.${enrollment.learningObject.loType}`,
-                    true
-                  )}{" "}
-                  &middot;{" "}
-                  {GetTranslation(
-                    `cpw.training.${enrollment.enrollmentSource}`,
-                    true
-                  )}
-                </span>
-              </span>
-
-              <span
-                className={`${styles.courseDetails} ${styles.dueDateContainer}`}
-                data-automationid={`dueDate-container-${index.toString()}`}
-              >
-                <span className={styles.enrollmentDueDate}>
-                  {GetTranslationsReplaced(
-                    "cpw.due.text",
-                    {
-                      date: GetFormattedDateForCompliance(
-                        enrollment.completionDeadline,
-                        locale
-                      ),
-                    },
-                    false
-                  )}
-                </span>
-                <span className={styles.deadlineIcon}>{iconSvg}</span>
-              </span>
-
-              <span
-                className={`${styles.courseDetails} ${styles.progressBarContainer}`}
-                data-automationid={`progress-bar-container-${index.toString()}`}
-              >
-                {renderProgressBar(enrollment)}
+                {GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot;{" "}
+                {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}
               </span>
             </span>
-          </li>
-        );
-      }
-    );
+
+            <span
+              className={`${styles.courseDetails} ${styles.dueDateContainer}`}
+              data-automationid={`dueDate-container-${index.toString()}`}
+            >
+              <span className={styles.enrollmentDueDate}>
+                {GetTranslationsReplaced(
+                  "cpw.due.text",
+                  {
+                    date: GetFormattedDateForCompliance(enrollment.completionDeadline, locale),
+                  },
+                  false
+                )}
+              </span>
+              <span className={styles.deadlineIcon}>{iconSvg}</span>
+            </span>
+
+            <span
+              className={`${styles.courseDetails} ${styles.progressBarContainer}`}
+              data-automationid={`progress-bar-container-${index.toString()}`}
+            >
+              {renderProgressBar(enrollment)}
+            </span>
+          </span>
+        </li>
+      );
+    });
 
     setDetailViewTemplate(detailViewTemplate);
   }
 
-  const renderProgressBar = (
-    enrollment: PrimeLearningObjectInstanceEnrollment
-  ) => {
+  const renderProgressBar = (enrollment: PrimeLearningObjectInstanceEnrollment) => {
     return (
       <div
         className={styles.progressBar}
         data-automationid="cpw-progress-bar"
         aria-label={GetTranslationReplaced(
           "progessPercent",
-          enrollment.progressPercent
-            ? enrollment.progressPercent.toString()
-            : "0"
+          enrollment.progressPercent ? enrollment.progressPercent.toString() : "0"
         )}
         title={GetTranslationReplaced(
           "progessPercent",
-          enrollment.progressPercent
-            ? enrollment.progressPercent.toString()
-            : "0"
+          enrollment.progressPercent ? enrollment.progressPercent.toString() : "0"
         )}
       >
         <div
@@ -606,13 +548,8 @@ const ALMCompliance: React.FC<{
     );
 
     return (
-      <div
-        className={styles.moreEnrollments}
-        data-automationid="view-more-enrollments"
-      >
-        <div className={styles.moreEnrollmentsIcon}>
-          {COMPLIANCE_MORE_ENROLLMENTS()}
-        </div>
+      <div className={styles.moreEnrollments} data-automationid="view-more-enrollments">
+        <div className={styles.moreEnrollmentsIcon}>{COMPLIANCE_MORE_ENROLLMENTS()}</div>
         <div
           className={styles.moreEnrollmentsText}
           data-automationid="compliance-more-enrollments-text"
@@ -658,7 +595,7 @@ const ALMCompliance: React.FC<{
     const OUTER_RADIUS = 60; // Outer radius for the slice
     const INNER_RADIUS = 42; // Inner radius for the slice
 
-    data.forEach((slice) => {
+    data.forEach(slice => {
       if (slice.count === 0) {
         slice.donutStyles.pathData = "";
         return;
@@ -699,11 +636,10 @@ const ALMCompliance: React.FC<{
         midAngle < 30 || midAngle > 330 || (midAngle < 210 && midAngle > 150)
           ? 40
           : annotationLength > 8
-          ? 18 - annotationLength
-          : 20;
+            ? 18 - annotationLength
+            : 20;
 
-      const isOverlapping =
-        previousTextY && Math.abs(midAngle - previousTextY) <= MAX_TEXT_SPACING;
+      const isOverlapping = previousTextY && Math.abs(midAngle - previousTextY) <= MAX_TEXT_SPACING;
 
       // Annotation Positions
       if (isOverlapping) {
@@ -742,10 +678,7 @@ const ALMCompliance: React.FC<{
           overdueSlice.donutStyles.slantingLineStart = slantingLineStart;
           overdueSlice.donutStyles.slantingLineEnd = slantingLineEnd;
           overdueSlice.donutStyles.annotationPosition = {
-            x:
-              overdueSlice.donutStyles.slantingLineEnd.x -
-              increasedLength -
-              TEXT_X_OFFSET,
+            x: overdueSlice.donutStyles.slantingLineEnd.x - increasedLength - TEXT_X_OFFSET,
             y: overdueSlice.donutStyles.slantingLineEnd.y + TEXT_Y_OFFSET,
           };
 
@@ -766,9 +699,7 @@ const ALMCompliance: React.FC<{
           x: isLeftSlice ? lineStart.x - lineLength : lineStart.x + lineLength,
           y: lineStart.y,
         };
-        textX = isLeftSlice
-          ? lineEnd.x - TEXT_X_OFFSET
-          : lineEnd.x + TEXT_X_OFFSET;
+        textX = isLeftSlice ? lineEnd.x - TEXT_X_OFFSET : lineEnd.x + TEXT_X_OFFSET;
       }
 
       const textY = lineEnd.y + TEXT_Y_OFFSET;
@@ -790,9 +721,8 @@ const ALMCompliance: React.FC<{
 
   const renderedSVG = useMemo(() => {
     const hasEmptyEnrollmentList = Object.values(complianceData).some(
-      (data) =>
-        data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 &&
-        data.count > 0
+      data =>
+        data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 && data.count > 0
     );
     if (!hasEmptyEnrollmentList) {
       return renderComplianceDonut();
@@ -802,9 +732,7 @@ const ALMCompliance: React.FC<{
   function renderComplianceDonut() {
     const complianceDataObject = Object.values(complianceData);
 
-    const emptyComplianceState = complianceDataObject.every(
-      (data) => data.count == 0
-    );
+    const emptyComplianceState = complianceDataObject.every(data => data.count == 0);
 
     return (
       <svg
@@ -819,7 +747,7 @@ const ALMCompliance: React.FC<{
           {emptyComplianceState ? (
             <path className={styles.emptyDonut} d={fullDonutSvgPath}></path>
           ) : (
-            complianceDataObject.map((data) => {
+            complianceDataObject.map(data => {
               return data.count > 0 ? (
                 <g
                   key={data.name}
@@ -847,12 +775,7 @@ const ALMCompliance: React.FC<{
                       r="3.5"
                       fill={data.donutStyles.color}
                     />
-                    <text
-                      fontSize="10"
-                      textAnchor={
-                        data.donutStyles.isLeftSlice ? "end" : "start"
-                      }
-                    >
+                    <text fontSize="10" textAnchor={data.donutStyles.isLeftSlice ? "end" : "start"}>
                       <tspan
                         x={data.donutStyles.annotationPosition.x}
                         y={data.donutStyles.annotationPosition.y}
@@ -866,10 +789,7 @@ const ALMCompliance: React.FC<{
                         y={data.donutStyles.annotationPosition.y}
                         dy="1em"
                       >
-                        {GetTranslation(
-                          `cpw.donut.${data.name.toLowerCase()}`,
-                          true
-                        )}
+                        {GetTranslation(`cpw.donut.${data.name.toLowerCase()}`, true)}
                       </tspan>
                     </text>
                   </g>
@@ -910,8 +830,7 @@ const ALMCompliance: React.FC<{
   function renderComplianceView(containerWidth: number) {
     const complianceDataArray = Object.values(complianceData);
     const hasPathData =
-      complianceDataArray.filter((slice) => slice.donutStyles.pathData === "")
-        .length === 0;
+      complianceDataArray.filter(slice => slice.donutStyles.pathData === "").length === 0;
 
     if (!hasPathData) {
       addDonutSvgPath();
@@ -946,10 +865,7 @@ const ALMCompliance: React.FC<{
               {renderedSVG}
             </div>
 
-            <div
-              className={styles.categoryButtons}
-              data-automationid="compliance-buttons"
-            >
+            <div className={styles.categoryButtons} data-automationid="compliance-buttons">
               <button
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
                 data-automationid={`${ALL_DEADLINES}-button`}
@@ -1047,12 +963,9 @@ const ALMCompliance: React.FC<{
         ? GetTranslationsReplaced(`cpw.more.enrollments.count.message`, {
             count: enrollmentCount,
           })
-        : GetTranslationsReplaced(
-            `cpw.${cpCatagorySelected.current.toLowerCase()}.message`,
-            {
-              count: enrollmentCount,
-            }
-          );
+        : GetTranslationsReplaced(`cpw.${cpCatagorySelected.current.toLowerCase()}.message`, {
+            count: enrollmentCount,
+          });
 
     const contentWidth = containerWidth - 6 - 16; // 6px and 16px for right and left padding
 
@@ -1062,10 +975,7 @@ const ALMCompliance: React.FC<{
         style={{ height: `${CARD_HEIGHT}px` }}
         data-automationid="enrollments-detail-card"
       >
-        <div
-          className={styles.detailHeader}
-          style={{ width: `${contentWidth}px` }}
-        >
+        <div className={styles.detailHeader} style={{ width: `${contentWidth}px` }}>
           {isSingleCompliance() ? (
             <button
               className={`${styles.loLink} trainingLink loLink`}
@@ -1129,10 +1039,7 @@ const ALMCompliance: React.FC<{
         viewToRender = (
           <>
             {renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING)}
-            <Divider
-              orientation="vertical"
-              UNSAFE_className={styles.cardsDivider}
-            ></Divider>
+            <Divider orientation="vertical" UNSAFE_className={styles.cardsDivider}></Divider>
             {renderSessionsListView(DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW)}
           </>
         );
@@ -1169,9 +1076,7 @@ const ALMCompliance: React.FC<{
         >
           {widgetTitle}
         </h2>
-        {isSingleCompliance()
-          ? renderSingleViewCompliance()
-          : renderDoubleViewCompliance()}
+        {isSingleCompliance() ? renderSingleViewCompliance() : renderDoubleViewCompliance()}
       </div>
     </ALMErrorBoundary>
   );

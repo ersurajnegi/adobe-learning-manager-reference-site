@@ -30,18 +30,12 @@ const BadgeList = (props: any) => {
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage(
-                        { id: "alm.badge.downloadNumPdf" },
-                        { downloadNum }
-                      )
+                    ? formatMessage({ id: "alm.badge.downloadNumPdf" }, { downloadNum })
                     : formatMessage({ id: "alm.badge.downloadAllPdf" })
                 }
               >
                 {downloadNum
-                  ? formatMessage(
-                      { id: "alm.text.pdfNum" },
-                      { num: downloadNum }
-                    )
+                  ? formatMessage({ id: "alm.text.pdfNum" }, { num: downloadNum })
                   : formatMessage({ id: "alm.text.pdf" })}
               </a>
             </div>
@@ -52,18 +46,12 @@ const BadgeList = (props: any) => {
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage(
-                        { id: "alm.badge.downloadNumImg" },
-                        { downloadNum }
-                      )
+                    ? formatMessage({ id: "alm.badge.downloadNumImg" }, { downloadNum })
                     : formatMessage({ id: "alm.badge.downloadAllImg" })
                 }
               >
                 {downloadNum
-                  ? formatMessage(
-                      { id: "alm.text.badgeNum" },
-                      { num: downloadNum }
-                    )
+                  ? formatMessage({ id: "alm.text.badgeNum" }, { num: downloadNum })
                   : formatMessage({ id: "alm.text.badge" })}
               </a>
             </div>

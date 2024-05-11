@@ -17,23 +17,11 @@ import {
 } from "../../models";
 import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import {
-  GetTranslation,
-  getPreferredLocalizedMetadata,
-} from "../../utils/translationService";
+import { GetTranslation, getPreferredLocalizedMetadata } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
-import {
-  L1_QUALITATIVE,
-  LEARNING_PROGRAM,
-  LIKEABILITY,
-  SCALE_TEN,
-} from "../../utils/constants";
+import { L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
 import { useFeedback } from "../../hooks/feedback/useFeedback";
-import {
-  GetPrimeEmitEventLinks,
-  getALMUser,
-  getWidgetConfig,
-} from "../../utils/global";
+import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from "../../utils/global";
 import PrimeFeedbackForm from "./PrimeFeedbackForm";
 import CrossIcon from "../../assets/images/close_gray_normal.png";
 import { useNotifications } from "../../hooks";
@@ -50,28 +38,20 @@ const PrimeFeedbackDialog: React.FC<{
   const [showError, setShowError] = useState(false);
   const { locale } = useIntl();
   const isMobile = getWidgetConfig().isMobile;
-  const [enrolledInstance, setEnrolledInstance] =
-    useState<PrimeLearningObjectInstance>();
-  const [enrollment, setEnrollment] =
-    useState<PrimeLearningObjectInstanceEnrollment>();
+  const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
+  const [enrollment, setEnrollment] = useState<PrimeLearningObjectInstanceEnrollment>();
   const [state, setState] = useState({
     loName: "",
     questions: [] as PrimeFeedbackQuestion[],
     likeabilityQuestionValues: [] as string[],
     scaleTenQuestionValues: [] as number[],
   });
-  const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] =
-    useState(false);
-  const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] =
-    useState(false);
+  const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] = useState(false);
+  const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] = useState(false);
   const isLp = training.loType === LEARNING_PROGRAM;
   const feedbackSubmitTimer = 2000;
-  const isMandatoryAnswerErrorText = GetTranslation(
-    "text.mandatory.question.error"
-  );
-  const l1FeedbackSubmittedSuccessMessage = GetTranslation(
-    "succMsg.L1Feedback.submitted"
-  );
+  const isMandatoryAnswerErrorText = GetTranslation("text.mandatory.question.error");
+  const l1FeedbackSubmittedSuccessMessage = GetTranslation("succMsg.L1Feedback.submitted");
   const feedbackNotSubmittedErrorMessage = GetTranslation("errMsg.L1feedback");
   const connectedCallback = () => {
     const trainingEnrollment = training.enrollment;
@@ -81,8 +61,7 @@ const PrimeFeedbackDialog: React.FC<{
       : trainingEnrollment;
     setEnrolledInstance(enrolledInstance);
     setEnrollment(enrollment);
-    enrolledInstance &&
-      launchL1Feedback(training, enrolledInstance.l1FeedbackInfo);
+    enrolledInstance && launchL1Feedback(training, enrolledInstance.l1FeedbackInfo);
   };
 
   useEffect(() => {
@@ -90,8 +69,7 @@ const PrimeFeedbackDialog: React.FC<{
   }, [training]);
 
   const userNotificationBody = useMemo(() => {
-    const userNotificationData: PrimeUserNotification =
-      {} as PrimeUserNotification;
+    const userNotificationData: PrimeUserNotification = {} as PrimeUserNotification;
     userNotificationData.channel = userNotification.channel;
     userNotificationData.modelIds = userNotification.modelIds;
     userNotificationData.dateCreated = userNotification.dateCreated;
@@ -110,29 +88,20 @@ const PrimeFeedbackDialog: React.FC<{
     return requestBody;
   }, [userNotification]);
 
-  const launchL1Feedback = (
-    training: PrimeLearningObject,
-    l1FeedbackInfo: PrimeFeedbackInfo
-  ) => {
-    SendMessageToParent(
-      { type: PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED },
-      GetPrimeEmitEventLinks()
-    );
-    const localizedData = getPreferredLocalizedMetadata(
-      training.localizedMetadata,
-      locale
-    );
+  const launchL1Feedback = (training: PrimeLearningObject, l1FeedbackInfo: PrimeFeedbackInfo) => {
+    SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
+    const localizedData = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
     const scaleTenQuestions: number[] = [];
     const name = localizedData.name;
     const questions = l1FeedbackInfo.questions;
     const likeabilityQuestionValues =
       "text.strongly.disagree,text.disagree,text.ok,text.agree,text.strongly.agree"
         .split(",")
-        .map((item) => GetTranslation(item));
+        .map(item => GetTranslation(item));
     for (let i = 1; i <= 10; i++) {
       scaleTenQuestions.push(i);
     }
-    setState((prevState) => ({
+    setState(prevState => ({
       ...prevState,
       loName: name,
       questions: questions,
@@ -143,8 +112,7 @@ const PrimeFeedbackDialog: React.FC<{
 
   const updateNotificationFunction = async () => {
     const userId = await getUserId();
-    userId &&
-      updateNotification(userId, userNotification.id, userNotificationBody);
+    userId && updateNotification(userId, userNotification.id, userNotificationBody);
   };
 
   const getFeedbackSubmissionDetails = () => {
@@ -169,9 +137,7 @@ const PrimeFeedbackDialog: React.FC<{
 
       if (questionType === SCALE_TEN) {
         for (let i = 0; i < state.scaleTenQuestionValues.length; i++) {
-          const inputElement = document.getElementById(
-            `${questionId}-${i}`
-          ) as HTMLInputElement;
+          const inputElement = document.getElementById(`${questionId}-${i}`) as HTMLInputElement;
           if (inputElement && inputElement.checked) {
             answer = inputElement.value;
             score = parseInt(answer) * 10;
@@ -179,9 +145,7 @@ const PrimeFeedbackDialog: React.FC<{
         }
       } else if (questionType === LIKEABILITY) {
         for (let i = 0; i < state.likeabilityQuestionValues.length; i++) {
-          const inputElement = document.getElementById(
-            `${questionId}-${i}`
-          ) as HTMLInputElement;
+          const inputElement = document.getElementById(`${questionId}-${i}`) as HTMLInputElement;
           if (inputElement && inputElement.checked) {
             answer = inputElement.value;
           }
@@ -256,10 +220,7 @@ const PrimeFeedbackDialog: React.FC<{
   const getHeaderDetails = () => {
     return (
       <div className={styles.feedback_header}>
-        <h3
-          className={styles.feedback_feedbackHeader}
-          data-automationid="modal-heading"
-        >
+        <h3 className={styles.feedback_feedbackHeader} data-automationid="modal-heading">
           <button
             aria-label={GetTranslation("text.closeFeedbackModal")}
             className={styles.feedback_close}
@@ -274,10 +235,8 @@ const PrimeFeedbackDialog: React.FC<{
           </div>
           <div className={styles.feedback_smallMarginTop}>
             <div className={styles.feedback_subtleText}>
-              {isLp
-                ? GetTranslation("header.program", true)
-                : GetTranslation("text.course", true)}
-              :{state.loName}
+              {isLp ? GetTranslation("header.program", true) : GetTranslation("text.course", true)}:
+              {state.loName}
             </div>
           </div>
         </h3>

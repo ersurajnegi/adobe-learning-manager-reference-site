@@ -10,10 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { getALMConfig, getALMObject, redirectToLoginAndAbort } from "./global";
-export type QueryParams = Record<
-  string,
-  string | number | boolean | Array<any>
->;
+export type QueryParams = Record<string, string | number | boolean | Array<any>>;
 
 export interface IRestAdapterGetOptions {
   url: string;
@@ -69,19 +66,14 @@ export class RestAdapter {
           const location = new URL(options.url);
           const urlSearchParams = new URLSearchParams(location.search);
           urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
-          options.url =
-            options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
+          options.url = options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
           xhr.open(options.method, getUrl(options.url, options.params));
         } else if (getALMObject().getAccessToken()) {
           xhr.open(options.method, getUrl(options.url, options.params));
-          xhr.setRequestHeader(
-            "Authorization",
-            `oauth ${getALMObject().getAccessToken()}`
-          );
+          xhr.setRequestHeader("Authorization", `oauth ${getALMObject().getAccessToken()}`);
         }
       }
-      xhr.withCredentials =
-        options.withCredentials === undefined ? true : options.withCredentials;
+      xhr.withCredentials = options.withCredentials === undefined ? true : options.withCredentials;
 
       for (const header in options.headers) {
         xhr.setRequestHeader(header, options.headers[header]);
@@ -105,7 +97,7 @@ export class RestAdapter {
         });
       };
 
-      xhr.onreadystatechange = function() {
+      xhr.onreadystatechange = function () {
         if (this.readyState === XMLHttpRequest.DONE && this.status === 401) {
           redirectToLoginAndAbort(true);
           return;

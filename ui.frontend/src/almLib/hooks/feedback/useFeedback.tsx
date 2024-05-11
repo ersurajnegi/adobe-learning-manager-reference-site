@@ -20,20 +20,13 @@ export const useFeedback = (widget?: Widget) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const { GetNotificationsForUser } = useNotifications();
 
-  const getFilteredNotificationForFeedback = async (
-    notificationParams: QueryParams
-  ) => {
-    const notificationResponse = await GetNotificationsForUser(
-      notificationParams
-    );
+  const getFilteredNotificationForFeedback = async (notificationParams: QueryParams) => {
+    const notificationResponse = await GetNotificationsForUser(notificationParams);
     const parsedNotificationResponse = JsonApiParse(notificationResponse);
     return parsedNotificationResponse.userNotificationList;
   };
 
-  const fetchCurrentLo = async (
-    trainingId: string,
-    closeFeedbackPopUp: Function
-  ) => {
+  const fetchCurrentLo = async (trainingId: string, closeFeedbackPopUp: Function) => {
     const params: QueryParams = {};
     params["include"] =
       "subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo";
@@ -43,7 +36,7 @@ export const useFeedback = (widget?: Widget) => {
     const response = await RestAdapter.get({
       url: `${baseApiUrl}/learningObjects/${trainingId}`,
       params: params,
-    }).catch((e) => {
+    }).catch(e => {
       if (e.status == 400) {
         closeFeedbackPopUp();
       }

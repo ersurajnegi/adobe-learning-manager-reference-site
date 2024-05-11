@@ -128,17 +128,10 @@ const PrimeAuthorPage = (props: any) => {
   };
 
   const listHtml = trainings?.length ? (
-    <ul
-      className={
-        isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
-      }
-    >
+    <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
       {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
-          <PrimeTrainingList
-            training={training}
-            key={training.id}
-          ></PrimeTrainingList>
+          <PrimeTrainingList training={training} key={training.id}></PrimeTrainingList>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>
@@ -164,9 +157,7 @@ const PrimeAuthorPage = (props: any) => {
       )}
     </ul>
   ) : (
-    <p className={styles.noResults}>
-      {formatMessage({ id: "alm.catalog.no.result" })}
-    </p>
+    <p className={styles.noResults}>{formatMessage({ id: "alm.catalog.no.result" })}</p>
   );
   const getAuthorImage = () => {
     if (isAuthorExternal) {
@@ -209,20 +200,14 @@ const PrimeAuthorPage = (props: any) => {
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>
-          <div
-            className={styles.authorDetails}
-            data-automationid="author-details"
-          >
+          <div className={styles.authorDetails} data-automationid="author-details">
             {getAuthorImage()}
           </div>
           <div className={styles.about} data-automationid="trainings-note">
             <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span
-              className={styles.authorName}
-              data-automationid={getAuthorName()}
-            >
+            <span className={styles.authorName} data-automationid={getAuthorName()}>
               {getAuthorName()}
             </span>
           </div>
@@ -233,10 +218,7 @@ const PrimeAuthorPage = (props: any) => {
               className={styles.totalTrainingsDetails}
               data-automationid="total-trainings-by-author"
             >
-              {formatMessage(
-                { id: "alm.author.trainings" },
-                { x: totalTrainings }
-              )}
+              {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
             </div>
             <div className={styles.right}>
               <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>

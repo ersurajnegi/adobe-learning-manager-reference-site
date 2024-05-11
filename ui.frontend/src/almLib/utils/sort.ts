@@ -22,11 +22,7 @@ interface SortConfig {
 
 const sortConfigs: SortConfig = {
   default: {
-    options: [
-      SORT_A_TO_Z_PARAM,
-      SORT_Z_TO_A_PARAM,
-      SORT_RECENTLY_PUBLISHED_PARAM,
-    ],
+    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM],
     defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,
   },
   myLearning: {
@@ -86,10 +82,7 @@ export const allSortOptions = (GetTranslation: Function) => {
   ];
 };
 
-export const getAvailableSortOptions = (
-  account: PrimeAccount,
-  GetTranslation: Function
-) => {
+export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: Function) => {
   const queryParams = getQueryParamsFromUrl();
   const isPrlEnabled = account?.prlCriteria?.enabled;
 
@@ -124,7 +117,7 @@ export const getAvailableSortOptions = (
   const sortTypeFromURL = getQueryParamsFromUrl()?.sort;
   defaultOption = sortTypeFromURL ? sortTypeFromURL : defaultOption;
 
-  const availableSortOptions = allSortOptions(GetTranslation).filter((option) =>
+  const availableSortOptions = allSortOptions(GetTranslation).filter(option =>
     sortType.includes(option.id)
   );
 

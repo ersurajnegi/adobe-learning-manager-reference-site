@@ -24,20 +24,13 @@ class APIService {
     this.customHooks = null;
   }
 
-  public registerServiceInstance(
-    serviceType: string,
-    customHook: ICustomHooks
-  ) {
+  public registerServiceInstance(serviceType: string, customHook: ICustomHooks) {
     if (getALMConfig().usageType === serviceType) {
       this.customHooks = customHook;
     }
   }
 
-  public async getTrainings(
-    filterState: CatalogFilterState,
-    sort: string,
-    searchText: string
-  ) {
+  public async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
     return this.customHooks?.getTrainings(filterState, sort, searchText);
   }
   public async loadMoreTrainings(
@@ -46,12 +39,7 @@ class APIService {
     searchText: string,
     url: string
   ) {
-    return this.customHooks?.loadMoreTrainings(
-      filterState,
-      sort,
-      searchText,
-      url
-    );
+    return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url);
   }
   public async getTrainingsForAuthor(
     authorId: string,
@@ -59,12 +47,7 @@ class APIService {
     sort: string,
     url?: string
   ) {
-    return this.customHooks?.getTrainingsForAuthor(
-      authorId,
-      authorType,
-      sort,
-      url
-    );
+    return this.customHooks?.getTrainingsForAuthor(authorId, authorType, sort, url);
   }
   public async loadMore(url: string) {
     return this.customHooks?.loadMore(url);
@@ -74,16 +57,10 @@ class APIService {
     return this.customHooks?.getTraining(id, params);
   }
 
-  public async getTrainingInstanceSummary(
-    trainingId: string,
-    instanceId: string
-  ) {
+  public async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     return this.customHooks?.getTrainingInstanceSummary(trainingId, instanceId);
   }
-  public async enrollToTraining(
-    params: QueryParams = {},
-    headers: Record<string, string> = {}
-  ) {
+  public async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     return this.customHooks?.enrollToTraining(params, headers);
   }
   public async unenrollFromTraining(enrollmentId: string = "") {

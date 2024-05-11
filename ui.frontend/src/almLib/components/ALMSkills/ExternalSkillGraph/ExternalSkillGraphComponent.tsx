@@ -48,12 +48,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   let scene = new Scene();
   let tween = new TWEEN.Tween();
   let camera = new PerspectiveCamera(75, width / height, 0.1, 10000000000000);
-  let oldCamera = new PerspectiveCamera(
-    75,
-    width / height,
-    0.1,
-    10000000000000
-  );
+  let oldCamera = new PerspectiveCamera(75, width / height, 0.1, 10000000000000);
   let renderer = new WebGLRenderer();
   let selectedNodeColor = "0xFFFFFF";
   let edgesColor = "white";
@@ -131,17 +126,12 @@ const ExternalSkillGraphComponent = (props: any) => {
         }
       });
 
-      (skillInputElement.current as any).addEventListener(
-        "input",
-        handleSkillInput
-      );
+      (skillInputElement.current as any).addEventListener("input", handleSkillInput);
 
       //removing a selected node
       let skillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
       skillsArea?.addEventListener("click", handleClickOnSkillsArea);
-      skillsArea?.addEventListener("mousedown", (event) =>
-        event.preventDefault()
-      );
+      skillsArea?.addEventListener("mousedown", event => event.preventDefault());
     }
   }, []);
 
@@ -155,11 +145,7 @@ const ExternalSkillGraphComponent = (props: any) => {
 
   let getNodePositionVector = function (nodeId: string) {
     let node = getNode(nodeId);
-    return new Vector3(
-      parseFloat(node.fx),
-      parseFloat(node.fy),
-      parseFloat(node.fz)
-    );
+    return new Vector3(parseFloat(node.fx), parseFloat(node.fy), parseFloat(node.fz));
   };
 
   //needed for thundering effect of edges
@@ -320,15 +306,13 @@ const ExternalSkillGraphComponent = (props: any) => {
     if (isNullOrUndefined(labels.get(node.id))) {
       let sprite = new SpriteText(`${node.name}`);
       let calculatedHeight =
-        calculateDistanceFromCamera(node) / 25 < 60
-          ? 60
-          : calculateDistanceFromCamera(node) / 25;
+        calculateDistanceFromCamera(node) / 25 < 60 ? 60 : calculateDistanceFromCamera(node) / 25;
       sprite.color = "lightgray";
       sprite.textHeight = isNotNullAndUndefined(height)
         ? height
         : isCurrentFocussedNode(node)
-        ? 60
-        : calculatedHeight;
+          ? 60
+          : calculatedHeight;
       sprite.position.x = node.fx;
       sprite.position.y = node.fy - SPRITE_TEXT_POSITION;
       sprite.position.z = node.fz;
@@ -381,11 +365,7 @@ const ExternalSkillGraphComponent = (props: any) => {
     controls.enabled = false;
     var duration = 2000;
     const distRatio = 1 + 500 / Math.hypot(node.fx, node.fy, node.fz);
-    var targetPosition = new Vector3(
-      node.fx * distRatio,
-      node.fy * distRatio,
-      node.fz * distRatio
-    );
+    var targetPosition = new Vector3(node.fx * distRatio, node.fy * distRatio, node.fz * distRatio);
     var position = new Vector3().copy(camera.position);
     setCurrentFocussedNode(node);
 
@@ -422,9 +402,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function updateNodesInVicinityMap() {
-    let vicinityAreaRange = ALL_ACCOUNTS
-      ? VICINITY_AREA_RANGE
-      : VICINITY_AREA_RANGE_SECONDARY;
+    let vicinityAreaRange = ALL_ACCOUNTS ? VICINITY_AREA_RANGE : VICINITY_AREA_RANGE_SECONDARY;
     for (let [, node] of nodesInVicinity) {
       if (calculateDistanceFromCamera(node) > vicinityAreaRange) {
         removeNodeLabel(node);
@@ -434,9 +412,7 @@ const ExternalSkillGraphComponent = (props: any) => {
 
   function getNodesInVicinity() {
     updateNodesInVicinityMap();
-    let vicinityAreaRange = ALL_ACCOUNTS
-      ? VICINITY_AREA_RANGE
-      : VICINITY_AREA_RANGE_SECONDARY;
+    let vicinityAreaRange = ALL_ACCOUNTS ? VICINITY_AREA_RANGE : VICINITY_AREA_RANGE_SECONDARY;
     for (let [, node] of nodes) {
       if (
         calculateDistanceFromCamera(node) < vicinityAreaRange &&
@@ -524,17 +500,9 @@ const ExternalSkillGraphComponent = (props: any) => {
   function handleClickOnCanvas(event: any) {
     let mouse = new Vector2();
     mouse.x =
-      ((event.clientX - renderer.domElement.offsetLeft) /
-        renderer.domElement.width) *
-        2 -
-      1;
+      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;
     mouse.y =
-      -(
-        (event.clientY - renderer.domElement.offsetTop) /
-        renderer.domElement.height
-      ) *
-        2 +
-      1;
+      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
     let intersects = raycaster.intersectObjects(objects, true);
     INTERSECTED = undefined;
@@ -570,17 +538,9 @@ const ExternalSkillGraphComponent = (props: any) => {
   function handleMouseOverOnCanvas(event: any) {
     let mouse = new Vector2();
     mouse.x =
-      ((event.clientX - renderer.domElement.offsetLeft) /
-        renderer.domElement.width) *
-        2 -
-      1;
+      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;
     mouse.y =
-      -(
-        (event.clientY - renderer.domElement.offsetTop) /
-        renderer.domElement.height
-      ) *
-        2 +
-      1;
+      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
     let intersects = raycaster.intersectObjects(objects, true);
     INTERSECTED = undefined;
@@ -596,8 +556,7 @@ const ExternalSkillGraphComponent = (props: any) => {
         addNodeLabel(currentHoveredNode);
       }
     } else {
-      if (isNotNullAndUndefined(currentHoveredNode))
-        removeNodeLabel(currentHoveredNode);
+      if (isNotNullAndUndefined(currentHoveredNode)) removeNodeLabel(currentHoveredNode);
     }
     controls.update();
     return false;
@@ -620,8 +579,7 @@ const ExternalSkillGraphComponent = (props: any) => {
             activatedNodes.push(nodes.get(getRandomKey(nodes)));
           }
           hideLinksForAllNodes();
-          if (isNotNullAndUndefined(randomlySelectedNode))
-            removeNodeLabel(randomlySelectedNode);
+          if (isNotNullAndUndefined(randomlySelectedNode)) removeNodeLabel(randomlySelectedNode);
           randomlySelectedNode = activatedNodes[0];
           let textHeight = ALL_ACCOUNTS ? TEXT_HEIGHT : TEXT_HEIGHT_SECONDARY;
           addNodeLabel(randomlySelectedNode, textHeight);
@@ -641,11 +599,7 @@ const ExternalSkillGraphComponent = (props: any) => {
           if (calculateDistanceBetweenCameraMovement() > vicinityAreaRange) {
             getAllNodesBelongingToNearbyClusters();
             // removeNonMainNodesFromFarClusters();
-            setPreviousCameraPosition(
-              camera.position.x,
-              camera.position.y,
-              camera.position.z
-            );
+            setPreviousCameraPosition(camera.position.x, camera.position.y, camera.position.z);
           }
         }
       }
@@ -658,9 +612,7 @@ const ExternalSkillGraphComponent = (props: any) => {
 
   async function getAllNodesBelongingToNearbyClusters() {
     nearByClusterIds = [];
-    let vicinityAreaRange = ALL_ACCOUNTS
-      ? VICINITY_AREA_RANGE
-      : VICINITY_AREA_RANGE_SECONDARY;
+    let vicinityAreaRange = ALL_ACCOUNTS ? VICINITY_AREA_RANGE : VICINITY_AREA_RANGE_SECONDARY;
     for (let [, node] of mainNodes) {
       if (calculateDistanceFromCamera(node) < vicinityAreaRange) {
         nearByClusterIds.push(node.cluster);
@@ -757,16 +709,11 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function updateSelectedSkillCount() {
-    let selectedCountElement = document.querySelector(
-      `.${styles.selectedCount}`
-    );
-    if (isNotNullAndUndefined(selectedCountElement))
-      selectedCountElement?.remove();
+    let selectedCountElement = document.querySelector(`.${styles.selectedCount}`);
+    if (isNotNullAndUndefined(selectedCountElement)) selectedCountElement?.remove();
 
     if (selectedNodes.length > 0) {
-      let selectedSkillsHeadingElement = document.querySelector(
-        `.${styles.selectedSkillsHeading}`
-      );
+      let selectedSkillsHeadingElement = document.querySelector(`.${styles.selectedSkillsHeading}`);
       selectedCountElement = document.createElement("span");
       selectedCountElement.className = styles.selectedCount;
       selectedCountElement.innerHTML = " - " + selectedNodes.length;
@@ -779,10 +726,7 @@ const ExternalSkillGraphComponent = (props: any) => {
       userExploreWorkflow = true;
       let resetButton = document.createElement("button");
       resetButton.className = styles.resetGraph;
-      resetButton.setAttribute(
-        "title",
-        GetTranslation("alm.showAllSkillsMessage", true)
-      );
+      resetButton.setAttribute("title", GetTranslation("alm.showAllSkillsMessage", true));
       resetButton.innerHTML = RESET_ICON_SVG();
       (GRAPH_AREA.current as any).appendChild(resetButton);
       resetButton.addEventListener("click", handleResetButtonClick);
@@ -859,9 +803,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function handleClickOnSkillsArea(event: any) {
-    let nodeId = isEmptyString(event.target.id)
-      ? getNodeId(event)
-      : event.target.id;
+    let nodeId = isEmptyString(event.target.id) ? getNodeId(event) : event.target.id;
     if (nodeId.includes("remove-")) {
       let node = getNode(nodeId.split("remove-")[1]);
       removeNodeFromSelectionList(node);
@@ -891,19 +833,11 @@ const ExternalSkillGraphComponent = (props: any) => {
   function showNoInterestSelectedMessage() {
     let emptyMessageElement = document.querySelector(`.${styles.emptyMessage}`);
     if (isNullOrUndefined(emptyMessageElement)) {
-      let selectedSkillsArea = document.querySelector(
-        `.${styles.selectedSkillsArea}`
-      );
+      let selectedSkillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
       emptyMessageElement = document.createElement("span");
       emptyMessageElement.className = styles.emptyMessage;
-      emptyMessageElement.setAttribute(
-        "automationid",
-        "primelxpSkillsEmptyMessage"
-      );
-      emptyMessageElement.innerHTML = GetTranslation(
-        "alm.noExternalInterestSelectedMessage",
-        true
-      );
+      emptyMessageElement.setAttribute("automationid", "primelxpSkillsEmptyMessage");
+      emptyMessageElement.innerHTML = GetTranslation("alm.noExternalInterestSelectedMessage", true);
       selectedSkillsArea?.appendChild(emptyMessageElement);
     }
   }
@@ -964,34 +898,25 @@ const ExternalSkillGraphComponent = (props: any) => {
     const key = e.which || e.keyCode || 0;
     if (key === 38) {
       //arrowup
-      let suggestionElements = document.querySelectorAll(
-        `.${styles.suggestion}`
-      );
+      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
       if (currentFocus != -1) {
         removeActiveClass(suggestionElements[currentFocus] as HTMLElement);
       } else {
         currentFocus = 0;
       }
-      currentFocus =
-        currentFocus === 0 ? suggestionElements.length - 1 : currentFocus - 1;
+      currentFocus = currentFocus === 0 ? suggestionElements.length - 1 : currentFocus - 1;
       addActiveClass(suggestionElements[currentFocus] as HTMLElement);
       setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);
     } else if (key === 40) {
       //arrowdown
-      let suggestionElements = document.querySelectorAll(
-        `.${styles.suggestion}`
-      );
-      if (currentFocus > -1)
-        removeActiveClass(suggestionElements[currentFocus] as HTMLElement);
-      currentFocus =
-        currentFocus === suggestionElements.length - 1 ? 0 : currentFocus + 1;
+      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
+      if (currentFocus > -1) removeActiveClass(suggestionElements[currentFocus] as HTMLElement);
+      currentFocus = currentFocus === suggestionElements.length - 1 ? 0 : currentFocus + 1;
       addActiveClass(suggestionElements[currentFocus] as HTMLElement);
       setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);
     } else if (key === 13 && currentFocus != -1) {
       //enter
-      let suggestionElements = document.querySelectorAll(
-        `.${styles.suggestion}`
-      );
+      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
       selectNode(suggestionElements[currentFocus].id);
     }
   }
@@ -1115,10 +1040,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   //hide typeahead on click outside div
   function handleClickOutsideTypeahead(event: any) {
     let typeaheadElement = document.getElementById("typeahead");
-    if (
-      isNotNullAndUndefined(typeaheadElement) &&
-      !typeaheadElement?.contains(event.target)
-    )
+    if (isNotNullAndUndefined(typeaheadElement) && !typeaheadElement?.contains(event.target))
       typeaheadElement?.remove();
   }
 
@@ -1148,9 +1070,7 @@ const ExternalSkillGraphComponent = (props: any) => {
 
   function showLoader() {
     if (loaderElement.current) {
-      (
-        loaderElement.current as any
-      ).className = `${styles.loader} ${styles.visible}`;
+      (loaderElement.current as any).className = `${styles.loader} ${styles.visible}`;
     }
   }
 
@@ -1214,9 +1134,7 @@ const ExternalSkillGraphComponent = (props: any) => {
         let node = getNode(nodeId);
         if (isNullOrUndefined(node)) {
           let result = (await RestAdapter.ajax({
-            url: `${
-              getALMConfig().primeApiURL
-            }/cc/get_node_meta?node_id=${nodeId}`,
+            url: `${getALMConfig().primeApiURL}/cc/get_node_meta?node_id=${nodeId}`,
             method: "GET",
           })) as any;
           node = getFormattedNode(JSON.parse(result).nodes_data);
@@ -1352,9 +1270,7 @@ const ExternalSkillGraphComponent = (props: any) => {
               ref={skillInputElement}
             />
           </span>
-          <span className={styles.graphHeading}>
-            {GetTranslation("alm.skillMapHeading", true)}
-          </span>
+          <span className={styles.graphHeading}>{GetTranslation("alm.skillMapHeading", true)}</span>
         </div>
         <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div

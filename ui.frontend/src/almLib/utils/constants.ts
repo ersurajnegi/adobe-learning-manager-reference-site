@@ -108,7 +108,7 @@ export const CPENEW = "CPENEW";
 export const CPE = "CPE";
 export const LMS = "LMS";
 export const VIEW = "view";
-export const update = 'update';
+export const update = "update";
 export const CONTINUE = "continue";
 export const GENERAL = "general";
 export const ADMIN_ASSIGN = "ADMIN_ASSIGN";
@@ -171,14 +171,8 @@ export const LO_PREVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:courseInstancePreviewPageLink`,
   `${PRIME_LINK}:courseInstancePreviewPageShowLink`,
 ];
-export const LO_INSTANCE_PAGE_LINKS = [
-  `${PRIME_LINK}:ciPageLink`,
-  `${PRIME_LINK}:lpiPageLink`,
-];
-export const SOCIAL_LINKS = [
-  `${PRIME_LINK}:allboardsPageLink`,
-  SOCIAL_POST_LINK,
-];
+export const LO_INSTANCE_PAGE_LINKS = [`${PRIME_LINK}:ciPageLink`, `${PRIME_LINK}:lpiPageLink`];
+export const SOCIAL_LINKS = [`${PRIME_LINK}:allboardsPageLink`, SOCIAL_POST_LINK];
 export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
 export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;

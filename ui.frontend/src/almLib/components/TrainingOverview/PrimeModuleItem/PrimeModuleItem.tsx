@@ -62,6 +62,7 @@ import {
   PRESENTER_SVG,
   QUIZ_SVG,
   SCORM_SVG,
+  HTML_SVG,
   SOCIAL_CANCEL_SVG,
   CALENDAR_SVG,
   CLOCK_SVG,
@@ -109,6 +110,7 @@ const moduleIconMap = {
   CP: CAPTIVATE_SVG(),
   PR: PRESENTER_SVG(),
   QUIZ: QUIZ_SVG(),
+  HTML: HTML_SVG(),
 };
 
 const PrimeModuleItem: React.FC<{

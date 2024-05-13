@@ -2,11 +2,7 @@ import React from "react";
 import { PrimeLearningObject, PrimeLearningObjectInstance, PrimeUser } from "../../models";
 import { useLeaderBoard } from "../../hooks/lpLeaderBoard";
 import styles from "./ALMLeaderBoard.module.css";
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-  GetTranslationsReplaced,
-} from "../../utils/translationService";
+import { GetTranslation, GetTranslationsReplaced } from "../../utils/translationService";
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import { useCallback, useEffect, useState } from "react";
@@ -15,16 +11,10 @@ import {
   NONE,
   ALL_LEARNERS,
   TOP_LEARNERS,
-  LEARNING_PROGRAM,
   EARLY_COMPLETION,
   BETTER_ASSESSMENT,
   COMPREHENSIVE_LEARNER,
 } from "../../utils/constants";
-import { checkIsEnrolled } from "../../utils/overview";
-import { getEnrollment } from "../../utils/hooks";
-import { useConfirmationAlert } from "../../common/Alert/useConfirmationAlert";
-import { useIntl } from "react-intl";
-import e from "express";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
 
 const PrimeLoLeaderBoard: React.FC<{

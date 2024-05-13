@@ -23,6 +23,7 @@ export const useLeaderBoard = (
   const instanceEndPoint = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId.id}`;
   const leaderBoardEndPoint = `${instanceEndPoint}/leaderboard`;
   const myRankEndPoint = `${leaderBoardEndPoint}/myRank`;
+  const gamificationRulesEndPoint = `${instanceEndPoint}/gamificationSettings`;
 
   useEffect(() => {
     if (isGamificationEnabled) {
@@ -59,8 +60,7 @@ export const useLeaderBoard = (
   };
 
   const fetchLoRules = async () => {
-    const fetchLoRulesUrl = `${instanceEndPoint}/gamificationSettings`;
-    const parsedResponse = await getResponse(fetchLoRulesUrl);
+    const parsedResponse = await getResponse(gamificationRulesEndPoint);
     setGamificationRules(parsedResponse.gamificationSettingsList);
   };
   return {

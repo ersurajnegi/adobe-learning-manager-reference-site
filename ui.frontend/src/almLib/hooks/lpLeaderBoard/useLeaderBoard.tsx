@@ -20,7 +20,9 @@ export const useLeaderBoard = (
   const [currentUser, setCurrentUser] = useState({} as PrimeUser);
   const [isGamificationEnabled, setIsGamificationEnabled] = useState(false);
   const [gamificationRules, setGamificationRules] = useState([] as PrimeGamificationSettings[]);
-  const url = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId.id}`;
+  const instanceEndPoint = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId.id}`;
+  const leaderBoardEndPoint = `${instanceEndPoint}/leaderboard`;
+  const myRankEndPoint = `${leaderBoardEndPoint}/myRank`;
 
   useEffect(() => {
     if (isGamificationEnabled) {
@@ -31,37 +33,33 @@ export const useLeaderBoard = (
   }, [isGamificationEnabled]);
 
   useEffect(() => {
-    getIsGamificationEnabled();
+    const setGamificationEnabled = async () => {
+      const parsedResponse = await getResponse(instanceEndPoint);
+      setIsGamificationEnabled(parsedResponse.learningObjectInstance.gamificationEnabled);
+    };
+    setGamificationEnabled();
   }, []);
 
   const getResponse = async (url: string) => {
-    const response = await RestAdapter.ajax({
+    const response = await RestAdapter.get({
       url: url,
-      method: "GET",
       headers: headers,
     });
     return JsonApiParse(response);
   };
 
-  const getIsGamificationEnabled = async () => {
-    const parsedResponse = await getResponse(url);
-    setIsGamificationEnabled(parsedResponse.learningObjectInstance.gamificationEnabled);
-  };
-
   const fetchCurrentUserRank = async () => {
-    const fetchCurrentUserRankUrl = `${url}/leaderboard/myRank`;
-    const parsedResponse = await getResponse(fetchCurrentUserRankUrl);
+    const parsedResponse = await getResponse(myRankEndPoint);
     setCurrentUser(parsedResponse.leaderBoardUser);
   };
 
   const fetchLeaderBoardResults = async () => {
-    const fetchLeaderBoardReultsUrl = `${url}/leaderboard`;
-    const parsedResponse = await getResponse(fetchLeaderBoardReultsUrl);
+    const parsedResponse = await getResponse(leaderBoardEndPoint);
     setLeaderBoardList(parsedResponse.leaderBoardUserList);
   };
 
   const fetchLoRules = async () => {
-    const fetchLoRulesUrl = `${url}/gamificationSettings`;
+    const fetchLoRulesUrl = `${instanceEndPoint}/gamificationSettings`;
     const parsedResponse = await getResponse(fetchLoRulesUrl);
     setGamificationRules(parsedResponse.gamificationSettingsList);
   };
@@ -71,5 +69,6 @@ export const useLeaderBoard = (
     currentUser,
     fetchLoRules,
     gamificationRules,
+    isGamificationEnabled,
   };
 };

@@ -1,5 +1,10 @@
 import React from "react";
-import { PrimeLearningObject, PrimeLearningObjectInstance, PrimeUser } from "../../models";
+import {
+  PrimeGamificationSettings,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeUser,
+} from "../../models";
 import { useLeaderBoard } from "../../hooks/lpLeaderBoard";
 import styles from "./ALMLeaderBoard.module.css";
 import { GetTranslation, GetTranslationsReplaced } from "../../utils/translationService";
@@ -22,7 +27,7 @@ const PrimeLoLeaderBoard: React.FC<{
   trainingInstanceId: PrimeLearningObjectInstance;
 }> = props => {
   const { training, trainingInstanceId } = props;
-  const { leaderBoardList, currentUser, gamificationRules } = useLeaderBoard(
+  const { leaderBoardList, currentUser, gamificationRules, isGamificationEnabled } = useLeaderBoard(
     training,
     trainingInstanceId
   );
@@ -115,64 +120,62 @@ const PrimeLoLeaderBoard: React.FC<{
       </>
     );
   };
+  const getSpecifiedRuleItem = (typeOfRule: string) => {
+    return gamificationRules.length > 0
+      ? gamificationRules.find(item => item.name === typeOfRule)
+      : ({} as PrimeGamificationSettings);
+  };
 
-  const getRuleData = () => {
-    const earlyCompletion = gamificationRules.find(item => item.name === EARLY_COMPLETION);
-    const betterAssessment = gamificationRules.find(item => item.name === BETTER_ASSESSMENT);
-    const comprehensiveLearner = gamificationRules.find(
-      item => item.name === COMPREHENSIVE_LEARNER
+  const getSpecifiedRuleData = (
+    isRuleEnabled: boolean | undefined,
+    ruleItem: PrimeGamificationSettings | undefined,
+    ruleHeader: string,
+    ruleDetails: string
+  ) => {
+    return (
+      isRuleEnabled && (
+        <div className={styles.ruleItem}>
+          <div className={styles.ruleHeader}>{GetTranslation(ruleHeader)}</div>
+          <div className={styles.ruleDetails}>
+            {GetTranslationsReplaced(
+              ruleDetails,
+              {
+                count: ruleItem?.count || 0,
+                points: ruleItem?.points || 0,
+              },
+              true
+            )}
+          </div>
+        </div>
+      )
     );
-    const isEarlyCompletionEnabled = earlyCompletion?.enabled;
-    const isBetterAssessmentEnabled = betterAssessment?.enabled;
-    const isComprehensiveEnabled = comprehensiveLearner?.enabled;
+  };
+  const getRuleData = () => {
+    const earlyCompletion = getSpecifiedRuleItem(EARLY_COMPLETION);
+    const betterAssessment = getSpecifiedRuleItem(BETTER_ASSESSMENT);
+    const comprehensiveLearner = getSpecifiedRuleItem(COMPREHENSIVE_LEARNER);
+    const isEarlyCompletionEnabled = earlyCompletion && earlyCompletion?.enabled;
+    const isBetterAssessmentEnabled = betterAssessment && betterAssessment?.enabled;
+    const isComprehensiveEnabled = comprehensiveLearner && comprehensiveLearner?.enabled;
     return (
       <>
-        {isEarlyCompletionEnabled && (
-          <div className={styles.ruleItem}>
-            <div className={styles.ruleHeader}>{GetTranslation("lpi.earlyCompletion.title")}</div>
-            <div className={styles.ruleDetails}>
-              {GetTranslationsReplaced(
-                "lpi.earlyCompletion.text",
-                {
-                  count: earlyCompletion?.count || 0,
-                  points: earlyCompletion?.points || 0,
-                },
-                true
-              )}
-            </div>
-          </div>
+        {getSpecifiedRuleData(
+          isEarlyCompletionEnabled,
+          earlyCompletion,
+          "lpi.earlyCompletion.title",
+          "lpi.earlyCompletion.text"
         )}
-
-        {isBetterAssessmentEnabled && (
-          <div className={styles.ruleItem}>
-            <div className={styles.ruleHeader}>{GetTranslation("lpi.betterResults.title")}</div>
-            <div className={styles.ruleDetails}>
-              {GetTranslationsReplaced(
-                "lpi.betterResults.text",
-                {
-                  count: betterAssessment?.count,
-                  points: betterAssessment?.points,
-                },
-                true
-              )}
-            </div>
-          </div>
+        {getSpecifiedRuleData(
+          isBetterAssessmentEnabled,
+          betterAssessment,
+          "lpi.betterResults.title",
+          "lpi.betterResults.text"
         )}
-        {isComprehensiveEnabled && (
-          <div className={styles.ruleItem}>
-            <div className={styles.ruleHeader}>
-              {GetTranslation("lpi.additionalLearning.title")}
-            </div>
-            <div className={styles.ruleDetails}>
-              {GetTranslationsReplaced(
-                "lpi.additionalLearning.text",
-                {
-                  points: comprehensiveLearner?.points,
-                },
-                true
-              )}
-            </div>
-          </div>
+        {getSpecifiedRuleData(
+          isComprehensiveEnabled,
+          comprehensiveLearner,
+          "lpi.additionalLearning.title",
+          "lpi.additionalLearning.text"
         )}
       </>
     );
@@ -231,7 +234,7 @@ const PrimeLoLeaderBoard: React.FC<{
       </>
     );
   };
-  return (
+  return isGamificationEnabled ? (
     <div
       className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}
       data-automationid="leaderboard-container"
@@ -248,6 +251,6 @@ const PrimeLoLeaderBoard: React.FC<{
       {showRulesModal && openAlmModalDialog()}
       {showSeeAll && openSeeAllModal()}
     </div>
-  );
+  ) : null;
 };
 export default PrimeLoLeaderBoard;

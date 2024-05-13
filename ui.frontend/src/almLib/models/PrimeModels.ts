@@ -1217,6 +1217,7 @@ export interface JsonApiResponse {
   searchSnippetList: PrimeSearchSnippet[];
   sections: PrimeSections;
   sectionsList: PrimeSections[];
+  sessionConflictList: any;
   skill: PrimeSkill;
   skillList: PrimeSkill[];
   skillInterestSearchResult: PrimeSkillInterestSearchResult;

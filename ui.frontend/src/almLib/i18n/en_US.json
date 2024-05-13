@@ -878,5 +878,7 @@
   "alm.catalog.filter.announcedGroups.label": "Groups",
   "alm.catalog.filter.range.label": "Range",
   "alm.list.view.aria": "List view",
-  "alm.grid.view.aria": "Grid view"
+  "alm.grid.view.aria": "Grid view",
+  "alm.conflicting.sessions.message1": "This session will create a conflict in your schedule with your other enrollments:",
+  "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?"
 }

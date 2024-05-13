@@ -18,35 +18,33 @@ import { QueryParams, RestAdapter } from "../../../utils/restAdapter";
 import { getALMConfig } from "../../../utils/global";
 import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 
-
 export function useSocialLearning() {
   const [posts, setPosts] = useState<any[]>([]);
-  const [showExploreBox, setShowExploreBox]=useState(false);
-  const [emptyView, setEmptyView]=useState(false);
+  const [showExploreBox, setShowExploreBox] = useState(false);
+  const [emptyView, setEmptyView] = useState(false);
 
   useEffect(() => {
     const fetchPostData = async () => {
-      try{
+      try {
         await getPosts();
-        } catch(e){
-          console.log(e);
-        }
-      };
-      fetchPostData();
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    fetchPostData();
   }, []);
 
-
-   async function getPosts() {
+  async function getPosts() {
     const userId = await getUserId();
     if (!userId) {
-        return;
-      }
+      return;
+    }
     const params: QueryParams = {};
-    params['include'] = 'createdBy';
-    params['page[limit]'] = 3;
-    params['excludePostBy'] = userId;
-    params['filter.board.category'] = 'allBoards';
-    params['filter.state'] = 'ACTIVE';
+    params["include"] = "createdBy";
+    params["page[limit]"] = 3;
+    params["excludePostBy"] = userId;
+    params["filter.board.category"] = "allBoards";
+    params["filter.state"] = "ACTIVE";
     try {
       const response = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/posts`,
@@ -56,11 +54,9 @@ export function useSocialLearning() {
       const postList = JsonApiParse(response).postList;
       setPosts(postList || []);
 
-
-      if (!postList || postList.length==0){
+      if (!postList || postList.length == 0) {
         setEmptyView(true);
-      }
-      else if(postList.length<=2){
+      } else if (postList.length <= 2) {
         setShowExploreBox(true);
       }
     } catch (e) {
@@ -68,10 +64,9 @@ export function useSocialLearning() {
     }
   }
 
-
   return {
     posts,
     showExploreBox,
-    emptyView
+    emptyView,
   };
 }

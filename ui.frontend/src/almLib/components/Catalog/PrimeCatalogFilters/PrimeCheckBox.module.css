@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
   z-index: 1;
 }
 .primeCheckbox input[class*="spectrum-Checkbox-input"] {
- z-index: 0;
+  z-index: 0;
 }
 
 .primeCheckbox span:first-of-type {

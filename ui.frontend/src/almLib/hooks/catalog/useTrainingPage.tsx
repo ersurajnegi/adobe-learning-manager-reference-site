@@ -61,9 +61,8 @@ export const useTrainingPage = (
   params: QueryParams = {},
   shouldSkipLOCalls: boolean = false
 ) => {
-  const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(
-    () =>
-      getPageAttributes("trainingOverviewPage", "trainingOverviewAttributes")
+  const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(() =>
+    getPageAttributes("trainingOverviewPage", "trainingOverviewAttributes")
   );
   const baseApiUrl = getALMConfig().primeApiURL;
   const headers = { "content-type": "application/json" };
@@ -82,20 +81,11 @@ export const useTrainingPage = (
     isLoading: true,
     errorCode: "",
   });
-  const {
-    trainingInstance,
-    isPreviewEnabled,
-    isFlexLPValidationEnabled,
-    isLoading,
-    errorCode,
-  } = currentState;
-  const [instanceSummary, setInstanceSummary] = useState(
-    {} as PrimeLoInstanceSummary
-  );
+  const { trainingInstance, isPreviewEnabled, isFlexLPValidationEnabled, isLoading, errorCode } =
+    currentState;
+  const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
-  const [relatedCourses, setRelatedCourses] = useState(
-    [] as PrimeLearningObject[]
-  );
+  const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
@@ -136,16 +126,13 @@ export const useTrainingPage = (
     [courseInstanceMapping]
   );
   const setInstancesForFlexLPOnLoad = useCallback(
-    (selectedInstancesInfo) => {
+    selectedInstancesInfo => {
       setCourseInstanceMapping({ ...selectedInstancesInfo });
     },
     [courseInstanceMapping]
   );
 
-  const [
-    renderTrainingOverviewAttributes,
-    setRenderTrainingOverviewAttributes,
-  ] = useState(false);
+  const [renderTrainingOverviewAttributes, setRenderTrainingOverviewAttributes] = useState(false);
 
   useEffect(() => {
     if (training && !renderTrainingOverviewAttributes) {
@@ -165,18 +152,14 @@ export const useTrainingPage = (
         queryParam["filter.ignoreEnhancedLP"] = false;
         const account = await getALMAccount();
 
-        const response = await APIServiceInstance.getTraining(
-          trainingId,
-          queryParam
-        );
+        const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
           const trainingInstance = filterTrainingInstance(response, instanceId);
           setCurrentState({
             trainingInstance,
             isPreviewEnabled: account.enableModulePreview || false,
-            isFlexLPValidationEnabled:
-              account.flexLPValidationsEnabled || false,
+            isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,
             isLoading: false,
             errorCode: "",
           });
@@ -217,11 +200,7 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
-  const getWaitlistPosition = async ({
-    enrollmentId,
-  }: {
-    enrollmentId: string;
-  }) => {
+  const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string }) => {
     try {
       let response = await RestAdapter.ajax({
         url: `${baseApiUrl}/enrollments/${enrollmentId}/waitlistPosition`,
@@ -252,14 +231,11 @@ export const useTrainingPage = (
       };
       const emptyResponse = {} as PrimeLearningObjectInstanceEnrollment;
       try {
-        const response = await APIServiceInstance.enrollToTraining(
-          queryParam,
-          headers
-        );
+        const response = await APIServiceInstance.enrollToTraining(queryParam, headers);
         if (!isSupplementaryLO) {
           //Refresh the training data
-          setRefreshTraining((prevState) => !prevState);
-          setRefreshNotes((prevState) => !prevState);
+          setRefreshTraining(prevState => !prevState);
+          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -302,8 +278,8 @@ export const useTrainingPage = (
 
         if (!isSupplementaryLO) {
           //Refresh the training data
-          setRefreshTraining((prevState) => !prevState);
-          setRefreshNotes((prevState) => !prevState);
+          setRefreshTraining(prevState => !prevState);
+          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -318,27 +294,19 @@ export const useTrainingPage = (
   );
 
   const unEnrollmentHandler = useCallback(
-    async ({
-      enrollmentId,
-      isFlexLp = false,
-      isSupplementaryLO = false,
-    } = {}) => {
+    async ({ enrollmentId, isFlexLp = false, isSupplementaryLO = false } = {}) => {
       try {
         await APIServiceInstance.unenrollFromTraining(enrollmentId);
         if (!isSupplementaryLO) {
           //just to refresh the training data
-          setRefreshTraining((prevState) => !prevState);
+          setRefreshTraining(prevState => !prevState);
           if (isFlexLp) {
             setCourseInstanceMapping({});
           }
           return true;
         }
       } catch (error) {
-        almAlert(
-          true,
-          GetTranslation("alm.unenrollment.error"),
-          AlertType.error
-        );
+        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -357,8 +325,8 @@ export const useTrainingPage = (
           body: JSON.stringify(instanceEnrollList),
           headers: headers,
         });
-        setRefreshTraining((prevState) => !prevState);
-        setRefreshNotes((prevState) => !prevState);
+        setRefreshTraining(prevState => !prevState);
+        setRefreshNotes(prevState => !prevState);
       } catch (error) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
@@ -384,9 +352,7 @@ export const useTrainingPage = (
     error: any;
   }> => {
     try {
-      return await APIServiceInstance.addProductToCartNative(
-        trainingInstance.id
-      );
+      return await APIServiceInstance.addProductToCartNative(trainingInstance.id);
     } catch (error) {
       return { redirectionUrl: "", error: error };
     }
@@ -409,16 +375,13 @@ export const useTrainingPage = (
     return contentLocales;
   };
 
-  const jobAidClickHandler = useCallback(
-    (supplymentaryLo: PrimeLearningObject) => {
-      if (isJobaidContentTypeUrl(supplymentaryLo)) {
-        window.open(getJobaidUrl(supplymentaryLo), "_blank");
-      } else {
-        LaunchPlayer({ trainingId: supplymentaryLo.id });
-      }
-    },
-    []
-  );
+  const jobAidClickHandler = useCallback((supplymentaryLo: PrimeLearningObject) => {
+    if (isJobaidContentTypeUrl(supplymentaryLo)) {
+      window.open(getJobaidUrl(supplymentaryLo), "_blank");
+    } else {
+      LaunchPlayer({ trainingId: supplymentaryLo.id });
+    }
+  }, []);
 
   const getPlayerLoState = async ({
     loId,
@@ -459,11 +422,7 @@ export const useTrainingPage = (
   }, [trainingInstance]);
 
   useEffect(() => {
-    if (
-      training?.loType === COURSE &&
-      trainingInstance?.enrollment &&
-      !shouldSkipLOCalls
-    ) {
+    if (training?.loType === COURSE && trainingInstance?.enrollment && !shouldSkipLOCalls) {
       getNotes();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -480,12 +439,11 @@ export const useTrainingPage = (
       isResetRequired,
     } = {}) => {
       const refreshTrainingandNotes = () => {
-        setRefreshTraining((prevState) => !prevState);
-        setRefreshNotes((prevState) => !prevState);
+        setRefreshTraining(prevState => !prevState);
+        setRefreshNotes(prevState => !prevState);
       };
       const loId = id || trainingId;
-      let loInstanceId =
-        trainingInstanceId || instanceId || trainingInstance.id;
+      let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
 
       LaunchPlayer({
         trainingId: loId,
@@ -505,16 +463,16 @@ export const useTrainingPage = (
     let alternateLanguages = new Set<string>();
     getLocale(trainingInstance, alternateLanguages, locale);
     if (training && training.subLOs) {
-      training.subLOs.forEach((subLo) => {
-        subLo.instances?.forEach((instance) => {
+      training.subLOs.forEach(subLo => {
+        subLo.instances?.forEach(instance => {
           getLocale(instance, alternateLanguages, locale);
         });
       });
     }
     if (training && training.subLOs) {
-      training.subLOs.forEach((subLo) =>
-        subLo.subLOs?.forEach((subLo) => {
-          subLo.instances?.forEach((instances) => {
+      training.subLOs.forEach(subLo =>
+        subLo.subLOs?.forEach(subLo => {
+          subLo.instances?.forEach(instances => {
             getLocale(instances, alternateLanguages, locale);
           });
         })
@@ -524,7 +482,7 @@ export const useTrainingPage = (
     var contentLocale = await getContentLocales();
 
     if (alternateLanguages && alternateLanguages.size) {
-      contentLocale?.forEach((contentLocale) => {
+      contentLocale?.forEach(contentLocale => {
         if (alternateLanguages.has(contentLocale.locale)) {
           alternateLocales.push(contentLocale.name);
         }
@@ -547,12 +505,7 @@ export const useTrainingPage = (
   const instanceBadge = useBadge(trainingInstance);
 
   const updateFileSubmissionUrl = useCallback(
-    async (
-      fileUrl: string,
-      loId: string,
-      loInstanceId: string,
-      loResourceId: string
-    ) => {
+    async (fileUrl: string, loId: string, loInstanceId: string, loResourceId: string) => {
       const body = {
         data: {
           id: loResourceId,
@@ -579,14 +532,12 @@ export const useTrainingPage = (
           headers: headers,
           params: params,
         });
-        setRefreshTraining((prevState) => !prevState);
+        setRefreshTraining(prevState => !prevState);
         const parsedResponse = JsonApiParse(response);
-        const loInstance = parsedResponse.learningObject.instances?.filter(
-          (instance) => {
-            return instance.id === loInstanceId;
-          }
-        );
-        const loResource = loInstance[0].loResources?.filter((resource) => {
+        const loInstance = parsedResponse.learningObject.instances?.filter(instance => {
+          return instance.id === loInstanceId;
+        });
+        const loResource = loInstance[0].loResources?.filter(resource => {
           return resource.id === loResourceId;
         });
         return loResource[0].submissionUrl;
@@ -614,7 +565,7 @@ export const useTrainingPage = (
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshTraining((prevState) => !prevState);
+        setRefreshTraining(prevState => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -655,7 +606,7 @@ export const useTrainingPage = (
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshNotes((prevState) => !prevState);
+        setRefreshNotes(prevState => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -672,7 +623,7 @@ export const useTrainingPage = (
           method: "DELETE",
           headers: headers,
         });
-        setRefreshNotes((prevState) => !prevState);
+        setRefreshNotes(prevState => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -810,12 +761,7 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const updateCertificationProofUrl = useCallback(
-    async (
-      fileUrl: string,
-      loId: string,
-      loInstanceId: string,
-      dateCompleted = ""
-    ) => {
+    async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = "") => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
 

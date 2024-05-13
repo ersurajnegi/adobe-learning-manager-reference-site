@@ -57,8 +57,7 @@ const ALMSocialLearning: React.FC<{
   }
 
   function getTimeAgoString(_postUpdatedDate: string) {
-    const seconds =
-      (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
+    const seconds = (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
     if (seconds > secondsInSevenDays) {
       return GetTranslation("social.week.ago");
     } else {
@@ -118,10 +117,7 @@ const ALMSocialLearning: React.FC<{
       >
         {!emptyView ? (
           <section className={styles.posts} data-automationid="posts-section">
-            <div
-              className={styles.postsList}
-              data-automationid="social-posts-list"
-            >
+            <div className={styles.postsList} data-automationid="social-posts-list">
               {posts.map((post, index) => {
                 let postText = post.text;
                 if (!postText) {
@@ -129,10 +125,7 @@ const ALMSocialLearning: React.FC<{
                 }
                 const avatarUrl = post.createdBy.avatarUrl;
                 let showDefaultImg = false;
-                if (
-                  !avatarUrl ||
-                  avatarUrl.includes("default_user_avatar.svg")
-                ) {
+                if (!avatarUrl || avatarUrl.includes("default_user_avatar.svg")) {
                   showDefaultImg = true;
                 }
                 const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
@@ -150,9 +143,7 @@ const ALMSocialLearning: React.FC<{
                       pointerEvents: isSocialLinkDisabled() ? "none" : "auto",
                     }}
                     onClick={() =>
-                      getALMObject().navigateToSocial(
-                        `/board/${post.parent.id}?postId=${post.id}`
-                      )
+                      getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`)
                     }
                     aria-label={GetTranslationsReplaced("text.viewPost", {
                       postNum: index + 1,
@@ -166,9 +157,7 @@ const ALMSocialLearning: React.FC<{
                           data-automationid={`user-profile-${index.toString()}`}
                         >
                           {showDefaultImg || isPostDeleted ? (
-                            DEFAULT_USER_AVATAR_SVG(
-                              GetTranslation("profilePic")
-                            )
+                            DEFAULT_USER_AVATAR_SVG(GetTranslation("profilePic"))
                           ) : (
                             <img
                               className={styles.profileImage}
@@ -187,15 +176,10 @@ const ALMSocialLearning: React.FC<{
                             data-automationid={`userName-${index.toString()}`}
                             className={styles.userName}
                           >
-                            {createdBy
-                              ? createdBy
-                              : GetTranslation("user.name.anonymous")}
+                            {createdBy ? createdBy : GetTranslation("user.name.anonymous")}
                           </div>
                           <div className={styles.srOnly}>
-                            {GetTranslationReplaced(
-                              "text.posted",
-                              dateUpdatedStr
-                            )}
+                            {GetTranslationReplaced("text.posted", dateUpdatedStr)}
                           </div>
                           <div
                             aria-hidden="true"
@@ -221,10 +205,7 @@ const ALMSocialLearning: React.FC<{
                 );
               })}
               {showExploreBox && (
-                <div
-                  className={styles.explore}
-                  data-automationid={`social-explore`}
-                >
+                <div className={styles.explore} data-automationid={`social-explore`}>
                   <p
                     className={styles.exploreBoxConnectPeers}
                     data-automationid="social-explore-message"

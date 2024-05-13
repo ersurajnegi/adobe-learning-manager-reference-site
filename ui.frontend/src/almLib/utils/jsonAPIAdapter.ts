@@ -58,9 +58,7 @@ function filterResponse(data: any, type: string) {
       searchMap[searchResult.id] = searchResult;
     });
     let retVal;
-    const filteredRes = data.included?.filter(
-      (item: { type: any }) => item.type === type
-    );
+    const filteredRes = data.included?.filter((item: { type: any }) => item.type === type);
     retVal = filteredRes.map((item: PrimeLearningObject) => {
       item.snippets = searchMap[item.id].attributes.snippets || [];
       return item;
@@ -72,8 +70,7 @@ function filterResponse(data: any, type: string) {
 
 export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   const storeToUse: Store = GetStore();
-  if (typeof jsonApiResponse === "string")
-    jsonApiResponse = JSON.parse(jsonApiResponse);
+  if (typeof jsonApiResponse === "string") jsonApiResponse = JSON.parse(jsonApiResponse);
 
   if (Array.isArray(jsonApiResponse.included)) {
     for (let j = 0; j < jsonApiResponse.included.length; ++j) {
@@ -101,14 +98,7 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
     for (let j = 0; j < data.length; ++j) {
       oneObj = data[j];
       storeToUse.put(oneObj);
-      result.push(
-        ObjectWrapper.GetWrapper(
-          oneObj["type"],
-          oneObj["id"],
-          storeToUse,
-          oneObj
-        )
-      );
+      result.push(ObjectWrapper.GetWrapper(oneObj["type"], oneObj["id"], storeToUse, oneObj));
       if (!dataType) {
         dataType = oneObj["type"];
         isList = true;
@@ -118,9 +108,7 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
     if (data["type"] === "searchResult") {
       data =
         jsonApiResponse.included &&
-        jsonApiResponse.included.filter(
-          (item: { type: any }) => item.type === "learningObject"
-        );
+        jsonApiResponse.included.filter((item: { type: any }) => item.type === "learningObject");
     }
     dataType = data["type"];
     storeToUse.put(data);
@@ -191,10 +179,7 @@ export class ObjectWrapper {
         ? this.dataObject["attributes"][attr]
         : undefined;
     }
-    if (
-      retval === undefined &&
-      this.dataObject.hasOwnProperty("relationships")
-    ) {
+    if (retval === undefined && this.dataObject.hasOwnProperty("relationships")) {
       //check in relationships
       retval = this.dataObject["relationships"][attr];
       if (retval !== undefined) {
@@ -204,21 +189,11 @@ export class ObjectWrapper {
           let oneObj;
           for (let ii = 0; ii < relData.length; ++ii) {
             oneObj = relData[ii];
-            retval.push(
-              ObjectWrapper.GetWrapper(
-                oneObj["type"],
-                oneObj["id"],
-                this.ALMStore
-              )
-            );
+            retval.push(ObjectWrapper.GetWrapper(oneObj["type"], oneObj["id"], this.ALMStore));
           }
         } else
           retval = relData
-            ? ObjectWrapper.GetWrapper(
-                relData["type"],
-                relData["id"],
-                this.ALMStore
-              )
+            ? ObjectWrapper.GetWrapper(relData["type"], relData["id"], this.ALMStore)
             : undefined;
       }
     }
@@ -365,11 +340,9 @@ export function JsonApiRelationshipUpdate(
 //     }
 // }
 
-export function parseESResponse(
-  response: ESPrimeLearningObject[]
-): PrimeLearningObject[] {
+export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearningObject[] {
   let loResponse: PrimeLearningObject[] = [];
-  response.forEach((item) => {
+  response.forEach(item => {
     const locale = getALMConfig().locale || ENGLISH_LOCALE;
     let lo: Partial<PrimeLearningObject> = {};
     let rating: PrimeRating;
@@ -455,7 +428,7 @@ export function parseCommerceResponse(
     }
   );
 
-  response.forEach((item) => {
+  response.forEach(item => {
     let lo: Partial<PrimeLearningObject> = {};
     let rating: PrimeRating;
     let localizedData: PrimeLocalizationMetadata;
@@ -496,15 +469,14 @@ export function parseCommerceResponse(
           optionsMap[element.value] = element.label;
         }
       });
-      skillValues.forEach((skill) => {
+      skillValues.forEach(skill => {
         if (optionsMap[skill]) {
           lo.skillNames?.push(optionsMap[skill]);
         }
       });
     }
     if (item.almdeliverytype) {
-      const loFormatOptions =
-        filterMap.get(ALMToCommerceTypes["loFormat"]) || [];
+      const loFormatOptions = filterMap.get(ALMToCommerceTypes["loFormat"]) || [];
       loFormatOptions?.forEach((element: { label: any; value: any }) => {
         if (element.value == item.almdeliverytype) {
           lo.loFormat = element.label;

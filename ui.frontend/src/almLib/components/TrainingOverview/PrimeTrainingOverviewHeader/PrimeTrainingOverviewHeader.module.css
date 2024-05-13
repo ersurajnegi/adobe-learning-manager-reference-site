@@ -19,11 +19,7 @@ governing permissions and limitations under the License.
   transition: height 0.2s;
   height: 140px;
   width: 100%;
-  background-image: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 1),
-    rgba(0, 0, 0, 0)
-  );
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
   background-size: cover !important;
 }
 .left {

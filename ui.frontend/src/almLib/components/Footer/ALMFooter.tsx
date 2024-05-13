@@ -28,7 +28,7 @@ const ALMFooter = (props: any) => {
     : props.learnerHelpLinks;
 
   let footerDataRows = [];
-  
+
   if (learnerHelpLinks) {
     for (let i = 0; i < learnerHelpLinks.length; i++) {
       footerDataRows.push(learnerHelpLinks[i].localizedHelpLink);
@@ -49,7 +49,7 @@ const ALMFooter = (props: any) => {
     <div className={styles.header}>
       <div className={styles.footer}>
         <div className={styles.footerMenu}>
-          {footerDataRows?.map((footerData) => (
+          {footerDataRows?.map(footerData => (
             <>
               <button
                 className={styles.helpButton}

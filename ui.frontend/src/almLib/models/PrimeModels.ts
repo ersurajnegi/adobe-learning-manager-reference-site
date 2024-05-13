@@ -781,14 +781,7 @@ export interface PrimeReplyMetaData {
 
 export interface PrimeReplyCreationAttributes {
   resource?: {
-    contentType:
-      | "VIDEO"
-      | "URL"
-      | "IMAGE"
-      | "TEXT"
-      | "FILE"
-      | "AUDIO"
-      | "OTHER";
+    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "AUDIO" | "OTHER";
     data: string;
   };
   state: "ACTIVE";
@@ -1327,8 +1320,7 @@ export interface PrimeUserRecommendationPreferences {
   skills?: Array<PrimeRecommendations>;
 }
 
-export interface PrimeRecommendationCriteriaStrip
-  extends PrimeUserRecommendationPreferences {
+export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
   stripType: string;
 }
 

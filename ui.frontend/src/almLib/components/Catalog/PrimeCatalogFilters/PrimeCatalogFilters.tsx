@@ -110,11 +110,7 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
-    if (
-      !filter ||
-      !filter.list ||
-      filter.list?.length < minimumValuesToDisplayFilter
-    ) {
+    if (!filter || !filter.list || filter.list?.length < minimumValuesToDisplayFilter) {
       return "";
     }
     let classes = "";
@@ -164,13 +160,10 @@ const PrimeCatalogFilters = (props: any) => {
     if (type === START) {
       parsedValue = Math.max(0, Math.min(parsedValue, trainingPrice.end));
     } else {
-      parsedValue = Math.min(
-        priceRange.maxPrice,
-        Math.max(parsedValue, trainingPrice.start)
-      );
+      parsedValue = Math.min(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start));
     }
 
-    setTrainingPrice((price) => {
+    setTrainingPrice(price => {
       let data = { ...price, [type]: parsedValue };
       updatePriceRangeFilter({
         filterType: PRICE_RANGE,
@@ -194,10 +187,7 @@ const PrimeCatalogFilters = (props: any) => {
       const filterType = filterState[qp];
       if (filterType) {
         return (
-          <button
-            className={styles.clearAllFiltersBtn}
-            onClick={() => resetAllFilters()}
-          >
+          <button className={styles.clearAllFiltersBtn} onClick={() => resetAllFilters()}>
             {GetTranslation("alm.filter.clearAll")}
           </button>
         );
@@ -208,9 +198,7 @@ const PrimeCatalogFilters = (props: any) => {
     <>
       <div className={styles.primeFilterContainer}>
         <div className={styles.filterHeader}>
-          <h3 className={styles.filtersLabel}>
-            {GetTranslation("alm.catalog.filters")}
-          </h3>
+          <h3 className={styles.filtersLabel}>{GetTranslation("alm.catalog.filters")}</h3>
           {showClearFiltersButton()}
         </div>
         {/* Group filter start */}
@@ -224,15 +212,13 @@ const PrimeCatalogFilters = (props: any) => {
         {/* products Filter start */}
         {renderFilterList(products)}
 
-        {canShowLevelsForProducts(account, filterState) &&
-          renderFilterList(levels)}
+        {canShowLevelsForProducts(account, filterState) && renderFilterList(levels)}
         {/* products Filter ends */}
 
         {/* roles Filter start */}
         {renderFilterList(roles)}
 
-        {canShowLevelsForRoles(account, filterState) &&
-          renderFilterList(levels)}
+        {canShowLevelsForRoles(account, filterState) && renderFilterList(levels)}
         {/* roles Filter ends */}
 
         {/* loTypes Filter start */}
@@ -297,26 +283,22 @@ const PrimeCatalogFilters = (props: any) => {
                 <div>
                   <NumberField
                     value={trainingPrice.start}
-                    onChange={(value) =>
-                      changeTrainingPriceHandle(START, value)
-                    }
+                    onChange={value => changeTrainingPriceHandle(START, value)}
                     minValue={0}
                     maxValue={priceRange.maxPrice}
                     width={"100%"}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, START)}
+                    onKeyUp={event => inputEnterKeyHandler(event, START)}
                     data-automationid={`input::startprice:::${trainingPrice.start}`}
                   ></NumberField>
                 </div>
-                <div className={styles.priceToLabel}>
-                  {GetTranslation("to")}
-                </div>
+                <div className={styles.priceToLabel}>{GetTranslation("to")}</div>
                 <div>
                   <NumberField
                     value={trainingPrice.end}
-                    onChange={(value) => changeTrainingPriceHandle(END, value)}
+                    onChange={value => changeTrainingPriceHandle(END, value)}
                     minValue={0}
                     maxValue={priceRange.maxPrice}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, END)}
+                    onKeyUp={event => inputEnterKeyHandler(event, END)}
                     width={"100%"}
                     data-automationid={`input::endprice:::${trainingPrice.end}`}
                   ></NumberField>

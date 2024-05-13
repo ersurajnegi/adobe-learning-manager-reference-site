@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import styles from "./ALMLeaderboard.module.css";
 import { useLeaderboard } from "../../../hooks/widgets/leaderboard/useLeaderboard";
-import {
-  getALMAccount,
-  getALMObject,
-  getWidgetConfig,
-} from "../../../utils/global";
+import { getALMAccount, getALMObject, getWidgetConfig } from "../../../utils/global";
 import { PrimeUser } from "../../../models";
 import {
   GetTranslation,
@@ -128,13 +124,10 @@ const ALMLeaderboard = (props: any) => {
             break;
         }
         const progressPercent = (points / nextLevelPoints) * 100;
-        const pointsAwayFromNextLevelText = GetTranslationsReplaced(
-          "lb.noLevel.pointsAway",
-          {
-            x: nextLevelPoints - points,
-            level: nextLevelStr,
-          }
-        );
+        const pointsAwayFromNextLevelText = GetTranslationsReplaced("lb.noLevel.pointsAway", {
+          x: nextLevelPoints - points,
+          level: nextLevelStr,
+        });
         setLevel({
           progressPercent: progressPercent,
           nextLevelStr: nextLevelStr,
@@ -187,9 +180,7 @@ const ALMLeaderboard = (props: any) => {
     return (
       <>
         <div className={styles.beginnerState}>
-          {pointsEarned === 0
-            ? GetTranslation("lb.getStarted")
-            : GetTranslation("lb.keepGoing")}
+          {pointsEarned === 0 ? GetTranslation("lb.getStarted") : GetTranslation("lb.keepGoing")}
           <div className={styles.pointsText}>
             {GetTranslation("lb.yourPoints")}
             <span className={styles.boldText}>{pointsEarned}</span>
@@ -210,10 +201,7 @@ const ALMLeaderboard = (props: any) => {
           {level.previousLevelImage}
         </div>
         <div className={styles.levelProgressContainer}>
-          <div
-            data-automationid="ALMYourLevel"
-            aria-label={GetTranslation("lb.yourLevel")}
-          >
+          <div data-automationid="ALMYourLevel" aria-label={GetTranslation("lb.yourLevel")}>
             {GetTranslation("lb.yourLevel")}
           </div>
           <div
@@ -300,16 +288,11 @@ const ALMLeaderboard = (props: any) => {
             className={`${styles.competitorsList} ${styles.competitorsContainer}`}
             data-automationid="ALMCompetitorsTable"
           >
-            {users?.map((user) => (
+            {users?.map(user => (
               <tr style={currUser?.id === user.id ? { fontWeight: 700 } : {}}>
-                <td
-                  aria-label={user.name}
-                  data-automationid={`ALMUserName${user.name}`}
-                >
+                <td aria-label={user.name} data-automationid={`ALMUserName${user.name}`}>
                   {user.name}
-                  {currUser?.id === user.id
-                    ? ` (${GetTranslation("lb.you")})`
-                    : ""}
+                  {currUser?.id === user.id ? ` (${GetTranslation("lb.you")})` : ""}
                 </td>
                 <td
                   aria-label={`${GetTranslationsReplaced("lb.points", {
@@ -328,10 +311,7 @@ const ALMLeaderboard = (props: any) => {
             className={`${styles.noCompetitors} ${styles.competitorsContainer}`}
             data-automationid="ALMNoCompetitorsContainer"
           >
-            <div
-              className={styles.noCompetitorSvg}
-              data-automationid="ALMExploreLeaderboardSvg"
-            >
+            <div className={styles.noCompetitorSvg} data-automationid="ALMExploreLeaderboardSvg">
               {EMPTY_STATE_CARD()}
             </div>
             <div
@@ -375,10 +355,7 @@ const ALMLeaderboard = (props: any) => {
         data-automationid="ALMLeaderboardWidget"
         tabIndex={1}
       >
-        <div
-          className={styles.levelContainer}
-          data-automationid="ALMLeaderboardLevelContainer"
-        >
+        <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
           {levelToRender()}
         </div>
         {renderCompetitorsList()}

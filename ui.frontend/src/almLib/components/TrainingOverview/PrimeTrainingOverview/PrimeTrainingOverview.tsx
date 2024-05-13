@@ -15,10 +15,7 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
 } from "../../../models/PrimeModels";
-import {
-  getCoursesInsideFlexLP,
-  hasFlexibleChildLP,
-} from "../../../utils/hooks";
+import { getCoursesInsideFlexLP, hasFlexibleChildLP } from "../../../utils/hooks";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 import { checkIsTrainingLocked } from "../../../utils/overview";
@@ -48,24 +45,14 @@ const PrimeTrainingOverview: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
-  downloadNotes: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
-  sendNotesOnMail: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
+  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   selectedLoList: any;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
-}> = (props) => {
+}> = props => {
   const {
     trainings,
     launchPlayerHandler,
@@ -99,24 +86,20 @@ const PrimeTrainingOverview: React.FC<{
       return false;
     }
     const allCourses = getCoursesInsideFlexLP(training, true);
-    const allSelected = allCourses.every((subLO) =>
-      courseIdList.includes(subLO.id)
-    );
+    const allSelected = allCourses.every(subLO => courseIdList.includes(subLO.id));
     return allSelected;
   };
 
-  const isFlexLPOrContainsFlexLP =
-    isParentFlexLP || hasFlexibleChildLP(parentLO);
+  const isFlexLPOrContainsFlexLP = isParentFlexLP || hasFlexibleChildLP(parentLO);
 
   return (
     <>
-      {trainings?.map((training) => {
+      {trainings?.map(training => {
         const loType = training.loType;
 
         // Enforced subLOs inside flex lp not handled
         const isTrainingLocked =
-          !isFlexLPOrContainsFlexLP &&
-          checkIsTrainingLocked(parentLO, training);
+          !isFlexLPOrContainsFlexLP && checkIsTrainingLocked(parentLO, training);
 
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
@@ -154,10 +137,7 @@ const PrimeTrainingOverview: React.FC<{
           );
         } else if (loType === LEARNING_PROGRAM) {
           const isFlexLP = training.instances[0].isFlexible;
-          if (
-            showUnselectedLOs &&
-            (!isFlexLP || (isFlexLP && areAllCoursesSelected(training)))
-          ) {
+          if (showUnselectedLOs && (!isFlexLP || (isFlexLP && areAllCoursesSelected(training)))) {
             return;
           }
           return (

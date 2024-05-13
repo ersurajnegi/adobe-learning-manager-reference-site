@@ -20,10 +20,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
 } from "../../../models";
-import {
-  filterTrainingInstance,
-  getCourseInstanceMapping,
-} from "../../../utils/hooks";
+import { filterTrainingInstance, getCourseInstanceMapping } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
@@ -50,24 +47,14 @@ const PrimeLPItemContainer: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
-  downloadNotes: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
-  sendNotesOnMail: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
+  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
-}> = (props) => {
+}> = props => {
   const {
     training,
     launchPlayerHandler,
@@ -104,7 +91,7 @@ const PrimeLPItemContainer: React.FC<{
     }, [training.localizedMetadata, locale]);
 
   const clickHandler = () => {
-    setIsCollapsed((prevState) => !prevState);
+    setIsCollapsed(prevState => !prevState);
   };
   const subLos = training.subLOs;
   useEffect(() => {
@@ -113,9 +100,7 @@ const PrimeLPItemContainer: React.FC<{
   }, []);
 
   return (
-    <li
-      className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}
-    >
+    <li className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}>
       <PrimeTrainingItemContainerHeader
         name={name}
         description={description}
@@ -139,12 +124,9 @@ const PrimeLPItemContainer: React.FC<{
       </div>
       {!isCollapsed && (
         <ul className={styles.lpList}>
-          {subLos.map((subLo) => {
+          {subLos.map(subLo => {
             // There will only be list of courses inside nested LP
-            if (
-              showUnselectedLOs &&
-              getCourseInstanceMapping(selectedLoList, subLo.id)
-            ) {
+            if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo.id)) {
               // If instance is already selected, then not showing under unselected tab in flex lp
               return;
             }
@@ -169,9 +151,7 @@ const PrimeLPItemContainer: React.FC<{
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
-                  parentHasEnforcedPrerequisites={
-                    parentHasEnforcedPrerequisites
-                  }
+                  parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
                   showMandatoryLabel={showMandatoryLabel}

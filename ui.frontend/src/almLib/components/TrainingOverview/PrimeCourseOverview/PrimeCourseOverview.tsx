@@ -21,14 +21,8 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
-import {
-  filterLoReourcesBasedOnResourceType,
-  getDuration,
-} from "../../../utils/hooks";
-import {
-  getPreferredLocalizedMetadata,
-  GetTranslation,
-} from "../../../utils/translationService";
+import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
+import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
@@ -56,19 +50,9 @@ const PrimeCourseOverview: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
-  downloadNotes: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
-  sendNotesOnMail: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
+  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
 }> = (props: any) => {
@@ -105,19 +89,10 @@ const PrimeCourseOverview: React.FC<{
     [key: string]: INotesbyModuleName;
   }
 
-  let moduleResources = filterLoReourcesBasedOnResourceType(
-    trainingInstance,
-    CONTENT
-  );
-  const testOutResources = filterLoReourcesBasedOnResourceType(
-    trainingInstance,
-    TESTOUT
-  );
+  let moduleResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
+  const testOutResources = filterLoReourcesBasedOnResourceType(trainingInstance, TESTOUT);
 
-  let preWorkResources = filterLoReourcesBasedOnResourceType(
-    trainingInstance,
-    PREWORK
-  );
+  let preWorkResources = filterLoReourcesBasedOnResourceType(trainingInstance, PREWORK);
 
   const contentModuleDuration = getDuration(moduleResources, locale);
 
@@ -142,7 +117,7 @@ const PrimeCourseOverview: React.FC<{
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
-      moduleResources.forEach((element) => {
+      moduleResources.forEach(element => {
         moduleIds.push(element.id);
       });
       return moduleIds;
@@ -155,10 +130,7 @@ const PrimeCourseOverview: React.FC<{
         accumulator: INotesByNamesAndId,
         note: PrimeNote
       ) {
-        const metaData = getPreferredLocalizedMetadata(
-          note?.loResource?.localizedMetadata,
-          locale
-        );
+        const metaData = getPreferredLocalizedMetadata(note?.loResource?.localizedMetadata, locale);
         const moduleId = note?.loResource?.id;
         if (!accumulator[moduleId]) {
           accumulator[moduleId] = {
@@ -169,11 +141,8 @@ const PrimeCourseOverview: React.FC<{
         }
         accumulator[moduleId].notes.push(note);
         return accumulator;
-      },
-      {});
-      return Object.keys(notesbyModuleId).map(
-        (id: string) => notesbyModuleId[id]
-      );
+      }, {});
+      return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
     return filterNotesByModuleName(notes);
   }, [notes]);
@@ -200,15 +169,11 @@ const PrimeCourseOverview: React.FC<{
   const memoizedNotesByModuleId = useMemo(() => {
     return notesByModuleName.map((item, index) => {
       if (item.notes) {
-        const areMarkersSame = item.notes.every(
-          (note) => note.marker === item.notes[0].marker
-        );
+        const areMarkersSame = item.notes.every(note => note.marker === item.notes[0].marker);
         if (areMarkersSame) {
           item.notes.reverse();
         } else {
-          item.notes.sort(
-            (a, b) => parseFloat(a.marker) - parseFloat(b.marker)
-          );
+          item.notes.sort((a, b) => parseFloat(a.marker) - parseFloat(b.marker));
         }
       }
       return item;
@@ -235,21 +200,14 @@ const PrimeCourseOverview: React.FC<{
             ? GetTranslation("alm.text.curriculum")
             : GetTranslation("alm.training.modules", true)}
         </Item>
-        {showTestout && (
-          <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>
-        )}
-        {showNotesTab && (
-          <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>
-        )}
+        {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
+        {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
           {preWorkResources?.length > 0 && (
             <>
-              <div
-                className={styles.overviewcontainer}
-                data-automationid="preWorkResources"
-              >
+              <div className={styles.overviewcontainer} data-automationid="preWorkResources">
                 <header role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.prework", true)}
@@ -282,10 +240,7 @@ const PrimeCourseOverview: React.FC<{
 
           {showDuration && (
             <>
-              <div
-                className={styles.overviewcontainer}
-                data-automationid="coreContent"
-              >
+              <div className={styles.overviewcontainer} data-automationid="coreContent">
                 <header role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.coreContent", true)}
@@ -351,47 +306,40 @@ const PrimeCourseOverview: React.FC<{
                     <span>{GetTranslation("alm.text.email", true)}</span>
                   </p>
                 </div>
-                {sortNotesWithModuleCheck(notesByModuleName).map(
-                  (item: INotesbyModuleName) => (
-                    <React.Fragment key={`notes-${item.moduleName}`}>
-                      <div
-                        className={styles.moduleContainer}
-                        data-automationid={`${item.moduleName}`}
-                      >
-                        <p className={styles.moduleName}>
-                          {item.moduleName ? (
-                            <>
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: GetTranslation(
-                                    "alm.text.moduleName",
-                                    true
-                                  ),
-                                }}
-                              />
-                            </>
-                          ) : (
-                            GetTranslation("alm.text.notesWithoutModule", true)
-                          )}
-                          {item.moduleName}
-                        </p>
-                      </div>
-                      <PrimeNoteList
-                        training={training}
-                        trainingInstance={trainingInstance}
-                        notes={item.notes}
-                        updateNote={updateNote}
-                        deleteNote={deleteNote}
-                        launchPlayerHandler={launchPlayerHandler}
-                      />
-                    </React.Fragment>
-                  )
-                )}
+                {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName) => (
+                  <React.Fragment key={`notes-${item.moduleName}`}>
+                    <div
+                      className={styles.moduleContainer}
+                      data-automationid={`${item.moduleName}`}
+                    >
+                      <p className={styles.moduleName}>
+                        {item.moduleName ? (
+                          <>
+                            <span
+                              dangerouslySetInnerHTML={{
+                                __html: GetTranslation("alm.text.moduleName", true),
+                              }}
+                            />
+                          </>
+                        ) : (
+                          GetTranslation("alm.text.notesWithoutModule", true)
+                        )}
+                        {item.moduleName}
+                      </p>
+                    </div>
+                    <PrimeNoteList
+                      training={training}
+                      trainingInstance={trainingInstance}
+                      notes={item.notes}
+                      updateNote={updateNote}
+                      deleteNote={deleteNote}
+                      launchPlayerHandler={launchPlayerHandler}
+                    />
+                  </React.Fragment>
+                ))}
               </>
             ) : (
-              <div className={styles.notesNotPresent}>
-                {GetTranslation("alm.text.noNotes")}
-              </div>
+              <div className={styles.notesNotPresent}>{GetTranslation("alm.text.noNotes")}</div>
             )}
           </Item>
         )}

@@ -20,32 +20,34 @@ import {
   ALL_LEARNERS,
   TOP_LEARNERS,
   LEARNING_PROGRAM,
+  EARLY_COMPLETION,
+  BETTER_ASSESSMENT,
+  COMPREHENSIVE_LEARNER,
 } from "../../utils/constants";
 import { checkIsEnrolled } from "../../utils/overview";
 import { getEnrollment } from "../../utils/hooks";
 import { useConfirmationAlert } from "../../common/Alert/useConfirmationAlert";
 import { useIntl } from "react-intl";
 import e from "express";
+import { AlmModalDialog } from "../Common/AlmModalDialog";
 
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;
   trainingInstanceId: PrimeLearningObjectInstance;
 }> = (props) => {
   const { training, trainingInstanceId } = props;
-  const [almConfirmationAlert] = useConfirmationAlert();
-  const { formatMessage } = useIntl();
-  const {
-    leaderBoardList,
-    currentUser,
-    fetchLoRules,
-    gamificationSettingsList,
-  } = useLeaderBoard(training, trainingInstanceId);
+  const { leaderBoardList, currentUser, gamificationRules } = useLeaderBoard(
+    training,
+    trainingInstanceId
+  );
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
   const [learnersDisplay, setLearnersDisplay] = useState("none");
   const [leaderBoardUserList, setLeaderBoardUserList] = useState(
     [] as PrimeUser[]
   );
+  const [showRulesModal, setShowRulesModal] = useState(false);
+  const [showSeeAll, setShowSeeAll] = useState(false);
   const toggle = () => {
     setIsCollapsed((prevState) => !prevState);
   };
@@ -94,6 +96,31 @@ const PrimeLoLeaderBoard: React.FC<{
     }
     return user.name;
   };
+  const leaderBoardUserData = () => {
+    return leaderBoardUserList.map((user, index) => (
+      <div key={user.id}>
+        <ALMLeaderBoardItem
+          learnerName={getLearnerName(user)}
+          learnerPoints={user.points}
+          learnerRank={user.rank}
+          learnerImageUrl={user.avatarUrl}
+          key={user.id}
+          previousLearnerRank={
+            index > 0 ? leaderBoardUserList[index - 1].rank : null
+          }
+        />
+        {index !== leaderBoardUserList.length - 1 && (
+          <div
+            className={
+              user.rank === leaderBoardUserList[index + 1].rank
+                ? styles.smallSeparator
+                : styles.seperator
+            }
+          ></div>
+        )}
+      </div>
+    ));
+  };
 
   const leaderBoardData = useCallback(() => {
     const showNoActivity = GetTranslation(
@@ -105,28 +132,7 @@ const PrimeLoLeaderBoard: React.FC<{
         return <div>{showNoActivity}</div>;
       case ALL_LEARNERS:
       case TOP_LEARNERS:
-        return leaderBoardUserList.map((user, index) => (
-          <div key={user.id}>
-            <ALMLeaderBoardItem
-              learnerName={getLearnerName(user)}
-              learnerPoints={user.points}
-              learnerRank={user.rank}
-              learnerImageUrl={user.avatarUrl}
-              previousLearnerRank={
-                index > 0 ? leaderBoardUserList[index - 1].rank : null
-              }
-            />
-            {index !== leaderBoardUserList.length - 1 && (
-              <div
-                className={
-                  user.rank === leaderBoardUserList[index + 1].rank
-                    ? styles.smallSeparator
-                    : styles.seperator
-                }
-              ></div>
-            )}
-          </div>
-        ));
+        return leaderBoardUserData();
     }
   }, [learnersDisplay, leaderBoardUserList, currentUser]);
 
@@ -140,16 +146,117 @@ const PrimeLoLeaderBoard: React.FC<{
     );
   };
 
-  const handleOpenRulesModal = () => {
-    fetchLoRules();
+  const getRuleData = () => {
+    const earlyCompletion = gamificationRules.find(
+      (item) => item.name === EARLY_COMPLETION
+    );
+    const betterAssessment = gamificationRules.find(
+      (item) => item.name === BETTER_ASSESSMENT
+    );
+    const comprehensiveLearner = gamificationRules.find(
+      (item) => item.name === COMPREHENSIVE_LEARNER
+    );
+    const isEarlyCompletionEnabled = earlyCompletion?.enabled;
+    const isBetterAssessmentEnabled = betterAssessment?.enabled;
+    const isComprehensiveEnabled = comprehensiveLearner?.enabled;
+    return (
+      <>
+        {isEarlyCompletionEnabled && (
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleHeader}>
+              {GetTranslation("lpi.earlyCompletion.title")}
+            </div>
+            <div className={styles.ruleDetails}>
+              {GetTranslationsReplaced(
+                "lpi.earlyCompletion.text",
+                {
+                  count: earlyCompletion?.count || 0,
+                  points: earlyCompletion?.points || 0,
+                },
+                true
+              )}
+            </div>
+          </div>
+        )}
+
+        {isBetterAssessmentEnabled && (
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleHeader}>
+              {GetTranslation("lpi.betterResults.title")}
+            </div>
+            <div className={styles.ruleDetails}>
+              {GetTranslationsReplaced(
+                "lpi.betterResults.text",
+                {
+                  count: betterAssessment?.count,
+                  points: betterAssessment?.points,
+                },
+                true
+              )}
+            </div>
+          </div>
+        )}
+        {isComprehensiveEnabled && (
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleHeader}>
+              {GetTranslation("lpi.additionalLearning.title")}
+            </div>
+            <div className={styles.ruleDetails}>
+              {GetTranslationsReplaced(
+                "lpi.additionalLearning.text",
+                {
+                  points: comprehensiveLearner?.points,
+                },
+                true
+              )}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+  const closeAlmModalDialog = () => {
+    setShowRulesModal(false);
+  };
+  const openAlmModalDialog = () => {
+    const modalBody = getRuleData();
+    return (
+      <AlmModalDialog
+        title={GetTranslation("alm.leaderboard.rules")}
+        showCrossButton={true}
+        showCloseButton={true}
+        body={modalBody}
+        closeDialog={() => closeAlmModalDialog()}
+      />
+    );
+  };
+  const handleOpenRulesModal = async () => {
+    setShowRulesModal(true);
+  };
+  const handleSeeAllModal = async () => {
+    setShowSeeAll(true);
+  };
+  const openSeeAllModal = () => {
+    return (
+      <AlmModalDialog
+        title={learnerLeaderBoard}
+        showCrossButton={true}
+        showCloseButton={true}
+        body={leaderBoardUserData}
+        closeDialog={() => closeSeeAllModal()}
+      />
+    );
+  };
+  const closeSeeAllModal = () => {
+    setShowSeeAll(false);
   };
   const showRulesAndSeeAll = () => {
     return (
       <div className={styles.leaderBoardTextContainer}>
-        <div onClick={handleOpenRulesModal}>
+        <div className={styles.ruleText} onClick={handleOpenRulesModal}>
           {GetTranslation("alm.leaderboard.rules")}
         </div>
-        <div>{GetTranslation("text.seeAll")}</div>
+        {learnersDisplay != NONE && <div>{GetTranslation("text.seeAll")}</div>}
       </div>
     );
   };
@@ -183,6 +290,8 @@ const PrimeLoLeaderBoard: React.FC<{
         </button>
       </div>
       {!isCollapsed && showLeaderBoardData()}
+      {showRulesModal && openAlmModalDialog()}
+      {showSeeAll && openSeeAllModal()}
     </div>
   );
 };

@@ -56,3 +56,17 @@
   margin-left: 20px;
   display: flex;
 }
+.ruleItem {
+  margin-left: 1rem;
+  margin-top: 1rem;
+}
+.ruleHeader {
+  font-size: var(--prime-font-size-16);
+}
+.ruleDetails {
+  font-size: var(--prime-font-size-14);
+}
+.ruleText {
+  color: var(--prime-color-link);
+  cursor: pointer;
+}

@@ -39,9 +39,7 @@ const PrimeLoLeaderBoard: React.FC<{
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
   const [learnersDisplay, setLearnersDisplay] = useState("none");
-  const [leaderBoardUserList, setLeaderBoardUserList] = useState(
-    [] as PrimeUser[]
-  );
+  const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showSeeAll, setShowSeeAll] = useState(false);
   const toggle = () => {
@@ -92,9 +90,7 @@ const PrimeLoLeaderBoard: React.FC<{
           learnerRank={user.rank}
           learnerImageUrl={user.avatarUrl}
           key={user.id}
-          previousLearnerRank={
-            index > 0 ? leaderBoardUserList[index - 1].rank : null
-          }
+          previousLearnerRank={index > 0 ? leaderBoardUserList[index - 1].rank : null}
         />
         {index !== leaderBoardUserList.length - 1 && (
           <div
@@ -131,14 +127,10 @@ const PrimeLoLeaderBoard: React.FC<{
   };
 
   const getRuleData = () => {
-    const earlyCompletion = gamificationRules.find(
-      (item) => item.name === EARLY_COMPLETION
-    );
-    const betterAssessment = gamificationRules.find(
-      (item) => item.name === BETTER_ASSESSMENT
-    );
+    const earlyCompletion = gamificationRules.find(item => item.name === EARLY_COMPLETION);
+    const betterAssessment = gamificationRules.find(item => item.name === BETTER_ASSESSMENT);
     const comprehensiveLearner = gamificationRules.find(
-      (item) => item.name === COMPREHENSIVE_LEARNER
+      item => item.name === COMPREHENSIVE_LEARNER
     );
     const isEarlyCompletionEnabled = earlyCompletion?.enabled;
     const isBetterAssessmentEnabled = betterAssessment?.enabled;
@@ -147,9 +139,7 @@ const PrimeLoLeaderBoard: React.FC<{
       <>
         {isEarlyCompletionEnabled && (
           <div className={styles.ruleItem}>
-            <div className={styles.ruleHeader}>
-              {GetTranslation("lpi.earlyCompletion.title")}
-            </div>
+            <div className={styles.ruleHeader}>{GetTranslation("lpi.earlyCompletion.title")}</div>
             <div className={styles.ruleDetails}>
               {GetTranslationsReplaced(
                 "lpi.earlyCompletion.text",
@@ -165,9 +155,7 @@ const PrimeLoLeaderBoard: React.FC<{
 
         {isBetterAssessmentEnabled && (
           <div className={styles.ruleItem}>
-            <div className={styles.ruleHeader}>
-              {GetTranslation("lpi.betterResults.title")}
-            </div>
+            <div className={styles.ruleHeader}>{GetTranslation("lpi.betterResults.title")}</div>
             <div className={styles.ruleDetails}>
               {GetTranslationsReplaced(
                 "lpi.betterResults.text",

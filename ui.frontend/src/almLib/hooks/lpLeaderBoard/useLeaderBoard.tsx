@@ -19,9 +19,7 @@ export const useLeaderBoard = (
   const [leaderBoardList, setLeaderBoardList] = useState([] as PrimeUser[]);
   const [currentUser, setCurrentUser] = useState({} as PrimeUser);
   const [isGamificationEnabled, setIsGamificationEnabled] = useState(false);
-  const [gamificationRules, setGamificationRules] = useState(
-    [] as PrimeGamificationSettings[]
-  );
+  const [gamificationRules, setGamificationRules] = useState([] as PrimeGamificationSettings[]);
   const url = `${baseApiUrl}learningObjects/${training.id}/instances/${trainingInstanceId.id}`;
 
   useEffect(() => {
@@ -47,9 +45,7 @@ export const useLeaderBoard = (
 
   const getIsGamificationEnabled = async () => {
     const parsedResponse = await getResponse(url);
-    setIsGamificationEnabled(
-      parsedResponse.learningObjectInstance.gamificationEnabled
-    );
+    setIsGamificationEnabled(parsedResponse.learningObjectInstance.gamificationEnabled);
   };
 
   const fetchCurrentUserRank = async () => {

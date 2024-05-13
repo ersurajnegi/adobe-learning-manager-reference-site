@@ -355,8 +355,10 @@ const PrimeTrainingCardV2: React.FC<{
     if (widget?.type === WidgetTypeNew.ADMIN_RECO) {
       if (recoReasonModel && enableAnnouncementRecoUGWLink) {
         const topRecommendation = recoReasonModel[0];
+        const modelId = topRecommendation.modelId;
+        const groupName = topRecommendation.modelValues.group_name;
         const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
-        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${topRecommendation.modelId}`;
+        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${modelId}`;
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -364,14 +366,14 @@ const PrimeTrainingCardV2: React.FC<{
               <a
                 className={styles.recoReasonGroupLink}
                 href="javascript:void(0)"
-                title={topRecommendation.modelValues.group_name}
+                title={groupName}
                 onClick={() => {
                   getALMObject().navigateToCatalogPage({
-                    selectedGroups: topRecommendation.modelId,
+                    selectedGroups: modelId,
                   });
                 }}
               >
-                {topRecommendation.modelValues.group_name}
+                {groupName}
               </a>
             </span>
           </div>

@@ -59,6 +59,9 @@ import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
+import { getConflictingSessions } from "../../../utils/hooks";
+import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -141,6 +144,7 @@ const PrimeTrainingCardV2: React.FC<{
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
+  const [almConfirmationAlert] = useConfirmationAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(new Map());
@@ -340,11 +344,19 @@ const PrimeTrainingCardV2: React.FC<{
     ) {
       return "";
     }
+    const getRecoReasonTemplate = () => {
+      return (
+        <div className={styles.recoContainer}>
+          <span className={styles.recoReason}>{ReplaceAccountTerminology(recoReason[0])}</span>
+        </div>
+      );
+    };
 
     if (widget?.type === WidgetTypeNew.ADMIN_RECO) {
       if (recoReasonModel && enableAnnouncementRecoUGWLink) {
-        const label = recoReasonModel[0].template.replace(new RegExp("{{group_name}}"), "");
-        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${recoReasonModel[0].modelId}`;
+        const topRecommendation = recoReasonModel[0];
+        const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
+        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${topRecommendation.modelId}`;
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -352,35 +364,25 @@ const PrimeTrainingCardV2: React.FC<{
               <a
                 className={styles.recoReasonGroupLink}
                 href="javascript:void(0)"
-                title={recoReasonModel[0].modelValues.group_name}
+                title={topRecommendation.modelValues.group_name}
                 onClick={() => {
                   getALMObject().navigateToCatalogPage({
-                    selectedGroups: recoReasonModel[0].modelId,
+                    selectedGroups: topRecommendation.modelId,
                   });
                 }}
               >
-                {recoReasonModel[0].modelValues.group_name}
+                {topRecommendation.modelValues.group_name}
               </a>
             </span>
           </div>
         );
       } else if (recoReason && !enableAnnouncementRecoUGWLink) {
-        return (
-          <div className={styles.recoContainer}>
-            <span className={styles.recoReason}>{ReplaceAccountTerminology(recoReason[0])}</span>
-          </div>
-        );
+        return getRecoReasonTemplate();
       } else {
         return null;
       }
     }
-    return (
-      recoReason && (
-        <div className={styles.recoContainer}>
-          <span className={styles.recoReason}>{ReplaceAccountTerminology(recoReason[0])}</span>
-        </div>
-      )
-    );
+    return recoReason ? getRecoReasonTemplate() : "";
   };
 
   const getSkillsOrPRLElement = (icon: JSX.Element, id: string, value: string) => {
@@ -493,6 +495,22 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
 
+  const checkConflictingSessions = async () => {
+    const conflictingSessions = await getConflictingSessions(training.id, training.instances[0].id);
+    if (!conflictingSessions || conflictingSessions.length === 0) {
+      handleEnroll();
+      return;
+    }
+
+    SessionConflictDialog({
+      conflictingSessionsList: conflictingSessions,
+      locale: locale,
+      handleEnrollment: handleEnroll,
+      confirmationDialog: almConfirmationAlert,
+      delay: 0,
+    });
+  };
+
   const getIconTemplate = () => {
     if (
       actionText === GetTranslation("locard.explore") ||
@@ -517,7 +535,7 @@ const PrimeTrainingCardV2: React.FC<{
         className={`${styles.actionIcon} ${
           loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
         }`}
-        onClick={handleEnroll}
+        onClick={checkConflictingSessions}
       >
         {ADD_BUTTON_SVG()}
       </button>
@@ -603,7 +621,7 @@ const PrimeTrainingCardV2: React.FC<{
       try {
         //if Already enrolled, then Launch Player directly, else Enroll and launch player
         if (!enrollment) {
-          await handleEnroll();
+          await checkConflictingSessions();
           if (training.loType === JOBAID) {
             const resourceLocation = (await fetchJobAidResource(training)) || "";
             handleLoNameClick && handleLoNameClick(training, resourceLocation);

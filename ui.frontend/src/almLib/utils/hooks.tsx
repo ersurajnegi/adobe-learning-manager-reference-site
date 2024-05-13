@@ -20,17 +20,13 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import {
-  COURSE,
-  ENGLISH_LOCALE,
-  LEARNING_PROGRAM,
-  RETIRED,
-  TRAINING_INSTANCE_ID_STR,
-} from "./constants";
+import { COURSE, ENGLISH_LOCALE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
-import { GetTileColor, GetTileImageFromId, themesMap } from "./themes";
+import { GetTileColor, GetTileImageFromId } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
+import { RestAdapter } from "./restAdapter";
+import { JsonApiParse } from "./jsonAPIAdapter";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -51,10 +47,6 @@ const useCardIcon = (training: PrimeLearningObject) => {
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-
-    const theme = getALMConfig().themeData;
-    const themeColors = theme.tileColors;
-
     const cardIconUrl = GetTileImageFromId(training.id);
     const color = GetTileColor(training.id);
     return {
@@ -304,7 +296,7 @@ const getLocalizedData = (
   localizedMetadata: PrimeLocalizationMetadata[],
   locale = ENGLISH_LOCALE
 ) => {
-  if (localizedMetadata.length == 0) {
+  if (localizedMetadata.length === 0) {
     return {
       description: "",
       name: "",
@@ -325,7 +317,7 @@ const getLocalizedData = (
 };
 
 export function setHttp(link: string): string {
-  if (link.search(/^http[s]?:\/\//) == -1) {
+  if (link.search(/^http[s]?:\/\//) === -1) {
     link = "http://" + link;
   }
   return link;
@@ -381,6 +373,12 @@ const checkEnrollmentValidity = (enrollment: PrimeLearningObjectInstanceEnrollme
   return enrollment && !enrollment.id.includes("-1");
 };
 
+const getConflictingSessions = async (trainingId: string, instanceId: string) => {
+  const url = `${getALMConfig().primeApiURL}learningObjects/${trainingId}/instances/${instanceId}/conflictingSessions`;
+  const response = await RestAdapter.get({ url });
+  return JsonApiParse(response).sessionConflictList;
+};
+
 export {
   useCardIcon,
   useTrainingSkills,
@@ -409,4 +407,5 @@ export {
   hasFlexibleChildLP,
   getCourseInstanceMapping,
   checkEnrollmentValidity,
+  getConflictingSessions,
 };

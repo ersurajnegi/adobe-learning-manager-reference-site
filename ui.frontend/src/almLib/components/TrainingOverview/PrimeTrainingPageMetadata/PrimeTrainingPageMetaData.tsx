@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import Money from "@spectrum-icons/workflow/Money";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
@@ -110,6 +109,7 @@ import {
   getCoursesInsideFlexLP,
   getCourseInstanceMapping,
   checkEnrollmentValidity,
+  getConflictingSessions,
 } from "../../../utils/hooks";
 import {
   arePrerequisiteEnforcedAndCompleted,
@@ -138,6 +138,7 @@ import {
   getExtension,
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
+import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -1380,10 +1381,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
   const trainingsCompleted = useMemo(() => {
     let value = "";
-    if (!isEnrolled || (loType !== LEARNING_PROGRAM && loType !== CERTIFICATION)) {
+    const isLoTypeLPOrCert = loType === LEARNING_PROGRAM || loType === CERTIFICATION;
+    if (!isEnrolled || !isLoTypeLPOrCert) {
       return value;
     }
-    if (loType === LEARNING_PROGRAM || loType === CERTIFICATION) {
+    if (isLoTypeLPOrCert) {
       const totalCount = subLOs?.length || 0;
       let completionCount = 0;
       subLOs?.forEach(lo => {
@@ -1432,6 +1434,21 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
+  const checkConflictingSessions = async () => {
+    const conflictingSessions = await getConflictingSessions(training.id, trainingInstance.id);
+    if (!conflictingSessions || conflictingSessions.length === 0) {
+      handleEnrollment();
+      return;
+    }
+
+    SessionConflictDialog({
+      conflictingSessionsList: conflictingSessions,
+      locale: locale,
+      handleEnrollment: handleEnrollment,
+      confirmationDialog: almConfirmationAlert,
+      delay: 300,
+    });
+  };
   useEffect(() => {
     const queryParams = getQueryParamsFromUrl();
     if (isPrimeUserLoggedIn && !checkIsEnrolled(training.enrollment) && queryParams?.action) {
@@ -1445,7 +1462,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           addToCart();
           break;
         case ENROLL:
-          handleEnrollment();
+          checkConflictingSessions();
           break;
       }
     }
@@ -2105,7 +2122,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
             <button
               className={`almButton primary ${styles.commonButton}`}
-              onClick={handleEnrollment}
+              onClick={checkConflictingSessions}
               disabled={isEnrollButtonDisabled || false}
               data-automationid={actionText}
             >

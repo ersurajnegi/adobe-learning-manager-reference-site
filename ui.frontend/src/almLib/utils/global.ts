@@ -38,6 +38,8 @@ import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getActiveInstances } from "./catalog";
+import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -85,6 +87,7 @@ export interface PrimeConfig {
   esBaseUrl: string;
   accessToken: string;
   csrfToken: string;
+  nativeExtensionToken?: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -172,6 +175,7 @@ export interface ALM {
   getALMUser: Function;
   getAccessToken: Function;
   getCsrfToken: Function;
+  getNativeExtensionToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -218,6 +222,24 @@ export function getCsrfToken(): string {
   return getALMObject().getCsrfToken();
 }
 
+export function getNativeExtensionToken(): string {
+  return getALMObject().getNativeExtensionToken();
+}
+
+export const getTokenForNativeExtensions = () => {
+  if (getALMConfig().accessToken) {
+    return getALMObject().getAccessToken();
+  }
+  return getALMObject().getNativeExtensionToken();
+};
+
+export const getAuthKey = () => {
+  if (getALMConfig().csrfToken) {
+    return `csrf_token=${getCsrfToken()}`;
+  }
+  return `access_token=${getAccessToken()}`;
+};
+
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
@@ -236,13 +258,11 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
   const currentUrl = getWindowObject().location;
   const pathname =
-    currentUrl.pathname.indexOf(pagePath) > -1
-      ? currentUrl.pathname
-      : currentUrl.hash;
+    currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
-    const paramIdx = params.findIndex((element) => element === pathParam);
+    const paramIdx = params.findIndex(element => element === pathParam);
     if (paramIdx !== -1) {
       const paramValueIdx = paramIdx + 1;
       paramsMap[pathParam] = params[paramValueIdx];
@@ -253,9 +273,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
 export function getQueryParamsFromUrl() {
   const location = getWindowObject().location;
-  const params: URLSearchParams = new URLSearchParams(
-    decodeURI(location.search)
-  );
+  const params: URLSearchParams = new URLSearchParams(decodeURI(location.search));
   return Object.fromEntries(params.entries());
 }
 
@@ -275,10 +293,7 @@ export const updateAccountActiveFieldsDetails = async (
   accountActiveFields: any,
   userId: string
 ) => {
-  return await getALMObject().updateAccountActiveFieldsDetails(
-    accountActiveFields,
-    userId
-  );
+  return await getALMObject().updateAccountActiveFieldsDetails(accountActiveFields, userId);
 };
 
 export const updateALMUser = async () => {
@@ -462,10 +477,7 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
   (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };
 
-export function getPageAttributes(
-  container: string,
-  pageAttributeName: string
-) {
+export function getPageAttributes(container: string, pageAttributeName: string) {
   const config = getALMConfig();
   if (config) {
     let cssSelector = config.mountingPoints[container];
@@ -534,9 +546,7 @@ export const launchContentUrlInNewWindow = async (
   }
 };
 
-export const checkIfLinkedInLearningCourse = (
-  training: PrimeLearningObject
-) => {
+export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some(
     (author: string) => author.toLowerCase() === "linkedin learning"
   );
@@ -569,10 +579,7 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
-export const setTrainingsLayout = (
-  view: string,
-  setView: (view: string) => void
-) => {
+export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
   getALMObject().storage.setItem(CARD_VIEW, view);
 };
@@ -585,12 +592,8 @@ export function getTrimmedText(text: string, lengthToShow: number) {
 }
 
 export function navigateToLo(training: PrimeLearningObject) {
-  const activeInstances = getActiveInstances(training);
-  if (!activeInstances || activeInstances?.length === 1) {
-    getALMObject().navigateToTrainingOverviewPage(training.id);
-  } else {
-    getALMObject().navigateToInstancePage(training.id);
-  }
+  const loViewRefLink = getLoViewRefLink(training);
+  SendLinkEvent(loViewRefLink);
 }
 
 function isPresent(value: any) {
@@ -617,12 +620,11 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 
 export function setCartData(data: any) {
   const cartData = data.body;
-  if (cartData) {
-      const cartDataObj = JSON.parse(cartData);
-      setItemToStorage(CART_DATA, cartDataObj);
+  if (cartData?.length) {
+    setItemToStorage(CART_DATA, cartData);
   }
 }
 
-export function getSkuId(trainingId : string) {
+export function getSkuId(trainingId: string) {
   return trainingId.replace("_", ":");
-} 
+}

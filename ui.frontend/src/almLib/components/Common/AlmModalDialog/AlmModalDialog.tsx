@@ -12,31 +12,22 @@ const AlmModalDialog: React.FC<{
   showCloseButton: boolean;
   body: any;
   closeDialog?: () => void;
-}> = (props) => {
+}> = props => {
   const { title, showCloseButton, showCrossButton, body, closeDialog } = props;
   const connectedCallback = () => {
-    SendMessageToParent(
-      { type: PrimeEvent.MODAL_DIALOG_LAUNCHED },
-      GetPrimeEmitEventLinks()
-    );
+    SendMessageToParent({ type: PrimeEvent.MODAL_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
   };
   useEffect(() => {
     connectedCallback();
   }, []);
   return (
-    <div
-      className={`${styles.modalDialogOverlay} ${styles.modalFadeIn}`}
-      tabIndex={-1}
-    >
+    <div className={`${styles.modalDialogOverlay} ${styles.modalFadeIn}`} tabIndex={-1}>
       <div className={styles.modalDialog}>
         <div className={styles.modalDialogContent}>
           <div className={styles.modalDialogHeader}>
             {showCrossButton && (
               <div className={styles.modalDialogCloseButton}>
-                <button
-                  className={styles.modalCloseButton}
-                  onClick={closeDialog}
-                >
+                <button className={styles.modalCloseButton} onClick={closeDialog}>
                   {CROSS_ICON()}
                 </button>
               </div>

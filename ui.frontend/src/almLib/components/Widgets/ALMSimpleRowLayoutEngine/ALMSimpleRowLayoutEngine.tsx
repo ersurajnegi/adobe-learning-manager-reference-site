@@ -24,8 +24,8 @@ const ALMSimpleRowLayoutEngine: React.FC<{
       switch (widget.type) {
         case WidgetTypeNew.MASTHEAD:
           return (
-            <div className={styles.singleWidgetContainer}>
-             <ALMMasthead></ALMMasthead>
+            <div className={`${styles.singleWidgetContainer} ${styles.mastheadContainer}`}>
+              <ALMMasthead></ALMMasthead>
             </div>
           );
 
@@ -49,10 +49,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.CALENDAR:
           return (
             <div className={styles.singleWidgetContainer}>
-              <CalendarWidget
-                widget={widget}
-                doRefresh={doRefresh}
-              ></CalendarWidget>
+              <CalendarWidget widget={widget} doRefresh={doRefresh}></CalendarWidget>
             </div>
           );
         case WidgetTypeNew.GAMIFICATION:
@@ -74,15 +71,11 @@ const ALMSimpleRowLayoutEngine: React.FC<{
             </div>
           );
         case WidgetTypeNew.RECOMMENDATIONS: {
-          return (
-            <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />
-          );
+          return <ALMPrimeRecommendations widget={widget} doRefresh={doRefresh} />;
         }
         case WidgetTypeNew.FOOTER:
           return (
-            <div className={styles.singleWidgetContainer}>
-              {/* LOAD FOOTER COMPONENT HERE */}
-            </div>
+            <div className={styles.singleWidgetContainer}>{/* LOAD FOOTER COMPONENT HERE */}</div>
           );
         case WidgetTypeNew.CATALOG_BROWSER:
           return account.catalogsVisible ? (

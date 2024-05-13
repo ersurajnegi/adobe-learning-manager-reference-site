@@ -25,9 +25,7 @@ import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { INTERNAL } from "../../utils/constants";
 
 export const useUserSkillInterest = () => {
-  const { items, next } = useSelector(
-    (state: State) => state.userSkillInterest
-  );
+  const { items, next } = useSelector((state: State) => state.userSkillInterest);
   const dispatch = useDispatch();
   const fetchUserSkillInterest = useCallback(
     async (type: string) => {
@@ -60,7 +58,7 @@ export const useUserSkillInterest = () => {
     [dispatch]
   );
 
-  const saveUserSkillInterest = useCallback(async (skills) => {
+  const saveUserSkillInterest = useCallback(async skills => {
     const baseApiUrl = getALMConfig().primeApiURL;
     const headers = { "content-type": "application/json" };
     const userResponse = await getALMUser();
@@ -73,7 +71,7 @@ export const useUserSkillInterest = () => {
   }, []);
 
   const removeUserSkillInterest = useCallback(
-    async (skillId) => {
+    async skillId => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const headers = { "content-type": "application/json" };
       const userResponse = await getALMUser();

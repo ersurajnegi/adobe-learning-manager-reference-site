@@ -12,10 +12,7 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useIntl } from "react-intl";
-import {
-  PrimeLearningObject,
-  PrimeLearningObjectInstance,
-} from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
 import { COMPLETED, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
@@ -29,10 +26,7 @@ import {
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce } from "../../../utils/catalog";
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-} from "../../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
@@ -59,7 +53,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
-}> = (props) => {
+}> = props => {
   const {
     name,
     description,
@@ -77,28 +71,22 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
-  const authorNames = training.authorNames?.length
-    ? training.authorNames.join(", ")
-    : "";
+  const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
 
   const { cardBgStyle } = useCardIcon(training);
-  const isDefaultTileIcon =
-    cardBgStyle.background?.includes("default_card_icons");
+  const isDefaultTileIcon = cardBgStyle.background?.includes("default_card_icons");
   const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
-  const isPreviewable =
-    isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
+  const isPreviewable = isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
 
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 &&
-      !arePrerequisiteEnforcedAndCompleted(training));
+    (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
-  const isLocked =
-    isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO);
+  const isLocked = isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO);
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
 
   const avgRating = training.rating?.averageRating;
@@ -123,16 +111,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
       if (
         (!training.enrollment ||
-          (training.multienrollmentEnabled &&
-            getEnrolledInstancesCount(training) > 1)) &&
+          (training.multienrollmentEnabled && getEnrolledInstancesCount(training) > 1)) &&
         hasMultipleInstances
       ) {
         getALMObject().navigateToInstancePage(training.id);
       } else {
-        getALMObject().navigateToTrainingOverviewPage(
-          training.id,
-          trainingInstance.id
-        );
+        getALMObject().navigateToTrainingOverviewPage(training.id, trainingInstance.id);
       }
     }
   };
@@ -187,6 +171,16 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     );
   };
 
+  const showPrereqLabel = () => {
+    return (
+      isPartOfLP &&
+      isParentLOEnrolled &&
+      !isprerequisiteLO &&
+      training.enrollment?.state !== COMPLETED &&
+      !arePrerequisiteEnforcedAndCompleted(training)
+    );
+  };
+
   return (
     <div
       className={`${styles.headerContainer} ${
@@ -198,19 +192,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
           <div className={styles.loType} data-automationid={`${name}-loType`}>
-            {isPartOfLP
-              ? GetTranslation(`cpw.loType.${loType}`, true)
-              : loFormat}
+            {isPartOfLP ? GetTranslation(`cpw.loType.${loType}`, true) : loFormat}
           </div>
           {isprerequisiteLO && !loType ? (
             ""
           ) : authorNames.length ? (
             <>
               {getSeparatorDot()}
-              <div
-                className={styles.x}
-                data-automationid={`${name}-author-names`}
-              >
+              <div className={styles.x} data-automationid={`${name}-author-names`}>
                 {authorNames}
               </div>
             </>
@@ -234,9 +223,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             <>
               {getSeparatorDot()}
               <span
-                className={`${styles.mandatory} ${
-                  isLocked && styles.disabledMandatory
-                }`}
+                className={`${styles.mandatory} ${isLocked && styles.disabledMandatory}`}
                 data-automationid={`${name}-required`}
               >
                 {formatMessage({
@@ -247,10 +234,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             </>
           )}
           {isLocked && (
-            <div
-              className={styles.lockedIcon}
-              data-automationid={`${name}-lockedIcon`}
-            >
+            <div className={styles.lockedIcon} data-automationid={`${name}-lockedIcon`}>
               {getSeparatorDot()}
               <LockClosed aria-hidden="true" />
             </div>
@@ -282,9 +266,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={`${styles.card} ${
-            isDefaultTileIcon && styles.defaultCardTiles
-          }`}
+          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
@@ -310,7 +292,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           </p>
         </div>
       </div>
-      {hasEnforcedPrerequisites && isPartOfLP && !isprerequisiteLO && (
+      {showPrereqLabel() && (
         <div
           className={styles.prerequisiteMessage}
           data-automationid="complete-prerequisite-message"

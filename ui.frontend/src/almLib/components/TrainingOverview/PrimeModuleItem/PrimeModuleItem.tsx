@@ -43,16 +43,9 @@ import {
   REJECTED,
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
-import {
-  convertSecondsToHourAndMinsText,
-  GetFormattedDate,
-} from "../../../utils/dateTime";
+import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
-import {
-  getEnrolledInstancesCount,
-  getEnrollment,
-  useResource,
-} from "../../../utils/hooks";
+import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   checkIfLinkedInLearningCourse,
   getALMConfig,
@@ -69,6 +62,7 @@ import {
   PRESENTER_SVG,
   QUIZ_SVG,
   SCORM_SVG,
+  HTML_SVG,
   SOCIAL_CANCEL_SVG,
   CALENDAR_SVG,
   CLOCK_SVG,
@@ -94,11 +88,7 @@ import {
   formatMap,
   GetTranslationReplaced,
 } from "../../../utils/translationService";
-import {
-  cancelUploadFile,
-  getUploadInfo,
-  uploadFile,
-} from "../../../utils/uploadUtils";
+import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uploadUtils";
 import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
@@ -120,6 +110,7 @@ const moduleIconMap = {
   CP: CAPTIVATE_SVG(),
   PR: PRESENTER_SVG(),
   QUIZ: QUIZ_SVG(),
+  HTML: HTML_SVG(),
 };
 
 const PrimeModuleItem: React.FC<{
@@ -137,7 +128,7 @@ const PrimeModuleItem: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
-}> = (props) => {
+}> = props => {
   const {
     training,
     trainingInstance,
@@ -162,22 +153,15 @@ const PrimeModuleItem: React.FC<{
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const areEnforcedPrereqNotCompleted =
-    !arePrerequisiteEnforcedAndCompleted(training);
+  const areEnforcedPrereqNotCompleted = !arePrerequisiteEnforcedAndCompleted(training);
 
   const isModuleLocked = !canPlay && !isPreworkModule;
 
   useEffect(() => {
     if (showCannotSkipDialog) {
-      let messages: string = GetTranslation(
-        "alm.overview.cannot.skip.ordered.module",
-        true
-      );
+      let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.module", true);
       if (areEnforcedPrereqNotCompleted) {
-        messages = GetTranslation(
-          "alm.overview.cannot.skip.prerequisite.module",
-          true
-        );
+        messages = GetTranslation("alm.overview.cannot.skip.prerequisite.module", true);
       }
       almAlert(true, messages, AlertType.error);
     }
@@ -197,10 +181,7 @@ const PrimeModuleItem: React.FC<{
   }, []);
 
   let localizedMetadata = loResource.localizedMetadata;
-  const { name, description, overview } = getPreferredLocalizedMetadata(
-    localizedMetadata,
-    locale
-  );
+  const { name, description, overview } = getPreferredLocalizedMetadata(localizedMetadata, locale);
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
 
@@ -209,8 +190,7 @@ const PrimeModuleItem: React.FC<{
   const multipleAttempt = loResource?.multipleAttempt;
   const maxAttemptCount = multipleAttempt?.maxAttemptCount;
   const infiniteAttempts = multipleAttempt?.infiniteAttempts;
-  const stopAttemptOnCompletion =
-    multipleAttempt?.stopAttemptOnSuccessfulComplete;
+  const stopAttemptOnCompletion = multipleAttempt?.stopAttemptOnSuccessfulComplete;
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
@@ -219,12 +199,10 @@ const PrimeModuleItem: React.FC<{
   // Reattempt By default is true
   let isResetRequired = true;
 
-  const isModulePreviewAble =
-    isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
+  const isModulePreviewAble = isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
 
   const isClassroomOrVC =
-    loResource.resourceType === CLASSROOM ||
-    loResource.resourceType === VIRTUAL_CLASSROOM;
+    loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 
   const isModuleClickable: boolean = isEnrolled || isModulePreviewAble;
 
@@ -232,15 +210,14 @@ const PrimeModuleItem: React.FC<{
 
   const isElearning = loResource.resourceType === ELEARNING;
 
-  const hasSessionDetails =
-    resource.dateStart && resource.completionDeadline ? true : false;
+  const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
 
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
 
   const filteredResourceGrades = enrollment?.loResourceGrades.filter(
-    (loResourceGrade) => loResourceGrade.id.search(loResource.id) !== -1
+    loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 
   const loResourceGrade = filteredResourceGrades?.length
@@ -258,35 +235,25 @@ const PrimeModuleItem: React.FC<{
         <button
           onClick={reattemptHandler}
           className={
-            moduleLockedBetweenAttempt()
-              ? styles.reattemptButtonDisabled
-              : styles.reattemptButton
+            moduleLockedBetweenAttempt() ? styles.reattemptButtonDisabled : styles.reattemptButton
           }
           tabIndex={0}
         >
           <span className={styles.refresh}>
             <Refresh />
           </span>
-          <span className={styles.reattempt}>
-            {GetTranslation("alm.mqa.reattempt", true)}
-          </span>
+          <span className={styles.reattempt}>{GetTranslation("alm.mqa.reattempt", true)}</span>
         </button>
       );
     }
   }
   function timeComparison() {
-    const lastAttemptDate = new Date(
-      loResource.learnerAttemptInfo?.lastAttemptEndTime
-    );
+    const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
     const currentTimeStamp = new Date();
-    lastAttemptDate.setTime(
-      lastAttemptDate.getTime() + timeBetweenAttempts * 60000
-    );
+    lastAttemptDate.setTime(lastAttemptDate.getTime() + timeBetweenAttempts * 60000);
     if (lastAttemptDate < currentTimeStamp) {
       setTimeBetweenAttemptEnabled(false);
-      setAttemptsDone(
-        loResource.learnerAttemptInfo?.attemptsFinishedCount as number
-      );
+      setAttemptsDone(loResource.learnerAttemptInfo?.attemptsFinishedCount as number);
     } else {
       setTimeBetweenAttemptEnabled(true);
     }
@@ -294,10 +261,7 @@ const PrimeModuleItem: React.FC<{
 
   useEffect(() => {
     if (loResource.multipleAttemptEnabled) {
-      if (
-        loResource.learnerAttemptInfo?.attemptsFinishedCount &&
-        timeBetweenAttempts
-      ) {
+      if (loResource.learnerAttemptInfo?.attemptsFinishedCount && timeBetweenAttempts) {
         timeComparison();
       } else {
         setTimeBetweenAttemptEnabled(false);
@@ -309,8 +273,7 @@ const PrimeModuleItem: React.FC<{
     resource.authorDesiredDuration || resource.desiredDuration || 0
   );
 
-  const moduleIcon =
-    moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
+  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
 
   const showSessionTranscript = (): boolean => {
     if (loResource.sessionRecordingInfo?.length > 0) {
@@ -387,10 +350,7 @@ const PrimeModuleItem: React.FC<{
     if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {
       return;
     }
-    if (
-      (isEnrolled && !isClassroomOrVC) ||
-      (isModulePreviewAble && isPrimeUserLoggedIn)
-    ) {
+    if ((isEnrolled && !isClassroomOrVC) || (isModulePreviewAble && isPrimeUserLoggedIn)) {
       if (
         checkIfLinkedInLearningCourse(training) &&
         getALMConfig().handleLinkedInContentExternally
@@ -418,13 +378,10 @@ const PrimeModuleItem: React.FC<{
   };
 
   const capitalizeFirstChar = (value: string) => {
-    return (
-      value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1)
-    );
+    return value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
   };
 
-  const isParentEnrollmentValid =
-    (isPartOfLP && isParentLOEnrolled) || !isPartOfLP;
+  const isParentEnrollmentValid = (isPartOfLP && isParentLOEnrolled) || !isPartOfLP;
 
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
@@ -452,13 +409,9 @@ const PrimeModuleItem: React.FC<{
 
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
-  const [submissionState, setSubmissionState] = useState(
-    loResource.submissionState
-  );
+  const [submissionState, setSubmissionState] = useState(loResource.submissionState);
   const [submissionUrl, setSubmissionUrl] = useState(loResource.submissionUrl);
-  const [fileUploadProgress, setFileUploadProgress] = useState(
-    state.fileUpload.uploadProgress
-  );
+  const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const startFileUpload = (event: any) => {
@@ -479,9 +432,7 @@ const PrimeModuleItem: React.FC<{
 
   const fileSelected = async (event: any) => {
     event.stopPropagation();
-    const inputElement = document.getElementById(
-      inputElementId
-    ) as HTMLInputElement;
+    const inputElement = document.getElementById(inputElementId) as HTMLInputElement;
     setFileUploadProgress(0);
     setIsUploading(true);
     const progressCheck = setInterval(() => {
@@ -493,12 +444,8 @@ const PrimeModuleItem: React.FC<{
       inputElement!.files!.item(0)!
     );
     let blFileUrl =
-      (await updateFileSubmissionUrl(
-        fileUrl,
-        training.id,
-        trainingInstance.id,
-        loResource.id
-      )) || "";
+      (await updateFileSubmissionUrl(fileUrl, training.id, trainingInstance.id, loResource.id)) ||
+      "";
     if (blFileUrl.length > 0) {
       setSubmissionState("PENDING_APPROVAL");
       setSubmissionUrl(blFileUrl);
@@ -520,9 +467,7 @@ const PrimeModuleItem: React.FC<{
       let dummyUrl = new URL(fileUrl);
       fileUrl = `${dummyUrl.origin}${dummyUrl.pathname}`;
       // Extract filename from the URL
-      let fileNameWithExtension = decodeURI(fileUrl).substring(
-        fileUrl.lastIndexOf("/") + 1
-      );
+      let fileNameWithExtension = decodeURI(fileUrl).substring(fileUrl.lastIndexOf("/") + 1);
       if (fileNameWithExtension.length <= 15) {
         return fileNameWithExtension;
       }
@@ -572,14 +517,10 @@ const PrimeModuleItem: React.FC<{
       <>
         {getSeparatorDot()}
         <span
-          className={
-            checklistStatusCheck(PASSED) ? styles.passStatus : styles.failStatus
-          }
+          className={checklistStatusCheck(PASSED) ? styles.passStatus : styles.failStatus}
           data-automationid={`${name}-checklist-status`}
         >
-          {capitalizeFirstChar(
-            loResource.checklistEvaluationStatus.toLowerCase()
-          )}
+          {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
         </span>
       </>
     );
@@ -597,8 +538,7 @@ const PrimeModuleItem: React.FC<{
               defaultMessage: "Last submission not accessible",
             })}
           </span>
-          {account.expireSubmissionDuration &&
-          account.expireSubmissionDuration > 0 ? (
+          {account.expireSubmissionDuration && account.expireSubmissionDuration > 0 ? (
             <span className={styles.fileNotAccessibleIcon}>
               <ALMTooltip
                 message={formatMessage(
@@ -740,10 +680,7 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
-  const getUploadedFileSection = (
-    hasSession: Boolean,
-    changeAllowed: Boolean
-  ) => {
+  const getUploadedFileSection = (hasSession: Boolean, changeAllowed: Boolean) => {
     return (
       <>
         <a
@@ -773,57 +710,32 @@ const PrimeModuleItem: React.FC<{
   // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
   let attemptsLeft =
     (maxAttemptCount || 0) -
-    (learnerAttemptInfo?.currentAttemptNumber ||
-      learnerAttemptInfo?.attemptsFinishedCount ||
-      0);
+    (learnerAttemptInfo?.currentAttemptNumber || learnerAttemptInfo?.attemptsFinishedCount || 0);
 
   if (infiniteAttempts) {
     attemptsLeft = 0;
   }
 
-  if (
-    !infiniteAttempts &&
-    multipleAttempt?.attemptEndCriteria === "COMPLETION"
-  ) {
-    if (
-      loResourceGrade?.hasPassed &&
-      loResourceGrade?.progressPercent !== 100
-    ) {
+  if (!infiniteAttempts && multipleAttempt?.attemptEndCriteria === "COMPLETION") {
+    if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
       if (loResourceGrade?.duration === 0) {
-        attemptsLeft =
-          (maxAttemptCount || 0) -
-          (learnerAttemptInfo?.attemptsFinishedCount || 0);
+        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
       } else {
-        attemptsLeft =
-          (maxAttemptCount || 0) -
-          (learnerAttemptInfo?.currentAttemptNumber || 0);
+        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
       }
-    } else if (
-      loResourceGrade?.hasPassed &&
-      loResourceGrade?.progressPercent === 100
-    ) {
+    } else if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
       attemptsLeft =
         (maxAttemptCount || 0) -
         (learnerAttemptInfo?.currentAttemptNumber ||
           learnerAttemptInfo?.attemptsFinishedCount ||
           0);
-    } else if (
-      !loResourceGrade?.hasPassed &&
-      loResourceGrade?.progressPercent !== 100
-    ) {
+    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
       if (loResourceGrade?.duration === 0) {
-        attemptsLeft =
-          (maxAttemptCount || 0) -
-          (learnerAttemptInfo?.attemptsFinishedCount || 0);
+        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
       } else {
-        attemptsLeft =
-          (maxAttemptCount || 0) -
-          (learnerAttemptInfo?.currentAttemptNumber || 0);
+        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
       }
-    } else if (
-      !loResourceGrade?.hasPassed &&
-      loResourceGrade?.progressPercent === 100
-    ) {
+    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
       attemptsLeft =
         (maxAttemptCount || 0) -
         (learnerAttemptInfo?.currentAttemptNumber ||
@@ -859,19 +771,12 @@ const PrimeModuleItem: React.FC<{
     ) {
       itemClickHandler(event);
     } else {
-      almAlert(
-        true,
-        GetTranslation("alm.mqa.module.locked.message"),
-        AlertType.error
-      );
+      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
     }
   };
 
   if (loResource.learnerAttemptInfo) {
-    if (
-      attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount &&
-      !gradeHasPassed()
-    ) {
+    if (attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount && !gradeHasPassed()) {
       if (timeBetweenAttempts) {
         setTimeBetweenAttemptEnabled(true);
       }
@@ -889,8 +794,7 @@ const PrimeModuleItem: React.FC<{
           0
       ).getTime() || 0;
 
-    const attemptStartTime =
-      lastAttemptEndTime + timeBetweenAttempts * 60 * 1000;
+    const attemptStartTime = lastAttemptEndTime + timeBetweenAttempts * 60 * 1000;
 
     const now = new Date().getTime();
 
@@ -900,11 +804,7 @@ const PrimeModuleItem: React.FC<{
   const reattemptHandler = (event: any) => {
     event.stopPropagation();
     if (moduleLockedBetweenAttempt()) {
-      almAlert(
-        true,
-        GetTranslation("alm.mqa.module.locked.message"),
-        AlertType.error
-      );
+      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
     } else {
       itemClickHandler(event, true);
     }
@@ -916,10 +816,7 @@ const PrimeModuleItem: React.FC<{
 
   const getRefreshIcon = () => {
     return (
-      <span
-        className={styles.completedRefresh}
-        data-automationid={`${name}-mqa-refresh-icon`}
-      >
+      <span className={styles.completedRefresh} data-automationid={`${name}-mqa-refresh-icon`}>
         <Refresh />
       </span>
     );
@@ -927,10 +824,7 @@ const PrimeModuleItem: React.FC<{
 
   const getAttemptText = () => {
     return (
-      <span
-        className={styles.attemptsDuration}
-        data-automationid={`${name}-mqa-attempt`}
-      >
+      <span className={styles.attemptsDuration} data-automationid={`${name}-mqa-attempt`}>
         {GetTranslation("alm.mqa.attempt", true)}
       </span>
     );
@@ -948,11 +842,7 @@ const PrimeModuleItem: React.FC<{
           data-automationid={`${name}-mqa-attempt-duration`}
         >
           {isMobileScreen ? `| ` : ``}
-          {GetTranslationReplaced(
-            "alm.mqa.attemptDuration",
-            attemptDuration.toString(),
-            true
-          )}
+          {GetTranslationReplaced("alm.mqa.attemptDuration", attemptDuration.toString(), true)}
         </span>
       </>
     );
@@ -1080,9 +970,7 @@ const PrimeModuleItem: React.FC<{
         data-automationid={`${name}-module-container`}
       >
         <div
-          className={`${styles.headerContainer} ${
-            isModuleClickable ? styles.cursor : ""
-          }`}
+          className={`${styles.headerContainer} ${isModuleClickable ? styles.cursor : ""}`}
           tabIndex={0}
           data-test={loResource.id}
           onClick={resourceClickHandler}
@@ -1090,11 +978,7 @@ const PrimeModuleItem: React.FC<{
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div
-            className={styles.icon}
-            aria-hidden="true"
-            data-automationid={`${name}-module-icon`}
-          >
+          <div className={styles.icon} aria-hidden="true" data-automationid={`${name}-module-icon`}>
             {loResourceMandatory() ? (
               <span className={styles.mandatoryModule}>
                 <Asterisk />
@@ -1124,10 +1008,7 @@ const PrimeModuleItem: React.FC<{
                 title={name}
               >
                 <span aria-label={resource.contentType}></span>
-                {name}{" "}
-                {showPreWorkLabel
-                  ? GetTranslation("alm.module.prework", true)
-                  : ""}
+                {name} {showPreWorkLabel ? GetTranslation("alm.module.prework", true) : ""}
               </span>
               {isLastPlayedModule ? (
                 <span className={styles.lastVisitedMssg}>
@@ -1150,10 +1031,7 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <span
-                className={styles.resourceType}
-                data-automationid={`${name}-resource-type`}
-              >
+              <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
                 {formatLabel}
                 {isUploading && (
                   <div className={styles.progressArea}>
@@ -1210,11 +1088,7 @@ const PrimeModuleItem: React.FC<{
           </div>
         </div>
         <div
-          className={`${
-            descriptionTextHTML || sessionsTemplate
-              ? styles.wrapperContainer
-              : ""
-          }`}
+          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ""}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
@@ -1261,9 +1135,7 @@ const getDescriptionTemplate = (
       {description}
     </div>
   ) : (
-    overview && (
-      <div className={styles.moduleDescription}>{description || overview}</div>
-    )
+    overview && <div className={styles.moduleDescription}>{description || overview}</div>
   );
 };
 
@@ -1294,15 +1166,9 @@ const getSessionsTemplate = (
   }
   const instructorNames = resource.instructorNames?.length
     ? resource.instructorNames.join(", ")
-    : formatMessage(
-        { id: "alm.notAvailable" },
-        { defaultMessage: "Not Available" }
-      );
+    : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" });
 
-  const getSessionMetaDataIcon = (
-    iconSvg: JSX.Element,
-    automationid: string
-  ) => {
+  const getSessionMetaDataIcon = (iconSvg: JSX.Element, automationid: string) => {
     return (
       <div className={styles.spectrumIcon} data-automationid={automationid}>
         {iconSvg}
@@ -1311,10 +1177,7 @@ const getSessionsTemplate = (
   };
 
   const showVcLink = (resource: PrimeResource) => {
-    if (
-      (isPartOfLP && !isParentLOEnrolled) ||
-      (!isPartOfLP && isModuleLocked)
-    ) {
+    if ((isPartOfLP && !isParentLOEnrolled) || (!isPartOfLP && isModuleLocked)) {
       return false;
     }
 
@@ -1328,30 +1191,18 @@ const getSessionsTemplate = (
   return (
     <div className={styles.metaDataContainer}>
       <div className={metadataClass} data-automationid={`${moduleName}-date`}>
-        {getSessionMetaDataIcon(
-          CALENDAR_SVG(),
-          `${moduleName}-dateAndTime-icon`
-        )}
+        {getSessionMetaDataIcon(CALENDAR_SVG(), `${moduleName}-dateAndTime-icon`)}
         <div className={styles.details}>
-          <span
-            className={styles.detailsHeader}
-            data-automationid={`${moduleName}-date-header`}
-          >
+          <span className={styles.detailsHeader} data-automationid={`${moduleName}-date-header`}>
             {GetTranslation("alm.overview.session.date.header")}
           </span>
-          <span
-            className={styles.sessionDate}
-            data-automationid={`${moduleName}-dateAndTime`}
-          >
+          <span className={styles.sessionDate} data-automationid={`${moduleName}-dateAndTime`}>
             <span>{timeInfo.dateText}</span>
             <span>{timeInfo.timeText}</span>
           </span>
         </div>
       </div>
-      <div
-        className={metadataClass}
-        data-automationid={`${moduleName}-duration`}
-      >
+      <div className={metadataClass} data-automationid={`${moduleName}-duration`}>
         {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-duration-icon`)}
         <div className={styles.details}>
           <span
@@ -1360,16 +1211,11 @@ const getSessionsTemplate = (
           >
             {GetTranslation("alm.overview.total.duration")}
           </span>
-          <span data-automationid={`${moduleName}-duration`}>
-            {durationText}
-          </span>
+          <span data-automationid={`${moduleName}-duration`}>{durationText}</span>
         </div>
       </div>
       {showSeatLimit && (
-        <div
-          className={metadataClass}
-          data-automationid={`${moduleName}-seat-limit`}
-        >
+        <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
@@ -1378,17 +1224,12 @@ const getSessionsTemplate = (
             >
               {GetTranslation("alm.overview.session.seat.limit.header")}
             </span>
-            <span data-automationid={`${moduleName}-seatLimit`}>
-              {resource.seatLimit}
-            </span>
+            <span data-automationid={`${moduleName}-seatLimit`}>{resource.seatLimit}</span>
           </div>
         </div>
       )}
       {!showSeatLimit && isClassroomOrVC && (
-        <div
-          className={metadataClass}
-          data-automationid={`${moduleName}-seat-limit`}
-        >
+        <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
@@ -1403,14 +1244,8 @@ const getSessionsTemplate = (
           </div>
         </div>
       )}
-      <div
-        className={metadataClass}
-        data-automationid={`${moduleName}-instructor`}
-      >
-        {getSessionMetaDataIcon(
-          INSTRUCTOR_SVG(),
-          `${moduleName}-instructor-icon`
-        )}
+      <div className={metadataClass} data-automationid={`${moduleName}-instructor`}>
+        {getSessionMetaDataIcon(INSTRUCTOR_SVG(), `${moduleName}-instructor-icon`)}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1418,23 +1253,15 @@ const getSessionsTemplate = (
           >
             {GetTranslation("alm.overview.session.instructor.header")}
           </span>
-          <span data-automationid={`${moduleName}-instructor`}>
-            {instructorNames}
-          </span>
+          <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>
-              <div
-                className={metadataClass}
-                data-automationid={`${moduleName}-recordings`}
-              >
-                {getSessionMetaDataIcon(
-                  MOVIE_CAMERA_SVG(),
-                  `${moduleName}-recordings-icon`
-                )}
+              <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
+                {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
                 <div className={styles.details}>
                   <span
                     className={styles.detailsHeader}
@@ -1442,47 +1269,39 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation("alm.overview.vc.sessionRecordingInfo")}
                   </span>
-                  {loResource.sessionRecordingInfo.map(
-                    (sessionRecordingInfo) => {
-                      return (
-                        <React.Fragment key={sessionRecordingInfo.name}>
-                          <span>
-                            <a
-                              className={styles.link}
-                              href={sessionRecordingInfo.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              data-automationid={`${moduleName}-recording-link`}
-                            >
-                              {sessionRecordingInfo.name}
-                            </a>
-                          </span>
-
-                          <span
-                            className={styles.sessionPasscode}
-                            data-automationid={`${moduleName}-recording-passcode`}
+                  {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
+                    return (
+                      <React.Fragment key={sessionRecordingInfo.name}>
+                        <span>
+                          <a
+                            className={styles.link}
+                            href={sessionRecordingInfo.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            data-automationid={`${moduleName}-recording-link`}
                           >
-                            {formatMessage({
-                              id: "alm.overview.vc.sessionRecordingPasscode",
-                              defaultMessage: "Passcode",
-                            })}
-                            : {sessionRecordingInfo.passcode}
-                          </span>
-                        </React.Fragment>
-                      );
-                    }
-                  )}
+                            {sessionRecordingInfo.name}
+                          </a>
+                        </span>
+
+                        <span
+                          className={styles.sessionPasscode}
+                          data-automationid={`${moduleName}-recording-passcode`}
+                        >
+                          {formatMessage({
+                            id: "alm.overview.vc.sessionRecordingPasscode",
+                            defaultMessage: "Passcode",
+                          })}
+                          : {sessionRecordingInfo.passcode}
+                        </span>
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
               </div>
               {showSessionTranscript() && (
-                <div
-                  className={metadataClass}
-                  data-automationid={`${moduleName}-transcript`}
-                >
-                  {getSessionMetaDataIcon(
-                    TRANSCRIPT_SVG(),
-                    `${moduleName}-transcript-icon`
-                  )}
+                <div className={metadataClass} data-automationid={`${moduleName}-transcript`}>
+                  {getSessionMetaDataIcon(TRANSCRIPT_SVG(), `${moduleName}-transcript-icon`)}
                   <div className={styles.details}>
                     <span
                       className={styles.detailsHeader}
@@ -1491,7 +1310,7 @@ const getSessionsTemplate = (
                       {GetTranslation("alm.overview.session.transcript.header")}
                     </span>
                     {loResource.sessionRecordingInfo.map(
-                      (sessionRecordingInfo) =>
+                      sessionRecordingInfo =>
                         sessionRecordingInfo.transcriptUrl && (
                           <span key={sessionRecordingInfo.name}>
                             <a
@@ -1499,9 +1318,7 @@ const getSessionsTemplate = (
                               href={sessionRecordingInfo.transcriptUrl}
                               download
                               target={
-                                getALMConfig().handleLinkedInContentExternally
-                                  ? ""
-                                  : "_blank"
+                                getALMConfig().handleLinkedInContentExternally ? "" : "_blank"
                               }
                               rel="noreferrer"
                               data-automationid={`${moduleName}-transcript-link`}
@@ -1521,10 +1338,7 @@ const getSessionsTemplate = (
             </>
           )}
           {showVcLink(resource) && (
-            <div
-              className={styles.metadata}
-              data-automationid={`${moduleName}-vc-link-container`}
-            >
+            <div className={styles.metadata} data-automationid={`${moduleName}-vc-link-container`}>
               {getSessionMetaDataIcon(LINK_SVG(), `${moduleName}-url-icon`)}
               <div className={styles.details}>
                 <span
@@ -1552,10 +1366,7 @@ const getSessionsTemplate = (
         </>
       )}
       {resource.room && (
-        <div
-          className={styles.metadata}
-          data-automationid={`${moduleName}-room-details`}
-        >
+        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
           {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
@@ -1564,10 +1375,7 @@ const getSessionsTemplate = (
             >
               {GetTranslation("alm.overview.session.location.header")}
             </span>
-            <span
-              className={styles.roomName}
-              data-automationid={`${moduleName}-roomName`}
-            >
+            <span className={styles.roomName} data-automationid={`${moduleName}-roomName`}>
               {resource.room.roomName}
             </span>
             <span
@@ -1577,10 +1385,7 @@ const getSessionsTemplate = (
             >
               {resource.room.roomInfo}
             </span>
-            <span
-              className={styles.city}
-              data-automationid={`${moduleName}-city`}
-            >
+            <span className={styles.city} data-automationid={`${moduleName}-city`}>
               {resource.room.city}
             </span>
             {resource.room.url && (
@@ -1602,10 +1407,7 @@ const getSessionsTemplate = (
         </div>
       )}
       {!resource.room && (
-        <div
-          className={styles.metadata}
-          data-automationid={`${moduleName}-room-details`}
-        >
+        <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
           {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
@@ -1617,17 +1419,11 @@ const getSessionsTemplate = (
             {isVC &&
               (resource.roomLocation
                 ? resource.roomLocation
-                : formatMessage(
-                    { id: "alm.notAvailable" },
-                    { defaultMessage: "Not Available" }
-                  ))}
+                : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" }))}
             {!isVC &&
               (resource.location
                 ? resource.location
-                : formatMessage(
-                    { id: "alm.notAvailable" },
-                    { defaultMessage: "Not Available" }
-                  ))}
+                : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" }))}
           </div>
         </div>
       )}
@@ -1645,17 +1441,12 @@ const getTimeInfo = (
   let completionDateObj = new Date(completionDeadline);
   let dateText = "",
     timeText = "";
-  if (
-    startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()
-  ) {
+  if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
     dateText = GetFormattedDate(dateStart, locale);
   } else {
     let startDate = GetFormattedDate(dateStart, locale);
     let endDate = GetFormattedDate(completionDeadline, locale);
-    dateText = formatMessage(
-      { id: "alm.overview.vc.date" },
-      { 0: startDate, 1: endDate }
-    );
+    dateText = formatMessage({ id: "alm.overview.vc.date" }, { 0: startDate, 1: endDate });
   }
   const options: Intl.DateTimeFormatOptions = {
     hour: "numeric",

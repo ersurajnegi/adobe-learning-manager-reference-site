@@ -20,13 +20,7 @@ import {
 import { getALMConfig } from "../../utils/global";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import {
-  ALL_DEADLINES,
-  ONTRACK,
-  OVERDUE,
-  UPCOMING,
-  Widget,
-} from "../../utils/widgets/common";
+import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from "../../utils/widgets/common";
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: "COMPLIANCE",
@@ -63,21 +57,17 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     widget.layoutAttributes?.cardsToShow || defaultCardsToShow
   );
 
-  const [allEnrollmentsData, setAllEnrollmentsData] =
-    useState<PrimeComplianceData>({
-      name: ALL_DEADLINES,
-      index: 0,
-      count: 0,
-      enrollmentIds: [],
-      enrollmentList: {
-        learningObjectInstanceEnrollmentList: [],
-      },
-    });
+  const [allEnrollmentsData, setAllEnrollmentsData] = useState<PrimeComplianceData>({
+    name: ALL_DEADLINES,
+    index: 0,
+    count: 0,
+    enrollmentIds: [],
+    enrollmentList: {
+      learningObjectInstanceEnrollmentList: [],
+    },
+  });
 
-  const createEnrollmentData = (
-    name: string,
-    color: string
-  ): PrimeComplianceEnrollmentData => ({
+  const createEnrollmentData = (name: string, color: string): PrimeComplianceEnrollmentData => ({
     name,
     index: 0,
     count: 0,
@@ -103,8 +93,8 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     return category == OVERDUE
       ? complianceData.OVERDUE
       : category == UPCOMING
-      ? complianceData.UPCOMING
-      : complianceData.ONTRACK;
+        ? complianceData.UPCOMING
+        : complianceData.ONTRACK;
   };
   useEffect(() => {
     setNoOfCards(widget.layoutAttributes?.cardsToShow || defaultCardsToShow);
@@ -118,15 +108,11 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     fetchData();
   }, []);
 
-  const useFetchBatchEnrollments = (
-    data: PrimeComplianceData,
-    type: string
-  ) => {
+  const useFetchBatchEnrollments = (data: PrimeComplianceData, type: string) => {
     const enrollmentIds = data.enrollmentIds;
     const index = data.index;
     const count = data.count;
-    const enrollmentList =
-      data.enrollmentList.learningObjectInstanceEnrollmentList;
+    const enrollmentList = data.enrollmentList.learningObjectInstanceEnrollmentList;
     if (
       enrollmentList.length === 0 &&
       !isLoading.current &&
@@ -154,7 +140,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
 
     // Once all individual category enrollments are fetched, set allEnrollmentsData.enrollmentIds
     if (allEnrollmentsFetched) {
-      setAllEnrollmentsData((prevState) => ({
+      setAllEnrollmentsData(prevState => ({
         ...prevState,
         enrollmentIds: [
           ...OVERDUE.enrollmentIds,
@@ -209,11 +195,10 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
         nextLink = parsedResponse.links.next;
       } catch (error) {}
 
-      const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] =
-        JsonApiParse(
-          nextResponse
-          // WidgetType.COMPLIANCE
-        ).learningObjectInstanceEnrollmentList;
+      const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] = JsonApiParse(
+        nextResponse
+        // WidgetType.COMPLIANCE
+      ).learningObjectInstanceEnrollmentList;
 
       enrollmentList = [...enrollmentList, ...nextEnrollments];
     }
@@ -225,22 +210,20 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     let onTrackCount = 0;
     const newComplianceData = { ...complianceData };
 
-    enrollmentList?.forEach(
-      (enrollment: PrimeLearningObjectInstanceEnrollment) => {
-        const category = getDeadlineCategory(enrollment.completionDeadline);
+    enrollmentList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment) => {
+      const category = getDeadlineCategory(enrollment.completionDeadline);
 
-        if (category == OVERDUE) {
-          overdueCount++;
-          newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);
-        } else if (category == UPCOMING) {
-          upcomingCount++;
-          newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);
-        } else {
-          onTrackCount++;
-          newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);
-        }
+      if (category == OVERDUE) {
+        overdueCount++;
+        newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);
+      } else if (category == UPCOMING) {
+        upcomingCount++;
+        newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);
+      } else {
+        onTrackCount++;
+        newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);
       }
-    );
+    });
 
     newComplianceData.OVERDUE.count = overdueCount;
     newComplianceData.UPCOMING.count = upcomingCount;
@@ -249,7 +232,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     setComplianceData(newComplianceData);
     setIsEnrollmentsOverLimit(areEnrollmentsMoreThan200);
 
-    setAllEnrollmentsData((prevState) => ({
+    setAllEnrollmentsData(prevState => ({
       ...prevState,
       count: enrollmentList ? enrollmentList.length : 0,
     }));
@@ -270,11 +253,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     const complianceResponse = await fetchEnrollments(enrollmentIds);
     const { learningObjectInstanceEnrollmentList } = complianceResponse;
 
-    updateEnrollmentsData(
-      tempCategory,
-      learningObjectInstanceEnrollmentList,
-      idxToSet
-    );
+    updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList, idxToSet);
     isLoading.current = false;
   }
 
@@ -324,7 +303,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     idxToSet: number
   ) {
     if (category === ALL_DEADLINES) {
-      setAllEnrollmentsData((prevState) => ({
+      setAllEnrollmentsData(prevState => ({
         ...prevState,
         index: idxToSet,
         enrollmentList: {
@@ -336,7 +315,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
         },
       }));
     } else {
-      setComplianceData((prevState) => ({
+      setComplianceData(prevState => ({
         ...prevState,
         [category]: {
           ...prevState[category],
@@ -344,8 +323,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
           enrollmentList: {
             ...prevState[category].enrollmentList,
             learningObjectInstanceEnrollmentList: [
-              ...prevState[category].enrollmentList
-                .learningObjectInstanceEnrollmentList,
+              ...prevState[category].enrollmentList.learningObjectInstanceEnrollmentList,
               ...learningObjectInstanceEnrollmentList,
             ],
           },

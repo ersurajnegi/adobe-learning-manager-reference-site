@@ -7,22 +7,9 @@ import {
   PrimeNote,
 } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-} from "../../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
 import { getEnrolledInstancesCount } from "../../../utils/hooks";
-import {
-  AUDIO,
-  CP,
-  DOC,
-  ELEARNING,
-  PDF,
-  PPT,
-  PR,
-  VIDEO,
-  XLS,
-} from "../../../utils/constants";
+import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../utils/constants";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { NOTE_ICON } from "../../../utils/inline_svg";
@@ -40,22 +27,11 @@ const PrimeNoteItem: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
   launchPlayerHandler: Function;
-}> = (props) => {
+}> = props => {
   const [almAlert] = useAlert();
-  const {
-    training,
-    trainingInstance,
-    note,
-    updateNote,
-    deleteNote,
-    launchPlayerHandler,
-  } = props;
+  const { training, trainingInstance, note, updateNote, deleteNote, launchPlayerHandler } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMarkerIndexPresent = note.marker ? true : false;
   let noteContainer = styles.noteContentWithoutMarker;
@@ -85,15 +61,12 @@ const PrimeNoteItem: React.FC<{
   };
   const editView = () => {
     return (
-      <div
-        className={noteWithoutMarker}
-        data-automationid={`${valueOfNotes}-content`}
-      >
+      <div className={noteWithoutMarker} data-automationid={`${valueOfNotes}-content`}>
         <textarea
           id="noteEditor"
           className={editContent}
           value={valueOfNotes}
-          onChange={(e) => setValueOfNotes(e.target.value)}
+          onChange={e => setValueOfNotes(e.target.value)}
           rows={5}
         ></textarea>
         <div className={controlActions}>
@@ -106,9 +79,7 @@ const PrimeNoteItem: React.FC<{
           </button>
           <button
             className={styles.actionButton}
-            onClick={
-              valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler
-            }
+            onClick={valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler}
             data-automationid={`${valueOfNotes}-update-button`}
           >
             {GetTranslation("alm.text.done")}
@@ -121,12 +92,10 @@ const PrimeNoteItem: React.FC<{
   const noteLoResource = note.loResource;
   const multipleAttempt = noteLoResource?.multipleAttempt;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
-  const stopAttemptOnCompletion =
-    multipleAttempt?.stopAttemptOnSuccessfulComplete;
-  const filteredResourceGrades =
-    trainingInstance.enrollment?.loResourceGrades.filter(
-      (loResourceGrade) => loResourceGrade.id.search(noteLoResource?.id) !== -1
-    );
+  const stopAttemptOnCompletion = multipleAttempt?.stopAttemptOnSuccessfulComplete;
+  const filteredResourceGrades = trainingInstance.enrollment?.loResourceGrades.filter(
+    loResourceGrade => loResourceGrade.id.search(noteLoResource?.id) !== -1
+  );
   const learnerAttemptInfo = noteLoResource?.learnerAttemptInfo;
   const multipleAttemptEnabled = noteLoResource?.multipleAttemptEnabled;
 
@@ -137,31 +106,21 @@ const PrimeNoteItem: React.FC<{
   const moduleLockedBetweenAttempt = () => {
     const lastAttemptEndTime =
       new Date(
-        learnerAttemptInfo?.currentAttemptEndTime ||
-          learnerAttemptInfo?.lastAttemptEndTime ||
-          0
+        learnerAttemptInfo?.currentAttemptEndTime || learnerAttemptInfo?.lastAttemptEndTime || 0
       ).getTime() || DEFAULT_TIME;
 
-    const attemptStartTime =
-      lastAttemptEndTime + timeBetweenAttempts * MINUTES_TO_MILLISECONDS;
+    const attemptStartTime = lastAttemptEndTime + timeBetweenAttempts * MINUTES_TO_MILLISECONDS;
     const now = new Date().getTime();
     return now < attemptStartTime;
   };
 
   const noteClickHandler = (event: any) => {
     const isModuleLocked =
-      multipleAttemptEnabled &&
-      learnerAttemptInfo &&
-      moduleLockedBetweenAttempt();
-    const isModuleCompleted =
-      stopAttemptOnCompletion && loResourceGrade?.hasPassed;
+      multipleAttemptEnabled && learnerAttemptInfo && moduleLockedBetweenAttempt();
+    const isModuleCompleted = stopAttemptOnCompletion && loResourceGrade?.hasPassed;
 
     if (isModuleLocked) {
-      almAlert(
-        true,
-        GetTranslation("alm.mqa.module.locked.message"),
-        AlertType.error
-      );
+      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
       return;
     }
 
@@ -225,8 +184,8 @@ const PrimeNoteItem: React.FC<{
         hours !== 0
           ? GetTranslationReplaced("alm.text.hrs", noteMarker)
           : str_minutes === "00"
-          ? GetTranslationReplaced("alm.text.secs", noteMarker)
-          : GetTranslationReplaced("alm.text.mins", noteMarker);
+            ? GetTranslationReplaced("alm.text.secs", noteMarker)
+            : GetTranslationReplaced("alm.text.mins", noteMarker);
 
       return noteMarker;
     } else if (

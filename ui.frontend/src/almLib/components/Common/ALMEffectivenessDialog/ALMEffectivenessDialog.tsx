@@ -14,10 +14,7 @@ import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { PrimeLearningObject } from "../../../models";
-import {
-  GetTranslation,
-  getPreferredLocalizedMetadata,
-} from "../../../utils/translationService";
+import { GetTranslation, getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import effectivenessImage from "../../../assets/images/effectiveness.png";
 
 const ALMEffectivenessDialog: React.FC<{
@@ -43,10 +40,7 @@ const ALMEffectivenessDialog: React.FC<{
   };
   const loType = training.loType;
   const headingKey = `effectiveness.heading.${loType}`;
-  const { name } = getPreferredLocalizedMetadata(
-    training.localizedMetadata,
-    locale
-  );
+  const { name } = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
 
   const effectiveCalculationKey = `effectiveness.calculation.${loType}`;
   const isEffectivenessCalculated = training.effectivenessIndex ? true : false;
@@ -79,7 +73,7 @@ const ALMEffectivenessDialog: React.FC<{
               <div className={styles.flex}>
                 <a
                   className={styles.effectivenessCalculationText}
-                  onClick={() => setIsExpanded((value) => !value)}
+                  onClick={() => setIsExpanded(value => !value)}
                   tabIndex={1}
                   href="javascript:void(0)"
                 >

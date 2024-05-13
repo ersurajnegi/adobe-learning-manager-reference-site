@@ -110,35 +110,38 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
-    if (
-      !filter ||
-      !filter.list ||
-      filter.list?.length < minimumValuesToDisplayFilter
-    ) {
+    if (!filter || !filter.list || filter.list?.length < minimumValuesToDisplayFilter) {
       return "";
     }
-
+    let classes = "";
+    let containerClasses = `${styles.container}`;
+    if (filter.type === "levels") {
+      classes += ` ${styles.levelsFilter}`;
+      containerClasses += ` ${styles.levelsFilterContainer}`;
+    }
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type} className={styles.container}>
-        <h3 className={styles.typeLabel} data-automationid="filtersText">
-          {GetTranslation(filter?.label, true)}
-        </h3>
+      <div key={filter.type} className={containerClasses}>
+        <div className={classes}>
+          <h3 className={styles.typeLabel} data-automationid="filtersText">
+            {GetTranslation(filter?.label, true)}
+          </h3>
 
-        <ul className={styles.listContainer}>
-          {filter.list?.map((item: any) => (
-            <li key={item.value}>
-              <PrimeCheckbox
-                filterType={filter.type!}
-                label={item.label}
-                checked={item.checked} // need to edit to handle search and non search scenarios
-                changeHandler={onChangeHandler}
-                isListDynamic={filter.isListDynamic}
-                automationId={`input-${item.label}:::selected:::${item.checked}`}
-              />
-            </li>
-          ))}
-          {/* {renderOptions(filter)} */}
-        </ul>
+          <ul className={styles.listContainer}>
+            {filter.list?.map((item: any) => (
+              <li key={item.value} className={styles.item}>
+                <PrimeCheckbox
+                  filterType={filter.type!}
+                  label={item.label}
+                  checked={item.checked} // need to edit to handle search and non search scenarios
+                  changeHandler={onChangeHandler}
+                  isListDynamic={filter.isListDynamic}
+                  automationId={`input-${item.label}:::selected:::${item.checked}`}
+                />
+              </li>
+            ))}
+            {/* {renderOptions(filter)} */}
+          </ul>
+        </div>
       </div>
     ) : (
       ""
@@ -157,13 +160,10 @@ const PrimeCatalogFilters = (props: any) => {
     if (type === START) {
       parsedValue = Math.max(0, Math.min(parsedValue, trainingPrice.end));
     } else {
-      parsedValue = Math.min(
-        priceRange.maxPrice,
-        Math.max(parsedValue, trainingPrice.start)
-      );
+      parsedValue = Math.min(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start));
     }
 
-    setTrainingPrice((price) => {
+    setTrainingPrice(price => {
       let data = { ...price, [type]: parsedValue };
       updatePriceRangeFilter({
         filterType: PRICE_RANGE,
@@ -187,10 +187,7 @@ const PrimeCatalogFilters = (props: any) => {
       const filterType = filterState[qp];
       if (filterType) {
         return (
-          <button
-            className={styles.clearAllFiltersBtn}
-            onClick={() => resetAllFilters()}
-          >
+          <button className={styles.clearAllFiltersBtn} onClick={() => resetAllFilters()}>
             {GetTranslation("alm.filter.clearAll")}
           </button>
         );
@@ -201,14 +198,28 @@ const PrimeCatalogFilters = (props: any) => {
     <>
       <div className={styles.primeFilterContainer}>
         <div className={styles.filterHeader}>
-          <h3 className={styles.filtersLabel}>
-            {GetTranslation("alm.catalog.filters")}
-          </h3>
+          <h3 className={styles.filtersLabel}>{GetTranslation("alm.catalog.filters")}</h3>
           {showClearFiltersButton()}
         </div>
+        {/* Group filter start */}
+        {renderFilterList(announcedGroups)}
+        {/* Group filter ends */}
+
         {/* catalog Filter start */}
         {renderFilterList(catalogs)}
         {/* catalog Filter ends */}
+
+        {/* products Filter start */}
+        {renderFilterList(products)}
+
+        {canShowLevelsForProducts(account, filterState) && renderFilterList(levels)}
+        {/* products Filter ends */}
+
+        {/* roles Filter start */}
+        {renderFilterList(roles)}
+
+        {canShowLevelsForRoles(account, filterState) && renderFilterList(levels)}
+        {/* roles Filter ends */}
 
         {/* loTypes Filter start */}
         {renderFilterList(loTypes)}
@@ -226,20 +237,6 @@ const PrimeCatalogFilters = (props: any) => {
         {renderFilterList(skillName)}
         {/* skillName Filter ends */}
 
-        {/* products Filter start */}
-        {renderFilterList(products)}
-
-        {canShowLevelsForProducts(account, filterState) &&
-          renderFilterList(levels)}
-        {/* products Filter ends */}
-
-        {/* roles Filter start */}
-        {renderFilterList(roles)}
-
-        {canShowLevelsForRoles(account, filterState) &&
-          renderFilterList(levels)}
-        {/* roles Filter ends */}
-
         {/* skillLevel Filter start */}
         {renderFilterList(skillLevel)}
         {/* skillLevel Filter ends */}
@@ -253,10 +250,8 @@ const PrimeCatalogFilters = (props: any) => {
         {/* learnerState Filter ends */}
 
         {/* cities Filter start */}
-        {/* {renderFilterList(cities)} */}
+        {renderFilterList(cities)}
         {/* cities Filter ends */}
-
-        {renderFilterList(announcedGroups)}
 
         {isCommerceEnabled() && renderFilterList(price)}
 
@@ -288,26 +283,22 @@ const PrimeCatalogFilters = (props: any) => {
                 <div>
                   <NumberField
                     value={trainingPrice.start}
-                    onChange={(value) =>
-                      changeTrainingPriceHandle(START, value)
-                    }
+                    onChange={value => changeTrainingPriceHandle(START, value)}
                     minValue={0}
                     maxValue={priceRange.maxPrice}
                     width={"100%"}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, START)}
+                    onKeyUp={event => inputEnterKeyHandler(event, START)}
                     data-automationid={`input::startprice:::${trainingPrice.start}`}
                   ></NumberField>
                 </div>
-                <div className={styles.priceToLabel}>
-                  {GetTranslation("to")}
-                </div>
+                <div className={styles.priceToLabel}>{GetTranslation("to")}</div>
                 <div>
                   <NumberField
                     value={trainingPrice.end}
-                    onChange={(value) => changeTrainingPriceHandle(END, value)}
+                    onChange={value => changeTrainingPriceHandle(END, value)}
                     minValue={0}
                     maxValue={priceRange.maxPrice}
-                    onKeyUp={(event) => inputEnterKeyHandler(event, END)}
+                    onKeyUp={event => inputEnterKeyHandler(event, END)}
                     width={"100%"}
                     data-automationid={`input::endprice:::${trainingPrice.end}`}
                   ></NumberField>

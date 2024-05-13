@@ -11,11 +11,14 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.widgetsRow{
-    display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
+.widgetsRow {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
 }
-.singleWidgetContainer{
-    padding: 24px 10px 10px 10px;
+.singleWidgetContainer {
+  padding: 24px 10px 24px 10px;
+}
+.mastheadContainer {
+  padding-top: 32px;
 }

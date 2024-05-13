@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeAccount,
@@ -17,12 +17,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import {
-  CARD_VIEW,
-  JOBAID,
-  LIST_VIEW,
-  TILE_VIEW,
-} from "../../../utils/constants";
+import { CARD_VIEW, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
 import ViewList from "@spectrum-icons/workflow/ViewList";
@@ -73,6 +68,7 @@ const PrimeTrainingsContainer: React.FC<{
     instanceId: string
   ) => Promise<PrimeLearningObjectInstanceEnrollment>;
   updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
+  isloading: boolean;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -85,6 +81,7 @@ const PrimeTrainingsContainer: React.FC<{
   view,
   enrollmentHandler,
   updateLearningObject,
+  isloading,
 }) => {
   const { formatMessage } = useIntl();
   const elementRef = useRef(null);
@@ -94,18 +91,12 @@ const PrimeTrainingsContainer: React.FC<{
     elementRef,
   });
 
-  const isListView = () => {
-    return view === LIST_VIEW;
-  };
-
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
 
-  const handleLoNameClick = (
-    training: PrimeLearningObject,
-    resourceLocation?: string
-  ) => {
+  const isListView = view === LIST_VIEW;
+  const handleLoNameClick = (training: PrimeLearningObject, resourceLocation?: string) => {
     if (training.loType === JOBAID) {
       openJobAid(training, resourceLocation);
       return;
@@ -113,70 +104,71 @@ const PrimeTrainingsContainer: React.FC<{
     navigateToLo(training);
   };
 
-  const listHtml = trainings?.length ? (
-    <ul
-      className={
-        isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
-      }
-      data-automationid={isListView() ? "trainingsList" : "trainingsCard"}
-    >
-      {trainings?.map((training) =>
-        isListView() ? (
-          <PrimeTrainingList
-            training={training}
-            key={training.id}
-            guest={guest}
-            signUpURL={signUpURL}
-            almDomain={almDomain}
-          ></PrimeTrainingList>
-        ) : (
-          <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
-            <PrimeTrainingCardV2
+  const getListViewHtml = () => {
+    return (
+      <ul className={styles.primeTrainingsList} data-automationid={"trainingsList"}>
+        {trainings?.map(training => {
+          return (
+            <PrimeTrainingList
               training={training}
-              account={account!}
-              user={user!}
+              key={`${training.id}-${view}`}
+              guest={guest}
               signUpURL={signUpURL}
               almDomain={almDomain}
-              showRating={showRating(training, account!)}
-              showProgressBar={!!training?.enrollment}
-              showSkills={true}
-              showEffectivenessIndex={showEffectivenessIndex(training, account)}
-              showAuthorInfo={showAuthorInfo(training)}
-              handleLoEnrollment={handleLoEnrollment}
-              handleActionClick={() => navigateToLo(training)}
-              updateLearningObject={updateLearningObject}
-              handlePlayerLaunch={launchPlayerHandler}
-              handleLoNameClick={handleLoNameClick}
-              showPrice={isLoPriceEnabled(training, account)}
-            ></PrimeTrainingCardV2>
-          </div>
-        )
-      )}
-    </ul>
-  ) : (
-    <p
-      className={styles.noResults}
-      aria-live="polite"
-      data-automationid="noSearchResults"
-    >
-      {formatMessage({ id: "alm.catalog.no.result" })}
-    </p>
-  );
+            ></PrimeTrainingList>
+          );
+        })}
+      </ul>
+    );
+  };
+  const getCardViewHtml = () => {
+    return (
+      <ul className={styles.primeTrainingsCards} data-automationid="trainingsCard">
+        {trainings?.map(training => {
+          return (
+            <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
+              <PrimeTrainingCardV2
+                training={training}
+                key={`${training.id}-${view}`}
+                account={account!}
+                user={user!}
+                signUpURL={signUpURL}
+                almDomain={almDomain}
+                showRating={showRating(training, account!)}
+                showProgressBar={!!training?.enrollment}
+                showSkills={true}
+                showEffectivenessIndex={showEffectivenessIndex(training, account)}
+                showAuthorInfo={showAuthorInfo(training)}
+                handleLoEnrollment={handleLoEnrollment}
+                handleActionClick={() => navigateToLo(training)}
+                updateLearningObject={updateLearningObject}
+                handlePlayerLaunch={launchPlayerHandler}
+                handleLoNameClick={handleLoNameClick}
+                showPrice={isLoPriceEnabled(training, account)}
+              ></PrimeTrainingCardV2>
+            </div>
+          );
+        })}
+      </ul>
+    );
+  };
 
+  const getTrainingsHtml = useMemo(() => {
+    if (trainings?.length === 0 && !isloading) {
+      return (
+        <p className={styles.noResults} aria-live="polite" data-automationid="noSearchResults">
+          {formatMessage({ id: "alm.catalog.no.result" })}
+        </p>
+      );
+    }
+    return isListView ? getListViewHtml() : getCardViewHtml();
+  }, [isListView, trainings?.length, formatMessage, isloading]);
   return (
     <>
-      <div
-        className={styles.primeTrainingsContainer}
-        data-automationid="trainingsContainer"
-      >
-        {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
-        {listHtml}
-        <div
-          ref={elementRef}
-          id="load-more-trainings"
-          data-automationid="loadMoreTrainingsLoader"
-        >
-          {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+      <div className={styles.primeTrainingsContainer} data-automationid="trainingsContainer">
+        {getTrainingsHtml}
+        <div ref={elementRef} id="load-more-trainings" data-automationid="loadMoreTrainingsLoader">
+          {/* {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""} */}
         </div>
       </div>
     </>

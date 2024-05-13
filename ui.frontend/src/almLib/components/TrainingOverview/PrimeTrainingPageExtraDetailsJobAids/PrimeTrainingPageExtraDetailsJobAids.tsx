@@ -15,10 +15,7 @@ governing permissions and limitations under the License.
 import RemoveCircle from "@spectrum-icons/workflow/RemoveCircle";
 import AddCircle from "@spectrum-icons/workflow/AddCircle";
 import styles from "./PrimeTrainingPageExtraDetailsJobAids.module.css";
-import {
-  PrimeLearningObject,
-  PrimeResource,
-} from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeResource } from "../../../models/PrimeModels";
 import { useState } from "react";
 import { isJobaidContentTypeUrl } from "../../../utils/catalog";
 import { PrimeAlertDialog } from "../../Community/PrimeAlertDialog";
@@ -33,13 +30,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
   enrollmentHandler: Function;
   unEnrollmentHandler: Function;
   jobAidClickHandler: Function;
-}> = ({
-  resource,
-  training,
-  enrollmentHandler,
-  unEnrollmentHandler,
-  jobAidClickHandler,
-}) => {
+}> = ({ resource, training, enrollmentHandler, unEnrollmentHandler, jobAidClickHandler }) => {
   const {
     enroll,
     unenroll,
@@ -48,12 +39,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
     nameClickHandler,
     isEnrolled,
     showAlert,
-  } = useJobAids(
-    training,
-    enrollmentHandler,
-    unEnrollmentHandler,
-    jobAidClickHandler
-  );
+  } = useJobAids(training, enrollmentHandler, unEnrollmentHandler, jobAidClickHandler);
 
   return (
     <div className={styles.jobAid}>
@@ -68,21 +54,11 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
       </a>
       <span className={styles.jobAidIcon}>
         {isEnrolled ? (
-          <span
-            title={jobAidRemoveToListMsg}
-            onClick={unenroll}
-            role="button"
-            tabIndex={0}
-          >
+          <span title={jobAidRemoveToListMsg} onClick={unenroll} role="button" tabIndex={0}>
             {JOBAID_ICON_REMOVE()}
           </span>
         ) : (
-          <span
-            title={jobAidAddToListMsg}
-            onClick={enroll}
-            role="button"
-            tabIndex={0}
-          >
+          <span title={jobAidAddToListMsg} onClick={enroll} role="button" tabIndex={0}>
             {JOBAID_ICON_ADD()}
           </span>
         )}

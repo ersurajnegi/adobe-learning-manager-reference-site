@@ -16,21 +16,20 @@ import { getALMConfig } from "../../../utils/global";
 import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../../utils/restAdapter";
 
-export function useLeaderboard(){
-    async function getCompetitors(){
+export function useLeaderboard() {
+  async function getCompetitors() {
     const params: QueryParams = {};
-    params['page[limit]'] = 5;
-    params['filter'] = 'gamificationAll'; 
+    params["page[limit]"] = 5;
+    params["filter"] = "gamificationAll";
     const response = await RestAdapter.get({
-        url: `${getALMConfig().primeApiURL}/users`,
-        params: params,
+      url: `${getALMConfig().primeApiURL}/users`,
+      params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    return parsedResponse;   
-    }
+    return parsedResponse;
+  }
 
-
-    return {
-        getCompetitors,
-    }
-};
+  return {
+    getCompetitors,
+  };
+}

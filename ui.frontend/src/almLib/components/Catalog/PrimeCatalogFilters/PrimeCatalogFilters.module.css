@@ -11,10 +11,12 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.container {
-  /* width: 256px; */
+.container.levelsFilterContainer {
+  border-bottom: 1px solid var(--prime-color-neutral-2);
 }
-
+.container.levelsFilterContainer .listContainer {
+  border: none;
+}
 .typeContainer {
   border-top: 1px solid rgba(0, 0, 0, 0.2);
 }
@@ -81,6 +83,37 @@ governing permissions and limitations under the License.
 }
 .customSlider div[class^="spectrum-Slider-labelContainer"] {
   display: none;
+}
+
+.levelsFilter {
+  padding-left: 10px;
+  position: relative;
+}
+.levelsFilter h3 {
+  padding-left: 10px;
+}
+.levelsFilter ul li {
+  list-style: none;
+}
+.levelsFilter::before {
+  height: calc(100% - 35px);
+  border: 0.5px dashed var(--prime-color-neutral-2);
+  position: absolute;
+  left: 10px;
+  content: "";
+}
+.levelsFilter .item {
+  position: relative;
+}
+.levelsFilter .item::before {
+  width: 15px;
+  border: 0.5px dashed var(--prime-color-neutral-2);
+  position: absolute;
+  content: "";
+  top: 12px;
+}
+.levelsFilter label[class*="primeCheckbox"] {
+  margin-left: 16px;
 }
 
 @media screen and (max-width: 1180px) {

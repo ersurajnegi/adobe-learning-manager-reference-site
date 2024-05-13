@@ -16,7 +16,7 @@ import Calendar from "@spectrum-icons/workflow/Calendar";
 import { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { COMPLETED, WAITING } from "../../../utils/constants";
-import {  GetFormattedDate } from "../../../utils/dateTime";
+import { GetFormattedDate } from "../../../utils/dateTime";
 import { checkIsEnrolled } from "../../../utils/overview";
 import {
   GetTranslation,
@@ -62,9 +62,7 @@ const PrimeInstanceCard = (props: any) => {
     setIsHovered(false);
   };
 
-  const extraIconHtml = (
-    <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>
-  );
+  const extraIconHtml = <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>;
 
   const skillsAsString = props.skill;
 
@@ -154,16 +152,12 @@ const PrimeInstanceCard = (props: any) => {
 
               <div className={extraBlock}>
                 {!enrollment || enrollment?.state === WAITING ? (
-                  <div className={styles.instanceLoFormat}>
-                    {seatsAvailableText}
-                  </div>
+                  <div className={styles.instanceLoFormat}>{seatsAvailableText}</div>
                 ) : (
                   <></>
                 )}
 
-                {showProgressBar &&
-                enrollment &&
-                checkIsEnrolled(enrollment) ? (
+                {showProgressBar && enrollment && checkIsEnrolled(enrollment) ? (
                   <div className={styles.progressContainer}>
                     {enrollment.state === COMPLETED ? (
                       <>
@@ -195,9 +189,7 @@ const PrimeInstanceCard = (props: any) => {
                       <span className={styles.skiillsLabel}>
                         {GetTranslation("alm.catalog.card.skills.label", true)}
                       </span>
-                      <span className={styles.skillsValue}>
-                        {skillsAsString}
-                      </span>
+                      <span className={styles.skillsValue}>{skillsAsString}</span>
                     </div>
                   </>
                 ) : (
@@ -251,9 +243,7 @@ const PrimeInstanceCard = (props: any) => {
                 {extension && (
                   <a
                     className={styles.enrolledSelectButton}
-                    onClick={(event) =>
-                      extensionClickHandler(instanceId, event)
-                    }
+                    onClick={event => extensionClickHandler(instanceId, event)}
                     href="javascript:void(0)"
                   >
                     {extensionLocalizedMetadata?.label}
@@ -267,17 +257,12 @@ const PrimeInstanceCard = (props: any) => {
           <div className={styles.topBar}>
             <div
               className={
-                !isHovered
-                  ? styles.completionDateWrapper
-                  : styles.completionDateWrapperHovered
+                !isHovered ? styles.completionDateWrapper : styles.completionDateWrapperHovered
               }
             >
               {completionDateValue ? (
                 <p>
-                  <span
-                    className={`${styles.mobileOnly} ${styles.icon}`}
-                    aria-hidden="true"
-                  >
+                  <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
                     <Calendar />
                   </span>
                   {completionDateValue}

@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
   background: var(--prime-color-black);
   text-transform: uppercase;
 }
-.price{
+.price {
   top: 40px;
 }
 .actionIcon {
@@ -336,7 +336,7 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .recoReasonGroupLink {
-  display: inline-block;
+  text-decoration: none;
   color: var(--prime-color-primary);
 }
 .actionContainer {
@@ -467,6 +467,7 @@ governing permissions and limitations under the License.
 .card:hover .imageFlipContainer {
   opacity: 1;
   visibility: visible;
+  cursor: pointer;
 }
 
 .card:hover .duration {

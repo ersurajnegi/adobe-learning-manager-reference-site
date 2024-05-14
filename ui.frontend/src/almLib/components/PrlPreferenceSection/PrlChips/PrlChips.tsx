@@ -23,15 +23,10 @@ const PrlChips = (props: any) => {
     return props.selectedOptions?.has(itemId);
   };
 
-  const getCriteriaButton = (
-    item: PrimeUserRecommendationCriteria,
-    isSelected: boolean
-  ) => {
+  const getCriteriaButton = (item: PrimeUserRecommendationCriteria, isSelected: boolean) => {
     return (
       <button
-        className={`${styles.prlChip} ${
-          isSelected ? styles.prlChipSelected : ""
-        }`}
+        className={`${styles.prlChip} ${isSelected ? styles.prlChipSelected : ""}`}
         role="checkbox"
         onClick={() => toggleSelection(item)}
         aria-checked={isSelected}

@@ -11,12 +11,12 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-.container{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: 0 auto;
-    flex-direction: column;
-    background: var(--prime-background);
-    background-size: cover;
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 auto;
+  flex-direction: column;
+  background: var(--prime-background);
+  background-size: cover;
 }

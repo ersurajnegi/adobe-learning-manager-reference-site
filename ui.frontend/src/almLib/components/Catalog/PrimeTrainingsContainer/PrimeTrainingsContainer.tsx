@@ -17,12 +17,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import {
-  CARD_VIEW,
-  JOBAID,
-  LIST_VIEW,
-  TILE_VIEW,
-} from "../../../utils/constants";
+import { CARD_VIEW, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
 import ViewList from "@spectrum-icons/workflow/ViewList";
@@ -101,10 +96,7 @@ const PrimeTrainingsContainer: React.FC<{
   };
 
   const isListView = view === LIST_VIEW;
-  const handleLoNameClick = (
-    training: PrimeLearningObject,
-    resourceLocation?: string
-  ) => {
+  const handleLoNameClick = (training: PrimeLearningObject, resourceLocation?: string) => {
     if (training.loType === JOBAID) {
       openJobAid(training, resourceLocation);
       return;
@@ -114,11 +106,8 @@ const PrimeTrainingsContainer: React.FC<{
 
   const getListViewHtml = () => {
     return (
-      <ul
-        className={styles.primeTrainingsList}
-        data-automationid={"trainingsList"}
-      >
-        {trainings?.map((training) => {
+      <ul className={styles.primeTrainingsList} data-automationid={"trainingsList"}>
+        {trainings?.map(training => {
           return (
             <PrimeTrainingList
               training={training}
@@ -134,11 +123,8 @@ const PrimeTrainingsContainer: React.FC<{
   };
   const getCardViewHtml = () => {
     return (
-      <ul
-        className={styles.primeTrainingsCards}
-        data-automationid="trainingsCard"
-      >
-        {trainings?.map((training) => {
+      <ul className={styles.primeTrainingsCards} data-automationid="trainingsCard">
+        {trainings?.map(training => {
           return (
             <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
               <PrimeTrainingCardV2
@@ -151,10 +137,7 @@ const PrimeTrainingsContainer: React.FC<{
                 showRating={showRating(training, account!)}
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
-                showEffectivenessIndex={showEffectivenessIndex(
-                  training,
-                  account
-                )}
+                showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showAuthorInfo={showAuthorInfo(training)}
                 handleLoEnrollment={handleLoEnrollment}
                 handleActionClick={() => navigateToLo(training)}
@@ -173,30 +156,18 @@ const PrimeTrainingsContainer: React.FC<{
   const getTrainingsHtml = useMemo(() => {
     if (trainings?.length === 0 && !isloading) {
       return (
-        <p
-          className={styles.noResults}
-          aria-live="polite"
-          data-automationid="noSearchResults"
-        >
+        <p className={styles.noResults} aria-live="polite" data-automationid="noSearchResults">
           {formatMessage({ id: "alm.catalog.no.result" })}
         </p>
       );
     }
     return isListView ? getListViewHtml() : getCardViewHtml();
-  }, [isListView, trainings?.length, formatMessage]);
+  }, [isListView, trainings?.length, formatMessage, isloading]);
   return (
     <>
-      <div
-        className={styles.primeTrainingsContainer}
-        data-automationid="trainingsContainer"
-      >
-        {isListView && <hr className={styles.primeVerticalSeparator}></hr>}
+      <div className={styles.primeTrainingsContainer} data-automationid="trainingsContainer">
         {getTrainingsHtml}
-        <div
-          ref={elementRef}
-          id="load-more-trainings"
-          data-automationid="loadMoreTrainingsLoader"
-        >
+        <div ref={elementRef} id="load-more-trainings" data-automationid="loadMoreTrainingsLoader">
           {/* {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""} */}
         </div>
       </div>

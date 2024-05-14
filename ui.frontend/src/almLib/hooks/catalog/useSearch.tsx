@@ -13,10 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useDispatch, useSelector } from "react-redux";
 import { PrimeUser } from "../../models";
-import {
-  resetSearchText,
-  updateSearchText,
-} from "../../store/actions/catalog/action";
+import { resetSearchText, updateSearchText } from "../../store/actions/catalog/action";
 import { user } from "../../store/reducers/user";
 import { State } from "../../store/state";
 import { debounce } from "../../utils/catalog";
@@ -91,7 +88,7 @@ export const useSearch = () => {
       getWindowObject().userSearchHistory = suggestions;
     }
     if (searchTerm) {
-      suggestions = suggestions.filter((item) =>
+      suggestions = suggestions.filter(item =>
         item.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
@@ -100,11 +97,7 @@ export const useSearch = () => {
   };
 
   const getpopularSearchesSuggestions = async (searchTerm = "") => {
-    const result = await getSearchSuggestionsFromApi(
-      10,
-      "accountHistory",
-      searchTerm
-    );
+    const result = await getSearchSuggestionsFromApi(10, "accountHistory", searchTerm);
     return result;
   };
 
@@ -149,10 +142,7 @@ export const useSearch = () => {
     return arr.filter((item, index) => arr.indexOf(item) === index);
   };
 
-  const fillPopularSuggestions = (
-    suggestions: any,
-    popularHistoryresults: any
-  ) => {
+  const fillPopularSuggestions = (suggestions: any, popularHistoryresults: any) => {
     let beginIndex = 0;
     do {
       const endIndex = beginIndex + maxSuggestions - suggestions.results.length;
@@ -176,10 +166,7 @@ export const useSearch = () => {
       suggestions.userHistoryIndex,
       suggestions.results.length
     );
-    let currentUserHistoryResult = [...suggestions.results].slice(
-      0,
-      suggestions.userHistoryIndex
-    );
+    let currentUserHistoryResult = [...suggestions.results].slice(0, suggestions.userHistoryIndex);
     let beginIndex = suggestions.userHistoryIndex;
     do {
       const endIndex = beginIndex + maxSuggestions - suggestions.results.length;
@@ -188,14 +175,9 @@ export const useSearch = () => {
       );
       suggestions.userHistoryIndex = currentUserHistoryResult.length;
 
-      let mergedResults = currentUserHistoryResult.concat(
-        popularHistoryresultsArray
-      );
+      let mergedResults = currentUserHistoryResult.concat(popularHistoryresultsArray);
       mergedResults = removeDuplicates(mergedResults);
-      if (
-        mergedResults.length === maxSuggestions ||
-        endIndex > userHistoryResults.length
-      ) {
+      if (mergedResults.length === maxSuggestions || endIndex > userHistoryResults.length) {
         suggestions.results = mergedResults;
         return;
       }
@@ -204,10 +186,7 @@ export const useSearch = () => {
     } while (true);
   };
 
-  const processResults = (
-    userSearchHistory: string[],
-    popularHistoryresults: string[]
-  ) => {
+  const processResults = (userSearchHistory: string[], popularHistoryresults: string[]) => {
     const suggestions: any = {};
     suggestions.results = userSearchHistory.slice(0, maxUserSuggestions);
     suggestions.userHistoryIndex = suggestions.results.length;
@@ -217,10 +196,7 @@ export const useSearch = () => {
       fillUserSuggestions(suggestions, userSearchHistory);
     }
     return {
-      userSearchHistory: [...suggestions.results].splice(
-        0,
-        suggestions.userHistoryIndex
-      ),
+      userSearchHistory: [...suggestions.results].splice(0, suggestions.userHistoryIndex),
       popularSearches: suggestions.results.splice(suggestions.userHistoryIndex),
     };
   };

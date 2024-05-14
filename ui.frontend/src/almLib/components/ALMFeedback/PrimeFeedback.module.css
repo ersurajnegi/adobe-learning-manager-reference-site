@@ -99,7 +99,8 @@
   box-sizing: inherit;
   font-size: var(--prime-font-size-16);
   font-style: normal;
-  font-weight: var(--prime-font-weight-400) !important;
+  font-weight: var(--prime-font-weight-700);
+  line-height: 23px;
 }
 .feedback_l1_answer {
   padding-bottom: 20px;
@@ -119,14 +120,6 @@
   color: #e32;
   content: " *";
   display: inline;
-}
-label {
-  display: inline-block;
-  margin-bottom: 2px;
-  font-weight: 700;
-  max-width: 100%;
-  font-size: 16px;
-  line-height: 23px;
 }
 .feedback_radio {
   background-image: url("data:image/svg+xml,<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='92' height='20' viewBox='0 0 92 20'><svg id='icon-gen_radio' automationid='icon-gen_radio' width='20' height='20' viewBox='0 0 20 20' x='0' y='0'><path fill='rgba(153, 153, 153, 0.75)' d='M10 2.4c-4.191 0-7.6 3.409-7.6 7.6s3.409 7.6 7.6 7.6 7.6-3.409 7.6-7.6-3.409-7.6-7.6-7.6zM10 16.376c-3.516 0-6.376-2.86-6.376-6.376s2.86-6.376 6.376-6.376 6.376 2.86 6.376 6.376-2.86 6.376-6.376 6.376z'></path></svg><svg id='icon-gen_radio_selec' width='20' height='20' viewBox='0 0 20 20' x='36' y='0'><path fill='rgb(66, 131, 208)' d='M14 10c0 2.209-1.791 4-4 4s-4-1.791-4-4c0-2.209 1.791-4 4-4s4 1.791 4 4z'></path><path fill='rgba(153, 153, 153, 0.75)' d='M10 2.4c-4.191 0-7.6 3.409-7.6 7.6s3.409 7.6 7.6 7.6 7.6-3.409 7.6-7.6-3.409-7.6-7.6-7.6zM10 16.376c-3.516 0-6.376-2.86-6.376-6.376s2.86-6.376 6.376-6.376 6.376 2.86 6.376 6.376-2.86 6.376-6.376 6.376z'></path></svg></svg>");
@@ -295,9 +288,6 @@ input.feedback_input_radio:checked + label.feedback_radio {
   .feedback_l1feedback_footer {
     display: flex;
     justify-content: center;
-  }
-  label {
-    margin-left: 5px;
   }
   .feedback_rating_bottom {
     margin-bottom: 20px;

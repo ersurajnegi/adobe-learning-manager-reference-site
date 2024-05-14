@@ -16,10 +16,7 @@ import {
   PrimeLearningObjectResource,
 } from "../../../models/PrimeModels";
 import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
-import {
-  filterLoReourcesBasedOnResourceType,
-  getEnrollment,
-} from "../../../utils/hooks";
+import { filterLoReourcesBasedOnResourceType, getEnrollment } from "../../../utils/hooks";
 import {
   arePrerequisiteEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
@@ -43,7 +40,7 @@ const PrimeModuleList: React.FC<{
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
   isLocked: boolean;
-}> = (props) => {
+}> = props => {
   const {
     loResources,
     launchPlayerHandler,
@@ -77,20 +74,13 @@ const PrimeModuleList: React.FC<{
       return false;
     }
 
-    const coreContentResources = filterLoReourcesBasedOnResourceType(
-      trainingInstance,
-      CONTENT
-    );
-    const isFirstModuleOfCoreContent =
-      coreContentResources[0].id === loResource.id;
+    const coreContentResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
+    const isFirstModuleOfCoreContent = coreContentResources[0].id === loResource.id;
     if (isFirstModuleOfCoreContent) {
       return false;
     }
 
-    const checklistResources = filterLoReourcesBasedOnResourceType(
-      trainingInstance,
-      CHECKLIST
-    );
+    const checklistResources = filterLoReourcesBasedOnResourceType(trainingInstance, CHECKLIST);
 
     const enrollment = getEnrollment(training, trainingInstance);
     if (!enrollment || !isParentLOEnrolled) {
@@ -112,7 +102,7 @@ const PrimeModuleList: React.FC<{
       const previousResource = coreContentResources[loResourceIndex - 1];
       const previousResourceId = previousResource?.id;
       const filteredPreviousResourceGrade = loResourceGrades.filter(
-        (loResourceGrade) => loResourceGrade.id.search(previousResourceId) > -1
+        loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
       );
       if (!filteredPreviousResourceGrade.length) {
         return true;
@@ -140,11 +130,7 @@ const PrimeModuleList: React.FC<{
     }
 
     if (training.isSubLoOrderEnforced) {
-      return checkLoResourceForModuleLocking(
-        loResource,
-        training,
-        trainingInstance
-      );
+      return checkLoResourceForModuleLocking(loResource, training, trainingInstance);
     }
 
     return false;
@@ -152,9 +138,7 @@ const PrimeModuleList: React.FC<{
 
   return (
     <ul
-      className={`${styles.moduleListContainer} ${
-        isPartOfLP ? styles.isPartOfLP : ""
-      }`}
+      className={`${styles.moduleListContainer} ${isPartOfLP ? styles.isPartOfLP : ""}`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (

@@ -30,19 +30,10 @@ export const convertSecondsToHourAndMinsText = (time: number) => {
   }
   if (time < HOUR_IN_SECONDS) {
     return time % MINUTE_IN_SECONDS == 0
-      ? GetTranslationReplaced(
-          "alm.text.mins",
-          `${Math.floor(time / MINUTE_IN_SECONDS)}`
-        )
-      : GetTranslationReplaced(
-          "alm.text.mins",
-          `${Math.floor(time / MINUTE_IN_SECONDS)}`
-        ) +
+      ? GetTranslationReplaced("alm.text.mins", `${Math.floor(time / MINUTE_IN_SECONDS)}`)
+      : GetTranslationReplaced("alm.text.mins", `${Math.floor(time / MINUTE_IN_SECONDS)}`) +
           " " +
-          GetTranslationReplaced(
-            "alm.text.secs",
-            `${time % MINUTE_IN_SECONDS}`
-          );
+          GetTranslationReplaced("alm.text.secs", `${time % MINUTE_IN_SECONDS}`);
   }
   const hours = Math.floor(time / HOUR_IN_SECONDS);
   const hoursText =
@@ -54,8 +45,8 @@ export const convertSecondsToHourAndMinsText = (time: number) => {
     mins === 0
       ? ""
       : mins === 1
-      ? GetTranslation("alm.text.1min")
-      : GetTranslationReplaced("alm.text.mins", `${mins}`);
+        ? GetTranslation("alm.text.1min")
+        : GetTranslationReplaced("alm.text.mins", `${mins}`);
 
   return `${hoursText} ${minsText}`;
 };
@@ -89,69 +80,47 @@ export const calculateSecondsToTime = (time: number) => {
         : GetTranslationReplaced("alm.text.secs", `${secs}`)
       : "";
 
-  const timeParts = [hoursText, minsText, secsText].filter(
-    (part) => part !== ""
-  ); // Remove empty parts
+  const timeParts = [hoursText, minsText, secsText].filter(part => part !== ""); // Remove empty parts
   return timeParts.join(" ");
 };
 
 export const timeSince = (date: any) => {
-  var seconds = Math.floor(
-    (new Date().valueOf() - new Date(date).valueOf()) / 1000
-  );
+  var seconds = Math.floor((new Date().valueOf() - new Date(date).valueOf()) / 1000);
 
   var interval = seconds / 31536000;
 
   if (interval > 1) {
     return Math.floor(interval) === 1
       ? GetTranslation("alm.text.1year")
-      : GetTranslationReplaced(
-          "alm.text.years",
-          Math.floor(interval).toString()
-        );
+      : GetTranslationReplaced("alm.text.years", Math.floor(interval).toString());
   }
   interval = seconds / 2592000;
   if (interval > 1) {
     return Math.floor(interval) === 1
       ? GetTranslation("alm.text.1month")
-      : GetTranslationReplaced(
-          "alm.text.months",
-          Math.floor(interval).toString()
-        );
+      : GetTranslationReplaced("alm.text.months", Math.floor(interval).toString());
   }
   interval = seconds / DAY_IN_SECONDS;
   if (interval > 1) {
     return Math.floor(interval) === 1
       ? GetTranslation("alm.text.1day")
-      : GetTranslationReplaced(
-          "alm.text.days",
-          Math.floor(interval).toString()
-        );
+      : GetTranslationReplaced("alm.text.days", Math.floor(interval).toString());
   }
   interval = seconds / HOUR_IN_SECONDS;
   if (interval > 1) {
     return Math.floor(interval) === 1
       ? GetTranslation("alm.text.1hour")
-      : GetTranslationReplaced(
-          "alm.text.hours",
-          Math.floor(interval).toString()
-        );
+      : GetTranslationReplaced("alm.text.hours", Math.floor(interval).toString());
   }
   interval = seconds / MINUTE_IN_SECONDS;
   if (interval > 1) {
     return Math.floor(interval) === 1
       ? GetTranslation("alm.text.1minute")
-      : GetTranslationReplaced(
-          "alm.text.minutes",
-          Math.floor(interval).toString()
-        );
+      : GetTranslationReplaced("alm.text.minutes", Math.floor(interval).toString());
   }
   return Math.floor(seconds) === 1
     ? GetTranslation("alm.text.1second")
-    : GetTranslationReplaced(
-        "alm.text.seconds",
-        Math.floor(interval).toString()
-      );
+    : GetTranslationReplaced("alm.text.seconds", Math.floor(interval).toString());
 };
 
 export function modifyTime(dateToModify: string, locale: string) {
@@ -182,10 +151,7 @@ export function modifyTimeDDMMYY(dateToModify: string, locale: string) {
   return local;
 }
 
-export function modifyTimeForSessionReminderNotif(
-  dateToModify: string,
-  locale: string
-) {
+export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: string) {
   if (isNaN(Date.parse(dateToModify))) {
     return "";
   }
@@ -201,14 +167,8 @@ export function modifyTimeForSessionReminderNotif(
     minute: "2-digit",
   };
 
-  const formattedDate = new Date(dateToModify).toLocaleDateString(
-    locale,
-    dateOptions
-  );
-  const formattedTime = new Date(dateToModify).toLocaleTimeString(
-    locale,
-    timeOptions
-  );
+  const formattedDate = new Date(dateToModify).toLocaleDateString(locale, dateOptions);
+  const formattedTime = new Date(dateToModify).toLocaleTimeString(locale, timeOptions);
 
   // format: [Jan 22, 2024 1:00 PM]
   return `${formattedDate} ${formattedTime}`;
@@ -237,7 +197,7 @@ export function GetFormattedDate(dateStr: string, getUserLocale: string) {
     year: "numeric",
   });
   let month, day, year;
-  dateTimeFormat.formatToParts(date).forEach((elem) => {
+  dateTimeFormat.formatToParts(date).forEach(elem => {
     if (elem.type === "month") {
       month = elem.value;
     } else if (elem.type === "day") {

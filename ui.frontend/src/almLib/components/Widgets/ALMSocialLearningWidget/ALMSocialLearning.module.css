@@ -87,6 +87,7 @@ governing permissions and limitations under the License.
   flex-grow: 1;
   flex-direction: column;
   justify-content: center;
+  background-color: var(--prime-color-white);
 }
 
 .exploreBoxConnectPeers {
@@ -178,6 +179,7 @@ governing permissions and limitations under the License.
   border-style: dashed;
   height: inherit;
   padding-top: 26px;
+  background-color: var(--prime-color-white);
 }
 
 .emptyContent {

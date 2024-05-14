@@ -69,9 +69,7 @@ const channels = [
   "announcement::received",
 ];
 export const useNotifications = () => {
-  const { notifications, next, announcements } = useSelector(
-    (state: State) => state.notification
-  );
+  const { notifications, next, announcements } = useSelector((state: State) => state.notification);
   const [isLoading, setIsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const dispatch = useDispatch();
@@ -103,8 +101,7 @@ export const useNotifications = () => {
       });
       const parsedResponse = JsonApiParse(response);
       const notificationData: any = {};
-      notificationData["notifications"] =
-        parsedResponse.userNotificationList || [];
+      notificationData["notifications"] = parsedResponse.userNotificationList || [];
       notificationData["next"] = parsedResponse.links?.next || "";
       setUnreadCount(0);
       dispatch(loadNotifications(notificationData));
@@ -185,7 +182,7 @@ export const useNotifications = () => {
     [config.primeApiURL, notifications]
   );
 
-  const redirectOverviewPage = useCallback((notif) => {
+  const redirectOverviewPage = useCallback(notif => {
     let alm = getALMObject();
     let trainingId = notif.modelIds[0];
     let trainingInstanceId = notif.metadata ? notif.metadata[0].id : "";
@@ -244,12 +241,7 @@ export const useNotifications = () => {
       });
     } catch (e) {
       if (retryCount < 2) {
-        updateNotification(
-          userId,
-          userNotificationId,
-          requestBody,
-          retryCount + 1
-        );
+        updateNotification(userId, userNotificationId, requestBody, retryCount + 1);
       }
     }
   };

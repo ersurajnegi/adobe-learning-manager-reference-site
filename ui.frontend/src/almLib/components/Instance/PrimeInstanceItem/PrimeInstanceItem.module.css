@@ -61,13 +61,14 @@ governing permissions and limitations under the License.
   opacity: 1;
   margin: 0 0 5px 0;
 }
-.seatAvailable{
+.seatAvailable {
   color: var(--prime-success-color);
 }
-.seatNotAvailable{
+.seatNotAvailable {
   color: var(--prime-error-color);
 }
-.startDate, .completionDate {
+.startDate,
+.completionDate {
   font-size: var(--prime-font-size-14);
   line-height: 15px;
   letter-spacing: 0px;
@@ -107,7 +108,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   padding-left: 5px;
 }
-.completed{
+.completed {
   color: var(--prime-success-color);
 }
 .courseCompleted svg {
@@ -232,7 +233,7 @@ governing permissions and limitations under the License.
     padding-top: 0px;
     width: 100%;
   }
-  .completionDateWrapper{
+  .completionDateWrapper {
     width: inherit;
   }
 }

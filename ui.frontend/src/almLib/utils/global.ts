@@ -258,13 +258,11 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
   const currentUrl = getWindowObject().location;
   const pathname =
-    currentUrl.pathname.indexOf(pagePath) > -1
-      ? currentUrl.pathname
-      : currentUrl.hash;
+    currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
-    const paramIdx = params.findIndex((element) => element === pathParam);
+    const paramIdx = params.findIndex(element => element === pathParam);
     if (paramIdx !== -1) {
       const paramValueIdx = paramIdx + 1;
       paramsMap[pathParam] = params[paramValueIdx];
@@ -275,9 +273,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
 export function getQueryParamsFromUrl() {
   const location = getWindowObject().location;
-  const params: URLSearchParams = new URLSearchParams(
-    decodeURI(location.search)
-  );
+  const params: URLSearchParams = new URLSearchParams(decodeURI(location.search));
   return Object.fromEntries(params.entries());
 }
 
@@ -297,10 +293,7 @@ export const updateAccountActiveFieldsDetails = async (
   accountActiveFields: any,
   userId: string
 ) => {
-  return await getALMObject().updateAccountActiveFieldsDetails(
-    accountActiveFields,
-    userId
-  );
+  return await getALMObject().updateAccountActiveFieldsDetails(accountActiveFields, userId);
 };
 
 export const updateALMUser = async () => {
@@ -484,10 +477,7 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
   (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };
 
-export function getPageAttributes(
-  container: string,
-  pageAttributeName: string
-) {
+export function getPageAttributes(container: string, pageAttributeName: string) {
   const config = getALMConfig();
   if (config) {
     let cssSelector = config.mountingPoints[container];
@@ -556,9 +546,7 @@ export const launchContentUrlInNewWindow = async (
   }
 };
 
-export const checkIfLinkedInLearningCourse = (
-  training: PrimeLearningObject
-) => {
+export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some(
     (author: string) => author.toLowerCase() === "linkedin learning"
   );
@@ -591,10 +579,7 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
-export const setTrainingsLayout = (
-  view: string,
-  setView: (view: string) => void
-) => {
+export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
   getALMObject().storage.setItem(CARD_VIEW, view);
 };

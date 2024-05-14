@@ -244,17 +244,30 @@ governing permissions and limitations under the License.
   margin: 0;
 }
 
+/* For Firefox */
+@-moz-document url-prefix() {
+  .detailBody {
+    scrollbar-width: thin;
+    scrollbar-color: var(--prime-color-neutral-3) transparent;
+  }
+}
+
+.detailBody::-webkit-scrollbar,
+.detailBody:hover::-webkit-scrollbar {
+  width: 5px;
+}
+
+.detailBody::-webkit-scrollbar-track,
+.detailBody::-webkit-scrollbar-thumb:hover {
+  background: none;
+}
+
 .detailBody:hover::-webkit-scrollbar-thumb {
   display: flex;
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
 }
-
-.detailBody::-webkit-scrollbar-thumb {
-  display: hidden;
-}
-
 .loDetail {
   display: flex;
   flex-wrap: nowrap;
@@ -397,6 +410,30 @@ governing permissions and limitations under the License.
 }
 .smoothTransition {
   transition: transform 0.5s ease;
+}
+
+.complianceDropdown {
+  padding-top: 16px;
+  align-self: center;
+  width: fit-content;
+  height: fit-content;
+}
+
+.complianceDropdown button[class*="spectrum-Dropdown-trigger"] {
+  width: 256px;
+  height: 24px;
+  background-color: var(--prime-color-neutral-3);
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.complianceDropdown button[class*="spectrum-Dropdown-trigger"]:hover {
+  background-color: var(--prime-color-neutral-3);
+}
+
+.complianceDropdown span[class*="spectrum-Dropdown-label"] {
+  font-size: var(--prime-font-size-12);
 }
 
 @media screen and (max-width: 450px) {

@@ -15,10 +15,7 @@ import {
   GET_RECOMMENDATION_PRODUCTS,
   GET_RECOMMENDATION_ROLES,
 } from "../actions/user/actionTypes";
-import {
-  PrimeData,
-  PrimeUserRecommendationCriteria,
-} from "../../models/PrimeModels";
+import { PrimeData, PrimeUserRecommendationCriteria } from "../../models/PrimeModels";
 
 export interface RecommendationState {
   products: PrimeUserRecommendationCriteria[];
@@ -50,10 +47,7 @@ const roles: Reducer<PrimeUserRecommendationCriteria[], AnyAction> = (
   }
 };
 
-const levels: Reducer<PrimeData, AnyAction> = (
-  state: PrimeData | undefined,
-  action: AnyAction
-) => {
+const levels: Reducer<PrimeData, AnyAction> = (state: PrimeData | undefined, action: AnyAction) => {
   switch (action.type) {
     case GET_RECOMMENDATION_LEVELS:
       return action?.payload.items;
@@ -62,12 +56,10 @@ const levels: Reducer<PrimeData, AnyAction> = (
   }
 };
 
-const recommendation: Reducer<RecommendationState, AnyAction> = combineReducers(
-  {
-    products,
-    roles,
-    levels,
-  }
-);
+const recommendation: Reducer<RecommendationState, AnyAction> = combineReducers({
+  products,
+  roles,
+  levels,
+});
 
 export default recommendation;

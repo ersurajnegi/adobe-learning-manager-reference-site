@@ -10,13 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { get } from "http";
-import {
-  MaxPrice,
-  PrimeLearningObject,
-  PrimeUser,
-  PrimeUserBadge,
-  PrimeUserGroup,
-} from "..";
+import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge, PrimeUserGroup } from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
@@ -27,12 +21,15 @@ import {
 } from "../utils/catalog";
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
+  CERTIFICATION,
   ENGLISH_LOCALE,
   FILTER,
+  LEARNING_PROGRAM,
   LEVEL,
   NOT_ENROLLED,
   PRODUCT,
   ROLE,
+  COURSE,
 } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
@@ -61,11 +58,7 @@ const DEFAULT_SEARCH_INCLUDE =
 const includeParams = "products,roles,extensionOverrides";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
-  async getTrainings(
-    filterState: CatalogFilterState,
-    sort: string,
-    searchText: string
-  ) {
+  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
     const storeState = store.getState();
@@ -106,12 +99,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
   }
 
-  async getTrainingsForAuthor(
-    authorId: string,
-    authorType: string,
-    sort: string,
-    url?: string
-  ) {
+  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {
     const requestBody = {
       "filter.authors": [
         {
@@ -119,6 +107,7 @@ class ALMCustomHooks implements ICustomHooks {
           authorType: authorType,
         },
       ],
+      "filter.loTypes": [COURSE, LEARNING_PROGRAM, CERTIFICATION],
     };
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
@@ -160,8 +149,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
 
     const currentLink = new URL(window.location.href);
-    params["snippetType"] =
-      currentLink.searchParams?.get("snippetType") || snippetType;
+    params["snippetType"] = currentLink.searchParams?.get("snippetType") || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale
@@ -229,10 +217,7 @@ class ALMCustomHooks implements ICustomHooks {
     window.postMessage("almLoNotFound");
   };
 
-  async getTraining(
-    id: string,
-    params: QueryParams
-  ): Promise<PrimeLearningObject> {
+  async getTraining(id: string, params: QueryParams): Promise<PrimeLearningObject> {
     let response;
     try {
       params["enforcedFields[learningObject]"] = includeParams;
@@ -259,10 +244,7 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
-  async enrollToTraining(
-    params: QueryParams = {},
-    headers: Record<string, string> = {}
-  ) {
+  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     const response = await RestAdapter.post({
       url: `${this.primeApiURL}enrollments`,
       method: "POST",
@@ -339,16 +321,13 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (
-      prlCriteria?.roles?.levelsEnabled ||
-      prlCriteria?.products?.levelsEnabled
-    ) {
+    if (prlCriteria?.roles?.levelsEnabled || prlCriteria?.products?.levelsEnabled) {
       promises.push(fetchRecommendationData(LEVEL, dataEndpoint));
     } else {
       promises.push(null);
     }
 
-    if (catalogAttributes?.groups) {
+    if (catalogAttributes?.announcedGroups) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
@@ -411,10 +390,7 @@ class ALMCustomHooks implements ICustomHooks {
     const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
     const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
     const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);
-    const announcedGroupsList = createAndUpdateFilterList(
-      announcedGroups,
-      FILTER.ANNOUNCED_GROUPS
-    );
+    const announcedGroupsList = createAndUpdateFilterList(announcedGroups, FILTER.ANNOUNCED_GROUPS);
 
     const skillsList = createAndUpdateFilterList(skills, FILTER.SKILL_NAME);
     const tagsList = createAndUpdateFilterList(tags, FILTER.TAG_NAME);
@@ -423,10 +399,9 @@ class ALMCustomHooks implements ICustomHooks {
 
     const defaultFiltersState = getDefaultFiltersState();
     if (isMyLearning) {
-      defaultFiltersState.learnerState.list =
-        defaultFiltersState.learnerState.list?.filter(
-          (item) => item.value !== NOT_ENROLLED
-        );
+      defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
+        item => item.value !== NOT_ENROLLED
+      );
     }
     return {
       ...defaultFiltersState,

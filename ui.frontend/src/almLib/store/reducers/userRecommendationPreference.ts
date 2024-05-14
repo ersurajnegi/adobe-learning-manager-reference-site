@@ -42,10 +42,7 @@ const items: Reducer<PrimeUserRecommendationPreference, AnyAction> = (
   }
 };
 
-const next: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const next: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case GET_USER_RECOMMENDATION_PREFERENCE:
       // case PAGINATE_USER_SKILL_INTEREST:
@@ -79,10 +76,7 @@ const roles: Reducer<PrimeUserRecommendationCriteria[], AnyAction> = (
   }
 };
 
-const levels: Reducer<PrimeData, AnyAction> = (
-  state: PrimeData | undefined,
-  action: AnyAction
-) => {
+const levels: Reducer<PrimeData, AnyAction> = (state: PrimeData | undefined, action: AnyAction) => {
   switch (action.type) {
     case GET_RECOMMENDATION_LEVELS:
       return action?.payload.items;
@@ -91,15 +85,13 @@ const levels: Reducer<PrimeData, AnyAction> = (
   }
 };
 
-const userRecommendationPreference: Reducer<
-  UserRecommendationPreferenceState,
-  AnyAction
-> = combineReducers({
-  items,
-  products,
-  roles,
-  levels,
-  next,
-});
+const userRecommendationPreference: Reducer<UserRecommendationPreferenceState, AnyAction> =
+  combineReducers({
+    items,
+    products,
+    roles,
+    levels,
+    next,
+  });
 
 export default userRecommendationPreference;

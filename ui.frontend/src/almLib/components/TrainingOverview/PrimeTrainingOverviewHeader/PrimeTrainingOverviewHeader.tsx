@@ -32,10 +32,7 @@ import Email from "@spectrum-icons/workflow/Email";
 import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
-import {
-  PrimeLearningObject,
-  PrimeLoInstanceSummary,
-} from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
   CERTIFICATION,
@@ -62,10 +59,7 @@ interface trainingOverviewProps {
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
   instanceSummary: PrimeLoInstanceSummary;
-  updateBookMark: (
-    isBookmarked: boolean,
-    loId: any
-  ) => Promise<void | undefined>;
+  updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
 }
 
 const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
@@ -89,21 +83,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const showRating = useCanShowRating(training);
   const enrollmentCount = instanceSummary?.enrollmentCount;
   //show only if not enrolled
-  const showEnrollmentCount =
-    !enrollment && enrollmentCount !== undefined ? true : false;
+  const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
   const formatLabel = useMemo(() => {
     switch (training.loType) {
       case COURSE:
-        return format
-          ? GetTranslation(`${formatMap[format]}`, true).toUpperCase()
-          : "";
+        return format ? GetTranslation(`${formatMap[format]}`, true).toUpperCase() : "";
       case LEARNING_PROGRAM:
         return GetTranslation(`alm.training.learningProgram`, true);
       case CERTIFICATION:
         const certType = training.isExternal ? EXTERNAL_STR : INTERNAL_STR;
-        return (
-          certType + " " + GetTranslation("alm.training.certification", true)
-        );
+        return certType + " " + GetTranslation("alm.training.certification", true);
     }
   }, [format]);
 
@@ -138,6 +127,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const avgRating = training?.rating?.averageRating;
+  const isAvgRatingAvailable = avgRating && avgRating != 0;
 
   useEffect(() => {
     document.addEventListener("click", handleClickOutside, true);
@@ -205,20 +195,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (getALMConfig().handleShareExternally) {
       return almTrainingShareInTeams();
     }
-    setShowShareMenu((prevState) => !prevState);
+    setShowShareMenu(prevState => !prevState);
   };
 
   const displayAvgStarRating = () => {
-    if (showRating && avgRating !== 0) {
+    if (showRating && isAvgRatingAvailable) {
       return (
         <div className={styles.averageRatingCount}>
-          <ALMStarRating
-            avgRating={avgRating}
-            ratingsCount={training?.rating?.ratingsCount}
-          />
+          <ALMStarRating avgRating={avgRating} ratingsCount={training?.rating?.ratingsCount} />
           <p>
-            ({training?.rating?.ratingsCount}{" "}
-            {GetTranslation("alm.text.ratings")})
+            ({training?.rating?.ratingsCount} {GetTranslation("alm.text.ratings")})
           </p>
         </div>
       );
@@ -238,6 +224,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const avgRatingDisplay = displayAvgStarRating();
+  const enrollmentDisplay = enrollmentCountButtonDisplay();
+
   const shareButtonDisplay = () => {
     return (
       <div>
@@ -250,9 +239,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           })}
         >
           <span aria-hidden="true">{SHARE_ICON()}</span>
-          <span className={styles.shareText}>
-            {GetTranslation("alm.text.share")}
-          </span>
+          <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
         </button>
         {!showShareMenu && (
           <button
@@ -274,17 +261,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Link />
               </span>
-              <span className={styles.shareText}>
-                {GetTranslation("alm.text.shareUrl")}
-              </span>
+              <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
             </button>
             <button className={styles.boxButton} onClick={sendEmail}>
               <span aria-hidden="true" className={styles.urlIcon}>
                 <Email />
               </span>
-              <span className={styles.shareText}>
-                {GetTranslation("alm.text.shareViaEmail")}
-              </span>
+              <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
             </button>
             <button className={`${styles.share}`} onClick={shareHandler}>
               <span aria-hidden="true" className={styles.xshareIcon}>
@@ -324,9 +307,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() =>
-                  getALMObject().navigateToTrainingOverviewPage(loId)
-                }
+                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
                 title={loName}
               >
                 {loName}
@@ -370,15 +351,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           <div className={styles.left}>
             <div className={styles.formatMobile}>{formatLabel}</div>
             <div className={styles.titleBlock}>
-              <div
-                className={styles.avgRatingOverviewMobile}
-                data-automationid="avgRating-mobile"
-              >
+              <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
                 {displayAvgStarRating()}
               </div>
-              <div className={styles.breadcrumbDesktop}>
-                {showParentBreadCrumbs()}
-              </div>
+              <div className={styles.breadcrumbDesktop}>{showParentBreadCrumbs()}</div>
               <h1
                 className={styles.title}
                 id={title}
@@ -406,25 +382,19 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                   value={enrollment.progressPercent}
                   UNSAFE_className={styles.progressBar}
                 />
-                <span className={styles.percent}>
-                  {enrollment.progressPercent}%
-                </span>
+                <span className={styles.percent}>{enrollment.progressPercent}%</span>
               </div>
             )}
           </div>
           <div className={styles.right}>
-            {(displayAvgStarRating() || enrollmentCountButtonDisplay()) && (
+            {(avgRatingDisplay || enrollmentDisplay) && (
               <div className={styles.ratingAndEnrollment}>
                 {showRating && avgRating !== 0 && (
-                  <div data-automationid="avgRating">
-                    {displayAvgStarRating()}
-                  </div>
+                  <div data-automationid="avgRating">{avgRatingDisplay}</div>
                 )}
-                {displayAvgStarRating() &&
-                  enrollmentCountButtonDisplay() &&
-                  " | "}{" "}
-                <div data-automationid="enrollmentCount">
-                  {enrollmentCountButtonDisplay()}
+                {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+                <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+                  {enrollmentDisplay}
                 </div>
               </div>
             )}

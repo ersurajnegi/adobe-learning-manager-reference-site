@@ -28,7 +28,11 @@ import {
   PRODUCT,
   ROLE,
 } from "../utils/constants";
-import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
+import {
+  getDefaultFiltersState,
+  setFiltersForCatalogAndMyLearning,
+  updateFilterList,
+} from "../utils/filters";
 import {
   getALMAttribute,
   getALMConfig,
@@ -65,6 +69,7 @@ class ALMCustomHooks implements ICustomHooks {
       : DEFAULT_SEARCH_SNIPPETTYPE;
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
+    console.log(catalogAttributes);
     const requestBody = await getParamsForCatalogApi(filterState);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
@@ -323,7 +328,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.groups) {
+    if (catalogAttributes?.announcedGroups) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,

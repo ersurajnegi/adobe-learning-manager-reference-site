@@ -458,6 +458,7 @@ export interface PrimeLearningObjectInstance {
   enabledL1FeedbackForEachCourse: boolean;
   enrollmentDeadline: string;
   unenrollmentDeadline: string;
+  gamificationEnabled: boolean;
   isDefault: boolean;
   isFlexible: boolean;
   seatLimit: number;

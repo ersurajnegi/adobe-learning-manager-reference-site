@@ -10,7 +10,7 @@ const AlmModalDialog: React.FC<{
   title: string;
   showCrossButton: boolean;
   showCloseButton: boolean;
-  body: string;
+  body: any;
   closeDialog?: () => void;
 }> = props => {
   const { title, showCloseButton, showCrossButton, body, closeDialog } = props;

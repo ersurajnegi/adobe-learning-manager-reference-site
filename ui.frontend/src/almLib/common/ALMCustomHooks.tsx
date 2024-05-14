@@ -31,7 +31,11 @@ import {
   ROLE,
   COURSE,
 } from "../utils/constants";
-import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
+import {
+  getDefaultFiltersState,
+  setFiltersForCatalogAndMyLearning,
+  updateFilterList,
+} from "../utils/filters";
 import {
   getALMAttribute,
   getALMConfig,
@@ -327,7 +331,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.groups) {
+    if (catalogAttributes?.announcedGroups) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,

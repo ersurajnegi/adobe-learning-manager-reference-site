@@ -116,7 +116,8 @@ const PrimeTrainingList: React.FC<{
         snippetTranslations[snippetType as keyof SnippetTranslations],
         true
       );
-      const addSnippet = canAddSnippet(snippetType, training);
+      //don't add snippet if it's not a valid snippet type eg- moduleDescription shouldn't be displayed as a snippet
+      const addSnippet = snippetName ? canAddSnippet(snippetType, training) : false;
       const snippetHtml = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
       return addSnippet ? (
         <div className={styles.snippetContainer}>

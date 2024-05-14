@@ -254,7 +254,7 @@ governing permissions and limitations under the License.
 .resourceName {
   display: flex;
   flex-direction: column;
-  color: var(--prime-color-link);
+  color: var(--prime-color-body);
   word-break: break-all;
 }
 .paddingSeperator {

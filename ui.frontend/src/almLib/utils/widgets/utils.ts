@@ -930,3 +930,22 @@ export async function getUserId() {
   const userResponse = await getALMUser();
   return userResponse?.user?.id;
 }
+
+export function getDonutDimensions(isComplianceLabelEnabled = false) {
+  return isComplianceLabelEnabled
+    ? {
+        svgHeight: 130,
+        transformY: 65,
+        outerRadius: 48,
+        innerRadius: 32,
+        fullDonutSvgPath: "M 1 -51 A 52 52 0 1 1 0.999 -51 M 0 -33 A 34 34 0 1 0 1 -33 Z",
+      }
+    : {
+        svgHeight: 225,
+        transformY: 112.5,
+        outerRadius: 60,
+        innerRadius: 42,
+        fullDonutSvgPath:
+          "M 63 2 C 63 36.2417 35.2417 64 1 64 C -33.2417 64 -61 36.2417 -61 2 C -61 -32.2417 -33.2417 -60 1 -60 C 35.2417 -60 63 -32.2417 63 2 Z M -41.6127 2 C -41.6127 25.5343 -22.5343 44.613 1 44.613 C 24.5343 44.613 43.613 25.5343 43.613 2 C 43.613 -21.5343 24.5343 -40.6127 1 -40.6127 C -22.5343 -40.6127 -41.6127 -21.5343 -41.6127 2 Z",
+      };
+}

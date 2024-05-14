@@ -67,7 +67,12 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.COMPLIANCE:
           return (
             <div className={styles.singleWidgetContainer}>
-              <ALMCompliance widget={widget} doRefresh={doRefresh} />
+              <ALMCompliance
+                widget={widget}
+                doRefresh={doRefresh}
+                isComplianceLabelEnabled={account.showComplianceLabel}
+                complianceLabelDefaultValueId={account.complianceLabelDefaultValueId}
+              />
             </div>
           );
         case WidgetTypeNew.RECOMMENDATIONS: {

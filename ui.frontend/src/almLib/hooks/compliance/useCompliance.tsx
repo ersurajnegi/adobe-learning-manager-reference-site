@@ -12,6 +12,11 @@ governing permissions and limitations under the License.
 
 import { useEffect, useRef, useState } from "react";
 import {
+  CatalogLabelValueId,
+  ComplianceLabelDetails,
+  ComplianceLabelResponse,
+  LabelValueDetails,
+  LearningObjectItem,
   PrimeComplianceData,
   PrimeComplianceDonutStyles,
   PrimeComplianceEnrollmentData,
@@ -33,6 +38,8 @@ const COMPLIANCE_COLORS = {
   ONTRACK: "#147AF3",
 };
 
+const COMPLIANCE_LABEL = "COMPLIANCE";
+
 const defaultDonutStyles: PrimeComplianceDonutStyles = {
   color: "",
   pathData: "",
@@ -45,10 +52,45 @@ const defaultDonutStyles: PrimeComplianceDonutStyles = {
   isLeftSlice: false,
 };
 
+const initializeAllEnrollmentsData = (): PrimeComplianceData => ({
+  name: ALL_DEADLINES,
+  index: 0,
+  count: 0,
+  enrollmentIds: [],
+  enrollmentList: {
+    learningObjectInstanceEnrollmentList: [],
+  },
+});
+
+const createEnrollmentData = (name: string, color: string): PrimeComplianceEnrollmentData => ({
+  name,
+  index: 0,
+  count: 0,
+  enrollmentIds: [],
+  enrollmentList: {
+    learningObjectInstanceEnrollmentList: [],
+  },
+  donutStyles: {
+    ...defaultDonutStyles,
+    color: color,
+  },
+});
+
+const initializeComplianceData = (): Record<string, PrimeComplianceEnrollmentData> => ({
+  OVERDUE: createEnrollmentData("OVERDUE", COMPLIANCE_COLORS.OVERDUE),
+  UPCOMING: createEnrollmentData("UPCOMING", COMPLIANCE_COLORS.UPCOMING),
+  ONTRACK: createEnrollmentData("ONTRACK", COMPLIANCE_COLORS.ONTRACK),
+});
+
 const thirtyDaysInMillis = 30 * 24 * 60 * 60 * 1000;
 const defaultCardsToShow = 2;
 
-export const useCompliance = (widget: Widget, doRefresh: boolean) => {
+export const useCompliance = (
+  widget: Widget,
+  doRefresh: boolean,
+  isComplianceLabelEnabled: boolean,
+  complianceLabelDefaultValueId = ""
+) => {
   const isLoading = useRef(false);
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
@@ -56,46 +98,38 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
   const [noOfCards, setNoOfCards] = useState(
     widget.layoutAttributes?.cardsToShow || defaultCardsToShow
   );
+  const selectedComplianceValueId = useRef("");
+  const reloadDonutForNewCategory = useRef(false);
 
-  const [allEnrollmentsData, setAllEnrollmentsData] = useState<PrimeComplianceData>({
-    name: ALL_DEADLINES,
-    index: 0,
-    count: 0,
-    enrollmentIds: [],
-    enrollmentList: {
-      learningObjectInstanceEnrollmentList: [],
-    },
-  });
+  const [allEnrollmentsData, setAllEnrollmentsData] = useState<PrimeComplianceData>(
+    initializeAllEnrollmentsData
+  );
 
-  const createEnrollmentData = (name: string, color: string): PrimeComplianceEnrollmentData => ({
-    name,
-    index: 0,
-    count: 0,
-    enrollmentIds: [],
-    enrollmentList: {
-      learningObjectInstanceEnrollmentList: [],
-    },
-    donutStyles: {
-      ...defaultDonutStyles,
-      color: color,
-    },
-  });
+  const [allEnrollmentsDataOriginal, setAllEnrollmentsDataOriginal] = useState<PrimeComplianceData>(
+    initializeAllEnrollmentsData
+  );
 
-  const [complianceData, setComplianceData] = useState<
-    Record<string, PrimeComplianceEnrollmentData>
-  >({
-    OVERDUE: createEnrollmentData("OVERDUE", COMPLIANCE_COLORS.OVERDUE),
-    UPCOMING: createEnrollmentData("UPCOMING", COMPLIANCE_COLORS.UPCOMING),
-    ONTRACK: createEnrollmentData("ONTRACK", COMPLIANCE_COLORS.ONTRACK),
-  });
+  const [complianceData, setComplianceData] =
+    useState<Record<string, PrimeComplianceEnrollmentData>>(initializeComplianceData);
+
+  const [complianceDataOriginal, setComplianceDataOriginal] =
+    useState<Record<string, PrimeComplianceEnrollmentData>>(initializeComplianceData);
 
   const getSelectedCategoryData = (category: string) => {
-    return category == OVERDUE
+    return category === OVERDUE
       ? complianceData.OVERDUE
-      : category == UPCOMING
+      : category === UPCOMING
         ? complianceData.UPCOMING
         : complianceData.ONTRACK;
   };
+
+  const [complianceLabelValueDetails, setComplianceLabelValueDetails] =
+    useState<ComplianceLabelDetails>({
+      name: "",
+      type: "",
+      values: [],
+    });
+
   useEffect(() => {
     setNoOfCards(widget.layoutAttributes?.cardsToShow || defaultCardsToShow);
   }, [doRefresh]);
@@ -108,9 +142,8 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     fetchData();
   }, []);
 
-  const useFetchBatchEnrollments = (data: PrimeComplianceData, type: string) => {
+  const fetchBatchEnrollmentsHelper = async (data: PrimeComplianceData, type: string) => {
     const enrollmentIds = data.enrollmentIds;
-    const index = data.index;
     const count = data.count;
     const enrollmentList = data.enrollmentList.learningObjectInstanceEnrollmentList;
     if (
@@ -119,19 +152,23 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
       enrollmentIds.length !== 0 &&
       enrollmentIds.length === count
     ) {
-      fetchBatchEnrollments(type);
+      await fetchBatchEnrollments(type);
     }
   };
 
+  async function loadComplianceLoDetails() {
+    await fetchBatchEnrollmentsHelper(complianceData.OVERDUE, OVERDUE);
+    await fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING);
+    await fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK);
+    await fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES);
+  }
+
   // Getting first 10 enrollments for each category
-  useFetchBatchEnrollments(complianceData.OVERDUE, OVERDUE);
-  useFetchBatchEnrollments(complianceData.UPCOMING, UPCOMING);
-  useFetchBatchEnrollments(complianceData.ONTRACK, ONTRACK);
-  useFetchBatchEnrollments(allEnrollmentsData, ALL_DEADLINES);
+  loadComplianceLoDetails();
 
   // Accumulate enrollments from all three categories to allEnrollmentsData
   useEffect(() => {
-    const { OVERDUE, UPCOMING, ONTRACK } = complianceData;
+    const { OVERDUE, UPCOMING, ONTRACK } = complianceDataOriginal;
 
     const allEnrollmentsFetched =
       OVERDUE.enrollmentIds.length === OVERDUE.count &&
@@ -140,7 +177,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
 
     // Once all individual category enrollments are fetched, set allEnrollmentsData.enrollmentIds
     if (allEnrollmentsFetched) {
-      setAllEnrollmentsData(prevState => ({
+      setAllEnrollmentsDataOriginal(prevState => ({
         ...prevState,
         enrollmentIds: [
           ...OVERDUE.enrollmentIds,
@@ -149,7 +186,22 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
         ],
       }));
     }
-  }, [complianceData]);
+  }, [complianceDataOriginal]);
+
+  useEffect(() => {
+    const setComplianceDataForSelectedLabel = async () => {
+      const count = allEnrollmentsDataOriginal.count;
+      if (allEnrollmentsDataOriginal.enrollmentIds.length === count && count !== 0) {
+        if (isComplianceLabelEnabled) {
+          await getComplianceCategoryData();
+          setDefaultLabelValue();
+        }
+        await setCPrimeComplianceDataBySelectedLabel();
+      }
+    };
+
+    setComplianceDataForSelectedLabel();
+  }, [allEnrollmentsDataOriginal]);
 
   // First call to get compliance data
   async function getCPrimeComplianceData() {
@@ -178,7 +230,7 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     ).learningObjectInstanceEnrollmentList;
 
     // fetching next 100 enrollments if present
-    if (nextLink && nextLink != "") {
+    if (nextLink && nextLink !== "") {
       const newUrl = new URL(nextLink);
       const pageCursor = newUrl.searchParams.get("page[cursor]");
       if (pageCursor) {
@@ -208,15 +260,15 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     let overdueCount = 0;
     let upcomingCount = 0;
     let onTrackCount = 0;
-    const newComplianceData = { ...complianceData };
+    const newComplianceData = { ...complianceDataOriginal };
 
     enrollmentList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment) => {
       const category = getDeadlineCategory(enrollment.completionDeadline);
 
-      if (category == OVERDUE) {
+      if (category === OVERDUE) {
         overdueCount++;
         newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);
-      } else if (category == UPCOMING) {
+      } else if (category === UPCOMING) {
         upcomingCount++;
         newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);
       } else {
@@ -225,18 +277,157 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
       }
     });
 
+    // reverse order of completion deadline for overdue
+    newComplianceData.OVERDUE.enrollmentIds.reverse();
+
     newComplianceData.OVERDUE.count = overdueCount;
     newComplianceData.UPCOMING.count = upcomingCount;
     newComplianceData.ONTRACK.count = onTrackCount;
 
-    setComplianceData(newComplianceData);
+    setComplianceDataOriginal(newComplianceData);
     setIsEnrollmentsOverLimit(areEnrollmentsMoreThan200);
 
-    setAllEnrollmentsData(prevState => ({
+    setAllEnrollmentsDataOriginal(prevState => ({
       ...prevState,
       count: enrollmentList ? enrollmentList.length : 0,
     }));
   }
+
+  //////////////////////////// Compliance Category Labels /////////////////////////////
+
+  // value.id  is in this format - "catalogLabel:3213_6953"
+  function setDefaultLabelValue() {
+    const defaultLabelValue = complianceLabelValueDetails.values.find(
+      value => value.id.split("_")[1] === complianceLabelDefaultValueId
+    );
+    if (defaultLabelValue) {
+      selectedComplianceValueId.current = defaultLabelValue.id;
+    }
+  }
+
+  async function handleComplianceLabelValueChange(key: string) {
+    if (key === selectedComplianceValueId.current) {
+      return;
+    }
+    selectedComplianceValueId.current = key;
+    setCPrimeComplianceDataBySelectedLabel();
+    reloadDonutForNewCategory.current = true;
+    await loadComplianceLoDetails();
+  }
+
+  function setCPrimeComplianceDataBySelectedLabel() {
+    let newComplianceData = { ...complianceData };
+    let newAllEnrollmentsData = { ...allEnrollmentsData };
+    if (!selectedComplianceValueId.current) {
+      newComplianceData = { ...complianceDataOriginal };
+      newAllEnrollmentsData = { ...allEnrollmentsDataOriginal };
+    } else {
+      const selectedLabelValue = complianceLabelValueDetails.values.find(
+        (value: LabelValueDetails) => value.id === selectedComplianceValueId.current
+      );
+      if (selectedLabelValue != null) {
+        const loIds = selectedLabelValue.loIds;
+        const categories = [OVERDUE, UPCOMING, ONTRACK];
+        categories.forEach(category => {
+          newComplianceData[category].enrollmentIds = complianceDataOriginal[
+            category
+          ].enrollmentIds.filter(enrollmentId =>
+            loIds.includes(extractLearningObjectID(enrollmentId))
+          );
+
+          // Update counts
+          newComplianceData[category].count = newComplianceData[category].enrollmentIds.length;
+          newComplianceData[category].index = 0;
+          newComplianceData[category].enrollmentList.learningObjectInstanceEnrollmentList = [];
+        });
+
+        newAllEnrollmentsData.enrollmentIds = categories.flatMap(
+          category => newComplianceData[category].enrollmentIds
+        );
+
+        newAllEnrollmentsData.count = newAllEnrollmentsData.enrollmentIds.length;
+        newAllEnrollmentsData.index = 0;
+        newAllEnrollmentsData.enrollmentList.learningObjectInstanceEnrollmentList = [];
+      }
+    }
+
+    setAllEnrollmentsData(newAllEnrollmentsData);
+    setComplianceData(newComplianceData);
+  }
+
+  const extractLearningObjectID = (enrollmentId: string) => {
+    return enrollmentId.split("_")[0];
+  };
+
+  async function getComplianceCategoryData(): Promise<void> {
+    try {
+      const enrollmentIds = allEnrollmentsDataOriginal.enrollmentIds;
+      const complianceLabelDataUrl = `${getALMConfig().primeApiURL}/preview/learningObjects`;
+      const chunkSize = 100;
+      const chunks = [];
+      for (let i = 0; i < enrollmentIds.length; i += chunkSize) {
+        const chunk = enrollmentIds.slice(i, i + chunkSize).map(extractLearningObjectID);
+        chunks.push(chunk);
+      }
+      for (const chunk of chunks) {
+        const params: QueryParams = {
+          ids: chunk.join(","),
+          "enforcedFields[learningObjectPreview]": "catalogLabels",
+        };
+        const response = (await RestAdapter.get({
+          url: complianceLabelDataUrl,
+          params: params,
+        })) as string;
+        const typedResponse: ComplianceLabelResponse = JSON.parse(response);
+        setComplianceCategoryData(typedResponse);
+      }
+    } catch (error) {
+      console.error(`Error preparing compliance category data request: ${error}`);
+    }
+  }
+
+  function setComplianceCategoryData(jsonResponse: ComplianceLabelResponse) {
+    const data = jsonResponse.data;
+
+    let newComplianceLabelValueDetails = { ...complianceLabelValueDetails };
+
+    data.forEach((item: LearningObjectItem) => {
+      const catalogLabels = item.attributes.catalogLabels;
+
+      catalogLabels
+        .filter(label => label.type === COMPLIANCE_LABEL)
+        .forEach(label => {
+          if (newComplianceLabelValueDetails.name.length === 0) {
+            newComplianceLabelValueDetails.name = label.name;
+            newComplianceLabelValueDetails.type = label.type;
+          }
+
+          label.catalogLabelValueIds.forEach((value: CatalogLabelValueId) => {
+            const existingResultIndex = newComplianceLabelValueDetails.values.findIndex(
+              (obj: LabelValueDetails) => obj.name === value.name
+            );
+            const loId = extractLearningObjectID(item.id);
+            if (existingResultIndex !== -1) {
+              newComplianceLabelValueDetails.values[existingResultIndex] = {
+                ...newComplianceLabelValueDetails.values[existingResultIndex],
+                loIds: [...newComplianceLabelValueDetails.values[existingResultIndex].loIds, loId],
+              };
+            } else {
+              newComplianceLabelValueDetails.values.push({
+                _transient: null,
+                id: value.id,
+                name: value.name,
+                loIds: [loId],
+              } as LabelValueDetails);
+            }
+          });
+        });
+    });
+
+    setComplianceLabelValueDetails(newComplianceLabelValueDetails);
+  }
+
+  //////////////////////////////////////////////////////////////////////////////////////////////
 
   // Fetching batch(10) enrollments of selected category and further adding list to compliance data
   async function fetchBatchEnrollments(category = "") {
@@ -368,11 +559,15 @@ export const useCompliance = (widget: Widget, doRefresh: boolean) => {
     COMPLIANCE_VIEWS,
     COMPLIANCE_COLORS,
     allEnrollmentsData,
+    complianceLabelValueDetails,
     isLoading,
     getSelectedCategoryData,
     cpCatagorySelected,
     noOfCards,
     fetchBatchEnrollments,
     handleScroll,
+    handleComplianceLabelValueChange,
+    selectedComplianceValueId,
+    reloadDonutForNewCategory,
   };
 };

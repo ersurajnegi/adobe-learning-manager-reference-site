@@ -110,10 +110,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfLP;
   const showTestout = testOutResources?.length !== 0;
-  const showTabs = showTestout || showNotesTab;
-  const classNames = `${styles.tablist} ${
-    isPartOfLP ? "" : styles.tablistInsideParentLO
-  } ${showTabs ? "" : styles.hide}`;
+  const classNames = `${styles.tablist} ${isPartOfLP ? "" : styles.tablistInsideParentLO}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
@@ -187,6 +184,13 @@ const PrimeCourseOverview: React.FC<{
     sendNotesOnMail(training.id, trainingInstance.id);
   };
 
+  const getTotalDuration = (duration: number) => {
+    if (!duration) {
+      return ``;
+    }
+    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+  };
+
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -212,11 +216,7 @@ const PrimeCourseOverview: React.FC<{
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.prework", true)}
                   </div>
-                  {showDuration && (
-                    <div className={styles.time}>
-                      {convertSecondsToHourAndMinsText(preWorkDuration)}
-                    </div>
-                  )}
+                  {showDuration && getTotalDuration(preWorkDuration)}
                 </header>
               </div>
               <hr className={styles.panelSeperator} />
@@ -245,9 +245,7 @@ const PrimeCourseOverview: React.FC<{
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.coreContent", true)}
                   </div>
-                  <div className={styles.time}>
-                    {convertSecondsToHourAndMinsText(contentModuleDuration)}
-                  </div>
+                  {getTotalDuration(contentModuleDuration)}
                 </header>
               </div>
               <hr className={styles.panelSeperator} />

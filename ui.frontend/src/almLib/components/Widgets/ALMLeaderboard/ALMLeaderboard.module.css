@@ -16,6 +16,7 @@
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   background-color: var(--prime-color-neutral-4);
+  height: 170px;
   td {
     padding-bottom: 10px;
   }

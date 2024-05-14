@@ -31,9 +31,10 @@ governing permissions and limitations under the License.
 }
 .filtersAndListConatiner {
   display: flex;
+  justify-content: space-between;
 }
 .filtersContainer {
-  width: 256px;
+  width: 240px;
 }
 .listContainer {
   width: calc(100% - 256px);

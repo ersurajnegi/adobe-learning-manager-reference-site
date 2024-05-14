@@ -84,7 +84,7 @@ const PrimeLoLeaderBoard: React.FC<{
           learnerPoints={user.points}
           learnerRank={user.rank}
           learnerImageUrl={user.avatarUrl}
-          key={user.id}
+          key={user.rank}
           previousLearnerRank={index > 0 ? leaderBoardUserList[index - 1].rank : null}
         />
         {index !== leaderBoardUserList.length - 1 && (
@@ -154,9 +154,9 @@ const PrimeLoLeaderBoard: React.FC<{
     const earlyCompletion = getSpecifiedRuleItem(EARLY_COMPLETION);
     const betterAssessment = getSpecifiedRuleItem(BETTER_ASSESSMENT);
     const comprehensiveLearner = getSpecifiedRuleItem(COMPREHENSIVE_LEARNER);
-    const isEarlyCompletionEnabled = earlyCompletion && earlyCompletion?.enabled;
-    const isBetterAssessmentEnabled = betterAssessment && betterAssessment?.enabled;
-    const isComprehensiveEnabled = comprehensiveLearner && comprehensiveLearner?.enabled;
+    const isEarlyCompletionEnabled = earlyCompletion?.enabled;
+    const isBetterAssessmentEnabled = betterAssessment?.enabled;
+    const isComprehensiveEnabled = comprehensiveLearner?.enabled;
     return (
       <>
         {getSpecifiedRuleData(

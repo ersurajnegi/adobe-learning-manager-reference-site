@@ -77,27 +77,30 @@ const PrimeLoLeaderBoard: React.FC<{
     return user.name;
   };
   const leaderBoardUserData = () => {
-    return leaderBoardUserList.map((user, index) => (
-      <div key={user.id}>
-        <ALMLeaderBoardItem
-          learnerName={getLearnerName(user)}
-          learnerPoints={user.points}
-          learnerRank={user.rank}
-          learnerImageUrl={user.avatarUrl}
-          key={user.rank}
-          previousLearnerRank={index > 0 ? leaderBoardUserList[index - 1].rank : null}
-        />
-        {index !== leaderBoardUserList.length - 1 && (
-          <div
-            className={
-              user.rank === leaderBoardUserList[index + 1].rank
-                ? styles.smallSeparator
-                : styles.seperator
-            }
-          ></div>
-        )}
-      </div>
-    ));
+    return leaderBoardUserList.map((user, index) => {
+      const { id, points, rank, avatarUrl } = user;
+      return (
+        <div key={id}>
+          <ALMLeaderBoardItem
+            learnerName={getLearnerName(user)}
+            learnerPoints={points}
+            learnerRank={rank}
+            learnerImageUrl={avatarUrl}
+            key={rank}
+            previousLearnerRank={index > 0 ? leaderBoardUserList[index - 1].rank : null}
+          />
+          {index !== leaderBoardUserList.length - 1 && (
+            <div
+              className={
+                user.rank === leaderBoardUserList[index + 1].rank
+                  ? styles.smallSeparator
+                  : styles.seperator
+              }
+            ></div>
+          )}
+        </div>
+      );
+    });
   };
 
   const leaderBoardData = useCallback(() => {

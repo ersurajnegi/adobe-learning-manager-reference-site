@@ -881,7 +881,7 @@
   "alm.grid.view.aria": "Grid view",
   "alm.conflicting.sessions.message1": "This session will create a conflict in your schedule with your other enrollments:",
   "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?",
-  "alm.title.effectiveness.rated.course": ":||COURSE|| ${loName} ||EFFECTIVENESS||: ${effectiveness}",
+  "alm.title.effectiveness.rated.course": "||COURSE||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.title.effectiveness.rated.learningProgram": "||LEARNING_PATH||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.title.effectiveness.rated.certification": "||CERTIFICATION||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.level": "(Level)"

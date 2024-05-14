@@ -224,6 +224,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const avgRatingDisplay = displayAvgStarRating();
+  const enrollmentDisplay = enrollmentCountButtonDisplay();
+
   const shareButtonDisplay = () => {
     return (
       <div>
@@ -384,14 +387,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             )}
           </div>
           <div className={styles.right}>
-            {(displayAvgStarRating() || enrollmentCountButtonDisplay()) && (
+            {(avgRatingDisplay || enrollmentDisplay) && (
               <div className={styles.ratingAndEnrollment}>
                 {showRating && avgRating !== 0 && (
-                  <div data-automationid="avgRating">{displayAvgStarRating()}</div>
+                  <div data-automationid="avgRating">{avgRatingDisplay}</div>
                 )}
-                {displayAvgStarRating() && enrollmentCountButtonDisplay() && " | "}{" "}
+                {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
                 <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
-                  {enrollmentCountButtonDisplay()}
+                  {enrollmentDisplay}
                 </div>
               </div>
             )}

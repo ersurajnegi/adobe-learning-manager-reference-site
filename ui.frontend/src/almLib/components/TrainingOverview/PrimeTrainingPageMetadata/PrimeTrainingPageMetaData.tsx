@@ -1946,8 +1946,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  const showLevels = (productsOrRoles: PrimeRecommendations[]) => {
-    return productsOrRoles && productsOrRoles.find(item => item.levels != undefined) ? true : false;
+  const showLevels = (productsOrRoles: PrimeRecommendations[]): boolean => {
+    return productsOrRoles?.some(item => item.levels !== undefined);
   };
   const showRecomendations = () => {
     const products = training.products;

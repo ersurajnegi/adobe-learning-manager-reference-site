@@ -240,6 +240,7 @@ governing permissions and limitations under the License.
 }
 .enrollmentHeader {
   padding: 4px 6px;
+  font-weight: var(--prime-font-weight-700);
 }
 
 .enrollmentLabel {

@@ -43,6 +43,7 @@ import {
   isLoPriceEnabled,
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -62,6 +63,7 @@ const PrimeAuthorPage = (props: any) => {
     updateLearningObject,
     fetchTrainings,
     authorDetails,
+    isLoading,
   } = useAuthor(authorId, authorType);
   const elementRef = useRef(null);
   useLoadMore({
@@ -86,10 +88,6 @@ const PrimeAuthorPage = (props: any) => {
 
   const navigateToLOPage = (training: PrimeLearningObject) => {
     navigateToLo(training);
-  };
-  const setCatalogView = (view: string) => {
-    setView(view);
-    getALMObject().storage.setItem(TILE_VIEW, view);
   };
   const sortByDropdown = [
     { id: "-date", name: GetTranslation("alm.picker.sort.recentlyPublished") },
@@ -143,7 +141,8 @@ const PrimeAuthorPage = (props: any) => {
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
                 showPrice={isLoPriceEnabled(training, account)}
-                showRating={true}
+                showRating={showRating(training, account!)}
+                showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showActionButton={true}
                 showRecommendedReason={true}
                 handleLoEnrollment={handleLoEnrollment}
@@ -242,7 +241,7 @@ const PrimeAuthorPage = (props: any) => {
                 id="load-more-trainings"
                 data-automationid="loadMoreTrainingsLoader"
               >
-                {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
               </div>
             </div>
           </div>

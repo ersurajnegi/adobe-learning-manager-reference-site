@@ -1917,11 +1917,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       defaultMessage: defaultMessage,
     });
   };
-  const getProductsOrRoles = (productsOrRoles: PrimeRecommendations[], headerText: string) => {
+  const getProductsOrRoles = (
+    productsOrRoles: PrimeRecommendations[],
+    headerText: string,
+    showLevels: boolean
+  ) => {
     return (
       <>
         <div className={styles.metaDataHeader} data-automationid={headerText}>
-          {headerText}
+          {headerText} {showLevels && GetTranslation("alm.level")}
         </div>
         <div className={styles.metaDataText}>
           {productsOrRoles.map(productsOrRole => {
@@ -1942,12 +1946,19 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
+  const showLevels = (productsOrRoles: PrimeRecommendations[]) => {
+    return productsOrRoles && productsOrRoles.find(item => item.levels != undefined) ? true : false;
+  };
   const showRecomendations = () => {
     const products = training.products;
+    const showProductLevels = showLevels(products);
     const productsForLo =
-      products && getProductsOrRoles(products, GetTranslation("alm.lo.products", true));
+      products &&
+      getProductsOrRoles(products, GetTranslation("alm.lo.products", true), showProductLevels);
     const roles = training.roles;
-    const rolesForLo = roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles", true));
+    const showRoleLevels = showLevels(roles);
+    const rolesForLo =
+      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles", true), showRoleLevels);
     if (!productsForLo && !rolesForLo) {
       return null;
     }
@@ -2113,7 +2124,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.actionContainer}>
           {action === REGISTER_INTEREST && (
             <button
-              className={`almButton secondary ${styles.commonButton}`}
+              className={`almButton primary ${styles.commonButton}`}
               data-automationid={REGISTER_INTEREST}
             >
               {actionText}

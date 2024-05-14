@@ -21,12 +21,15 @@ import {
 } from "../utils/catalog";
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
+  CERTIFICATION,
   ENGLISH_LOCALE,
   FILTER,
+  LEARNING_PROGRAM,
   LEVEL,
   NOT_ENROLLED,
   PRODUCT,
   ROLE,
+  COURSE,
 } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
@@ -104,6 +107,7 @@ class ALMCustomHooks implements ICustomHooks {
           authorType: authorType,
         },
       ],
+      "filter.loTypes": [COURSE, LEARNING_PROGRAM, CERTIFICATION],
     };
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;

@@ -69,7 +69,6 @@ class ALMCustomHooks implements ICustomHooks {
       : DEFAULT_SEARCH_SNIPPETTYPE;
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-    console.log(catalogAttributes);
     const requestBody = await getParamsForCatalogApi(filterState);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;

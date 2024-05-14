@@ -12,7 +12,6 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .completionDateWrapper {
-  font-family: source-sans-pro;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -103,7 +102,6 @@ governing permissions and limitations under the License.
 }
 
 .title {
-  font-family: source-sans-pro;
   font-size: 21px;
   font-style: normal;
   font-weight: 400;
@@ -125,7 +123,6 @@ governing permissions and limitations under the License.
 .skiillsLabel::after {
   content: ":";
   font-weight: bold;
-  font-family: source-sans-pro;
 }
 
 .skillsValue {
@@ -169,7 +166,6 @@ governing permissions and limitations under the License.
 }
 
 .format {
-  font-family: source-sans-pro;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -179,7 +175,6 @@ governing permissions and limitations under the License.
 }
 
 .formatonHover {
-  font-family: source-sans-pro;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -268,7 +263,6 @@ governing permissions and limitations under the License.
 }
 
 .completionDateWrapperHovered {
-  font-family: source-sans-pro;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;

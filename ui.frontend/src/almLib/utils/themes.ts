@@ -1,10 +1,5 @@
 import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "./constants";
-import {
-  PrimeThemeData,
-  PrimeTheme,
-  PrimeThemeColors,
-  getALMConfig,
-} from "./global";
+import { PrimeThemeData, PrimeTheme, PrimeThemeColors, getALMConfig } from "./global";
 import { CARD_LOADING_SVG, CUSTOM_CARD_LOADING_SVG } from "./inline_svg";
 import {
   CARD_HEIGHT,
@@ -150,10 +145,7 @@ const primeThemesMap: { [key: string]: PrimeThemeColors } = {
     textAreaBackground: "#161616",
   },
 };
-export function InitThemeData(
-  themeDataStr: string,
-  themeDataOverrides: IThemeData
-): void {
+export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeData): void {
   themeDataOverrides = themeDataOverrides || {};
   const themeData: PrimeThemeData = JSON.parse(themeDataStr);
   const config = getALMConfig();
@@ -163,17 +155,11 @@ export function InitThemeData(
     themeDataOverrides.tileColors ||
     themesMap[themeData.name] ||
     themesMap["Prime Default"];
-  const primeThemeColors =
-    primeThemesMap[themeData.name] || primeThemesMap["Prime Default"];
+  const primeThemeColors = primeThemesMap[themeData.name] || primeThemesMap["Prime Default"];
 
-  const primaryColor =
-    themeDataOverrides.primaryColor ||
-    themeData.widgetPrimaryColor ||
-    "#0265DC";
+  const primaryColor = themeDataOverrides.primaryColor || themeData.widgetPrimaryColor || "#0265DC";
   const secondaryColor =
-    themeDataOverrides.secondaryColor ||
-    themeData.sidebarIconColor ||
-    "#0091ff";
+    themeDataOverrides.secondaryColor || themeData.sidebarIconColor || "#0091ff";
   let neutralColors = ["#6d6d6d", "#b1b1b1", "#e6e6e6", "#f8f8f8", "#ffffff"];
   let backgroundColor = "#ffffff";
   const darkMode = themeDataOverrides.darkMode || false;
@@ -238,18 +224,9 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   setCssVariable("--prime-brand-color", brandColor);
   setCssVariable("--prime-color-secondary", secondaryColor);
   setCssVariable("--prime-color-sidebarColor", sidebarColor);
-  setCssVariable(
-    "--prime-color-popup-background",
-    primeThemeColors?.backgroundColor || "#292929"
-  );
-  setCssVariable(
-    "--prime-color-popup-color",
-    primeThemeColors?.color || "#bfbfbf"
-  );
-  setCssVariable(
-    "--prime-color-popup-subtle-text",
-    primeThemeColors?.subtleText || "#7f7f7f"
-  );
+  setCssVariable("--prime-color-popup-background", primeThemeColors?.backgroundColor || "#292929");
+  setCssVariable("--prime-color-popup-color", primeThemeColors?.color || "#bfbfbf");
+  setCssVariable("--prime-color-popup-subtle-text", primeThemeColors?.subtleText || "#7f7f7f");
   setCssVariable(
     "--prime-color-popup-text-area-border",
     primeThemeColors?.textAreaBorder || "#565656"
@@ -275,10 +252,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   if (fonts) {
     AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);
   }
-  setCssVariable(
-    "--prime-font-family",
-    fonts ? fonts.fontName : theme.themeOverrides.fontNames
-  );
+  setCssVariable("--prime-font-family", fonts ? fonts.fontName : theme.themeOverrides.fontNames);
 }
 export function InitFromPrimeTheme() {
   theme = getALMConfig().themeData;
@@ -294,8 +268,7 @@ export function InitFromPrimeTheme() {
     }
   }
   theme.themeOverrides.fontNames = fontNames || "adobe-clean";
-  theme.themeOverrides.componentCssText =
-    theme.themeOverrides.componentCssText || {};
+  theme.themeOverrides.componentCssText = theme.themeOverrides.componentCssText || {};
 }
 
 function GetCardProperties(): CardProperties {
@@ -328,10 +301,7 @@ export function GetTileImageFromId(id: string): string {
   ).toString()}.svg`;
 }
 
-export function AddStyleToHead(
-  styleContent: string | undefined,
-  styleId: string
-) {
+export function AddStyleToHead(styleContent: string | undefined, styleId: string) {
   if (styleContent) {
     const styleEl = document.createElement("style");
     styleEl.textContent = styleContent;
@@ -340,10 +310,7 @@ export function AddStyleToHead(
   }
 }
 
-export function AddStyleSheetToHead(
-  styleContent: string | undefined,
-  styleId: string
-) {
+export function AddStyleSheetToHead(styleContent: string | undefined, styleId: string) {
   if (styleContent && !document.getElementById(styleId)) {
     const linkElement = document.createElement("link");
     linkElement.rel = STYLE_SHEET;

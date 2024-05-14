@@ -10,20 +10,20 @@ const ALMCustomPicker: React.FC<{
   options: Option[];
   onOptionSelected: (selectedOption: string) => void;
   defaultSelectedOptionId: string;
-}> = (props) => {
+}> = props => {
   const { options, onOptionSelected, defaultSelectedOptionId } = props;
   const defaultSelectedKey = defaultSelectedOptionId;
   const handleOptionSelected = (key: React.Key) => {
-    const selectedOption = options.find((option) => option.id === key);
+    const selectedOption = options.find(option => option.id === key);
     selectedOption && onOptionSelected(selectedOption.id);
   };
   return (
     <Picker
       items={options}
       defaultSelectedKey={defaultSelectedKey}
-      onSelectionChange={(key) => handleOptionSelected(key)}
+      onSelectionChange={key => handleOptionSelected(key)}
     >
-      {options.map((option) => (
+      {options.map(option => (
         <Item key={option.id} data-automationid={option.name}>
           {option.name}
         </Item>

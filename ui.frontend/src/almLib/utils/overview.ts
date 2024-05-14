@@ -17,9 +17,7 @@ import {
 } from "./constants";
 import { getALMObject, updateURLParams } from "./global";
 
-export function checkIsEnrolled(
-  enrollment: PrimeLearningObjectInstanceEnrollment
-): boolean {
+export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
   return (
     enrollment &&
     enrollment?.state !== PENDING_APPROVAL &&
@@ -34,15 +32,11 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
-export const arePrerequisiteEnforcedAndCompleted = (
-  training: PrimeLearningObject
-) => {
+export const arePrerequisiteEnforcedAndCompleted = (training: PrimeLearningObject) => {
   if (
     training.prerequisiteLOs &&
     training.isPrerequisiteEnforced &&
-    training.prerequisiteLOs.some(
-      (l) => !l.enrollment || l.enrollment.state !== COMPLETED
-    )
+    training.prerequisiteLOs.some(l => !l.enrollment || l.enrollment.state !== COMPLETED)
   ) {
     // prerequisite enforced and not completed
     return false;
@@ -50,12 +44,8 @@ export const arePrerequisiteEnforcedAndCompleted = (
   return true;
 };
 
-export const isNonBlockingChecklistModule = (
-  loResource: PrimeLearningObjectResource
-) => {
-  return (
-    loResource.resourceSubType === CHECKLIST && !loResource.isChecklistMandatory
-  );
+export const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectResource) => {
+  return loResource.resourceSubType === CHECKLIST && !loResource.isChecklistMandatory;
 };
 
 export const checkLoResourceForModuleLocking = (
@@ -95,19 +85,13 @@ export const checkLoResourceForModuleLocking = (
 
     if (index > 0 && prevResource && loResourceType === CONTENT) {
       const prevResGrade = training.enrollment.loResourceGrades.filter(
-        (loResourceGrade) => loResourceGrade.id.search(prevResId) > -1
+        loResourceGrade => loResourceGrade.id.search(prevResId) > -1
       );
-      if (
-        !prevResGrade ||
-        (prevResGrade && prevResource.checklistEvaluationStatus === PENDING)
-      ) {
+      if (!prevResGrade || (prevResGrade && prevResource.checklistEvaluationStatus === PENDING)) {
         return true;
       }
 
-      if (
-        isNonBlockingChecklistModule(prevResource) ||
-        prevResGrade[0].hasPassed
-      ) {
+      if (isNonBlockingChecklistModule(prevResource) || prevResGrade[0].hasPassed) {
         return false;
       }
       return true;
@@ -147,11 +131,9 @@ const checkIsTrainingLockedInsideSections = (
   const trainingId = training.id;
   const trainingEnrollment = training.enrollment;
 
-  const loSectionIndex = sections.findIndex((item) =>
-    item.loIds.includes(trainingId)
-  );
+  const loSectionIndex = sections.findIndex(item => item.loIds.includes(trainingId));
   const section = sections[loSectionIndex];
-  const loIndex = section.loIds.findIndex((item) => item === trainingId);
+  const loIndex = section.loIds.findIndex(item => item === trainingId);
 
   // Check for Section Index === 0
   if (loSectionIndex === 0) {
@@ -167,13 +149,10 @@ const checkIsTrainingLockedInsideSections = (
 
     // For Lo Index > 0, Look at the Previous LO and check if it passed
     const previousLoId = section.loIds[loIndex - 1];
-    const previousLo = parentSubLOs?.find((item) => item.id === previousLoId);
+    const previousLo = parentSubLOs?.find(item => item.id === previousLoId);
 
     // When the LP is immediately enrolled, in Redux we don't have enrollment info in subLOs
-    return !isCurrentOrPreviousTrainingCompleted(
-      trainingEnrollment,
-      previousLo!
-    );
+    return !isCurrentOrPreviousTrainingCompleted(trainingEnrollment, previousLo!);
   }
 
   // For Section Index > 0 and LO Index === 0
@@ -197,12 +176,9 @@ const checkIsTrainingLockedInsideSections = (
     // Get last LO of previous section index;
     const previousSectionLOIdsLength = previousSection.loIds.length;
     const previousLoId = previousSection.loIds[previousSectionLOIdsLength - 1];
-    const previousLo = parentSubLOs.find((item) => item.id === previousLoId);
+    const previousLo = parentSubLOs.find(item => item.id === previousLoId);
 
-    return !isCurrentOrPreviousTrainingCompleted(
-      trainingEnrollment,
-      previousLo!
-    );
+    return !isCurrentOrPreviousTrainingCompleted(trainingEnrollment, previousLo!);
   }
 
   // For Section Index > 0 and LO Index > 0
@@ -213,7 +189,7 @@ const checkIsTrainingLockedForSubLOs = (
   training: PrimeLearningObject,
   parentSubLOs: PrimeLearningObject[]
 ) => {
-  const subLoIndex = parentSubLOs.findIndex((item) => item.id === training.id);
+  const subLoIndex = parentSubLOs.findIndex(item => item.id === training.id);
   if (subLoIndex === 0) {
     return false;
   }

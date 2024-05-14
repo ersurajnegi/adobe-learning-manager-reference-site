@@ -93,7 +93,7 @@ const ALMFooter = (props: any) => {
     <div className={styles.header}>
       <div className={styles.footer}>
         <div className={styles.footerMenu}>
-          {footerDataRows?.map((footerData) => (
+          {footerDataRows?.map(footerData => (
             <>
               <button
                 className={styles.helpButton}

@@ -27,7 +27,7 @@ const PrimeSelectedFiltersList = (props: any) => {
   const [showAll, setShowAll] = useState(false);
 
   const toggleShowAll = () => {
-    setShowAll((prevState) => !prevState);
+    setShowAll(prevState => !prevState);
   };
 
   useEffect(() => {
@@ -50,9 +50,7 @@ const PrimeSelectedFiltersList = (props: any) => {
               selectedFilters.push({
                 checked: true,
                 filterType: qp,
-                labelToShow: filterType.isListDynamic
-                  ? filter
-                  : labelObj.labelToShow,
+                labelToShow: filterType.isListDynamic ? filter : labelObj.labelToShow,
                 label: labelObj.label,
               });
             }
@@ -81,10 +79,7 @@ const PrimeSelectedFiltersList = (props: any) => {
     <div className={styles.selectedFiltersContainer}>
       {filtersToRender.map((filter, filterIndex) => (
         <div key={filterIndex} className={styles.selectedFilter}>
-          <span
-            className={styles.selectedFilterText}
-            title={filter.labelToShow}
-          >
+          <span className={styles.selectedFilterText} title={filter.labelToShow}>
             {filter.labelToShow}
           </span>
           <button
@@ -98,13 +93,8 @@ const PrimeSelectedFiltersList = (props: any) => {
         </div>
       ))}
       {selectedFilters.length > maxVisibleFilters ? (
-        <button
-          className={styles.showFiltersButton}
-          onClick={() => toggleShowAll()}
-        >
-          {!showAll
-            ? GetTranslation("alm.text.showMore")
-            : GetTranslation("alm.text.showLess")}
+        <button className={styles.showFiltersButton} onClick={() => toggleShowAll()}>
+          {!showAll ? GetTranslation("alm.text.showMore") : GetTranslation("alm.text.showLess")}
         </button>
       ) : (
         ""

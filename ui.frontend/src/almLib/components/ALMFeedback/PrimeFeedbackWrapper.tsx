@@ -8,11 +8,7 @@ import {
 import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
 import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import {
-  GetPrimeEmitEventLinks,
-  getALMObject,
-  getWidgetConfig,
-} from "../../utils/global";
+import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig } from "../../utils/global";
 import { useFeedback } from "../../hooks/feedback/useFeedback";
 import { LEARNING_PROGRAM } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
@@ -30,17 +26,13 @@ const PrimeFeedbackWrapper: React.FC<{
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
   const [notificationIds, setNotificationIds] = useState([] as string[]);
   const [learningObject, setLearningObject] = useState<PrimeLearningObject>();
-  const [enrolledInstance, setEnrolledInstance] =
-    useState<PrimeLearningObjectInstance>();
+  const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
   const [progressPercent, setProgressPercent] = useState(0);
-  const [enrollment, setEnrollment] =
-    useState<PrimeLearningObjectInstanceEnrollment>();
+  const [enrollment, setEnrollment] = useState<PrimeLearningObjectInstanceEnrollment>();
   const notificationsReceived = useRef<boolean>(false);
   const numRetries = useRef<number>(0);
   const loNotificationMap = useRef(new Map<string, PrimeUserNotification>());
-  const [orderedFeedbackLO, setOrderedFeedbackLO] = useState(
-    [] as PrimeLearningObject[]
-  );
+  const [orderedFeedbackLO, setOrderedFeedbackLO] = useState([] as PrimeLearningObject[]);
   const [generatingFeedback, setGeneratingFeedback] = useState(false);
   const [isFeedbackTakingLonger, setIsFeedbackTakingLonger] = useState(false);
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
@@ -52,11 +44,10 @@ const PrimeFeedbackWrapper: React.FC<{
   ) => {
     const playerLaunchTimeStampValue =
       playerLaunchTimeStamp || getALMObject().playerLaunchTimeStamp || 0;
-    return subLOs.filter((subLo) => {
+    return subLOs.filter(subLo => {
       return (
         subLo.enrollment.progressPercent === 100 &&
-        new Date(subLo.enrollment.dateCompleted).getTime() >
-          playerLaunchTimeStampValue &&
+        new Date(subLo.enrollment.dateCompleted).getTime() > playerLaunchTimeStampValue &&
         subLo.enrollment.loInstance.l1FeedbackInfo &&
         subLo.enrollment.loInstance.l1FeedbackInfo.showAutomatically
       );
@@ -64,16 +55,10 @@ const PrimeFeedbackWrapper: React.FC<{
   };
   const connectedCallback = () => {
     fetchLoDetails();
-    document.addEventListener(
-      PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED,
-      onL1FeedbackClose
-    );
+    document.addEventListener(PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED, onL1FeedbackClose);
   };
   const disconnectedCallback = () => {
-    document.removeEventListener(
-      PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED,
-      onL1FeedbackClose
-    );
+    document.removeEventListener(PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED, onL1FeedbackClose);
   };
   useEffect(() => {
     connectedCallback();
@@ -82,11 +67,7 @@ const PrimeFeedbackWrapper: React.FC<{
     };
   }, []);
 
-  const modalDialogBody = (
-    showLoader: boolean,
-    text1: string,
-    text2: string
-  ) => {
+  const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
     return (
       <div>
         {text1}
@@ -108,11 +89,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const closeFeedbackPopUp = () => {
     setLaunchFeedbackDialog(false);
   };
-  const openAlmModalDialog = (
-    showCrossButton: boolean,
-    showCloseButton: boolean,
-    body: any
-  ) => {
+  const openAlmModalDialog = (showCrossButton: boolean, showCloseButton: boolean, body: any) => {
     return (
       <AlmModalDialog
         title={feedbackTitle}
@@ -130,9 +107,7 @@ const PrimeFeedbackWrapper: React.FC<{
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
     setLearningObject(learningObject);
     const enrolledInstance = trainingInstanceId
-      ? (learningObject.instances || []).find(
-          (instance) => instance.id === trainingInstanceId
-        )
+      ? (learningObject.instances || []).find(instance => instance.id === trainingInstanceId)
       : learningObject.enrollment.loInstance;
     setEnrolledInstance(enrolledInstance);
     const enrollment = enrolledInstance?.enrollment
@@ -158,14 +133,10 @@ const PrimeFeedbackWrapper: React.FC<{
       notificationParams["userSelectedChannels"] = LP_L1_FEEDBACK_CHANNEL;
     }
     if (enrolledInstance && enrolledInstance.enabledL1FeedbackForEachCourse) {
-      notificationParams[
-        "userSelectedChannels"
-      ] = `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
+      notificationParams["userSelectedChannels"] =
+        `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
       const subLOs = learningObject.subLOs;
-      feedbackEnabledSubLos = getFeedbackEnabledSubLOs_lxpv(
-        playerLaunchTimeStamp,
-        subLOs
-      );
+      feedbackEnabledSubLos = getFeedbackEnabledSubLOs_lxpv(playerLaunchTimeStamp, subLOs);
     }
     if (l1FeedbackInfo && l1FeedbackInfo.showAutomatically) {
       feedbackEnabledSubLos = [learningObject, ...feedbackEnabledSubLos];
@@ -194,10 +165,7 @@ const PrimeFeedbackWrapper: React.FC<{
       closeFeedbackPopUp();
       return;
     }
-    SendMessageToParent(
-      { type: PrimeEvent.L1_FEEDBACK_LAUNCHED },
-      GetPrimeEmitEventLinks()
-    );
+    SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
     setGeneratingFeedback(true);
     const allNotificationsReceived = await getAndRetryNotificationsForLOs(
       learningObjects,
@@ -248,25 +216,20 @@ const PrimeFeedbackWrapper: React.FC<{
     if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
       return;
     }
-    const notifications = await getFilteredNotificationForFeedback(
-      notificationParams
-    );
+    const notifications = await getFilteredNotificationForFeedback(notificationParams);
     let allNotificationsReceived = true;
     setOrderedFeedbackLO([]);
 
     learningObjects.forEach((lo: PrimeLearningObject) => {
-      const filteredNotification = notifications.filter((notification) => {
+      const filteredNotification = notifications.filter(notification => {
         return notification.modelIds.indexOf(lo.id) !== -1;
       });
 
       if (filteredNotification.length > 0) {
-        filteredNotification.forEach((filterNotif) => {
+        filteredNotification.forEach(filterNotif => {
           if (!filterNotif.actionTaken) {
-            loNotificationMap.current = loNotificationMap.current.set(
-              lo.id,
-              filterNotif
-            );
-            setOrderedFeedbackLO((prevLOs) => [...prevLOs, lo]);
+            loNotificationMap.current = loNotificationMap.current.set(lo.id, filterNotif);
+            setOrderedFeedbackLO(prevLOs => [...prevLOs, lo]);
           }
         });
       } else {
@@ -281,8 +244,7 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const userNotification =
-      loNotificationMap.current.get(learningObject.id) ||
-      ({} as PrimeUserNotification);
+      loNotificationMap.current.get(learningObject.id) || ({} as PrimeUserNotification);
     return (
       <PrimeFeedbackDialog
         training={learningObject}
@@ -297,7 +259,7 @@ const PrimeFeedbackWrapper: React.FC<{
     const { parentLoId, notificationId } = eventDetail;
 
     if (notificationId && notificationId.length > 0) {
-      setNotificationIds((prevIds) => [...prevIds, notificationId]);
+      setNotificationIds(prevIds => [...prevIds, notificationId]);
     }
     if (
       orderedFeedbackLO.length > 0 &&

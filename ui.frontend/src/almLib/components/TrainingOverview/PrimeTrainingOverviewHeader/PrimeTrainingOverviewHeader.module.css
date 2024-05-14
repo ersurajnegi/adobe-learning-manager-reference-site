@@ -19,11 +19,7 @@ governing permissions and limitations under the License.
   transition: height 0.2s;
   height: 140px;
   width: 100%;
-  background-image: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 1),
-    rgba(0, 0, 0, 0)
-  );
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
   background-size: cover !important;
 }
 .left {
@@ -102,7 +98,6 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   cursor: pointer;
   padding: 0 10px;
-  font-family: "source-sans-pro";
 }
 
 .boxButton {
@@ -241,6 +236,10 @@ governing permissions and limitations under the License.
   margin: -10px 10px 0px 0px;
   color: var(--prime-color-white);
   word-break: keep-all;
+}
+.enrollmentHeader {
+  padding: 4px 6px;
+  font-weight: var(--prime-font-weight-700);
 }
 
 .enrollmentLabel {

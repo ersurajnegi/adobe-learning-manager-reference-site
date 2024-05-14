@@ -13,10 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
 import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
-import {
-  loadTrainings,
-  paginateTrainings,
-} from "../../store/actions/author/action";
+import { loadTrainings, paginateTrainings } from "../../store/actions/author/action";
 import { State } from "../../store/state";
 import { getALMConfig } from "../../utils/global";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
@@ -24,10 +21,7 @@ import { enrollTraining, getTraining } from "../../utils/lo-utils";
 import { RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../utils/translationService";
-import {
-  INTERNAL_STR,
-  SORT_RECENTLY_PUBLISHED_PARAM,
-} from "../../utils/constants";
+import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from "../../utils/constants";
 
 export const useAuthor = (authorId: string, authorType: string) => {
   const [state, setState] = useState<{
@@ -35,15 +29,13 @@ export const useAuthor = (authorId: string, authorType: string) => {
     errorCode: string;
   }>({ isLoading: false, errorCode: "" });
   const { isLoading, errorCode } = state;
-  let { trainings, next } = useSelector(
-    (state: State) => state.authorTrainings
-  );
+  let { trainings, next } = useSelector((state: State) => state.authorTrainings);
   const [totalTrainings, setTotalTrainings] = useState(0);
   const [authorDetails, setAuthorDetails] = useState({} as PrimeUser);
   const baseApiUrl = getALMConfig().primeApiURL;
   const dispatch = useDispatch();
   const fetchTrainings = useCallback(
-    async (selectedKey) => {
+    async selectedKey => {
       try {
         setState({ isLoading: true, errorCode: "" });
         const response = await APIServiceInstance.getTrainingsForAuthor(
@@ -91,14 +83,12 @@ export const useAuthor = (authorId: string, authorType: string) => {
     }
     fetchTrainings(SORT_RECENTLY_PUBLISHED_PARAM);
   }, [fetchTrainings]);
-  const updateLearningObject = async (
-    loId: string
-  ): Promise<PrimeLearningObject | Error> => {
+  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
       const response = await getTraining(loId);
 
       const list = [...trainings!];
-      const index = list.findIndex((item) => item.id === loId);
+      const index = list.findIndex(item => item.id === loId);
       list[index] = response!;
 
       trainings = [...list];
@@ -109,11 +99,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     }
   };
   const enrollmentHandler = useCallback(
-    async (
-      loId,
-      loInstanceId,
-      headers = {}
-    ): Promise<PrimeLearningObject | Error> => {
+    async (loId, loInstanceId, headers = {}): Promise<PrimeLearningObject | Error> => {
       try {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);

@@ -43,6 +43,7 @@ import {
   isLoPriceEnabled,
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -62,6 +63,7 @@ const PrimeAuthorPage = (props: any) => {
     updateLearningObject,
     fetchTrainings,
     authorDetails,
+    isLoading,
   } = useAuthor(authorId, authorType);
   const elementRef = useRef(null);
   useLoadMore({
@@ -86,10 +88,6 @@ const PrimeAuthorPage = (props: any) => {
 
   const navigateToLOPage = (training: PrimeLearningObject) => {
     navigateToLo(training);
-  };
-  const setCatalogView = (view: string) => {
-    setView(view);
-    getALMObject().storage.setItem(TILE_VIEW, view);
   };
   const sortByDropdown = [
     { id: "-date", name: GetTranslation("alm.picker.sort.recentlyPublished") },
@@ -128,20 +126,10 @@ const PrimeAuthorPage = (props: any) => {
   };
 
   const listHtml = trainings?.length ? (
-    <ul
-      className={
-        isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards
-      }
-    >
-      {isListView() && <hr className={styles.primeVerticalSeparator}></hr>}
-      {trainings?.map((training) =>
+    <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
+      {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
-          <li key={training.id}>
-            <PrimeTrainingList
-              training={training}
-              key={training.id}
-            ></PrimeTrainingList>
-          </li>
+          <PrimeTrainingList training={training} key={training.id}></PrimeTrainingList>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>
@@ -153,7 +141,8 @@ const PrimeAuthorPage = (props: any) => {
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
                 showPrice={isLoPriceEnabled(training, account)}
-                showRating={true}
+                showRating={showRating(training, account!)}
+                showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showActionButton={true}
                 showRecommendedReason={true}
                 handleLoEnrollment={handleLoEnrollment}
@@ -167,9 +156,7 @@ const PrimeAuthorPage = (props: any) => {
       )}
     </ul>
   ) : (
-    <p className={styles.noResults}>
-      {formatMessage({ id: "alm.catalog.no.result" })}
-    </p>
+    <p className={styles.noResults}>{formatMessage({ id: "alm.catalog.no.result" })}</p>
   );
   const getAuthorImage = () => {
     if (isAuthorExternal) {
@@ -212,20 +199,14 @@ const PrimeAuthorPage = (props: any) => {
               {formatMessage({ id: "alm.author.back.label" })}
             </button>
           </div>
-          <div
-            className={styles.authorDetails}
-            data-automationid="author-details"
-          >
+          <div className={styles.authorDetails} data-automationid="author-details">
             {getAuthorImage()}
           </div>
           <div className={styles.about} data-automationid="trainings-note">
             <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span
-              className={styles.authorName}
-              data-automationid={getAuthorName()}
-            >
+            <span className={styles.authorName} data-automationid={getAuthorName()}>
               {getAuthorName()}
             </span>
           </div>
@@ -236,10 +217,7 @@ const PrimeAuthorPage = (props: any) => {
               className={styles.totalTrainingsDetails}
               data-automationid="total-trainings-by-author"
             >
-              {formatMessage(
-                { id: "alm.author.trainings" },
-                { x: totalTrainings }
-              )}
+              {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
             </div>
             <div className={styles.right}>
               <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
@@ -263,7 +241,7 @@ const PrimeAuthorPage = (props: any) => {
                 id="load-more-trainings"
                 data-automationid="loadMoreTrainingsLoader"
               >
-                {hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
               </div>
             </div>
           </div>

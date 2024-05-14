@@ -21,11 +21,11 @@ import styles from "./PrimeAlertDialog.module.css";
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
-  let classes = ""
-  if(props.classes){
-    classes = `${props.classes} ${styles.dialogButton} `
+  let classes = "";
+  if (props.classes) {
+    classes = `${props.classes} ${styles.dialogButton} `;
   }
-  
+
   useEffect(() => {
     if (!showDialog.current && props.show) {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;

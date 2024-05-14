@@ -47,8 +47,7 @@ const ALMSkillComponent = () => {
     loadMoreUserSkillInterest,
     hasMoreItems,
   } = useUserSkillInterest();
-  const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } =
-    useSkills();
+  const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } = useSkills();
   const urlSearchParams = window.location.hash.split("?")[1];
   const initialMode = urlSearchParams ? urlSearchParams.split(`${MODE}=`)[1] : VIEW;
   const [mode, setMode] = useState(initialMode);
@@ -58,9 +57,7 @@ const ALMSkillComponent = () => {
   const [selectedTab, setSelectedTab] = useState(INTERNAL);
   const [selectedExternalInterest, setSelectedExternalInterest] = useState([]);
   const [showLoader, setShowLoader] = useState(false);
-  const [internalSkillInterestIds, setInternalSkillInterestIds] = useState(
-    [] as string[]
-  );
+  const [internalSkillInterestIds, setInternalSkillInterestIds] = useState([] as string[]);
   const [filteredSkills, setFilteredSkills] = useState([] as PrimeSkill[]);
   const [collapseInterests, setCollapseInterests] = useState(false);
   const [searchString, setSearchString] = useState("");
@@ -79,9 +76,7 @@ const ALMSkillComponent = () => {
       if (account) {
         setIsPrlEnabled(account.prlCriteria?.enabled);
         setCollapseInterests(account.prlCriteria?.enabled);
-        setShowTabs(
-          !account.prlCriteria?.enabled && account.enableExternalSkills
-        );
+        setShowTabs(!account.prlCriteria?.enabled && account.enableExternalSkills);
       }
     };
     getAccount();
@@ -90,7 +85,7 @@ const ALMSkillComponent = () => {
   useEffect(() => {
     if (!isEmptyJson(items) && isInternalTab()) {
       const internalSkillInterestIds: string[] = [];
-      items.map((item) => {
+      items.map(item => {
         internalSkillInterestIds.push(item.skill.id);
       });
       setInternalSkillInterestIds(internalSkillInterestIds);
@@ -100,7 +95,7 @@ const ALMSkillComponent = () => {
   useEffect(() => {
     clearSkillRefs();
     if (!isEmptyJson(skills)) {
-      let filteredSkills = skills?.filter((skill) => {
+      let filteredSkills = skills?.filter(skill => {
         return internalSkillInterestIds.indexOf(skill.id) === -1;
       });
       setFilteredSkills(filteredSkills);
@@ -109,10 +104,8 @@ const ALMSkillComponent = () => {
 
   const highlightAllSelectedSkills = () => {
     const skills = skillsRef.current as any;
-    selectedInterest.forEach((interest) => {
-      const index = skills.findIndex(
-        (element: any) => element.id === `skill-${interest}`
-      );
+    selectedInterest.forEach(interest => {
+      const index = skills.findIndex((element: any) => element.id === `skill-${interest}`);
       if (index > -1) {
         highlightSelectedSkill(skills[index]);
       }
@@ -196,7 +189,7 @@ const ALMSkillComponent = () => {
 
   const saveSkillInterest = async () => {
     const selectedInterestArr = [...selectedInterest];
-    selectedExternalInterest.map((externalInterest) => {
+    selectedExternalInterest.map(externalInterest => {
       selectedInterestArr.push(`${EXTERNAL}:${externalInterest}`);
     });
     if (selectedInterestArr.length !== 0) {
@@ -218,16 +211,14 @@ const ALMSkillComponent = () => {
 
   const noSkillInterestPresent = () => {
     return (
-      items?.length === 0 ||
-      (items?.length === 1 && items[0].skill.name.toLowerCase() === GENERAL)
+      items?.length === 0 || (items?.length === 1 && items[0].skill.name.toLowerCase() === GENERAL)
     );
   };
 
   const noSkillPresent = () => {
     return (
       filteredSkills?.length === 0 ||
-      (filteredSkills?.length === 1 &&
-        filteredSkills[0].name.toLowerCase() === GENERAL)
+      (filteredSkills?.length === 1 && filteredSkills[0].name.toLowerCase() === GENERAL)
     );
   };
 
@@ -283,15 +274,12 @@ const ALMSkillComponent = () => {
     return " " + Math.round((percent + Number.EPSILON) * 100) / 100;
   };
 
-  const populateUserSkillInterestLevelData = (
-    userSkillInterest: PrimeUserSkillInterest
-  ) => {
+  const populateUserSkillInterestLevelData = (userSkillInterest: PrimeUserSkillInterest) => {
     let pointsObject = {};
     let pointsArray = [];
     if (userSkillInterest.userSkills) {
       for (let i = 0; i < userSkillInterest.userSkills.length; i++) {
-        const skillEnrollmentDetails =
-          userSkillInterest.userSkills[i].id.split("_");
+        const skillEnrollmentDetails = userSkillInterest.userSkills[i].id.split("_");
         const levelId = skillEnrollmentDetails[2];
 
         if (levelId) {
@@ -353,9 +341,7 @@ const ALMSkillComponent = () => {
             aria-selected="true"
             id="internal-skills-tab"
             // automationid="internal-skills-tab"
-            className={
-              isInternalTab() ? styles.activeSkillTab : styles.skillTab
-            }
+            className={isInternalTab() ? styles.activeSkillTab : styles.skillTab}
             onClick={() => handleClickOnTab(INTERNAL)}
           >
             {GetTranslation("alm.adminDefinedSkills", true)}
@@ -366,9 +352,7 @@ const ALMSkillComponent = () => {
             aria-selected="false"
             id="external-skills-tab"
             // automationid="external-skills-tab"
-            className={
-              isExternalTab() ? styles.activeSkillTab : styles.skillTab
-            }
+            className={isExternalTab() ? styles.activeSkillTab : styles.skillTab}
             onClick={() => handleClickOnTab(EXTERNAL)}
           >
             {GetTranslation("alm.industryAlignedSkills", true)}
@@ -411,11 +395,8 @@ const ALMSkillComponent = () => {
         {items?.length > 0 && (
           <div className={styles.skillsContainer}>
             {items
-              .filter(
-                (skillInterest) =>
-                  skillInterest.skill.name.toLowerCase() !== GENERAL
-              )
-              .map((skillInterest) => {
+              .filter(skillInterest => skillInterest.skill.name.toLowerCase() !== GENERAL)
+              .map(skillInterest => {
                 const id = skillInterest.skill.id;
 
                 return (
@@ -430,9 +411,7 @@ const ALMSkillComponent = () => {
                       removeFocus(event);
                     }}
                   >
-                    <span className={styles.skillName}>
-                      {skillInterest.skill.name}
-                    </span>
+                    <span className={styles.skillName}>{skillInterest.skill.name}</span>
                     <button
                       onClick={() => {
                         removeSkillInterest(id);
@@ -454,33 +433,20 @@ const ALMSkillComponent = () => {
                       {skillInterest.source === "USER_SELECTED" ? (
                         ``
                       ) : (
-                        <div>
-                          {getFormattedSourceString(skillInterest.source)}
-                        </div>
+                        <div>{getFormattedSourceString(skillInterest.source)}</div>
                       )}
-                      {populateUserSkillInterestLevelData(skillInterest).map(
-                        (level: any) => {
-                          return (
-                            <div
-                              key={`${level.levelId}_${skillInterest.skill.id}`}
-                            >
-                              <strong>
-                                {getSkillLevelName(level.levelId)}
-                              </strong>
-                              :
-                              {getCreditsPercent(
-                                level.pointsAchieved,
-                                level.totalPoints
-                              )}
-                              %
-                              {formatMessage({
-                                id: "alm.profile.skills.achieved",
-                                defaultMessage: " Achieved",
-                              })}
-                            </div>
-                          );
-                        }
-                      )}
+                      {populateUserSkillInterestLevelData(skillInterest).map((level: any) => {
+                        return (
+                          <div key={`${level.levelId}_${skillInterest.skill.id}`}>
+                            <strong>{getSkillLevelName(level.levelId)}</strong>:
+                            {getCreditsPercent(level.pointsAchieved, level.totalPoints)}%
+                            {formatMessage({
+                              id: "alm.profile.skills.achieved",
+                              defaultMessage: " Achieved",
+                            })}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
@@ -488,18 +454,14 @@ const ALMSkillComponent = () => {
           </div>
         )}
         {hasMoreItems && (
-          <button
-            className={styles.showMoreButton}
-            onClick={loadMoreUserSkillInterest}
-          >
+          <button className={styles.showMoreButton} onClick={loadMoreUserSkillInterest}>
             {formatMessage({
               id: "alm.profile.skills.viewMore",
               defaultMessage: "View more",
             })}
           </button>
         )}
-        {noSkillInterestPresent() &&
-          getNoSkillSection("alm.profile.skills.noSkillInterest")}
+        {noSkillInterestPresent() && getNoSkillSection("alm.profile.skills.noSkillInterest")}
       </>
     );
   };
@@ -575,7 +537,7 @@ const ALMSkillComponent = () => {
                 {getSkillSearchSection()}
                 <div className={styles.skillsContainer}>
                   {filteredSkills
-                    .filter((skill) => skill.name.toLowerCase() !== GENERAL)
+                    .filter(skill => skill.name.toLowerCase() !== GENERAL)
                     .map((skill: PrimeSkill, index: number) => (
                       <button
                         key={skill.id}
@@ -592,9 +554,7 @@ const ALMSkillComponent = () => {
                         ref={addToSkillsRef}
                         aria-pressed={false}
                       >
-                        <span className={styles.skillNameSelectable}>
-                          {skill.name}
-                        </span>
+                        <span className={styles.skillNameSelectable}>{skill.name}</span>
                       </button>
                     ))}
                 </div>
@@ -607,25 +567,17 @@ const ALMSkillComponent = () => {
                 "View more",
                 loadMoreSkillsHandler
               )}
-            {noSkillPresent() &&
-              getNoSkillSection("alm.profile.skills.noSkill")}
+            {noSkillPresent() && getNoSkillSection("alm.profile.skills.noSkill")}
           </>
         )}
         {isExternalTab() && (
-          <ExternalSkillGraphComponent
-            setSelectedExternalInterest={setSelectedExternalInterest}
-          />
+          <ExternalSkillGraphComponent setSelectedExternalInterest={setSelectedExternalInterest} />
         )}
       </>
     );
   };
 
-  const getButton = (
-    className: string,
-    key: string,
-    value: string,
-    handler: any
-  ) => {
+  const getButton = (className: string, key: string, value: string, handler: any) => {
     return (
       <>
         <button className={className} onClick={handler}>

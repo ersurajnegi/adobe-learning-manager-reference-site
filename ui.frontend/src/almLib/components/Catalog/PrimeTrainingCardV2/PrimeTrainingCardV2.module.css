@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
   background: var(--prime-color-black);
   text-transform: uppercase;
 }
-.price{
+.price {
   top: 40px;
 }
 .actionIcon {
@@ -336,7 +336,7 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .recoReasonGroupLink {
-  display: inline-block;
+  text-decoration: none;
   color: var(--prime-color-primary);
 }
 .actionContainer {
@@ -467,6 +467,7 @@ governing permissions and limitations under the License.
 .card:hover .imageFlipContainer {
   opacity: 1;
   visibility: visible;
+  cursor: pointer;
 }
 
 .card:hover .duration {
@@ -517,12 +518,16 @@ governing permissions and limitations under the License.
   right: 0;
 }
 .errorIcon {
-  background: transparent;
+  background: var(--prime-color-white);
+  border: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: transparent;
 }
 .errorIcon svg {
   fill: var(--prime-error-color);
-  transform: scale(1.4);
+  transform: scale(1.2);
 }
 @-webkit-keyframes lo-card-spin {
   0% {

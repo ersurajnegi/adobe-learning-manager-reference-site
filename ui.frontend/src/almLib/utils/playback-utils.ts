@@ -21,10 +21,7 @@ import {
   sendEvent,
 } from "./global";
 import { getLocale } from "./translationService";
-import {
-  PrimeDispatchEvent,
-  SendMessageToParent,
-} from "./widgets/base/EventHandlingBase";
+import { PrimeDispatchEvent, SendMessageToParent } from "./widgets/base/EventHandlingBase";
 import { PrimeEvent } from "./widgets/common";
 // let currenttrainingId = "";
 
@@ -41,9 +38,7 @@ export function LaunchPlayer(props: any) {
     if (event.data === "status:close") {
       getWindowObject().removeEventListener("message", ClosePlayer);
       handlePlayerClose(props.trainingId);
-      props.callBackFn &&
-        typeof props.callBackFn === "function" &&
-        props.callBackFn();
+      props.callBackFn && typeof props.callBackFn === "function" && props.callBackFn();
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }

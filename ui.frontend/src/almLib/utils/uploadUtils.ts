@@ -40,9 +40,7 @@ async function uploadInfo() {
     url: `${baseApiUrl}/uploadInfo`,
     method: "GET",
   });
-  const parsedResponse = JSON.parse(
-    typeof response === "string" ? response : ""
-  );
+  const parsedResponse = JSON.parse(typeof response === "string" ? response : "");
   const data = {
     awsKey: parsedResponse.awsKey,
     bucket: parsedResponse.bucket,
@@ -128,11 +126,9 @@ export async function uploadFile(name: string, file: File) {
 }
 export async function cancelUploadFile(name: string) {
   try {
-    await evaporateInstance
-      .cancel(awsCredJsonObj.bucket + "/" + name)
-      .then(function () {
-        console.log("Canceled file upload");
-      });
+    await evaporateInstance.cancel(awsCredJsonObj.bucket + "/" + name).then(function () {
+      console.log("Canceled file upload");
+    });
     return {
       type: RESET_UPLOAD,
     };

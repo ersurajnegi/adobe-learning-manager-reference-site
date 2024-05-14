@@ -14,10 +14,7 @@ import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
-import {
-  PrimeLearningObject,
-  PrimeLocalizationMetadata,
-} from "../../../models";
+import { PrimeLearningObject, PrimeLocalizationMetadata } from "../../../models";
 import {
   filterLoReourcesBasedOnResourceType,
   filterTrainingInstance,
@@ -25,10 +22,7 @@ import {
   getDuration,
   checkEnrollmentValidity,
 } from "../../../utils/hooks";
-import {
-  arePrerequisiteEnforcedAndCompleted,
-  checkIsEnrolled,
-} from "../../../utils/overview";
+import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -76,25 +70,15 @@ const PrimeCourseItemContainer: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
-  downloadNotes: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
-  sendNotesOnMail: (
-    loId: string,
-    loInstanceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
+  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
   courseInstanceMapping: any;
   showUnselectedLOs: boolean;
   isTrainingLocked: boolean;
-}> = (props) => {
+}> = props => {
   const {
     training,
     launchPlayerHandler,
@@ -144,18 +128,11 @@ const PrimeCourseItemContainer: React.FC<{
     id: "",
   });
 
-  const areAllInstancesRetired = training.instances.every(
-    (instance) => instance.state === RETIRED
-  );
-  const enrolledInstanceId = enrolledTrainingInstance
-    ? enrolledTrainingInstance.id
-    : null;
+  const areAllInstancesRetired = training.instances.every(instance => instance.state === RETIRED);
+  const enrolledInstanceId = enrolledTrainingInstance ? enrolledTrainingInstance.id : null;
 
   useEffect(() => {
-    const selectedInstanceDetails = getCourseInstanceMapping(
-      courseInstanceMapping,
-      trainingId
-    );
+    const selectedInstanceDetails = getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
     let instanceName = "";
     let instanceId = "";
@@ -167,7 +144,7 @@ const PrimeCourseItemContainer: React.FC<{
       isCollapsed = false;
     }
 
-    setSelectedInstance((prevState) => ({
+    setSelectedInstance(prevState => ({
       ...prevState,
       name: instanceName,
       id: instanceId,
@@ -182,15 +159,12 @@ const PrimeCourseItemContainer: React.FC<{
         return;
       }
 
-      const instanceList = training.instances.map((instance) => {
+      const instanceList = training.instances.map(instance => {
         const isInstanceRetired = instance.state === RETIRED;
         if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {
           const item: any = {};
           item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(
-            instance.localizedMetadata,
-            locale
-          )?.name;
+          item.name = getPreferredLocalizedMetadata(instance.localizedMetadata, locale)?.name;
           item.enrollment = getEnrollment(training, instance);
           return item;
         }
@@ -199,12 +173,7 @@ const PrimeCourseItemContainer: React.FC<{
       setInstanceList(instanceList.filter(Boolean));
     };
     createInstanceList();
-  }, [
-    enrolledInstanceId,
-    training.instances.length,
-    locale,
-    training.loFormat,
-  ]);
+  }, [enrolledInstanceId, training.instances.length, locale, training.loFormat]);
 
   useEffect(() => {
     if (enrolledTrainingInstance && isParentFlexLP && !areAllInstancesRetired) {
@@ -231,9 +200,7 @@ const PrimeCourseItemContainer: React.FC<{
     }, [training.localizedMetadata, locale]);
 
   function enrolledInstanceName() {
-    const enrolledInstanceInfo = instanceList.find(
-      (item: any) => item.id === enrolledInstanceId
-    );
+    const enrolledInstanceInfo = instanceList.find((item: any) => item.id === enrolledInstanceId);
     if (!enrolledInstanceInfo) {
       return "";
     } else {
@@ -241,10 +208,7 @@ const PrimeCourseItemContainer: React.FC<{
     }
   }
 
-  const moduleResources = filterLoReourcesBasedOnResourceType(
-    trainingInstance,
-    CONTENT
-  );
+  const moduleResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
 
   const numModules = moduleResources.length;
   const contentModuleDuration = getDuration(moduleResources, locale);
@@ -263,7 +227,7 @@ const PrimeCourseItemContainer: React.FC<{
   });
 
   function getSelectedInstance(key: any) {
-    let selectedInstance = filteredInstanceList.find((item) => item.id === key);
+    let selectedInstance = filteredInstanceList.find(item => item.id === key);
 
     // If key is list index
     if (!selectedInstance && key) {
@@ -281,9 +245,7 @@ const PrimeCourseItemContainer: React.FC<{
     };
   }
 
-  async function handleFlexLPValidations(
-    instance: PrimeLearningObjectInstance
-  ) {
+  async function handleFlexLPValidations(instance: PrimeLearningObjectInstance) {
     let isInstanceSwitchAllowed = true;
     let errorMessage = "";
     // checking if unenrollment deadline of current enrolled instance is passed
@@ -310,8 +272,7 @@ const PrimeCourseItemContainer: React.FC<{
         const instanceSummary = await getInstanceSummary(instance);
         const enrollmentCount = instanceSummary?.enrollmentCount;
         const seatLimit = instanceSummary?.seatLimit;
-        const seatsAvailable =
-          seatLimit !== undefined ? seatLimit - (enrollmentCount || 0) : -1;
+        const seatsAvailable = seatLimit !== undefined ? seatLimit - (enrollmentCount || 0) : -1;
 
         const isSeatAvailable = instance.seatLimit
           ? instance.seatLimit > 0 && seatsAvailable > 0
@@ -332,7 +293,7 @@ const PrimeCourseItemContainer: React.FC<{
   async function updateInstanceIdHandler(key: any) {
     const selectedInstance = getSelectedInstance(key);
     const instanceId = selectedInstance.id;
-    const instance = training.instances.find((ins) => ins.id === instanceId);
+    const instance = training.instances.find(ins => ins.id === instanceId);
     const isDiffInstance = isDifferentInstanceSelected(instanceId);
     let isInstanceSwitchAllowed = true;
     resetInstanceMetadataForFlexLP();
@@ -346,10 +307,7 @@ const PrimeCourseItemContainer: React.FC<{
 
     if (isDiffInstance && isInstanceSwitchAllowed) {
       updateEnrollButtonState = true;
-      const moduleResources = filterLoReourcesBasedOnResourceType(
-        instance!,
-        CONTENT
-      );
+      const moduleResources = filterLoReourcesBasedOnResourceType(instance!, CONTENT);
 
       moduleDuration = getDuration(moduleResources, locale);
     }
@@ -365,16 +323,14 @@ const PrimeCourseItemContainer: React.FC<{
   }
 
   const getSelectedTrainingInstance = (instanceId: string) => {
-    const instance = training.instances.find((instance) => {
+    const instance = training.instances.find(instance => {
       return instance.id === instanceId;
     });
     return instance || trainingInstance;
   };
 
   const dropdownClassName = `${styles.picker} ${
-    instanceMetadata.current.instanceSwitchErrorMessage
-      ? styles.dropdownError
-      : ``
+    instanceMetadata.current.instanceSwitchErrorMessage ? styles.dropdownError : ``
   }`;
 
   const getInstanceSelectDropdown = () => {
@@ -388,8 +344,7 @@ const PrimeCourseItemContainer: React.FC<{
       <Picker
         UNSAFE_className={dropdownClassName}
         placeholder={
-          instanceName ||
-          GetTranslation("alm.training.flexlp.instanceChooseMessage", true)
+          instanceName || GetTranslation("alm.training.flexlp.instanceChooseMessage", true)
         }
         onSelectionChange={(key: any) => updateInstanceIdHandler(key)}
         isDisabled={isCompleted}
@@ -401,8 +356,7 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
-  const checkEnrollment =
-    isParentLOEnrolled && isEnrolled && enrolledInstanceId;
+  const checkEnrollment = isParentLOEnrolled && isEnrolled && enrolledInstanceId;
 
   const isDifferentFromEnrolledInstance = () => {
     return selectedInstance.id && enrolledInstanceId !== selectedInstance.id;
@@ -411,10 +365,7 @@ const PrimeCourseItemContainer: React.FC<{
   const getInstanceInfo = () => {
     if (instanceMetadata.current.instanceSwitchErrorMessage) {
       return (
-        <div
-          className={styles.flexLPSeatLimitError}
-          data-automationid={`${name}-seat-limit-label`}
-        >
+        <div className={styles.flexLPSeatLimitError} data-automationid={`${name}-seat-limit-label`}>
           {ERROR_ICON_SVG()}
           <span
             dangerouslySetInnerHTML={{
@@ -448,10 +399,7 @@ const PrimeCourseItemContainer: React.FC<{
           {checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance) ? (
             <>
               {" | "}
-              {GetTranslation(
-                "alm.overview.unenrollment.deadline.passed",
-                true
-              )}
+              {GetTranslation("alm.overview.unenrollment.deadline.passed", true)}
             </>
           ) : (
             ""
@@ -470,10 +418,7 @@ const PrimeCourseItemContainer: React.FC<{
             className={styles.instanceSwitch}
             data-automationid={`${name}-switch-instance-label`}
             dangerouslySetInnerHTML={{
-              __html: GetTranslation(
-                "alm.training.flexlp.switch.instance",
-                true
-              ),
+              __html: GetTranslation("alm.training.flexlp.switch.instance", true),
             }}
           />
         )}
@@ -491,10 +436,7 @@ const PrimeCourseItemContainer: React.FC<{
               {formatMessage(
                 { id: "alm.overview.enrollment.date" },
                 {
-                  x: modifyTime(
-                    instanceMetadata.current.enrollmentDeadline,
-                    locale
-                  ),
+                  x: modifyTime(instanceMetadata.current.enrollmentDeadline, locale),
                 }
               )}
             </div>
@@ -506,24 +448,14 @@ const PrimeCourseItemContainer: React.FC<{
 
   const getInstancesDropdownContainer = () => {
     return (
-      <div
-        className={`${styles.instanceSelectContainer} ${
-          isTrainingLocked ? styles.locked : ``
-        }`}
-      >
+      <div className={`${styles.instanceSelectContainer} ${isTrainingLocked ? styles.locked : ``}`}>
         <div className={styles.instanceSelectDropdown}>
-          <span
-            className={styles.instanceLabel}
-            data-automationid={`${name}-instance-label`}
-          >
+          <span className={styles.instanceLabel} data-automationid={`${name}-instance-label`}>
             {GetTranslation("alm.overview.flexlp.dialog.instance", true)}
           </span>
           {getInstanceSelectDropdown()}
           {checkEnrollment && !isDifferentFromEnrolledInstance() && (
-            <div
-              className={styles.isEnrolled}
-              data-automationid={`${name}-enrolled-label`}
-            >
+            <div className={styles.isEnrolled} data-automationid={`${name}-enrolled-label`}>
               <CheckmarkCircle aria-hidden="true" />
               {GetTranslation("alm.catalog.filter.enrolled")}
             </div>
@@ -544,17 +476,14 @@ const PrimeCourseItemContainer: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 &&
-      !arePrerequisiteEnforcedAndCompleted(training));
+    (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
   const isTrainingDisabled =
-    isTrainingLocked ||
-    (hasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED);
+    isTrainingLocked || (hasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED);
 
   return (
     <>
-      {(Object.keys(selectedCourses).indexOf(trainingId) === -1 ||
-        !isParentFlexLP) && (
+      {(Object.keys(selectedCourses).indexOf(trainingId) === -1 || !isParentFlexLP) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
             name={name}
@@ -574,34 +503,26 @@ const PrimeCourseItemContainer: React.FC<{
           />
           {isParentFlexLP && (
             <>
-              {filteredInstanceList.length > 0 &&
-                getInstancesDropdownContainer()}
+              {filteredInstanceList.length > 0 && getInstancesDropdownContainer()}
               {!selectedInstance.id && (
                 // show line separator only when no instance is selected
                 <hr className={styles.contentSeparator} />
               )}
             </>
           )}
-          {(!isParentFlexLP ||
-            selectedInstance.name ||
-            selectedInstance.id) && (
+          {(!isParentFlexLP || selectedInstance.name || selectedInstance.id) && (
             <div className={styles.collapsibleContainer}>
               <Button
                 variant="overBackground"
-                onPress={() => setIsCollapsed((prevState) => !prevState)}
+                onPress={() => setIsCollapsed(prevState => !prevState)}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>
               {numModules > 0 && isCollapsed && (
-                <span
-                  className={styles.count}
-                  data-automationid={`${name}-modules-count`}
-                >
+                <span className={styles.count} data-automationid={`${name}-modules-count`}>
                   {numModules}{" "}
                   {GetTranslation(
-                    numModules == 1
-                      ? "alm.training.module"
-                      : "alm.training.modules",
+                    numModules == 1 ? "alm.training.module" : "alm.training.modules",
                     true
                   )}
                 </span>
@@ -612,9 +533,7 @@ const PrimeCourseItemContainer: React.FC<{
             <PrimeCourseOverview
               training={training}
               trainingInstance={
-                isParentFlexLP
-                  ? getSelectedTrainingInstance(selectedInstance.id)
-                  : trainingInstance
+                isParentFlexLP ? getSelectedTrainingInstance(selectedInstance.id) : trainingInstance
               }
               showDuration={false}
               showNotes={isEnrolled}

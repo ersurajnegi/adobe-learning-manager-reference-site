@@ -77,9 +77,7 @@ export const useRecommendations = () => {
           next: parsedResponse.links?.next || "",
         };
         dispatch(
-          isProducts(type)
-            ? loadRecommendationProducts(data)
-            : loadRecommendationRoles(data)
+          isProducts(type) ? loadRecommendationProducts(data) : loadRecommendationRoles(data)
         );
       } catch (e) {
         dispatch(

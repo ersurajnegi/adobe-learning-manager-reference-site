@@ -32,9 +32,10 @@ interface ProfileAttributes {
 }
 
 export const useProfile = () => {
-  const [profileAttributes, setProfileAttributes] = useState<ProfileAttributes>(
-    { user: {}, accountActiveFields: {} } as ProfileAttributes
-  );
+  const [profileAttributes, setProfileAttributes] = useState<ProfileAttributes>({
+    user: {},
+    accountActiveFields: {},
+  } as ProfileAttributes);
 
   const [userFieldData, setUserFieldData] = useState<any>({ fields: {} });
   // const [errorMessage, setErrorMessage] = useState("");
@@ -81,7 +82,7 @@ export const useProfile = () => {
         },
       });
       const response = await updateALMUser();
-      setProfileAttributes((prevState) => ({
+      setProfileAttributes(prevState => ({
         accountActiveFields: prevState.accountActiveFields,
         user: response.user,
       }));
@@ -103,7 +104,7 @@ export const useProfile = () => {
         },
       });
       const response = await updateALMUser();
-      setProfileAttributes((prevState) => ({
+      setProfileAttributes(prevState => ({
         accountActiveFields: prevState.accountActiveFields,
         user: response.user,
       }));
@@ -114,25 +115,14 @@ export const useProfile = () => {
     }
   }, []);
 
-  const updateAccountActiveFields = useCallback(
-    async (accountActiveFields: any, userId: any) => {
-      try {
-        await updateAccountActiveFieldsDetails(accountActiveFields, userId);
-        almAlert(
-          true,
-          GetTranslation("alm.text.activeFieldsSuccess"),
-          AlertType.success
-        );
-      } catch (error: any) {
-        almAlert(
-          true,
-          GetTranslation("alm.text.activeFieldsFailure"),
-          AlertType.error
-        );
-      }
-    },
-    []
-  );
+  const updateAccountActiveFields = useCallback(async (accountActiveFields: any, userId: any) => {
+    try {
+      await updateAccountActiveFieldsDetails(accountActiveFields, userId);
+      almAlert(true, GetTranslation("alm.text.activeFieldsSuccess"), AlertType.success);
+    } catch (error: any) {
+      almAlert(true, GetTranslation("alm.text.activeFieldsFailure"), AlertType.error);
+    }
+  }, []);
 
   return {
     profileAttributes,

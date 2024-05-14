@@ -19,12 +19,7 @@ interface ratingProps {
 const ALMRatingsComponent = (props: ratingProps) => {
   const { formatMessage } = useIntl();
 
-  const {
-    avgRating,
-    ratingsCount,
-    ratingGiven = -1,
-    submitRating = () => {},
-  } = props;
+  const { avgRating, ratingsCount, ratingGiven = -1, submitRating = () => {} } = props;
   const initialRating = ratingGiven ? ratingGiven : 0;
 
   const [hover, setHover] = useState(initialRating);

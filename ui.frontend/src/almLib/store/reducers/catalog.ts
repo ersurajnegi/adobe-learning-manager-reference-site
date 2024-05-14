@@ -52,8 +52,7 @@ const COURSE_METADATA_SNIPPET =
 const NOTES_SNIPPET = "note";
 const SKILL_SNIPPET = "skillName,skillDescription";
 const BADGES_SNIPPET = "badgeName";
-const TAGS_SNIPPET =
-  "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
+const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
 const DISCUSSION_SNIPPET = "discussion";
 
 const lo_types = "loTypes";
@@ -113,15 +112,7 @@ export interface CatalogFilterState {
 export interface CatalogState {
   trainings: PrimeLearningObject[] | null;
   filterState: CatalogFilterState;
-  sort:
-    | "name"
-    | "date"
-    | "-name"
-    | "-date"
-    | "effectiveness"
-    | "rating"
-    | "-rating"
-    | "dueDate";
+  sort: "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate";
   next: string;
   query: string;
   snippetType: string;
@@ -144,14 +135,7 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
 };
 
 const sort: Reducer<
-  | "name"
-  | "date"
-  | "-name"
-  | "-date"
-  | "effectiveness"
-  | "rating"
-  | "-rating"
-  | "dueDate",
+  "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate",
   AnyAction
 > = (
   state:
@@ -174,10 +158,7 @@ const sort: Reducer<
   }
 };
 
-const skillName: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const skillName: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SKILLNAME_FILTERS:
       return action.payload;
@@ -190,10 +171,7 @@ const skillName: Reducer<string, AnyAction> = (
   }
 };
 
-const tagName: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const tagName: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_TAGS_FILTERS:
       return action.payload;
@@ -206,10 +184,7 @@ const tagName: Reducer<string, AnyAction> = (
   }
 };
 
-const cities: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const cities: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_CITIES_FILTERS:
       return action.payload;
@@ -222,10 +197,7 @@ const cities: Reducer<string, AnyAction> = (
   }
 };
 
-const products: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const products: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_PRODUCTS_FILTERS:
       return action.payload;
@@ -238,10 +210,7 @@ const products: Reducer<string, AnyAction> = (
   }
 };
 
-const roles: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const roles: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_ROLES_FILTERS:
       return action.payload;
@@ -254,10 +223,7 @@ const roles: Reducer<string, AnyAction> = (
   }
 };
 
-const levels: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const levels: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_LEVELS_FILTERS:
       return action.payload;
@@ -288,10 +254,7 @@ const announcedGroups: Reducer<string, AnyAction> = (
   }
 };
 
-const loTypes: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const loTypes: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_LOTYPES_FILTERS:
       return action.payload || DEFUALT_FILTERS_VALUE[lo_types];
@@ -304,10 +267,7 @@ const loTypes: Reducer<string, AnyAction> = (
   }
 };
 
-const learnerState: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const learnerState: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_LEARNERSTATE_FILTERS:
       return action.payload;
@@ -320,10 +280,7 @@ const learnerState: Reducer<string, AnyAction> = (
   }
 };
 
-const loFormat: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const loFormat: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_LOFORMAT_FILTERS:
       return action.payload;
@@ -336,10 +293,7 @@ const loFormat: Reducer<string, AnyAction> = (
   }
 };
 
-const duration: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const duration: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_DURATION_FILTERS:
       return action.payload;
@@ -352,10 +306,7 @@ const duration: Reducer<string, AnyAction> = (
   }
 };
 
-const priceRange: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const priceRange: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_PRICE_RANGE_FILTERS:
       return action.payload;
@@ -368,10 +319,7 @@ const priceRange: Reducer<string, AnyAction> = (
   }
 };
 
-const price: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const price: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_PRICE_FILTERS:
       return action.payload;
@@ -384,10 +332,7 @@ const price: Reducer<string, AnyAction> = (
   }
 };
 
-const query: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const query: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SEARCH_TEXT:
       return action.payload;
@@ -398,10 +343,7 @@ const query: Reducer<string, AnyAction> = (
   }
 };
 
-const snippetType: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const snippetType: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SNIPPET_TYPE:
       if (action.payload) {
@@ -430,10 +372,7 @@ const openSearchInDialog: Reducer<boolean, AnyAction> = (
   }
 };
 
-const next: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const next: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_LEARNERSTATE_FILTERS:
     case UPDATE_LOFORMAT_FILTERS:
@@ -457,10 +396,7 @@ const next: Reducer<string, AnyAction> = (
   }
 };
 
-const skillLevel: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const skillLevel: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SKILLLEVEL_FILTERS:
       return action.payload;
@@ -472,10 +408,7 @@ const skillLevel: Reducer<string, AnyAction> = (
       return state || "";
   }
 };
-const catalogs: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_CATALOGS_FILTERS:
       return action.payload;

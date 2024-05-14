@@ -7,13 +7,9 @@ const PrimeTrainingRelatedLoList: React.FC<{
   skills: Skill[];
   relatedLoText: string;
   showDescription?: string;
-  updateBookMark: (
-    isBookmarked: boolean,
-    loId: string
-  ) => Promise<void | undefined>;
-}> = (props) => {
-  const { relatedLOs, skills, relatedLoText, showDescription, updateBookMark } =
-    props;
+  updateBookMark: (isBookmarked: boolean, loId: string) => Promise<void | undefined>;
+}> = props => {
+  const { relatedLOs, skills, relatedLoText, showDescription, updateBookMark } = props;
 
   return (
     <>
@@ -29,9 +25,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
             updateBookMark={updateBookMark}
             key={relatedLO.id}
           ></PrimeTrainingRelatedLO>
-          {id !== relatedLOs.length - 1 && (
-            <div className={styles.seperator}></div>
-          )}
+          {id !== relatedLOs.length - 1 && <div className={styles.seperator}></div>}
         </>
       ))}
     </>

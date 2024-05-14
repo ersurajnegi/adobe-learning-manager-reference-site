@@ -15,10 +15,7 @@ import { lightTheme, Provider } from "@adobe/react-spectrum";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
-import {
-  PrimeExtension,
-  PrimeLearningObjectResource,
-} from "../../../models/PrimeModels";
+import { PrimeExtension, PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import {
   getALMAccount,
   getALMConfig,
@@ -41,18 +38,8 @@ import styles from "./PrimeInstancePage.module.css";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
-import {
-  COURSE,
-  ENGLISH_LOCALE,
-  LIST_VIEW,
-  TILE_VIEW,
-} from "../../../utils/constants";
-import {
-  getEnrollment,
-  getLoId,
-  getLoName,
-  getParentPathStack,
-} from "../../../utils/hooks";
+import { COURSE, ENGLISH_LOCALE, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { getEnrollment, getLoId, getLoName, getParentPathStack } from "../../../utils/hooks";
 import React from "react";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -97,11 +84,9 @@ const PrimeInstancePage = () => {
   const { formatMessage } = useIntl();
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
-  const [loInstanceExtension, setLoInstanceExtension] =
-    useState<PrimeExtension | null>(null);
+  const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
 
-  const [extensionAppIframeUrl, setExtensionAppIframeUrl] =
-    useState<string>("");
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
   const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
   const {
     isLoading,
@@ -115,18 +100,15 @@ const PrimeInstancePage = () => {
   // const { updateBookMark } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
 
-  const areCrVcrModulesOnly = (
-    loResources: PrimeLearningObjectResource[]
-  ): boolean => {
-    return loResources?.every((loResource) => isClassroomOrVC(loResource));
+  const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
+    return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
 
   const showLocationAndInstructor =
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
       training.loFormat === VIRTUAL_CLASSROOM ||
-      (activeInstances[0] &&
-        areCrVcrModulesOnly(activeInstances[0].loResources)) ||
+      (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
       training.loFormat === BLENDED);
 
   const isCrVcCourse =
@@ -139,30 +121,23 @@ const PrimeInstancePage = () => {
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
       Promise.all(
-        activeInstances.map(async (instance) => {
+        activeInstances.map(async instance => {
           let item: any = {};
           item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(
-            instance.localizedMetadata,
-            locale
-          )?.name;
+          item.name = getPreferredLocalizedMetadata(instance.localizedMetadata, locale)?.name;
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
 
           item.completionDate = instance.completionDeadline;
           if (showLocationAndInstructor) {
-            let [location, instructorsName] =
-              getInstanceLocationAndInstructorsName(
-                instance.loResources,
-                locale
-              );
-            item.instructorsName = instructorsName;
-            item.location = location;
-            item.startDate = getStartDateforInstance(
+            let [location, instructorsName] = getInstanceLocationAndInstructorsName(
               instance.loResources,
               locale
             );
+            item.instructorsName = instructorsName;
+            item.location = location;
+            item.startDate = getStartDateforInstance(instance.loResources, locale);
 
             for (const loResource of instance.loResources) {
               if (isClassroomOrVC(loResource)) {
@@ -170,16 +145,14 @@ const PrimeInstancePage = () => {
                 const enrollmentCount = instanceSummary?.enrollmentCount;
                 item.seatLimit = instanceSummary?.seatLimit;
                 item.seatsAvailable =
-                  item.seatLimit !== undefined
-                    ? item.seatLimit - (enrollmentCount || 0)
-                    : -1;
+                  item.seatLimit !== undefined ? item.seatLimit - (enrollmentCount || 0) : -1;
                 break;
               }
             }
           }
           return item;
         })
-      ).then((listArray) => sortingInstanceList(listArray));
+      ).then(listArray => sortingInstanceList(listArray));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
@@ -193,9 +166,7 @@ const PrimeInstancePage = () => {
           InvocationType.LEARNER_INSTANCE_ROW
         );
 
-        extension &&
-          isExtensionAllowed(extension) &&
-          setLoInstanceExtension(extension);
+        extension && isExtensionAllowed(extension) && setLoInstanceExtension(extension);
       }
     };
 
@@ -228,7 +199,7 @@ const PrimeInstancePage = () => {
   const applySort = (sortParam: string) => {
     const sortedList = sortList(list, sortParam, isAscendingOrder);
     setList(sortedList as any[]);
-    setIsAscendingOrder((prevState) => !prevState);
+    setIsAscendingOrder(prevState => !prevState);
   };
 
   if (isLoading) {
@@ -260,9 +231,7 @@ const PrimeInstancePage = () => {
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() =>
-                  getALMObject().navigateToTrainingOverviewPage(loId)
-                }
+                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
                 title={loName}
               >
                 {loName}
@@ -311,9 +280,7 @@ const PrimeInstancePage = () => {
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <section className={styles.pageContainerBackground}>
             <section className={styles.pageContainer}>
-              <div className={styles.breadcrumbMobile}>
-                {showParentBreadCrumbs()}
-              </div>
+              <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
 
               {/* Hidden in mobile */}
               <div className={styles.courseDetailsContainer}>
@@ -323,19 +290,14 @@ const PrimeInstancePage = () => {
                 <div className={styles.courseDetials}>
                   <h3 className={styles.title}>{name}</h3>
                   <p className={styles.type}>
-                    {GetTranslation(
-                      `alm.catalog.card.${training.loType}`,
-                      true
-                    )}
+                    {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                   </p>
                 </div>
               </div>
 
               {/* Shown only in Mobile */}
 
-              <h2 className={styles.instancePageHeading}>
-                {training.localizedMetadata[0].name}
-              </h2>
+              <h2 className={styles.instancePageHeading}>{training.localizedMetadata[0].name}</h2>
 
               <h2 className={styles.courseInfoHeader}>
                 <div className={styles.courseInfoHeaderBlock}>
@@ -350,11 +312,7 @@ const PrimeInstancePage = () => {
               </h2>
               <div className={styles.viewButtonBox}>
                 <button
-                  className={
-                    viewType === LIST_VIEW
-                      ? styles.viewButtonShaded
-                      : styles.viewButton
-                  }
+                  className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
                   onClick={viewListHandler}
                   tabIndex={0}
                   aria-label={GetTranslation("alm.instance.listView", true)}
@@ -362,11 +320,7 @@ const PrimeInstancePage = () => {
                   <ViewList />
                 </button>
                 <button
-                  className={
-                    viewType === TILE_VIEW
-                      ? styles.viewButtonShaded
-                      : styles.viewButton
-                  }
+                  className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
                   onClick={viewTileHandler}
                   tabIndex={0}
                   aria-label={GetTranslation("alm.instance.gridView", true)}
@@ -389,14 +343,9 @@ const PrimeInstancePage = () => {
                       <div className={styles.instancesContainer}>
                         <div className={styles.instancesHeaderSection}>
                           {/* Instance Name Column */}
-                          <div
-                            className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
-                          >
+                          <div className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}>
                             {GetTranslation("alm.instance.name", true)}
-                            <span
-                              onClick={() => applySort("name")}
-                              className={styles.sortIcon}
-                            >
+                            <span onClick={() => applySort("name")} className={styles.sortIcon}>
                               {SORT_ORDER_SVG()}
                             </span>
                           </div>
@@ -404,9 +353,7 @@ const PrimeInstancePage = () => {
                           {showLocationAndInstructor ? (
                             <>
                               {/* Starting date for CR/VCR Course */}
-                              <div
-                                className={`${styles.dateWrapper} ${styles.commonHeader} `}
-                              >
+                              <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
                                 {formatMessage({
                                   id: "alm.instance.start.date",
                                   defaultMessage: "Starts On",
@@ -421,9 +368,7 @@ const PrimeInstancePage = () => {
                               </div>
 
                               {/* List of CR/VCR locations */}
-                              <div
-                                className={`${styles.locationWrapper} ${styles.commonHeader}`}
-                              >
+                              <div className={`${styles.locationWrapper} ${styles.commonHeader}`}>
                                 {formatMessage({
                                   id: "alm.instance.location",
                                   defaultMessage: "Location(s)",
@@ -458,9 +403,7 @@ const PrimeInstancePage = () => {
 
                           {/* Training Price */}
                           {training.price && (
-                            <div
-                              className={`${styles.priceWrapper} ${styles.commonHeader}`}
-                            >
+                            <div className={`${styles.priceWrapper} ${styles.commonHeader}`}>
                               {formatMessage({
                                 id: "alm.instance.price",
                                 defaultMessage: "Price",
@@ -618,7 +561,7 @@ const getStartDateforInstance = (
   locale: string
 ): Date => {
   let dateArray: any[] = [];
-  loResources?.forEach((loResource) => {
+  loResources?.forEach(loResource => {
     const resource = getResourceBasedOnLocale(loResource, locale);
     if (resource.dateStart) dateArray.push(new Date(resource.dateStart));
   });
@@ -626,10 +569,7 @@ const getStartDateforInstance = (
 };
 
 const isClassroomOrVC = (loResource: any) => {
-  return (
-    loResource.resourceType === CLASSROOM ||
-    loResource.resourceType === VIRTUAL_CLASSROOM
-  );
+  return loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 };
 
 const getInstanceLocationAndInstructorsName = (
@@ -638,7 +578,7 @@ const getInstanceLocationAndInstructorsName = (
 ) => {
   let location = new Set();
   let instructorNames = new Set();
-  loResources?.forEach((loResource) => {
+  loResources?.forEach(loResource => {
     if (!isClassroomOrVC(loResource)) {
       return "";
     }
@@ -667,22 +607,14 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
   if (sortParam === "name") {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) =>
-          b[sortParam].localeCompare(a[sortParam])
-        )
-      : listCopy.sort((a: any, b: any) =>
-          a[sortParam].localeCompare(b[sortParam])
-        );
+      ? listCopy.sort((a: any, b: any) => b[sortParam].localeCompare(a[sortParam]))
+      : listCopy.sort((a: any, b: any) => a[sortParam].localeCompare(b[sortParam]));
   }
 
   if (sortParam === "location") {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) =>
-          b[sortParam][0].localeCompare(a[sortParam][0])
-        )
-      : listCopy.sort((a: any, b: any) =>
-          a[sortParam][0].localeCompare(b[sortParam][0])
-        );
+      ? listCopy.sort((a: any, b: any) => b[sortParam][0].localeCompare(a[sortParam][0]))
+      : listCopy.sort((a: any, b: any) => a[sortParam][0].localeCompare(b[sortParam][0]));
   }
 
   if (sortParam === "completionDate" || sortParam === "startDate") {

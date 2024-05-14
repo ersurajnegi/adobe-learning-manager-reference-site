@@ -25,7 +25,7 @@ governing permissions and limitations under the License.
 .courseInfoHeader span {
   font-weight: bold;
 }
-.courseInfoHeaderBlock{
+.courseInfoHeaderBlock {
   width: 90%;
 }
 .courseDetailsContainer {
@@ -165,7 +165,6 @@ governing permissions and limitations under the License.
   }
 }
 @media screen and (max-width: 450px) {
-
   .pageContainerBackground {
     width: 100% !important;
   }
@@ -213,26 +212,26 @@ governing permissions and limitations under the License.
     color: var(--prime-color-black);
   }
 
-  .viewButtonShaded svg{
+  .viewButtonShaded svg {
     width: inherit;
     height: inherit;
   }
 
-  .viewButton svg{
+  .viewButton svg {
     width: inherit;
     height: inherit;
   }
 
-  .viewButtonBox{
+  .viewButtonBox {
     margin-right: 5px;
     position: inherit;
   }
 
-  .primeTrainingsCards{
+  .primeTrainingsCards {
     margin-left: 20px !important;
   }
 
-  .instancePageHeading{
+  .instancePageHeading {
     margin: 20px !important;
     display: inline !important;
   }
@@ -329,7 +328,7 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: center;
   align-items: center;
-  position:relative;
+  position: relative;
   bottom: 30px;
   /* margin-top: 0px; */
 }
@@ -354,6 +353,6 @@ governing permissions and limitations under the License.
   align-items: center;
 }
 
-.instancePageHeading{
+.instancePageHeading {
   display: none;
 }

@@ -18,10 +18,7 @@ import { useIntl } from "react-intl";
 const PrlLevelSelector = (props: any) => {
   const { formatMessage } = useIntl();
 
-  const onChangeHandler = (
-    item: PrimeUserRecommendationCriteria,
-    event: Event
-  ) => {
+  const onChangeHandler = (item: PrimeUserRecommendationCriteria, event: Event) => {
     const updatedItem = {
       ...item,
       levels: [(event.target as HTMLInputElement)?.value],
@@ -89,10 +86,7 @@ const PrlLevelSelector = (props: any) => {
                       value={level}
                       checked={selectedLevel === level}
                     />
-                    <label
-                      className={styles.prlRadio}
-                      htmlFor={`${item.id}${level}`}
-                    ></label>
+                    <label className={styles.prlRadio} htmlFor={`${item.id}${level}`}></label>
                     {getLevelString(level)}
                   </label>
                 );

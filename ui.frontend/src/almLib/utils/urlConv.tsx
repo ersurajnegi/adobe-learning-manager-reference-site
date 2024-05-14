@@ -109,7 +109,7 @@ const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-rating": "-loRating",
-  "relevance":"relevance"
+  relevance: "relevance",
 } as any;
 
 const REACT_DESKTOP_SORT_PARAMS_MAP = {
@@ -119,7 +119,7 @@ const REACT_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-loRating": "-rating",
-  "relevance": "relevance"
+  relevance: "relevance",
 } as any;
 
 const REACT_DYNAMIC_FILTERS = [
@@ -222,9 +222,7 @@ export function convertToReactParams(params: any) {
     if (containsElement(LEARNER_DESKTOP_DYNAMIC_FITLERS, key)) {
       const sortOption = params[key] || CATALOG_DEFAULT_SORT;
       dataMap[REACT_PARAMS_MAP[key]] = formatString(
-        key === SELECTED_SORT_OPTION
-          ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption]
-          : params[key]
+        key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
       );
     } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
       dataMap[key] = params[key].toString();
@@ -252,7 +250,7 @@ function findKeysByValue(obj: any, value: any): string[] {
         keys.push(key);
       } else if (typeof val === "object") {
         const nestedKeys = findKeysByValue(val as any, value);
-        keys.push(...nestedKeys.map((nestedKey) => `${key}.${nestedKey}`));
+        keys.push(...nestedKeys.map(nestedKey => `${key}.${nestedKey}`));
       }
     }
   }

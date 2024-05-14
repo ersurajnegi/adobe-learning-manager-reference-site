@@ -115,10 +115,7 @@ const PrimeCatalogContainer = (props: any) => {
 
   const showingSearchHtml = query && (
     <div className={styles.searchAppliedContainer}>
-      <div
-        className={styles.searchAppliedLabel}
-        data-automationid="searchResultsText"
-      >
+      <div className={styles.searchAppliedLabel} data-automationid="searchResultsText">
         {GetTranslation("alm.text.searchResults")}
         <div className={styles.searchTextContainer}>
           <span className={styles.searchText} data-automationid="searchQuery">
@@ -154,7 +151,7 @@ const PrimeCatalogContainer = (props: any) => {
   } ${hideSearchInput ? styles.teamsExtraTopMargin : ""}`;
 
   const toggleFiltersonMobile = () => {
-    setShowFiltersOnMobile((prevState) => !prevState);
+    setShowFiltersOnMobile(prevState => !prevState);
   };
 
   const filtersHtml =
@@ -175,6 +172,7 @@ const PrimeCatalogContainer = (props: any) => {
           updatePriceRangeFilter={updatePriceRangeFilter}
           account={account}
           resetFilterList={resetFilterList}
+          areFiltersLoading={areFiltersLoading}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -211,10 +209,7 @@ const PrimeCatalogContainer = (props: any) => {
     );
 
   const searchContainerHTML = (
-    <div
-      className={styles.searchContainer}
-      data-automationid="catalogSearchContainer"
-    >
+    <div className={styles.searchContainer} data-automationid="catalogSearchContainer">
       {searchHtml}
     </div>
   );
@@ -225,10 +220,7 @@ const PrimeCatalogContainer = (props: any) => {
   };
 
   const renderSortPicker = () => {
-    const sortOptions = getAvailableSortOptions(
-      account as PrimeAccount,
-      GetTranslation
-    );
+    const sortOptions = getAvailableSortOptions(account as PrimeAccount, GetTranslation);
     return (
       <ALMCustomPicker
         options={sortOptions.availableSortOptions}
@@ -258,9 +250,7 @@ const PrimeCatalogContainer = (props: any) => {
             {" & "}
             <a
               href="#"
-              onClick={() =>
-                getALMObject().navigateToSocial(`/search?searchString=${query}`)
-              }
+              onClick={() => getALMObject().navigateToSocial(`/search?searchString=${query}`)}
             >
               {GetTranslationReplaced(
                 "alm.search.social.results",
@@ -289,26 +279,20 @@ const PrimeCatalogContainer = (props: any) => {
           </>
         )}
       </span>
-      <button
-        className={styles.clearSearch}
-        onClick={resetSearch}
-        data-automationid="closeSearch"
-      >
+      <button className={styles.clearSearch} onClick={resetSearch} data-automationid="closeSearch">
         {CLOSE_SVG()}
       </button>
     </>
   );
+  const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
+  const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-              <h1
-                className={styles.label}
-                tabIndex={0}
-                data-automationid="catalogHeading"
-              >
+              <h1 className={styles.label} tabIndex={0} data-automationid="catalogHeading">
                 {pageHeader}
               </h1>
 
@@ -330,31 +314,33 @@ const PrimeCatalogContainer = (props: any) => {
                   : renderSearchResultsDescription()}
               </div>
               <div className={styles.sortAndChangeLayoutContainer}>
-                <div className={styles.sortText}>
-                  {GetTranslation("alm.picker.sortBy")}
-                </div>
+                <div className={styles.sortText}>{GetTranslation("alm.picker.sortBy")}</div>
                 <div className={styles.picker} data-automationid="sortType">
                   {renderSortPicker()}
                 </div>
                 <div className={styles.changeLayoutContainer}>
-                  <div
+                  <button
                     className={`${styles.viewButton} ${
                       view === TILE_VIEW ? styles.selectedView : ""
                     }`}
                     onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
                     data-automationid="trainingsTileView"
+                    title={gridButtonTitle}
+                    aria-label={gridButtonTitle}
                   >
                     <ClassicGridView />
-                  </div>
-                  <div
+                  </button>
+                  <button
                     className={`${styles.viewButton} ${
                       view === LIST_VIEW ? styles.selectedView : ""
                     }`}
                     onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
                     data-automationid="trainingsListView"
+                    title={listButtonTitle}
+                    aria-label={listButtonTitle}
                   >
                     <ViewList />
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>
@@ -372,30 +358,24 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={showFiltersOnMobile ? "true" : "false"}
               data-automationid="catalogTrainingsContainer"
             >
-              <PrimeSelectedFiltersList
-                filterState={filterState}
-                updateFilters={updateFilters}
-              />
-              {isLoading ? (
-                <ALMLoader classes={styles.loader} />
-              ) : (
-                user &&
-                view && (
-                  <PrimeTrainingsContainer
-                    trainings={trainings}
-                    loadMoreTraining={loadMoreTraining}
-                    hasMoreItems={hasMoreItems}
-                    guest={props.guest}
-                    signUpURL={props.signUpURL}
-                    almDomain={props.almDomain}
-                    user={user!}
-                    account={user!.account}
-                    view={view}
-                    enrollmentHandler={enrollmentHandler}
-                    updateLearningObject={updateLearningObject}
-                  ></PrimeTrainingsContainer>
-                )
+              <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+              {user && view && (
+                <PrimeTrainingsContainer
+                  trainings={trainings}
+                  loadMoreTraining={loadMoreTraining}
+                  hasMoreItems={hasMoreItems}
+                  guest={props.guest}
+                  signUpURL={props.signUpURL}
+                  almDomain={props.almDomain}
+                  user={user!}
+                  account={user!.account}
+                  view={view}
+                  enrollmentHandler={enrollmentHandler}
+                  updateLearningObject={updateLearningObject}
+                  isloading={isLoading}
+                ></PrimeTrainingsContainer>
               )}
+              {isLoading ? <ALMLoader classes={styles.loader} /> : ""}
             </div>
           </div>
         </div>

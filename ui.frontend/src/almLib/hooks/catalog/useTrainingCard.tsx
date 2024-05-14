@@ -14,10 +14,7 @@ import { useIntl } from "react-intl";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
-import {
-  PrimeLearningObject,
-  PrimeLocalizationMetadata,
-} from "../../models/PrimeModels";
+import { PrimeLearningObject, PrimeLocalizationMetadata } from "../../models/PrimeModels";
 import {
   getActiveInstances,
   getDefaultIntsance,
@@ -27,15 +24,17 @@ import {
 } from "../../utils/catalog";
 import { ALM_LEARNER_UPDATE_URL, COURSE } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
-import { clearParentLoDetails, getEnrolledInstancesCount, hasSingleActiveInstance, isEnrolledInAutoInstance, useCardIcon } from "../../utils/hooks";
+import {
+  clearParentLoDetails,
+  getEnrolledInstancesCount,
+  hasSingleActiveInstance,
+  isEnrolledInAutoInstance,
+  useCardIcon,
+} from "../../utils/hooks";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
-import {
-  getPreferredLocalizedMetadata,
-  GetTranslation,
-} from "../../utils/translationService";
+import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
@@ -67,7 +66,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       return skillNames?.join(", ");
     }
     let tempSkillNames = new Set();
-    skills?.forEach((item) => {
+    skills?.forEach(item => {
       tempSkillNames.add(item.skillLevel?.skill?.name);
     });
     return Array.from(tempSkillNames).join(", ");
@@ -117,14 +116,15 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       // AUTO INSTANCE CASE
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
 
-      if(enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled && training.loType === COURSE){
+      if (
+        enrollmentCount !== 1 &&
+        hasMultipleInstances &&
+        !isAutoInstanceEnrolled &&
+        training.loType === COURSE
+      ) {
         alm.navigateToInstancePage(training.id);
-      }
-      else {
-        alm.navigateToTrainingOverviewPage(
-          training.id,
-          training.enrollment.loInstance.id
-        );
+      } else {
+        alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
       }
       return;
     }
@@ -138,12 +138,13 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       alm.navigateToTrainingOverviewPage(training.id, defaultInstance[0]?.id);
       return;
     }
-    SendMessageToParent({
-      origin: window.origin,
-      instancePageUrl: `instancePage=${training.id}`,
-      instancePage: true,
-      type: ALM_LEARNER_UPDATE_URL,
-    },
+    SendMessageToParent(
+      {
+        origin: window.origin,
+        instancePageUrl: `instancePage=${training.id}`,
+        instancePage: true,
+        type: ALM_LEARNER_UPDATE_URL,
+      },
       "*"
     );
     alm.navigateToInstancePage(training.id);

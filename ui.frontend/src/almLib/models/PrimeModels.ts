@@ -458,6 +458,7 @@ export interface PrimeLearningObjectInstance {
   enabledL1FeedbackForEachCourse: boolean;
   enrollmentDeadline: string;
   unenrollmentDeadline: string;
+  gamificationEnabled: boolean;
   isDefault: boolean;
   isFlexible: boolean;
   seatLimit: number;
@@ -781,14 +782,7 @@ export interface PrimeReplyMetaData {
 
 export interface PrimeReplyCreationAttributes {
   resource?: {
-    contentType:
-      | "VIDEO"
-      | "URL"
-      | "IMAGE"
-      | "TEXT"
-      | "FILE"
-      | "AUDIO"
-      | "OTHER";
+    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "AUDIO" | "OTHER";
     data: string;
   };
   state: "ACTIVE";
@@ -1224,6 +1218,7 @@ export interface JsonApiResponse {
   searchSnippetList: PrimeSearchSnippet[];
   sections: PrimeSections;
   sectionsList: PrimeSections[];
+  sessionConflictList: any;
   skill: PrimeSkill;
   skillList: PrimeSkill[];
   skillInterestSearchResult: PrimeSkillInterestSearchResult;
@@ -1327,8 +1322,7 @@ export interface PrimeUserRecommendationPreferences {
   skills?: Array<PrimeRecommendations>;
 }
 
-export interface PrimeRecommendationCriteriaStrip
-  extends PrimeUserRecommendationPreferences {
+export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
   stripType: string;
 }
 

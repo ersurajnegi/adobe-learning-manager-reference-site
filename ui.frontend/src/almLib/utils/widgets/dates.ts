@@ -11,20 +11,13 @@ export const msToHours = (ms: number) => {
   return Math.floor(ms / ONE_HOUR);
 };
 
-export const isAfter = (
-  date1: string | Date | number,
-  date2: string | Date | number
-) => {
+export const isAfter = (date1: string | Date | number, date2: string | Date | number) => {
   date1 = new Date(date1);
   date2 = new Date(date2);
   return date1 > date2;
 };
 
-export const add = (
-  date: string | Date | number,
-  timeToAdd: number,
-  unit?: any
-) => {
+export const add = (date: string | Date | number, timeToAdd: number, unit?: any) => {
   const dateInMs = new Date(date).getTime();
   switch (unit) {
     case "d":

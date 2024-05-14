@@ -21,9 +21,7 @@ import styles from "./PrlPreference.module.css";
 const PrlPreference = (props: any) => {
   const { formatMessage } = useIntl();
   const [isEditMode, setIsEditMode] = useState(false);
-  const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([
-    props.selectedCriteria,
-  ]);
+  const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([props.selectedCriteria]);
 
   useEffect(() => {
     if (props.selectedCriteria) {
@@ -48,7 +46,7 @@ const PrlPreference = (props: any) => {
   };
 
   const toggleEditMode = () => {
-    setIsEditMode((isEditMode) => !isEditMode);
+    setIsEditMode(isEditMode => !isEditMode);
     setUpdatedSelectedCriteria(props.selectedCriteria);
   };
 
@@ -70,9 +68,7 @@ const PrlPreference = (props: any) => {
       return;
     }
     //[NEGI] check for if role enabled for Products from API response if enabled,
-    const index = updatedSelectedCriteria.findIndex(
-      (criteria: any) => criteria.id === item.id
-    );
+    const index = updatedSelectedCriteria.findIndex((criteria: any) => criteria.id === item.id);
     if (index > -1) {
       updatedSelectedCriteria[index] = item;
       setUpdatedSelectedCriteria([...updatedSelectedCriteria]);
@@ -89,9 +85,10 @@ const PrlPreference = (props: any) => {
               options={props.allCriteria}
               selectedOptions={
                 new Map(
-                  updatedSelectedCriteria.map(
-                    (obj: PrimeUserRecommendationCriteria) => [obj.id, obj.name]
-                  )
+                  updatedSelectedCriteria.map((obj: PrimeUserRecommendationCriteria) => [
+                    obj.id,
+                    obj.name,
+                  ])
                 )
               }
               onAdd={addSelected}
@@ -116,15 +113,11 @@ const PrlPreference = (props: any) => {
   };
 
   const renderActionButtons = () => {
-    const shouldDisableSave =
-      updatedSelectedCriteria?.length === 0 || props.isSaving;
+    const shouldDisableSave = updatedSelectedCriteria?.length === 0 || props.isSaving;
     if (isEditMode) {
       return (
         <div>
-          <button
-            className={styles.prlPSecondaryButton}
-            onClick={toggleEditMode}
-          >
+          <button className={styles.prlPSecondaryButton} onClick={toggleEditMode}>
             {formatMessage({
               id: "alm.text.cancel",
               defaultMessage: "Cancel",

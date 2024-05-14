@@ -20,15 +20,8 @@ const PrimeCheckbox: React.FC<{
   changeHandler: Function;
   isListDynamic?: boolean;
   automationId?: string;
-}> = (props) => {
-  const {
-    checked,
-    filterType,
-    label,
-    changeHandler,
-    isListDynamic = false,
-    automationId,
-  } = props;
+}> = props => {
+  const { checked, filterType, label, changeHandler, isListDynamic = false, automationId } = props;
 
   const onChangeHandler = (checked: boolean) => {
     changeHandler({

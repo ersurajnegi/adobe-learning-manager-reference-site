@@ -35,12 +35,9 @@ import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
-  const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] =
-    useState(false);
+  const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
-  const filtersFromState = useSelector(
-    (state: State) => state.catalog.filterState
-  );
+  const filtersFromState = useSelector((state: State) => state.catalog.filterState);
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
@@ -69,7 +66,7 @@ export const useFilter = () => {
       : filterState[data.filterType as keyof FilterState]!;
     let payload = "";
 
-    filters.list?.forEach((item) => {
+    filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
       }
@@ -113,7 +110,7 @@ export const useFilter = () => {
   const resetFilterList = (filterType: string) => {
     updateURLParams({ [filterType as string]: "" });
     const filters = filterState[filterType as keyof FilterState]!;
-    filters.list?.forEach((item) => (item.checked = false));
+    filters.list?.forEach(item => (item.checked = false));
     setFilterState({ ...filterState, [filterType]: { ...filters } });
   };
 

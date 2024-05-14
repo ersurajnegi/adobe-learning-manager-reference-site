@@ -11,36 +11,35 @@ governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
 
-
-.loadMoreButton{
-    color: var(--prime-color-primary);
-    cursor: pointer;
-    background: 0 0;
-    border: none;
-    z-index: 1;
-    font-size: 16px;
-    font-family: var(--prime-font-family);
+.loadMoreButton {
+  color: var(--prime-color-primary);
+  cursor: pointer;
+  background: 0 0;
+  border: none;
+  z-index: 1;
+  font-size: 16px;
+  font-family: var(--prime-font-family);
 }
-.loadMoreButtonContainer{
-    margin: 20px 0 0 0;
-    padding: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.loadMoreButtonContainer {
+  margin: 20px 0 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.loadMoreButton svg{
-    margin-left: 5px;
+.loadMoreButton svg {
+  margin-left: 5px;
 }
 .skillLinkReco {
-    margin: 0 5px;
-    text-decoration: none;
-    position: relative;
-    color: var(--prime-color-primary);
-    font-family: var(--prime-font-family);
-    display: inline-block;
+  margin: 0 5px;
+  text-decoration: none;
+  position: relative;
+  color: var(--prime-color-primary);
+  font-family: var(--prime-font-family);
+  display: inline-block;
 }
 
-.extraActionContainer span a:first-child{
-    margin-left: 10px;
+.extraActionContainer span a:first-child {
+  margin-left: 10px;
 }

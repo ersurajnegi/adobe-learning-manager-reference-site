@@ -175,7 +175,7 @@ canvas {
 
 .suggestion:hover {
   background-color: var(--prime-color-primary);
-  color: var(--prime-color-white);;
+  color: var(--prime-color-white);
   cursor: pointer;
 }
 

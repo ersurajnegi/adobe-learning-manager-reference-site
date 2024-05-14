@@ -46,7 +46,7 @@ governing permissions and limitations under the License.
   background: var(--prime-color-black);
   text-transform: uppercase;
 }
-.price{
+.price {
   top: 40px;
 }
 .actionIcon {

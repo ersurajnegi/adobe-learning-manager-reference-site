@@ -1,9 +1,6 @@
 import { useIntl } from "react-intl";
 import { PrimeFeedbackQuestion } from "../../models";
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-} from "../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
 import { KeyboardEventHandler, useCallback } from "react";
 import { LIKEABILITY, SCALE_TEN } from "../../utils/constants";
@@ -13,21 +10,11 @@ const PrimeFeedbackForm: React.FC<{
   scaleTenQuestionValues: number[];
   likeabilityQuestionValues: string[];
   index: number;
-}> = ({
-  questionItem,
-  scaleTenQuestionValues,
-  likeabilityQuestionValues,
-  index,
-  isMandatory,
-}) => {
+}> = ({ questionItem, scaleTenQuestionValues, likeabilityQuestionValues, index, isMandatory }) => {
   const { locale } = useIntl();
   const characterLimitValue = 500;
-  const questionValue = (
-    questionItem: PrimeFeedbackQuestion,
-    locale: string
-  ) => {
-    return questionItem?.localizedMetadata.find((text) => text.locale == locale)
-      ?.name;
+  const questionValue = (questionItem: PrimeFeedbackQuestion, locale: string) => {
+    return questionItem?.localizedMetadata.find(text => text.locale == locale)?.name;
   };
   const getQuestionText = useCallback(
     (questionItem: PrimeFeedbackQuestion) => {
@@ -40,9 +27,7 @@ const PrimeFeedbackForm: React.FC<{
     [questionItem]
   );
   const mandatoryClass = isMandatory ? styles.feedback_mandatory : "";
-  const isMandatoryQuestion = isMandatory
-    ? "isMandatory-true"
-    : "isMandatory-false";
+  const isMandatoryQuestion = isMandatory ? "isMandatory-true" : "isMandatory-false";
   const isScaleTenQuestion = questionItem.questionType == SCALE_TEN;
   const isLikeabilityQuestion = questionItem.questionType == LIKEABILITY;
   const questionText = getQuestionText(questionItem);
@@ -73,14 +58,10 @@ const PrimeFeedbackForm: React.FC<{
     return (
       <>
         <div className={styles.feedback_l1_rating}>
-          <span
-            className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}
-          >
+          <span className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}>
             {GetTranslation("text.notAtAllLikely")}
           </span>
-          <span
-            className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}
-          >
+          <span className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}>
             {GetTranslation("text.extremelyLikely")}
           </span>
         </div>
@@ -101,15 +82,13 @@ const PrimeFeedbackForm: React.FC<{
       </form>
     );
   };
-  const countChar: KeyboardEventHandler<HTMLTextAreaElement> = (e) => {
+  const countChar: KeyboardEventHandler<HTMLTextAreaElement> = e => {
     const eventTarget = e.target as HTMLTextAreaElement;
     const id = eventTarget?.id;
     const textAreaElement = document.getElementById(id) as HTMLTextAreaElement;
     if (!textAreaElement) return;
     const len = Math.min(textAreaElement.value.length, characterLimitValue);
-    const divElement = document.getElementById(
-      `${id}-charCount`
-    ) as HTMLDivElement;
+    const divElement = document.getElementById(`${id}-charCount`) as HTMLDivElement;
     if (divElement) {
       divElement.innerText = GetTranslationReplaced(
         "text.numCharsLeft",
@@ -132,10 +111,7 @@ const PrimeFeedbackForm: React.FC<{
           id={`${questionItem.questionId}-charCount`}
           data-automationid={`${questionItem.questionId}-charCount`}
         >
-          {GetTranslationReplaced(
-            "text.numCharsLeft",
-            characterLimitValue.toString()
-          )}
+          {GetTranslationReplaced("text.numCharsLeft", characterLimitValue.toString())}
         </div>
       </div>
     );
@@ -150,14 +126,10 @@ const PrimeFeedbackForm: React.FC<{
           </label>
         </span>
       </div>
-      <div
-        className={`${styles.feedback_l1_answer} ${styles.feedback_clearfix}`}
-      >
+      <div className={`${styles.feedback_l1_answer} ${styles.feedback_clearfix}`}>
         {isScaleTenQuestion && getScaleTenQuestionData()}
         {isLikeabilityQuestion && getLikeabilityQuestionData()}
-        {!isScaleTenQuestion &&
-          !isLikeabilityQuestion &&
-          textAreaQuestionData()}
+        {!isScaleTenQuestion && !isLikeabilityQuestion && textAreaQuestionData()}
       </div>
     </>
   );

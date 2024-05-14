@@ -14,11 +14,7 @@ governing permissions and limitations under the License.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Widget } from "../../../utils/widgets/common";
-import {
-  URLDecodeString,
-  GetQueryParam,
-  GetWinLocation,
-} from "../../../utils/widgets/utils";
+import { URLDecodeString, GetQueryParam, GetWinLocation } from "../../../utils/widgets/utils";
 import { RestAdapter } from "../../../utils/restAdapter";
 import { getALMConfig } from "../../../utils/global";
 export function useCalendar() {
@@ -50,48 +46,48 @@ export function useCalendar() {
   //   URLDecodeString(GetQueryParam(GetWinLocation(window), "primeconfig"));
   //   let parentWindow: Window = window;
   //   let iframeEmbedding = false;
-    // if (!configFromDataAttr) {
-    //   // console.log("Running in iframe possibly");
-    //   iframeEmbedding = true;
-    //   parentWindow = window.parent; //assuming iframe
-    // //   if (!devConfigToUse) {
-    // //     if (parentWindow == window) {
-    // //       //dev Mode
-    // //       throw "config not provided";
-    // //     }
-    // //   }
-    //   function onMessageHandler(evt: MessageEvent) {
-    //     console.log("Prime Widget: Got message", evt.data);
-    //     if (evt.data) {
-    //       try {
-    //         let evtDataObj = evt.data;
-    //         let evtDataStr = evt.data;
-    //         if (typeof evt.data === "string") {
-    //           evtDataObj = JSON.parse(evt.data);
-    //         } else {
-    //           evtDataStr = JSON.stringify(evt.data);
-    //         }
-    //         if ("acapConfig" == evtDataObj["type"]) {
-    //           configFromDataAttr = evtDataStr;
-    //           console.log("configFromDataAttr iframe", configFromDataAttr);
-    //           evt.preventDefault();
-    //         } else if ("acapSkipLinkClicked" == evtDataObj["type"]) {
-    //           if (rootEl) {
-    //             rootEl.focusFirstFocusableElement(evtDataObj.widgetRef);
-    //             evt.preventDefault();
-    //           }
-    //         } else {
-    //           console.log(
-    //             `Ignoring msg event in widgetUtil. Evt type -> ${evtDataObj["type"]}`
-    //           );
-    //         }
-    //       } catch (ex) {
-    //         console.log(`${evt.data} unknown type ${ex}`);
-    //       }
-    //     }
-    //   }
-    //   window.addEventListener("message", onMessageHandler, false);
-    // }
+  // if (!configFromDataAttr) {
+  //   // console.log("Running in iframe possibly");
+  //   iframeEmbedding = true;
+  //   parentWindow = window.parent; //assuming iframe
+  // //   if (!devConfigToUse) {
+  // //     if (parentWindow == window) {
+  // //       //dev Mode
+  // //       throw "config not provided";
+  // //     }
+  // //   }
+  //   function onMessageHandler(evt: MessageEvent) {
+  //     console.log("Prime Widget: Got message", evt.data);
+  //     if (evt.data) {
+  //       try {
+  //         let evtDataObj = evt.data;
+  //         let evtDataStr = evt.data;
+  //         if (typeof evt.data === "string") {
+  //           evtDataObj = JSON.parse(evt.data);
+  //         } else {
+  //           evtDataStr = JSON.stringify(evt.data);
+  //         }
+  //         if ("acapConfig" == evtDataObj["type"]) {
+  //           configFromDataAttr = evtDataStr;
+  //           console.log("configFromDataAttr iframe", configFromDataAttr);
+  //           evt.preventDefault();
+  //         } else if ("acapSkipLinkClicked" == evtDataObj["type"]) {
+  //           if (rootEl) {
+  //             rootEl.focusFirstFocusableElement(evtDataObj.widgetRef);
+  //             evt.preventDefault();
+  //           }
+  //         } else {
+  //           console.log(
+  //             `Ignoring msg event in widgetUtil. Evt type -> ${evtDataObj["type"]}`
+  //           );
+  //         }
+  //       } catch (ex) {
+  //         console.log(`${evt.data} unknown type ${ex}`);
+  //       }
+  //     }
+  //   }
+  //   window.addEventListener("message", onMessageHandler, false);
+  // }
   //   setConfig(configFromDataAttr);
   // }, []);
 

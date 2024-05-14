@@ -107,10 +107,7 @@ export function WinInit(configObj: any): void {
   CalcualteIfMobile();
   setNativeExtensionToken(configObj);
 }
-export function RegisterCustomElement(
-  widgetRef: string,
-  customElement: WidgetCEHelperBase
-): void {
+export function RegisterCustomElement(widgetRef: string, customElement: WidgetCEHelperBase): void {
   customElementMap[widgetRef] = customElement;
 }
 export function GetCustomElement(widgetRef: string): WidgetCEHelperBase {

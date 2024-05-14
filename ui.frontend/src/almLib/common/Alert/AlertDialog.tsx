@@ -12,11 +12,7 @@ export enum AlertType {
 export const renderAlert = (type: "success" | "error") => {
   switch (AlertType[type]) {
     case AlertType.success:
-      return (
-        <CheckmarkCircleOutline
-          UNSAFE_className={`${styles.alertIcon} ${styles.success}`}
-        />
-      );
+      return <CheckmarkCircleOutline UNSAFE_className={`${styles.alertIcon} ${styles.success}`} />;
     case AlertType.error:
       return <Alert UNSAFE_className={`${styles.alertIcon} ${styles.error}`} />;
   }

@@ -36,8 +36,7 @@ const PrlPreferenceSection = () => {
 
   const [isSavingObj, setIsSavingObj] = useState({} as any);
   const [prlCriteria, setPrlCriteria] = useState({} as PRLCriteria);
-  const [userRecommendationPreference, setUserRecommendationPreference] =
-    useState(items);
+  const [userRecommendationPreference, setUserRecommendationPreference] = useState(items);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -69,10 +68,7 @@ const PrlPreferenceSection = () => {
     if (prlCriteria?.roles?.enabled) {
       getRecommendationsForType(RECOMMENDATION_ROLES);
     }
-    if (
-      prlCriteria.roles?.levelsEnabled ||
-      prlCriteria.products?.levelsEnabled
-    ) {
+    if (prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled) {
       getRecommendationLevels();
     }
   };
@@ -147,9 +143,7 @@ const PrlPreferenceSection = () => {
   };
 
   const isRecommendationEnabled = () => {
-    return (
-      !isEmptyJson(prlCriteria) && items.type === USER_RECOMMENDATION_PREFERENCE
-    );
+    return !isEmptyJson(prlCriteria) && items.type === USER_RECOMMENDATION_PREFERENCE;
   };
 
   return (
@@ -164,10 +158,7 @@ const PrlPreferenceSection = () => {
           >
             {getHeading()}
           </div>
-          <div
-            className={styles.prlPsSubHeading}
-            automation-id="skills-sub-heading"
-          >
+          <div className={styles.prlPsSubHeading} automation-id="skills-sub-heading">
             {GetTranslation("alm.prl.preferenceSubHeading")}
           </div>
 

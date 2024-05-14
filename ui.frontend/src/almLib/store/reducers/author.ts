@@ -1,23 +1,11 @@
 import { PrimeLearningObject } from "../../models";
 
 import { AnyAction, Reducer, combineReducers } from "redux";
-import {
-  LOAD_TRAININGS,
-  PAGINATE_TRAININGS,
-  UPDATE_SORT,
-} from "../actions/author/actionTypes";
+import { LOAD_TRAININGS, PAGINATE_TRAININGS, UPDATE_SORT } from "../actions/author/actionTypes";
 export interface authorState {
   trainings: PrimeLearningObject[] | null;
   next: string;
-  sort:
-    | "name"
-    | "date"
-    | "-name"
-    | "-date"
-    | "effectiveness"
-    | "rating"
-    | "-rating"
-    | "dueDate";
+  sort: "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate";
 }
 
 const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
@@ -35,14 +23,7 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
 };
 
 const sort: Reducer<
-  | "name"
-  | "date"
-  | "-name"
-  | "-date"
-  | "effectiveness"
-  | "rating"
-  | "-rating"
-  | "dueDate",
+  "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate",
   AnyAction
 > = (
   state:
@@ -65,14 +46,11 @@ const sort: Reducer<
   }
 };
 
-const next: Reducer<string, AnyAction> = (
-  state: string | undefined,
-  action: AnyAction
-) => {
+const next: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case LOAD_TRAININGS:
     case PAGINATE_TRAININGS:
-      return action.payload?.next || '';
+      return action.payload?.next || "";
     default:
       return state || "";
   }

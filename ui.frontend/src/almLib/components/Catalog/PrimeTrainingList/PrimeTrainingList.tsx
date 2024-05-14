@@ -15,10 +15,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import {
-  PrimeLearningObject,
-  PrimeSearchSnippet,
-} from "../../../models/PrimeModels";
+import { PrimeLearningObject, PrimeSearchSnippet } from "../../../models/PrimeModels";
 import { JOBAID, LO_TYPES, SNIPPET_TYPES } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
@@ -123,8 +120,7 @@ const PrimeTrainingList: React.FC<{
       const snippetHtml = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
       return addSnippet ? (
         <div className={styles.snippetContainer}>
-          {snippetName}:{" "}
-          <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
+          {snippetName}: <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
         </div>
       ) : (
         ""
@@ -202,9 +198,7 @@ const PrimeTrainingList: React.FC<{
   const isPaidLo = () => {
     if (price && isCommerceEnabled()) {
       priceLabel =
-        formatMessage({ id: "alm.catalog.filter.price.label" }) +
-        ": " +
-        getFormattedPrice(price);
+        formatMessage({ id: "alm.catalog.filter.price.label" }) + ": " + getFormattedPrice(price);
       return true;
     }
     return false;
@@ -236,10 +230,7 @@ const PrimeTrainingList: React.FC<{
   return (
     <li className={styles.listItem}>
       <div className={styles.listRow}>
-        <div
-          style={{ ...listThumbnailBgStyle }}
-          className={styles.loThumbnail}
-        ></div>
+        <div style={{ ...listThumbnailBgStyle }} className={styles.loThumbnail}></div>
         <div className={styles.loDetails} aria-label={name} tabIndex={0}>
           <div
             className={styles.loName}
@@ -271,13 +262,8 @@ const PrimeTrainingList: React.FC<{
         <div className={styles.loSkillsData}>
           {(hasCompletedTrainingHtml || skillsAsString) && (
             <>
-              <span>
-                {GetTranslation("alm.catalog.card.skills.label", true)}
-              </span>
-              :
-              <span>
-                {skillsAsString ? splitStringIntoArray(skillsAsString)[0] : ""}
-              </span>
+              <span>{GetTranslation("alm.catalog.card.skills.label", true)}</span>:
+              <span>{skillsAsString ? splitStringIntoArray(skillsAsString)[0] : ""}</span>
             </>
           )}
         </div>
@@ -286,10 +272,7 @@ const PrimeTrainingList: React.FC<{
             <div className={styles.starRating}>
               {useCanShowRating(training) ? (
                 avgRating !== 0 ? (
-                  <ALMStarRating
-                    avgRating={avgRating}
-                    ratingsCount={ratingsCount}
-                  />
+                  <ALMStarRating avgRating={avgRating} ratingsCount={ratingsCount} />
                 ) : (
                   <p>{GetTranslation("alm.text.noRating.listView")}</p>
                 )

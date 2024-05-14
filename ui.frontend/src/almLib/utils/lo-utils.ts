@@ -1,17 +1,7 @@
-import {
-  JsonApiResponse,
-  PrimeLearningObject,
-  PrimeLearningObjectInstance,
-} from "../models";
+import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
-import {
-  DEFAULT_INCLUDE_LO_OVERVIEW,
-  JOBAID,
-  LO_TYPES,
-  OTHER,
-  SNIPPET_TYPES,
-} from "./constants";
+import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID, LO_TYPES, OTHER, SNIPPET_TYPES } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 
@@ -27,9 +17,7 @@ export const enrollTraining = async (
   return await APIServiceInstance.enrollToTraining(queryParam, headers);
 };
 
-export const getTraining = async (
-  loId: string
-): Promise<PrimeLearningObject | undefined> => {
+export const getTraining = async (loId: string): Promise<PrimeLearningObject | undefined> => {
   const queryParam: QueryParams = {
     loId,
     include: DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -51,9 +39,7 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource =
-      parsedResponse?.learningObject?.instances[0]?.loResources[0]
-        ?.resources[0];
+    const resource = parsedResponse?.learningObject?.instances[0]?.loResources[0]?.resources[0];
     if (resource.contentType === OTHER) {
       return resource.location;
     }
@@ -77,23 +63,18 @@ const DISALLOWED_LO_TYPES: Record<string, Set<string>> = {
   [SNIPPET_TYPES.JOB_AID_NAME]: new Set([LO_TYPES.JOB_AID]),
 };
 
-export const canAddSnippet = (
-  snippetType: string,
-  training: PrimeLearningObject
-) => {
+export const canAddSnippet = (snippetType: string, training: PrimeLearningObject) => {
   const disallowedLoTypes = DISALLOWED_LO_TYPES[snippetType];
   return !(disallowedLoTypes && disallowedLoTypes.has(training.loType));
 };
 
-export const getInstanceSummary = async (
-  trainingInstance: PrimeLearningObjectInstance
-) => {
+export const getInstanceSummary = async (trainingInstance: PrimeLearningObjectInstance) => {
   return await APIServiceInstance.getTrainingInstanceSummary(
     trainingInstance.learningObject.id,
     trainingInstance.id
   )
-    .then((response) => response?.loInstanceSummary)
-    .catch((error) => console.log(error));
+    .then(response => response?.loInstanceSummary)
+    .catch(error => console.log(error));
 };
 
-export const defaultCartValues = { redirectionUrl:"", error: [""] };
+export const defaultCartValues = { redirectionUrl: "", error: [""] };

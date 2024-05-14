@@ -18,21 +18,10 @@ const PrimeNoteList: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
   launchPlayerHandler: Function;
-}> = (props) => {
-  const {
-    training,
-    trainingInstance,
-    notes,
-    updateNote,
-    deleteNote,
-    launchPlayerHandler,
-  } = props;
+}> = props => {
+  const { training, trainingInstance, notes, updateNote, deleteNote, launchPlayerHandler } = props;
 
   const lastNoteIndex = notes.length - 1;
 
@@ -50,9 +39,7 @@ const PrimeNoteList: React.FC<{
               deleteNote={deleteNote}
               launchPlayerHandler={launchPlayerHandler}
             ></PrimeNoteItem>
-            {index !== lastNoteIndex && (
-              <hr className={styles.notesItemSeparator} />
-            )}
+            {index !== lastNoteIndex && <hr className={styles.notesItemSeparator} />}
           </React.Fragment>
         ))}
       </div>

@@ -142,19 +142,14 @@ const PrimeInstanceItem = (props: any) => {
               })}
               {" : "}
             </span>
-            <span
-              className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true"
-            >
+            <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <User />
             </span>
             {instructorsName[0]}
             {instructorsName.length > 1 && (
               <>
                 <span>, </span>
-                <span style={{ textDecoration: "underline" }}>
-                  +{instructorsName.length - 1}
-                </span>
+                <span style={{ textDecoration: "underline" }}>+{instructorsName.length - 1}</span>
               </>
             )}
           </p>
@@ -183,9 +178,7 @@ const PrimeInstanceItem = (props: any) => {
                 </p>
               </>
             ) : (
-              <span className={styles.percent}>
-                {enrollment.progressPercent}%
-              </span>
+              <span className={styles.percent}>{enrollment.progressPercent}%</span>
             )}
           </div>
         )}
@@ -207,10 +200,7 @@ const PrimeInstanceItem = (props: any) => {
         <div className={styles.dateWrapper}>
           {startDateValue && (
             <p className={styles.startDate}>
-              <span
-                className={`${styles.mobileOnly} ${styles.icon}`}
-                aria-hidden="true"
-              >
+              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
                 <Calendar />
               </span>
               {startDateValue} {`(${startTimeValue})`}
@@ -224,10 +214,7 @@ const PrimeInstanceItem = (props: any) => {
         <div className={styles.completionDateWrapper}>
           {completionDateValue && (
             <p className={styles.completioDate}>
-              <span
-                className={`${styles.mobileOnly} ${styles.icon}`}
-                aria-hidden="true"
-              >
+              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
                 <Calendar />
               </span>
               {completionDateValue} {`(${completionTimeValue})`}
@@ -241,19 +228,14 @@ const PrimeInstanceItem = (props: any) => {
         <div className={styles.locationWrapper} title={otherLocations()}>
           {location.length > 0 && (
             <p className={styles.startDate}>
-              <span
-                className={`${styles.mobileOnly} ${styles.icon}`}
-                aria-hidden="true"
-              >
+              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
                 <Location />
               </span>
               {location[0]}
               {location.length > 1 && (
                 <>
                   <span>, </span>
-                  <span style={{ textDecoration: "underline" }}>
-                    +{location.length - 1} more
-                  </span>
+                  <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
                 </>
               )}
             </p>
@@ -265,10 +247,7 @@ const PrimeInstanceItem = (props: any) => {
       {price && (
         <div className={styles.priceWrapper}>
           <p className={styles.startDate}>
-            <span
-              className={`${styles.mobileOnly} ${styles.icon}`}
-              aria-hidden="true"
-            >
+            <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <Money />
             </span>
             {getFormattedPrice(price)}
@@ -278,10 +257,7 @@ const PrimeInstanceItem = (props: any) => {
 
       {/* View instance button */}
       <div className={styles.actionWrapper}>
-        <button
-          onClick={selectHandler}
-          className={`almButton secondary ${styles.button}`}
-        >
+        <button onClick={selectHandler} className={`almButton secondary ${styles.button}`}>
           {formatMessage({
             id: "alm.instance.view",
             defaultMessage: "View",
@@ -290,7 +266,7 @@ const PrimeInstanceItem = (props: any) => {
         {extension && (
           <a
             className={styles.extensionLabel}
-            onClick={(event) => extensionClickHandler(instanceId, event)}
+            onClick={event => extensionClickHandler(instanceId, event)}
           >
             {extensionLocalizedMetadata?.label}
           </a>

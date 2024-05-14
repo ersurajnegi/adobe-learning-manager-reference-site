@@ -22,10 +22,7 @@ import {
 import { parseESResponse } from "../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import AkamaiCustomHooksInstance from "./AkamaiCustomHooks";
-import {
-  default as ALMCustomHooksInstance,
-  DEFAULT_PAGE_LIMIT,
-} from "./ALMCustomHooks";
+import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from "./ALMCustomHooks";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { PrimeUserBadge } from "../models";
@@ -48,11 +45,7 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
-  async getTrainings(
-    filterState: CatalogFilterState,
-    sort: string,
-    searchText: string = ""
-  ) {
+  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string = "") {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText);
     }
@@ -64,8 +57,7 @@ class ESCustomHooks implements ICustomHooks {
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
       this.almConfig = getALMConfig();
-      this.primeCdnTrainingBaseEndpoint =
-        this.almConfig.primeCdnTrainingBaseEndpoint;
+      this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
       this.esBaseUrl = this.almConfig.esBaseUrl;
       this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
     }
@@ -91,12 +83,7 @@ class ESCustomHooks implements ICustomHooks {
     url: string
   ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.loadMoreTrainings(
-        filterState,
-        sort,
-        searchText,
-        url
-      );
+      return ALMCustomHooksInstance.loadMoreTrainings(filterState, sort, searchText, url);
     }
     const requestObject = getRequestObjectForESApi(
       filterState,
@@ -132,34 +119,18 @@ class ESCustomHooks implements ICustomHooks {
     return AkamaiCustomHooksInstance.getTraining(id, params);
   }
 
-  async getTrainingsForAuthor(
-    authorId: string,
-    authorType: string,
-    sort: string,
-    url?: string
-  ) {
+  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getTrainingsForAuthor(
-        authorId,
-        authorType,
-        sort,
-        url
-      );
+      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort, url);
     }
   }
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getTrainingInstanceSummary(
-        trainingId,
-        instanceId
-      );
+      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);
     }
     return null;
   }
-  async enrollToTraining(
-    params: QueryParams = {},
-    headers: Record<string, string> = {}
-  ) {
+  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     if (redirectToLoginAndAbort()) {
       return;
     }
@@ -218,9 +189,9 @@ class ESCustomHooks implements ICustomHooks {
       }));
       catalogList = updateFilterList(catalogList, queryParams, "catalogs");
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState["loTypes"].list = defaultFiltersState[
-        "loTypes"
-      ].list?.filter((item: any) => item.value !== JOBAID);
+      defaultFiltersState["loTypes"].list = defaultFiltersState["loTypes"].list?.filter(
+        (item: any) => item.value !== JOBAID
+      );
 
       return {
         ...defaultFiltersState,

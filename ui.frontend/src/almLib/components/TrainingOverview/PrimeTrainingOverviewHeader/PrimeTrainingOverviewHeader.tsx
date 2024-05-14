@@ -127,6 +127,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const avgRating = training?.rating?.averageRating;
+  const isAvgRatingAvailable = avgRating && avgRating != 0;
 
   useEffect(() => {
     document.addEventListener("click", handleClickOutside, true);
@@ -198,7 +199,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const displayAvgStarRating = () => {
-    if (showRating && avgRating !== 0) {
+    if (showRating && isAvgRatingAvailable) {
       return (
         <div className={styles.averageRatingCount}>
           <ALMStarRating avgRating={avgRating} ratingsCount={training?.rating?.ratingsCount} />
@@ -389,7 +390,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                   <div data-automationid="avgRating">{displayAvgStarRating()}</div>
                 )}
                 {displayAvgStarRating() && enrollmentCountButtonDisplay() && " | "}{" "}
-                <div data-automationid="enrollmentCount">{enrollmentCountButtonDisplay()}</div>
+                <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+                  {enrollmentCountButtonDisplay()}
+                </div>
               </div>
             )}
             <button className={styles.bookMark} onClick={toggle}>

@@ -829,7 +829,7 @@
   "alm.related.lo.skills": "|||SKILL|||: ",
   "alm.lo.recommended.for": "Recommended for",
   "alm.lo.products": "|||PRODUCT|||",
-  "alm.lo.roles": "|||ROLE||| (Level)",
+  "alm.lo.roles": "|||ROLE|||",
   "alm.keep.going": "Keep going!",
   "alm.start.learning": "Start learning!",
 
@@ -880,5 +880,6 @@
   "alm.list.view.aria": "List view",
   "alm.grid.view.aria": "Grid view",
   "alm.conflicting.sessions.message1": "This session will create a conflict in your schedule with your other enrollments:",
-  "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?"
+  "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?",
+  "alm.level": "(Level)"
 }

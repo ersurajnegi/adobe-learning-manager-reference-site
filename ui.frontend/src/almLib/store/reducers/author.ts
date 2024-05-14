@@ -1,7 +1,11 @@
 import { PrimeLearningObject } from "../../models";
 
 import { AnyAction, Reducer, combineReducers } from "redux";
-import { LOAD_TRAININGS, PAGINATE_TRAININGS, UPDATE_SORT } from "../actions/author/actionTypes";
+import {
+  LOAD_TRAININGS_AUTHOR,
+  PAGINATE_TRAININGS_AUTHOR,
+  UPDATE_SORT_AUTHOR,
+} from "../actions/author/actionTypes";
 export interface authorState {
   trainings: PrimeLearningObject[] | null;
   next: string;
@@ -13,9 +17,9 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
   action: AnyAction
 ) => {
   switch (action.type) {
-    case LOAD_TRAININGS:
+    case LOAD_TRAININGS_AUTHOR:
       return action.payload?.trainings || [];
-    case PAGINATE_TRAININGS:
+    case PAGINATE_TRAININGS_AUTHOR:
       return [...state!, ...action.payload?.trainings];
     default:
       return state || [];
@@ -39,7 +43,7 @@ const sort: Reducer<
   action: AnyAction
 ) => {
   switch (action.type) {
-    case UPDATE_SORT:
+    case UPDATE_SORT_AUTHOR:
       return action.payload;
     default:
       return state || "-date";
@@ -48,8 +52,8 @@ const sort: Reducer<
 
 const next: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
-    case LOAD_TRAININGS:
-    case PAGINATE_TRAININGS:
+    case LOAD_TRAININGS_AUTHOR:
+    case PAGINATE_TRAININGS_AUTHOR:
       return action.payload?.next || "";
     default:
       return state || "";

@@ -238,6 +238,9 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   word-break: keep-all;
 }
+.enrollmentHeader {
+  padding: 4px 6px;
+}
 
 .enrollmentLabel {
   color: var(--prime-color-black);

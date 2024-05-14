@@ -12,22 +12,19 @@ export enum EXTENSION_SCOPE_TYPE {
     SELECTED = 'SELECTED'
 }
 
-export function openExtensionInSameTab(
-    url: string,
-    params: any = {}
-) {
-    const appUrl = getExtensionAppUrl(url, params);
-    window.open(appUrl.href, '_self');
-    return;
+export function openLink(link: string, target: string) {
+  window.open(link, target);
+  return;
 }
 
-export function openExtensionInNewTab(
-    url: string,
-    params: any = {}
-) {
-    const appUrl = getExtensionAppUrl(url, params);
-    window.open(appUrl.href, '_blank');
-    return;
+export function openExtensionInSameTab(url: string, params: any = {}) {
+  const appUrl = getExtensionAppUrl(url, params);
+  return openLink(appUrl.href, "_top");
+}
+
+export function openExtensionInNewTab(url: string, params: any = {}) {
+  const appUrl = getExtensionAppUrl(url, params);
+  return openLink(appUrl.href, "_blank");
 }
 
 export function getExtensionAppUrl(url: string,

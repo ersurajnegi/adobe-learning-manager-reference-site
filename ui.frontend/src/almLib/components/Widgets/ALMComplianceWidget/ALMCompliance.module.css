@@ -244,6 +244,14 @@ governing permissions and limitations under the License.
   margin: 0;
 }
 
+/* For Firefox */
+@-moz-document url-prefix() {
+  .detailBody {
+    scrollbar-width: thin;
+    scrollbar-color: var(--prime-color-neutral-3) transparent;
+  }
+}
+
 .detailBody::-webkit-scrollbar,
 .detailBody:hover::-webkit-scrollbar {
   width: 5px;
@@ -259,7 +267,6 @@ governing permissions and limitations under the License.
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
-  background: var(--prime-color-neutral-3);
 }
 .loDetail {
   display: flex;
@@ -403,6 +410,30 @@ governing permissions and limitations under the License.
 }
 .smoothTransition {
   transition: transform 0.5s ease;
+}
+
+.complianceDropdown {
+  padding-top: 16px;
+  align-self: center;
+  width: fit-content;
+  height: fit-content;
+}
+
+.complianceDropdown > div > button {
+  width: 256px;
+  height: 24px;
+  background-color: var(--prime-color-neutral-3);
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.complianceDropdown > div > button:hover {
+  background-color: var(--prime-color-neutral-3);
+}
+
+.complianceDropdown > div > button > span {
+  font-size: var(--prime-font-size-12);
 }
 
 @media screen and (max-width: 450px) {

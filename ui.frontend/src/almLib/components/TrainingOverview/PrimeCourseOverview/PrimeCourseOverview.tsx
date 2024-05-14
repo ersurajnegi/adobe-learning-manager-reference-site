@@ -110,10 +110,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfLP;
   const showTestout = testOutResources?.length !== 0;
-  const showTabs = showTestout || showNotesTab;
-  const classNames = `${styles.tablist} ${
-    isPartOfLP ? "" : styles.tablistInsideParentLO
-  } ${showTabs ? "" : styles.hide}`;
+  const classNames = `${styles.tablist} ${isPartOfLP ? "" : styles.tablistInsideParentLO}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];

@@ -25,11 +25,13 @@ governing permissions and limitations under the License.
   text-align: justify;
   display: flex;
   align-items: center;
+  margin-left: -10px;
+  margin-top: -5px;
 }
 
 .moduleDescription svg {
   width: 30px;
-  height: 32px;
+  height: 24px;
   fill: var(--prime-progress-color);
 }
 

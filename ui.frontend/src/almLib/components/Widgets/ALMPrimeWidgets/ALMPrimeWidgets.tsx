@@ -26,6 +26,7 @@ import {
   generateWidgetsForLayout,
   ApplyWidgetOverrides,
   fixWidgetAttributes,
+  configureWidgetsForLayout,
 } from "../../../utils/widgets/utils";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
@@ -71,7 +72,7 @@ const ALMPrimeWidgets: React.FC<{
       const response = await getALMUser();
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
-      configureWidgets_lxpv();
+      configureWidgets_lxpv(response?.user?.account);
       getWindowObject().addEventListener(
         "resize",
         debounce(() => {
@@ -99,14 +100,18 @@ const ALMPrimeWidgets: React.FC<{
   const doForceLayout = () => {
     setDoRefresh(value => !value);
   };
-  const configureWidgets_lxpv = async () => {
+  const configureWidgets_lxpv = async (account: PrimeAccount | undefined) => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
     let pageSetting = dummyWidget?.attributes!.layoutConfig;
 
     const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
 
     let layoutWidgetConfig = layoutConfigObj["widgets"];
+    layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, account!);
+    layoutConfigObj["widgets"] = layoutWidgetConfig;
+
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
+
     if (config && config.length > 0) {
       layoutWidgetConfig = config;
     }

@@ -51,6 +51,7 @@ export const WIDGET_REF_MAP_NAME = {
   LEADERBOARD: "com.adobe.captivateprime.leaderboard",
   SOCIAL: "com.adobe.captivateprime.social",
   MYLEARNING: "com.adobe.captivateprime.lostrip.mylearning",
+  BROWSE_CATALOG: "com.adobe.captivateprime.lostrip.browsecatalog",
 };
 
 export function interpolateTemplateAndMap(
@@ -755,6 +756,24 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
     layoutConfig.widgets.push(widgetRow);
   });
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
+}
+export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccount | null) {
+  layoutConfig = layoutConfig.map((widgets: any[]) => {
+    return widgets.filter((widget: any) => {
+      if (!account?.gamificationEnabled && widget.widgetRef === WIDGET_REF_MAP_NAME.LEADERBOARD) {
+        return false;
+      }
+      if (!account?.enableSocialLearning && widget.widgetRef === WIDGET_REF_MAP_NAME.SOCIAL) {
+        return false;
+      }
+      if (!account?.catalogsVisible && widget.widgetRef === WIDGET_REF_MAP_NAME.BROWSE_CATALOG) {
+        return false;
+      }
+      return true;
+    });
+  });
+
+  return layoutConfig;
 }
 export function updateWidgetsForLayout(layoutConfig: any) {
   let { parentContainerWidth, isMobile, maxCardsPossiblePerRow } = getCurrentWindowWidth();

@@ -234,6 +234,7 @@ governing permissions and limitations under the License.
   justify-content: end;
   align-items: center;
   color: var(--prime-color-neutral-1);
+  cursor: pointer;
 }
 .ratingsContainer svg {
   fill: var(--prime-progress-color);
@@ -260,6 +261,7 @@ governing permissions and limitations under the License.
   font-weight: 500;
   line-height: 15.02px;
   color: var(--prime-color-black);
+  cursor: pointer;
 }
 .notRatedContainer svg {
   width: 12px;

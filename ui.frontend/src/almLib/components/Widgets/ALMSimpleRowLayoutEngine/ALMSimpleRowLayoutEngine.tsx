@@ -60,11 +60,9 @@ const ALMSimpleRowLayoutEngine: React.FC<{
           );
         case WidgetTypeNew.SOCIAL:
           return (
-            account.enableSocialLearning && (
-              <div className={styles.singleWidgetContainer}>
-                <ALMSocialLearning widget={widget} />
-              </div>
-            )
+            <div className={styles.singleWidgetContainer}>
+              <ALMSocialLearning widget={widget} />
+            </div>
           );
         case WidgetTypeNew.COMPLIANCE:
           return (

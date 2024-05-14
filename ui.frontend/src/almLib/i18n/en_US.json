@@ -829,7 +829,7 @@
   "alm.related.lo.skills": "|||SKILL|||: ",
   "alm.lo.recommended.for": "Recommended for",
   "alm.lo.products": "|||PRODUCT|||",
-  "alm.lo.roles": "|||ROLE||| (Level)",
+  "alm.lo.roles": "|||ROLE|||",
   "alm.keep.going": "Keep going!",
   "alm.start.learning": "Start learning!",
   "effectiveness.heading.course": "||COURSE|| ||EFFECTIVENESS||",
@@ -883,5 +883,6 @@
   "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?",
   "alm.title.effectiveness.rated.course": ":||COURSE|| ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.title.effectiveness.rated.learningProgram": "||LEARNING_PATH||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
-  "alm.title.effectiveness.rated.certification": "||CERTIFICATION||: ${loName} ||EFFECTIVENESS||: ${effectiveness}"
+  "alm.title.effectiveness.rated.certification": "||CERTIFICATION||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
+  "alm.level": "(Level)"
 }

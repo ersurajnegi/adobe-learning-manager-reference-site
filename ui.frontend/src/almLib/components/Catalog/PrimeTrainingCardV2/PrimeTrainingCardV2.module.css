@@ -518,12 +518,16 @@ governing permissions and limitations under the License.
   right: 0;
 }
 .errorIcon {
-  background: transparent;
+  background: var(--prime-color-white);
+  border: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: transparent;
 }
 .errorIcon svg {
   fill: var(--prime-error-color);
-  transform: scale(1.4);
+  transform: scale(1.2);
 }
 @-webkit-keyframes lo-card-spin {
   0% {

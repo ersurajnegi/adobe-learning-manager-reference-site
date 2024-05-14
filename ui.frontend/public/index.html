@@ -115,9 +115,6 @@
             ["com.adobe.captivateprime.compliance"]: {
               size: "medium",
             },
-            "com.adobe.captivateprime.lostrip.adminreco": {
-              enableAnnouncementRecoUGWLink: true,
-            },
           },
           layoutConfig: JSON.stringify({
             layoutMode: "row",
@@ -135,62 +132,49 @@
                   widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
                 },
               ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.calendar",
-              //     attributes: {
-              //       numCards: 1,
-              //     },
-              //   },
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.compliance",
-              //     attributes: {
-              //       numCards: 1,
-              //     },
-              //   },
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.leaderboard",
-              //   },
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.social",
-              //   },
-              // ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
-              //     attributes: {
-              //       view: "individual",
-              //       stripNum: 1,
-              //     },
-              //   },
-              // ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.lostrip.myinterest",
-              //     attributes: {
-              //       view: "individual",
-              //       stripNum: 2,
-              //     },
-              //   },
-              // ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
-              //   },
-              // ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.lostrip.trending",
-              //     attributes: {
-              //       numStrips: 2,
-              //     },
-              //   },
-              // ],
-              // [
-              //   {
-              //     widgetRef: "com.adobe.captivateprime.footer",
-              //   },
-              // ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.compliance",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.social",
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.leaderboard",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.recommendations",
+                  attributes: {
+                    view: "individual",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.footer",
+                },
+              ],
             ],
           }),
         },
@@ -258,7 +242,7 @@
       };
 
       const getAccessToken = () => {
-        return "bd1a4d9a557fee843733406450a5e163";
+        return "XXXXXX";
       };
       const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
 
@@ -520,7 +504,6 @@
       window.ALM.getCommerceToken = getCommerceToken;
       window.ALM.getALMUser = getALMUser;
       window.ALM.getAccountActiveFields = getAccountActiveFields;
-      window.ALM.navigateToSkillsPage = () => {};
       window.ALM.updateAccountActiveFieldsDetails =
         updateAccountActiveFieldsDetails;
       window.ALM.updateALMUser = updateALMUser;
@@ -540,9 +523,10 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
     <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
-    <div
+    <!-- <div
       class="catalog__container"
       data-show-filters="true"
+      data-test="1"
       data-show-search="true"
       data-catalogs="true"
       data-lo-types="true"
@@ -559,7 +543,7 @@
       data-roles="true"
       data-levels="true"
       data-price-range="true"
-    ></div>
+    ></div> -->
 
     <!-- <div class="badges__container"></div>
     <div class="author__container"></div> -->
@@ -578,7 +562,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <!-- <div class="prime-widgets__container"></div> -->
+    <div class="prime-widgets__container"></div>
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->

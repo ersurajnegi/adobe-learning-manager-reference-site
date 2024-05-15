@@ -26,6 +26,7 @@ import PrimeCheckbox from "./PrimeCheckBox";
 import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
 import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
+import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
 
 const START = "start";
 const END = "end";
@@ -56,6 +57,7 @@ const PrimeCatalogFilters = (props: any) => {
     updatePriceRangeFilter,
     account,
     resetFilterList,
+    areFiltersLoading,
   } = props;
 
   useEffect(() => {
@@ -194,6 +196,19 @@ const PrimeCatalogFilters = (props: any) => {
       }
     }
   };
+  if (areFiltersLoading) {
+    return (
+      <>
+        <div className={styles.primeFilterContainer}>
+          <div className={styles.filterHeader}>
+            <h3 className={styles.filtersLabel}>{GetTranslation("alm.catalog.filters")}</h3>
+            {showClearFiltersButton()}
+          </div>
+          {CATALOG_FILTERS_LOADER()}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <div className={styles.primeFilterContainer}>

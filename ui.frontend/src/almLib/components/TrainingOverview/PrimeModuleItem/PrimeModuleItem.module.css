@@ -27,6 +27,15 @@ governing permissions and limitations under the License.
   align-items: center;
 }
 
+.noSessionDetails {
+  margin-left: -10px;
+  margin-top: -5px;
+}
+
+.noSessionDetails svg {
+  height: 24px !important;
+}
+
 .moduleDescription svg {
   width: 30px;
   height: 32px;
@@ -460,12 +469,12 @@ a.details {
 .passStatus,
 .failStatus {
   display: flex;
-  margin-left: 5px;
   font-weight: 600;
   font-size: var(--prime-font-size-12);
 }
 
 .checklistFailInfo {
+  display: flex;
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
 }

@@ -110,6 +110,12 @@
   background: var(--prime-color-neutral-5);
   border: var(--prime-color-neutral-5);
   cursor: pointer;
+  border: 1.5px solid transparent;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .primeTrainingsCards {
   display: flex;
@@ -187,4 +193,10 @@
     max-width: var(--prime-container-max-width-mobile);
     padding: 0 20px;
   }
+}
+
+.selectedView {
+  border: 1.5px solid var(--prime-color-primary);
+  color: var(--prime-color-primary);
+  border-radius: 4px;
 }

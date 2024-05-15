@@ -147,6 +147,7 @@ class ALMCustomHooks implements ICustomHooks {
     const url = `${this.primeApiURL}search`;
     params["sort"] = "relevance";
     params["query"] = searchText;
+    params["matchType"] = "phrase_and_match";
     params = {
       ...params,
       ...(await getParamsForCatalogApi(filterState)),
@@ -331,7 +332,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.groups) {
+    if (catalogAttributes?.announcedGroups) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,

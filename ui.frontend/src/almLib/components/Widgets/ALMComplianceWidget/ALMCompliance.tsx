@@ -42,16 +42,9 @@ import {
   COMPLIANCE_OVERDUE_ICON,
   COMPLIANCE_UPCOMING_ICON,
 } from "../../../utils/inline_svg";
-import { GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
-import { CERTIFICATION, COURSE, JOBAID, LEARNING_PROGRAM } from "../../../utils/constants";
-import {
-  GetCertPageLink,
-  GetCourseInstancePreviewPageLink,
-  GetLPPageLink,
-  SendLinkEvent,
-} from "../../../utils/widgets/base/EventHandlingBase";
+import { getDonutDimensions, GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
-import { Divider } from "@adobe/react-spectrum";
+import { Divider, Item, Picker } from "@adobe/react-spectrum";
 import { getALMObject } from "../../../utils/global";
 
 export const COMPLIANCE_WIDGET_NAME = "compliance-widget";
@@ -60,7 +53,9 @@ const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW = 307;
 const ALMCompliance: React.FC<{
   widget: Widget;
   doRefresh: boolean;
-}> = ({ widget, doRefresh }) => {
+  isComplianceLabelEnabled: boolean;
+  complianceLabelDefaultValueId: string;
+}> = ({ widget, doRefresh, isComplianceLabelEnabled, complianceLabelDefaultValueId }) => {
   const {
     isEnrollmentsOverLimit,
     getDeadlineCategory,
@@ -68,16 +63,18 @@ const ALMCompliance: React.FC<{
     COMPLIANCE_VIEWS,
     COMPLIANCE_COLORS,
     allEnrollmentsData,
+    complianceLabelValueDetails,
     isLoading,
     getSelectedCategoryData,
     cpCatagorySelected,
     noOfCards,
     handleScroll,
-  } = useCompliance(widget, doRefresh);
+    handleComplianceLabelValueChange,
+    selectedComplianceValueId,
+    reloadDonutForNewCategory,
+  } = useCompliance(widget, doRefresh, isComplianceLabelEnabled, complianceLabelDefaultValueId);
 
   const { locale } = useIntl();
-  const fullDonutSvgPath =
-    "M 63 2 C 63 36.2417 35.2417 64 1 64 C -33.2417 64 -61 36.2417 -61 2 C -61 -32.2417 -33.2417 -60 1 -60 C 35.2417 -60 63 -32.2417 63 2 Z M -41.6127 2 C -41.6127 25.5343 -22.5343 44.613 1 44.613 C 24.5343 44.613 43.613 25.5343 43.613 2 C 43.613 -21.5343 24.5343 -40.6127 1 -40.6127 C -22.5343 -40.6127 -41.6127 -21.5343 -41.6127 2 Z";
   // Number of cards to be displayed
   // compliance widget support 2 views
 
@@ -503,28 +500,6 @@ const ALMCompliance: React.FC<{
     }, 100);
   }
 
-  function getLoViewRefLink(enrollment: PrimeLearningObjectInstanceEnrollment) {
-    const learningObject = enrollment.learningObject;
-    const loType = learningObject.loType;
-    const loId = learningObject.id;
-    switch (loType) {
-      case COURSE:
-        const instanceIdClicked = enrollment.loInstance.id.split("_")[1];
-        return `${GetCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`;
-        break;
-      case LEARNING_PROGRAM:
-        return `${GetLPPageLink()}?lpId=${loId}`;
-        break;
-      case CERTIFICATION:
-        return `${GetCertPageLink()}?certId=${loId}`;
-        break;
-      case JOBAID:
-        return null;
-      default:
-        return null;
-    }
-  }
-
   function loadMyLearningPage() {
     if (!widget?.attributes!.disableLinks) {
       getALMObject().navigateToMyLearningPage();
@@ -592,8 +567,9 @@ const ALMCompliance: React.FC<{
     const SLANTING_LINE_LENGTH = 8;
     const TEXT_Y_OFFSET = 3.5;
     const TEXT_X_OFFSET = 6;
-    const OUTER_RADIUS = 60; // Outer radius for the slice
-    const INNER_RADIUS = 42; // Inner radius for the slice
+    const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
+    const OUTER_RADIUS = donutDimensions.outerRadius; // Outer radius for the slice
+    const INNER_RADIUS = donutDimensions.innerRadius; // Inner radius for the slice
 
     data.forEach(slice => {
       if (slice.count === 0) {
@@ -614,7 +590,7 @@ const ALMCompliance: React.FC<{
 
       // Slice Drawing
       if (slice.count === total) {
-        pathData = fullDonutSvgPath;
+        pathData = donutDimensions.fullDonutSvgPath;
         midAngle = 90;
       } else {
         pathData += `M ${startOuter.x} ${startOuter.y}`;
@@ -732,20 +708,21 @@ const ALMCompliance: React.FC<{
   function renderComplianceDonut() {
     const complianceDataObject = Object.values(complianceData);
 
-    const emptyComplianceState = complianceDataObject.every(data => data.count == 0);
+    const emptyComplianceState = complianceDataObject.every(data => data.count === 0);
+    const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
 
     return (
       <svg
         focusable="false"
         id="by-due"
         width="280"
-        height="225"
+        height={donutDimensions.svgHeight}
         aria-label={GetTranslation("cpw.donut.aria.label", true)}
         data-automationid="compliance-donut"
       >
-        <g transform="translate(145,112.5)">
+        <g transform={`translate(145,${donutDimensions.transformY})`}>
           {emptyComplianceState ? (
-            <path className={styles.emptyDonut} d={fullDonutSvgPath}></path>
+            <path className={styles.emptyDonut} d={donutDimensions.fullDonutSvgPath}></path>
           ) : (
             complianceDataObject.map(data => {
               return data.count > 0 ? (
@@ -826,13 +803,35 @@ const ALMCompliance: React.FC<{
         : ""
     }`;
   }
+  const getComplianceDropdown = () => {
+    const dropdownOptions = [
+      <Item key="">{GetTranslation("cpw.all.compliance.enrollments")}</Item>,
+      ...complianceLabelValueDetails.values.map((value: any) => (
+        <Item key={value.id} data-automationid={value.id}>
+          {value.name}
+        </Item>
+      )),
+    ];
+
+    return (
+      <Picker
+        UNSAFE_className={styles.complianceDropdown}
+        aria-label={GetTranslation("cpw.compliance.label.select.aria.label")}
+        data-automationid="compliance-dropdown-select"
+        onSelectionChange={(key: any) => handleComplianceLabelValueChange(key)}
+        selectedKey={selectedComplianceValueId.current}
+      >
+        {dropdownOptions}
+      </Picker>
+    );
+  };
 
   function renderComplianceView(containerWidth: number) {
     const complianceDataArray = Object.values(complianceData);
     const hasPathData =
       complianceDataArray.filter(slice => slice.donutStyles.pathData === "").length === 0;
 
-    if (!hasPathData) {
+    if (!hasPathData || reloadDonutForNewCategory.current) {
       addDonutSvgPath();
     }
 
@@ -855,9 +854,10 @@ const ALMCompliance: React.FC<{
         style={{ width: `${containerWidth}px`, height: `${CARD_HEIGHT}px` }}
         data-automationid="compliance-donut-container"
       >
-        {isEnrollmentsOverLimit == "" ? (
+        {isComplianceLabelEnabled && getComplianceDropdown()}
+        {isEnrollmentsOverLimit === "" ? (
           ""
-        ) : isEnrollmentsOverLimit == "true" ? (
+        ) : isEnrollmentsOverLimit === "true" ? (
           renderMoreEnrollmentsState()
         ) : (
           <>

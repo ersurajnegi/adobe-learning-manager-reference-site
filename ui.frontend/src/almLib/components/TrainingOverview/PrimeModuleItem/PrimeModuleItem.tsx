@@ -28,10 +28,12 @@ import {
   PrimeResource,
 } from "../../../models/PrimeModels";
 import {
+  ACTIVITY,
   APPROVED,
   CHANGE,
   CHECKLIST,
   CLASSROOM,
+  COMPLETED,
   ELEARNING,
   FAILED,
   PASSED,
@@ -128,6 +130,9 @@ const PrimeModuleItem: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
+  updatePlayerLoState: Function;
+  childLpOrCertId?: string;
+  isRootLoCompleted: boolean;
 }> = props => {
   const {
     training,
@@ -143,6 +148,9 @@ const PrimeModuleItem: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
+    updatePlayerLoState,
+    childLpOrCertId = "",
+    isRootLoCompleted,
   } = props;
   const { formatMessage, locale } = useIntl();
 
@@ -269,9 +277,13 @@ const PrimeModuleItem: React.FC<{
     }
   }, [loResource]);
 
-  const durationText = convertSecondsToHourAndMinsText(
-    resource.authorDesiredDuration || resource.desiredDuration || 0
-  );
+  const getDurationText = () => {
+    const duration = resource.authorDesiredDuration || resource.desiredDuration || 0;
+    if (loResource.resourceType === ACTIVITY && duration === 0) {
+      return ``;
+    }
+    return convertSecondsToHourAndMinsText(duration);
+  };
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
 
@@ -292,7 +304,7 @@ const PrimeModuleItem: React.FC<{
     loResource,
     isClassroomOrVC,
     hasSessionDetails,
-    durationText,
+    getDurationText,
     isVC,
     isEnrolled,
     formatMessage,
@@ -361,6 +373,16 @@ const PrimeModuleItem: React.FC<{
       const isResetReattemptRequired = reattemptButtonClicked
         ? isResetRequired
         : !loResource.learnerAttemptInfo && !infiniteAttempts;
+
+      if (isPartOfLP) {
+        // Update root training player state -> sending last playing child lp and course
+        updatePlayerLoState({
+          body: {
+            lastPlayingChildLp: childLpOrCertId.split(":")[1],
+            lastPlayingCourse: training.id.split(":")[1],
+          },
+        });
+      }
 
       launchPlayerHandler({
         id: training.id,
@@ -705,7 +727,8 @@ const PrimeModuleItem: React.FC<{
   const isLastPlayedModule =
     enrollment &&
     (loResource.id === lastPlayingLoResourceId ||
-      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]);
+      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]) &&
+    ((!isPartOfLP && enrollment.state !== COMPLETED) || (isPartOfLP && !isRootLoCompleted));
 
   // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
   let attemptsLeft =
@@ -1073,18 +1096,18 @@ const PrimeModuleItem: React.FC<{
                     {showChecklistStatus()}
                   </span>
                 )}
+                {showChecklistFailInfo() && (
+                  <span
+                    className={styles.checklistFailInfo}
+                    data-automationid={`${name}-checklist-fail-info`}
+                  >
+                    {getSeparatorDot()}
+                    {GetTranslation("alm.overview.checklistFailInfo", true)}
+                  </span>
+                )}
               </span>
-              <span data-automationid={`${name}-duration`}>{durationText}</span>
+              <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
-            {showChecklistFailInfo() && (
-              <div
-                className={styles.checklistFailInfo}
-                data-automationid={`${name}-checklist-fail-info`}
-              >
-                {getSeparatorDot()}
-                {GetTranslation("alm.overview.checklistFailInfo", true)}
-              </div>
-            )}
           </div>
         </div>
         <div
@@ -1116,7 +1139,7 @@ const getDescriptionTemplate = (
   }
   if (isClassroomOrVC && !hasSessionDetails) {
     return (
-      <div className={styles.moduleDescription}>
+      <div className={`${styles.noSessionDetails} ${styles.moduleDescription}`}>
         {ERROR_ICON_SVG()}
         {formatMessage({
           id: "alm.module.session.detail",
@@ -1147,7 +1170,7 @@ const getSessionsTemplate = (
   loResource: PrimeLearningObjectResource,
   isClassroomOrVC: boolean,
   hasSessionDetails: boolean,
-  durationText: string,
+  getDurationText: Function,
   isVC: boolean = false,
   isEnrolled: boolean,
   formatMessage: Function,
@@ -1211,7 +1234,7 @@ const getSessionsTemplate = (
           >
             {GetTranslation("alm.overview.total.duration")}
           </span>
-          <span data-automationid={`${moduleName}-duration`}>{durationText}</span>
+          <span data-automationid={`${moduleName}-duration`}>{getDurationText()}</span>
         </div>
       </div>
       {showSeatLimit && (

@@ -153,7 +153,6 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-nc4);
   border-color: var(--prime-color-primary) !important;
   width: 100%;
-  font-family: "source-sans-pro";
 }
 .instanceName {
   color: var(--prime-color-nc3);
@@ -170,7 +169,6 @@ governing permissions and limitations under the License.
   color: var(--prime-color-nc5);
   overflow: hidden;
   padding-bottom: 5px;
-  font-family: "source-sans-pro";
 }
 .skillText {
   word-break: break-word;
@@ -373,13 +371,11 @@ governing permissions and limitations under the License.
 }
 
 .altLang {
-  font-family: "source-sans-pro";
   padding-top: 10px;
   color: var(--prime-color-nc3);
 }
 .skillsText {
   color: var(--prime-color-nc3);
-  font-family: "source-sans-pro";
 }
 .bookMark {
   border: 0.1rem solid var(--prime-color-primary);
@@ -392,7 +388,6 @@ governing permissions and limitations under the License.
   min-height: 30px;
   color: var(--prime-color-black) !important;
   cursor: pointer;
-  font-family: "source-sans-pro";
   display: flex;
   justify-content: center;
 }

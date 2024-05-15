@@ -234,6 +234,7 @@ governing permissions and limitations under the License.
   justify-content: end;
   align-items: center;
   color: var(--prime-color-neutral-1);
+  cursor: pointer;
 }
 .ratingsContainer svg {
   fill: var(--prime-progress-color);
@@ -260,6 +261,7 @@ governing permissions and limitations under the License.
   font-weight: 500;
   line-height: 15.02px;
   color: var(--prime-color-black);
+  cursor: pointer;
 }
 .notRatedContainer svg {
   width: 12px;
@@ -518,12 +520,16 @@ governing permissions and limitations under the License.
   right: 0;
 }
 .errorIcon {
-  background: transparent;
+  background: var(--prime-color-white);
+  border: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: transparent;
 }
 .errorIcon svg {
   fill: var(--prime-error-color);
-  transform: scale(1.4);
+  transform: scale(1.2);
 }
 @-webkit-keyframes lo-card-spin {
   0% {

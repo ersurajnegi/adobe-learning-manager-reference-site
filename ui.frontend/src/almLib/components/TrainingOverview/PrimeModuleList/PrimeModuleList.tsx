@@ -40,6 +40,9 @@ const PrimeModuleList: React.FC<{
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
   isLocked: boolean;
+  updatePlayerLoState: Function;
+  childLpOrCertId: string;
+  isRootLoCompleted: boolean;
 }> = props => {
   const {
     loResources,
@@ -56,6 +59,9 @@ const PrimeModuleList: React.FC<{
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     isLocked,
+    updatePlayerLoState,
+    childLpOrCertId,
+    isRootLoCompleted,
   } = props;
 
   const isModuleLocked = (
@@ -159,6 +165,9 @@ const PrimeModuleList: React.FC<{
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+            updatePlayerLoState={updatePlayerLoState}
+            childLpOrCertId={childLpOrCertId}
+            isRootLoCompleted={isRootLoCompleted}
           ></PrimeModuleItem>
           <hr className={styles.loResourceSeparator} />
         </div>

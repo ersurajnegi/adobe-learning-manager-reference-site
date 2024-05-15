@@ -38,6 +38,7 @@ import {
 import {
   formatMap,
   GetTranslation,
+  GetTranslationsReplaced,
   ReplaceAccountTerminology,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCardV2.module.css";
@@ -308,8 +309,21 @@ const PrimeTrainingCardV2: React.FC<{
     if (effectivenessIndex === 0) {
       return getNotRatedTemplate(true);
     }
+    const label = GetTranslationsReplaced(
+      `alm.title.effectiveness.rated.${training.loType}`,
+      {
+        loName: name,
+        effectiveness: effectivenessIndex,
+      },
+      true
+    );
     return (
-      <div className={styles.ratingsContainer}>
+      <div
+        className={styles.ratingsContainer}
+        onClick={toggleEffectivenessDialog}
+        aria-label={label}
+        title={label}
+      >
         <span className={styles.rating}>{effectivenessIndex}</span>
       </div>
     );
@@ -317,7 +331,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const getRatingsTemplate = () => {
     const rating = training.rating;
-    if (!rating || rating.ratingsCount == 0) {
+    if (!rating || rating.ratingsCount === 0) {
       return getNotRatedTemplate();
     }
     const { ratingsCount, averageRating: avgRating } = rating;

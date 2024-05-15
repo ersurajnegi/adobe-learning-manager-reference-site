@@ -24,16 +24,16 @@ governing permissions and limitations under the License.
   letter-spacing: 0px;
   color: var(--prime-color-black);
   margin: 0;
-  font-family: "source-sans-pro" !important;
 }
 .searchContainer {
   width: 265px;
 }
 .filtersAndListConatiner {
   display: flex;
+  justify-content: space-between;
 }
 .filtersContainer {
-  width: 256px;
+  width: 240px;
 }
 .listContainer {
   width: calc(100% - 256px);

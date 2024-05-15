@@ -54,6 +54,7 @@ import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
+import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -386,9 +387,11 @@ export const useTrainingPage = (
   const getPlayerLoState = async ({
     loId,
     loInstanceId,
+    loType,
   }: {
     loId: string;
     loInstanceId: string;
+    loType: string;
   }) => {
     try {
       const userResponse = await getALMUser();
@@ -400,8 +403,39 @@ export const useTrainingPage = (
 
       if (typeof response === "string") {
         const parsedResponse = JSON.parse(response);
-        setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
+        if (loType === COURSE) {
+          setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
+        } else if (parsedResponse.lastPlayingCourse) {
+          const lastPlayingCourseId = `course:${parsedResponse.lastPlayingCourse}`;
+          const loInstanceId = findPrimaryEnrolledInstance(training, lastPlayingCourseId);
+          if (loInstanceId) {
+            getPlayerLoState({
+              loId: lastPlayingCourseId,
+              loInstanceId: loInstanceId,
+              loType: COURSE,
+            });
+          }
+        }
       }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const updatePlayerLoState = async ({ body }: { body: any }) => {
+    try {
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const loId = trainingId;
+      const loInstanceId =
+        instanceId || trainingInstance.id || training?.enrollment?.loInstance?.id;
+
+      await RestAdapter.ajax({
+        url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: { ...headers, "content-type": "application/json" },
+      });
     } catch (e) {
       console.log(e);
     }
@@ -412,11 +446,20 @@ export const useTrainingPage = (
       getPlayerLoState({
         loId: trainingId,
         loInstanceId: instanceId || trainingInstance.id,
+        loType: training?.loType,
       });
 
       if (trainingInstance.enrollment.state === WAITING) {
         getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });
       }
+    } else if (training && training.loType !== COURSE && training.enrollment) {
+      // For LP and Certification, we don't get enrollment inside instance, check from public api
+      // Checking primary enrollment for LP and Certification
+      getPlayerLoState({
+        loId: trainingId,
+        loInstanceId: training.enrollment.loInstance.id,
+        loType: training?.loType,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
@@ -876,6 +919,7 @@ export const useTrainingPage = (
     setSelectedLoList,
     selectedLoList,
     setCourseInstanceMapping,
+    updatePlayerLoState,
   };
   //date create, published, duration
 };

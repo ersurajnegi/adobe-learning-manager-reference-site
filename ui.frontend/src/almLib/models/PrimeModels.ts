@@ -13,6 +13,7 @@ export interface PrimeAccount {
   id: string;
   _transient: any;
   catalogsVisible: boolean;
+  complianceLabelDefaultValueId: string;
   customDomain: string;
   dateCreated: string;
   disabledApps: Set<string>;
@@ -42,6 +43,7 @@ export interface PrimeAccount {
   name: string;
   pageSetting: string;
   recommendationAccountType: string;
+  showComplianceLabel: boolean;
   showEffectiveness: boolean;
   showRating: boolean;
   socialPostApprovalType: string;

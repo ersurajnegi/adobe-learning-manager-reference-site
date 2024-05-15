@@ -172,6 +172,7 @@ const PrimeCatalogContainer = (props: any) => {
           updatePriceRangeFilter={updatePriceRangeFilter}
           account={account}
           resetFilterList={resetFilterList}
+          areFiltersLoading={areFiltersLoading}
         ></PrimeCatalogFilters>
       </div>
     ) : (

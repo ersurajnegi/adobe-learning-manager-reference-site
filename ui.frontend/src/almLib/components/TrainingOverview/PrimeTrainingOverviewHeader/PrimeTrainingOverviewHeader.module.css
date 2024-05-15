@@ -98,7 +98,6 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   cursor: pointer;
   padding: 0 10px;
-  font-family: "source-sans-pro";
 }
 
 .boxButton {

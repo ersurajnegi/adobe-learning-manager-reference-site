@@ -55,6 +55,9 @@ const PrimeCourseOverview: React.FC<{
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
+  updatePlayerLoState: Function;
+  childLpOrCertId?: string;
+  isRootLoCompleted: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -77,6 +80,9 @@ const PrimeCourseOverview: React.FC<{
     timeBetweenAttemptEnabled,
     parentHasEnforcedPrerequisites,
     isTrainingLocked,
+    updatePlayerLoState,
+    childLpOrCertId = "",
+    isRootLoCompleted,
   } = props;
 
   const { locale } = useIntl();
@@ -110,7 +116,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfLP;
   const showTestout = testOutResources?.length !== 0;
-  const showTabs = showTestout || showNotesTab;
+  const showTabs = (isPartOfLP && (showTestout || showNotesTab)) || !isPartOfLP;
   const classNames = `${styles.tablist} ${
     isPartOfLP ? "" : styles.tablistInsideParentLO
   } ${showTabs ? "" : styles.hide}`;
@@ -187,6 +193,13 @@ const PrimeCourseOverview: React.FC<{
     sendNotesOnMail(training.id, trainingInstance.id);
   };
 
+  const getTotalDuration = (duration: number) => {
+    if (!duration) {
+      return ``;
+    }
+    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+  };
+
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -212,11 +225,7 @@ const PrimeCourseOverview: React.FC<{
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.prework", true)}
                   </div>
-                  {showDuration && (
-                    <div className={styles.time}>
-                      {convertSecondsToHourAndMinsText(preWorkDuration)}
-                    </div>
-                  )}
+                  {showDuration && getTotalDuration(preWorkDuration)}
                 </header>
               </div>
               <hr className={styles.panelSeperator} />
@@ -234,6 +243,9 @@ const PrimeCourseOverview: React.FC<{
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 isLocked={isTrainingLocked}
+                updatePlayerLoState={updatePlayerLoState}
+                childLpOrCertId={childLpOrCertId}
+                isRootLoCompleted={isRootLoCompleted}
               ></PrimeModuleList>
             </>
           )}
@@ -245,9 +257,7 @@ const PrimeCourseOverview: React.FC<{
                   <div className={styles.loResourceType}>
                     {GetTranslation("alm.text.coreContent", true)}
                   </div>
-                  <div className={styles.time}>
-                    {convertSecondsToHourAndMinsText(contentModuleDuration)}
-                  </div>
+                  {getTotalDuration(contentModuleDuration)}
                 </header>
               </div>
               <hr className={styles.panelSeperator} />
@@ -268,6 +278,9 @@ const PrimeCourseOverview: React.FC<{
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             isLocked={isTrainingLocked}
+            updatePlayerLoState={updatePlayerLoState}
+            childLpOrCertId={childLpOrCertId}
+            isRootLoCompleted={isRootLoCompleted}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -285,6 +298,9 @@ const PrimeCourseOverview: React.FC<{
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               isLocked={isTrainingLocked}
+              updatePlayerLoState={updatePlayerLoState}
+              childLpOrCertId={childLpOrCertId}
+              isRootLoCompleted={isRootLoCompleted}
             ></PrimeModuleList>
           </Item>
         )}

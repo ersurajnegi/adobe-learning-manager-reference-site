@@ -2,9 +2,9 @@
  *
  * Please Do not use this Component.
  */
-import { Item, Picker, Provider, lightTheme } from "@adobe/react-spectrum";
+import { Provider, lightTheme } from "@adobe/react-spectrum";
 import styles from "./PrimeAuthorPage.module.css";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   TILE_VIEW,
   LIST_VIEW,
@@ -14,16 +14,10 @@ import {
   INTERNAL_STR,
   EXTERNAL_STR,
 } from "../../utils/constants";
-import {
-  ACTIVE_GRID_VIEW,
-  GRID_VIEW_ICON,
-  ACTIVE_LIST_VIEW,
-  LIST_VIEW_ICON,
-  DEFAULT_USER_SVG,
-} from "../../utils/inline_svg";
+import { DEFAULT_USER_SVG } from "../../utils/inline_svg";
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
-import { useAccount, useProfile, useLoadMore } from "../../hooks";
+import { useAccount, useLoadMore } from "../../hooks";
 import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
@@ -44,6 +38,8 @@ import {
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+import ViewList from "@spectrum-icons/workflow/ViewList";
+import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -97,33 +93,8 @@ const PrimeAuthorPage = (props: any) => {
   const handleOptionSelected = (selectedOption: string) => {
     fetchTrainings(selectedOption);
   };
-  const ToggleView = () => {
-    return (
-      <>
-        {isListView() ? (
-          <>
-            <button
-              className={styles.viewButton}
-              onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-            >
-              {GRID_VIEW_ICON()}
-            </button>
-            {ACTIVE_LIST_VIEW()}
-          </>
-        ) : (
-          <>
-            {ACTIVE_GRID_VIEW()}
-            <button
-              className={styles.viewButton}
-              onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-            >
-              {LIST_VIEW_ICON()}
-            </button>
-          </>
-        )}
-      </>
-    );
-  };
+  const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
+  const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
 
   const listHtml = trainings?.length ? (
     <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
@@ -229,7 +200,29 @@ const PrimeAuthorPage = (props: any) => {
                 />
               </div>
               <div className={styles.toggle}>
-                <ToggleView />
+                <button
+                  className={`${styles.viewButton} ${
+                    view === TILE_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                  title={gridButtonTitle}
+                  aria-label={gridButtonTitle}
+                  data-automationid="trainingsTileView"
+                >
+                  <ClassicGridView />
+                </button>
+
+                <button
+                  className={`${styles.viewButton} ${
+                    view === LIST_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                  title={listButtonTitle}
+                  aria-label={listButtonTitle}
+                  data-automationid="trainingsListView"
+                >
+                  <ViewList />
+                </button>
               </div>
             </div>
           </div>

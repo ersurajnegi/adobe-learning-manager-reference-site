@@ -203,9 +203,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       return (
         <div className={styles.averageRatingCount}>
           <ALMStarRating avgRating={avgRating} ratingsCount={training?.rating?.ratingsCount} />
-          <p>
-            ({training?.rating?.ratingsCount} {GetTranslation("alm.text.ratings")})
-          </p>
+          <div className={styles.ratingContainer}>
+            ({training?.rating?.ratingsCount}
+            <div className={styles.ratingsText}>{GetTranslation("alm.text.ratings")}</div>)
+          </div>
         </div>
       );
     }

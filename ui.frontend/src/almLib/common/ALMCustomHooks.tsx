@@ -118,6 +118,10 @@ class ALMCustomHooks implements ICustomHooks {
       response = await RestAdapter.post({
         url,
         method: "POST",
+        body: JSON.stringify(requestBody),
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
       });
     } else {
       response = await this.handleNonSearchRequest(params, requestBody);

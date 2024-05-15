@@ -1178,26 +1178,28 @@ const PrimeTrainingPageMetaData: React.FC<{
     isPendingApproval;
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const isCertification = loType === CERTIFICATION;
+  const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
+  const showUnenrollmentDeadlineData =
+    unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll;
 
-  const enrollmentDeadlineContainer =
-    enrollmentDeadline && showEnrollmentDeadline ? (
-      <>
-        <div
-          className={styles.bodyHeader}
-          data-automationid={GetTranslation("alm.overview.enrollment.deadline")}
-        >
-          {GetTranslation(`alm.overview.enrollment.deadline`)}
-        </div>
-        <div
-          className={styles.bodyText}
-          data-automationid={modifyTime(trainingInstance.enrollmentDeadline, locale)}
-        >
-          {modifyTime(trainingInstance.enrollmentDeadline, locale)}
-        </div>
-      </>
-    ) : (
-      ""
-    );
+  const enrollmentDeadlineContainer = showEnrollmentDeadlineData ? (
+    <>
+      <div
+        className={styles.bodyHeader}
+        data-automationid={GetTranslation("alm.overview.enrollment.deadline")}
+      >
+        {GetTranslation(`alm.overview.enrollment.deadline`)}
+      </div>
+      <div
+        className={styles.bodyText}
+        data-automationid={modifyTime(trainingInstance.enrollmentDeadline, locale)}
+      >
+        {modifyTime(trainingInstance.enrollmentDeadline, locale)}
+      </div>
+    </>
+  ) : (
+    ""
+  );
 
   const completionDeadlineData = useMemo(() => {
     if (!isCertification) {
@@ -1226,22 +1228,21 @@ const PrimeTrainingPageMetaData: React.FC<{
     ""
   );
 
-  const unenrollmentDeadlineContainer =
-    unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll ? (
-      <>
-        <div className={styles.bodyHeader} data-automationid="unenrollment-deadline">
-          {formatMessage({
-            id: "alm.overview.unenrollment.deadline",
-            defaultMessage: "Unenrollment - ",
-          })}
-        </div>
-        <div className={styles.bodyText}>
-          {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
-        </div>
-      </>
-    ) : (
-      ""
-    );
+  const unenrollmentDeadlineContainer = showUnenrollmentDeadlineData ? (
+    <>
+      <div className={styles.bodyHeader} data-automationid="unenrollment-deadline">
+        {formatMessage({
+          id: "alm.overview.unenrollment.deadline",
+          defaultMessage: "Unenrollment - ",
+        })}
+      </div>
+      <div className={styles.bodyText}>
+        {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
+      </div>
+    </>
+  ) : (
+    ""
+  );
 
   useEffect(() => {
     const computeIsSynced = async () => {
@@ -2299,7 +2300,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showAlternateLanguages()}
         {/*Deadline container */}
 
-        {(enrollmentDeadline || completionDeadline || unenrollmentDeadline) && (
+        {(showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer} data-automationid="deadlines">
               {CALENDAR_ICON()}

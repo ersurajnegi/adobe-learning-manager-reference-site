@@ -241,7 +241,15 @@ governing permissions and limitations under the License.
   padding: 4px 6px;
   font-weight: var(--prime-font-weight-700);
 }
-
+.ratingsText {
+  font-weight: var(--prime-font-weight-400);
+  padding: 2px;
+}
+.ratingContainer {
+  display: inline-flex;
+  color: var(--prime-color-black);
+  align-items: center;
+}
 .enrollmentLabel {
   color: var(--prime-color-black);
   padding: 4px;

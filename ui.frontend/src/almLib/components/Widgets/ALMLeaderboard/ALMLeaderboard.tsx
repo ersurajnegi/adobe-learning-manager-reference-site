@@ -173,7 +173,7 @@ const ALMLeaderboard = (props: any) => {
         <div
           className={styles.leaderboardProgressPercent}
           style={{
-            width: `${level.progressPercent > 2 ? level.progressPercent : 2}%`,
+            width: `${level.progressPercent}%`,
             borderRadius: "8px",
           }}
         ></div>

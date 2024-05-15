@@ -143,6 +143,7 @@ class ALMCustomHooks implements ICustomHooks {
     const url = `${this.primeApiURL}search`;
     params["sort"] = "relevance";
     params["query"] = searchText;
+    params["matchType"] = "phrase_and_match";
     params = {
       ...params,
       ...(await getParamsForCatalogApi(filterState)),

@@ -294,23 +294,28 @@ const ALMLeaderboard = (props: any) => {
             data-automationid="ALMCompetitorsTable"
           >
             <tbody>
-              {users?.map((user, index) => (
-                <tr key={index} style={currUser?.id === user.id ? { fontWeight: 700 } : {}}>
-                  <td aria-label={user.name} data-automationid={`ALMUserName${user.name}`}>
-                    {user.name}
-                    {currUser?.id === user.id ? ` (${GetTranslation("lb.you")})` : ""}
-                  </td>
-                  <td
-                    aria-label={`${GetTranslationsReplaced("lb.points", {
-                      x: user.pointsEarned,
-                    })},`}
-                    className={styles.competitorsPoints}
-                    data-automationid={`ALMUserPoints${user.name}`}
-                  >
-                    {user.pointsEarned}
-                  </td>
-                </tr>
-              ))}
+              {users?.map((user, index) => {
+                const userName = user.name;
+                const isCurrentUser = currUser?.id === user.id;
+                const userPoints = user.pointsEarned;
+                return (
+                  <tr key={index} className={isCurrentUser ? `${styles.boldText}` : ""}>
+                    <td aria-label={userName} data-automationid={`ALMUserName${userName}`}>
+                      {userName}
+                      {isCurrentUser ? ` (${GetTranslation("lb.you")})` : ""}
+                    </td>
+                    <td
+                      aria-label={`${GetTranslationsReplaced("lb.points", {
+                        x: userPoints,
+                      })},`}
+                      className={styles.competitorsPoints}
+                      data-automationid={`ALMUserPoints${userName}`}
+                    >
+                      {userPoints}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (

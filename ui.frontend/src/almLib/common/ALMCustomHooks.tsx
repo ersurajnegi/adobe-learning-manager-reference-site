@@ -31,11 +31,7 @@ import {
   ROLE,
   COURSE,
 } from "../utils/constants";
-import {
-  getDefaultFiltersState,
-  setFiltersForCatalogAndMyLearning,
-  updateFilterList,
-} from "../utils/filters";
+import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
   getALMAttribute,
   getALMConfig,

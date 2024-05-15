@@ -54,6 +54,7 @@ import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
+import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -420,29 +421,6 @@ export const useTrainingPage = (
       console.log(e);
     }
   };
-
-  function findPrimaryEnrolledInstance(
-    training: PrimeLearningObject,
-    childCourseId: string
-  ): string | undefined {
-    if (!training.subLOs) {
-      return "";
-    }
-
-    for (const subLo of training.subLOs) {
-      const isCourse = subLo.loType === COURSE;
-      if (isCourse && subLo.id === childCourseId) {
-        return subLo.enrollment.loInstance.id;
-      } else if (!isCourse) {
-        const instanceId = findPrimaryEnrolledInstance(subLo, childCourseId);
-        if (instanceId) {
-          return instanceId;
-        }
-      }
-    }
-
-    return "";
-  }
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {

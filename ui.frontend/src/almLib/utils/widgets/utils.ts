@@ -758,22 +758,19 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
 }
 export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccount | null) {
-  layoutConfig = layoutConfig.map((widgets: any[]) => {
+  type AccountKeys = keyof PrimeAccount;
+  const widgetRefToAccountPropMap: Record<string, AccountKeys> = {
+    [WIDGET_REF_MAP_NAME.LEADERBOARD]: "gamificationEnabled",
+    [WIDGET_REF_MAP_NAME.SOCIAL]: "enableSocialLearning",
+    [WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: "catalogsVisible",
+  };
+
+  return layoutConfig.map((widgets: any[]) => {
     return widgets.filter((widget: any) => {
-      if (!account?.gamificationEnabled && widget.widgetRef === WIDGET_REF_MAP_NAME.LEADERBOARD) {
-        return false;
-      }
-      if (!account?.enableSocialLearning && widget.widgetRef === WIDGET_REF_MAP_NAME.SOCIAL) {
-        return false;
-      }
-      if (!account?.catalogsVisible && widget.widgetRef === WIDGET_REF_MAP_NAME.BROWSE_CATALOG) {
-        return false;
-      }
-      return true;
+      const accountFeatureFlag = widgetRefToAccountPropMap[widget.widgetRef];
+      return accountFeatureFlag ? account?.[accountFeatureFlag] : true;
     });
   });
-
-  return layoutConfig;
 }
 export function updateWidgetsForLayout(layoutConfig: any) {
   let { parentContainerWidth, isMobile, maxCardsPossiblePerRow } = getCurrentWindowWidth();

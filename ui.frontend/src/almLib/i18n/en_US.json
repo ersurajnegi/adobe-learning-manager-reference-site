@@ -835,7 +835,7 @@
   "alm.lo.roles": "|||ROLE|||",
   "alm.keep.going": "Keep going!",
   "alm.start.learning": "Start learning!",
-
+  "effectiveness.heading.course": "||COURSE|| ||EFFECTIVENESS||",
   "effectiveness.heading.learningProgram": "||LEARNING_PATH|| ||EFFECTIVENESS||",
   "effectiveness.missing.expl.course": "||EFFECTIVENESS|| of this ||COURSE|| has not yet been calculated due to lack of feedback from |||LEARNER||| or their managers.",
   "effectiveness.missing.expl.learningProgram": "||EFFECTIVENESS|| of this ||LEARNING_PATH|| has not yet been calculated due to lack of feedback from |||LEARNER||| or their managers.",
@@ -884,5 +884,7 @@
   "alm.grid.view.aria": "Grid view",
   "alm.conflicting.sessions.message1": "This session will create a conflict in your schedule with your other enrollments:",
   "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?",
+  "alm.title.effectiveness.rated.course": "||COURSE||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
+  "alm.title.effectiveness.rated.learningProgram": "||LEARNING_PATH||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.level": "(Level)"
 }

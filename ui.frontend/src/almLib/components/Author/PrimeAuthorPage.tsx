@@ -127,7 +127,9 @@ const PrimeAuthorPage = (props: any) => {
       )}
     </ul>
   ) : (
-    <p className={styles.noResults}>{formatMessage({ id: "alm.catalog.no.result" })}</p>
+    !isLoading && (
+      <p className={styles.noResults}>{formatMessage({ id: "alm.catalog.no.result" })}</p>
+    )
   );
   const getAuthorImage = () => {
     if (isAuthorExternal) {
@@ -183,49 +185,51 @@ const PrimeAuthorPage = (props: any) => {
           </div>
         </div>
         <div className={styles.authorLoContainer}>
-          <div className={styles.actionsContainer}>
-            <div
-              className={styles.totalTrainingsDetails}
-              data-automationid="total-trainings-by-author"
-            >
-              {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
-            </div>
-            <div className={styles.right}>
-              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
-              <div className={styles.picker}>
-                <ALMCustomPicker
-                  options={sortByDropdown}
-                  onOptionSelected={handleOptionSelected}
-                  defaultSelectedOptionId={sortByDropdown[0].id}
-                />
+          {!isLoading && (
+            <div className={styles.actionsContainer}>
+              <div
+                className={styles.totalTrainingsDetails}
+                data-automationid="total-trainings-by-author"
+              >
+                {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
               </div>
-              <div className={styles.toggle}>
-                <button
-                  className={`${styles.viewButton} ${
-                    view === TILE_VIEW ? styles.selectedView : ""
-                  }`}
-                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-                  title={gridButtonTitle}
-                  aria-label={gridButtonTitle}
-                  data-automationid="trainingsTileView"
-                >
-                  <ClassicGridView />
-                </button>
+              <div className={styles.right}>
+                <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
+                <div className={styles.picker}>
+                  <ALMCustomPicker
+                    options={sortByDropdown}
+                    onOptionSelected={handleOptionSelected}
+                    defaultSelectedOptionId={sortByDropdown[0].id}
+                  />
+                </div>
+                <div className={styles.toggle}>
+                  <button
+                    className={`${styles.viewButton} ${
+                      view === TILE_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                    title={gridButtonTitle}
+                    aria-label={gridButtonTitle}
+                    data-automationid="trainingsTileView"
+                  >
+                    <ClassicGridView />
+                  </button>
 
-                <button
-                  className={`${styles.viewButton} ${
-                    view === LIST_VIEW ? styles.selectedView : ""
-                  }`}
-                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-                  title={listButtonTitle}
-                  aria-label={listButtonTitle}
-                  data-automationid="trainingsListView"
-                >
-                  <ViewList />
-                </button>
+                  <button
+                    className={`${styles.viewButton} ${
+                      view === LIST_VIEW ? styles.selectedView : ""
+                    }`}
+                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                    title={listButtonTitle}
+                    aria-label={listButtonTitle}
+                    data-automationid="trainingsListView"
+                  >
+                    <ViewList />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div className={styles.top}>
             <div>
               {listHtml}

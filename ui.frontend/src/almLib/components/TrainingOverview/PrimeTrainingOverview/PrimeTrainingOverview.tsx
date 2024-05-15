@@ -52,6 +52,8 @@ const PrimeTrainingOverview: React.FC<{
   selectedLoList: any;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
+  updatePlayerLoState: Function;
+  isRootLoCompleted: boolean;
 }> = props => {
   const {
     trainings,
@@ -78,6 +80,8 @@ const PrimeTrainingOverview: React.FC<{
     selectedLoList,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
+    updatePlayerLoState,
+    isRootLoCompleted,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -132,6 +136,8 @@ const PrimeTrainingOverview: React.FC<{
                 showUnselectedLOs={showUnselectedLOs}
                 courseInstanceMapping={courseInstanceMapping}
                 isTrainingLocked={isTrainingLocked}
+                updatePlayerLoState={updatePlayerLoState}
+                isRootLoCompleted={isRootLoCompleted}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -166,6 +172,8 @@ const PrimeTrainingOverview: React.FC<{
               showUnselectedLOs={showUnselectedLOs}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
               isTrainingLocked={isTrainingLocked}
+              updatePlayerLoState={updatePlayerLoState}
+              isRootLoCompleted={isRootLoCompleted}
             ></PrimeLPItemContainer>
           );
         }

@@ -295,23 +295,22 @@ const ALMLeaderboard = (props: any) => {
           >
             <tbody>
               {users?.map((user, index) => {
-                const userName = user.name;
-                const isCurrentUser = currUser?.id === user.id;
-                const userPoints = user.pointsEarned;
+                const { name, pointsEarned, id } = user;
+                const isCurrentUser = currUser?.id === id;
                 return (
                   <tr key={index} className={isCurrentUser ? `${styles.boldText}` : ""}>
-                    <td aria-label={userName} data-automationid={`ALMUserName${userName}`}>
-                      {userName}
+                    <td aria-label={name} data-automationid={`ALMUserName${name}`}>
+                      {name}
                       {isCurrentUser ? ` (${GetTranslation("lb.you")})` : ""}
                     </td>
                     <td
                       aria-label={`${GetTranslationsReplaced("lb.points", {
-                        x: userPoints,
+                        x: pointsEarned,
                       })},`}
                       className={styles.competitorsPoints}
-                      data-automationid={`ALMUserPoints${userName}`}
+                      data-automationid={`ALMUserPoints${name}`}
                     >
-                      {userPoints}
+                      {pointsEarned}
                     </td>
                   </tr>
                 );

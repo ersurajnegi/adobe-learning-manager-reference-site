@@ -55,6 +55,9 @@ const PrimeCourseOverview: React.FC<{
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
+  updatePlayerLoState: Function;
+  childLpOrCertId?: string;
+  isRootLoCompleted: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -77,6 +80,9 @@ const PrimeCourseOverview: React.FC<{
     timeBetweenAttemptEnabled,
     parentHasEnforcedPrerequisites,
     isTrainingLocked,
+    updatePlayerLoState,
+    childLpOrCertId = "",
+    isRootLoCompleted,
   } = props;
 
   const { locale } = useIntl();
@@ -237,6 +243,9 @@ const PrimeCourseOverview: React.FC<{
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 isLocked={isTrainingLocked}
+                updatePlayerLoState={updatePlayerLoState}
+                childLpOrCertId={childLpOrCertId}
+                isRootLoCompleted={isRootLoCompleted}
               ></PrimeModuleList>
             </>
           )}
@@ -269,6 +278,9 @@ const PrimeCourseOverview: React.FC<{
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             isLocked={isTrainingLocked}
+            updatePlayerLoState={updatePlayerLoState}
+            childLpOrCertId={childLpOrCertId}
+            isRootLoCompleted={isRootLoCompleted}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -286,6 +298,9 @@ const PrimeCourseOverview: React.FC<{
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               isLocked={isTrainingLocked}
+              updatePlayerLoState={updatePlayerLoState}
+              childLpOrCertId={childLpOrCertId}
+              isRootLoCompleted={isRootLoCompleted}
             ></PrimeModuleList>
           </Item>
         )}

@@ -33,6 +33,7 @@ import {
   CHANGE,
   CHECKLIST,
   CLASSROOM,
+  COMPLETED,
   ELEARNING,
   FAILED,
   PASSED,
@@ -129,6 +130,9 @@ const PrimeModuleItem: React.FC<{
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
+  updatePlayerLoState: Function;
+  childLpOrCertId?: string;
+  isRootLoCompleted: boolean;
 }> = props => {
   const {
     training,
@@ -144,6 +148,9 @@ const PrimeModuleItem: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
+    updatePlayerLoState,
+    childLpOrCertId = "",
+    isRootLoCompleted,
   } = props;
   const { formatMessage, locale } = useIntl();
 
@@ -366,6 +373,16 @@ const PrimeModuleItem: React.FC<{
       const isResetReattemptRequired = reattemptButtonClicked
         ? isResetRequired
         : !loResource.learnerAttemptInfo && !infiniteAttempts;
+
+      if (isPartOfLP) {
+        // Update root training player state -> sending last playing child lp and course
+        updatePlayerLoState({
+          body: {
+            lastPlayingChildLp: childLpOrCertId.split(":")[1],
+            lastPlayingCourse: training.id.split(":")[1],
+          },
+        });
+      }
 
       launchPlayerHandler({
         id: training.id,
@@ -710,7 +727,8 @@ const PrimeModuleItem: React.FC<{
   const isLastPlayedModule =
     enrollment &&
     (loResource.id === lastPlayingLoResourceId ||
-      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]);
+      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]) &&
+    ((!isPartOfLP && enrollment.state !== COMPLETED) || (isPartOfLP && !isRootLoCompleted));
 
   // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
   let attemptsLeft =

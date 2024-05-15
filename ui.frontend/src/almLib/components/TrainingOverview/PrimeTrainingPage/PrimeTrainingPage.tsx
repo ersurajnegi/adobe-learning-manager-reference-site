@@ -140,6 +140,7 @@ const PrimeTrainingPage = (props: any) => {
     setSelectedLoList,
     selectedLoList,
     setCourseInstanceMapping,
+    updatePlayerLoState,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -352,6 +353,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
+  const isRootLoCompleted = enrollment?.state === COMPLETED;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 
@@ -960,6 +962,8 @@ const PrimeTrainingPage = (props: any) => {
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
                   isTrainingLocked={false}
+                  updatePlayerLoState={updatePlayerLoState}
+                  isRootLoCompleted={isRootLoCompleted}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -986,6 +990,8 @@ const PrimeTrainingPage = (props: any) => {
                   showUnselectedLOs={showUnselectedLOs}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
                   courseInstanceMapping={{}}
+                  updatePlayerLoState={updatePlayerLoState}
+                  isRootLoCompleted={isRootLoCompleted}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -1033,6 +1039,8 @@ const PrimeTrainingPage = (props: any) => {
                         selectedLoList={selectedLoList}
                         showUnselectedLOs={showUnselectedLOs}
                         parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                        updatePlayerLoState={updatePlayerLoState}
+                        isRootLoCompleted={isRootLoCompleted}
                       />
                     </section>
                   );

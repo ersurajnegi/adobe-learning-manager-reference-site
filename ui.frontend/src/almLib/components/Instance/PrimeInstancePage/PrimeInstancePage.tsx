@@ -38,7 +38,14 @@ import styles from "./PrimeInstancePage.module.css";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { ALMBackButton } from "../../Common/ALMBackButton";
-import { COURSE, ENGLISH_LOCALE, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import {
+  COMPLETION_DATE,
+  COURSE,
+  ENGLISH_LOCALE,
+  LIST_VIEW,
+  LOCATION,
+  TILE_VIEW,
+} from "../../../utils/constants";
 import { getEnrollment, getLoId, getLoName, getParentPathStack } from "../../../utils/hooks";
 import React from "react";
 import {
@@ -102,6 +109,13 @@ const PrimeInstancePage = () => {
 
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
+  };
+
+  const showColumn = (columnName: string) => {
+    const instances = list!.filter((item: any) => {
+      return item[columnName]?.length > 0;
+    });
+    return instances.length > 0;
   };
 
   const showLocationAndInstructor =
@@ -273,6 +287,16 @@ const PrimeInstancePage = () => {
   const iframeCloseHandler = () => {
     setExtensionAppIframeUrl("");
   };
+
+  const getSkills = () => {
+    const skills = training.skills || [];
+    let skillText = "";
+    skills.forEach(skill => {
+      skillText += `${skill.skillLevel.skill.name}, `;
+    });
+    return skillText.slice(0, -2);
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -292,6 +316,10 @@ const PrimeInstancePage = () => {
                   <p className={styles.type}>
                     {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                   </p>
+                  <p
+                    className={styles.skills}
+                  >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
+                  <p className={styles.type}></p>
                 </div>
               </div>
 
@@ -350,52 +378,52 @@ const PrimeInstancePage = () => {
                             </span>
                           </div>
 
-                          {showLocationAndInstructor ? (
-                            <>
-                              {/* Starting date for CR/VCR Course */}
-                              <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
-                                {formatMessage({
-                                  id: "alm.instance.start.date",
-                                  defaultMessage: "Starts On",
-                                })}
+                          {showLocationAndInstructor && (
+                            // Starting date for CR/VCR Course
+                            <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
+                              {formatMessage({
+                                id: "alm.instance.start.date",
+                                defaultMessage: "Starts On",
+                              })}
 
-                                <span
-                                  onClick={() => applySort("startDate")}
-                                  className={styles.sortIcon}
-                                >
-                                  {SORT_ORDER_SVG()}
-                                </span>
-                              </div>
-
-                              {/* List of CR/VCR locations */}
-                              <div className={`${styles.locationWrapper} ${styles.commonHeader}`}>
-                                {formatMessage({
-                                  id: "alm.instance.location",
-                                  defaultMessage: "Location(s)",
-                                })}
-
-                                <span
-                                  onClick={() => applySort("location")}
-                                  className={styles.sortIcon}
-                                >
-                                  {SORT_ORDER_SVG()}
-                                </span>
-                              </div>
-                            </>
-                          ) : (
+                              <span
+                                onClick={() => applySort("startDate")}
+                                className={styles.sortIcon}
+                              >
+                                {SORT_ORDER_SVG()}
+                              </span>
+                            </div>
+                          )}
+                          {showColumn(COMPLETION_DATE) && (
                             // Completion Deadline
                             <div
                               className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
                             >
+                              <>
+                                {formatMessage({
+                                  id: "alm.instance.completeBy.label",
+                                  defaultMessage: "Complete By",
+                                })}
+
+                                <span
+                                  onClick={() => applySort(COMPLETION_DATE)}
+                                  className={styles.sortIcon}
+                                >
+                                  {SORT_ORDER_SVG()}
+                                </span>
+                              </>
+                            </div>
+                          )}
+
+                          {/* List of CR/VCR locations */}
+                          {showColumn(LOCATION) && (
+                            <div className={`${styles.locationWrapper} ${styles.commonHeader}`}>
                               {formatMessage({
-                                id: "alm.instance.completeBy.label",
-                                defaultMessage: "Complete By",
+                                id: "alm.instance.location",
+                                defaultMessage: "Location(s)",
                               })}
 
-                              <span
-                                onClick={() => applySort("completionDate")}
-                                className={styles.sortIcon}
-                              >
+                              <span onClick={() => applySort(LOCATION)} className={styles.sortIcon}>
                                 {SORT_ORDER_SVG()}
                               </span>
                             </div>
@@ -431,10 +459,12 @@ const PrimeInstancePage = () => {
                             <PrimeInstanceItem
                               key={item.id}
                               showLocationAndInstructor={true}
+                              showLocationColumn={showColumn(LOCATION)}
                               name={item.name}
                               format={item.format}
                               startDate={item.startDate}
                               enrollByDate={item.enrollByDate}
+                              completionDate={item.completionDate}
                               location={item.location}
                               instructorsName={item.instructorsName}
                               id={item.id}
@@ -458,6 +488,7 @@ const PrimeInstancePage = () => {
                               key={item.id}
                               name={item.name}
                               showLocationAndInstructor={false}
+                              showLocationColumn={false}
                               format={item.format}
                               completionDate={item.completionDate}
                               enrollByDate={item.enrollByDate}
@@ -611,13 +642,13 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
       : listCopy.sort((a: any, b: any) => a[sortParam].localeCompare(b[sortParam]));
   }
 
-  if (sortParam === "location") {
+  if (sortParam === LOCATION) {
     return sortOrder
       ? listCopy.sort((a: any, b: any) => b[sortParam][0].localeCompare(a[sortParam][0]))
       : listCopy.sort((a: any, b: any) => a[sortParam][0].localeCompare(b[sortParam][0]));
   }
 
-  if (sortParam === "completionDate" || sortParam === "startDate") {
+  if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
     return sortOrder
       ? listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
@@ -647,7 +678,7 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
         });
   }
 
-  if (sortParam === "completionDate" || sortParam === "startDate") {
+  if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
     return sortOrder
       ? listCopy.sort((a, b) => {
           const dateA = a[sortParam] ? new Date(a[sortParam]) : null;

@@ -13,6 +13,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
@@ -35,11 +36,14 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
+  BLENDED,
   CERTIFICATION,
   COURSE,
+  ELEARNING,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
+  SELF_PACED,
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -58,6 +62,7 @@ interface trainingOverviewProps {
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   instanceSummary: PrimeLoInstanceSummary;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
 }
@@ -71,6 +76,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     showProgressBar = false,
     enrollment,
     training,
+    trainingInstance,
     updateBookMark,
     instanceSummary,
   } = props;
@@ -84,10 +90,21 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const enrollmentCount = instanceSummary?.enrollmentCount;
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
+
+  const getCourseFormat = () => {
+    const firstModuleType = trainingInstance?.loResources[0]?.resourceType;
+    for (const module of trainingInstance?.loResources) {
+      if (module.resourceType !== firstModuleType) {
+        return BLENDED;
+      }
+    }
+    return firstModuleType === ELEARNING ? SELF_PACED : firstModuleType;
+  };
+
   const formatLabel = useMemo(() => {
     switch (training.loType) {
       case COURSE:
-        return format ? GetTranslation(`${formatMap[format]}`, true).toUpperCase() : "";
+        return format ? getCourseFormat().toUpperCase() : "";
       case LEARNING_PROGRAM:
         return GetTranslation(`alm.training.learningProgram`, true);
       case CERTIFICATION:

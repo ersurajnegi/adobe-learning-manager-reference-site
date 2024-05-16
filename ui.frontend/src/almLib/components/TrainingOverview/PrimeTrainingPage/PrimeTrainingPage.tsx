@@ -820,6 +820,7 @@ const PrimeTrainingPage = (props: any) => {
             showProgressBar={isEnrolled}
             enrollment={enrollment}
             training={training}
+            trainingInstance={trainingInstance}
             updateBookMark={updateBookMark}
             instanceSummary={instanceSummary}
           />

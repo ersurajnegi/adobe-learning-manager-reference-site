@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .actionContainer {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   min-width: 280px;
 }
 .commonButton {
@@ -376,6 +376,15 @@ governing permissions and limitations under the License.
 }
 .skillsText {
   color: var(--prime-color-nc3);
+}
+.recommendation {
+  display: flex;
+}
+.recommendationText {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-right: 3px;
 }
 .bookMark {
   border: 0.1rem solid var(--prime-color-primary);

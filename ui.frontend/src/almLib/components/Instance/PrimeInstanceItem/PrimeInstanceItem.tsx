@@ -36,8 +36,8 @@ const PrimeInstanceItem = (props: any) => {
     id,
     name,
     format,
-    showLocationAndInstructor,
-    showLocationColumn,
+    showStartDateAndInstructor,
+    showLocation,
     startDate,
     completionDate,
     enrollByDate,
@@ -134,7 +134,7 @@ const PrimeInstanceItem = (props: any) => {
         </p>
 
         {/* Instructors List */}
-        {showLocationAndInstructor && instructorsName.length > 0 && (
+        {showStartDateAndInstructor && instructorsName.length > 0 && (
           <p className={styles.instructorsName} title={otherInstructorNames()}>
             <span className={styles.aboveMobile}>
               {formatMessage({
@@ -197,7 +197,7 @@ const PrimeInstanceItem = (props: any) => {
       </div>
 
       {/* Starting Date for CR/VCR course */}
-      {showLocationAndInstructor && (
+      {showStartDateAndInstructor && (
         <div className={styles.dateWrapper}>
           {startDateValue && (
             <p className={styles.startDate}>
@@ -223,7 +223,7 @@ const PrimeInstanceItem = (props: any) => {
       </div>
 
       {/* List of CR/VCR locations */}
-      {showLocationColumn && (
+      {showLocation && (
         <div className={styles.locationWrapper} title={otherLocations()}>
           {location.length > 0 && (
             <p className={styles.startDate}>
@@ -256,22 +256,20 @@ const PrimeInstanceItem = (props: any) => {
 
       {/* View instance button */}
       <div className={styles.actionWrapper}>
-        <div>
-          <button onClick={selectHandler} className={`almButton secondary ${styles.button}`}>
-            {formatMessage({
-              id: "alm.instance.view",
-              defaultMessage: "View",
-            })}
-          </button>
-          {extension && (
-            <a
-              className={styles.extensionLabel}
-              onClick={event => extensionClickHandler(instanceId, event)}
-            >
-              {extensionLocalizedMetadata?.label}
-            </a>
-          )}
-        </div>
+        <button onClick={selectHandler} className={`almButton secondary ${styles.button}`}>
+          {formatMessage({
+            id: "alm.instance.view",
+            defaultMessage: "View",
+          })}
+        </button>
+        {extension && (
+          <a
+            className={styles.extensionLabel}
+            onClick={event => extensionClickHandler(instanceId, event)}
+          >
+            {extensionLocalizedMetadata?.label}
+          </a>
+        )}
       </div>
     </li>
   );

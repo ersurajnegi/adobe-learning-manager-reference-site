@@ -118,7 +118,7 @@ const PrimeInstancePage = () => {
     return instances.length > 0;
   };
 
-  const showLocationAndInstructor =
+  const showStartDateAndInstructor =
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
       training.loFormat === VIRTUAL_CLASSROOM ||
@@ -144,7 +144,7 @@ const PrimeInstancePage = () => {
           item.enrollByDate = instance.enrollmentDeadline;
 
           item.completionDate = instance.completionDeadline;
-          if (showLocationAndInstructor) {
+          if (showStartDateAndInstructor) {
             let [location, instructorsName] = getInstanceLocationAndInstructorsName(
               instance.loResources,
               locale
@@ -290,11 +290,11 @@ const PrimeInstancePage = () => {
 
   const getSkills = () => {
     const skills = training.skills || [];
-    let skillText = "";
+    let skillList = [] as string[];
     skills.forEach(skill => {
-      skillText += `${skill.skillLevel.skill.name}, `;
+      skillList.push(skill.skillLevel.skill.name);
     });
-    return skillText.slice(0, -2);
+    return skillList.join(", ");
   };
 
   return (
@@ -316,10 +316,14 @@ const PrimeInstancePage = () => {
                   <p className={styles.type}>
                     {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                   </p>
-                  <p
-                    className={styles.skills}
-                  >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
-                  <p className={styles.type}></p>
+                  {training.skills?.length && (
+                    <>
+                      <p
+                        className={styles.skills}
+                      >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
+                      <p className={styles.type}></p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -378,7 +382,7 @@ const PrimeInstancePage = () => {
                             </span>
                           </div>
 
-                          {showLocationAndInstructor && (
+                          {showStartDateAndInstructor && (
                             // Starting date for CR/VCR Course
                             <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
                               {formatMessage({
@@ -453,13 +457,13 @@ const PrimeInstancePage = () => {
                       </div>
 
                       {/* Instances list */}
-                      {showLocationAndInstructor ? (
+                      {showStartDateAndInstructor ? (
                         <ul className={styles.instanceList}>
                           {list!.map((item: any) => (
                             <PrimeInstanceItem
                               key={item.id}
-                              showLocationAndInstructor={true}
-                              showLocationColumn={showColumn(LOCATION)}
+                              showStartDateAndInstructor={true}
+                              showLocation={showColumn(LOCATION)}
                               name={item.name}
                               format={item.format}
                               startDate={item.startDate}
@@ -487,8 +491,8 @@ const PrimeInstancePage = () => {
                             <PrimeInstanceItem
                               key={item.id}
                               name={item.name}
-                              showLocationAndInstructor={false}
-                              showLocationColumn={false}
+                              showStartDateAndInstructor={false}
+                              showLocation={false}
                               format={item.format}
                               completionDate={item.completionDate}
                               enrollByDate={item.enrollByDate}
@@ -514,7 +518,7 @@ const PrimeInstancePage = () => {
                   <ul className={styles.primeTrainingsCards}>
                     {list!.map((item: any) => (
                       <li className={styles.listItem}>
-                        {showLocationAndInstructor ? (
+                        {showStartDateAndInstructor ? (
                           <PrimeInstanceCard
                             key={item.id}
                             name={item.name}

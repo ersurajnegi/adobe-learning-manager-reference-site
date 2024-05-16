@@ -28,9 +28,10 @@ governing permissions and limitations under the License.
 }
 .actionWrapper {
   width: 100%;
-  align-items: flex-start;
-  justify-content: flex-end;
-  display: flex;
+  text-align: right;
+}
+.actionWrapper button {
+  margin-left: auto;
 }
 
 .instanceListItem {

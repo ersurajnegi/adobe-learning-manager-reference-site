@@ -128,7 +128,7 @@ export function getEmptyActionCardDetails(
 }
 
 export function showActionElement(widget: Widget, account: PrimeAccount): boolean {
-  const isPrlEnabled = account.prlCriteria.enabled;
+  const isPrlEnabled = account.prlCriteria?.enabled;
   const widgetTypes = [
     WidgetTypeNew.ADMIN_RECO,
     WidgetTypeNew.BOOKMARKS,

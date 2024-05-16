@@ -51,8 +51,10 @@ import {
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  hasSingleActiveInstance,
   isExtensionAllowed,
   isLinkedinLO,
+  isLoPriceEnabled,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
@@ -528,10 +530,15 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const getIconTemplate = () => {
+    const hasSingleInstance = hasSingleActiveInstance(training);
     if (
-      actionText === GetTranslation("locard.explore") ||
-      (actionText === "" && showActionButton)
+      !hasSingleInstance ||
+      (hasSingleInstance && getActiveInstance(training)?.isFlexible) ||
+      isLoPriceEnabled(training, account)
     ) {
+      return false;
+    }
+    if (actionText === "" && showActionButton) {
       return null;
     }
     if (showEnrolledButton) {

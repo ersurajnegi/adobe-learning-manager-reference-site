@@ -298,7 +298,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const courseIdList = Object.keys(courseInstanceMapping);
 
-  let showPreviewButton = isPreviewEnabled && training.hasPreview && !isEnrolled;
+  let showPreviewButton = isPreviewEnabled && training.hasPreview && !training.enrollment;
   const showPriceDetails = isPricingEnabled && enrollment;
 
   const flexLpUpdationChecker = () => {

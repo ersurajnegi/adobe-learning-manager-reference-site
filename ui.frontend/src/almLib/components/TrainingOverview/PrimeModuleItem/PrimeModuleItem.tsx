@@ -207,7 +207,10 @@ const PrimeModuleItem: React.FC<{
   // Reattempt By default is true
   let isResetRequired = true;
 
-  const isModulePreviewAble = isPreviewEnabled && !isParentLOEnrolled && loResource.previewEnabled;
+  const isRootLoUnenrolled =
+    (isPartOfLP && !isParentLOEnrolled) || (!isPartOfLP && !training.enrollment);
+
+  const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;

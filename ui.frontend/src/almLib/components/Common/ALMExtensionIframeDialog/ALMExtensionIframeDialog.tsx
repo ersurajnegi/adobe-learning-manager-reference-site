@@ -125,7 +125,7 @@ const ALMExtensionIframeDialog: React.FC<{
             UNSAFE_className={styles.primeAlertDialogButton}
           ></ActionButton>
           <DialogContainer onDismiss={hideDialog} isDismissable={true}>
-            <Dialog UNSAFE_className={classes}>
+            <Dialog UNSAFE_className={`${classes} ${styles.extensionDialogContainer}`}>
               <Heading>{extensionLocalizedMetadata.label}</Heading>
               <Divider />
               <Content>

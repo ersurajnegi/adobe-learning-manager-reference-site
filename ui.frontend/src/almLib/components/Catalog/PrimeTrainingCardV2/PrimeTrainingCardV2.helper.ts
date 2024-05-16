@@ -1,14 +1,14 @@
-import { boolean } from "yargs";
+
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
 import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { getWidgetConfig, getWindowObject, navigateToLo } from "../../../utils/global";
+import { getALMObject, getWidgetConfig, getWindowObject, navigateToLo } from "../../../utils/global";
 import {
   ACTIVE,
+  ALM_LEARNER_UPDATE_URL,
   CERTIFICATION,
   COURSE,
   CPENEW,
-  JOBAID,
   LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
   SELF_ENROLL,
@@ -21,9 +21,11 @@ import {
   GetLPPageLink,
   GetPlayerOpenLink,
   SendLinkEvent,
+  SendMessageToParent,
 } from "../../../utils/widgets/base/EventHandlingBase";
 import { LaunchPlayer } from "../../../utils/playback-utils";
 import { ToastQueue } from "@react-spectrum/toast";
+import { getDefaultIntsance } from "../../../utils/catalog";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
   const instances = training.instances;
@@ -185,3 +187,45 @@ export const showToast = (message: string, timeout = 2000): void => {
     timeout,
   });
 };
+
+export const handleRedirectionForLoggedIn = (
+  training: PrimeLearningObject,
+  activeInstances: PrimeLearningObjectInstance[]
+) => {
+  const alm = getALMObject();
+  let instanceId;
+
+  if (activeInstances?.length === 1) {
+    instanceId = activeInstances[0].id;
+  } else if (activeInstances?.length === 0) {
+    //for retired scenario, where all the instances are retired
+    instanceId = getDefaultIntsance(training)[0]?.id;
+  } else {
+    SendMessageToParent(
+      {
+        origin: window.origin,
+        instancePageUrl: `instancePage=${training.id}`,
+        instancePage: true,
+        type: ALM_LEARNER_UPDATE_URL,
+      },
+      "*"
+    );
+    alm.navigateToInstancePage(training.id);
+    return;
+  }
+
+  alm.navigateToTrainingOverviewPage(training.id, instanceId);
+}
+
+export const handleRedirectionForNonLoggedIn = (
+  training: PrimeLearningObject,
+  activeInstances: PrimeLearningObjectInstance[]
+) => {
+  const alm = getALMObject();
+  //Does ES have instances in response
+  if (!activeInstances || activeInstances?.length === 1) {
+    alm.navigateToTrainingOverviewPage(training.id);
+  } else {
+    alm.navigateToInstancePage(training.id);
+  }
+}

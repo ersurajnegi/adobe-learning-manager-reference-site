@@ -42,6 +42,7 @@ const PrimeTrainingList: React.FC<{
     listThumbnailBgStyle,
     enrollment,
     cardClickHandler,
+    overview,
   } = useTrainingCard(training);
   const { formatMessage, locale } = useIntl();
 
@@ -258,7 +259,7 @@ const PrimeTrainingList: React.FC<{
         )}
       </div>
 
-      {training.snippets ? renderSnippets() : descriptionHtml}
+      {training.snippets ? renderSnippets() : descriptionHtml || overview}
       <div className={styles.loAdditionalData}>
         <div className={styles.loSkillsData}>
           {(hasCompletedTrainingHtml || skillsAsString) && (

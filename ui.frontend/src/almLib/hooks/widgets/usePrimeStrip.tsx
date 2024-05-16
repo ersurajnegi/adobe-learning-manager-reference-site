@@ -201,7 +201,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       body["filter.enrollmentType"] = ["SELF_ENROLL", "AUTO_ENROLL"];
       params["include"] = "instances";
       const account = await getALMAccount();
-      if (account.recommendationAccountType != CPENEW || account.prlCriteria.enabled) {
+      if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
         params["enforcedFields[learningObject]"] = "products,roles,extensionOverrides";
         body["filter.excludeIgnoredRecommendations"] = true;
       } else {

@@ -648,7 +648,7 @@ const PrimeTrainingCardV2: React.FC<{
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    let alm = getALMObject();
+    const alm = getALMObject();
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {
       handleRedirectionForNonLoggedIn(training, activeInstances);
@@ -699,7 +699,7 @@ const PrimeTrainingCardV2: React.FC<{
       return;
     }
 
-    let alm = getALMObject();
+    const alm = getALMObject();
     clearParentLoDetails();
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {

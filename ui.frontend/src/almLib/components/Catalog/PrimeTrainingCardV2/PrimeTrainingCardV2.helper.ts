@@ -192,7 +192,7 @@ export const handleRedirectionForLoggedIn = (
   training: PrimeLearningObject,
   activeInstances: PrimeLearningObjectInstance[]
 ) => {
-  let alm = getALMObject();
+  const alm = getALMObject();
   let instanceId;
 
   if (activeInstances?.length === 1) {
@@ -221,7 +221,7 @@ export const handleRedirectionForNonLoggedIn = (
   training: PrimeLearningObject,
   activeInstances: PrimeLearningObjectInstance[]
 ) => {
-  let alm = getALMObject();
+  const alm = getALMObject();
   //Does ES have instances in response
   if (!activeInstances || activeInstances?.length === 1) {
     alm.navigateToTrainingOverviewPage(training.id);

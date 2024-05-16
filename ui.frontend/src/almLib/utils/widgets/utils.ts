@@ -657,7 +657,7 @@ export function getHeading(
       name = widget.attributes!.heading || "";
       headerAriaLabel = widget.attributes?.headerAriaLabel || "";
       link = widget.attributes!.link;
-      if (account.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {
+      if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {
         seeAllLink = "";
         widget.attributes?.recommendationConfig.stripType === "SUPER_RELEVANT_STRIP" &&
         !getWidgetConfig()?.isMobile &&

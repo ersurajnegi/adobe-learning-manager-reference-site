@@ -31,6 +31,7 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
+  SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
 import {
@@ -91,7 +92,6 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
-
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
@@ -774,9 +774,9 @@ export const useTrainingPage = (
   }, [trainingId]);
 
   const getRelatedLOs = async () => {
-    const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
-    setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
+      const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
+      setRelatedCourses(getRelatedCourses || []);
       const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
       setRelatedLPs(getRelatedLPs || []);
     }
@@ -789,6 +789,7 @@ export const useTrainingPage = (
       const params: QueryParams = {};
       params["limit"] = limit;
       params["type"] = type;
+      params["include"] = SKILLS_INCLUDE;
       url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
       let response = await RestAdapter.ajax({
         url: url,

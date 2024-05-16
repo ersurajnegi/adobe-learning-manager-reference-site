@@ -1311,21 +1311,19 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  const mandatoryModulesCount = useMemo(() => {
-    let count = 0;
-    trainingInstance?.loResources?.forEach(resource => {
-      if (resource.mandatory) {
-        count += 1;
-      }
-    });
-    return count;
-  }, [trainingInstance?.loResources]);
+  // const mandatoryModulesCount = useMemo(() => {
+  //   let count = 0;
+  //   trainingInstance?.loResources?.forEach(resource => {
+  //     if (resource.mandatory) {
+  //       count += 1;
+  //     }
+  //   });
+  //   return count;
+  // }, [trainingInstance?.loResources]);
+  const mandatoryModulesCount = training.loResourceCompletionCount;
 
   const showMandatoryModulesCount = loType === COURSE && mandatoryModulesCount > 0;
 
-  const showMinimumCompletion =
-    training.loResourceCompletionCount &&
-    training.loResourceCompletionCount !== trainingInstance.loResources?.length;
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
   const minimumCriteria = useMemo(() => {
     let label = "";
@@ -1476,7 +1474,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const enrollmentDisabledInfoText = (
-    <p className={`${styles.label} ${styles.centerAlign}`}>
+    <p className={styles.centerAlign}>
       {primaryEnrollment?.state === COMPLETED
         ? GetTranslation(`alm.instance.completed`, true)
         : GetTranslation(`alm.instance.enrolled`, true)}
@@ -1498,7 +1496,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const requireManagerApprovalText = (
-    <p className={`${styles.label} ${styles.centerAlign}`}>
+    <p className={styles.centerAlign}>
       {formatMessage({
         id: "alm.overview.request.manager.approval",
       })}
@@ -1660,6 +1658,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
         <div className={styles.bodyText} data-automationid={moduleData}>
           {moduleData}
+          {completionTitle === GetTranslation("alm.minimum.module.required", true) && (
+            <ALMTooltip
+              message={GetTranslation("alm.text.required.modules.tooltip", true)}
+            ></ALMTooltip>
+          )}
         </div>
       </>
     );
@@ -1676,9 +1679,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           mandatoryModulesCount,
           GetTranslation("alm.minimum.module.required", true)
         )}
-        <ALMTooltip
-          message={GetTranslation("alm.text.required.modules.tooltip", true)}
-        ></ALMTooltip>
       </div>
     );
     const coreContent = showCoreContent && (
@@ -1936,7 +1936,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 key={productsOrRole.id}
                 data-automationid={productsOrRole.name}
               >
-                {productsOrRole.name}
+                <div className={styles.recommendationText}>{productsOrRole.name}</div>
                 {productsOrRole.levels && (
                   <span> ({getProductOrRoleLevel(productsOrRole.levels[0])})</span>
                 )}
@@ -2213,6 +2213,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </div>
       )}
+      {/* Enrollment information */}
+      {loType === COURSE && (
+        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
+      )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
@@ -2252,10 +2256,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             {getBookMarkStatus()}
           </button>
         </div>
-      )}
-      {/* Enrollment information */}
-      {loType === COURSE && (
-        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
       )}
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}

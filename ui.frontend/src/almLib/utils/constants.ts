@@ -3,6 +3,8 @@ export const CLASSROOM = "Classroom";
 export const VIRTUAL_CLASSROOM = "Virtual Classroom";
 export const ACTIVITY = "Activity";
 export const ELEARNING = "Elearning";
+export const SELF_PACED = "Self Paced";
+export const BLENDED = "blended";
 export const PENDING_APPROVAL = "PENDING_APPROVAL";
 export const PENDING_ACCEPTANCE = "PENDING_ACCEPTANCE";
 export const WAITING = "WAITING";
@@ -137,6 +139,7 @@ export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances";
+export const SKILLS_INCLUDE = "skills.skillLevel.skill";
 export const CARD_VIEW = "CARD_VIEW";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";

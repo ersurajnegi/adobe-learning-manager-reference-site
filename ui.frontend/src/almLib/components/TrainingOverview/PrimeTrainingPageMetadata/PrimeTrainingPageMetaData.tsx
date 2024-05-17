@@ -674,25 +674,33 @@ const PrimeTrainingPageMetaData: React.FC<{
   const updateOrEnrollFlexibleSubLOs = async () => {
     // Instance switch is not allowed if enrollment deadline is passed or no seats available
     const flexLpCourseListUpdated = { ...flexLPCoursesList };
+    let instanceSwitchAllowedForParentLO = true;
 
     await Promise.all(
       subLOs.map(async subLO => {
         if (subLO.loType === LEARNING_PROGRAM && subLO.instances[0].isFlexible) {
-          let makeEnrollCall = true;
-          const enrollRequestObj = getFlexLpPayload(subLO, flexLpCourseListUpdated, makeEnrollCall);
-          if (makeEnrollCall) {
+          const enrollRequestObj = getFlexLpPayload(
+            subLO,
+            flexLpCourseListUpdated,
+            instanceSwitchAllowedForParentLO
+          );
+          if (instanceSwitchAllowedForParentLO) {
             await updateOrEnrollFlexLP(subLO, enrollRequestObj);
           }
         }
       })
     );
 
-    let makeEnrollCall = true;
-    const enrollRequestObj = getFlexLpPayload(training, flexLpCourseListUpdated, makeEnrollCall);
+    instanceSwitchAllowedForParentLO = true;
+    const enrollRequestObj = getFlexLpPayload(
+      training,
+      flexLpCourseListUpdated,
+      instanceSwitchAllowedForParentLO
+    );
 
     setFlexLPCoursesList(flexLpCourseListUpdated);
 
-    if (makeEnrollCall) {
+    if (instanceSwitchAllowedForParentLO) {
       await updateOrEnrollFlexLP(training, enrollRequestObj);
     }
 

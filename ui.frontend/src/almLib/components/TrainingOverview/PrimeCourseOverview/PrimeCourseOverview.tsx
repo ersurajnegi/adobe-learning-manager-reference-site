@@ -18,6 +18,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
+  PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
 import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
@@ -51,7 +52,12 @@ const PrimeCourseOverview: React.FC<{
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
-  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string,
+    loName: string,
+    loInstanceName: string
+  ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
@@ -186,7 +192,20 @@ const PrimeCourseOverview: React.FC<{
     });
   }, [notesByModuleName]);
   const handleNotesDownload = () => {
-    downloadNotes(training.id, trainingInstance.id);
+    const trainingMetadata = getPreferredLocalizedMetadata(
+      training.localizedMetadata,
+      locale
+    ) as PrimeLocalizationMetadata;
+    const trainingInstanceMetadata = getPreferredLocalizedMetadata(
+      trainingInstance.localizedMetadata,
+      locale
+    ) as PrimeLocalizationMetadata;
+    downloadNotes(
+      training.id,
+      trainingInstance.id,
+      trainingMetadata.name,
+      trainingInstanceMetadata.name
+    );
   };
 
   const handleNotesMailing = () => {

@@ -676,30 +676,25 @@ export const useTrainingPage = (
     [dispatch]
   );
   const downloadNotes = useCallback(
-    async (loId: string, loInstanceId: string) => {
-      let url = `${
+    async (loId: string, loInstanceId: string, loName: string, loInstanceName: string) => {
+      const url = `${
         getALMConfig().primeApiURL
       }learningObjects/${loId}/instances/${loInstanceId}/note/download`;
 
       try {
-        let response;
-        if (csrfToken) {
-          url += `?csrf_token=${getALMObject().getCsrfToken()}`;
-          response = await fetch(url);
-        } else {
-          const headers = {
-            Authorization: `oauth ${getAccessToken()}`,
-          };
-          response = await fetch(url, { headers });
-        }
-
-        const blob = await response.blob();
+        const response = (await RestAdapter.get({
+          url: url,
+          headers: { "content-type": "application/pdf" },
+          responseType: "blob",
+        })) as Blob;
+        const blob = new Blob([response as Blob], { type: "application/pdf" });
         const blobUrl = URL.createObjectURL(blob);
 
         const link = document.createElement("a");
         link.href = blobUrl;
         link.style.display = "none";
-        link.setAttribute("download", "");
+        const fileName = `${loName} - ${loInstanceName}(${GetTranslation("alm.text.notes")}).pdf`;
+        link.setAttribute("download", fileName);
 
         document.body.appendChild(link);
         link.click();

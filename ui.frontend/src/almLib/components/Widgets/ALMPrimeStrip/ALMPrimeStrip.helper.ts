@@ -7,7 +7,12 @@ import {
   GetCatalogPageLink,
   GetMyLearningPageLink,
 } from "../../../utils/widgets/base/EventHandlingBase";
-import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import { Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+import {
+  ShuffleArray,
+  SpliceArrayIntoChunks,
+  getRoundedHourMillis,
+} from "../../../utils/widgets/utils";
 
 export function showProgressBar(lo: PrimeLearningObject): boolean {
   return !!lo.enrollment;
@@ -136,7 +141,7 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
   ];
   if (
     widget.attributes?.disableLinks ||
-    (widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||
+    (widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||
     widgetTypes.includes(widget.type!)
   ) {
     return false;
@@ -183,4 +188,25 @@ export const getItemIndexFromList = (
       ? item.id === loId
       : (item as PrimeRecommendation).learningObject.id === loId;
   });
+};
+
+export const shouldShuffleResults = (widget: Widget, account: PrimeAccount): boolean => {
+  const { recommendationAccountType } = account;
+  return recommendationAccountType === LMS && isAOIOrTrending_lxpv(widget);
+};
+
+export const isAOIOrTrending_lxpv = (widget: Widget): boolean => {
+  return widget.widgetRef === WidgetType.AOI_RECO || widget.widgetRef === WidgetType.TRENDING_RECO;
+};
+
+export const shuffleResults = <T>(entries: T[]): T[] => {
+  //This is for re-ranking step
+  //Shuffling will be done on a hourly basis
+  const seed = getRoundedHourMillis();
+  const chunks = SpliceArrayIntoChunks(entries, 5);
+  const retval: T[] = [];
+  for (let ii = 0; ii < chunks.length; ++ii) {
+    retval.push(...ShuffleArray(chunks[ii], seed));
+  }
+  return retval;
 };

@@ -292,7 +292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPrimaryEnrollmentWaitlisted = primaryEnrollment?.state === WAITING;
 
   const typeOfUnEnrollButton = useMemo(() => {
-    isCertification
+    return isCertification
       ? GetTranslation("alm.text.unenroll.certification", true)
       : isLP
         ? GetTranslation("alm.text.unenroll.learningProgram", true)

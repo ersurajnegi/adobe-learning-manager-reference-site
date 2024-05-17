@@ -92,7 +92,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
 
   const getCourseFormat = () => {
-    const firstModuleType = trainingInstance?.loResources[0]?.resourceType;
+    const loModules = trainingInstance?.loResources;
+    const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance?.loResources) {
       if (module.resourceType !== firstModuleType) {
         return BLENDED;

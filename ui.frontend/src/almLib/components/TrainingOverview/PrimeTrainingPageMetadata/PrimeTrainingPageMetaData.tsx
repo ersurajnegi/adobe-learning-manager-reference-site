@@ -221,6 +221,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrolledInstancesCount = getEnrolledInstancesCount(training);
 
   const loType = training.loType;
+  const isCourse = loType === COURSE;
+  const isLP = loType === LEARNING_PROGRAM;
+  const isCertification = loType === CERTIFICATION;
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
@@ -287,14 +290,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   const requireManagerApproval = training.enrollmentType === MANAGER_APPROVAL;
   const isPrimaryEnrollmentWaitlisted = primaryEnrollment?.state === WAITING;
 
-  const typeOfUnEnrollButton =
-    loType === CERTIFICATION
-      ? GetTranslation("alm.text.unenroll.certification", true)
-      : loType === LEARNING_PROGRAM
-        ? GetTranslation("alm.text.unenroll.learningProgram", true)
-        : hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1
-          ? GetTranslation("alm.text.unenroll.instance", true)
-          : GetTranslation("alm.text.unenroll.course", true);
+  const typeOfUnEnrollButton = isCertification
+    ? GetTranslation("alm.text.unenroll.certification", true)
+    : isLP
+      ? GetTranslation("alm.text.unenroll.learningProgram", true)
+      : hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1
+        ? GetTranslation("alm.text.unenroll.instance", true)
+        : GetTranslation("alm.text.unenroll.course", true);
 
   const courseIdList = Object.keys(courseInstanceMapping);
 
@@ -1166,7 +1168,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   // Job aids not supported in non-logged
-  const showJobAids = training.supplementaryLOs?.length && isPrimeUserLoggedIn;
+  const supplementaryLOs = training.supplementaryLOs;
+  const jobAidsForCourse = isCourse && supplementaryLOs?.length;
+  const jobAidsForLp =
+    isLP &&
+    (supplementaryLOs?.length ||
+      training.subLOs?.some(item => item.supplementaryLOs !== undefined));
+  const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
   const showResource = training.supplementaryResources?.length || childLpHasResource();
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
@@ -1177,7 +1185,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     (enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
     isPendingApproval;
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
-  const isCertification = loType === CERTIFICATION;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
   const showUnenrollmentDeadlineData =
     unenrollmentDeadline && !showEnrollmentDeadline && canUnenroll;
@@ -1322,7 +1329,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   // }, [trainingInstance?.loResources]);
   const mandatoryModulesCount = training.loResourceCompletionCount;
 
-  const showMandatoryModulesCount = loType === COURSE && mandatoryModulesCount > 0;
+  const showMandatoryModulesCount = isCourse && mandatoryModulesCount > 0;
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
   const minimumCriteria = useMemo(() => {
@@ -1330,7 +1337,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let value = "";
     let completionCount = training.loResourceCompletionCount;
 
-    if (loType === COURSE) {
+    if (isCourse) {
       const totalCount = coreContentModules?.length;
       label = GetTranslationsReplaced(
         "alm.overview.course.minimum.criteria.label",
@@ -1341,7 +1348,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         true
       );
       value = `${completionCount}/${totalCount}`;
-    } else if (loType === CERTIFICATION) {
+    } else if (isCertification) {
       const totalCount = subLOs?.length;
       if (totalCount) {
         label = GetTranslationsReplaced(
@@ -1362,10 +1369,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const coreContentCompleted = useMemo(() => {
     let value;
     //shown only for courses in classic
-    if (!isEnrolled || loType !== COURSE) {
+    if (!isEnrolled || !isCourse) {
       return value;
     }
-    if (loType === COURSE) {
+    if (isCourse) {
       const totalCount = coreContentModules?.length;
       let completionCount = 0;
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
@@ -1380,7 +1387,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
   const trainingsCompleted = useMemo(() => {
     let value = "";
-    const isLoTypeLPOrCert = loType === LEARNING_PROGRAM || loType === CERTIFICATION;
+    const isLoTypeLPOrCert = isLP || isCertification;
     if (!isEnrolled || !isLoTypeLPOrCert) {
       return value;
     }
@@ -1746,7 +1753,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showInstanceConfiguration = () => {
     return (
       (hasMultipleInstances || isAutoInstanceEnrolled) &&
-      loType === COURSE && (
+      isCourse && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}> {INSTANCES_ICON()}</div>
@@ -1971,6 +1978,22 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
   const isRecommendationAvailable = training.products || training.roles;
+  const getJobAids = (data: PrimeLearningObject) => {
+    return data.supplementaryLOs?.map(item => {
+      return item.instances[0].loResources.map(loResource => {
+        return loResource.resources.map(resource => (
+          <PrimeTrainingPageExtraJobAid
+            resource={resource}
+            training={item}
+            enrollmentHandler={enrollmentHandler}
+            key={item.id}
+            unEnrollmentHandler={unEnrollmentHandler}
+            jobAidClickHandler={jobAidClickHandler}
+          />
+        ));
+      });
+    });
+  };
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -1982,20 +2005,11 @@ const PrimeTrainingPageMetaData: React.FC<{
             </div>
           </div>
           <div className={styles.bodyText}>
-            {training.supplementaryLOs.map(item => {
-              return item.instances[0].loResources.map(loResource => {
-                return loResource.resources.map(resource => (
-                  <PrimeTrainingPageExtraJobAid
-                    resource={resource}
-                    training={item}
-                    enrollmentHandler={enrollmentHandler}
-                    key={item.id}
-                    unEnrollmentHandler={unEnrollmentHandler}
-                    jobAidClickHandler={jobAidClickHandler}
-                  />
-                ));
-              });
-            })}
+            {isCourse && getJobAids(training)}
+            {isLP &&
+              training.subLOs.map(lo => {
+                return getJobAids(lo);
+              })}
           </div>
         </div>
       )
@@ -2174,7 +2188,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {action === PENDING_APPROVAL_ACTION && (
             <>
               <button
-                className={`almButton secondary ${styles.commonButton}`}
+                className={`almButton primary ${styles.commonButton}`}
                 disabled={true}
                 data-automationid={actionText}
               >
@@ -2192,7 +2206,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {action === PENDING_ACCEPTANCE_ACTION && (
             <>
               <button
-                className={`almButton secondary ${styles.commonButton}`}
+                className={`almButton primary ${styles.commonButton}`}
                 disabled={true}
                 data-automationid={actionText}
               >
@@ -2204,7 +2218,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
           {action === WAITING_ACTION && (
             <button
-              className={`almButton secondary ${styles.commonButton}`}
+              className={`almButton primary ${styles.commonButton}`}
               disabled={true}
               data-automationid={actionText}
             >
@@ -2214,9 +2228,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       {/* Enrollment information */}
-      {loType === COURSE && (
-        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
-      )}
+      {isCourse && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
@@ -2349,7 +2361,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
-              className={`almButton secondary ${styles.unenrollButton}`}
+              className={`almButton primary ${styles.unenrollButton}`}
               disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled

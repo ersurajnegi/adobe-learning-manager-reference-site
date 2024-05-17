@@ -456,6 +456,14 @@ governing permissions and limitations under the License.
   color: var(--prime-progress-color);
 }
 
+.flexLpEnrollmentErrorText {
+  padding-bottom: 15px;
+}
+
+.flexLpRetryEnrollmentText {
+  padding-top: 15px;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

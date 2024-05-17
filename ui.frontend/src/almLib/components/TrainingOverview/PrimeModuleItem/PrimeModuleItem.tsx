@@ -124,7 +124,8 @@ const PrimeModuleItem: React.FC<{
   isPreviewEnabled: boolean;
   canPlay?: boolean;
   updateFileSubmissionUrl: Function;
-  isPartOfLP: boolean;
+  isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
   isParentFlexLP: boolean;
   lastPlayingLoResourceId: String;
@@ -143,6 +144,7 @@ const PrimeModuleItem: React.FC<{
     canPlay,
     updateFileSubmissionUrl,
     isPartOfLP = false,
+    isPartOfCertification = false,
     isParentLOEnrolled = false,
     isParentFlexLP = false,
     lastPlayingLoResourceId,
@@ -158,7 +160,9 @@ const PrimeModuleItem: React.FC<{
   const { account } = useAccount();
   const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
 
-  const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfLP;
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+
+  const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const areEnforcedPrereqNotCompleted = !arePrerequisiteEnforcedAndCompleted(training);
@@ -208,7 +212,7 @@ const PrimeModuleItem: React.FC<{
   let isResetRequired = true;
 
   const isRootLoUnenrolled =
-    (isPartOfLP && !isParentLOEnrolled) || (!isPartOfLP && !training.enrollment);
+    (isPartOfParentLO && !isParentLOEnrolled) || (!isPartOfParentLO && !training.enrollment);
 
   const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
@@ -313,7 +317,7 @@ const PrimeModuleItem: React.FC<{
     formatMessage,
     locale,
     showSessionTranscript,
-    isPartOfLP,
+    isPartOfParentLO,
     isParentLOEnrolled,
     isParentFlexLP,
     name,
@@ -341,7 +345,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
-    if (isPartOfLP && !isParentLOEnrolled && !isModulePreviewAble) {
+    if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
     if (isEnrolled && !canPlay) {
@@ -377,7 +381,7 @@ const PrimeModuleItem: React.FC<{
         ? isResetRequired
         : !loResource.learnerAttemptInfo && !infiniteAttempts;
 
-      if (isPartOfLP) {
+      if (isPartOfParentLO) {
         // Update root training player state -> sending last playing child lp and course
         updatePlayerLoState({
           body: {
@@ -406,7 +410,7 @@ const PrimeModuleItem: React.FC<{
     return value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
   };
 
-  const isParentEnrollmentValid = (isPartOfLP && isParentLOEnrolled) || !isPartOfLP;
+  const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
 
   const formatLabel =
     loResource.resourceType && formatMap[loResource.resourceType]
@@ -731,7 +735,8 @@ const PrimeModuleItem: React.FC<{
     enrollment &&
     (loResource.id === lastPlayingLoResourceId ||
       loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]) &&
-    ((!isPartOfLP && enrollment.state !== COMPLETED) || (isPartOfLP && !isRootLoCompleted));
+    ((!isPartOfParentLO && enrollment.state !== COMPLETED) ||
+      (isPartOfParentLO && !isRootLoCompleted));
 
   // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
   let attemptsLeft =
@@ -1179,7 +1184,7 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
-  isPartOfLP: boolean,
+  isPartOfParentLO: boolean,
   isParentLOEnrolled: boolean,
   isParentFlexLP: boolean,
   moduleName: string,
@@ -1203,7 +1208,7 @@ const getSessionsTemplate = (
   };
 
   const showVcLink = (resource: PrimeResource) => {
-    if ((isPartOfLP && !isParentLOEnrolled) || (!isPartOfLP && isModuleLocked)) {
+    if ((isPartOfParentLO && !isParentLOEnrolled) || (!isPartOfParentLO && isModuleLocked)) {
       return false;
     }
 

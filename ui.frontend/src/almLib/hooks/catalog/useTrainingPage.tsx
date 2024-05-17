@@ -109,7 +109,8 @@ export const useTrainingPage = (
       courseName: string,
       isInstanceUpdated: boolean,
       instanceName: string,
-      contentModuleDuration: number
+      contentModuleDuration: number,
+      isInstanceSwitchAllowed = true
     ) => {
       setCourseInstanceMapping((prevSelectedInstanceInfo: any) => {
         return {
@@ -120,6 +121,7 @@ export const useTrainingPage = (
             isInstanceUpdated: isInstanceUpdated,
             instanceName: instanceName,
             courseDuration: contentModuleDuration,
+            isInstanceSwitchAllowed: isInstanceSwitchAllowed,
           },
         };
       });

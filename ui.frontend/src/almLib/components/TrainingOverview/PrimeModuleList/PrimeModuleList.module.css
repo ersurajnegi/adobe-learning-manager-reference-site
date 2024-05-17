@@ -22,7 +22,7 @@ governing permissions and limitations under the License.
 }
 
 /* CSS override for inside LP */
-.isPartOfLP {
+.isPartOfParentLO {
   border: none;
 }
 

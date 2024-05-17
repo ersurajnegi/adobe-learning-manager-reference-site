@@ -46,6 +46,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   showMandatoryLabel?: boolean;
   isprerequisiteLO?: boolean;
   isPreviewEnabled?: boolean;
@@ -62,6 +63,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     trainingInstance,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isprerequisiteLO = false,
     isPreviewEnabled = false,
@@ -92,6 +94,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -173,7 +176,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const showPrereqLabel = () => {
     return (
-      isPartOfLP &&
+      isPartOfParentLO &&
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       training.enrollment?.state !== COMPLETED &&
@@ -184,7 +187,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   return (
     <div
       className={`${styles.headerContainer} ${
-        isPartOfLP ? styles.isPartOfLP : ""
+        isPartOfParentLO ? styles.isPartOfParentLO : ""
       } ${isDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
     >

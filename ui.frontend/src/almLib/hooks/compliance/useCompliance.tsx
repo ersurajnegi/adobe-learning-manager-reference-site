@@ -393,6 +393,9 @@ export const useCompliance = (
 
     data.forEach((item: LearningObjectItem) => {
       const catalogLabels = item.attributes.catalogLabels;
+      if (!catalogLabels || catalogLabels.length === 0) {
+        return;
+      }
 
       catalogLabels
         .filter(label => label.type === COMPLIANCE_LABEL)

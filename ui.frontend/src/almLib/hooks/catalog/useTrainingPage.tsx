@@ -504,11 +504,14 @@ export const useTrainingPage = (
 
   const alternateLanguages = useMemo(async () => {
     let alternateLanguages = new Set<string>();
-    getLocale(trainingInstance, alternateLanguages, locale);
+    const userResponse = await getALMUser();
+    const userContentLocale = userResponse?.user.contentLocale;
+    const currentLocale = userContentLocale || locale;
+    getLocale(trainingInstance, alternateLanguages, currentLocale);
     if (training && training.subLOs) {
       training.subLOs.forEach(subLo => {
         subLo.instances?.forEach(instance => {
-          getLocale(instance, alternateLanguages, locale);
+          getLocale(instance, alternateLanguages, currentLocale);
         });
       });
     }
@@ -516,7 +519,7 @@ export const useTrainingPage = (
       training.subLOs.forEach(subLo =>
         subLo.subLOs?.forEach(subLo => {
           subLo.instances?.forEach(instances => {
-            getLocale(instances, alternateLanguages, locale);
+            getLocale(instances, alternateLanguages, currentLocale);
           });
         })
       );

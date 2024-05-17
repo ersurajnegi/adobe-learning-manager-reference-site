@@ -169,10 +169,11 @@ export function showActionElement(
     WidgetTypeNew.ADMIN_RECO,
     WidgetTypeNew.BOOKMARKS,
     WidgetTypeNew.CATALOG_BROWSER,
+    WidgetTypeNew.AOI_RECO
   ];
   if (
     widget.attributes?.disableLinks ||
-    (widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||
+    (widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||
     widgetTypes.includes(widget.type!)
   ) {
     return false;

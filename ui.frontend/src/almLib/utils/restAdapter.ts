@@ -17,6 +17,7 @@ export interface IRestAdapterGetOptions {
   headers?: Record<string, string>;
   params?: QueryParams;
   withCredentials?: boolean;
+  responseType?: XMLHttpRequestResponseType;
 }
 
 export interface IRestAdapterAjaxOptions extends IRestAdapterGetOptions {
@@ -77,6 +78,9 @@ export class RestAdapter {
 
       for (const header in options.headers) {
         xhr.setRequestHeader(header, options.headers[header]);
+      }
+      if (options.responseType) {
+        xhr.responseType = options.responseType;
       }
       xhr.onload = function () {
         if ((this.status >= 200 && this.status < 300) || this.status === 304) {

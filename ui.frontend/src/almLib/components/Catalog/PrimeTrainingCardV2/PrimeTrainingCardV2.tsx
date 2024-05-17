@@ -44,17 +44,20 @@ import {
 import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, CPENEW, JOBAID, LEARNING_PROGRAM, VIEW } from "../../../utils/constants";
+import { CONTINUE, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, VIEW } from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
   canStart,
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  handleRedirectionForLoggedIn,
+  handleRedirectionForNonLoggedIn,
   hasSingleActiveInstance,
   isExtensionAllowed,
   isLinkedinLO,
   isLoPriceEnabled,
+  openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
@@ -62,9 +65,15 @@ import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
-import { getConflictingSessions } from "../../../utils/hooks";
+import {
+  clearParentLoDetails,
+  getConflictingSessions,
+  getEnrolledInstancesCount,
+  isEnrolledInAutoInstance,
+} from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { getActiveInstances } from "../../../utils/catalog";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -639,7 +648,12 @@ const PrimeTrainingCardV2: React.FC<{
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-
+    const alm = getALMObject();
+    const activeInstances = getActiveInstances(training);
+    if (!alm.isPrimeUserLoggedIn()) {
+      handleRedirectionForNonLoggedIn(training, activeInstances);
+      return;
+    }
     if (canStart(training, isEnrollExtensionPresent, account)) {
       try {
         //if Already enrolled, then Launch Player directly, else Enroll and launch player
@@ -647,15 +661,15 @@ const PrimeTrainingCardV2: React.FC<{
           await checkConflictingSessions();
           if (training.loType === JOBAID) {
             const resourceLocation = (await fetchJobAidResource(training)) || "";
-            handleLoNameClick && handleLoNameClick(training, resourceLocation);
+            openJobAid(training, resourceLocation);
             return;
           }
         }
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      //Let the parent handle what to do for this.
-      handleActionClick && handleActionClick(training);
+      clearParentLoDetails();
+      handleRedirectionForLoggedIn(training, activeInstances);
     }
   };
 
@@ -666,7 +680,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
     updateLearningObject && updateLearningObject(trainingId);
     const response = updateLearningObject && (await updateLearningObject(trainingId));
-    if (hunderedPercentProgress != response?.enrollment?.progressPercent) {
+    if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
       return;
     } else {
       handleLaunchL1Feedback &&
@@ -678,17 +692,50 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const loNameClickHandler = async (
-    event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>
-  ) => {
+  const cardClickHandler = async (event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>) => {
     event.stopPropagation();
     event.preventDefault();
+    if (widget?.attributes?.disableLinks) {
+      return;
+    }
+
+    const alm = getALMObject();
+    clearParentLoDetails();
+    const activeInstances = getActiveInstances(training);
+    if (!alm.isPrimeUserLoggedIn()) {
+      handleRedirectionForNonLoggedIn(training, activeInstances);
+      return;
+    }
+
     let resourceLocation = "";
     if (training.loType === JOBAID) {
       !enrollment && (await handleEnroll());
       resourceLocation = (await fetchJobAidResource(training)) || "";
+      openJobAid(training, resourceLocation);
+      return;
     }
-    handleLoNameClick && handleLoNameClick(training, resourceLocation);
+    //handling enrolled case
+    if (training.enrollment) {
+      //handling LP and certs
+      if (training.loType !== COURSE) {
+        alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
+        return;
+      }
+
+      const hasMultipleInstances = !hasSingleActiveInstance(training);
+      const enrollmentCount = getEnrolledInstancesCount(training);
+      // AUTO INSTANCE CASE
+      const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+
+      if (enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled) {
+        alm.navigateToInstancePage(training.id);
+        return;
+      }
+      alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
+      return;
+    }
+
+    handleRedirectionForLoggedIn(training, activeInstances);
   };
 
   const authorName = training.authorNames?.length ? training.authorNames[0] : "";
@@ -731,7 +778,7 @@ const PrimeTrainingCardV2: React.FC<{
               />
             )}
           </div>
-          <a className={styles.imageFlipContainer} role="anchor" onClick={loNameClickHandler}>
+          <a className={styles.imageFlipContainer} role="anchor" onClick={cardClickHandler}>
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
             {/* Matching Parameters ends */}
@@ -779,7 +826,7 @@ const PrimeTrainingCardV2: React.FC<{
               href="javascript:void(0)"
               className={styles.title}
               data-automationid={`${name}-title`}
-              onClick={loNameClickHandler}
+              onClick={cardClickHandler}
             >
               {name}
             </a>

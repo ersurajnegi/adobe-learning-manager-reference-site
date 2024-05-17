@@ -46,7 +46,12 @@ const PrimeTrainingOverview: React.FC<{
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
-  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string,
+    loName: string,
+    loInstanceName: string
+  ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   selectedLoList: any;

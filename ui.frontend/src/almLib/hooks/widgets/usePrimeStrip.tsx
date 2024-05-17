@@ -39,7 +39,9 @@ import {
   getItemIndexFromList,
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
+  shouldShuffleResults,
   showActionElement,
+  shuffleResults,
   updateLOBookmark,
 } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
@@ -326,11 +328,15 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
-    const items =
+    let items =
       parsedResponse.learningObjectList ||
       parsedResponse.recommendationList ||
       parsedResponse.catalogList?.filter(item => !item.isDefault) ||
       [];
+
+    if (shouldShuffleResults(widget, account)) {
+      items = [...shuffleResults(items)];
+    }
     //Need extra item to show the emtry card with action at the end of the strip
     if (tempFetchedAll && showActionElement(widget, account)) {
       items.push({ actionElement: true } as never);

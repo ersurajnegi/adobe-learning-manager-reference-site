@@ -61,3 +61,4 @@ export * from "./TrainingOverview/PrimeTrainingPage";
 export * from "./UserProfile";
 
 export * from "./Widgets";
+export * from "./ALMGoToTop"

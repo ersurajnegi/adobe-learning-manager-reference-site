@@ -13,6 +13,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
@@ -35,11 +36,18 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
+  BLENDED,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
+  ELEARNING,
+  ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
+  PENDING_APPROVAL,
+  REJECTED,
+  SELF_PACED,
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -58,6 +66,7 @@ interface trainingOverviewProps {
   showProgressBar?: boolean;
   enrollment?: PrimeLearningObjectInstanceEnrollment;
   training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   instanceSummary: PrimeLoInstanceSummary;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
 }
@@ -71,6 +80,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     showProgressBar = false,
     enrollment,
     training,
+    trainingInstance,
     updateBookMark,
     instanceSummary,
   } = props;
@@ -84,14 +94,46 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const enrollmentCount = instanceSummary?.enrollmentCount;
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
+  const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
+  const displayProgressBar =
+    !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
+
+  const certificationStatus = useMemo(() => {
+    const state = enrollment?.state;
+    if (isExternalCertification) {
+      switch (state) {
+        case ENROLLED:
+        case REJECTED:
+          return GetTranslation("alm.proof.completion.pending");
+        case PENDING_APPROVAL:
+          return GetTranslation("alm.overview.awaitingApproval.label");
+        case COMPLETED:
+          return GetTranslation("alm.certification.completed", true);
+        default:
+          return "";
+      }
+    }
+  }, [enrollment]);
+
+  const getCourseFormat = () => {
+    const loModules = trainingInstance?.loResources;
+    const firstModuleType = loModules[0]?.resourceType;
+    for (const module of trainingInstance?.loResources) {
+      if (module.resourceType !== firstModuleType) {
+        return BLENDED;
+      }
+    }
+    return firstModuleType === ELEARNING ? SELF_PACED : firstModuleType;
+  };
+
   const formatLabel = useMemo(() => {
     switch (training.loType) {
       case COURSE:
-        return format ? GetTranslation(`${formatMap[format]}`, true).toUpperCase() : "";
+        return format ? getCourseFormat().toUpperCase() : "";
       case LEARNING_PROGRAM:
         return GetTranslation(`alm.training.learningProgram`, true);
       case CERTIFICATION:
-        const certType = training.isExternal ? EXTERNAL_STR : INTERNAL_STR;
+        const certType = isExternalCertification ? EXTERNAL_STR : INTERNAL_STR;
         return certType + " " + GetTranslation("alm.training.certification", true);
     }
   }, [format]);
@@ -365,11 +407,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {title}
               </h1>
-              <div className={styles.format}>
-                <p>{formatLabel}</p>
-              </div>
+              {isExternalCertification && (
+                <div className={styles.certificationStatus}>{certificationStatus}</div>
+              )}
+              <div className={styles.format}>{formatLabel}</div>
             </div>
-            {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
+            {displayProgressBar && (
               <div className={styles.progressContainer}>
                 <div className={styles.progressLabel}>
                   {formatMessage({

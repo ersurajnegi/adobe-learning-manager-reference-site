@@ -886,5 +886,7 @@
   "alm.conflicting.sessions.message2": "Are you sure you want to enroll for this session?",
   "alm.title.effectiveness.rated.course": "||COURSE||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.title.effectiveness.rated.learningProgram": "||LEARNING_PATH||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
-  "alm.level": "(Level)"
+  "alm.level": "(Level)",
+  "alm.proof.completion.pending": "Proof of completion pending",
+  "alm.certification.completed": "||CERTIFICATION|| completed"
 }

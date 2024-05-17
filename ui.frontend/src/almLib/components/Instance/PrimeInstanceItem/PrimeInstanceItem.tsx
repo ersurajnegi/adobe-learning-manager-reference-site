@@ -36,7 +36,8 @@ const PrimeInstanceItem = (props: any) => {
     id,
     name,
     format,
-    showLocationAndInstructor,
+    showStartDateAndInstructor,
+    showLocation,
     startDate,
     completionDate,
     enrollByDate,
@@ -133,7 +134,7 @@ const PrimeInstanceItem = (props: any) => {
         </p>
 
         {/* Instructors List */}
-        {showLocationAndInstructor && instructorsName.length > 0 && (
+        {showStartDateAndInstructor && instructorsName.length > 0 && (
           <p className={styles.instructorsName} title={otherInstructorNames()}>
             <span className={styles.aboveMobile}>
               {formatMessage({
@@ -196,7 +197,7 @@ const PrimeInstanceItem = (props: any) => {
       </div>
 
       {/* Starting Date for CR/VCR course */}
-      {showLocationAndInstructor && (
+      {showStartDateAndInstructor && (
         <div className={styles.dateWrapper}>
           {startDateValue && (
             <p className={styles.startDate}>
@@ -210,21 +211,19 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Completion Deadline */}
-      {!showLocationAndInstructor && (
-        <div className={styles.completionDateWrapper}>
-          {completionDateValue && (
-            <p className={styles.completioDate}>
-              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-                <Calendar />
-              </span>
-              {completionDateValue} {`(${completionTimeValue})`}
-            </p>
-          )}
-        </div>
-      )}
+      <div className={styles.completionDateWrapper}>
+        {completionDateValue && (
+          <p className={styles.completionDate}>
+            <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+              <Calendar />
+            </span>
+            {completionDateValue} {`(${completionTimeValue})`}
+          </p>
+        )}
+      </div>
 
       {/* List of CR/VCR locations */}
-      {showLocationAndInstructor && (
+      {showLocation && (
         <div className={styles.locationWrapper} title={otherLocations()}>
           {location.length > 0 && (
             <p className={styles.startDate}>

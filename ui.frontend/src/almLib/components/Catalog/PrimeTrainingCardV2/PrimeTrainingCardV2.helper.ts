@@ -1,8 +1,12 @@
-
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
 import { GetTranslation } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { getALMObject, getWidgetConfig, getWindowObject, navigateToLo } from "../../../utils/global";
+import {
+  getALMObject,
+  getWidgetConfig,
+  getWindowObject,
+  navigateToLo,
+} from "../../../utils/global";
 import {
   ACTIVE,
   ALM_LEARNER_UPDATE_URL,
@@ -215,7 +219,7 @@ export const handleRedirectionForLoggedIn = (
   }
 
   alm.navigateToTrainingOverviewPage(training.id, instanceId);
-}
+};
 
 export const handleRedirectionForNonLoggedIn = (
   training: PrimeLearningObject,
@@ -228,4 +232,4 @@ export const handleRedirectionForNonLoggedIn = (
   } else {
     alm.navigateToInstancePage(training.id);
   }
-}
+};

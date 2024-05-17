@@ -291,7 +291,8 @@ const PrimeTrainingPage = (props: any) => {
 
   const getSubLOsDuration = (training: PrimeLearningObject, isFlexible: boolean) => {
     let duration = 0;
-    for (const subLO of training.subLOs) {
+
+    training.subLOs?.forEach(subLO => {
       if (subLO.loType === COURSE) {
         if (isFlexible && courseIdList.includes(subLO.id)) {
           duration += courseInstanceMapping[subLO.id].courseDuration;
@@ -301,7 +302,7 @@ const PrimeTrainingPage = (props: any) => {
       } else {
         duration += getSubLOsDuration(subLO, subLO.instances[0].isFlexible);
       }
-    }
+    });
     return duration;
   };
 

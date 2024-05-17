@@ -89,7 +89,7 @@
   "alm.visit.enrolled.instance": "Click to visit",
   "alm.multi.enrollment.enrolled.instance.detail": "You can retake this ||COURSE|| by enrolling on any other available ||INSTANCE||",
   "alm.multi.enrollment.unenrolled.instance.detail": "You can retake this ||COURSE|| by enrolling on this or any other available ||INSTANCE||",
-  "alm.multi.enrollment.confirmation": "You are already enrolled in other ||INSTANCE||(s). On confirming you will be enrolled on multiple |||INSTANCE|||. Are you sure you want to proceed?",
+  "alm.multi.enrollment.confirmation": "You are already enrolled in other |||INSTANCE|||. On confirming you will be enrolled on multiple |||INSTANCE|||. Are you sure you want to proceed?",
   "alm.update.enrollment.confirmationRequired": "Change of enrollment",
   "alm.update.enrollment.confirmationInfo": "You are already waitlisted in another ||INSTANCE||. On confirming your enrollment will switch to this ||INSTANCE||. Are you sure you want to proceed?",
   "alm.community.post.commentHere": "Comment here",

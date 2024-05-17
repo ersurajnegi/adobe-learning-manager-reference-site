@@ -129,6 +129,10 @@ img {
   background-color: var(--prime-color-neutral-5);
   gap: 50px;
 }
+
+.completionDateInfoIcon {
+  display: flex;
+}
 @media screen and (max-width: 1024px) {
   .headingContainer {
     max-width: var(--prime-container-max-width-tablet);

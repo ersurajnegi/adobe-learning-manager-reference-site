@@ -26,6 +26,7 @@ const PrimeTrainingOverview: React.FC<{
   trainings: PrimeLearningObject[];
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
@@ -64,6 +65,7 @@ const PrimeTrainingOverview: React.FC<{
     trainings,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
     isFlexLPValidationEnabled = false,
@@ -121,6 +123,7 @@ const PrimeTrainingOverview: React.FC<{
                 training={training}
                 launchPlayerHandler={launchPlayerHandler}
                 isPartOfLP={isPartOfLP}
+                isPartOfCertification={isPartOfCertification}
                 showMandatoryLabel={showMandatoryLabel}
                 isPreviewEnabled={isPreviewEnabled}
                 isFlexLPValidationEnabled={isFlexLPValidationEnabled}

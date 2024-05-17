@@ -53,6 +53,7 @@ const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
@@ -84,13 +85,14 @@ const PrimeCourseItemContainer: React.FC<{
   showUnselectedLOs: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId?: string;
+  childLpId?: string;
   isRootLoCompleted: boolean;
 }> = props => {
   const {
     training,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
     isFlexLPValidationEnabled = false,
@@ -112,7 +114,7 @@ const PrimeCourseItemContainer: React.FC<{
     showUnselectedLOs,
     isTrainingLocked,
     updatePlayerLoState,
-    childLpOrCertId = "",
+    childLpId = "",
     isRootLoCompleted,
   } = props;
   const { locale, formatMessage } = useIntl();
@@ -316,10 +318,9 @@ const PrimeCourseItemContainer: React.FC<{
     let updateEnrollButtonState = false;
     let moduleDuration = contentModuleDuration;
 
-    if (isDiffInstance && isInstanceSwitchAllowed) {
+    if (isDiffInstance) {
       updateEnrollButtonState = true;
       const moduleResources = filterLoReourcesBasedOnResourceType(instance!, CONTENT);
-
       moduleDuration = getDuration(moduleResources, locale);
     }
 
@@ -329,7 +330,8 @@ const PrimeCourseItemContainer: React.FC<{
       name,
       updateEnrollButtonState,
       selectedInstance.name,
-      moduleDuration
+      moduleDuration,
+      isInstanceSwitchAllowed
     );
   }
 
@@ -505,6 +507,7 @@ const PrimeCourseItemContainer: React.FC<{
             trainingInstance={trainingInstance}
             launchPlayerHandler={launchPlayerHandler}
             isPartOfLP={isPartOfLP}
+            isPartOfCertification={isPartOfCertification}
             showMandatoryLabel={showMandatoryLabel}
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
@@ -550,6 +553,7 @@ const PrimeCourseItemContainer: React.FC<{
               showNotes={isEnrolled}
               launchPlayerHandler={launchPlayerHandler}
               isPartOfLP={isPartOfLP}
+              isPartOfCertification={isPartOfCertification}
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
@@ -565,7 +569,7 @@ const PrimeCourseItemContainer: React.FC<{
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
               isTrainingLocked={isTrainingDisabled}
               updatePlayerLoState={updatePlayerLoState}
-              childLpOrCertId={childLpOrCertId}
+              childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
             />
           ) : null}

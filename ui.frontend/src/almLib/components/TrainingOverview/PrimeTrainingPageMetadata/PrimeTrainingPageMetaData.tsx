@@ -124,6 +124,7 @@ import {
 } from "../../../utils/translationService";
 import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
+import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
 import { PrimeLoLeaderBoard } from "../../ALMLeaderBoard";
@@ -215,6 +216,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
+
+  const [flexLPCoursesList, setFlexLPCoursesList] = useState({
+    enrolledCourses: [],
+    unenrolledCourses: [],
+  });
 
   const primaryEnrollment = training.enrollment;
   const enrollment = getEnrollment(training, trainingInstance);
@@ -600,7 +606,13 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const getFlexLpPayload = (training: PrimeLearningObject) => {
+  const getFlexLpPayload = (
+    training: PrimeLearningObject,
+    flexLpCourseListUpdated: any,
+    instanceSwitchAllowedForParentLO: boolean
+  ) => {
+    const flexLpObject = {} as any;
+
     // For both enrollment and update enrollment calls
     const coursesInsideFlexLP = training.subLOs.reduce(
       (result: PrimeLearningObject[], subLO: PrimeLearningObject) => {
@@ -612,18 +624,30 @@ const PrimeTrainingPageMetaData: React.FC<{
       []
     );
 
-    let flexLpObject = {} as any;
+    // instance switch not allowed if no seats available or enrollment/unenrollment deadline is passed
+    instanceSwitchAllowedForParentLO = Object.entries(courseInstanceMapping).every(
+      ([id, course]: [string, any]) => {
+        const isSwitchAllowed = course.isInstanceSwitchAllowed;
+        const coursePresent = coursesInsideFlexLP.some(course => course.id === id);
 
-    Object.entries(courseInstanceMapping).forEach((loInstanceObj: any, index: number) => {
-      const id = loInstanceObj[0];
-      const instanceId = loInstanceObj[1].instanceId;
-      const isInstanceUpdated = action === ENROLL_ACTION || loInstanceObj[1].isInstanceUpdated;
+        return !coursePresent || (coursePresent && isSwitchAllowed);
+      }
+    );
+
+    Object.entries(courseInstanceMapping).forEach(([id, course]: [string, any]) => {
+      const instanceId = course.instanceId;
+      const isInstanceUpdated = action === ENROLL_ACTION || course.isInstanceUpdated;
+      const courseObj = { name: course.name, id: id };
 
       if (coursesInsideFlexLP.some(course => course.id === id && isInstanceUpdated)) {
-        flexLpObject[id] = instanceId;
+        if (instanceSwitchAllowedForParentLO) {
+          flexLpObject[id] = instanceId;
+          flexLpCourseListUpdated.enrolledCourses.push(courseObj);
+        } else {
+          flexLpCourseListUpdated.unenrolledCourses.push(courseObj);
+        }
       }
     });
-
     return flexLpObject;
   };
 
@@ -653,19 +677,39 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const updateOrEnrollFlexibleSubLOs = async () => {
+    // Instance switch is not allowed if enrollment deadline is passed or no seats available
+    const flexLpCourseListUpdated = { ...flexLPCoursesList };
+    let instanceSwitchAllowedForParentLO = true;
+
     await Promise.all(
       subLOs.map(async subLO => {
         if (subLO.loType === LEARNING_PROGRAM && subLO.instances[0].isFlexible) {
-          const enrollRequestObj = getFlexLpPayload(subLO);
-          await updateOrEnrollFlexLP(subLO, enrollRequestObj);
+          const enrollRequestObj = getFlexLpPayload(
+            subLO,
+            flexLpCourseListUpdated,
+            instanceSwitchAllowedForParentLO
+          );
+          if (instanceSwitchAllowedForParentLO) {
+            await updateOrEnrollFlexLP(subLO, enrollRequestObj);
+          }
         }
       })
     );
 
-    const enrollRequestObj = getFlexLpPayload(training);
-    await updateOrEnrollFlexLP(training, enrollRequestObj);
+    instanceSwitchAllowedForParentLO = true;
+    const enrollRequestObj = getFlexLpPayload(
+      training,
+      flexLpCourseListUpdated,
+      instanceSwitchAllowedForParentLO
+    );
 
-    updateCourseInstanceMapping();
+    setFlexLPCoursesList(flexLpCourseListUpdated);
+
+    if (instanceSwitchAllowedForParentLO) {
+      await updateOrEnrollFlexLP(training, enrollRequestObj);
+    }
+
+    updateCourseInstanceMapping(flexLpCourseListUpdated);
   };
 
   const updateOrEnrollFlexLP = async (training: PrimeLearningObject, requestBody: any) => {
@@ -701,14 +745,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const updateCourseInstanceMapping = () => {
-    // Setting isInstanceUpdated to be false after successfull enrollment call
-    const updatedMapping = Object.fromEntries(
-      Object.entries(courseInstanceMapping).map(([key, value]) => [
-        key,
-        { ...(value as any), isInstanceUpdated: false },
-      ])
-    );
+  const updateCourseInstanceMapping = (flexLPCoursesList: any) => {
+    const updatedMapping = { ...courseInstanceMapping };
+
+    Object.entries(courseInstanceMapping).forEach(([id, course]: [string, any]) => {
+      const isUnenrolled = flexLPCoursesList.unenrolledCourses.some(
+        (unenrolledCourse: any) => unenrolledCourse.id === id
+      );
+
+      // Setting isInstanceUpdated to be false after successfull enrollment call if instance switch was allowed
+      updatedMapping[id] = { ...course, isInstanceUpdated: isUnenrolled };
+    });
     setCourseInstanceMapping(updatedMapping);
   };
 
@@ -2103,6 +2150,55 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  const getFlexLpEnrollmentFailedTitle = () => {
+    if (flexLPCoursesList.enrolledCourses.length > 0) {
+      return GetTranslation("alm.flexlp.text.partial.enrollment");
+    }
+    return GetTranslation("alm.flexlp.text.unsuccess.enrollment");
+  };
+
+  const getFlexLpEnrollmentFailedMessage = () => {
+    return (
+      <>
+        {flexLPCoursesList.enrolledCourses.length > 0 && (
+          <>
+            <p className={styles.flexLpEnrollmentErrorText}>
+              {GetTranslation("alm.flexlp.error.enroll.successCourses", true)}
+            </p>
+            <ul className={styles.flexLpEnrollmentErrorText}>
+              {flexLPCoursesList.enrolledCourses.map(
+                (course: { name: string; id: string }, index: number) => {
+                  return (
+                    <li key={index} data-automationid={course.name}>
+                      {course.name}
+                    </li>
+                  );
+                }
+              )}
+            </ul>
+          </>
+        )}
+        <p className={styles.flexLpEnrollmentErrorText}>
+          {GetTranslation("alm.flexlp.error.enroll", true)}
+        </p>
+        <ul>
+          {flexLPCoursesList.unenrolledCourses.map(
+            (course: { name: string; id: string }, index: number) => {
+              return (
+                <li key={index} data-automationid={course.name}>
+                  {course.name}
+                </li>
+              );
+            }
+          )}
+        </ul>
+        <p className={styles.flexLpRetryEnrollmentText}>
+          {GetTranslation("alm.flexlp.error.retry.enroll", true)}
+        </p>
+      </>
+    );
+  };
+
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
@@ -2390,6 +2486,21 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       {/* Related Courses */}
       {getRelatedLos(relatedCoursesList, GetTranslation("alm.related.Los", true))}
+      {/* Flex LP Validations */}
+      {flexLPCoursesList.unenrolledCourses.length > 0 && (
+        <AlmModalDialog
+          title={getFlexLpEnrollmentFailedTitle()}
+          showCrossButton={true}
+          showCloseButton={true}
+          body={getFlexLpEnrollmentFailedMessage()}
+          closeDialog={() =>
+            setFlexLPCoursesList({
+              enrolledCourses: [],
+              unenrolledCourses: [],
+            })
+          } // Close the dialog
+        />
+      )}
     </section>
   );
 };

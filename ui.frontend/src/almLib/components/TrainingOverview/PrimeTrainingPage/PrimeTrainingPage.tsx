@@ -48,6 +48,7 @@ import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../u
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
 import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uploadUtils";
@@ -59,7 +60,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, getDateString } from "../../../utils/dateTime";
+import { convertSecondsToTimeText, getDateString, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -290,7 +291,8 @@ const PrimeTrainingPage = (props: any) => {
 
   const getSubLOsDuration = (training: PrimeLearningObject, isFlexible: boolean) => {
     let duration = 0;
-    for (const subLO of training.subLOs) {
+
+    training.subLOs?.forEach(subLO => {
       if (subLO.loType === COURSE) {
         if (isFlexible && courseIdList.includes(subLO.id)) {
           duration += courseInstanceMapping[subLO.id].courseDuration;
@@ -300,7 +302,7 @@ const PrimeTrainingPage = (props: any) => {
       } else {
         duration += getSubLOsDuration(subLO, subLO.instances[0].isFlexible);
       }
-    }
+    });
     return duration;
   };
 
@@ -647,6 +649,8 @@ const PrimeTrainingPage = (props: any) => {
       return ``;
     }
 
+    const dateCreated = modifyTimeDDMMYY(training.dateCreated, locale);
+
     return (
       <div
         className={styles.enterCompletionDate}
@@ -654,7 +658,15 @@ const PrimeTrainingPage = (props: any) => {
       >
         <div className={styles.uploadContainerHeading}>
           <span className={styles.completionDateInfo}>
-            <Info />
+            <span
+              className={styles.completionDateInfoIcon}
+              title={GetTranslationReplaced(
+                "alm.overview.upload.completion.date.greater.than",
+                dateCreated
+              )}
+            >
+              <Info />
+            </span>
             {formatMessage({
               id: "alm.overview.certCompletiondDate",
               defaultMessage: "Enter Completion Date",
@@ -976,7 +988,7 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   parentLO={training}
-                  isPartOfLP={loType === CERTIFICATION}
+                  isPartOfCertification={true}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   setSelectedInstanceInfo={setSelectedInstanceInfo}

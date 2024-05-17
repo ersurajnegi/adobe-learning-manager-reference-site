@@ -2188,7 +2188,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {action === PENDING_APPROVAL_ACTION && (
             <>
               <button
-                className={`almButton primary ${styles.commonButton}`}
+                className={`almButton secondary ${styles.commonButton}`}
                 disabled={true}
                 data-automationid={actionText}
               >
@@ -2218,7 +2218,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
           {action === WAITING_ACTION && (
             <button
-              className={`almButton primary ${styles.commonButton}`}
+              className={`almButton secondary ${styles.commonButton}`}
               disabled={true}
               data-automationid={actionText}
             >
@@ -2361,7 +2361,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
-              className={`almButton primary ${styles.unenrollButton}`}
+              className={`almButton secondary ${styles.unenrollButton}`}
               disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled

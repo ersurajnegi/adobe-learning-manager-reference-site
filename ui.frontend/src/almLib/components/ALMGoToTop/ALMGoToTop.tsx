@@ -4,11 +4,13 @@ import { getWindowObject } from "../../utils/global";
 import { debounce } from "../../utils/catalog";
 import { LEFT_ARROW_SVG } from "../../utils/inline_svg";
 
+const scrollThreshold = 300;
+
 const ALMGoToTop = () => {
   const [showGoToTopButton, setShowGoToTopButton] = useState(false);
 
   const toggleVisible = useCallback(() => {
-    const showButton = document.documentElement.scrollTop > 300;
+    const showButton = document.documentElement.scrollTop > scrollThreshold;
     setShowGoToTopButton(showButton);
   }, []);
 
@@ -33,11 +35,9 @@ const ALMGoToTop = () => {
   }, [showGoToTopButton]);
 
   return (
-    <>
-      <button onClick={scrollToTop} className={classes}>
-        {LEFT_ARROW_SVG()}
-      </button>
-    </>
+    <button onClick={scrollToTop} className={classes}>
+      {LEFT_ARROW_SVG()}
+    </button>
   );
 };
 

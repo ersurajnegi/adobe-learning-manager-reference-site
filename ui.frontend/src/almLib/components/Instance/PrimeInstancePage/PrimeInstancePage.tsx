@@ -290,9 +290,9 @@ const PrimeInstancePage = () => {
 
   const getSkills = () => {
     const skills = training.skills || [];
-    let skillList = [] as string[];
+    const skillList = [] as string[];
     skills.forEach(skill => {
-      skillList.push(skill.skillLevel.skill.name);
+      skillList.push(skill?.skillLevel?.skill?.name);
     });
     return skillList.join(", ");
   };

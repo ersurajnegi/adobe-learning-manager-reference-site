@@ -51,6 +51,7 @@ import {
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  getAuthorName,
   handleRedirectionForLoggedIn,
   handleRedirectionForNonLoggedIn,
   hasSingleActiveInstance,
@@ -738,7 +739,9 @@ const PrimeTrainingCardV2: React.FC<{
     handleRedirectionForLoggedIn(training, activeInstances);
   };
 
-  const authorName = training.authorNames?.length ? training.authorNames[0] : "";
+  const authorName = useMemo(() => {
+    return getAuthorName(training);
+  }, []);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);

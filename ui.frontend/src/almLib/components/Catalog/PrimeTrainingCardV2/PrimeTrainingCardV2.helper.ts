@@ -13,8 +13,10 @@ import {
   CERTIFICATION,
   COURSE,
   CPENEW,
+  GET_ABSTRACT_COM_FOR_UI,
   LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
+  LINKED_IN_LEARNING_FOR_UI,
   SELF_ENROLL,
 } from "../../../utils/constants";
 import {
@@ -233,3 +235,16 @@ export const handleRedirectionForNonLoggedIn = (
     alm.navigateToInstancePage(training.id);
   }
 };
+
+export const getAuthorName = (training: PrimeLearningObject): string => {
+  const externalAuthorName = training?.authorNames?.find((authorName) => {
+    const lowerCaseAuthorName = authorName.toLowerCase();
+    return lowerCaseAuthorName === LINKED_IN_LEARNING || lowerCaseAuthorName === GET_ABSTRACT_COM_FOR_UI;
+  });
+
+  if (externalAuthorName) {
+    return externalAuthorName === LINKED_IN_LEARNING ? LINKED_IN_LEARNING_FOR_UI : GET_ABSTRACT_COM_FOR_UI;
+  }
+
+  return training.authorNames?.length ? training.authorNames[0] : "";
+}

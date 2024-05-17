@@ -252,3 +252,5 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
+export const LINKED_IN_LEARNING_FOR_UI = "Linkedin Learning";
+export const GET_ABSTRACT_COM_FOR_UI = "getabstract.com";

@@ -13,10 +13,9 @@ import {
   CERTIFICATION,
   COURSE,
   CPENEW,
-  GET_ABSTRACT_COM_FOR_UI,
+  GET_ABSTRACT_COM,
   LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
-  LINKED_IN_LEARNING_FOR_UI,
   SELF_ENROLL,
 } from "../../../utils/constants";
 import {
@@ -53,7 +52,7 @@ export const getActionTextForDisabledLinks = (widget: Widget): string => {
 };
 
 export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
-  return training.authorNames?.some(value => value.toLowerCase().includes(LINKED_IN_LEARNING));
+  return training.authorNames?.some(value => value.toLowerCase().includes(LINKED_IN_LEARNING.toLowerCase()));
 };
 
 export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
@@ -237,13 +236,15 @@ export const handleRedirectionForNonLoggedIn = (
 };
 
 export const getAuthorName = (training: PrimeLearningObject): string => {
+  const lowerCaseLinkedInLearning = LINKED_IN_LEARNING.toLowerCase();
+  const lowerCaseGetAbstractCom = GET_ABSTRACT_COM.toLowerCase();
   const externalAuthorName = training?.authorNames?.find((authorName) => {
     const lowerCaseAuthorName = authorName.toLowerCase();
-    return lowerCaseAuthorName === LINKED_IN_LEARNING || lowerCaseAuthorName === GET_ABSTRACT_COM_FOR_UI;
+    return lowerCaseAuthorName === lowerCaseLinkedInLearning || lowerCaseAuthorName === lowerCaseGetAbstractCom;
   });
 
   if (externalAuthorName) {
-    return externalAuthorName === LINKED_IN_LEARNING ? LINKED_IN_LEARNING_FOR_UI : GET_ABSTRACT_COM_FOR_UI;
+    return externalAuthorName === lowerCaseLinkedInLearning ? LINKED_IN_LEARNING : GET_ABSTRACT_COM;
   }
 
   return training.authorNames?.length ? training.authorNames[0] : "";

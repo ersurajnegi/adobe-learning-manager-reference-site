@@ -135,7 +135,6 @@ export const ACTIVE = "Active";
 export const OTHER = "OTHER";
 export const CONSOLIDATED = "consolidated";
 export const INDIVIDUAL = "individual";
-export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances";
@@ -252,5 +251,5 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
-export const LINKED_IN_LEARNING_FOR_UI = "Linkedin Learning";
-export const GET_ABSTRACT_COM_FOR_UI = "getabstract.com";
+export const LINKED_IN_LEARNING = "LinkedIn Learning";
+export const GET_ABSTRACT_COM = "getabstract.com";

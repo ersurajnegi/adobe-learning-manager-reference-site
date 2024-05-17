@@ -50,7 +50,7 @@ const PrimeSelectedFiltersList = (props: any) => {
               selectedFilters.push({
                 checked: true,
                 filterType: qp,
-                labelToShow: filterType.isListDynamic ? filter : labelObj.labelToShow,
+                labelToShow: filterType.isListDynamic ? labelObj.label : labelObj.labelToShow,
                 label: labelObj.label,
               });
             }

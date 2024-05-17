@@ -237,7 +237,10 @@ export function splitStringIntoArray(input: string, delimiter = ","): Array<stri
   return input.split(delimiter);
 }
 
-export async function fetchRecommendationData(recommendationCriteria: string, url: string) {
+export async function fetchRecommendationData(
+  recommendationCriteria: string,
+  url: string
+) {
   return await RestAdapter.get({
     url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
   });

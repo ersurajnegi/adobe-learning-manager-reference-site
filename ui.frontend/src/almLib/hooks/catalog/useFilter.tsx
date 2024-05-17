@@ -21,10 +21,13 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
+  setFiltersForCatalogAndMyLearning,
+  getDefaultFiltersState,
 } from "../../utils/filters";
 import {
   getALMConfig,
   getALMObject,
+  getALMUser,
   getQueryParamsFromUrl,
   needsLearnerDesktopUrlChange,
   updateURLParams,
@@ -100,7 +103,26 @@ export const useFilter = () => {
       }
     };
 
+    const getUserAndSetFilters = async () => {
+      try {
+        const response = await getALMUser();
+        const account = response?.user.account;
+        const defaultFiltersState = getDefaultFiltersState();
+        setFiltersForCatalogAndMyLearning(
+          queryParams,
+          defaultFiltersState,
+          account!,
+          filterState
+        );
+        const updatedFilters = { ...filtersFromState, ...queryParams };
+        dispatch(updateFiltersOnLoad(updatedFilters));
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
     getFilters();
+    getUserAndSetFilters();
     const updatedFilters = { ...filtersFromState, ...queryParams };
     dispatch(updateFiltersOnLoad(updatedFilters));
 

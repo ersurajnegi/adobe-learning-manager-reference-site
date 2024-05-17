@@ -386,8 +386,8 @@ class ALMCustomHooks implements ICustomHooks {
 
     function createAndUpdateFilterList(data: any, filterType: string) {
       let list = data?.map((item: any) => ({
-        value: item.id ? item.id : item,
-        label: item.name ? item.name : item,
+        value: item.id || item,
+        label: item.name || item,
         checked: false,
       }));
       return updateFilterList(list, queryParams, filterType);

@@ -63,7 +63,7 @@ const PrimeCourseOverview: React.FC<{
   parentHasEnforcedPrerequisites: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId?: string;
+  childLpId?: string;
   isRootLoCompleted: boolean;
 }> = (props: any) => {
   const {
@@ -89,7 +89,7 @@ const PrimeCourseOverview: React.FC<{
     parentHasEnforcedPrerequisites,
     isTrainingLocked,
     updatePlayerLoState,
-    childLpOrCertId = "",
+    childLpId = "",
     isRootLoCompleted,
   } = props;
 
@@ -267,7 +267,7 @@ const PrimeCourseOverview: React.FC<{
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 isLocked={isTrainingLocked}
                 updatePlayerLoState={updatePlayerLoState}
-                childLpOrCertId={childLpOrCertId}
+                childLpId={childLpId}
                 isRootLoCompleted={isRootLoCompleted}
               ></PrimeModuleList>
             </>
@@ -303,7 +303,7 @@ const PrimeCourseOverview: React.FC<{
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             isLocked={isTrainingLocked}
             updatePlayerLoState={updatePlayerLoState}
-            childLpOrCertId={childLpOrCertId}
+            childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
           ></PrimeModuleList>
         </Item>
@@ -323,7 +323,7 @@ const PrimeCourseOverview: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               isLocked={isTrainingLocked}
               updatePlayerLoState={updatePlayerLoState}
-              childLpOrCertId={childLpOrCertId}
+              childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
             ></PrimeModuleList>
           </Item>
@@ -377,7 +377,7 @@ const PrimeCourseOverview: React.FC<{
                       isPartOfLP={isPartOfLP}
                       isPartOfCertification={isPartOfCertification}
                       updatePlayerLoState={updatePlayerLoState}
-                      childLpOrCertId={childLpOrCertId}
+                      childLpId={childLpId}
                     />
                   </React.Fragment>
                 ))}

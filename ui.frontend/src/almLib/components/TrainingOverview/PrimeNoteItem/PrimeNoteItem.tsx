@@ -13,6 +13,7 @@ import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../ut
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { NOTE_ICON } from "../../../utils/inline_svg";
+import { extractTrainingIdNum } from "../../../utils/lo-utils";
 
 const DEFAULT_TIME = 0;
 const MINUTES_TO_MILLISECONDS = 60 * 1000;
@@ -32,7 +33,7 @@ const PrimeNoteItem: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId: string;
+  childLpId: string;
 }> = props => {
   const [almAlert] = useAlert();
   const {
@@ -45,7 +46,7 @@ const PrimeNoteItem: React.FC<{
     isPartOfLP,
     isPartOfCertification,
     updatePlayerLoState,
-    childLpOrCertId,
+    childLpId,
   } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMarkerIndexPresent = note.marker ? true : false;
@@ -148,8 +149,8 @@ const PrimeNoteItem: React.FC<{
       // Update root training player state -> sending last playing child lp and course
       updatePlayerLoState({
         body: {
-          lastPlayingChildLp: childLpOrCertId.split(":")[1],
-          lastPlayingCourse: training.id.split(":")[1],
+          lastPlayingChildLp: extractTrainingIdNum(childLpId),
+          lastPlayingCourse: extractTrainingIdNum(training.id),
         },
       });
     }

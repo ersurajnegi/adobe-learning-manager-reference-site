@@ -95,6 +95,7 @@ import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
+import { extractTrainingIdNum } from "../../../utils/lo-utils";
 interface ActionMap {
   Classroom: string;
 }
@@ -132,7 +133,7 @@ const PrimeModuleItem: React.FC<{
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId?: string;
+  childLpId?: string;
   isRootLoCompleted: boolean;
 }> = props => {
   const {
@@ -151,7 +152,7 @@ const PrimeModuleItem: React.FC<{
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     updatePlayerLoState,
-    childLpOrCertId = "",
+    childLpId = "",
     isRootLoCompleted,
   } = props;
   const { formatMessage, locale } = useIntl();
@@ -385,8 +386,8 @@ const PrimeModuleItem: React.FC<{
         // Update root training player state -> sending last playing child lp and course
         updatePlayerLoState({
           body: {
-            lastPlayingChildLp: childLpOrCertId.split(":")[1],
-            lastPlayingCourse: training.id.split(":")[1],
+            lastPlayingChildLp: extractTrainingIdNum(childLpId),
+            lastPlayingCourse: extractTrainingIdNum(training.id),
           },
         });
       }

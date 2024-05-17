@@ -23,7 +23,7 @@ const PrimeNoteList: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId: string;
+  childLpId: string;
 }> = props => {
   const {
     training,
@@ -35,7 +35,7 @@ const PrimeNoteList: React.FC<{
     isPartOfLP,
     isPartOfCertification,
     updatePlayerLoState,
-    childLpOrCertId,
+    childLpId,
   } = props;
 
   const lastNoteIndex = notes.length - 1;
@@ -56,7 +56,7 @@ const PrimeNoteList: React.FC<{
               isPartOfLP={isPartOfLP}
               isPartOfCertification={isPartOfCertification}
               updatePlayerLoState={updatePlayerLoState}
-              childLpOrCertId={childLpOrCertId}
+              childLpId={childLpId}
             ></PrimeNoteItem>
             {index !== lastNoteIndex && <hr className={styles.notesItemSeparator} />}
           </React.Fragment>

@@ -85,7 +85,7 @@ const PrimeCourseItemContainer: React.FC<{
   showUnselectedLOs: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId?: string;
+  childLpId?: string;
   isRootLoCompleted: boolean;
 }> = props => {
   const {
@@ -114,7 +114,7 @@ const PrimeCourseItemContainer: React.FC<{
     showUnselectedLOs,
     isTrainingLocked,
     updatePlayerLoState,
-    childLpOrCertId = "",
+    childLpId = "",
     isRootLoCompleted,
   } = props;
   const { locale, formatMessage } = useIntl();
@@ -569,7 +569,7 @@ const PrimeCourseItemContainer: React.FC<{
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
               isTrainingLocked={isTrainingDisabled}
               updatePlayerLoState={updatePlayerLoState}
-              childLpOrCertId={childLpOrCertId}
+              childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
             />
           ) : null}

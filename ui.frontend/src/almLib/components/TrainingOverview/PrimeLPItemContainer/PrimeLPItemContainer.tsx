@@ -166,7 +166,7 @@ const PrimeLPItemContainer: React.FC<{
                   showMandatoryLabel={showMandatoryLabel}
                   isTrainingLocked={isTrainingLocked}
                   updatePlayerLoState={updatePlayerLoState}
-                  childLpOrCertId={training.id}
+                  childLpId={training.id}
                   isRootLoCompleted={isRootLoCompleted}
                 ></PrimeCourseItemContainer>
               </div>

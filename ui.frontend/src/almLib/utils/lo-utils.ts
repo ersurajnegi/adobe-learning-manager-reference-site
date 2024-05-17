@@ -78,3 +78,7 @@ export const getInstanceSummary = async (trainingInstance: PrimeLearningObjectIn
 };
 
 export const defaultCartValues = { redirectionUrl: "", error: [""] };
+
+export const extractTrainingIdNum = (trainingId: string) => {
+  return trainingId.split(":")[1];
+};

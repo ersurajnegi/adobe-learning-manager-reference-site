@@ -224,6 +224,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isCourse = loType === COURSE;
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
+  const isExternalCertification = isCertification && training.isExternal;
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
@@ -290,13 +291,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   const requireManagerApproval = training.enrollmentType === MANAGER_APPROVAL;
   const isPrimaryEnrollmentWaitlisted = primaryEnrollment?.state === WAITING;
 
-  const typeOfUnEnrollButton = isCertification
-    ? GetTranslation("alm.text.unenroll.certification", true)
-    : isLP
-      ? GetTranslation("alm.text.unenroll.learningProgram", true)
-      : hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1
-        ? GetTranslation("alm.text.unenroll.instance", true)
-        : GetTranslation("alm.text.unenroll.course", true);
+  const typeOfUnEnrollButton = useMemo(() => {
+    isCertification
+      ? GetTranslation("alm.text.unenroll.certification", true)
+      : isLP
+        ? GetTranslation("alm.text.unenroll.learningProgram", true)
+        : hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1
+          ? GetTranslation("alm.text.unenroll.instance", true)
+          : GetTranslation("alm.text.unenroll.course", true);
+  }, [training]);
 
   const courseIdList = Object.keys(courseInstanceMapping);
 
@@ -1804,25 +1807,27 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const showLOSkills = () => {
     return (
-      <div className={styles.paddingSeperator}>
-        <div className={styles.headerContainer}>
-          <div className={styles.metadataIcons}>{LO_SKILLS_ICON()}</div>
-          <div className={styles.headerText} data-automationid="skills-achieved">
-            {GetTranslation(`alm.overview.skills.achieve.level.${loType}`, true)}
-          </div>
-        </div>
-        {filteredSkills?.map(skill => {
-          return (
-            <div className={styles.bodyText} key={skill.name} data-automationid={skill.name}>
-              {skill.name} -{" "}
-              <span className={styles.skillLevel}>
-                {skill.levelName}{" "}
-                {formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
-              </span>
+      filteredSkills && (
+        <div className={styles.paddingSeperator}>
+          <div className={styles.headerContainer}>
+            <div className={styles.metadataIcons}>{LO_SKILLS_ICON()}</div>
+            <div className={styles.headerText} data-automationid="skills-achieved">
+              {GetTranslation(`alm.overview.skills.achieve.level.${loType}`, true)}
             </div>
-          );
-        })}
-      </div>
+          </div>
+          {filteredSkills?.map(skill => {
+            return (
+              <div className={styles.bodyText} key={skill.name} data-automationid={skill.name}>
+                {skill.name} -{" "}
+                <span className={styles.skillLevel}>
+                  {skill.levelName}{" "}
+                  {formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )
     );
   };
   const isAuthorExternal = (author: any) => {
@@ -2129,6 +2134,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     ADD_TO_CART_NATIVE_ACTION,
     BUY_NOW_NATIVE_ACTION,
   ].includes(action);
+
+  const showLoActionButton =
+    !isExternalCertification && (action === START || action === CONTINUE || action === REVISIT);
   return (
     <section>
       {enrollButtonNotAvailableText ? (
@@ -2155,7 +2163,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {actionText}
             </button>
           )}
-          {(action === START || action === CONTINUE || action === REVISIT) && (
+          {showLoActionButton && (
             <>
               <button
                 className={`almButton primary ${styles.commonButton}`}
@@ -2185,7 +2193,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {seatsAvailableText}
             </>
           )}
-          {action === PENDING_APPROVAL_ACTION && (
+          {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
             <>
               <button
                 className={`almButton secondary ${styles.commonButton}`}

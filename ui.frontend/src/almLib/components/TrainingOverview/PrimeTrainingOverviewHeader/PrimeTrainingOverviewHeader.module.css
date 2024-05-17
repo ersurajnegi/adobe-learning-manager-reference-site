@@ -123,6 +123,8 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
+  margin-top: 4px;
+  margin-bottom: 12px;
 }
 
 .title {
@@ -150,6 +152,12 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: flex-start;
   padding-top: 12px;
+}
+.certificationStatus {
+  color: var(--prime-color-white);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  margin-top: 4px;
 }
 .progressBar {
   width: 95%;

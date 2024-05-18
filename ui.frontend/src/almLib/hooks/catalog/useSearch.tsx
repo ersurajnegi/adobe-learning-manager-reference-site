@@ -67,7 +67,7 @@ export const useSearch = () => {
   );
 
   const resetSearch = useCallback(() => {
-    updateURLParams({ searchText: "", snippetType: "" });
+    updateURLParams({ searchText: "", snippetType: "", sort: "" });
     dispatch(resetSearchText());
   }, [dispatch]);
 

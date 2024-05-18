@@ -173,22 +173,6 @@ governing permissions and limitations under the License.
 .skillText {
   word-break: break-word;
 }
-.authorContainer {
-  display: flex;
-  flex-direction: column;
-  margin-left: 5px;
-}
-.authors {
-  display: flex;
-}
-.authorName {
-  margin: 0;
-  margin-bottom: 5px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .headerText {
   color: var(--prime-color-neutral-1);
   font-weight: var(--prime-font-weight-400);
@@ -201,6 +185,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   padding-left: 8px;
   cursor: pointer;
+  text-transform: capitalize;
 }
 .authorHeader {
   display: flex;
@@ -278,11 +263,6 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-20);
   width: 25px;
   margin-right: 10px;
-}
-.authors img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
 }
 .supplymentaryLoName {
   display: inline-block;

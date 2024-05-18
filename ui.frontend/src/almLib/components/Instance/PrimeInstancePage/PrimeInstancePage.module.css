@@ -286,18 +286,15 @@ governing permissions and limitations under the License.
   display: flex;
 }
 
-.viewButton svg {
+.viewButton svg,
+.viewButtonShaded svg {
   transform: scale(0.6);
-  fill: #777;
   position: relative;
   right: 8px;
 }
 
 .viewButtonShaded svg {
-  transform: scale(0.6);
-  fill: #777;
-  position: relative;
-  right: 8px;
+  fill: var(--prime-color-primary);
 }
 
 .pageContainerBackground {
@@ -316,6 +313,8 @@ governing permissions and limitations under the License.
   border-color: transparent;
   position: relative;
   align-items: center;
+  border: 1.5px solid var(--prime-color-primary) !important;
+  border-radius: 4px;
 }
 
 .viewButtonBox {

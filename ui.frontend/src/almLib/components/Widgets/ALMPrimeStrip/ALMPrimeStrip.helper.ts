@@ -138,6 +138,7 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
     WidgetTypeNew.ADMIN_RECO,
     WidgetTypeNew.BOOKMARKS,
     WidgetTypeNew.CATALOG_BROWSER,
+    WidgetTypeNew.AOI_RECO
   ];
   if (
     widget.attributes?.disableLinks ||

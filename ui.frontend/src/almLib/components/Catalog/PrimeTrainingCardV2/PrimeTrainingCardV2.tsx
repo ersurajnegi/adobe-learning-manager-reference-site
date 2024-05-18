@@ -383,7 +383,6 @@ const PrimeTrainingCardV2: React.FC<{
         const modelId = topRecommendation.modelId;
         const groupName = topRecommendation.modelValues.group_name;
         const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
-        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${modelId}`;
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -394,7 +393,7 @@ const PrimeTrainingCardV2: React.FC<{
                 title={groupName}
                 onClick={() => {
                   getALMObject().navigateToCatalogPage({
-                    selectedGroups: modelId,
+                    selectedGroups: groupName,
                   });
                 }}
               >

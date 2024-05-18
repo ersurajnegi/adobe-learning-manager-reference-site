@@ -45,7 +45,15 @@ import {
 import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, VIEW } from "../../../utils/constants";
+import {
+  CONTINUE,
+  COURSE,
+  CPENEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  OTHER,
+  VIEW,
+} from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
   canStart,
@@ -198,7 +206,7 @@ const PrimeTrainingCardV2: React.FC<{
       const downloadUrl = trainingJobAidResource.downloadUrl;
       const jobAidContentType = trainingJobAidResource.contentType;
       setJobAidDownloadUrl(downloadUrl);
-      return isJobAid && isEnrolled && jobAidContentType !== "OTHER" && downloadUrl;
+      return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
     }
   }, [training]);
   const dueDateorPublishedDate = useMemo(() => {

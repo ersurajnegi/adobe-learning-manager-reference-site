@@ -375,7 +375,12 @@ governing permissions and limitations under the License.
   align-items: center;
   cursor: pointer;
 }
-
+.downloadJobAid {
+  cursor: pointer;
+  min-width: 32px;
+  height: 32px;
+  margin-left: 5px;
+}
 .undoContainer {
   display: flex;
   flex-direction: column;

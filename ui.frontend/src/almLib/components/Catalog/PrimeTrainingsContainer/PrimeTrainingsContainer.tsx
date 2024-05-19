@@ -95,9 +95,9 @@ const PrimeTrainingsContainer: React.FC<{
   const {
     feedbackTrainingId,
     trainingInstanceId,
-    playerTimeStamp,
+    playerLaunchTimeStamp,
     launchFeedback,
-    launchL1Feedback,
+    handleL1FeedbackLaunch,
   } = useFeedback();
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
@@ -153,7 +153,7 @@ const PrimeTrainingsContainer: React.FC<{
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={handleLoNameClick}
                 showPrice={isLoPriceEnabled(training, account)}
-                handleLaunchL1Feedback={launchL1Feedback}
+                handleL1FeedbackLaunch={handleL1FeedbackLaunch}
               ></PrimeTrainingCardV2>
             </div>
           );
@@ -178,7 +178,7 @@ const PrimeTrainingsContainer: React.FC<{
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
-          playerLaunchTimeStamp={playerTimeStamp}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
         />
       )}
       <div className={styles.primeTrainingsContainer} data-automationid="trainingsContainer">

@@ -140,9 +140,9 @@ const ALMPrimeStrip: React.FC<{
   const {
     feedbackTrainingId,
     trainingInstanceId,
-    playerTimeStamp,
+    playerLaunchTimeStamp,
     launchFeedback,
-    launchL1Feedback,
+    handleL1FeedbackLaunch,
   } = useFeedback();
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -830,7 +830,7 @@ const ALMPrimeStrip: React.FC<{
         handleLoNameClick={handleLoNameClick}
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
-        handleLaunchL1Feedback={launchL1Feedback}
+        handleL1FeedbackLaunch={handleL1FeedbackLaunch}
       ></PrimeTrainingCardV2>
     );
   };
@@ -851,7 +851,7 @@ const ALMPrimeStrip: React.FC<{
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
-          playerLaunchTimeStamp={playerTimeStamp}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
         />
       )}
       <section

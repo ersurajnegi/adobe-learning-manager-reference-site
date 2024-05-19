@@ -11,7 +11,7 @@ import { GetTranslation, GetTranslationsReplaced } from "../../utils/translation
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import { useCallback, useEffect, useState } from "react";
-import ALMLeaderBoardItem from "./ALMLeaderBoardItem";
+import ALMLeaderBoardItem from "./ALMLpLeaderBoardItem";
 import {
   NONE,
   ALL_LEARNERS,
@@ -31,6 +31,7 @@ const PrimeLoLeaderBoard: React.FC<{
     training,
     trainingInstanceId
   );
+  const MAX_LEARNERS_COUNT = 5;
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
   const [learnersDisplay, setLearnersDisplay] = useState("none");
@@ -110,7 +111,7 @@ const PrimeLoLeaderBoard: React.FC<{
         return <div>{showNoActivity}</div>;
       case ALL_LEARNERS:
       case TOP_LEARNERS:
-        return leaderBoardUserData(leaderBoardList.slice(0, 5));
+        return leaderBoardUserData(leaderBoardList.slice(0, MAX_LEARNERS_COUNT));
     }
   }, [learnersDisplay, leaderBoardUserList, currentUser]);
 

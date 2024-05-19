@@ -66,9 +66,9 @@ const PrimeAuthorPage = (props: any) => {
   const {
     feedbackTrainingId,
     trainingInstanceId,
-    playerTimeStamp,
+    playerLaunchTimeStamp,
     launchFeedback,
-    launchL1Feedback,
+    handleL1FeedbackLaunch,
   } = useFeedback();
   const elementRef = useRef(null);
   useLoadMore({
@@ -129,7 +129,7 @@ const PrimeAuthorPage = (props: any) => {
                 updateLearningObject={updateLearningObject}
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
-                handleLaunchL1Feedback={launchL1Feedback}
+                handleL1FeedbackLaunch={handleL1FeedbackLaunch}
               ></PrimeTrainingCardV2>
             </div>
           </li>
@@ -169,7 +169,7 @@ const PrimeAuthorPage = (props: any) => {
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
-          playerLaunchTimeStamp={playerTimeStamp}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
         />
       )}
       <div className={styles.pageContainer}>

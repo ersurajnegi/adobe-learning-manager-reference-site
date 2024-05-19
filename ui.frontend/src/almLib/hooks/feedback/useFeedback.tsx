@@ -13,17 +13,17 @@ export const useFeedback = (widget?: Widget) => {
 
   const [feedbackTrainingId, setFeedbackTrainingId] = useState("");
   const [trainingInstanceId, setTrainingInstanceId] = useState("");
-  const [playerTimeStamp, setPlayerTimeStamp] = useState(0);
+  const [playerLaunchTimeStamp, setPlayerLaunchTimeStamp] = useState(0);
   const [launchFeedback, setLaunchFeedback] = useState(false);
 
-  const launchL1Feedback = (
+  const handleL1FeedbackLaunch = (
     trainingId: string,
     trainingInstanceId: string,
     playerLaunchTimeStamp: number
   ) => {
     setFeedbackTrainingId(trainingId);
     setTrainingInstanceId(trainingInstanceId);
-    setPlayerTimeStamp(playerLaunchTimeStamp);
+    setPlayerLaunchTimeStamp(playerLaunchTimeStamp);
     setLaunchFeedback(true);
   };
 
@@ -79,8 +79,8 @@ export const useFeedback = (widget?: Widget) => {
     getFilteredNotificationForFeedback,
     feedbackTrainingId,
     trainingInstanceId,
-    playerTimeStamp,
+    playerLaunchTimeStamp,
     launchFeedback,
-    launchL1Feedback,
+    handleL1FeedbackLaunch,
   };
 };

@@ -52,6 +52,8 @@ import { GetTranslation } from "../../../utils/translationService";
 import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
 import { FilterState, UpdateFiltersEvent } from "../../../utils/filters";
 import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
+import { PrimeFeedbackWrapper } from "../../ALMFeedback";
+import { useFeedback } from "../../../hooks/feedback";
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -90,7 +92,13 @@ const PrimeTrainingsContainer: React.FC<{
     callback: loadMoreTraining,
     elementRef,
   });
-
+  const {
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerTimeStamp,
+    launchFeedback,
+    launchL1Feedback,
+  } = useFeedback();
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
@@ -145,6 +153,7 @@ const PrimeTrainingsContainer: React.FC<{
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={handleLoNameClick}
                 showPrice={isLoPriceEnabled(training, account)}
+                handleLaunchL1Feedback={launchL1Feedback}
               ></PrimeTrainingCardV2>
             </div>
           );
@@ -165,6 +174,13 @@ const PrimeTrainingsContainer: React.FC<{
   }, [isListView, trainings?.length, formatMessage, isloading]);
   return (
     <>
+      {launchFeedback && (
+        <PrimeFeedbackWrapper
+          trainingId={feedbackTrainingId}
+          trainingInstanceId={trainingInstanceId}
+          playerLaunchTimeStamp={playerTimeStamp}
+        />
+      )}
       <div className={styles.primeTrainingsContainer} data-automationid="trainingsContainer">
         {getTrainingsHtml}
         <div ref={elementRef} id="load-more-trainings" data-automationid="loadMoreTrainingsLoader">

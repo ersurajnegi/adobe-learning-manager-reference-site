@@ -65,6 +65,7 @@ import {
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
+import { useFeedback } from "../../../hooks/feedback";
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -136,10 +137,14 @@ const ALMPrimeStrip: React.FC<{
     disableRightNavIcon,
     disableLeftNavIcon,
   } = state;
-  const [launchFeedback, setLaunchFeedback] = useState(false);
-  const [feedbackTrainingId, setFeedbackTrainingId] = useState<string>("");
-  const [trainingInstanceId, setTrainingInstanceId] = useState<string>("");
-  const [playerTimeStamp, setPlayerTimeStamp] = useState(0);
+  const {
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerTimeStamp,
+    launchFeedback,
+    launchL1Feedback,
+  } = useFeedback();
+
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     fetchMore();
@@ -830,16 +835,6 @@ const ALMPrimeStrip: React.FC<{
     );
   };
 
-  const launchL1Feedback = (
-    trainingId: string,
-    trainingInstanceId: string,
-    playerLaunchTimeStamp: number
-  ) => {
-    setFeedbackTrainingId(trainingId);
-    setTrainingInstanceId(trainingInstanceId);
-    setPlayerTimeStamp(playerLaunchTimeStamp);
-    setLaunchFeedback(true);
-  };
   const handleLoNameClick = (training: PrimeLearningObject, resourceLocation?: string) => {
     if (training.loType === JOBAID) {
       openJobAid(training, resourceLocation);

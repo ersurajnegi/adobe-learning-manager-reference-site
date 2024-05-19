@@ -1,24 +1,31 @@
-import { useState } from "react";
-import {
-  PrimeFeedbackQuestion,
-  PrimeLearningObject,
-  PrimeUserNotification,
-  PrimeLearningObjectInstance,
-  PrimeLearningObjectInstanceEnrollment,
-  PrimeFeedbackInfo,
-} from "../../models";
+import { PrimeLearningObjectInstanceEnrollment } from "../../models";
 import { getALMConfig } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { Widget } from "../../utils/widgets/common";
 import { useNotifications } from "../notifications/useNotifications";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { L1_QUALITATIVE, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
-import { useIntl } from "react-intl";
+import { useState } from "react";
 
 export const useFeedback = (widget?: Widget) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const baseApiUrl = getALMConfig().primeApiURL;
   const { GetNotificationsForUser } = useNotifications();
+
+  const [feedbackTrainingId, setFeedbackTrainingId] = useState("");
+  const [trainingInstanceId, setTrainingInstanceId] = useState("");
+  const [playerTimeStamp, setPlayerTimeStamp] = useState(0);
+  const [launchFeedback, setLaunchFeedback] = useState(false);
+
+  const launchL1Feedback = (
+    trainingId: string,
+    trainingInstanceId: string,
+    playerLaunchTimeStamp: number
+  ) => {
+    setFeedbackTrainingId(trainingId);
+    setTrainingInstanceId(trainingInstanceId);
+    setPlayerTimeStamp(playerLaunchTimeStamp);
+    setLaunchFeedback(true);
+  };
 
   const getFilteredNotificationForFeedback = async (notificationParams: QueryParams) => {
     const notificationResponse = await GetNotificationsForUser(notificationParams);
@@ -70,5 +77,10 @@ export const useFeedback = (widget?: Widget) => {
     fetchCurrentLo,
     submitL1Feedback,
     getFilteredNotificationForFeedback,
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerTimeStamp,
+    launchFeedback,
+    launchL1Feedback,
   };
 };

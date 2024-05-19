@@ -124,6 +124,44 @@ export const useProfile = () => {
     }
   }, []);
 
+  const updateProfileSettings = async ({
+    shouldEnrollOnClick,
+  }: {
+    shouldEnrollOnClick: boolean;
+  }) => {
+    try {
+      const userResponse = await getALMUser();
+      const user = userResponse?.user || ({} as PrimeUser);
+      const patchData = {
+        data: {
+          id: user.id,
+          type: "user",
+          attributes: {
+            enrollOnClick: shouldEnrollOnClick || user.enrollOnClick,
+          },
+        },
+      };
+      await updateUserProfile(user.id, patchData);
+      await updateALMUser();
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+
+  const updateUserProfile = async (userId: string, requestBody: any) => {
+    const headers = { "content-type": "application/json" };
+    try {
+      await RestAdapter.ajax({
+        url: `${getALMConfig().primeApiURL}/users/${userId}`,
+        method: "PATCH",
+        body: JSON.stringify(requestBody),
+        headers: headers,
+      });
+    } catch (e) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+
   return {
     profileAttributes,
     updateProfileImage,
@@ -132,5 +170,6 @@ export const useProfile = () => {
     updateAccountActiveFields,
     userFieldData,
     setUserFieldData,
+    updateProfileSettings,
   };
 };

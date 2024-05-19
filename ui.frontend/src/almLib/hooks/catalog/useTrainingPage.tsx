@@ -92,6 +92,8 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
+  const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
@@ -921,6 +923,8 @@ export const useTrainingPage = (
     selectedLoList,
     setCourseInstanceMapping,
     updatePlayerLoState,
+    enrollViaModuleClick,
+    setEnrollViaModuleClick,
   };
   //date create, published, duration
 };

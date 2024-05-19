@@ -182,6 +182,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   relatedCoursesList: PrimeLearningObject[];
   relatedLpList: PrimeLearningObject[];
   setCourseInstanceMapping: any;
+  enrollViaModuleClick: any;
+  setEnrollViaModuleClick: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -212,6 +214,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   relatedCoursesList,
   relatedLpList,
   setCourseInstanceMapping,
+  enrollViaModuleClick,
+  setEnrollViaModuleClick,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -250,6 +254,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isEnrolled = checkIsEnrolled(enrollment);
   const [account, setAccount] = useState({} as PrimeAccount);
   const recommendationText = GetTranslation("alm.lo.recommended.for");
+
+  useEffect(() => {
+    if (enrollViaModuleClick.id) {
+      checkConflictingSessions();
+    }
+  }, [enrollViaModuleClick]);
 
   const toggle = () => {
     setIsBookMarked(prevState => !prevState);
@@ -579,11 +589,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment) && launchPlayer) {
-        if (
-          isFirstModuleCrOrVc() ||
-          isFirstResourceType(ACTIVITY) ||
-          !arePrerequisiteEnforcedAndCompleted(training)
-        ) {
+        if (!arePrerequisiteEnforcedAndCompleted(training)) {
+          almAlert(
+            true,
+            GetTranslation(`alm.overview.error.unmetPreReqMessage.${training.loType}`, true),
+            AlertType.error
+          );
+          return;
+        }
+        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
           return;
         }
         if (
@@ -594,6 +608,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
         playerHandler(newEnrollment);
       }
+      setEnrollViaModuleClick([]); // setting empty once enrollment is done
     } catch (e) {
       console.log(e);
     }
@@ -1046,6 +1061,14 @@ const PrimeTrainingPageMetaData: React.FC<{
         id: trainingId,
         moduleId: "",
         trainingInstanceId: trainingInstanceId,
+      });
+    } else if (enrollViaModuleClick.id) {
+      // for enrollment done via module click, open that course module in player
+      launchPlayerHandler({
+        id: enrollViaModuleClick.id,
+        moduleId: enrollViaModuleClick.moduleId,
+        trainingInstanceId: enrollViaModuleClick.instanceId,
+        isMultienrolled: enrollViaModuleClick.isMultienrolled,
       });
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =

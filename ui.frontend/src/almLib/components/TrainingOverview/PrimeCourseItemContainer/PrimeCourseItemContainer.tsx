@@ -81,12 +81,14 @@ const PrimeCourseItemContainer: React.FC<{
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   courseInstanceMapping: any;
   showUnselectedLOs: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
   childLpId?: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     training,
@@ -110,12 +112,14 @@ const PrimeCourseItemContainer: React.FC<{
     sendNotesOnMail,
     lastPlayingLoResourceId,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     courseInstanceMapping,
     showUnselectedLOs,
     isTrainingLocked,
     updatePlayerLoState,
     childLpId = "",
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -567,10 +571,12 @@ const PrimeCourseItemContainer: React.FC<{
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
               isTrainingLocked={isTrainingDisabled}
               updatePlayerLoState={updatePlayerLoState}
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
+              setEnrollViaModuleClick={setEnrollViaModuleClick}
             />
           ) : null}
         </li>

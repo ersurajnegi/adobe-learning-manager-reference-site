@@ -19,6 +19,7 @@ import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
+import { useProfile } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -30,12 +31,15 @@ import {
 import {
   ACTIVITY,
   APPROVED,
+  CERTIFICATION,
   CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
+  COURSE,
   ELEARNING,
   FAILED,
+  LEARNING_PROGRAM,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
@@ -46,7 +50,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMObject } from "../../../utils/global";
+import { getALMObject, getALMUser } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   checkIfLinkedInLearningCourse,
@@ -96,6 +100,7 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
 import { extractTrainingIdNum } from "../../../utils/lo-utils";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 interface ActionMap {
   Classroom: string;
 }
@@ -129,12 +134,15 @@ const PrimeModuleItem: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
   isParentFlexLP: boolean;
+  parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
   updatePlayerLoState: Function;
   childLpId?: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     training,
@@ -148,16 +156,20 @@ const PrimeModuleItem: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isParentFlexLP = false,
+    parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     updatePlayerLoState,
     childLpId = "",
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
 
   const [almAlert] = useAlert();
+  const [almConfirmationAlert] = useConfirmationAlert();
   const { account } = useAccount();
   const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
 
@@ -166,15 +178,23 @@ const PrimeModuleItem: React.FC<{
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const areEnforcedPrereqNotCompleted = !arePrerequisiteEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
+  const hasPendingPrerequisites =
+    isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
+  const { updateProfileSettings } = useProfile();
 
   const isModuleLocked = !canPlay && !isPreworkModule;
 
   useEffect(() => {
     if (showCannotSkipDialog) {
-      let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.module", true);
-      if (areEnforcedPrereqNotCompleted) {
-        messages = GetTranslation("alm.overview.cannot.skip.prerequisite.module", true);
+      let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
+
+      if (hasPendingPrerequisites) {
+        const loType = parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE; // parent check necessary because parent can be course/LP
+        messages = GetTranslation(`alm.overview.error.unmetPreReqMessage.${loType}`, true);
+      } else if (parentHasSubLoOrderEnforced) {
+        const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+        messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
       }
       almAlert(true, messages, AlertType.error);
     }
@@ -220,7 +240,7 @@ const PrimeModuleItem: React.FC<{
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  const isModuleClickable: boolean = isEnrolled || isModulePreviewAble;
+  const isModuleNotClickable: boolean = !isEnrolled && isParentFlexLP;
 
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
@@ -323,7 +343,7 @@ const PrimeModuleItem: React.FC<{
     isParentFlexLP,
     name,
     enrollment,
-    areEnforcedPrereqNotCompleted,
+    isEnforcedPrerequisiteIncomplete,
     isModuleLocked
   );
 
@@ -345,11 +365,68 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
+  const updatePlayerState = () => {
+    if (!isPartOfParentLO) {
+      return;
+    }
+
+    // Update root training player state -> sending last playing child lp and course
+    updatePlayerLoState({
+      body: {
+        lastPlayingChildLp: extractTrainingIdNum(childLpId),
+        lastPlayingCourse: extractTrainingIdNum(training.id),
+      },
+    });
+  };
+
+  const enrollOnModuleClick = async () => {
+    const response = await getALMUser();
+    const enrollOnClick = response?.user?.enrollOnClick;
+
+    const setModuleData = () => {
+      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
+
+      setEnrollViaModuleClick({
+        id: training.id,
+        moduleId: loResource.id,
+        instanceId: trainingInstance.id,
+        isMultienrolled: isMultienrolled,
+      });
+
+      updatePlayerState();
+      return;
+    };
+
+    if (enrollOnClick) {
+      setModuleData();
+      return;
+    }
+
+    almConfirmationAlert(
+      formatMessage({
+        id: "alm.community.board.confirmationRequired",
+        defaultMessage: "Confirmation Required",
+      }),
+      GetTranslation("alm.module.click.description", true),
+      formatMessage({
+        id: "alm.overview.confirm",
+      }),
+      formatMessage({
+        id: "alm.overview.cancel",
+      }),
+      async () => {
+        setModuleData();
+        await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
+      }
+    );
+  };
+
   const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
-    if (isEnrolled && !canPlay) {
+    if (isEnrolled && (!canPlay || hasPendingPrerequisites)) {
+      // either parent training or current training has pending prerequisites
       setShowCannotSkipDialog(true);
       setTimeout(() => setShowCannotSkipDialog(false), 3000);
       return;
@@ -382,15 +459,7 @@ const PrimeModuleItem: React.FC<{
         ? isResetRequired
         : !loResource.learnerAttemptInfo && !infiniteAttempts;
 
-      if (isPartOfParentLO) {
-        // Update root training player state -> sending last playing child lp and course
-        updatePlayerLoState({
-          body: {
-            lastPlayingChildLp: extractTrainingIdNum(childLpId),
-            lastPlayingCourse: extractTrainingIdNum(training.id),
-          },
-        });
-      }
+      updatePlayerState();
 
       launchPlayerHandler({
         id: training.id,
@@ -793,7 +862,23 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const resourceClickHandler = (event: any) => {
+  const resourceClickHandler = async (event: any) => {
+    const isCourse = !(isPartOfLP || isPartOfCertification);
+    const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isParentLOEnrolled;
+    if (isNotEnrolled) {
+      if (training.hasPreview && !isModulePreviewAble) {
+        almAlert(
+          true,
+          GetTranslation("alm.overview.error.module.no.preview", true),
+          AlertType.error
+        );
+        return;
+      }
+      if (!training.hasPreview) {
+        enrollOnModuleClick();
+        return;
+      }
+    }
     if (
       !(
         loResource.multipleAttemptEnabled &&
@@ -1002,7 +1087,7 @@ const PrimeModuleItem: React.FC<{
         data-automationid={`${name}-module-container`}
       >
         <div
-          className={`${styles.headerContainer} ${isModuleClickable ? styles.cursor : ""}`}
+          className={`${styles.headerContainer} ${isModuleNotClickable ? "" : styles.cursor}`}
           tabIndex={0}
           data-test={loResource.id}
           onClick={resourceClickHandler}
@@ -1190,7 +1275,7 @@ const getSessionsTemplate = (
   isParentFlexLP: boolean,
   moduleName: string,
   enrollment: PrimeLearningObjectInstanceEnrollment,
-  areEnforcedPrereqNotCompleted: boolean,
+  isEnforcedPrerequisiteIncomplete: boolean,
   isModuleLocked: boolean
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
@@ -1379,7 +1464,7 @@ const getSessionsTemplate = (
                 >
                   {GetTranslation("alm.overview.session.vc.link.header", true)}
                 </span>
-                {areEnforcedPrereqNotCompleted ? (
+                {isEnforcedPrerequisiteIncomplete ? (
                   GetTranslation("alm.overview.vc.prereq.url.disabled", true)
                 ) : (
                   <a

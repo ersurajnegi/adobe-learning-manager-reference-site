@@ -11,7 +11,7 @@ import { GetTranslation, GetTranslationsReplaced } from "../../utils/translation
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import { useCallback, useEffect, useState } from "react";
-import ALMLeaderBoardItem from "./ALMLeaderBoardItem";
+import ALMLeaderBoardItem from "./ALMLpLeaderBoardItem";
 import {
   NONE,
   ALL_LEARNERS,
@@ -31,9 +31,10 @@ const PrimeLoLeaderBoard: React.FC<{
     training,
     trainingInstanceId
   );
+  const MAX_LEARNERS_COUNT = 5;
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
-  const [learnersDisplay, setLearnersDisplay] = useState("none");
+  const [learnersDisplay, setLearnersDisplay] = useState(NONE);
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showSeeAll, setShowSeeAll] = useState(false);
@@ -76,7 +77,7 @@ const PrimeLoLeaderBoard: React.FC<{
     }
     return user.name;
   };
-  const leaderBoardUserData = () => {
+  const leaderBoardUserData = (leaderBoardUserList: PrimeUser[]) => {
     return leaderBoardUserList.map((user, index) => {
       const { id, points, rank, avatarUrl } = user;
       return (
@@ -110,7 +111,7 @@ const PrimeLoLeaderBoard: React.FC<{
         return <div>{showNoActivity}</div>;
       case ALL_LEARNERS:
       case TOP_LEARNERS:
-        return leaderBoardUserData();
+        return leaderBoardUserData(leaderBoardList.slice(0, MAX_LEARNERS_COUNT));
     }
   }, [learnersDisplay, leaderBoardUserList, currentUser]);
 
@@ -210,7 +211,7 @@ const PrimeLoLeaderBoard: React.FC<{
         title={learnerLeaderBoard}
         showCrossButton={true}
         showCloseButton={true}
-        body={leaderBoardUserData}
+        body={leaderBoardUserData(leaderBoardList)}
         closeDialog={() => closeSeeAllModal()}
       />
     );
@@ -221,10 +222,14 @@ const PrimeLoLeaderBoard: React.FC<{
   const showRulesAndSeeAll = () => {
     return (
       <div className={styles.leaderBoardTextContainer}>
-        <div className={styles.ruleText} onClick={handleOpenRulesModal}>
+        <div className={styles.ruleAndSeeAllText} onClick={handleOpenRulesModal}>
           {GetTranslation("alm.leaderboard.rules")}
         </div>
-        {learnersDisplay != NONE && <div>{GetTranslation("text.seeAll")}</div>}
+        {learnersDisplay != NONE && (
+          <div className={styles.ruleAndSeeAllText} onClick={handleSeeAllModal}>
+            {GetTranslation("text.seeAll")}
+          </div>
+        )}
       </div>
     );
   };

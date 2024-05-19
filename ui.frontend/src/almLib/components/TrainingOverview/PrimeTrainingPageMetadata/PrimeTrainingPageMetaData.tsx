@@ -127,7 +127,7 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
-import { PrimeLoLeaderBoard } from "../../ALMLeaderBoard";
+import { PrimeLoLeaderBoard } from "../../ALMLpLeaderBoard";
 import styles from "./PrimeTrainingPageMetadata.module.css";
 import React from "react";
 import {

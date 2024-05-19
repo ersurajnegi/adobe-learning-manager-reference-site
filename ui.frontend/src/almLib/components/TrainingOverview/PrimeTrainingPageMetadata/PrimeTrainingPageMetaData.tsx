@@ -1379,42 +1379,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   // }, [trainingInstance?.loResources]);
   const mandatoryModulesCount = training.loResourceCompletionCount;
 
-  const showMandatoryModulesCount = isCourse && mandatoryModulesCount > 0;
+  const showMandatoryModulesCount = mandatoryModulesCount > 0;
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
-  const minimumCriteria = useMemo(() => {
-    let label = "";
-    let value = "";
-    let completionCount = training.loResourceCompletionCount;
-
-    if (isCourse) {
-      const totalCount = coreContentModules?.length;
-      label = GetTranslationsReplaced(
-        "alm.overview.course.minimum.criteria.label",
-        {
-          x: completionCount,
-          y: totalCount,
-        },
-        true
-      );
-      value = `${completionCount}/${totalCount}`;
-    } else if (isCertification) {
-      const totalCount = subLOs?.length;
-      if (totalCount) {
-        label = GetTranslationsReplaced(
-          "alm.overview.certification.minimum.criteria.label",
-          {
-            x: completionCount,
-            y: totalCount,
-          },
-          true
-        );
-        value = `${completionCount}/${totalCount}`;
-      }
-    }
-    return { label, value };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [training.loResourceCompletionCount, loType, subLOs?.length, trainingInstance]);
 
   const coreContentCompleted = useMemo(() => {
     let value;
@@ -1435,24 +1402,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return value;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
-  const trainingsCompleted = useMemo(() => {
-    let value = "";
-    const isLoTypeLPOrCert = isLP || isCertification;
-    if (!isEnrolled || !isLoTypeLPOrCert) {
-      return value;
-    }
-    if (isLoTypeLPOrCert) {
-      const totalCount = subLOs?.length || 0;
-      let completionCount = 0;
-      subLOs?.forEach(lo => {
-        if (lo.enrollment?.hasPassed) {
-          completionCount += 1;
-        }
-      });
-      value = `${completionCount}/${totalCount}`;
-    }
-    return value;
-  }, [isEnrolled, loType, subLOs]);
 
   const renderResources = (training: PrimeLearningObject) => {
     return training?.supplementaryResources?.map((item, index) => {
@@ -1697,17 +1646,44 @@ const PrimeTrainingPageMetaData: React.FC<{
         })
       : "";
   const showCoreContent = isEnrolled && coreContentModules;
-
-  const getCompletionStatus = (modulesCount: any, completionTitle: string) => {
-    const totalCount = coreContentModules?.length;
-    const moduleData = GetTranslationsReplaced(
-      "alm.modules.required",
+  const getTranslatedStringsForCompletionCriteria = (
+    text: string,
+    minimiumCount: number,
+    totalCount: number
+  ) => {
+    return GetTranslationsReplaced(
+      text,
       {
-        minimumRequired: modulesCount,
-        totalModules: totalCount,
+        x: minimiumCount,
+        y: totalCount,
       },
       true
     );
+  };
+
+  const getCompletionStatus = (minimumCount: any, completionTitle: string, totalCount: number) => {
+    const moduleDataForCourse = getTranslatedStringsForCompletionCriteria(
+      "alm.modules.required",
+      minimumCount,
+      totalCount
+    );
+    const toolTipForCourse = getTranslatedStringsForCompletionCriteria(
+      "alm.text.required.modules.tooltip",
+      minimumCount,
+      totalCount
+    );
+    const toolTipForCert = getTranslatedStringsForCompletionCriteria(
+      "alm.text.required.courses.tooltip",
+      minimumCount,
+      totalCount
+    );
+    const moduleDataForCert = getTranslatedStringsForCompletionCriteria(
+      "alm.courses.required",
+      minimumCount,
+      totalCount
+    );
+    const moduleData = isCertification ? moduleDataForCert : moduleDataForCourse;
+    const toolTipString = isCertification ? toolTipForCert : toolTipForCourse;
     return (
       <>
         <div className={styles.bodyHeader} data-automationid={completionTitle}>
@@ -1716,9 +1692,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.bodyText} data-automationid={moduleData}>
           {moduleData}
           {completionTitle === GetTranslation("alm.minimum.module.required", true) && (
-            <ALMTooltip
-              message={GetTranslation("alm.text.required.modules.tooltip", true)}
-            ></ALMTooltip>
+            <ALMTooltip message={toolTipString}></ALMTooltip>
           )}
         </div>
       </>
@@ -1730,11 +1704,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {
+    const totalCount = isCertification ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
           mandatoryModulesCount,
-          GetTranslation("alm.minimum.module.required", true)
+          GetTranslation("alm.minimum.module.required", true),
+          totalCount
         )}
       </div>
     );
@@ -1742,7 +1718,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div>
         {getCompletionStatus(
           coreContentCompleted,
-          GetTranslation("alm.catalog.card.complete.label")
+          GetTranslation("alm.catalog.card.complete.label"),
+          totalCount
         )}
       </div>
     );

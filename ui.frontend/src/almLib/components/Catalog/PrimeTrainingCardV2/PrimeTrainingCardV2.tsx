@@ -34,6 +34,7 @@ import {
   ERROR_ICON_SVG,
   HEART_IN_CIRCLE,
   SKILL_SVG,
+  JOBAID_CARD_DOWNLOAD,
 } from "../../../utils/inline_svg";
 import {
   formatMap,
@@ -44,7 +45,15 @@ import {
 import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, VIEW } from "../../../utils/constants";
+import {
+  CONTINUE,
+  COURSE,
+  CPENEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  OTHER,
+  VIEW,
+} from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
   canStart,
@@ -74,6 +83,8 @@ import {
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { getActiveInstances } from "../../../utils/catalog";
+import { useTrainingPage } from "../../../hooks";
+import { useJobAids } from "../../../hooks/useJobAids";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -156,6 +167,18 @@ const PrimeTrainingCardV2: React.FC<{
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
+  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } = useTrainingPage(
+    training.id,
+    "",
+    {},
+    true
+  );
+  const { enroll, unenroll, isEnrolled } = useJobAids(
+    training,
+    enrollmentHandler,
+    unEnrollmentHandler,
+    jobAidClickHandler
+  );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
@@ -165,16 +188,27 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState("");
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
+  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
   const hunderedPercentProgress = 100;
+  const isJobAid = training.loType === JOBAID;
 
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
+  const showDownloadButtonForJobAid = useMemo(() => {
+    if (isJobAid) {
+      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources[0];
+      const downloadUrl = trainingJobAidResource.downloadUrl;
+      const jobAidContentType = trainingJobAidResource.contentType;
+      setJobAidDownloadUrl(downloadUrl);
+      return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+    }
+  }, [training]);
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = "alm.card.published.date";
     let dateText =
@@ -768,7 +802,7 @@ const PrimeTrainingCardV2: React.FC<{
               </div>
             ) : null}
 
-            {showProgressBar && (
+            {!isJobAid && showProgressBar && (
               <ProgressBar
                 showValueLabel={false}
                 value={enrollment.progressPercent}
@@ -864,7 +898,7 @@ const PrimeTrainingCardV2: React.FC<{
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {showAuthorInfo && authorName && (
+          {!isJobAid && showAuthorInfo && authorName && (
             <div className={styles.authorContainer}>
               <span
                 className={styles.authorName}
@@ -897,6 +931,13 @@ const PrimeTrainingCardV2: React.FC<{
               >
                 {actionText}
               </button>
+            )}
+            {showDownloadButtonForJobAid && (
+              <a href={jobAidDownloadUrl} role="button" download target="_blank">
+                <div title={GetTranslation("alm.text.download")} className={styles.downloadJobAid}>
+                  {JOBAID_CARD_DOWNLOAD()}
+                </div>
+              </a>
             )}
             {showDontRecommend && (
               <button

@@ -1335,39 +1335,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showMandatoryModulesCount = mandatoryModulesCount > 0;
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
-  const minimumCriteria = useMemo(() => {
-    let label = "";
-    let value = "";
-    let completionCount = training.loResourceCompletionCount;
-
-    if (isCourse) {
-      const totalCount = coreContentModules?.length;
-      label = GetTranslationsReplaced(
-        "alm.overview.course.minimum.criteria.label",
-        {
-          x: completionCount,
-          y: totalCount,
-        },
-        true
-      );
-      value = `${completionCount}/${totalCount}`;
-    } else if (isCertification) {
-      const totalCount = subLOs?.length;
-      if (totalCount) {
-        label = GetTranslationsReplaced(
-          "alm.overview.certification.minimum.criteria.label",
-          {
-            x: completionCount,
-            y: totalCount,
-          },
-          true
-        );
-        value = `${completionCount}/${totalCount}`;
-      }
-    }
-    return { label, value };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [training.loResourceCompletionCount, loType, subLOs?.length, trainingInstance]);
 
   const coreContentCompleted = useMemo(() => {
     let value;
@@ -1388,24 +1355,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return value;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
-  const trainingsCompleted = useMemo(() => {
-    let value = "";
-    const isLoTypeLPOrCert = isLP || isCertification;
-    if (!isEnrolled || !isLoTypeLPOrCert) {
-      return value;
-    }
-    if (isLoTypeLPOrCert) {
-      const totalCount = subLOs?.length || 0;
-      let completionCount = 0;
-      subLOs?.forEach(lo => {
-        if (lo.enrollment?.hasPassed) {
-          completionCount += 1;
-        }
-      });
-      value = `${completionCount}/${totalCount}`;
-    }
-    return value;
-  }, [isEnrolled, loType, subLOs]);
 
   const renderResources = (training: PrimeLearningObject) => {
     return training?.supplementaryResources?.map((item, index) => {

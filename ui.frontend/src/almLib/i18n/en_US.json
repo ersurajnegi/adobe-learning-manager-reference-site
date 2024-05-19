@@ -158,7 +158,7 @@
   "alm.overview.unenrollment.deadline.passed": "Unenrollment deadline has passed",
   "alm.overview.deadline": "Deadlines",
   "alm.text.required.modules": "Required |||MODULE|||",
-  "alm.text.required.modules.tooltip": "|||LEARNER||| must complete ${x} of ${y} core |||MODULE||| to achieve Training",
+  "alm.text.required.modules.tooltip": "|||LEARNER||| must complete ${x} of ${y} core |||MODULE||| to achieve ||COURSE||",
   "alm.jobaid": "Job Aid",
   "alm.jobaid.added": "Job aid has been added to your list",
   "alm.jobaid.view": "View Job Aid",

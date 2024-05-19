@@ -96,7 +96,7 @@ const PrimeTrainingsContainer: React.FC<{
     feedbackTrainingId,
     trainingInstanceId,
     playerLaunchTimeStamp,
-    launchFeedback,
+    shouldLaunchFeedback,
     handleL1FeedbackLaunch,
   } = useFeedback();
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
@@ -174,7 +174,7 @@ const PrimeTrainingsContainer: React.FC<{
   }, [isListView, trainings?.length, formatMessage, isloading]);
   return (
     <>
-      {launchFeedback && (
+      {shouldLaunchFeedback && (
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}

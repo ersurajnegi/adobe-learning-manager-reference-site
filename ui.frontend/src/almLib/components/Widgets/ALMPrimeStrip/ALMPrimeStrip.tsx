@@ -141,7 +141,7 @@ const ALMPrimeStrip: React.FC<{
     feedbackTrainingId,
     trainingInstanceId,
     playerLaunchTimeStamp,
-    launchFeedback,
+    shouldLaunchFeedback,
     handleL1FeedbackLaunch,
   } = useFeedback();
 
@@ -847,7 +847,7 @@ const ALMPrimeStrip: React.FC<{
   };
   return (
     <>
-      {launchFeedback && (
+      {shouldLaunchFeedback && (
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}

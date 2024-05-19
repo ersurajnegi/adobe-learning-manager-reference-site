@@ -134,7 +134,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleLoNameClick?: Function;
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
-  handleL1FeedbackLaunch?: Function;
+  handleL1FeedbackLaunch: Function;
 }> = ({
   widget,
   training,
@@ -717,12 +717,11 @@ const PrimeTrainingCardV2: React.FC<{
     if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
       return;
     } else {
-      handleL1FeedbackLaunch &&
-        handleL1FeedbackLaunch(
-          response?.id,
-          response?.enrollment?.loInstance.id,
-          GetPrimeObj()._playerLaunchTimeStamp
-        );
+      handleL1FeedbackLaunch(
+        response?.id,
+        response?.enrollment?.loInstance.id,
+        GetPrimeObj()._playerLaunchTimeStamp
+      );
     }
   };
 

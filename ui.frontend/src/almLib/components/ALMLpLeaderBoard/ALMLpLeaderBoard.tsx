@@ -34,7 +34,7 @@ const PrimeLoLeaderBoard: React.FC<{
   const MAX_LEARNERS_COUNT = 5;
   const [isCollapsed, setIsCollapsed] = useState(false);
   const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
-  const [learnersDisplay, setLearnersDisplay] = useState("none");
+  const [learnersDisplay, setLearnersDisplay] = useState(NONE);
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showSeeAll, setShowSeeAll] = useState(false);

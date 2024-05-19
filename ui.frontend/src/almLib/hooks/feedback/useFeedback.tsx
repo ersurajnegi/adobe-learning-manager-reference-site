@@ -14,7 +14,7 @@ export const useFeedback = (widget?: Widget) => {
   const [feedbackTrainingId, setFeedbackTrainingId] = useState("");
   const [trainingInstanceId, setTrainingInstanceId] = useState("");
   const [playerLaunchTimeStamp, setPlayerLaunchTimeStamp] = useState(0);
-  const [launchFeedback, setLaunchFeedback] = useState(false);
+  const [shouldLaunchFeedback, setShouldLaunchFeedback] = useState(false);
 
   const handleL1FeedbackLaunch = (
     trainingId: string,
@@ -24,7 +24,7 @@ export const useFeedback = (widget?: Widget) => {
     setFeedbackTrainingId(trainingId);
     setTrainingInstanceId(trainingInstanceId);
     setPlayerLaunchTimeStamp(playerLaunchTimeStamp);
-    setLaunchFeedback(true);
+    setShouldLaunchFeedback(true);
   };
 
   const getFilteredNotificationForFeedback = async (notificationParams: QueryParams) => {
@@ -80,7 +80,7 @@ export const useFeedback = (widget?: Widget) => {
     feedbackTrainingId,
     trainingInstanceId,
     playerLaunchTimeStamp,
-    launchFeedback,
+    shouldLaunchFeedback,
     handleL1FeedbackLaunch,
   };
 };

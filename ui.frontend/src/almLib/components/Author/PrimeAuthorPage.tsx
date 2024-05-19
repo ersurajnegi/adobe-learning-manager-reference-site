@@ -67,7 +67,7 @@ const PrimeAuthorPage = (props: any) => {
     feedbackTrainingId,
     trainingInstanceId,
     playerLaunchTimeStamp,
-    launchFeedback,
+    shouldLaunchFeedback,
     handleL1FeedbackLaunch,
   } = useFeedback();
   const elementRef = useRef(null);
@@ -165,7 +165,7 @@ const PrimeAuthorPage = (props: any) => {
   }, [authorDetails, authorType]);
   return (
     <Provider theme={lightTheme} colorScheme="light">
-      {launchFeedback && (
+      {shouldLaunchFeedback && (
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}

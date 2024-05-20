@@ -143,11 +143,12 @@ export async function getParamsForCatalogApi(
     }
 
     if (prlCriteria?.enabled) {
-      if (prlCriteria.products?.enabled && products && isAttributeEnabled(catalogAttributes?.products)) {
-        params["filter.recommendationProducts"] = getPRLFilters(products, prlCriteria.products.levelsEnabled, levels);
+      const { products: prlCriteriaProducts, roles: prlCriteriaRoles } = prlCriteria;
+      if (prlCriteriaProducts?.enabled && products && isAttributeEnabled(catalogAttributes?.products)) {
+        params["filter.recommendationProducts"] = getPRLFilters(products, prlCriteriaProducts.levelsEnabled, levels);
       }
-      if (prlCriteria.roles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
-        params["filter.recommendationRoles"] = getPRLFilters(roles, prlCriteria.roles.levelsEnabled, levels);
+      if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
+        params["filter.recommendationRoles"] = getPRLFilters(roles, prlCriteriaRoles.levelsEnabled, levels);
       }
     }
 
@@ -261,7 +262,7 @@ export function getPRLFilters(
   isLevelsEnabled: boolean,
   levels: string
 ) {
-  const levelsArray = isLevelsEnabled ? splitStringIntoArray(levels) : [];
+  const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
 
   return splitStringIntoArray(filterValues)
     .map(item => {

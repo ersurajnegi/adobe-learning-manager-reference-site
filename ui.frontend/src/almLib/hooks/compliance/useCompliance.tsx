@@ -247,10 +247,8 @@ export const useCompliance = (
         nextLink = parsedResponse.links.next;
       } catch (error) {}
 
-      const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] = JsonApiParse(
-        nextResponse
-        // WidgetType.COMPLIANCE
-      ).learningObjectInstanceEnrollmentList;
+      const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] =
+        JsonApiParse(nextResponse).learningObjectInstanceEnrollmentList || [];
 
       enrollmentList = [...enrollmentList, ...nextEnrollments];
     }
@@ -298,7 +296,7 @@ export const useCompliance = (
   // value.id  is in this format - "catalogLabel:3213_6953"
   function setDefaultLabelValue() {
     const defaultLabelValue = complianceLabelValueDetails.values.find(
-      value => value.id.split("_")[1] === complianceLabelDefaultValueId
+      value => value.id.split("_")[1] === complianceLabelDefaultValueId.toString()
     );
     if (defaultLabelValue) {
       selectedComplianceValueId.current = defaultLabelValue.id;

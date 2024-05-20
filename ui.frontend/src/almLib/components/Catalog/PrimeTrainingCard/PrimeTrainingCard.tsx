@@ -59,7 +59,7 @@ const PrimeTrainingCard: React.FC<{
     jobAidRemoveToListMsg,
     nameClickHandler,
     isEnrolled,
-  } = useJobAids(training, enrollmentHandler, unEnrollmentHandler, jobAidClickHandler);
+  } = useJobAids(training, enrollmentHandler, jobAidClickHandler, unEnrollmentHandler);
 
   const [isHovered, setIsHovered] = useState(false);
   const { formatMessage, locale } = useIntl();

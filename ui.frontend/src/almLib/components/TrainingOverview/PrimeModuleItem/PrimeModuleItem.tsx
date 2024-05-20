@@ -100,7 +100,7 @@ import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
-import { extractTrainingIdNum } from "../../../utils/lo-utils";
+import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 interface ActionMap {
   Classroom: string;
@@ -191,26 +191,13 @@ const PrimeModuleItem: React.FC<{
     if (!showDialog) {
       return;
     }
-    // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
-    let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
-
-    // hasPendingPrerequisites => either current training or parent training has prequisites pending
-    if (hasPendingPrerequisites) {
-      // Module's parent check necessary because parent can be Course/LP
-      // isEnforcedPrerequisiteIncomplete => current training has enforced prerequisites
-      // parentHasEnforcedPrerequisites => parent training has enforced prerequisites
-      // Certificates doesn't have prerequisites
-      const loTypeHavingEnforcedPrerequisites =
-        parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;
-      messages = GetTranslation(
-        `alm.overview.error.unmetPreReqMessage.${loTypeHavingEnforcedPrerequisites}`,
-        true
-      );
-    } else if (parentHasSubLoOrderEnforced) {
-      const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
-      messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
-    }
-    almAlert(true, messages, AlertType.error);
+    displayPendingRequirements(
+      hasPendingPrerequisites,
+      parentHasEnforcedPrerequisites,
+      parentHasSubLoOrderEnforced,
+      isPartOfLP,
+      almAlert
+    );
   }, [almAlert, showDialog]);
 
   const [isMobileScreen, setIsMobileScreen] = useState(false);

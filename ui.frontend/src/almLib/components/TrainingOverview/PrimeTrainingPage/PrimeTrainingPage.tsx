@@ -950,6 +950,7 @@ const PrimeTrainingPage = (props: any) => {
                       parentLoName={loName}
                       key={name}
                       parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                      parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                       isTrainingLocked={false}
                     />
                     <hr className={styles.prequisiteCourseSeparator} />

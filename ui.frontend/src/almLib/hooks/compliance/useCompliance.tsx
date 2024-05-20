@@ -26,6 +26,7 @@ import { getALMConfig } from "../../utils/global";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from "../../utils/widgets/common";
+import { splitStringIntoArray } from "../../utils/catalog";
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: "COMPLIANCE",
@@ -296,7 +297,7 @@ export const useCompliance = (
   // value.id  is in this format - "catalogLabel:3213_6953"
   function setDefaultLabelValue() {
     const defaultLabelValue = complianceLabelValueDetails.values.find(
-      value => value.id.split("_")[1] === complianceLabelDefaultValueId.toString()
+      value => splitStringIntoArray(value.id, "_")[1] === complianceLabelDefaultValueId.toString()
     );
     if (defaultLabelValue) {
       selectedComplianceValueId.current = defaultLabelValue.id;
@@ -354,7 +355,7 @@ export const useCompliance = (
   }
 
   const extractLearningObjectID = (enrollmentId: string) => {
-    return enrollmentId.split("_")[0];
+    return splitStringIntoArray(enrollmentId, "_")[0];
   };
 
   async function getComplianceCategoryData(): Promise<void> {

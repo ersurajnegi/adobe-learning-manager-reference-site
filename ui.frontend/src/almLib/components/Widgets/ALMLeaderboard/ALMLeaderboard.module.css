@@ -173,3 +173,16 @@
 .exploreLeaderboardtext {
   font-size: var(--prime-font-size-12);
 }
+.row {
+  display: flex;
+  padding-bottom: 10px;
+  justify-content: space-between;
+}
+.leftColumn {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rightColumn {
+  margin-left: 5px;
+}

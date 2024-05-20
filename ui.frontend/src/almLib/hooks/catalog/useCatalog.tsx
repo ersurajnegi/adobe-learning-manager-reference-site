@@ -194,8 +194,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        return emptyResponse;
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

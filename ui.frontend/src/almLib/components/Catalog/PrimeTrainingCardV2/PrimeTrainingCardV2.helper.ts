@@ -91,7 +91,7 @@ export const getActiveInstance = (
   let activeInstance;
   for (let i = 0; i < instances?.length; i++) {
     const instance = instances[i];
-    if (instance.state == ACTIVE && checkIfEnrollmentDeadlineNotPassed(instance)) {
+    if (instance.state === ACTIVE && checkIfEnrollmentDeadlineNotPassed(instance)) {
       activeInstance = instance;
     }
   }

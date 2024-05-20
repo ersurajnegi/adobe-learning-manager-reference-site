@@ -549,9 +549,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const checkConflictingSessions = async () => {
-    const conflictingSessions = await getConflictingSessions(training.id, training.instances[0].id);
+    const activeInstance = getActiveInstance(training);
+    const conflictingSessions = await getConflictingSessions(training.id, activeInstance?.id!);
     if (!conflictingSessions || conflictingSessions.length === 0) {
-      handleEnroll();
+      handleEnroll(activeInstance);
       return;
     }
 
@@ -677,11 +678,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const handleEnroll = async () => {
+  const handleEnroll = async (instance?: PrimeLearningObjectInstance) => {
+    const instanceId = instance?.id || getActiveInstance(training)?.id;
     if (handleLoEnrollment) {
       try {
         setLoadingType(LOADING_TYPE.enroll);
-        await handleLoEnrollment(training.id, training.instances[0].id);
+        await handleLoEnrollment(training.id, instanceId);
         setShowEnrolledButton(true);
       } catch (reason: any) {
         setEnrollErrorMssage(reason.message);

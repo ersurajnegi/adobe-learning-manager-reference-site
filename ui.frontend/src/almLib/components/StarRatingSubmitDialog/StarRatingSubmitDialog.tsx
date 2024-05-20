@@ -79,6 +79,7 @@ const StarRatingSubmitDialog = (props: rating) => {
           className={`almButton secondary ${styles.ratingSubmitButton}`}
           type="submit"
           onClick={handleSubmit}
+          {...(rating === ratingGiven && { disabled: true })}
         >
           {GetTranslation("alm.text.submit")}
         </button>

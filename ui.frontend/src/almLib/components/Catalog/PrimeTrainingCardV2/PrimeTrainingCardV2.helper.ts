@@ -244,7 +244,7 @@ export const getAuthorName = (training: PrimeLearningObject): string => {
   });
 
   if (externalAuthorName) {
-    return externalAuthorName === lowerCaseLinkedInLearning ? LINKED_IN_LEARNING : GET_ABSTRACT_COM;
+    return externalAuthorName.toLowerCase() === lowerCaseLinkedInLearning ? LINKED_IN_LEARNING : GET_ABSTRACT_COM;
   }
 
   return training.authorNames?.length ? training.authorNames[0] : "";

@@ -58,9 +58,11 @@ const PrimeLPItemContainer: React.FC<{
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     training,
@@ -85,9 +87,11 @@ const PrimeLPItemContainer: React.FC<{
     lastPlayingLoResourceId,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     isTrainingLocked,
     updatePlayerLoState,
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -161,6 +165,7 @@ const PrimeLPItemContainer: React.FC<{
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
                   showMandatoryLabel={showMandatoryLabel}
@@ -168,6 +173,7 @@ const PrimeLPItemContainer: React.FC<{
                   updatePlayerLoState={updatePlayerLoState}
                   childLpId={training.id}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 ></PrimeCourseItemContainer>
               </div>
             );

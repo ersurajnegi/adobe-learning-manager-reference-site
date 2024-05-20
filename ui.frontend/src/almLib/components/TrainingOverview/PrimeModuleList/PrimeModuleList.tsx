@@ -34,6 +34,8 @@ const PrimeModuleList: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   isParentFlexLP?: boolean;
+  parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isContent?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
@@ -44,6 +46,7 @@ const PrimeModuleList: React.FC<{
   updatePlayerLoState: Function;
   childLpId: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     loResources,
@@ -54,6 +57,8 @@ const PrimeModuleList: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isParentFlexLP = false,
+    parentHasEnforcedPrerequisites = false,
+    parentHasSubLoOrderEnforced = false,
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
@@ -64,6 +69,7 @@ const PrimeModuleList: React.FC<{
     updatePlayerLoState,
     childLpId,
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
@@ -167,12 +173,15 @@ const PrimeModuleList: React.FC<{
             isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}
             isParentFlexLP={isParentFlexLP}
+            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             updatePlayerLoState={updatePlayerLoState}
             childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
           ></PrimeModuleItem>
           <hr className={styles.loResourceSeparator} />
         </div>

@@ -269,7 +269,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
+          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles} ${isDisabled && styles.disabled}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
@@ -278,7 +278,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}
+            className={`${styles.title} ${isDisabled && styles.disabled}`}
             tabIndex={0}
             role="link"
             onClick={loClickHandler}

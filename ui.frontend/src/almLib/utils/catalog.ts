@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import {
+  PrimeAccount,
   PrimeCatalog,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -24,7 +25,7 @@ import {
   setItemToStorage,
 } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "./restAdapter";
+import { RestAdapter } from "./restAdapter";
 
 const PRIME_CATALOG_FILTER = "PRIME_CATALOG_FILTER";
 
@@ -70,7 +71,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList;
-  } catch (e) {}
+  } catch (e) { }
 };
 
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
@@ -90,63 +91,69 @@ const isAttributeEnabled = (attribute: string) => {
   return attribute === "true";
 };
 
-export async function getParamsForCatalogApi(filterState: CatalogFilterState) {
+export async function getParamsForCatalogApi(
+  filterState: CatalogFilterState,
+  account: PrimeAccount
+) {
   const params: any = {};
   const catalogAttributes = getALMAttribute("catalogAttributes");
-
+  const { prlCriteria } = account;
   const queryParams = getQueryParamsFromUrl();
+  const { products, roles, levels, loTypes, skillName, tagName, learnerState, loFormat, duration, skillLevel, catalogs, price, priceRange, cities, announcedGroups } = filterState;
   if (isAttributeEnabled(queryParams.myLearning)) {
     params["filter.learnerState"] = ["enrolled", "completed", "started"];
   }
 
   if (isAttributeEnabled(catalogAttributes?.showFilters)) {
     if (isAttributeEnabled(catalogAttributes?.loTypes)) {
-      params["filter.loTypes"] = splitStringIntoArray(filterState.loTypes);
+      params["filter.loTypes"] = splitStringIntoArray(loTypes);
     }
 
-    if (filterState.skillName && isAttributeEnabled(catalogAttributes?.skillName)) {
-      params["filter.skillName"] = splitStringIntoArray(filterState.skillName);
+    if (skillName && isAttributeEnabled(catalogAttributes?.skillName)) {
+      params["filter.skillName"] = splitStringIntoArray(skillName);
     }
-    if (filterState.tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
-      params["filter.tagName"] = splitStringIntoArray(filterState.tagName);
+    if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
+      params["filter.tagName"] = splitStringIntoArray(tagName);
     }
-    if (filterState.learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
-      params["filter.learnerState"] = splitStringIntoArray(filterState.learnerState);
+    if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
+      params["filter.learnerState"] = splitStringIntoArray(learnerState);
     }
-    if (filterState.loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {
-      params["filter.loFormat"] = splitStringIntoArray(filterState.loFormat);
+    if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {
+      params["filter.loFormat"] = splitStringIntoArray(loFormat);
     }
-    if (filterState.duration && isAttributeEnabled(catalogAttributes?.duration)) {
-      params["filter.duration.range"] = splitStringIntoArray(filterState.duration);
+    if (duration && isAttributeEnabled(catalogAttributes?.duration)) {
+      params["filter.duration.range"] = splitStringIntoArray(duration);
     }
-    if (filterState.skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
-      params["filter.skill.level"] = splitStringIntoArray(filterState.skillLevel);
+    if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
+      params["filter.skill.level"] = splitStringIntoArray(skillLevel);
     }
-    if (filterState.catalogs && isAttributeEnabled(catalogAttributes?.catalogs)) {
-      params["filter.catalogIds"] = await getCatalogParamsForAPI(filterState.catalogs);
+    if (catalogs && isAttributeEnabled(catalogAttributes?.catalogs)) {
+      params["filter.catalogIds"] = await getCatalogParamsForAPI(catalogs);
     }
-    if (filterState.price && isAttributeEnabled(catalogAttributes?.price)) {
-      params["filter.price"] = filterState.price;
+    if (price && isAttributeEnabled(catalogAttributes?.price)) {
+      params["filter.price"] = price;
       //api fails for 2 strings in an array - checked on mobile immersive, we toggle
       //between paid and price in the API POST body - check with public api team
     }
-    if (filterState.priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {
-      params["filter.priceRange"] = splitStringIntoArray(filterState.priceRange);
+    if (priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {
+      params["filter.priceRange"] = splitStringIntoArray(priceRange);
     }
-    if (filterState.cities && isAttributeEnabled(catalogAttributes?.cities)) {
-      params["filter.cityName"] = splitStringIntoArray(filterState.cities);
+    if (cities && isAttributeEnabled(catalogAttributes?.cities)) {
+      params["filter.cityName"] = splitStringIntoArray(cities);
     }
-    if (filterState.products && isAttributeEnabled(catalogAttributes?.products)) {
-      params["filter.products"] = splitStringIntoArray(filterState.products);
+
+    if (prlCriteria?.enabled) {
+      const { products: prlCriteriaProducts, roles: prlCriteriaRoles } = prlCriteria;
+      if (prlCriteriaProducts?.enabled && products && isAttributeEnabled(catalogAttributes?.products)) {
+        params["filter.recommendationProducts"] = getPRLFilters(products, prlCriteriaProducts.levelsEnabled, levels);
+      }
+      if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
+        params["filter.recommendationRoles"] = getPRLFilters(roles, prlCriteriaRoles.levelsEnabled, levels);
+      }
     }
-    if (filterState.roles && isAttributeEnabled(catalogAttributes?.roles)) {
-      params["filter.roles"] = splitStringIntoArray(filterState.roles);
-    }
-    if (filterState.levels && isAttributeEnabled(catalogAttributes?.levels)) {
-      params["filter.levels"] = splitStringIntoArray(filterState.levels);
-    }
-    if (filterState.announcedGroups && isAttributeEnabled(catalogAttributes?.announcedGroups)) {
-      params["filter.announcedGroups"] = splitStringIntoArray(filterState.announcedGroups);
+
+    if (announcedGroups && isAttributeEnabled(catalogAttributes?.announcedGroups)) {
+      params["filter.announcedGroups"] = splitStringIntoArray(announcedGroups);
     }
   }
   params["filter.ignoreEnhancedLP"] = false;
@@ -248,4 +255,15 @@ export async function fetchRecommendationData(
 
 export function getFilterNames(promise: any) {
   return promise ? JsonApiParse(promise)?.data?.names : null;
+}
+
+export function getPRLFilters(
+  filterValues: string,
+  isLevelsEnabled: boolean,
+  levels: string
+) {
+  const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
+
+  return splitStringIntoArray(filterValues)
+    .map(item => ({ name: item, levels: levelsArray }));
 }

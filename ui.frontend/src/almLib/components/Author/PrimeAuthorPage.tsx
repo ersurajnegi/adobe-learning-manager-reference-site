@@ -42,6 +42,7 @@ import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { PrimeFeedbackWrapper } from "../ALMFeedback";
 import { useFeedback } from "../../hooks/feedback";
+import { ALMGoToTop } from "../ALMGoToTop";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -260,6 +261,7 @@ const PrimeAuthorPage = (props: any) => {
             </div>
           </div>
         </div>
+        <ALMGoToTop />
       </div>
     </Provider>
   );

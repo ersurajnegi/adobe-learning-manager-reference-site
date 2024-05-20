@@ -193,10 +193,12 @@ const PrimeTrainingCardV2: React.FC<{
   const showDownloadButtonForJobAid = useMemo(() => {
     if (isJobAid) {
       const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
-      const downloadUrl = trainingJobAidResource?.downloadUrl;
-      const jobAidContentType = trainingJobAidResource.contentType;
-      setJobAidDownloadUrl(downloadUrl);
-      return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+      if (trainingJobAidResource) {
+        const downloadUrl = trainingJobAidResource.downloadUrl;
+        const jobAidContentType = trainingJobAidResource.contentType;
+        setJobAidDownloadUrl(downloadUrl);
+        return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+      }
     }
   }, [training]);
   const dueDateorPublishedDate = useMemo(() => {

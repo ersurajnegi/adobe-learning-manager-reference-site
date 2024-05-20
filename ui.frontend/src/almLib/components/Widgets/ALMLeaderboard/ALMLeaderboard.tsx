@@ -162,7 +162,7 @@ const ALMLeaderboard = (props: any) => {
   const renderProgressBar = () => {
     const progressPercentStr = GetTranslationReplaced(
       "progessPercent",
-      level.progressPercent ? level.progressPercent.toString() : "0"
+      level.progressPercent ? Math.floor(level.progressPercent).toString() : "0"
     );
     return (
       <div

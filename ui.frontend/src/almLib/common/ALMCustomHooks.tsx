@@ -187,7 +187,7 @@ class ALMCustomHooks implements ICustomHooks {
   ) {
     let response;
     const userResponse = await getALMUser();
-    const requestBody = await getParamsForCatalogApi(filterState, userResponse?.account!);
+    const requestBody = await getParamsForCatalogApi(filterState, userResponse?.user?.account!);
     if (searchText) {
       response = await RestAdapter.get({
         url,

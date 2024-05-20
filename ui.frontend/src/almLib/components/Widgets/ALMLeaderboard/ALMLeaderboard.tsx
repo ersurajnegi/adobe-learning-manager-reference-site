@@ -67,7 +67,7 @@ const ALMLeaderboard = (props: any) => {
     const userPointsEarned = currUser?.pointsEarned;
     setPointsEarned(userPointsEarned);
     const competitors = competitorsResponse.userList;
-    const numCompetitors = competitors.length;
+    const numCompetitors = competitors?.length;
     let currentUserPresentInCompetitors = false;
     let allCompetitorsHaveZeroPoints = true;
     for (let i = 0; i < numCompetitors; i++) {
@@ -82,7 +82,7 @@ const ALMLeaderboard = (props: any) => {
       if (numCompetitors === MAX_NUM_COMPETITORS) {
         competitors.pop();
       }
-      competitors.push(currUser);
+      competitors?.push(currUser);
     }
     setAllCompetitorsHaveZeroPoints(allCompetitorsHaveZeroPoints);
     setUsers(competitors);

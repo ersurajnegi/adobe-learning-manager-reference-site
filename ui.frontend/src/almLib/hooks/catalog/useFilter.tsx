@@ -103,26 +103,17 @@ export const useFilter = () => {
       }
     };
 
-    const getUserAndSetFilters = async () => {
-      try {
-        const response = await getALMUser();
-        const account = response?.user.account;
-        const defaultFiltersState = getDefaultFiltersState();
-        setFiltersForCatalogAndMyLearning(
-          queryParams,
-          defaultFiltersState,
-          account!,
-          filterState
-        );
-        const updatedFilters = { ...filtersFromState, ...queryParams };
-        dispatch(updateFiltersOnLoad(updatedFilters));
-      } catch (error) {
-        console.log(error);
-      }
+    const setupFiltersForCatalogAndMyLearning = async () => {
+      const response = await getALMUser();
+      const account = response?.user.account;
+      const defaultFiltersState = getDefaultFiltersState();
+      setFiltersForCatalogAndMyLearning(queryParams, defaultFiltersState, account!, filterState);
+      const updatedFilters = { ...filtersFromState, ...queryParams };
+      dispatch(updateFiltersOnLoad(updatedFilters));
     };
 
     getFilters();
-    getUserAndSetFilters();
+    setupFiltersForCatalogAndMyLearning();
     const updatedFilters = { ...filtersFromState, ...queryParams };
     dispatch(updateFiltersOnLoad(updatedFilters));
 

@@ -277,7 +277,7 @@ class ALMCustomHooks implements ICustomHooks {
     const response = await getALMUser();
     const user = response?.user;
     const userId = user?.id;
-    const account = user?.account;
+    const account = user?.account!;
     const prlCriteria = account?.prlCriteria;
 
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};

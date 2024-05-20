@@ -241,6 +241,9 @@ governing permissions and limitations under the License.
 }
 
 .viewButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   padding: 6px 6px;

@@ -20,7 +20,7 @@ import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
 import { useCanShowRating } from "../../../utils/hooks";
-import { canShowPrice, getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
+import { canShowPrice, getFormattedPrice } from "../../../utils/price";
 import { GetTranslation, formatMap } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";

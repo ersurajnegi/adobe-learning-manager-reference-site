@@ -387,21 +387,21 @@ const ALMLeaderboard = (props: any) => {
         >
           {leaderboardStr}
         </h2>
-        {isLeaderboardLinkDisabled() ? (
-          ""
-        ) : (
-          <button
-            className={styles.exploreButton}
-            onClick={handleExploreClick}
-            data-automationid={`social-explore-button`}
-            tabIndex={2}
-            style={{
-              pointerEvents: isLeaderboardLinkDisabled() ? "none" : "auto",
-            }}
-          >
-            {GetTranslation("alm.text.explore")}
-          </button>
-        )}
+        {isLeaderboardLinkDisabled()
+          ? ""
+          : !allCompetitorsHaveZeroPoints && (
+              <button
+                className={styles.exploreButton}
+                onClick={handleExploreClick}
+                data-automationid={`social-explore-button`}
+                tabIndex={2}
+                style={{
+                  pointerEvents: isLeaderboardLinkDisabled() ? "none" : "auto",
+                }}
+              >
+                {GetTranslation("alm.text.explore")}
+              </button>
+            )}
       </div>
       {renderLeaderboard()}
     </div>

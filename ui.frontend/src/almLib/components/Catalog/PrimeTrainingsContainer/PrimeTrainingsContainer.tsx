@@ -123,6 +123,7 @@ const PrimeTrainingsContainer: React.FC<{
               guest={guest}
               signUpURL={signUpURL}
               almDomain={almDomain}
+              account={account}
             ></PrimeTrainingList>
           );
         })}

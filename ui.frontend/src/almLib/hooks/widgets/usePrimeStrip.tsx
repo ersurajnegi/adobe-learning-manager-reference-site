@@ -54,7 +54,10 @@ const getApiOptions = async (query: string, widget: Widget) => {
   let body: QueryParams = {};
   let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
   params["filter.loTypes"] = ["course", "learningProgram", "certification", "jobAid"];
-  params["include"] = ["learningObject.instances", "learningObject.skills.skillLevel.skill"];
+  params["include"] = [
+    "learningObject.instances.loResources.resources",
+    "learningObject.skills.skillLevel.skill",
+  ];
   params["useCache"] = true;
   params["filter.ignoreEnhancedLP"] = false;
   if (widget.widgetRef === WidgetType.BOOKMARKS) {
@@ -67,7 +70,12 @@ const getApiOptions = async (query: string, widget: Widget) => {
   params["enforcedFields[learningObject]"] = "extensionOverrides";
   switch (widget.widgetRef) {
     case WidgetType.BOOKMARKS:
-      params["include"] = ["enrollment", "skills.skillLevel.skill", "instances.enrollment"];
+      params["include"] = [
+        "enrollment",
+        "skills.skillLevel.skill",
+        "instances.enrollment",
+        "instances.loResources.resources",
+      ];
       // params["filter.learnerState"] = "enrolled,started";
       params["sort"] = "name";
       endpoint = loEndPoint;
@@ -77,6 +85,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "enrollment.loInstance",
         "skills.skillLevel.skill",
         "instances.enrollment",
+        "instances.loResources.resources",
       ];
       params["filter.learnerState"] = ["enrolled", "started"];
       params["sort"] = "-dateEnrolled";
@@ -111,7 +120,12 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "notenrolled",
       ];
       endpoint = "/catalogs";
-      params["include"] = ["enrollment", "instances.enrollment", "skills.skillLevel.skill"];
+      params["include"] = [
+        "enrollment",
+        "instances.enrollment",
+        "skills.skillLevel.skill",
+        "instances.loResources.resources",
+      ];
       params["filter.ignoreHigherOrderLOEnrollment"] =
         getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
       if (catalogIds) {
@@ -150,13 +164,17 @@ const getApiOptions = async (query: string, widget: Widget) => {
       if (query) {
         endpoint = "/search";
         params["include"] = [
-          "model.instances",
+          "model.instances.loResources.resources",
           "model.enrollment",
           "model.skills.skillLevel.skill",
         ];
         params["query"] = query;
       } else {
-        params["include"] = ["enrollment", "instances", "skills.skillLevel.skill"];
+        params["include"] = [
+          "enrollment",
+          "instances.loResources.resources",
+          "skills.skillLevel.skill",
+        ];
         params["sort"] = "-date";
         endpoint = loEndPoint;
       }
@@ -201,14 +219,14 @@ const getApiOptions = async (query: string, widget: Widget) => {
       body["filter.learnerState"] = ["notenrolled"];
       body["filter.externalCertifications"] = false;
       body["filter.enrollmentType"] = ["SELF_ENROLL", "AUTO_ENROLL"];
-      params["include"] = "instances";
+      params["include"] = "instances.loResources.resources";
       const account = await getALMAccount();
       if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
         params["enforcedFields[learningObject]"] = "products,roles,extensionOverrides";
         body["filter.excludeIgnoredRecommendations"] = true;
       } else {
         body["filter.loTypes"] = ["course", "learningProgram", "certification"];
-        params["include"] = "instances,skills.skillLevel.skill";
+        params["include"] = "instances.loResources.resources,skills.skillLevel.skill";
       }
       method = "POST";
       break;

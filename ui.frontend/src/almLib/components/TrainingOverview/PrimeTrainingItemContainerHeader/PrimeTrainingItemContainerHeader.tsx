@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useIntl } from "react-intl";
 import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
-import { COMPLETED, PREVIEW, STARTED } from "../../../utils/constants";
+import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -34,6 +34,8 @@ import {
   arePrerequisiteEnforcedAndCompleted,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { displayPendingRequirements } from "../../../utils/lo-utils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -53,6 +55,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isTrainingLocked: boolean;
 }> = props => {
   const {
@@ -70,9 +73,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isParentLOEnrolled = false,
     parentLoName,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
+  const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
 
   const { cardBgStyle } = useCardIcon(training);
@@ -96,9 +101,27 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
-  const onClickHandler = (event: any) => {
-    //NOTE: Don't open player in case training name is clicked
+  const handleDisabledLoClick = () => {
+    if (training.loType !== COURSE) {
+      return;
+    }
+    // showing alert box only for course ( same as old UI )
+    displayPendingRequirements(
+      hasEnforcedPrerequisites,
+      parentHasEnforcedPrerequisites,
+      parentHasSubLoOrderEnforced,
+      isPartOfLP,
+      almAlert
+    );
+  };
 
+  const onClickHandler = (event: any) => {
+    if (isDisabled) {
+      handleDisabledLoClick();
+      return;
+    }
+
+    //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
     if (event.target?.tagName !== "A" && !isprerequisiteLO) {
       if (training.enrollment && launchPlayerHandler !== undefined) {
@@ -269,7 +292,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles} ${isDisabled && styles.disabled}`}
+          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}

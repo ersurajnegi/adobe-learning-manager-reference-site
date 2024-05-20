@@ -15,12 +15,12 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import { PrimeLearningObject, PrimeSearchSnippet } from "../../../models/PrimeModels";
-import { JOBAID, LO_TYPES, SNIPPET_TYPES } from "../../../utils/constants";
+import { PrimeAccount, PrimeLearningObject, PrimeSearchSnippet } from "../../../models/PrimeModels";
+import { JOBAID } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
 import { useCanShowRating } from "../../../utils/hooks";
-import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
+import { canShowPrice, getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
 import { GetTranslation, formatMap } from "../../../utils/translationService";
 import { ALMStarRating } from "../../ALMRatings";
 import styles from "./PrimeTrainingList.module.css";
@@ -32,7 +32,8 @@ const PrimeTrainingList: React.FC<{
   guest?: boolean;
   signUpURL?: string;
   almDomain?: string;
-}> = ({ training, guest, signUpURL, almDomain }) => {
+  account: PrimeAccount;
+}> = ({ training, guest, signUpURL, almDomain, account }) => {
   const {
     format,
     type,
@@ -198,7 +199,7 @@ const PrimeTrainingList: React.FC<{
   const price = training.price;
 
   const isPaidLo = () => {
-    if (price && isCommerceEnabled()) {
+    if (price && canShowPrice(account)) {
       priceLabel =
         formatMessage({ id: "alm.catalog.filter.price.label" }) + ": " + getFormattedPrice(price);
       return true;

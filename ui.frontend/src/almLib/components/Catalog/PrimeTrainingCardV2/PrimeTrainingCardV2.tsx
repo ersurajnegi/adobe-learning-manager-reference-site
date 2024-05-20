@@ -35,6 +35,7 @@ import {
   HEART_IN_CIRCLE,
   SKILL_SVG,
   JOBAID_CARD_DOWNLOAD,
+  JOBAID_CARD_REMOVE,
 } from "../../../utils/inline_svg";
 import {
   formatMap,
@@ -60,6 +61,7 @@ import {
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  getAuthorName,
   handleRedirectionForLoggedIn,
   handleRedirectionForNonLoggedIn,
   hasSingleActiveInstance,
@@ -129,7 +131,7 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
-  handleLoEnrollment?: Function;
+  handleLoEnrollment: Function;
   updateLearningObject?: Function;
   handleLoNameClick?: Function;
   handleActionClick?: Function;
@@ -167,18 +169,7 @@ const PrimeTrainingCardV2: React.FC<{
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
-  const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } = useTrainingPage(
-    training.id,
-    "",
-    {},
-    true
-  );
-  const { enroll, unenroll, isEnrolled } = useJobAids(
-    training,
-    enrollmentHandler,
-    unEnrollmentHandler,
-    jobAidClickHandler
-  );
+  const { enroll, unenroll, isEnrolled } = useJobAids(training, handleLoEnrollment);
   const [almConfirmationAlert] = useConfirmationAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
@@ -195,18 +186,20 @@ const PrimeTrainingCardV2: React.FC<{
   const { formatMessage, locale } = useIntl();
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
-
+  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
   const showDownloadButtonForJobAid = useMemo(() => {
     if (isJobAid) {
-      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources[0];
-      const downloadUrl = trainingJobAidResource.downloadUrl;
-      const jobAidContentType = trainingJobAidResource.contentType;
-      setJobAidDownloadUrl(downloadUrl);
-      return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
+      if (trainingJobAidResource) {
+        const downloadUrl = trainingJobAidResource.downloadUrl;
+        const jobAidContentType = trainingJobAidResource.contentType;
+        setJobAidDownloadUrl(downloadUrl);
+        return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+      }
     }
   }, [training]);
   const dueDateorPublishedDate = useMemo(() => {
@@ -570,7 +563,27 @@ const PrimeTrainingCardV2: React.FC<{
       delay: 0,
     });
   };
-
+  const getJobAidDetails = (
+    actionToPerform: () => void,
+    titleForIcon: string,
+    IconToDisplay: JSX.Element
+  ) => {
+    return (
+      <a href="javascript:void(0)" role="button" onClick={actionToPerform}>
+        <div
+          className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
+          title={GetTranslation(titleForIcon)}
+        >
+          {IconToDisplay}
+        </div>
+      </a>
+    );
+  };
+  const jobAidIconTemplate = () => {
+    return isEnrolled
+      ? getJobAidDetails(unenroll, "alm.overview.job.aid.remove.from.list", JOBAID_CARD_REMOVE())
+      : getJobAidDetails(enroll, "alm.overview.job.aid.add.from.list", ADD_BUTTON_SVG());
+  };
   const getIconTemplate = () => {
     const hasSingleInstance = hasSingleActiveInstance(training);
     if (
@@ -597,9 +610,7 @@ const PrimeTrainingCardV2: React.FC<{
         id="enroll"
         data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
-        className={`${styles.actionIcon} ${
-          loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
-        }`}
+        className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
         onClick={checkConflictingSessions}
       >
         {ADD_BUTTON_SVG()}
@@ -770,7 +781,9 @@ const PrimeTrainingCardV2: React.FC<{
     handleRedirectionForLoggedIn(training, activeInstances);
   };
 
-  const authorName = training.authorNames?.length ? training.authorNames[0] : "";
+  const authorName = useMemo(() => {
+    return getAuthorName(training);
+  }, []);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
@@ -862,7 +875,8 @@ const PrimeTrainingCardV2: React.FC<{
             >
               {name}
             </a>
-            {!enrollment && getIconTemplate()}
+            {isJobAid && jobAidIconTemplate()}
+            {!isJobAid && !enrollment && getIconTemplate()}
             {showBookmark && (
               <div className={styles.saveUnsaveContainer}>
                 {loadingType === LOADING_TYPE.saveUnsave &&

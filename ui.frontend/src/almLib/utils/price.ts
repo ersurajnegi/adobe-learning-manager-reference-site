@@ -24,3 +24,6 @@ export const getFormattedPrice = (price: number) => {
 export const isCommerceEnabled = () => {
   return getALMConfig().usageType === ADOBE_COMMERCE;
 };
+export const canShowPrice = (account: any) => {
+  return isCommerceEnabled() || account.enableCommerce;
+}

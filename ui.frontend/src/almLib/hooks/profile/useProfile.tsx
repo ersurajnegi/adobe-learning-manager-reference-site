@@ -124,14 +124,9 @@ export const useProfile = () => {
     }
   }, []);
 
-  const updateProfileSettings = async ({
-    shouldEnrollOnClick,
-  }: {
-    shouldEnrollOnClick: boolean;
-  }) => {
-    try {
-      const userResponse = await getALMUser();
-      const user = userResponse?.user || ({} as PrimeUser);
+  const updateProfileSettings = useCallback(
+    async ({ shouldEnrollOnClick }: { shouldEnrollOnClick: boolean }) => {
+      const user = profileAttributes.user;
       const patchData = {
         data: {
           id: user.id,
@@ -143,23 +138,19 @@ export const useProfile = () => {
       };
       await updateUserProfile(user.id, patchData);
       await updateALMUser();
-    } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-    }
-  };
+    },
+    [profileAttributes]
+  );
 
   const updateUserProfile = async (userId: string, requestBody: any) => {
     const headers = { "content-type": "application/json" };
-    try {
-      await RestAdapter.ajax({
-        url: `${getALMConfig().primeApiURL}/users/${userId}`,
-        method: "PATCH",
-        body: JSON.stringify(requestBody),
-        headers: headers,
-      });
-    } catch (e) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-    }
+
+    await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/users/${userId}`,
+      method: "PATCH",
+      body: JSON.stringify(requestBody),
+      headers: headers,
+    });
   };
 
   return {

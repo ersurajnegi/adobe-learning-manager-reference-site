@@ -252,3 +252,4 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
+export const MOBILE_SCREEN_WIDTH = 414;

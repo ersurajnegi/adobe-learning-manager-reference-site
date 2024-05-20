@@ -1064,11 +1064,12 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
+      const { id, moduleId, instanceId, isMultienrolled } = enrollViaModuleClick;
       launchPlayerHandler({
-        id: enrollViaModuleClick.id,
-        moduleId: enrollViaModuleClick.moduleId,
-        trainingInstanceId: enrollViaModuleClick.instanceId,
-        isMultienrolled: enrollViaModuleClick.isMultienrolled,
+        id: id,
+        moduleId: moduleId,
+        trainingInstanceId: instanceId,
+        isMultienrolled: isMultienrolled,
       });
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =

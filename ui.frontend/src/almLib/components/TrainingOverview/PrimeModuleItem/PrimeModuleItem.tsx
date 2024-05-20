@@ -40,6 +40,7 @@ import {
   ELEARNING,
   FAILED,
   LEARNING_PROGRAM,
+  MOBILE_SCREEN_WIDTH,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
@@ -167,11 +168,12 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
+  const { profileAttributes } = useProfile();
 
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { account } = useAccount();
-  const [showCannotSkipDialog, setShowCannotSkipDialog] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
@@ -186,26 +188,37 @@ const PrimeModuleItem: React.FC<{
   const isModuleLocked = !canPlay && !isPreworkModule;
 
   useEffect(() => {
-    if (showCannotSkipDialog) {
-      let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
-
-      if (hasPendingPrerequisites) {
-        const loType = parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE; // parent check necessary because parent can be course/LP
-        messages = GetTranslation(`alm.overview.error.unmetPreReqMessage.${loType}`, true);
-      } else if (parentHasSubLoOrderEnforced) {
-        const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
-        messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
-      }
-      almAlert(true, messages, AlertType.error);
+    if (!showDialog) {
+      return;
     }
-  }, [almAlert, showCannotSkipDialog]);
+    // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
+    let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
+
+    // hasPendingPrerequisites => either current training or parent training has prequisites pending
+    if (hasPendingPrerequisites) {
+      // Module's parent check necessary because parent can be Course/LP
+      // isEnforcedPrerequisiteIncomplete => current training has enforced prerequisites
+      // parentHasEnforcedPrerequisites => parent training has enforced prerequisites
+      // Certificates doesn't have prerequisites
+      const loTypeHavingEnforcedPrerequisites =
+        parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;
+      messages = GetTranslation(
+        `alm.overview.error.unmetPreReqMessage.${loTypeHavingEnforcedPrerequisites}`,
+        true
+      );
+    } else if (parentHasSubLoOrderEnforced) {
+      const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+      messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
+    }
+    almAlert(true, messages, AlertType.error);
+  }, [almAlert, showDialog]);
 
   const [isMobileScreen, setIsMobileScreen] = useState(false);
 
   useEffect(() => {
-    setIsMobileScreen(window.innerWidth <= 414);
+    setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     const handleResize = () => {
-      setIsMobileScreen(window.innerWidth <= 414);
+      setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     };
 
     window.addEventListener("resize", handleResize);
@@ -380,8 +393,8 @@ const PrimeModuleItem: React.FC<{
   };
 
   const enrollOnModuleClick = async () => {
-    const response = await getALMUser();
-    const enrollOnClick = response?.user?.enrollOnClick;
+    const { user } = profileAttributes;
+    const enrollOnClick = user.enrollOnClick;
 
     const setModuleData = () => {
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
@@ -415,8 +428,12 @@ const PrimeModuleItem: React.FC<{
         id: "alm.overview.cancel",
       }),
       async () => {
-        setModuleData();
-        await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
+        try {
+          setModuleData();
+          await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
+        } catch (e) {
+          almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        }
       }
     );
   };
@@ -427,8 +444,8 @@ const PrimeModuleItem: React.FC<{
     }
     if (isEnrolled && (!canPlay || hasPendingPrerequisites)) {
       // either parent training or current training has pending prerequisites
-      setShowCannotSkipDialog(true);
-      setTimeout(() => setShowCannotSkipDialog(false), 3000);
+      setShowDialog(true);
+      setTimeout(() => setShowDialog(false), 3000);
       return;
     }
 

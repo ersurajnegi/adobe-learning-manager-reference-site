@@ -420,7 +420,7 @@ const PrimeTrainingCardV2: React.FC<{
                 title={groupName}
                 onClick={() => {
                   getALMObject().navigateToCatalogPage({
-                    selectedGroups: groupName,
+                    selectedGroups: modelId,
                   });
                 }}
               >

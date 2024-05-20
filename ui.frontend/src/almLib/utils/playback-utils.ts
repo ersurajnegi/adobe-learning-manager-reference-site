@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ALM_PLAYER_CLOSE, ALM_PLAYER_LAUNCH } from "./constants";
+import { ALM_PLAYER_CLOSE, ALM_PLAYER_CLOSE_FROM_PARENT, ALM_PLAYER_LAUNCH } from "./constants";
 import {
   getALMConfig,
   getALMObject,
@@ -35,7 +35,7 @@ export function LaunchPlayer(props: any) {
     return;
   }
   const ClosePlayer = (event: MessageEvent) => {
-    if (event.data === "status:close") {
+    if (event.data === "status:close" || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
       getWindowObject().removeEventListener("message", ClosePlayer);
       handlePlayerClose(props.trainingId);
       props.callBackFn && typeof props.callBackFn === "function" && props.callBackFn();

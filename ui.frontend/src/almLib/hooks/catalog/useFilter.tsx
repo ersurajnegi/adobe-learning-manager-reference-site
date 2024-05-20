@@ -27,8 +27,10 @@ import {
 import {
   getALMConfig,
   getALMObject,
+  getQpFromHash,
   getALMUser,
   getQueryParamsFromUrl,
+  isNotEmptyStr,
   needsLearnerDesktopUrlChange,
   updateURLParams,
 } from "../../utils/global";
@@ -141,6 +143,15 @@ export const useFilter = () => {
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
     if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
+      let hashQueryParams = getQpFromHash();
+      if (hashQueryParams.length > 0) {
+        hashQueryParams.forEach(param => {
+          let [key, value] = param.split("=");
+          if (isNotEmptyStr(value)) {
+            queryParams[key] = value;
+          }
+        });
+      }
       queryParams = getReactQueryParams(queryParams);
     }
     return { ...filtersFromState, ...queryParams };

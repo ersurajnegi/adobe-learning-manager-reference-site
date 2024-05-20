@@ -142,6 +142,8 @@ const PrimeTrainingPage = (props: any) => {
     selectedLoList,
     setCourseInstanceMapping,
     updatePlayerLoState,
+    enrollViaModuleClick,
+    setEnrollViaModuleClick,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -643,6 +645,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites = !arePrerequisiteEnforcedAndCompleted(training) && isEnrolled;
+  const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
     if (isProofUploaded() || training.completionDateSameAsApprovalDate) {
@@ -974,9 +977,11 @@ const PrimeTrainingPage = (props: any) => {
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                   isTrainingLocked={false}
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1002,9 +1007,11 @@ const PrimeTrainingPage = (props: any) => {
                   selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                   courseInstanceMapping={{}}
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -1054,6 +1061,8 @@ const PrimeTrainingPage = (props: any) => {
                         parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
                         updatePlayerLoState={updatePlayerLoState}
                         isRootLoCompleted={isRootLoCompleted}
+                        parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
+                        setEnrollViaModuleClick={setEnrollViaModuleClick}
                       />
                     </section>
                   );
@@ -1091,6 +1100,8 @@ const PrimeTrainingPage = (props: any) => {
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
+                enrollViaModuleClick={enrollViaModuleClick}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
               />
             </div>
           </div>

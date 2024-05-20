@@ -376,7 +376,7 @@ class ALMCustomHooks implements ICustomHooks {
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
       : null;
     announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
-      return group.name;
+      return { id: group.id, name: group.name };
     });
     let maxPrice = 0;
     if (isCommerceEnabled()) {
@@ -385,9 +385,9 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     function createAndUpdateFilterList(data: any, filterType: string) {
-      let list = data?.map((item: string) => ({
-        value: item,
-        label: item,
+      let list = data?.map((item: any) => ({
+        value: item.id || item,
+        label: item.name || item,
         checked: false,
       }));
       return updateFilterList(list, queryParams, filterType);

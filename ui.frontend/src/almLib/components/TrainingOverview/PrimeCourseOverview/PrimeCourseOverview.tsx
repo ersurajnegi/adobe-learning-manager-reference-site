@@ -61,10 +61,12 @@ const PrimeCourseOverview: React.FC<{
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
   childLpId?: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = (props: any) => {
   const {
     training,
@@ -77,6 +79,8 @@ const PrimeCourseOverview: React.FC<{
     isParentLOEnrolled = false,
     isPreviewEnabled = false,
     isParentFlexLP = false,
+    parentHasEnforcedPrerequisites = false,
+    parentHasSubLoOrderEnforced = false,
     updateFileSubmissionUrl,
     notes,
     updateNote,
@@ -86,11 +90,11 @@ const PrimeCourseOverview: React.FC<{
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
-    parentHasEnforcedPrerequisites,
     isTrainingLocked,
     updatePlayerLoState,
     childLpId = "",
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
 
   const { locale } = useIntl();
@@ -262,6 +266,8 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isParentFlexLP={isParentFlexLP}
+                parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -269,6 +275,7 @@ const PrimeCourseOverview: React.FC<{
                 updatePlayerLoState={updatePlayerLoState}
                 childLpId={childLpId}
                 isRootLoCompleted={isRootLoCompleted}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
               ></PrimeModuleList>
             </>
           )}
@@ -298,6 +305,8 @@ const PrimeCourseOverview: React.FC<{
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
             isParentFlexLP={isParentFlexLP}
+            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -305,6 +314,7 @@ const PrimeCourseOverview: React.FC<{
             updatePlayerLoState={updatePlayerLoState}
             childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -319,12 +329,15 @@ const PrimeCourseOverview: React.FC<{
               isParentLOEnrolled={isParentLOEnrolled}
               isParentFlexLP={isParentFlexLP}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
+              parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               isLocked={isTrainingLocked}
               updatePlayerLoState={updatePlayerLoState}
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
+              setEnrollViaModuleClick={setEnrollViaModuleClick}
             ></PrimeModuleList>
           </Item>
         )}

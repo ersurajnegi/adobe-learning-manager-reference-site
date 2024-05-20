@@ -114,7 +114,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       }
     }
   }, [enrollment]);
-
+  function getSentenceCaseOfString(str: string) {
+    //Doing this for the overview page loName text
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
   const getCourseFormat = () => {
     const loModules = trainingInstance?.loResources;
     const firstModuleType = loModules[0]?.resourceType;
@@ -351,7 +354,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <a
                 className={styles.breadcrumbLink}
                 onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
-                title={loName}
+                title={getSentenceCaseOfString(loName)}
               >
                 {loName}
               </a>
@@ -405,7 +408,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 title={title}
                 data-automationid={title}
               >
-                {title}
+                {getSentenceCaseOfString(title)}
               </h1>
               {isExternalCertification && (
                 <div className={styles.certificationStatus}>{certificationStatus}</div>

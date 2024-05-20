@@ -112,6 +112,7 @@ export const useCatalog = () => {
     filters.products,
     filters.roles,
     filters.levels,
+    filters.announcedGroups,
     //on checking with learner app this should be userGroupsByRecommendation
     query,
     sort,

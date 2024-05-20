@@ -46,6 +46,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   showMandatoryLabel?: boolean;
   isprerequisiteLO?: boolean;
   isPreviewEnabled?: boolean;
@@ -62,6 +63,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     trainingInstance,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isprerequisiteLO = false,
     isPreviewEnabled = false,
@@ -92,6 +94,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const onClickHandler = (event: any) => {
     //NOTE: Don't open player in case training name is clicked
@@ -173,7 +176,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const showPrereqLabel = () => {
     return (
-      isPartOfLP &&
+      isPartOfParentLO &&
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       training.enrollment?.state !== COMPLETED &&
@@ -184,7 +187,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   return (
     <div
       className={`${styles.headerContainer} ${
-        isPartOfLP ? styles.isPartOfLP : ""
+        isPartOfParentLO ? styles.isPartOfParentLO : ""
       } ${isDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
     >
@@ -266,7 +269,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <a
-          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
+          className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles} ${isDisabled && styles.disabled}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
@@ -275,7 +278,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}
+            className={`${styles.title} ${isDisabled && styles.disabled}`}
             tabIndex={0}
             role="link"
             onClick={loClickHandler}

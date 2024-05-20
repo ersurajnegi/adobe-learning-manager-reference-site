@@ -64,7 +64,6 @@
   text-align: left;
   position: relative;
   border-radius: 4px;
-  margin-bottom: 10px;
 }
 .btn {
   font: inherit;
@@ -122,6 +121,7 @@
   flex-wrap: wrap;
   list-style: none;
   padding: 0;
+  row-gap: 40px;
 }
 
 .primeTrainingsList {

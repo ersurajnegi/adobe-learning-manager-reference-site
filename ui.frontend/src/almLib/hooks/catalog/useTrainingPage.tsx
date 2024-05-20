@@ -92,6 +92,8 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
+  const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
@@ -109,7 +111,8 @@ export const useTrainingPage = (
       courseName: string,
       isInstanceUpdated: boolean,
       instanceName: string,
-      contentModuleDuration: number
+      contentModuleDuration: number,
+      isInstanceSwitchAllowed = true
     ) => {
       setCourseInstanceMapping((prevSelectedInstanceInfo: any) => {
         return {
@@ -120,6 +123,7 @@ export const useTrainingPage = (
             isInstanceUpdated: isInstanceUpdated,
             instanceName: instanceName,
             courseDuration: contentModuleDuration,
+            isInstanceSwitchAllowed: isInstanceSwitchAllowed,
           },
         };
       });
@@ -504,11 +508,14 @@ export const useTrainingPage = (
 
   const alternateLanguages = useMemo(async () => {
     let alternateLanguages = new Set<string>();
-    getLocale(trainingInstance, alternateLanguages, locale);
+    const userResponse = await getALMUser();
+    const userContentLocale = userResponse?.user.contentLocale;
+    const currentLocale = userContentLocale || locale;
+    getLocale(trainingInstance, alternateLanguages, currentLocale);
     if (training && training.subLOs) {
       training.subLOs.forEach(subLo => {
         subLo.instances?.forEach(instance => {
-          getLocale(instance, alternateLanguages, locale);
+          getLocale(instance, alternateLanguages, currentLocale);
         });
       });
     }
@@ -516,7 +523,7 @@ export const useTrainingPage = (
       training.subLOs.forEach(subLo =>
         subLo.subLOs?.forEach(subLo => {
           subLo.instances?.forEach(instances => {
-            getLocale(instances, alternateLanguages, locale);
+            getLocale(instances, alternateLanguages, currentLocale);
           });
         })
       );
@@ -676,30 +683,25 @@ export const useTrainingPage = (
     [dispatch]
   );
   const downloadNotes = useCallback(
-    async (loId: string, loInstanceId: string) => {
-      let url = `${
+    async (loId: string, loInstanceId: string, loName: string, loInstanceName: string) => {
+      const url = `${
         getALMConfig().primeApiURL
       }learningObjects/${loId}/instances/${loInstanceId}/note/download`;
 
       try {
-        let response;
-        if (csrfToken) {
-          url += `?csrf_token=${getALMObject().getCsrfToken()}`;
-          response = await fetch(url);
-        } else {
-          const headers = {
-            Authorization: `oauth ${getAccessToken()}`,
-          };
-          response = await fetch(url, { headers });
-        }
-
-        const blob = await response.blob();
+        const response = (await RestAdapter.get({
+          url: url,
+          headers: { "content-type": "application/pdf" },
+          responseType: "blob",
+        })) as Blob;
+        const blob = new Blob([response as Blob], { type: "application/pdf" });
         const blobUrl = URL.createObjectURL(blob);
 
         const link = document.createElement("a");
         link.href = blobUrl;
         link.style.display = "none";
-        link.setAttribute("download", "");
+        const fileName = `${loName} - ${loInstanceName}(${GetTranslation("alm.text.notes")}).pdf`;
+        link.setAttribute("download", fileName);
 
         document.body.appendChild(link);
         link.click();
@@ -921,6 +923,8 @@ export const useTrainingPage = (
     selectedLoList,
     setCourseInstanceMapping,
     updatePlayerLoState,
+    enrollViaModuleClick,
+    setEnrollViaModuleClick,
   };
   //date create, published, duration
 };

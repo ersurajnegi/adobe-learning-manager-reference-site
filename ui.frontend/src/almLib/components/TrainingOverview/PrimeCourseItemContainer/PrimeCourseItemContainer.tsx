@@ -53,6 +53,7 @@ const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
@@ -71,21 +72,29 @@ const PrimeCourseItemContainer: React.FC<{
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
   deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
-  downloadNotes: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  downloadNotes: (
+    loId: string,
+    loInstanceId: string,
+    loName: string,
+    loInstanceName: string
+  ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   courseInstanceMapping: any;
   showUnselectedLOs: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId?: string;
+  childLpId?: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     training,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
     isFlexLPValidationEnabled = false,
@@ -103,12 +112,14 @@ const PrimeCourseItemContainer: React.FC<{
     sendNotesOnMail,
     lastPlayingLoResourceId,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     courseInstanceMapping,
     showUnselectedLOs,
     isTrainingLocked,
     updatePlayerLoState,
-    childLpOrCertId = "",
+    childLpId = "",
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -311,10 +322,9 @@ const PrimeCourseItemContainer: React.FC<{
     let updateEnrollButtonState = false;
     let moduleDuration = contentModuleDuration;
 
-    if (isDiffInstance && isInstanceSwitchAllowed) {
+    if (isDiffInstance) {
       updateEnrollButtonState = true;
       const moduleResources = filterLoReourcesBasedOnResourceType(instance!, CONTENT);
-
       moduleDuration = getDuration(moduleResources, locale);
     }
 
@@ -324,7 +334,8 @@ const PrimeCourseItemContainer: React.FC<{
       name,
       updateEnrollButtonState,
       selectedInstance.name,
-      moduleDuration
+      moduleDuration,
+      isInstanceSwitchAllowed
     );
   }
 
@@ -500,6 +511,7 @@ const PrimeCourseItemContainer: React.FC<{
             trainingInstance={trainingInstance}
             launchPlayerHandler={launchPlayerHandler}
             isPartOfLP={isPartOfLP}
+            isPartOfCertification={isPartOfCertification}
             showMandatoryLabel={showMandatoryLabel}
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
@@ -545,6 +557,7 @@ const PrimeCourseItemContainer: React.FC<{
               showNotes={isEnrolled}
               launchPlayerHandler={launchPlayerHandler}
               isPartOfLP={isPartOfLP}
+              isPartOfCertification={isPartOfCertification}
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
@@ -558,10 +571,12 @@ const PrimeCourseItemContainer: React.FC<{
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
               isTrainingLocked={isTrainingDisabled}
               updatePlayerLoState={updatePlayerLoState}
-              childLpOrCertId={childLpOrCertId}
+              childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
+              setEnrollViaModuleClick={setEnrollViaModuleClick}
             />
           ) : null}
         </li>

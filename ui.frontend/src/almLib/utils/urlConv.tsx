@@ -39,7 +39,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
   products: "selectedRecommendationProducts",
   roles: "selectedRecommendationRoles",
   levels: "selectedPrlLevels",
-  selectedGroups: "selectedGroups",
+  announcedGroups: "selectedGroups",
   sort: "selectedSortOption",
   price: {
     free: "freeSelected=true",
@@ -84,7 +84,7 @@ const REACT_PARAMS_MAP = {
   selectedRecommendationProducts: "products",
   selectedRecommendationRoles: "roles",
   selectedPrlLevels: "levels",
-  selectedGroups: "selectedGroups",
+  selectedGroups: "announcedGroups",
   selectedSortOption: "sort",
   price: {
     free: "freeSelected",
@@ -130,7 +130,7 @@ const REACT_DYNAMIC_FILTERS = [
   "products",
   "roles",
   "levels",
-  "selectedGroups",
+  "announcedGroups",
   "sort",
 ];
 

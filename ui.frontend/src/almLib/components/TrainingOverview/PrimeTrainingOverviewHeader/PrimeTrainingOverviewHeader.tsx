@@ -38,11 +38,15 @@ import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
   BLENDED,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
   ELEARNING,
+  ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
+  PENDING_APPROVAL,
+  REJECTED,
   SELF_PACED,
 } from "../../../utils/constants";
 import {
@@ -90,9 +94,30 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const enrollmentCount = instanceSummary?.enrollmentCount;
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
+  const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
+  const displayProgressBar =
+    !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
+
+  const certificationStatus = useMemo(() => {
+    const state = enrollment?.state;
+    if (isExternalCertification) {
+      switch (state) {
+        case ENROLLED:
+        case REJECTED:
+          return GetTranslation("alm.proof.completion.pending");
+        case PENDING_APPROVAL:
+          return GetTranslation("alm.overview.awaitingApproval.label");
+        case COMPLETED:
+          return GetTranslation("alm.certification.completed", true);
+        default:
+          return "";
+      }
+    }
+  }, [enrollment]);
 
   const getCourseFormat = () => {
-    const firstModuleType = trainingInstance?.loResources[0]?.resourceType;
+    const loModules = trainingInstance?.loResources;
+    const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance?.loResources) {
       if (module.resourceType !== firstModuleType) {
         return BLENDED;
@@ -108,7 +133,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       case LEARNING_PROGRAM:
         return GetTranslation(`alm.training.learningProgram`, true);
       case CERTIFICATION:
-        const certType = training.isExternal ? EXTERNAL_STR : INTERNAL_STR;
+        const certType = isExternalCertification ? EXTERNAL_STR : INTERNAL_STR;
         return certType + " " + GetTranslation("alm.training.certification", true);
     }
   }, [format]);
@@ -382,11 +407,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {title}
               </h1>
-              <div className={styles.format}>
-                <p>{formatLabel}</p>
-              </div>
+              {isExternalCertification && (
+                <div className={styles.certificationStatus}>{certificationStatus}</div>
+              )}
+              <div className={styles.format}>{formatLabel}</div>
             </div>
-            {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
+            {displayProgressBar && (
               <div className={styles.progressContainer}>
                 <div className={styles.progressLabel}>
                   {formatMessage({

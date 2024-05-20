@@ -124,6 +124,35 @@ export const useProfile = () => {
     }
   }, []);
 
+  const updateProfileSettings = useCallback(
+    async ({ shouldEnrollOnClick }: { shouldEnrollOnClick: boolean }) => {
+      const user = profileAttributes.user;
+      const patchData = {
+        data: {
+          id: user.id,
+          type: "user",
+          attributes: {
+            enrollOnClick: shouldEnrollOnClick || user.enrollOnClick,
+          },
+        },
+      };
+      await updateUserProfile(user.id, patchData);
+      await updateALMUser();
+    },
+    [profileAttributes]
+  );
+
+  const updateUserProfile = async (userId: string, requestBody: any) => {
+    const headers = { "content-type": "application/json" };
+
+    await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/users/${userId}`,
+      method: "PATCH",
+      body: JSON.stringify(requestBody),
+      headers: headers,
+    });
+  };
+
   return {
     profileAttributes,
     updateProfileImage,
@@ -132,5 +161,6 @@ export const useProfile = () => {
     updateAccountActiveFields,
     userFieldData,
     setUserFieldData,
+    updateProfileSettings,
   };
 };

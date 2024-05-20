@@ -28,8 +28,8 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { PRICE_RANGE } from "./constants";
-import { getQueryParamsFromUrl } from "./global";
+import { CPENEW, NOT_ENROLLED, PRICE_RANGE } from "./constants";
+import { getQueryParamsFromUrl, updateURLParams } from "./global";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
@@ -318,6 +318,12 @@ export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type:
   return list || [];
 };
 
+// function updateLearnerFilterState = ( filtersDefault.loTypes.list,
+//     filtersFromUrl,
+//     "loTypes") => {
+
+// };
+
 export const getDefaultFiltersState = () => {
   const filtersFromUrl = getQueryParamsFromUrl();
   let filtersDefault = filtersDefaultState;
@@ -417,3 +423,21 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
 };
+
+export function setFiltersForCatalogAndMyLearning(
+  queryParams: any,
+  defaultFiltersState: FilterState,
+  account: PrimeAccount | undefined,
+  filtersState: FilterState
+) {
+  if (!queryParams.myLearning) {
+    const areFiltersApplied = JSON.stringify(filtersState) !== JSON.stringify(defaultFiltersState);
+
+    if (
+      account?.recommendationAccountType === CPENEW ||
+      account?.prlCriteria?.enabled ||
+      !areFiltersApplied
+    )
+      updateURLParams({ learnerState: NOT_ENROLLED });
+  }
+}

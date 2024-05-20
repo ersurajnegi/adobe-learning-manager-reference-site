@@ -40,6 +40,8 @@ import {
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
+import { PrimeFeedbackWrapper } from "../ALMFeedback";
+import { useFeedback } from "../../hooks/feedback";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -61,6 +63,13 @@ const PrimeAuthorPage = (props: any) => {
     authorDetails,
     isLoading,
   } = useAuthor(authorId, authorType);
+  const {
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerLaunchTimeStamp,
+    shouldLaunchFeedback,
+    handleL1FeedbackLaunch,
+  } = useFeedback();
   const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
@@ -120,6 +129,7 @@ const PrimeAuthorPage = (props: any) => {
                 updateLearningObject={updateLearningObject}
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
+                handleL1FeedbackLaunch={handleL1FeedbackLaunch}
               ></PrimeTrainingCardV2>
             </div>
           </li>
@@ -155,6 +165,13 @@ const PrimeAuthorPage = (props: any) => {
   }, [authorDetails, authorType]);
   return (
     <Provider theme={lightTheme} colorScheme="light">
+      {shouldLaunchFeedback && (
+        <PrimeFeedbackWrapper
+          trainingId={feedbackTrainingId}
+          trainingInstanceId={trainingInstanceId}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
+        />
+      )}
       <div className={styles.pageContainer}>
         <div className={styles.authorBox}>
           <div className={styles.back} data-automationid="back-button">

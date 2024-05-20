@@ -1,5 +1,5 @@
 import { GetTranslation } from "../../utils/translationService";
-import styles from "./ALMLeaderBoard.module.css";
+import styles from "./ALMLpLeaderBoard.module.css";
 import { DEFAULT_USER_AVATAR_SVG } from "../../utils/inline_svg";
 const ALMLeaderBoardItem: React.FC<{
   learnerName: string;

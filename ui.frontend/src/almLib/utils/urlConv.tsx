@@ -208,7 +208,7 @@ export function convertToLearnerDesktopParams() {
       }
     } else if (
       containsElement(LEARNER_DESKTOP_PARAMS, currentParam) &&
-      containsSubstr(learnerDesktopQueryParams, currentParam)
+      !containsSubstr(learnerDesktopQueryParams, currentParam)
     ) {
       learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
     } else {

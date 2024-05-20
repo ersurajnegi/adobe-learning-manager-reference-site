@@ -15,7 +15,6 @@ import {
   getALMObject,
   getAuthKey,
   GetPrimeEmitEventLinks,
-  getWidgetConfig,
   getWindowObject,
   redirectToLoginAndAbort,
   sendEvent,
@@ -56,7 +55,7 @@ export function LaunchPlayer(props: any) {
     props.isResetRequired
   );
   cleanUp();
-  const iframeDimension = getWidgetConfig().isMobile ? "70%" : "100%";
+  const iframeDimension = props?.playerDimension || '100%';
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
   overlay.style.display = "grid";

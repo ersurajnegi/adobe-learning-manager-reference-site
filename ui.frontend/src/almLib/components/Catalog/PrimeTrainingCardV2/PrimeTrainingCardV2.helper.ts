@@ -237,7 +237,7 @@ export const handleRedirectionForNonLoggedIn = (
 
 export const getAuthorName = (training: PrimeLearningObject): string => {
   const lowerCaseLinkedInLearning = LINKED_IN_LEARNING.toLowerCase();
-  const lowerCaseGetAbstractCom = GET_ABSTRACT_COM.toLowerCase();
+  const lowerCaseGetAbstractCom = GET_ABSTRACT_COM;
   const externalAuthorName = training?.authorNames?.find((authorName) => {
     const lowerCaseAuthorName = authorName.toLowerCase();
     return lowerCaseAuthorName === lowerCaseLinkedInLearning || lowerCaseAuthorName === lowerCaseGetAbstractCom;

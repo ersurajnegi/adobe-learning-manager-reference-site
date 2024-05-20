@@ -6,7 +6,7 @@ import {
   PrimeUser,
 } from "../../models";
 import { useLeaderBoard } from "../../hooks/lpLeaderBoard";
-import styles from "./ALMLeaderBoard.module.css";
+import styles from "./ALMLpLeaderBoard.module.css";
 import { GetTranslation, GetTranslationsReplaced } from "../../utils/translationService";
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";

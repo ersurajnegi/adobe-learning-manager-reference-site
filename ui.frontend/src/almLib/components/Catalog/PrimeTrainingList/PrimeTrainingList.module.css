@@ -12,43 +12,239 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .listItem {
-  display: block;
+  display: flex;
   font-size: var(--prime-font-size-16);
-  margin-top: 15px;
+  padding: 24px 0;
+  border-top: none !important;
+  border-bottom: 1px solid var(--prime-color-neutral-3);
 }
-
-.listRow {
+.detailsContainer {
+  width: 75%;
   display: flex;
 }
 
-.loName {
-  color: var(--prime-color-primary);
-  cursor: pointer;
-  text-decoration: none;
-  cursor: pointer;
+.actionsContainer {
+  width: 25%;
+  padding-left: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: space-between;
 }
 
-.loDetails {
-  margin-bottom: 25px;
+.imageContainer {
+  width: 198px;
+  height: 103px;
+  border-radius: 8px;
+  position: relative;
+}
+.price {
+  position: absolute;
+  transition: all 0.5s ease-in-out;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px 5px 10px;
+  gap: 4px;
+  border-radius: 40px;
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-700);
+  line-height: 15.02px;
+  text-align: left;
+  color: var(--prime-color-white);
+  background: var(--prime-color-black);
+  text-transform: uppercase;
+}
+.loDetailsContainer {
+  width: calc(100% - 198px);
+  padding-left: 16px;
 }
 
-.separatorDot {
-  width: 5px;
-  height: 5px;
-  margin: 1px 5px;
-  border-radius: 50%;
-  background-color: var(--prime-color-nc3);
+.title {
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-link);
+  line-height: 18.2px;
+  text-align: left;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+.extraDetails {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.details {
+  position: relative;
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 18.2px;
+  text-align: left;
+  color: var(--prime-color-neutral-1);
   display: inline-block;
+  /* margin-right: 20px; */
 }
 
-.loAdditionalData {
-  margin-bottom: 20px;
+
+.dot {
+  /* position: absolute; */
+  content: " ";
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: var(--prime-color-black);
+}
+
+.description {
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 18.2px;
+  text-align: left;
+  white-space: break-spaces;
+  color: var(--prime-color-neutral-1);
+  margin: 12px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skillsContainer{
   display: flex;
+  align-items: center;
 }
 
-.dueDateLabel {
-  margin-left: auto;
+.loSkillsData {
+  width: 40%;
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-700);
+  line-height: 17.53px;
+  text-align: left;
+  color: var(--prime-color-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 5px;
 }
+.skillsLabel{
+  font-weight: var(--prime-font-weight-700);
+  margin-right: 5px;
+}
+.skills{
+  font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-neutral-1);
+
+}
+
+.dueDateContainer{
+  width: 30%;
+  padding-right: 5px;
+  position: relative;
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  line-height: 18.2px;
+  text-align: left;
+  color: var(--prime-color-neutral-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dueDateLabel {
+  display: inline-block;
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-black);
+}
+.separator{
+  position: relative;
+  right: 3px;
+}
+.progressContainer{
+  width: 30%;
+  display: flex;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressBar {
+  width: 55px;
+}
+.progressValueText {
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-500);
+  line-height: 15.6px;
+  margin-left: 8px;
+  color: var(--prime-color-neutral-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressBar div[class$="spectrum-BarLoader-fill"] {
+  background: var(--prime-color-primary);
+  height: 100%;
+}
+.scoreContainer{
+  display: flex;
+  align-items: end;
+  justify-content: end;
+}
+
+.notRatedContainer {
+  width: 44px;
+  height: 18px;
+  gap: 0px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px;
+  padding: 0 7px;
+  background: var(--prime-color-neutral-3);
+  font-size: var(--prime-font-size-12);
+  font-weight: 500;
+  line-height: 15.02px;
+  color: var(--prime-color-black);
+  cursor: pointer;
+}
+.notRatedContainer svg {
+  width: 12px;
+  height: 12px;
+}
+.ratingsContainer {
+  width: 30%;
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 15.02px;
+  text-align: right;
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  color: var(--prime-color-neutral-1);
+  cursor: pointer;
+}
+.ratingsContainer svg {
+  fill: var(--prime-progress-color);
+  width: 12px;
+}
+.rating {
+  font-weight: var(--prime-font-weight-700);
+  line-height: 15.02px;
+  text-align: right;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+
+
 
 .primeVerticalSeperator {
   border-left: 1px solid var(--prime-color-nc2);
@@ -81,34 +277,12 @@ governing permissions and limitations under the License.
   justify-content: flex-start;
 }
 
-.dueDateLabel {
-  display: flex;
-  margin-left: 50px;
-}
+
 
 .actionButton {
   margin-left: auto;
 }
 
-.loSkillsData {
-  width: 35%;
-}
-
-.progressValueText {
-  margin-left: 10px;
-}
-
-.progressBar {
-  width: 80px;
-}
-
-.description {
-  margin-bottom: 15px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-clamp: 1;
-}
 
 .loThumbnail {
   width: 55px;
@@ -138,43 +312,3 @@ governing permissions and limitations under the License.
   margin-bottom: 15px;
 }
 
-@media screen and (max-width: 450px) {
-  .progressBar {
-    display: none;
-  }
-
-  .loSkillsData {
-    width: 25%;
-  }
-
-  .loEnrollmentData {
-    width: 75%;
-  }
-
-  .dueDateLabel {
-    display: flex;
-    margin-left: 15px;
-  }
-}
-
-@media screen and (max-width: 780px) {
-  .loAdditionalData,
-  .loEnrollmentData,
-  .loEnrollData {
-    display: inline;
-  }
-  .loSkillsData,
-  .loEnrollData {
-    width: 100%;
-    margin: 5px 0px;
-  }
-  .actionButton {
-    margin: 10px 0px;
-  }
-  .dueDateLabel {
-    margin: 5px 0px;
-  }
-  .progressBar {
-    margin: 11px 0px;
-  }
-}

@@ -124,6 +124,8 @@ const PrimeTrainingsContainer: React.FC<{
               signUpURL={signUpURL}
               almDomain={almDomain}
               account={account}
+              showRating={showRating(training, account)}
+              showEffectivenessIndex={showEffectivenessIndex(training, account)}
             ></PrimeTrainingList>
           );
         })}

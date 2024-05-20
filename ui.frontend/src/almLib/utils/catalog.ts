@@ -265,11 +265,5 @@ export function getPRLFilters(
   const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
 
   return splitStringIntoArray(filterValues)
-    .map(item => {
-      const returnItem: any = { name: item, levels: [] };
-      if (isLevelsEnabled) {
-        returnItem.levels = levelsArray;
-      }
-      return returnItem;
-    });
+    .map(item => ({ name: item, levels: levelsArray }));
 }

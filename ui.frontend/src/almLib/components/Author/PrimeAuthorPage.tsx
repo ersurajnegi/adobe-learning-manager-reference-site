@@ -109,7 +109,11 @@ const PrimeAuthorPage = (props: any) => {
     <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
       {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
-          <PrimeTrainingList training={training} key={training.id}></PrimeTrainingList>
+          <PrimeTrainingList
+            training={training}
+            key={training.id}
+            account={account}
+          ></PrimeTrainingList>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>

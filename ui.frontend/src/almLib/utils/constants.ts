@@ -74,6 +74,8 @@ export const CATALOG = "catalog";
 export const EARLY_COMPLETION = "Early Completion";
 export const BETTER_ASSESSMENT = "Better Assessment";
 export const COMPREHENSIVE_LEARNER = "Comprehensive Learner";
+export const IS_EMBER = "isEmber";
+export const HOST_NAME = "hostName";
 
 export const USERS_SUGGESTIONS = "USERSSUGGESTIONS";
 export const POPULAR_SUGGESTIONS = "POPULARSSUGGESTIONS";

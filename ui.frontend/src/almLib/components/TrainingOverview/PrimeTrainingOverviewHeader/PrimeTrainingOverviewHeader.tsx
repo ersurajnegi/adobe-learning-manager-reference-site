@@ -34,7 +34,7 @@ import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
-import { getALMConfig, getALMObject } from "../../../utils/global";
+import { getALMConfig, getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
 import {
   BLENDED,
   CERTIFICATION,
@@ -43,7 +43,9 @@ import {
   ELEARNING,
   ENROLLED,
   EXTERNAL_STR,
+  HOST_NAME,
   INTERNAL_STR,
+  IS_EMBER,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
   REJECTED,
@@ -57,7 +59,7 @@ import {
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
-
+import { useAccount } from "../../../hooks/account/useAccount";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -84,6 +86,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     updateBookMark,
     instanceSummary,
   } = props;
+  const { account } = useAccount();
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
@@ -180,6 +183,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function copyURL() {
     let url = getTrainingUrl(window.location.href);
+    const queryParams = getQueryParamsFromUrl();
+    const isEmber = queryParams[IS_EMBER];
+    if (isEmber) {
+      const hostName = queryParams[HOST_NAME];
+      url = `https://${hostName}/app/learner?accountId=${account?.id}#/${training?.loType}/${training?.id}`;
+    }
 
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);

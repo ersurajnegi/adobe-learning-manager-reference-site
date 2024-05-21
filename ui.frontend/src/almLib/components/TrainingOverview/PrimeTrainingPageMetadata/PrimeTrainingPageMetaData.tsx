@@ -1246,7 +1246,9 @@ const PrimeTrainingPageMetaData: React.FC<{
           defaultMessage: "Unenrollment - ",
         })}
       </div>
-      <div className={styles.bodyText}>
+      <div
+        className={` ${styles.bodyText} ${isUnenrollmentDeadlinePassed ? styles.unenrollmentDeadlinePassed : ""}`}
+      >
         {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
       </div>
     </>
@@ -2345,12 +2347,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showLOResources()}
       </section>
       {/* UnEnroll button container */}
-      {canUnenroll && (
+      {canUnenroll && !isUnenrollmentDeadlinePassed && (
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}
-              disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler

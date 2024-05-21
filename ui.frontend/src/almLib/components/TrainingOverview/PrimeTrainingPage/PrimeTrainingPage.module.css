@@ -279,11 +279,6 @@ img {
   margin-left: 5px;
 }
 
-.enterCompletionDate [class$="spectrum-InputGroup-input"] {
-  border-bottom-left-radius: 100px;
-  border-top-left-radius: 100px;
-}
-
 .submissionLink {
   color: var(--prime-color-link);
   text-decoration: none;

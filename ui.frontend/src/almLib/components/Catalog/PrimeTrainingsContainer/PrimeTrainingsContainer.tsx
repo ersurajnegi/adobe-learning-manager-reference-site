@@ -126,6 +126,8 @@ const PrimeTrainingsContainer: React.FC<{
               account={account}
               showRating={showRating(training, account)}
               showEffectivenessIndex={showEffectivenessIndex(training, account)}
+              handleLoEnrollment={handleLoEnrollment}
+              updateLearningObject={updateLearningObject}
             ></PrimeTrainingList>
           );
         })}
@@ -174,7 +176,16 @@ const PrimeTrainingsContainer: React.FC<{
       );
     }
     return isListView ? getListViewHtml() : getCardViewHtml();
-  }, [isListView, trainings?.length, formatMessage, isloading]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    trainings,
+    trainings?.length,
+    isloading,
+    isListView,
+    getListViewHtml,
+    getCardViewHtml,
+    formatMessage,
+  ]);
   return (
     <>
       {shouldLaunchFeedback && (

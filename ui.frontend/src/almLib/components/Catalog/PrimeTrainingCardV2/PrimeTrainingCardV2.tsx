@@ -169,7 +169,11 @@ const PrimeTrainingCardV2: React.FC<{
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
-  const { enroll, unenroll, isEnrolled } = useJobAids(training, handleLoEnrollment);
+  const { enroll, unenroll, isEnrolled } = useJobAids(
+    training,
+    handleLoEnrollment,
+    updateLearningObject
+  );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());

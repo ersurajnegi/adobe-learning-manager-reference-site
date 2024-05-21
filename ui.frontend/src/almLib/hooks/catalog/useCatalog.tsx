@@ -21,6 +21,7 @@ import {
   paginateTrainings,
   updateSnippetOnLoad,
   updateSnippetType,
+  updateTrainings,
 } from "../../store/actions/catalog/action";
 import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
 import { State } from "../../store/state";
@@ -29,8 +30,6 @@ import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
 import { useFilter } from "./useFilter";
 import { useSearch } from "./useSearch";
 import { QueryParams } from "../../utils/restAdapter";
-import { GetTranslation } from "../../utils/translationService";
-import { AlertType } from "../../common/Alert/AlertDialog";
 import { getTraining } from "../../utils/lo-utils";
 
 export const useCatalog = () => {
@@ -170,6 +169,26 @@ export const useCatalog = () => {
       isLoading,
     ]
   );
+  const updateLearningObject = useCallback(
+    async (loId: string): Promise<PrimeLearningObject | Error> => {
+      try {
+        const response = await getTraining(loId);
+
+        const list = [...trainings!];
+        const index = list.findIndex(item => item.id === loId);
+        list[index] = response!;
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainings({ trainings: updatedTrainingList }));
+
+        return response!;
+      } catch (error) {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
   //check for multi-enrollment
   const enrollmentHandler = useCallback(
     async (
@@ -189,37 +208,18 @@ export const useCatalog = () => {
           queryParam
           // headers
         );
+        await updateLearningObject(loId);
         if (response) {
           return response.learningObjectInstanceEnrollment;
         }
         return emptyResponse;
       } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         return emptyResponse;
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trainings]
+
+    [updateLearningObject]
   );
-
-  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
-    try {
-      const response = await getTraining(loId);
-
-      const list = [...trainings!];
-      const index = list.findIndex(item => item.id === loId);
-      list[index] = response!;
-
-      trainings = [...list];
-
-      return response!;
-    } catch (error) {
-      throw new Error();
-    }
-  };
-  function almAlert(arg0: boolean, arg1: any, error: any) {
-    throw new Error("Function not implemented.");
-  }
 
   return {
     trainings,

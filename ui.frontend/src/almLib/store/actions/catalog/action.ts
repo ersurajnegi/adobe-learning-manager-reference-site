@@ -39,13 +39,17 @@ import {
   CLEAR_LEVELS,
   UPDATE_SORT,
   CLEAR_ALL,
+  UPDATE_TRAININGS,
 } from "./actionTypes";
 
 export const loadTrainings = (payload: any): AnyAction => ({
   type: LOAD_TRAININGS,
   payload,
 });
-
+export const updateTrainings = (payload: any): AnyAction => ({
+  type: UPDATE_TRAININGS,
+  payload,
+});
 export const updateLoTypesFilter = (payload: string): AnyAction => ({
   type: UPDATE_LOTYPES_FILTERS,
   payload,

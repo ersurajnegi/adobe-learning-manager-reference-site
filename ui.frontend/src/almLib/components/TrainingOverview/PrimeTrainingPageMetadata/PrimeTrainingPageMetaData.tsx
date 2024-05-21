@@ -243,7 +243,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     training.price && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-
+  const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
@@ -1392,20 +1392,22 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  // const mandatoryModulesCount = useMemo(() => {
-  //   let count = 0;
-  //   trainingInstance?.loResources?.forEach(resource => {
-  //     if (resource.mandatory) {
-  //       count += 1;
-  //     }
-  //   });
-  //   return count;
-  // }, [trainingInstance?.loResources]);
-  const mandatoryModulesCount = training.loResourceCompletionCount;
-
-  const showMandatoryModulesCount = mandatoryModulesCount > 0;
+  const getMandatoryModulesCount = useMemo(() => {
+    let count = 0;
+    trainingInstance?.loResources?.forEach(resource => {
+      if (resource.mandatory) {
+        count += 1;
+      }
+    });
+    return count;
+  }, [hasOptionalLoResources]);
+  const mandatoryModulesCount = hasOptionalLoResources
+    ? getMandatoryModulesCount
+    : training.loResourceCompletionCount;
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
+  const showMandatoryModulesCount =
+    mandatoryModulesCount > 0 && mandatoryModulesCount != coreContentModules?.length;
 
   const coreContentCompleted = useMemo(() => {
     let value;
@@ -1691,11 +1693,13 @@ const PrimeTrainingPageMetaData: React.FC<{
       minimumCount,
       totalCount
     );
-    const toolTipForCourse = getTranslatedStringsForCompletionCriteria(
-      "alm.text.required.modules.tooltip",
-      minimumCount,
-      totalCount
-    );
+    const toolTipForCourse = hasOptionalLoResources
+      ? GetTranslation("msg.info.mandatory.module.completion", true)
+      : getTranslatedStringsForCompletionCriteria(
+          "alm.text.required.modules.tooltip",
+          minimumCount,
+          totalCount
+        );
     const toolTipForCert = getTranslatedStringsForCompletionCriteria(
       "alm.text.required.courses.tooltip",
       minimumCount,
@@ -1724,7 +1728,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return mandatoryModulesCount || coreContentCompleted ? true : false;
+    return showMandatoryModulesCount || coreContentCompleted ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {
@@ -2416,7 +2420,6 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Alternate Languages */}
         {showAlternateLanguages()}
         {/*Deadline container */}
-
         {(showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer} data-automationid="deadlines">

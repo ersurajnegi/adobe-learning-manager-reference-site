@@ -159,6 +159,7 @@
   "alm.overview.deadline": "Deadlines",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "|||LEARNER||| must complete ${x} of ${y} core |||MODULE||| to achieve ||COURSE||",
+  "msg.info.mandatory.module.completion": "|||LEARNER||| must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
   "alm.jobaid": "Job Aid",
   "alm.jobaid.added": "Job aid has been added to your list",
   "alm.jobaid.view": "View Job Aid",

@@ -9,7 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { lightTheme, ProgressBar, Provider, Radio, RadioGroup } from "@adobe/react-spectrum";
+import {
+  DatePicker,
+  lightTheme,
+  ProgressBar,
+  Provider,
+  Radio,
+  RadioGroup,
+} from "@adobe/react-spectrum";
+import { parseDate, today, getLocalTimeZone } from "@internationalized/date";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
@@ -84,6 +92,7 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
+import { splitStringIntoArray } from "../../../utils/catalog";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -166,7 +175,7 @@ const PrimeTrainingPage = (props: any) => {
 
   const [certProofFileName, setCertProofFileName] = useState("");
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
-  const [certProofUploadDate, setCertProofUploadDate] = useState("");
+  const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
 
   useEffect(() => {
@@ -653,6 +662,8 @@ const PrimeTrainingPage = (props: any) => {
     }
 
     const dateCreated = modifyTimeDDMMYY(training.dateCreated, locale);
+    const dateCreatedObj = new Date(training.dateCreated);
+    const formattedDate = splitStringIntoArray(dateCreatedObj.toISOString(), "T")[0];
 
     return (
       <div
@@ -679,14 +690,12 @@ const PrimeTrainingPage = (props: any) => {
             <Asterisk />
           </span>
         </div>
-        <input
-          type="date"
-          className={styles.completionDateInput}
+        <DatePicker
           id="inputDateBox"
           value={certProofUploadDate}
-          min={getDateString(enrollment?.dateEnrolled!)}
-          max={getDateString(new Date().toISOString())}
-          onChange={e => setCertProofUploadDate(e.target.value)}
+          minValue={parseDate(formattedDate) as any}
+          maxValue={today(getLocalTimeZone()) as any}
+          onChange={setCertProofUploadDate}
           data-automationid={`${name}-cert-completion-date-input`}
         />
       </div>

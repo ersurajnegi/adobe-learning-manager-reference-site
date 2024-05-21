@@ -273,14 +273,36 @@ img {
   width: 22%;
 }
 
-.completionDateInput {
+.enterCompletionDate [class$="spectrum-Field-field"] {
+  width: 80%;
+  margin-left: 5px;
+}
+
+.enterCompletionDate [class$="spectrum-InputGroup-input"] {
+  border-bottom-left-radius: 100px;
+  border-top-left-radius: 100px;
   height: 38px;
-  border: 1.5px solid var(--prime-color-neutral-3);
-  background-color: var(--prime-color-neutral-4);
-  border-radius: 100px;
-  display: flex;
-  justify-content: space-evenly;
-  font-size: var(--prime-font-size-12);
+  border: 1px solid var(--prime-color-neutral-2);
+  border-right: 0;
+}
+
+.enterCompletionDate [class$="spectrum-FieldButton"] {
+  height: 38px;
+  width: 25%;
+}
+
+.enterCompletionDate [class$="spectrum-FieldButton"]:before {
+  border-bottom-right-radius: 100px !important;
+  border-top-right-radius: 100px !important;
+  border: 1px solid var(--prime-color-neutral-2);
+}
+
+.enterCompletionDate [class$="spectrum-Datepicker-segments"] {
+  font-weight: var(--prime-font-weight-500);
+}
+
+.enterCompletionDate [class$="spectrum-Icon"] {
+  fill: var(--prime-color-neutral-1);
 }
 
 .submissionLink {

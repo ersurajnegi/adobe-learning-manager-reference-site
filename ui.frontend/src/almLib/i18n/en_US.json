@@ -159,9 +159,9 @@
   "alm.overview.deadline": "Deadlines",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "|||LEARNER||| must complete ${x} of ${y} core |||MODULE||| to achieve ||COURSE||",
-
   "alm.jobaid.added": "||JOB_AID|| has been added to your list",
   "alm.jobaid.view": "View ||JOB_AID||",
+  "msg.info.mandatory.module.completion": "|||LEARNER||| must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
   "alm.text.activeFieldsSuccess": "Active Fields saved successfully",
   "alm.text.activeFieldsFailure": "Active Fields could not be saved",
   "alm.overview.vc.url": "||VIRTUAL_CLASSROOM|| URL",

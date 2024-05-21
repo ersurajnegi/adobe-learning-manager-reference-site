@@ -31,6 +31,7 @@ import { useFilter } from "./useFilter";
 import { useSearch } from "./useSearch";
 import { QueryParams } from "../../utils/restAdapter";
 import { getTraining } from "../../utils/lo-utils";
+import { GetTranslation } from "../../utils/translationService";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -214,7 +215,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        return emptyResponse;
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
 

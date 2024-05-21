@@ -318,12 +318,6 @@ export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type:
   return list || [];
 };
 
-// function updateLearnerFilterState = ( filtersDefault.loTypes.list,
-//     filtersFromUrl,
-//     "loTypes") => {
-
-// };
-
 export const getDefaultFiltersState = () => {
   const filtersFromUrl = getQueryParamsFromUrl();
   let filtersDefault = filtersDefaultState;
@@ -426,16 +420,14 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
 
 export function setFiltersForCatalogAndMyLearning(
   queryParams: any,
-  defaultFiltersState: FilterState,
   account: PrimeAccount | undefined,
-  filtersState: FilterState
+  filterState: CatalogFilterState
 ) {
   if (!queryParams.myLearning) {
-    const areFiltersApplied = JSON.stringify(filtersState) !== JSON.stringify(defaultFiltersState);
+    const areFiltersApplied = Object.keys(filterState).some(key => key in queryParams);
 
     if (
-      account?.recommendationAccountType === CPENEW ||
-      account?.prlCriteria?.enabled ||
+      (account?.recommendationAccountType === CPENEW || account?.prlCriteria?.enabled) &&
       !areFiltersApplied
     )
       updateURLParams({ learnerState: NOT_ENROLLED });

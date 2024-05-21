@@ -230,11 +230,15 @@ const PrimeCourseItemContainer: React.FC<{
   const numModules = moduleResources.length;
   const contentModuleDuration = getDuration(moduleResources, locale);
 
-  const isDifferentInstanceSelected = (selectedInstanceId: string) => {
-    return (
-      (primaryEnrollment && enrolledInstanceId !== selectedInstanceId) ||
-      (primaryEnrollment && !isParentLOEnrolled)
-    );
+  const isNewInstanceSelected = (selectedInstanceId: string) => {
+    if (primaryEnrollment) {
+      // Case-1 If instance selected is not enrolled instance
+      // Case-2 If parent LP is not enrolled
+      return selectedInstanceId !== enrolledInstanceId || (isPartOfLP && !isParentLOEnrolled);
+    }
+
+    // Case-3 if no enrollment present for the training
+    return true;
   };
 
   const filteredInstanceList = instanceList.filter((item: any) => {
@@ -311,18 +315,18 @@ const PrimeCourseItemContainer: React.FC<{
     const selectedInstance = getSelectedInstance(key);
     const instanceId = selectedInstance.id;
     const instance = training.instances.find(ins => ins.id === instanceId);
-    const isDiffInstance = isDifferentInstanceSelected(instanceId);
+    const isNewInstance = isNewInstanceSelected(instanceId);
     let isInstanceSwitchAllowed = true;
     resetInstanceMetadataForFlexLP();
 
-    if (isFlexLPValidationEnabled && isDiffInstance && instance) {
+    if (isFlexLPValidationEnabled && isNewInstance && instance) {
       isInstanceSwitchAllowed = await handleFlexLPValidations(instance);
     }
 
     let updateEnrollButtonState = false;
     let moduleDuration = contentModuleDuration;
 
-    if (isDiffInstance) {
+    if (isNewInstance) {
       updateEnrollButtonState = true;
       const moduleResources = filterLoReourcesBasedOnResourceType(instance!, CONTENT);
       moduleDuration = getDuration(moduleResources, locale);

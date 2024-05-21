@@ -131,9 +131,10 @@ export async function getParamsForCatalogApi(
       params["filter.catalogIds"] = await getCatalogParamsForAPI(catalogs);
     }
     if (price && isAttributeEnabled(catalogAttributes?.price)) {
-      params["filter.price"] = price;
-      //api fails for 2 strings in an array - checked on mobile immersive, we toggle
-      //between paid and price in the API POST body - check with public api team
+      // Don't send anything if free and paid both are applied.
+      if (splitStringIntoArray(price).length === 1) {
+        params["filter.price"] = price;
+      }
     }
     if (priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {
       params["filter.priceRange"] = splitStringIntoArray(priceRange);

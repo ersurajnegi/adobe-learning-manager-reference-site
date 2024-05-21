@@ -464,6 +464,10 @@ const PrimeTrainingCardV2: React.FC<{
           skill = recommendationListById.get(firstParameterId)?.name;
         } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
           skill = widget.attributes.recommendationConfig.skills[0].name;
+          //if skill name present in the skills, then show else show from the skills
+          if (skillNames?.search(skill) === -1) {
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+          }
         }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);

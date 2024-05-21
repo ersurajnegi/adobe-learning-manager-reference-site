@@ -221,6 +221,8 @@ const PrimeCatalogContainer = (props: any) => {
 
   const renderSortPicker = () => {
     const sortOptions = getAvailableSortOptions(account as PrimeAccount, GetTranslation);
+    const defaultSortOption = sortOptions.defaultOption;
+    dispatch(updateSortOrder(defaultSortOption));
     return (
       <ALMCustomPicker
         options={sortOptions.availableSortOptions}

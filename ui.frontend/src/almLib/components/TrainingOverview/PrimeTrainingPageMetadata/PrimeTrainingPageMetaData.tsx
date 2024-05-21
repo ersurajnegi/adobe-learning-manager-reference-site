@@ -653,12 +653,14 @@ const PrimeTrainingPageMetaData: React.FC<{
       const instanceId = course.instanceId;
       const isInstanceUpdated = action === ENROLL_ACTION || course.isInstanceUpdated;
       const courseObj = { name: course.name, id: id };
+      const isSwitchAllowed = course.isInstanceSwitchAllowed;
 
       if (coursesInsideFlexLP.some(course => course.id === id && isInstanceUpdated)) {
         if (instanceSwitchAllowedForParentLO) {
           flexLpObject[id] = instanceId;
           flexLpCourseListUpdated.enrolledCourses.push(courseObj);
-        } else {
+        } else if (!isSwitchAllowed) {
+          // instance switch not allowed if no seats available or enrollment deadline is passed
           flexLpCourseListUpdated.unenrolledCourses.push(courseObj);
         }
       }

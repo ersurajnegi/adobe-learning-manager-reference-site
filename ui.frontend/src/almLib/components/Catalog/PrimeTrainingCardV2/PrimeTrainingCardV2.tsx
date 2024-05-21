@@ -84,8 +84,8 @@ import {
 } from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getActiveInstances } from "../../../utils/catalog";
-import { useTrainingPage } from "../../../hooks";
+import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+
 import { useJobAids } from "../../../hooks/useJobAids";
 
 const UNDO_ACTIONS = {
@@ -450,7 +450,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skill = skillNames ? skillNames.split(",")[0] : "";
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
@@ -459,14 +459,16 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        const skill =
-          widget?.type === WidgetTypeNew.DISCOVERY_RECO
-            ? recommendationListById.get(firstParameterId)?.name
-            : skillNames && skillNames.split(",")[0];
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+        if (widget?.type === WidgetTypeNew.DISCOVERY_RECO) {
+          skill = recommendationListById.get(firstParameterId)?.name;
+        } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
+          skill = widget.attributes.recommendationConfig.skills[0].name;
+        }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
-      if (recommendationList.size == 0) {
+      if (recommendationList.size === 0) {
         return "";
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
@@ -478,7 +480,7 @@ const PrimeTrainingCardV2: React.FC<{
     if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const { recommendationAccountType, prlCriteria } = account;
       //if there is norecommendation and prl is enabled
-      if (recommendationList.size == 0 && prlCriteria.enabled) {
+      if (recommendationList.size === 0 && prlCriteria.enabled) {
         return null;
       }
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {

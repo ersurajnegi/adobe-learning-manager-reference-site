@@ -273,14 +273,15 @@ img {
   width: 22%;
 }
 
-.completionDateInput {
-  height: 38px;
-  border: 1.5px solid var(--prime-color-neutral-3);
-  background-color: var(--prime-color-neutral-4);
-  border-radius: 100px;
-  display: flex;
-  justify-content: space-evenly;
-  font-size: var(--prime-font-size-12);
+.enterCompletionDate [class$="spectrum-Field-field"] {
+  width: 80%;
+  margin-top: 3px;
+  margin-left: 5px;
+}
+
+.enterCompletionDate [class$="spectrum-InputGroup-input"] {
+  border-bottom-left-radius: 100px;
+  border-top-left-radius: 100px;
 }
 
 .submissionLink {

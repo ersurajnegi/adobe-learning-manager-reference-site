@@ -38,6 +38,7 @@ import {
   DEFAULT_USER_SVG,
   Warning_ICON,
   YELLOW_ALERT_ICON,
+  PURCHASE_DETAILS_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeAccount,
@@ -304,7 +305,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseIdList = Object.keys(courseInstanceMapping);
 
   let showPreviewButton = isPreviewEnabled && training.hasPreview && !training.enrollment;
-  const showPriceDetails = isPricingEnabled && enrollment;
 
   const flexLpUpdationChecker = () => {
     const entries = Object.entries(courseInstanceMapping);
@@ -425,7 +425,31 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
-
+  const purchasedDate = enrollment.dateEnrolled;
+  const showPriceDetails =
+    account.enableECommerce && training.price && training.price > 0 && enrollment;
+  const getPriceFormat = (header: string, body: any) => {
+    return (
+      <>
+        <div className={styles.bodyHeader} data-automationid={GetTranslation(header)}>
+          {GetTranslation(header)}
+        </div>
+        <div className={styles.bodyText} data-automationid={`Purchased-details-${body}`}>
+          {body}
+        </div>
+      </>
+    );
+  };
+  const getPriceDetails = useMemo(() => {
+    return (
+      <>
+        <div> {getPriceFormat("alm.training.price", `$${training.price}`)}</div>
+        <div>
+          {getPriceFormat("alm.overview.session.date.header", modifyTime(purchasedDate, locale))}
+        </div>
+      </>
+    );
+  }, [training.price, purchasedDate]);
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
@@ -2275,6 +2299,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       <section className={` ${styles.borderContainer} ${styles.container}`}>
+        {/* purchase details for LO container*/}
+        {showPriceDetails && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.purchase.details")}
+              >
+                {GetTranslation("alm.purchase.details")}
+              </div>
+            </div>
+            {getPriceDetails}
+          </div>
+        )}
+        {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>

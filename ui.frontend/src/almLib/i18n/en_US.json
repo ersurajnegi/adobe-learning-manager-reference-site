@@ -280,7 +280,7 @@
   "alm.overview.pending.approval": "Your enrollment is pending in another ||INSTANCE||.",
   "alm.module.change": "Change",
   "alm.purchase.details": "Purchase details",
-  "alm.training.price": "Price {amount}",
+  "alm.training.price": "Price",
   "alm.overview.externalCertInfo": "This is an external Certification. Please upload the proof of completion for Manager approval. Contact your platform Administrator or your Manager in case of queries.",
   "alm.overview.uploadProof.label": "Upload Proof of Completion",
   "alm.overview.uploadedProof.label": "Uploaded Proof of Completion",

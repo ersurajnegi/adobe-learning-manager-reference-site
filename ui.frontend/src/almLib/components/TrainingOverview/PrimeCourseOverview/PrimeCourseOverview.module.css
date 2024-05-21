@@ -77,13 +77,13 @@ governing permissions and limitations under the License.
   border-radius: 1px;
 }
 /* CSS override for inside LP */
-.isPartOfLP {
+.isPartOfParentLO {
   padding-left: 80px;
 }
-.isPartOfLP .tablist {
+.isPartOfParentLO .tablist {
   padding-left: 10px;
 }
-.isPartOfLP .tabPanels {
+.isPartOfParentLO .tabPanels {
   border: none;
 }
 .tabPanels {

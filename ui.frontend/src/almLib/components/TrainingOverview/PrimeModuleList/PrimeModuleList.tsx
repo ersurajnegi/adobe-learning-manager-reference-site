@@ -31,8 +31,11 @@ const PrimeModuleList: React.FC<{
   launchPlayerHandler: Function;
   loResources: PrimeLearningObjectResource[];
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   isParentFlexLP?: boolean;
+  parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isContent?: boolean;
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
@@ -41,8 +44,9 @@ const PrimeModuleList: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   isLocked: boolean;
   updatePlayerLoState: Function;
-  childLpOrCertId: string;
+  childLpId: string;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     loResources,
@@ -50,8 +54,11 @@ const PrimeModuleList: React.FC<{
     training,
     trainingInstance,
     isPartOfLP = false,
+    isPartOfCertification = false,
     isParentLOEnrolled = false,
     isParentFlexLP = false,
+    parentHasEnforcedPrerequisites = false,
+    parentHasSubLoOrderEnforced = false,
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
@@ -60,9 +67,12 @@ const PrimeModuleList: React.FC<{
     timeBetweenAttemptEnabled,
     isLocked,
     updatePlayerLoState,
-    childLpOrCertId,
+    childLpId,
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
+
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
@@ -144,7 +154,7 @@ const PrimeModuleList: React.FC<{
 
   return (
     <ul
-      className={`${styles.moduleListContainer} ${isPartOfLP ? styles.isPartOfLP : ""}`}
+      className={`${styles.moduleListContainer} ${isPartOfParentLO ? styles.isPartOfParentLO : ""}`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (
@@ -160,14 +170,18 @@ const PrimeModuleList: React.FC<{
             canPlay={!isModuleLocked(loResource, index)}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isPartOfLP={isPartOfLP}
+            isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}
             isParentFlexLP={isParentFlexLP}
+            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
             lastPlayingLoResourceId={lastPlayingLoResourceId}
             setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
             timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
             updatePlayerLoState={updatePlayerLoState}
-            childLpOrCertId={childLpOrCertId}
+            childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
           ></PrimeModuleItem>
           <hr className={styles.loResourceSeparator} />
         </div>

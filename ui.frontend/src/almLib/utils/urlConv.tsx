@@ -1,5 +1,5 @@
 import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION, SORT } from "./constants";
-import { containsElement } from "./global";
+import { containsElement, containsSubstr, getQpFromHash, isNotEmptyStr } from "./global";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
   skillLevel: {
@@ -39,7 +39,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
   products: "selectedRecommendationProducts",
   roles: "selectedRecommendationRoles",
   levels: "selectedPrlLevels",
-  selectedGroups: "selectedGroups",
+  announcedGroups: "selectedGroups",
   sort: "selectedSortOption",
   price: {
     free: "freeSelected=true",
@@ -84,7 +84,7 @@ const REACT_PARAMS_MAP = {
   selectedRecommendationProducts: "products",
   selectedRecommendationRoles: "roles",
   selectedPrlLevels: "levels",
-  selectedGroups: "selectedGroups",
+  selectedGroups: "announcedGroups",
   selectedSortOption: "sort",
   price: {
     free: "freeSelected",
@@ -100,6 +100,7 @@ const LEARNER_DESKTOP_PARAMS = [
   "myLearning",
   "authorName",
   "isLegacyAuthor",
+  "selectedSortOption",
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
@@ -130,7 +131,7 @@ const REACT_DYNAMIC_FILTERS = [
   "products",
   "roles",
   "levels",
-  "selectedGroups",
+  "announcedGroups",
   "sort",
 ];
 
@@ -162,7 +163,18 @@ function getFormattedQp(key: string, value: string) {
 
 export function convertToLearnerDesktopParams() {
   const url = new URL(window.location.href);
-  const paramsList = url.search.split("&");
+  const paramsList = url.search.substring(1).split("&");
+  const hashParams = getQpFromHash();
+  if (hashParams.length > 0) {
+    hashParams.forEach(param => {
+      if (!containsElement(paramsList, param)) {
+        const value = param.split("=")[1];
+        if (isNotEmptyStr(value)) {
+          paramsList.push(param);
+        }
+      }
+    });
+  }
   const dataMap = {} as any;
   if (paramsList.length === 0) {
     return EMPTY_STR;
@@ -194,7 +206,10 @@ export function convertToLearnerDesktopParams() {
           `[${paramValue.toString()}]`
         );
       }
-    } else if (containsElement(LEARNER_DESKTOP_PARAMS, currentParam)) {
+    } else if (
+      containsElement(LEARNER_DESKTOP_PARAMS, currentParam) &&
+      !containsSubstr(learnerDesktopQueryParams, currentParam)
+    ) {
       learnerDesktopQueryParams += getFormattedQp(currentParam, dataMap[key]);
     } else {
       for (const value of dataMap[key]) {
@@ -224,6 +239,8 @@ export function convertToReactParams(params: any) {
       dataMap[REACT_PARAMS_MAP[key]] = formatString(
         key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
       );
+    } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
+      dataMap[key] = formatString(params[key]);
     } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
       dataMap[key] = params[key].toString();
     } else {

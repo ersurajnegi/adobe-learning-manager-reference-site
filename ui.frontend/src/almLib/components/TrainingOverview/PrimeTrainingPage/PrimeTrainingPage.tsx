@@ -9,7 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { lightTheme, ProgressBar, Provider, Radio, RadioGroup } from "@adobe/react-spectrum";
+import {
+  DatePicker,
+  lightTheme,
+  ProgressBar,
+  Provider,
+  Radio,
+  RadioGroup,
+} from "@adobe/react-spectrum";
+import { parseDate, today, getLocalTimeZone } from "@internationalized/date";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
@@ -48,6 +56,7 @@ import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../u
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
 import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uploadUtils";
@@ -59,7 +68,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, getDateString } from "../../../utils/dateTime";
+import { convertSecondsToTimeText, getDateString, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -83,6 +92,7 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
+import { splitStringIntoArray } from "../../../utils/catalog";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -141,6 +151,8 @@ const PrimeTrainingPage = (props: any) => {
     selectedLoList,
     setCourseInstanceMapping,
     updatePlayerLoState,
+    enrollViaModuleClick,
+    setEnrollViaModuleClick,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -163,7 +175,7 @@ const PrimeTrainingPage = (props: any) => {
 
   const [certProofFileName, setCertProofFileName] = useState("");
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
-  const [certProofUploadDate, setCertProofUploadDate] = useState("");
+  const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
 
   useEffect(() => {
@@ -290,7 +302,8 @@ const PrimeTrainingPage = (props: any) => {
 
   const getSubLOsDuration = (training: PrimeLearningObject, isFlexible: boolean) => {
     let duration = 0;
-    for (const subLO of training.subLOs) {
+
+    training.subLOs?.forEach(subLO => {
       if (subLO.loType === COURSE) {
         if (isFlexible && courseIdList.includes(subLO.id)) {
           duration += courseInstanceMapping[subLO.id].courseDuration;
@@ -300,7 +313,7 @@ const PrimeTrainingPage = (props: any) => {
       } else {
         duration += getSubLOsDuration(subLO, subLO.instances[0].isFlexible);
       }
-    }
+    });
     return duration;
   };
 
@@ -641,11 +654,16 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites = !arePrerequisiteEnforcedAndCompleted(training) && isEnrolled;
+  const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
     if (isProofUploaded() || training.completionDateSameAsApprovalDate) {
       return ``;
     }
+
+    const dateCreated = modifyTimeDDMMYY(training.dateCreated, locale);
+    const dateCreatedObj = new Date(training.dateCreated);
+    const formattedDate = splitStringIntoArray(dateCreatedObj.toISOString(), "T")[0];
 
     return (
       <div
@@ -654,7 +672,15 @@ const PrimeTrainingPage = (props: any) => {
       >
         <div className={styles.uploadContainerHeading}>
           <span className={styles.completionDateInfo}>
-            <Info />
+            <span
+              className={styles.completionDateInfoIcon}
+              title={GetTranslationReplaced(
+                "alm.overview.upload.completion.date.greater.than",
+                dateCreated
+              )}
+            >
+              <Info />
+            </span>
             {formatMessage({
               id: "alm.overview.certCompletiondDate",
               defaultMessage: "Enter Completion Date",
@@ -664,14 +690,12 @@ const PrimeTrainingPage = (props: any) => {
             <Asterisk />
           </span>
         </div>
-        <input
-          type="date"
-          className={styles.completionDateInput}
+        <DatePicker
           id="inputDateBox"
           value={certProofUploadDate}
-          min={getDateString(enrollment?.dateEnrolled!)}
-          max={getDateString(new Date().toISOString())}
-          onChange={e => setCertProofUploadDate(e.target.value)}
+          minValue={parseDate(formattedDate) as any}
+          maxValue={today(getLocalTimeZone()) as any}
+          onChange={setCertProofUploadDate}
           data-automationid={`${name}-cert-completion-date-input`}
         />
       </div>
@@ -935,6 +959,7 @@ const PrimeTrainingPage = (props: any) => {
                       parentLoName={loName}
                       key={name}
                       parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                      parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                       isTrainingLocked={false}
                     />
                     <hr className={styles.prequisiteCourseSeparator} />
@@ -962,9 +987,11 @@ const PrimeTrainingPage = (props: any) => {
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                   isTrainingLocked={false}
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -976,7 +1003,7 @@ const PrimeTrainingPage = (props: any) => {
                   isParentLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   parentLO={training}
-                  isPartOfLP={loType === CERTIFICATION}
+                  isPartOfCertification={true}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   setSelectedInstanceInfo={setSelectedInstanceInfo}
@@ -990,9 +1017,11 @@ const PrimeTrainingPage = (props: any) => {
                   selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
                   parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                   courseInstanceMapping={{}}
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
               {loType === LEARNING_PROGRAM &&
@@ -1042,6 +1071,8 @@ const PrimeTrainingPage = (props: any) => {
                         parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
                         updatePlayerLoState={updatePlayerLoState}
                         isRootLoCompleted={isRootLoCompleted}
+                        parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
+                        setEnrollViaModuleClick={setEnrollViaModuleClick}
                       />
                     </section>
                   );
@@ -1079,6 +1110,8 @@ const PrimeTrainingPage = (props: any) => {
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
+                enrollViaModuleClick={enrollViaModuleClick}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
               />
             </div>
           </div>

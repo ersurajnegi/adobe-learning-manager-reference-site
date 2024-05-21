@@ -92,6 +92,8 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
+  const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
@@ -109,7 +111,8 @@ export const useTrainingPage = (
       courseName: string,
       isInstanceUpdated: boolean,
       instanceName: string,
-      contentModuleDuration: number
+      contentModuleDuration: number,
+      isInstanceSwitchAllowed = true
     ) => {
       setCourseInstanceMapping((prevSelectedInstanceInfo: any) => {
         return {
@@ -120,6 +123,7 @@ export const useTrainingPage = (
             isInstanceUpdated: isInstanceUpdated,
             instanceName: instanceName,
             courseDuration: contentModuleDuration,
+            isInstanceSwitchAllowed: isInstanceSwitchAllowed,
           },
         };
       });
@@ -919,6 +923,8 @@ export const useTrainingPage = (
     selectedLoList,
     setCourseInstanceMapping,
     updatePlayerLoState,
+    enrollViaModuleClick,
+    setEnrollViaModuleClick,
   };
   //date create, published, duration
 };

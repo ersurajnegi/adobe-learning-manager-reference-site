@@ -104,11 +104,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(
-          error.responseText
-            ? JSON.parse(error.responseText)
-            : GetTranslation("alm.enrollment.error")
-        );
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     []

@@ -34,6 +34,8 @@ import {
   ERROR_ICON_SVG,
   HEART_IN_CIRCLE,
   SKILL_SVG,
+  JOBAID_CARD_DOWNLOAD,
+  JOBAID_CARD_REMOVE,
 } from "../../../utils/inline_svg";
 import {
   formatMap,
@@ -44,13 +46,22 @@ import {
 import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { CONTINUE, COURSE, CPENEW, JOBAID, LEARNING_PROGRAM, VIEW } from "../../../utils/constants";
+import {
+  CONTINUE,
+  COURSE,
+  CPENEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  OTHER,
+  VIEW,
+} from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
   canStart,
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  getAuthorName,
   handleRedirectionForLoggedIn,
   handleRedirectionForNonLoggedIn,
   hasSingleActiveInstance,
@@ -73,7 +84,9 @@ import {
 } from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getActiveInstances } from "../../../utils/catalog";
+import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+
+import { useJobAids } from "../../../hooks/useJobAids";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -118,12 +131,12 @@ const PrimeTrainingCardV2: React.FC<{
   removeItemFromList?: Function;
   handleBlockLORecommendation?: Function;
   handleUnblockLORecommendation?: Function;
-  handleLoEnrollment?: Function;
+  handleLoEnrollment: Function;
   updateLearningObject?: Function;
   handleLoNameClick?: Function;
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
-  handleLaunchL1Feedback?: Function;
+  handleL1FeedbackLaunch: Function;
 }> = ({
   widget,
   training,
@@ -152,10 +165,11 @@ const PrimeTrainingCardV2: React.FC<{
   handleLoNameClick,
   handleActionClick,
   handlePlayerLaunch,
-  handleLaunchL1Feedback,
+  handleL1FeedbackLaunch,
 }) => {
   const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
+  const { enroll, unenroll, isEnrolled } = useJobAids(training, handleLoEnrollment);
   const [almConfirmationAlert] = useConfirmationAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
@@ -165,16 +179,29 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState("");
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
+  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
   const hunderedPercentProgress = 100;
-
+  const isJobAid = training.loType === JOBAID;
+  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
   const fomatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
+  const showDownloadButtonForJobAid = useMemo(() => {
+    if (isJobAid) {
+      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
+      if (trainingJobAidResource) {
+        const downloadUrl = trainingJobAidResource.downloadUrl;
+        const jobAidContentType = trainingJobAidResource.contentType;
+        setJobAidDownloadUrl(downloadUrl);
+        return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+      }
+    }
+  }, [training]);
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = "alm.card.published.date";
     let dateText =
@@ -383,7 +410,6 @@ const PrimeTrainingCardV2: React.FC<{
         const modelId = topRecommendation.modelId;
         const groupName = topRecommendation.modelValues.group_name;
         const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
-        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${modelId}`;
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -424,7 +450,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skill = skillNames ? skillNames.split(",")[0] : "";
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
@@ -433,14 +459,20 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        const skill =
-          widget?.type === WidgetTypeNew.DISCOVERY_RECO
-            ? recommendationListById.get(firstParameterId)?.name
-            : skillNames && skillNames.split(",")[0];
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+        if (widget?.type === WidgetTypeNew.DISCOVERY_RECO) {
+          skill = recommendationListById.get(firstParameterId)?.name;
+        } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
+          skill = widget.attributes.recommendationConfig.skills[0].name;
+          //if skill name present in the skills, then show else show from the skills
+          if (skillNames?.search(skill) === -1) {
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+          }
+        }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
-      if (recommendationList.size == 0) {
+      if (recommendationList.size === 0) {
         return "";
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
@@ -452,7 +484,7 @@ const PrimeTrainingCardV2: React.FC<{
     if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const { recommendationAccountType, prlCriteria } = account;
       //if there is norecommendation and prl is enabled
-      if (recommendationList.size == 0 && prlCriteria.enabled) {
+      if (recommendationList.size === 0 && prlCriteria.enabled) {
         return null;
       }
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
@@ -523,9 +555,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const checkConflictingSessions = async () => {
-    const conflictingSessions = await getConflictingSessions(training.id, training.instances[0].id);
+    const activeInstance = getActiveInstance(training);
+    const conflictingSessions = await getConflictingSessions(training.id, activeInstance?.id!);
     if (!conflictingSessions || conflictingSessions.length === 0) {
-      handleEnroll();
+      handleEnroll(activeInstance);
       return;
     }
 
@@ -537,7 +570,27 @@ const PrimeTrainingCardV2: React.FC<{
       delay: 0,
     });
   };
-
+  const getJobAidDetails = (
+    actionToPerform: () => void,
+    titleForIcon: string,
+    IconToDisplay: JSX.Element
+  ) => {
+    return (
+      <a href="javascript:void(0)" role="button" onClick={actionToPerform}>
+        <div
+          className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
+          title={GetTranslation(titleForIcon)}
+        >
+          {IconToDisplay}
+        </div>
+      </a>
+    );
+  };
+  const jobAidIconTemplate = () => {
+    return isEnrolled
+      ? getJobAidDetails(unenroll, "alm.overview.job.aid.remove.from.list", JOBAID_CARD_REMOVE())
+      : getJobAidDetails(enroll, "alm.overview.job.aid.add.from.list", ADD_BUTTON_SVG());
+  };
   const getIconTemplate = () => {
     const hasSingleInstance = hasSingleActiveInstance(training);
     if (
@@ -564,9 +617,7 @@ const PrimeTrainingCardV2: React.FC<{
         id="enroll"
         data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
-        className={`${styles.actionIcon} ${
-          loadingType === LOADING_TYPE.enroll ? styles.hidden : ""
-        }`}
+        className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
         onClick={checkConflictingSessions}
       >
         {ADD_BUTTON_SVG()}
@@ -633,11 +684,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const handleEnroll = async () => {
+  const handleEnroll = async (instance?: PrimeLearningObjectInstance) => {
+    const instanceId = instance?.id || getActiveInstance(training)?.id;
     if (handleLoEnrollment) {
       try {
         setLoadingType(LOADING_TYPE.enroll);
-        await handleLoEnrollment(training.id, training.instances[0].id);
+        await handleLoEnrollment(training.id, instanceId);
         setShowEnrolledButton(true);
       } catch (reason: any) {
         setEnrollErrorMssage(reason.message);
@@ -683,12 +735,11 @@ const PrimeTrainingCardV2: React.FC<{
     if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
       return;
     } else {
-      handleLaunchL1Feedback &&
-        handleLaunchL1Feedback(
-          response?.id,
-          response?.enrollment?.loInstance.id,
-          GetPrimeObj()._playerLaunchTimeStamp
-        );
+      handleL1FeedbackLaunch(
+        response?.id,
+        response?.enrollment?.loInstance.id,
+        GetPrimeObj()._playerLaunchTimeStamp
+      );
     }
   };
 
@@ -738,7 +789,9 @@ const PrimeTrainingCardV2: React.FC<{
     handleRedirectionForLoggedIn(training, activeInstances);
   };
 
-  const authorName = training.authorNames?.length ? training.authorNames[0] : "";
+  const authorName = useMemo(() => {
+    return getAuthorName(training);
+  }, []);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
@@ -769,7 +822,7 @@ const PrimeTrainingCardV2: React.FC<{
               </div>
             ) : null}
 
-            {showProgressBar && (
+            {!isJobAid && showProgressBar && (
               <ProgressBar
                 showValueLabel={false}
                 value={enrollment.progressPercent}
@@ -830,7 +883,8 @@ const PrimeTrainingCardV2: React.FC<{
             >
               {name}
             </a>
-            {!enrollment && getIconTemplate()}
+            {isJobAid && jobAidIconTemplate()}
+            {!isJobAid && !enrollment && getIconTemplate()}
             {showBookmark && (
               <div className={styles.saveUnsaveContainer}>
                 {loadingType === LOADING_TYPE.saveUnsave &&
@@ -865,7 +919,7 @@ const PrimeTrainingCardV2: React.FC<{
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {showAuthorInfo && authorName && (
+          {!isJobAid && showAuthorInfo && authorName && (
             <div className={styles.authorContainer}>
               <span
                 className={styles.authorName}
@@ -898,6 +952,13 @@ const PrimeTrainingCardV2: React.FC<{
               >
                 {actionText}
               </button>
+            )}
+            {showDownloadButtonForJobAid && (
+              <a href={jobAidDownloadUrl} role="button" download target="_blank">
+                <div title={GetTranslation("alm.text.download")} className={styles.downloadJobAid}>
+                  {JOBAID_CARD_DOWNLOAD()}
+                </div>
+              </a>
             )}
             {showDontRecommend && (
               <button

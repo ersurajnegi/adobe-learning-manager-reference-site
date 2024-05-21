@@ -26,6 +26,7 @@ const PrimeTrainingOverview: React.FC<{
   trainings: PrimeLearningObject[];
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
@@ -59,11 +60,14 @@ const PrimeTrainingOverview: React.FC<{
   parentHasEnforcedPrerequisites: boolean;
   updatePlayerLoState: Function;
   isRootLoCompleted: boolean;
+  parentHasSubLoOrderEnforced: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     trainings,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isPreviewEnabled = false,
     isFlexLPValidationEnabled = false,
@@ -87,6 +91,8 @@ const PrimeTrainingOverview: React.FC<{
     parentHasEnforcedPrerequisites,
     updatePlayerLoState,
     isRootLoCompleted,
+    parentHasSubLoOrderEnforced,
+    setEnrollViaModuleClick,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -121,6 +127,7 @@ const PrimeTrainingOverview: React.FC<{
                 training={training}
                 launchPlayerHandler={launchPlayerHandler}
                 isPartOfLP={isPartOfLP}
+                isPartOfCertification={isPartOfCertification}
                 showMandatoryLabel={showMandatoryLabel}
                 isPreviewEnabled={isPreviewEnabled}
                 isFlexLPValidationEnabled={isFlexLPValidationEnabled}
@@ -138,11 +145,13 @@ const PrimeTrainingOverview: React.FC<{
                 sendNotesOnMail={sendNotesOnMail}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
                 showUnselectedLOs={showUnselectedLOs}
                 courseInstanceMapping={courseInstanceMapping}
                 isTrainingLocked={isTrainingLocked}
                 updatePlayerLoState={updatePlayerLoState}
                 isRootLoCompleted={isRootLoCompleted}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -176,9 +185,11 @@ const PrimeTrainingOverview: React.FC<{
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+              parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
               isTrainingLocked={isTrainingLocked}
               updatePlayerLoState={updatePlayerLoState}
               isRootLoCompleted={isRootLoCompleted}
+              setEnrollViaModuleClick={setEnrollViaModuleClick}
             ></PrimeLPItemContainer>
           );
         }

@@ -48,6 +48,7 @@ import {
   PENDING_APPROVAL,
   REJECTED,
   SELF_PACED,
+  TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -114,7 +115,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       }
     }
   }, [enrollment]);
-
+  function getSentenceCaseOfString(str: string) {
+    //Doing this for the overview page loName text
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
   const getCourseFormat = () => {
     const loModules = trainingInstance?.loResources;
     const firstModuleType = loModules[0]?.resourceType;
@@ -345,13 +349,20 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       <div className={styles.breadcrumbParent}>
         {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
-          const loId = getLoId(loDetails);
+          let loId = getLoId(loDetails);
+          let loInstanceId = "";
+          const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
+          if (loId.indexOf(instanceIdPath) > -1) {
+            const [id, instanceId] = loId.split(instanceIdPath);
+            loId = id;
+            loInstanceId = instanceId;
+          }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
-                title={loName}
+                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
+                title={getSentenceCaseOfString(loName)}
               >
                 {loName}
               </a>
@@ -405,7 +416,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 title={title}
                 data-automationid={title}
               >
-                {title}
+                {getSentenceCaseOfString(title)}
               </h1>
               {isExternalCertification && (
                 <div className={styles.certificationStatus}>{certificationStatus}</div>

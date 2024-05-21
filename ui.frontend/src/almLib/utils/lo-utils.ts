@@ -1,9 +1,20 @@
 import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
-import { DEFAULT_INCLUDE_LO_OVERVIEW, JOBAID, LO_TYPES, OTHER, SNIPPET_TYPES } from "./constants";
+import {
+  CERTIFICATION,
+  COURSE,
+  DEFAULT_INCLUDE_LO_OVERVIEW,
+  JOBAID,
+  LEARNING_PROGRAM,
+  LO_TYPES,
+  OTHER,
+  SNIPPET_TYPES,
+} from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
+import { GetTranslation } from "./translationService";
+import { AlertType } from "../common/Alert/AlertDialog";
 
 export const enrollTraining = async (
   loId: string,
@@ -78,3 +89,39 @@ export const getInstanceSummary = async (trainingInstance: PrimeLearningObjectIn
 };
 
 export const defaultCartValues = { redirectionUrl: "", error: [""] };
+
+export const extractTrainingIdNum = (trainingId: string) => {
+  if (!trainingId) {
+    return "";
+  }
+  return trainingId.split(":")[1];
+};
+
+export const displayPendingRequirements = (
+  hasPendingPrerequisites: boolean,
+  parentHasEnforcedPrerequisites: boolean,
+  parentHasSubLoOrderEnforced: boolean,
+  isPartOfLP: boolean,
+  almAlert: Function
+) => {
+  // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
+  let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
+
+  // hasPendingPrerequisites => either current training or parent training has prequisites pending
+  if (hasPendingPrerequisites) {
+    // Module's parent check necessary because parent can be Course/LP
+    // isEnforcedPrerequisiteIncomplete => current training has enforced prerequisites
+    // parentHasEnforcedPrerequisites => parent training has enforced prerequisites
+    // Certificates doesn't have prerequisites
+    const loTypeHavingEnforcedPrerequisites =
+      parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;
+    messages = GetTranslation(
+      `alm.overview.error.unmetPreReqMessage.${loTypeHavingEnforcedPrerequisites}`,
+      true
+    );
+  } else if (parentHasSubLoOrderEnforced) {
+    const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+    messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
+  }
+  almAlert(true, messages, AlertType.error);
+};

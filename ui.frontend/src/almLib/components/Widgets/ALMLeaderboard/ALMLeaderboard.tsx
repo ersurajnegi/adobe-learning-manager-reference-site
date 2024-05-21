@@ -52,6 +52,7 @@ const ALMLeaderboard = (props: any) => {
   const [allLevelsAchieved, setAllLevelsAchieved] = useState(false);
   const [level, setLevel] = useState(initialLevelState);
   const [allCompetitorsHaveZeroPoints, setAllCompetitorsHaveZeroPoints] = useState(false);
+  const showExploreButton = !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
 
   useEffect(() => {
     computeCompetitorsList();
@@ -66,7 +67,7 @@ const ALMLeaderboard = (props: any) => {
     const userPointsEarned = currUser?.pointsEarned;
     setPointsEarned(userPointsEarned);
     const competitors = competitorsResponse.userList;
-    const numCompetitors = competitors.length;
+    const numCompetitors = competitors?.length;
     let currentUserPresentInCompetitors = false;
     let allCompetitorsHaveZeroPoints = true;
     for (let i = 0; i < numCompetitors; i++) {
@@ -81,7 +82,7 @@ const ALMLeaderboard = (props: any) => {
       if (numCompetitors === MAX_NUM_COMPETITORS) {
         competitors.pop();
       }
-      competitors.push(currUser);
+      competitors?.push(currUser);
     }
     setAllCompetitorsHaveZeroPoints(allCompetitorsHaveZeroPoints);
     setUsers(competitors);
@@ -161,7 +162,7 @@ const ALMLeaderboard = (props: any) => {
   const renderProgressBar = () => {
     const progressPercentStr = GetTranslationReplaced(
       "progessPercent",
-      level.progressPercent ? level.progressPercent.toString() : "0"
+      level.progressPercent ? Math.floor(level.progressPercent).toString() : "0"
     );
     return (
       <div
@@ -289,34 +290,40 @@ const ALMLeaderboard = (props: any) => {
     return (
       <>
         {!allCompetitorsHaveZeroPoints ? (
-          <table
+          <div
             className={`${styles.competitorsList} ${styles.competitorsContainer}`}
             data-automationid="ALMCompetitorsTable"
           >
-            <tbody>
-              {users?.map((user, index) => {
-                const { name, pointsEarned, id } = user;
-                const isCurrentUser = currUser?.id === id;
-                return (
-                  <tr key={index} className={isCurrentUser ? `${styles.boldText}` : ""}>
-                    <td aria-label={name} data-automationid={`ALMUserName${name}`}>
-                      {name}
-                      {isCurrentUser ? ` (${GetTranslation("lb.you")})` : ""}
-                    </td>
-                    <td
-                      aria-label={`${GetTranslationsReplaced("lb.points", {
-                        x: pointsEarned,
-                      })},`}
-                      className={styles.competitorsPoints}
-                      data-automationid={`ALMUserPoints${name}`}
-                    >
-                      {pointsEarned}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+            {users?.map((user, index) => {
+              const { name, pointsEarned, id } = user;
+              const isCurrentUser = currUser?.id === id;
+              return (
+                <div
+                  key={index}
+                  className={`${styles.row} ${isCurrentUser ? `${styles.boldText}` : ""}`}
+                >
+                  <div
+                    className={styles.leftColumn}
+                    aria-label={name}
+                    data-automationid={`ALMUserName${name}`}
+                    title={name}
+                  >
+                    {name}
+                    {isCurrentUser ? ` (${GetTranslation("lb.you")})` : ""}
+                  </div>
+                  <div
+                    className={`${styles.rightColumn} ${styles.competitorsPoints}`}
+                    aria-label={`${GetTranslationsReplaced("lb.points", {
+                      x: pointsEarned,
+                    })},`}
+                    data-automationid={`ALMUserPoints${name}`}
+                  >
+                    {pointsEarned}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         ) : (
           <div
             className={`${styles.noCompetitors} ${styles.competitorsContainer}`}
@@ -387,9 +394,7 @@ const ALMLeaderboard = (props: any) => {
         >
           {leaderboardStr}
         </h2>
-        {isLeaderboardLinkDisabled() ? (
-          ""
-        ) : (
+        {showExploreButton && (
           <button
             className={styles.exploreButton}
             onClick={handleExploreClick}

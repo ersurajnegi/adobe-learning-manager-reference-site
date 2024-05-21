@@ -135,7 +135,6 @@ export const ACTIVE = "Active";
 export const OTHER = "OTHER";
 export const CONSOLIDATED = "consolidated";
 export const INDIVIDUAL = "individual";
-export const LINKED_IN_LEARNING = "linkedin learning";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs,subLOs.subLOs.prerequisiteLOs,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources";
@@ -148,6 +147,7 @@ export const L1_QUALITATIVE = "l1Qualitative";
 
 export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
 export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
+export const ALM_PLAYER_CLOSE_FROM_PARENT = "ALM_PLAYER_CLOSE_FROM_PARENT";
 export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
 export const MODE = "mode";
@@ -252,3 +252,6 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
+export const LINKED_IN_LEARNING = "LinkedIn Learning";
+export const GET_ABSTRACT_COM = "getabstract.com";
+export const MOBILE_SCREEN_WIDTH = 414;

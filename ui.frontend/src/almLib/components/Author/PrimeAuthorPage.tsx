@@ -21,10 +21,13 @@ import { useAccount, useLoadMore } from "../../hooks";
 import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
+  containsSubstr,
   getALMConfig,
   getALMObject,
   getPathParams,
+  getQpFromHash,
   getQueryParamsFromUrl,
+  isNotEmptyStr,
   navigateToLo,
   setTrainingsLayout,
 } from "../../utils/global";
@@ -40,6 +43,9 @@ import {
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
+import { PrimeFeedbackWrapper } from "../ALMFeedback";
+import { useFeedback } from "../../hooks/feedback";
+import { ALMGoToTop } from "../ALMGoToTop";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -47,7 +53,18 @@ const PrimeAuthorPage = (props: any) => {
 
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
-  const authorId = pathParams[AUTHOR_ID_STR];
+  const hashParams = getQpFromHash();
+  if (hashParams.length > 0) {
+    hashParams.forEach(param => {
+      const [key, value] = param.split("=");
+      if (!queryParam[key] && isNotEmptyStr(value)) {
+        queryParam[key] = decodeURI(value);
+      }
+    });
+  }
+  const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], "?")
+    ? pathParams[AUTHOR_ID_STR].split("?")[0]
+    : pathParams[AUTHOR_ID_STR];
   const authorType = queryParam[IS_LEGACY_AUTHOR] ? EXTERNAL_STR : INTERNAL_STR;
   const authorName = queryParam[AUTHOR_NAME];
   const {
@@ -61,6 +78,13 @@ const PrimeAuthorPage = (props: any) => {
     authorDetails,
     isLoading,
   } = useAuthor(authorId, authorType);
+  const {
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerLaunchTimeStamp,
+    shouldLaunchFeedback,
+    handleL1FeedbackLaunch,
+  } = useFeedback();
   const elementRef = useRef(null);
   useLoadMore({
     items: trainings,
@@ -100,7 +124,11 @@ const PrimeAuthorPage = (props: any) => {
     <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
       {trainings?.map((training: PrimeLearningObject, index: number) =>
         isListView() ? (
-          <PrimeTrainingList training={training} key={training.id}></PrimeTrainingList>
+          <PrimeTrainingList
+            training={training}
+            key={training.id}
+            account={account}
+          ></PrimeTrainingList>
         ) : (
           <li key={training.id}>
             <div className={styles.loCard}>
@@ -120,6 +148,7 @@ const PrimeAuthorPage = (props: any) => {
                 updateLearningObject={updateLearningObject}
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
+                handleL1FeedbackLaunch={handleL1FeedbackLaunch}
               ></PrimeTrainingCardV2>
             </div>
           </li>
@@ -155,6 +184,13 @@ const PrimeAuthorPage = (props: any) => {
   }, [authorDetails, authorType]);
   return (
     <Provider theme={lightTheme} colorScheme="light">
+      {shouldLaunchFeedback && (
+        <PrimeFeedbackWrapper
+          trainingId={feedbackTrainingId}
+          trainingInstanceId={trainingInstanceId}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
+        />
+      )}
       <div className={styles.pageContainer}>
         <div className={styles.authorBox}>
           <div className={styles.back} data-automationid="back-button">
@@ -243,6 +279,7 @@ const PrimeAuthorPage = (props: any) => {
             </div>
           </div>
         </div>
+        <ALMGoToTop />
       </div>
     </Provider>
   );

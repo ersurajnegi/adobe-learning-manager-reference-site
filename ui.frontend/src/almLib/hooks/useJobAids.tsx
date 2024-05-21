@@ -13,16 +13,20 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
 import { PrimeLearningObject } from "../models/PrimeModels";
-import { useState } from "react";
-import { isJobaidContentTypeUrl } from "../utils/catalog";
+import { useCallback, useState } from "react";
+import { getJobaidUrl, isJobaidContentTypeUrl } from "../utils/catalog";
 import { useIntl } from "react-intl";
 import { useAlert } from "../common/Alert/useAlert";
+import APIServiceInstance from "../common/APIService";
+import { GetTranslation } from "../utils/translationService";
+import { AlertType } from "../common/Alert/AlertDialog";
+import { LaunchPlayer } from "../utils/playback-utils";
 
 export const useJobAids = (
   training: PrimeLearningObject,
-  enrollmentHandler: Function,
-  unEnrollmentHandler: Function,
-  jobAidClickHandler: Function
+  handleLoEnrollment: Function,
+  jobAidClickHandler?: Function,
+  unEnrollmentHandler?: Function
 ) => {
   const { formatMessage } = useIntl();
   //on click, if not enrolled show popup alert
@@ -31,32 +35,42 @@ export const useJobAids = (
   });
   const [showAlert, setShowAlert] = useState(false);
   const [almAlert] = useAlert();
-
+  const handleUnenrollment = async (enrollmentId: string) => {
+    if (!enrollmentId) {
+      setIsEnrolled(true);
+    }
+    try {
+      await APIServiceInstance.unenrollFromTraining(enrollmentId);
+      setIsEnrolled(false);
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+      setIsEnrolled(true);
+    }
+  };
+  const handleJobAidClick = useCallback((training: PrimeLearningObject) => {
+    if (isJobaidContentTypeUrl(training)) {
+      window.open(getJobaidUrl(training), "_blank");
+    } else {
+      LaunchPlayer({ trainingId: training.id });
+    }
+  }, []);
   const unenroll = () => {
-    unEnrollmentHandler({
-      enrollmentId: training.enrollment.id,
-      isSupplementaryLO: true,
-    });
-    setIsEnrolled(false);
+    handleUnenrollment(training?.enrollment?.id);
   };
 
   const enroll = () => {
-    enrollmentHandler({
-      id: training.id,
-      instanceId: training.instances[0].id,
-      isSupplementaryLO: false,
-    });
+    handleLoEnrollment(training.id, training.instances[0].id);
     setIsEnrolled(true);
   };
 
   const nameClickHandler = () => {
     if (isJobaidContentTypeUrl(training)) {
-      jobAidClickHandler(training);
+      handleJobAidClick(training);
       return;
     }
 
     if (isEnrolled) {
-      jobAidClickHandler(training);
+      handleJobAidClick(training);
       return;
     } else {
       // alert("not in your list"); - only for overview page

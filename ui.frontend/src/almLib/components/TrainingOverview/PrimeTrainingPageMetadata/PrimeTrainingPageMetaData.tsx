@@ -449,7 +449,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       </>
     );
-  }, [training.price, purchasedDate]);
+  }, []);
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">

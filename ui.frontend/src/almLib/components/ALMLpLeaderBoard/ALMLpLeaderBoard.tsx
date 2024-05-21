@@ -227,7 +227,7 @@ const PrimeLoLeaderBoard: React.FC<{
         </div>
         {learnersDisplay != NONE && (
           <div className={styles.ruleAndSeeAllText} onClick={handleSeeAllModal}>
-            {GetTranslation("text.seeAll")}
+            {GetTranslation("text.viewAll")}
           </div>
         )}
       </div>

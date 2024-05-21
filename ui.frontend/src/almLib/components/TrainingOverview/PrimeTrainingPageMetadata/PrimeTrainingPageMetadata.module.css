@@ -148,8 +148,6 @@ governing permissions and limitations under the License.
 }
 .unenrollButton {
   color: var(--prime-color-black);
-  background-color: var(--prime-color-nc4);
-  border-color: var(--prime-color-primary) !important;
   width: 100%;
 }
 .instanceName {

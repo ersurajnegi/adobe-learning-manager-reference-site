@@ -53,3 +53,7 @@ body {
   margin: 0;
   font-family: var(--prime-font-family) !important;
 }
+
+body *{
+  font-family: var(--prime-font-family) !important;
+}

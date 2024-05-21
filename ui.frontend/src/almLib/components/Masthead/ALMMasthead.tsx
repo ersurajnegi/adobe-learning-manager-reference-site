@@ -62,8 +62,8 @@ const ALMMasthead = (props: any) => {
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
   const [videoMap, setVideoMap] = useState<any>(new Map());
 
-  let rightArrowDisabled = false;
-  let leftArrowDisabled = false;
+  const [rightArrowDisabled, setRightArrowDisabled] = useState(false);
+  const [leftArrowDisabled, setLeftArrowDisabled] = useState(false);
   let hideDots = false;
 
   const defaultMastHead: MastHeadData = {
@@ -238,8 +238,8 @@ const ALMMasthead = (props: any) => {
   const updateUI = (currIndex: number, nextIndex: number, highLight: boolean) => {
     const numElements = getNumElements();
     const continueButton = getContinueButton();
-    leftArrowDisabled = nextIndex === 0 ? true : false;
-    rightArrowDisabled = nextIndex === numElements - 1 ? true : false;
+    setLeftArrowDisabled(nextIndex === 0);
+    setRightArrowDisabled(nextIndex === numElements - 1);
     mastHeadsArray[nextIndex]?.actionUrl
       ? showElement(continueButton as HTMLElement)
       : hideElement(continueButton as HTMLElement);
@@ -422,14 +422,14 @@ const ALMMasthead = (props: any) => {
     }; // end function
 
     setTablistHighlightBox();
-    leftArrowDisabled = true;
+    setLeftArrowDisabled(true);
 
     if (!mastHeadsArray[0].actionUrl) {
       hideElement(continueButton as HTMLElement);
     }
 
     if (mastHeadsArray.length === 1) {
-      rightArrowDisabled = true;
+      setRightArrowDisabled(true);
       hideDots = true;
       //no need to add event listeners if there is only one element
       return;
@@ -656,10 +656,12 @@ const ALMMasthead = (props: any) => {
                     onBlur={hideTablist}
                     className={styles.primeDots}
                   >
-                    {mastHeadsArray.map((_mastHead, index) => {
-                      const dotId = `index-${index}`;
-                      return hideDots ? "" : getDot(dotId, index);
-                    })}
+                    {mastHeadsArray.length > 1
+                      ? mastHeadsArray.map((_mastHead, index) => {
+                          const dotId = `index-${index}`;
+                          return hideDots ? "" : getDot(dotId, index);
+                        })
+                      : ""}
                   </ul>
                   <div className={styles.primeLearnMore}>
                     <button

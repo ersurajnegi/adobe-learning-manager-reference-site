@@ -187,7 +187,7 @@ const PrimeTrainingCardV2: React.FC<{
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
-  const fomatLabel = useMemo(() => {
+  const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
@@ -790,9 +790,9 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
+            {formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
             {showPrice && (
-              <div className={`${styles.loFormat} ${styles.price}`}>
+              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ""}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}

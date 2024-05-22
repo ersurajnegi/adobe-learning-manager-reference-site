@@ -110,6 +110,7 @@ const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-rating": "-loRating",
+  effectiveness: "effectiveness",
   relevance: "relevance",
 } as any;
 
@@ -120,6 +121,7 @@ const REACT_DESKTOP_SORT_PARAMS_MAP = {
   "-recommendationScore": "-recommendationScore",
   "-date": "-date",
   "-loRating": "-rating",
+  effectiveness: "effectiveness",
   relevance: "relevance",
 } as any;
 

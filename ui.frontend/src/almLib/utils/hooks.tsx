@@ -83,7 +83,7 @@ const getCardBackgroundStyle = (
         background: `${color} url(
                   ${cardIconUrl}
               ) center center no-repeat`,
-        backgroundSize: isListView ? "40px" : "120px",
+        backgroundSize: isListView ? "80px" : "120px",
       };
 };
 

@@ -325,27 +325,10 @@ const PrimeTrainingCardV2: React.FC<{
     };
   }, []);
 
-  const getNotRatedTemplate = (handleClick = false) => {
-    const label = GetTranslation("text.notRated");
-    return (
-      <>
-        <span
-          className={styles.notRatedContainer}
-          aria-label={label}
-          title={label}
-          onClick={() => handleClick && toggleEffectivenessDialog()}
-        >
-          {/*  this icons will be changed once confirmed from UX side */}
-          <Asterisk />
-          {GetTranslation("text.nr")}
-        </span>
-      </>
-    );
-  };
   const getEffectivenessIndexTemplate = () => {
     const effectivenessIndex = training.effectivenessIndex;
     if (effectivenessIndex === 0) {
-      return getNotRatedTemplate(true);
+      return null;
     }
     const label = GetTranslationsReplaced(
       `alm.title.effectiveness.rated.${training.loType}`,
@@ -370,7 +353,7 @@ const PrimeTrainingCardV2: React.FC<{
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount === 0) {
-      return getNotRatedTemplate();
+      return null;
     }
     const { ratingsCount, averageRating: avgRating } = rating;
     let messageId = "text.starRatingForUsers";

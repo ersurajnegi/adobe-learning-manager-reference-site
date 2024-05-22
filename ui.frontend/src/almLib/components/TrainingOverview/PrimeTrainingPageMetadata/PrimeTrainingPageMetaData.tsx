@@ -425,7 +425,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
-  const purchasedDate = enrollment.dateEnrolled;
+  const purchasedDate = enrollment ? enrollment.dateEnrolled : "";
   const showPriceDetails =
     account.enableECommerce && training.price && training.price > 0 && enrollment;
   const getPriceFormat = (header: string, body: any) => {
@@ -505,12 +505,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="complete-prerequisite-message"
       >
         {YELLOW_ALERT_ICON()}
-        {formatMessage(
-          {
-            id: "alm.overview.complete.prerequisite.message",
-          },
-          { loType: loType }
-        )}
+        {isCourse
+          ? GetTranslation("alm.overview.complete.prerequisite.message.course", true)
+          : GetTranslation("alm.overview.complete.prerequisite.message.lp", true)}
       </p>
     );
 

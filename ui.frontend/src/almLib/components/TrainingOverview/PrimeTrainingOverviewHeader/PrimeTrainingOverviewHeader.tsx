@@ -34,7 +34,7 @@ import Close from "@spectrum-icons/workflow/Close";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
-import { getALMConfig, getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
+import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
   BLENDED,
   CERTIFICATION,
@@ -184,7 +184,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function copyURL() {
     const url =
-      getALMObject().getTrainingUrl(account.id, training.id) ||
+      (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(account.id, training.id)) ||
       getTrainingUrl(window.location.href);
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);

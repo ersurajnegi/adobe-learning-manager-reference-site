@@ -425,10 +425,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
-  const purchasedDate = enrollment ? enrollment.dateEnrolled : "";
+  const purchasedDate = enrollment?.dateEnrolled || "";
   const showPriceDetails =
     account.enableECommerce && training.price && training.price > 0 && enrollment;
-  const getPriceFormat = (header: string, body: any) => {
+  const getPriceFormatHTML = (header: string, body: any) => {
     return (
       <>
         <div className={styles.bodyHeader} data-automationid={GetTranslation(header)}>
@@ -443,9 +443,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getPriceDetails = useMemo(() => {
     return (
       <>
-        <div> {getPriceFormat("alm.training.price", `$${training.price}`)}</div>
+        <div> {getPriceFormatHTML("alm.training.price", `$${training.price}`)}</div>
         <div>
-          {getPriceFormat("alm.overview.session.date.header", modifyTime(purchasedDate, locale))}
+          {getPriceFormatHTML(
+            "alm.overview.session.date.header",
+            modifyTime(purchasedDate, locale)
+          )}
         </div>
       </>
     );

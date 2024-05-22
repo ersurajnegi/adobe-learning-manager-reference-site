@@ -29,9 +29,10 @@ import { getUserId } from "../../utils/widgets/utils";
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
+  parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
-  closeFeedbackPopUp: () => void;
-}> = ({ training, userNotification, closeFeedbackPopUp }) => {
+  closeFeedbackPopUp: (parentLoId: string, userNotificationId: string) => void;
+}> = ({ training, parentLo, userNotification, closeFeedbackPopUp }) => {
   const { submitL1Feedback } = useFeedback();
   const { updateNotification } = useNotifications();
   const showErrorRef = useRef(false);
@@ -204,7 +205,7 @@ const PrimeFeedbackDialog: React.FC<{
       setFeedbackSubmittedSuccessfully(true);
       updateNotificationFunction();
       setTimeout(() => {
-        closeFeedbackPopUp();
+        closeFeedbackPopUp(parentLo.id, userNotification.id);
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
@@ -212,10 +213,13 @@ const PrimeFeedbackDialog: React.FC<{
         updateNotificationFunction();
         setFeedbackSubmissionFailed(true);
         setTimeout(() => {
-          closeFeedbackPopUp();
+          closeFeedbackPopUp(parentLo.id, userNotification.id);
         }, feedbackSubmitTimer);
       }
     }
+  };
+  const closeFeedbackDialog = () => {
+    closeFeedbackPopUp(parentLo.id, userNotification.id);
   };
   const getHeaderDetails = () => {
     return (
@@ -224,7 +228,7 @@ const PrimeFeedbackDialog: React.FC<{
           <button
             aria-label={GetTranslation("text.closeFeedbackModal")}
             className={styles.feedback_close}
-            onClick={closeFeedbackPopUp}
+            onClick={closeFeedbackDialog}
           >
             <img src={CrossIcon} alt={GetTranslation("text.close")} />
           </button>

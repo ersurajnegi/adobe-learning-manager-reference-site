@@ -5,6 +5,7 @@ import {
   LOAD_TRAININGS_AUTHOR,
   PAGINATE_TRAININGS_AUTHOR,
   UPDATE_SORT_AUTHOR,
+  UPDATE_TRAININGS_AUTHOR,
 } from "../actions/author/actionTypes";
 export interface authorState {
   trainings: PrimeLearningObject[] | null;
@@ -21,6 +22,8 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
       return action.payload?.trainings || [];
     case PAGINATE_TRAININGS_AUTHOR:
       return [...state!, ...action.payload?.trainings];
+    case UPDATE_TRAININGS_AUTHOR:
+      return action.payload?.trainings || [];
     default:
       return state || [];
   }

@@ -183,14 +183,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    let url = getTrainingUrl(window.location.href);
-    const queryParams = getQueryParamsFromUrl();
-    const isEmber = queryParams[IS_EMBER];
-    if (isEmber) {
-      const hostName = queryParams[HOST_NAME];
-      url = `https://${hostName}/app/learner?accountId=${account?.id}#/${training?.loType}/${training?.id}`;
-    }
-
+    const url =
+      getALMObject().getTrainingUrl(account.id, training.id) ||
+      getTrainingUrl(window.location.href);
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);

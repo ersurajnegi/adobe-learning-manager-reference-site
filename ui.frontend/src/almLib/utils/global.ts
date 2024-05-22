@@ -171,6 +171,7 @@ export interface ALM {
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
   navigateToContentMarketplace: Function;
+  getTrainingUrl: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -621,7 +622,7 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 export function setCartData(data: any) {
   const cartData = data.body;
   if (cartData) {
-      setItemToStorage(CART_DATA, cartData);
+    setItemToStorage(CART_DATA, cartData);
   }
 }
 

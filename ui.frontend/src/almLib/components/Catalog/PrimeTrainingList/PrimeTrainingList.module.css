@@ -118,6 +118,7 @@ governing permissions and limitations under the License.
 .skillsContainer {
   display: flex;
   align-items: center;
+  margin-top: 5px;
 }
 
 .loSkillsData {
@@ -327,6 +328,7 @@ governing permissions and limitations under the License.
 }
 
 .snippet {
+  color: var(--prime-color-neutral-1);
   > span {
     background-color: yellow;
   }
@@ -334,5 +336,11 @@ governing permissions and limitations under the License.
 
 .snippetContainer {
   display: flex;
-  margin-bottom: 15px;
+  margin-bottom: 5px;
+  margin-top: 5px;
+  font-size: var(--prime-font-size-14);
+}
+.snippetType{
+  font-weight: var(--prime-font-weight-700);
+  margin-right: 5px;
 }

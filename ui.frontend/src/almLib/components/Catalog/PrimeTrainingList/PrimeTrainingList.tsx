@@ -155,7 +155,11 @@ const PrimeTrainingList: React.FC<{
       const snippetHtml = `<div class="${styles.snippet}">${snippet.snippet}</div>`;
       return addSnippet ? (
         <div className={styles.snippetContainer}>
-          {snippetName}: <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
+          <span className={styles.snippetType}>
+            {snippetName}
+            <span aria-hidden="true">:</span>
+          </span>
+          <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
         </div>
       ) : (
         ""
@@ -507,9 +511,13 @@ const PrimeTrainingList: React.FC<{
               )}
               {/* Due/Published Date Ends */}
             </div>
-            <p className={styles.description} title={descriptionValue}>
-              {descriptionValue}
-            </p>
+            {training.snippets ? (
+              <p>{renderSnippets()}</p>
+            ) : (
+              <p className={styles.description} title={descriptionValue}>
+                {descriptionValue}
+              </p>
+            )}
 
             <div className={styles.skillsContainer}>
               <div className={styles.loSkillsData}>

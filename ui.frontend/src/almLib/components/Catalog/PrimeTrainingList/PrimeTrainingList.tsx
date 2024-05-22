@@ -227,8 +227,8 @@ const PrimeTrainingList: React.FC<{
   }, [training?.loType, training?.dateUpdated, training?.datePublished, locale]);
 
   const dueDate = useMemo(() => {
-    let translationKey = "alm.card.due.date";
-    let id = "primelxp-dateDue";
+    const translationKey = "alm.card.due.date";
+    const id = "primelxp-dateDue";
     let dateText = "";
     if (enrollment) {
       const { completionDeadline, loInstance } = enrollment;
@@ -252,8 +252,10 @@ const PrimeTrainingList: React.FC<{
     : GetTranslation("alm.not.applicable");
   const descriptionValue = description || overview;
 
-  let progressPercentTitle = useMemo(() => {
-    if (!enrollment) return "";
+  const progressPercentTitle = useMemo(() => {
+    if (!enrollment) {
+      return "";
+    }
     return formatMessage(
       {
         id: "alm.catalog.card.progress.percent",

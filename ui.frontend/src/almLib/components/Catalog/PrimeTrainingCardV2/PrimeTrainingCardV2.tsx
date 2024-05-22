@@ -809,7 +809,7 @@ const PrimeTrainingCardV2: React.FC<{
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
             {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
             {showPrice && (
-              <div className={`${styles.loFormat} ${styles.price}`}>
+              <div className={`${styles.loFormat} ${fomatLabel ? styles.price : ""}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}

@@ -252,6 +252,7 @@ governing permissions and limitations under the License.
   padding: 30px;
   border: 1px dotted var(--prime-color-neutral-2);
   border-radius: 10px;
+  background: var(--prime-color-white);
 }
 .emptyCardImageContainer {
   margin-top: 15px;

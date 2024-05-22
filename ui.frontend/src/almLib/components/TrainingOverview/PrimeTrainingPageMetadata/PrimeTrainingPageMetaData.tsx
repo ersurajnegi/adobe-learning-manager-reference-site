@@ -240,9 +240,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const currentLocation = new URL(window.location.href);
+  const loPrice = training.price;
   const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
-  const isPricingEnabled =
-    training.price && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
+  const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -442,8 +442,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
   const purchasedDate = enrollment?.dateEnrolled || "";
-  const showPriceDetails =
-    account.enableECommerce && training.price && training.price > 0 && enrollment;
+  const showPriceDetails = account.enableECommerce && loPrice && loPrice > 0 && enrollment;
   const getPriceFormatHTML = (header: string, body: any) => {
     return (
       <>
@@ -459,7 +458,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getPriceDetails = useMemo(() => {
     return (
       <>
-        <div> {getPriceFormatHTML("alm.training.price", `$${training.price}`)}</div>
+        <div> {getPriceFormatHTML("alm.training.price", `$${loPrice}`)}</div>
         <div>
           {getPriceFormatHTML(
             "alm.overview.session.date.header",
@@ -536,27 +535,27 @@ const PrimeTrainingPageMetaData: React.FC<{
         {
           id: `alm.addToCart`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === ADD_TO_CART_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.addToCartNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === BUY_NOW_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.buyNowNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
     });
-  }, [action, formatMessage, training.price]);
+  }, [action, formatMessage, loPrice]);
 
   const filteredSkills: Skill[] = useMemo(() => {
     let map: any = {};
@@ -1367,7 +1366,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     };
     computeIsSynced();
-  }, [training.dateCreated, training.price]);
+  }, [training.dateCreated, loPrice]);
 
   const trainingNotAvailableForPurchaseText = !isTrainingSynced ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>

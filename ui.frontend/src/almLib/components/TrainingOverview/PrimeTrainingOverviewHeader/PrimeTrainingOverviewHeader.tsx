@@ -58,7 +58,7 @@ import {
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
-
+import { useAccount } from "../../../hooks/account/useAccount";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -85,6 +85,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     updateBookMark,
     instanceSummary,
   } = props;
+  const { account } = useAccount();
   const { formatMessage } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
@@ -180,8 +181,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    let url = getTrainingUrl(window.location.href);
-
+    const url =
+      (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(account.id, training.id)) ||
+      getTrainingUrl(window.location.href);
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);

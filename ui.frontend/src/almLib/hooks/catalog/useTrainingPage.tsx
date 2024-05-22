@@ -776,9 +776,9 @@ export const useTrainingPage = (
   }, [trainingId]);
 
   const getRelatedLOs = async () => {
+    const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
+    setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
-      const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
-      setRelatedCourses(getRelatedCourses || []);
       const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
       setRelatedLPs(getRelatedLPs || []);
     }

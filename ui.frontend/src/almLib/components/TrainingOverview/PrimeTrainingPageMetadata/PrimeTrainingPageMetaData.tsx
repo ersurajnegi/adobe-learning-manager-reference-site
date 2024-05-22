@@ -38,6 +38,7 @@ import {
   DEFAULT_USER_SVG,
   Warning_ICON,
   YELLOW_ALERT_ICON,
+  PURCHASE_DETAILS_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeAccount,
@@ -239,9 +240,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const currentLocation = new URL(window.location.href);
+  const loPrice = training.price;
   const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
-  const isPricingEnabled =
-    training.price && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
+  const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -320,7 +321,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseIdList = Object.keys(courseInstanceMapping);
 
   let showPreviewButton = isPreviewEnabled && training.hasPreview && !training.enrollment;
-  const showPriceDetails = isPricingEnabled && enrollment;
 
   const flexLpUpdationChecker = () => {
     const entries = Object.entries(courseInstanceMapping);
@@ -441,7 +441,33 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
-
+  const purchasedDate = enrollment?.dateEnrolled || "";
+  const showPriceDetails = account.enableECommerce && loPrice && loPrice > 0 && enrollment;
+  const getPriceFormatHTML = (header: string, body: any) => {
+    return (
+      <>
+        <div className={styles.bodyHeader} data-automationid={GetTranslation(header)}>
+          {GetTranslation(header)}
+        </div>
+        <div className={styles.bodyText} data-automationid={`Purchased-details-${body}`}>
+          {body}
+        </div>
+      </>
+    );
+  };
+  const getPriceDetails = useMemo(() => {
+    return (
+      <>
+        <div> {getPriceFormatHTML("alm.training.price", `$${loPrice}`)}</div>
+        <div>
+          {getPriceFormatHTML(
+            "alm.overview.session.date.header",
+            modifyTime(purchasedDate, locale)
+          )}
+        </div>
+      </>
+    );
+  }, []);
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
@@ -497,12 +523,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="complete-prerequisite-message"
       >
         {YELLOW_ALERT_ICON()}
-        {formatMessage(
-          {
-            id: "alm.overview.complete.prerequisite.message",
-          },
-          { loType: loType }
-        )}
+        {isCourse
+          ? GetTranslation("alm.overview.complete.prerequisite.message.course", true)
+          : GetTranslation("alm.overview.complete.prerequisite.message.lp", true)}
       </p>
     );
 
@@ -512,27 +535,27 @@ const PrimeTrainingPageMetaData: React.FC<{
         {
           id: `alm.addToCart`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === ADD_TO_CART_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.addToCartNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === BUY_NOW_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.buyNowNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
     });
-  }, [action, formatMessage, training.price]);
+  }, [action, formatMessage, loPrice]);
 
   const filteredSkills: Skill[] = useMemo(() => {
     let map: any = {};
@@ -1319,7 +1342,9 @@ const PrimeTrainingPageMetaData: React.FC<{
           defaultMessage: "Unenrollment - ",
         })}
       </div>
-      <div className={styles.bodyText}>
+      <div
+        className={` ${styles.bodyText} ${isUnenrollmentDeadlinePassed ? styles.unenrollmentDeadlinePassed : ""}`}
+      >
         {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
       </div>
     </>
@@ -1341,7 +1366,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     };
     computeIsSynced();
-  }, [training.dateCreated, training.price]);
+  }, [training.dateCreated, loPrice]);
 
   const trainingNotAvailableForPurchaseText = !isTrainingSynced ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>
@@ -2395,6 +2420,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       <section className={` ${styles.borderContainer} ${styles.container}`}>
+        {/* purchase details for LO container*/}
+        {showPriceDetails && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.purchase.details")}
+              >
+                {GetTranslation("alm.purchase.details")}
+              </div>
+            </div>
+            {getPriceDetails}
+          </div>
+        )}
+        {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
@@ -2467,12 +2508,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showLOResources()}
       </section>
       {/* UnEnroll button container */}
-      {canUnenroll && (
+      {canUnenroll && !isUnenrollmentDeadlinePassed && (
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}
-              disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler

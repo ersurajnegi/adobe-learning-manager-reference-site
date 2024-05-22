@@ -822,7 +822,7 @@
   "prl.level.beginner": "Beginner",
   "prl.level.intermediate": "Intermediate",
   "prl.level.advanced": "Advanced",
-  "text.seeAll": "See All",
+  "text.viewAll": "View All",
   "text.based.on.your.interest": "Recommended based on your interest",
   "text.trending.in.your.network": "Trending in your network",
   "text.recommended.for": "Recommended for ${name}",

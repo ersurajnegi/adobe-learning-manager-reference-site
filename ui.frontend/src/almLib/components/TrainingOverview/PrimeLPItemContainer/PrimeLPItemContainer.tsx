@@ -58,9 +58,11 @@ const PrimeLPItemContainer: React.FC<{
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isTrainingLocked: boolean;
   updatePlayerLoState: Function;
   isRootLoCompleted: boolean;
+  setEnrollViaModuleClick: Function;
 }> = props => {
   const {
     training,
@@ -85,9 +87,11 @@ const PrimeLPItemContainer: React.FC<{
     lastPlayingLoResourceId,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     isTrainingLocked,
     updatePlayerLoState,
     isRootLoCompleted,
+    setEnrollViaModuleClick,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -124,6 +128,7 @@ const PrimeLPItemContainer: React.FC<{
         isParentLOEnrolled={isParentLOEnrolled}
         parentLoName={parentLoName}
         parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+        parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
         isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>
@@ -161,13 +166,15 @@ const PrimeLPItemContainer: React.FC<{
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
                   showMandatoryLabel={showMandatoryLabel}
                   isTrainingLocked={isTrainingLocked}
                   updatePlayerLoState={updatePlayerLoState}
-                  childLpOrCertId={training.id}
+                  childLpId={training.id}
                   isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
                 ></PrimeCourseItemContainer>
               </div>
             );

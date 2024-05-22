@@ -13,6 +13,7 @@ import {
   CERTIFICATION,
   COURSE,
   CPENEW,
+  GET_ABSTRACT_COM,
   LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
   SELF_ENROLL,
@@ -30,6 +31,7 @@ import {
 import { LaunchPlayer } from "../../../utils/playback-utils";
 import { ToastQueue } from "@react-spectrum/toast";
 import { getDefaultIntsance } from "../../../utils/catalog";
+import { CalculateIfTablet } from "../../../utils/widgets/utils";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
   const instances = training.instances;
@@ -51,7 +53,7 @@ export const getActionTextForDisabledLinks = (widget: Widget): string => {
 };
 
 export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
-  return training.authorNames?.some(value => value.toLowerCase().includes(LINKED_IN_LEARNING));
+  return training.authorNames?.some(value => value.toLowerCase().includes(LINKED_IN_LEARNING.toLowerCase()));
 };
 
 export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
@@ -90,7 +92,7 @@ export const getActiveInstance = (
   let activeInstance;
   for (let i = 0; i < instances?.length; i++) {
     const instance = instances[i];
-    if (instance.state == ACTIVE && checkIfEnrollmentDeadlineNotPassed(instance)) {
+    if (instance.state === ACTIVE && checkIfEnrollmentDeadlineNotPassed(instance)) {
       activeInstance = instance;
     }
   }
@@ -167,7 +169,8 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
   if (getWidgetConfig()?.emitPlayerLaunchEvent) {
     SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
   } else {
-    LaunchPlayer({ trainingId: training.id });
+    const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
+    LaunchPlayer({ trainingId: training.id, playerDimension });
   }
 };
 
@@ -233,3 +236,18 @@ export const handleRedirectionForNonLoggedIn = (
     alm.navigateToInstancePage(training.id);
   }
 };
+
+export const getAuthorName = (training: PrimeLearningObject): string => {
+  const lowerCaseLinkedInLearning = LINKED_IN_LEARNING.toLowerCase();
+  const lowerCaseGetAbstractCom = GET_ABSTRACT_COM;
+  const externalAuthorName = training?.authorNames?.find((authorName) => {
+    const lowerCaseAuthorName = authorName.toLowerCase();
+    return lowerCaseAuthorName === lowerCaseLinkedInLearning || lowerCaseAuthorName === lowerCaseGetAbstractCom;
+  });
+
+  if (externalAuthorName) {
+    return externalAuthorName.toLowerCase() === lowerCaseLinkedInLearning ? LINKED_IN_LEARNING : GET_ABSTRACT_COM;
+  }
+
+  return training.authorNames?.length ? training.authorNames[0] : "";
+}

@@ -28,8 +28,8 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { PRICE_RANGE } from "./constants";
-import { getQueryParamsFromUrl } from "./global";
+import { CPENEW, NOT_ENROLLED, PRICE_RANGE } from "./constants";
+import { getQueryParamsFromUrl, updateURLParams } from "./global";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
@@ -417,3 +417,19 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
 };
+
+export function setFiltersForCatalogAndMyLearning(
+  queryParams: any,
+  account: PrimeAccount | undefined,
+  filterState: CatalogFilterState
+) {
+  if (!queryParams.myLearning) {
+    const areFiltersApplied = Object.keys(filterState).some(key => key in queryParams);
+
+    if (
+      (account?.recommendationAccountType === CPENEW || account?.prlCriteria?.enabled) &&
+      !areFiltersApplied
+    )
+      updateURLParams({ learnerState: NOT_ENROLLED });
+  }
+}

@@ -345,7 +345,7 @@ governing permissions and limitations under the License.
 
 .progressPercent {
   height: 100%;
-  background-color: var(--prime-color-primary);
+  background-color: var(--prime-color-link);
   border-radius: 8px;
 }
 

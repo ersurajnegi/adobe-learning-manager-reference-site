@@ -116,7 +116,7 @@
 .calendarHeaderTitle,
 .calendarDetailHeaderTitle {
   width: 205px;
-  font-size: var(--prime-font-size-14);
+  font-size: var(--prime-font-size-12);
   font-weight: var(--prime-font-weight-700);
   font-stretch: normal;
   font-style: normal;
@@ -203,9 +203,10 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
+  margin: 1px;
   /* not there in variables */
   color: var(--prime-color-body);
 }
@@ -429,7 +430,7 @@ span.calendarDayDouble:hover {
 }
 .checkboxItem {
   display: flex;
-  font-size: var(--prime-font-size-12);
+  font-size: var(--prime-font-size-14);
   padding: 6px 8px 0px 0px;
 }
 .checkboxItem label {
@@ -445,6 +446,9 @@ span.calendarDayDouble:hover {
   width: 18px;
   margin-right: 8px;
   margin-top: 4px;
+  svg path {
+    fill: var(--prime-color-primary);
+  }
 }
 .dot {
   position: relative;

@@ -25,6 +25,7 @@ import {
   updateURLParams,
 } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { MOBILE_SCREEN_WIDTH } from "../../utils/constants";
 
 const DEFAULT_MIN_LENGTH = 1;
 
@@ -36,9 +37,9 @@ export const useSearch = () => {
   const [isMobileScreen, setIsMobileScreen] = useState(false);
 
   useEffect(() => {
-    setIsMobileScreen(window.innerWidth <= 414);
+    setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     const handleResize = () => {
-      setIsMobileScreen(window.innerWidth <= 414);
+      setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     };
 
     window.addEventListener("resize", handleResize);
@@ -67,7 +68,7 @@ export const useSearch = () => {
   );
 
   const resetSearch = useCallback(() => {
-    updateURLParams({ searchText: "", snippetType: "" });
+    updateURLParams({ searchText: "", snippetType: "", sort: "" });
     dispatch(resetSearchText());
   }, [dispatch]);
 

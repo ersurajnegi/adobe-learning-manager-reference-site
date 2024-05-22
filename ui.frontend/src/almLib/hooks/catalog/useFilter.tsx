@@ -21,17 +21,20 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
+  setFiltersForCatalogAndMyLearning,
+  getDefaultFiltersState,
 } from "../../utils/filters";
 import {
   getALMConfig,
   getALMObject,
+  getQpFromHash,
+  getALMUser,
   getQueryParamsFromUrl,
+  isNotEmptyStr,
   needsLearnerDesktopUrlChange,
   updateURLParams,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -88,8 +91,6 @@ export const useFilter = () => {
   };
 
   useEffect(() => {
-    const queryParams = getQueryParamsFromUrl();
-
     const getFilters = async () => {
       try {
         const filters = await APIServiceInstance.getFilters();
@@ -100,9 +101,17 @@ export const useFilter = () => {
       }
     };
 
-    getFilters();
-    const updatedFilters = { ...filtersFromState, ...queryParams };
-    dispatch(updateFiltersOnLoad(updatedFilters));
+    const setupFiltersForCatalogAndMyLearning = async () => {
+      const response = await getALMUser();
+      const account = response?.user.account;
+      let queryParams = getQueryParamsFromUrl();
+      setFiltersForCatalogAndMyLearning(queryParams, account, filtersFromState);
+      getFilters();
+      queryParams = getQueryParamsFromUrl(); // get updated query params
+      const updatedFilters = { ...filtersFromState, ...queryParams };
+      dispatch(updateFiltersOnLoad(updatedFilters));
+    };
+    setupFiltersForCatalogAndMyLearning();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -128,6 +137,15 @@ export const useFilter = () => {
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
     if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
+      let hashQueryParams = getQpFromHash();
+      if (hashQueryParams.length > 0) {
+        hashQueryParams.forEach(param => {
+          let [key, value] = param.split("=");
+          if (isNotEmptyStr(value)) {
+            queryParams[key] = value;
+          }
+        });
+      }
       queryParams = getReactQueryParams(queryParams);
     }
     return { ...filtersFromState, ...queryParams };

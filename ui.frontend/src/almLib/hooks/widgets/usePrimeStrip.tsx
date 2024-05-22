@@ -488,11 +488,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(
-          error.responseText
-            ? JSON.parse(error.responseText)
-            : GetTranslation("alm.enrollment.error")
-        );
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

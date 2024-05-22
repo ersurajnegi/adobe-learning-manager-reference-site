@@ -13,6 +13,7 @@ import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../ut
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { NOTE_ICON } from "../../../utils/inline_svg";
+import { extractTrainingIdNum } from "../../../utils/lo-utils";
 
 const DEFAULT_TIME = 0;
 const MINUTES_TO_MILLISECONDS = 60 * 1000;
@@ -29,9 +30,24 @@ const PrimeNoteItem: React.FC<{
   ) => Promise<void | undefined>;
   deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
   launchPlayerHandler: Function;
+  isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
+  updatePlayerLoState: Function;
+  childLpId: string;
 }> = props => {
   const [almAlert] = useAlert();
-  const { training, trainingInstance, note, updateNote, deleteNote, launchPlayerHandler } = props;
+  const {
+    training,
+    trainingInstance,
+    note,
+    updateNote,
+    deleteNote,
+    launchPlayerHandler,
+    isPartOfLP,
+    isPartOfCertification,
+    updatePlayerLoState,
+    childLpId,
+  } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMarkerIndexPresent = note.marker ? true : false;
   let noteContainer = styles.noteContentWithoutMarker;
@@ -113,6 +129,7 @@ const PrimeNoteItem: React.FC<{
     const now = new Date().getTime();
     return now < attemptStartTime;
   };
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const noteClickHandler = (event: any) => {
     const isModuleLocked =
@@ -126,6 +143,16 @@ const PrimeNoteItem: React.FC<{
 
     if (isModuleCompleted) {
       return;
+    }
+
+    if (isPartOfParentLO) {
+      // Update root training player state -> sending last playing child lp and course
+      updatePlayerLoState({
+        body: {
+          lastPlayingChildLp: extractTrainingIdNum(childLpId),
+          lastPlayingCourse: extractTrainingIdNum(training.id),
+        },
+      });
     }
 
     launchPlayerHandler({

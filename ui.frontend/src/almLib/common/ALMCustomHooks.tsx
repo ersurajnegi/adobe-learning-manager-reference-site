@@ -42,7 +42,7 @@ import {
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
-import { isCommerceEnabled } from "../utils/price";
+import { canShowPrice } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
@@ -68,7 +68,7 @@ class ALMCustomHooks implements ICustomHooks {
       : DEFAULT_SEARCH_SNIPPETTYPE;
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-    const requestBody = await getParamsForCatalogApi(filterState);
+    const requestBody = await getParamsForCatalogApi(filterState, user.account);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
@@ -150,7 +150,7 @@ class ALMCustomHooks implements ICustomHooks {
     params["matchType"] = "phrase_and_match";
     params = {
       ...params,
-      ...(await getParamsForCatalogApi(filterState)),
+      ...(await getParamsForCatalogApi(filterState, user.account)),
     };
 
     const currentLink = new URL(window.location.href);
@@ -186,7 +186,8 @@ class ALMCustomHooks implements ICustomHooks {
     url: string
   ) {
     let response;
-    const requestBody = await getParamsForCatalogApi(filterState);
+    const userResponse = await getALMUser();
+    const requestBody = await getParamsForCatalogApi(filterState, userResponse?.user?.account!);
     if (searchText) {
       response = await RestAdapter.get({
         url,
@@ -276,7 +277,7 @@ class ALMCustomHooks implements ICustomHooks {
     const response = await getALMUser();
     const user = response?.user;
     const userId = user?.id;
-    const account = user?.account;
+    const account = user?.account!;
     const prlCriteria = account?.prlCriteria;
 
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};
@@ -342,7 +343,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (isCommerceEnabled()) {
+    if (canShowPrice(account)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
@@ -370,24 +371,26 @@ class ALMCustomHooks implements ICustomHooks {
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
-    const catalog = (catalogPromise as any).map((item: any) => item.name);
+    const catalog = (catalogPromise as any).map((item: any) => {
+      return { id: item.id, name: item.name };
+    });
 
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList
       : null;
     announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
-      return group.name;
+      return { id: group.id, name: group.name };
     });
     let maxPrice = 0;
-    if (isCommerceEnabled()) {
+    if (canShowPrice(account)) {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }
 
     function createAndUpdateFilterList(data: any, filterType: string) {
-      let list = data?.map((item: string) => ({
-        value: item,
-        label: item,
+      let list = data?.map((item: any) => ({
+        value: item.id || item,
+        label: item.name || item,
         checked: false,
       }));
       return updateFilterList(list, queryParams, filterType);

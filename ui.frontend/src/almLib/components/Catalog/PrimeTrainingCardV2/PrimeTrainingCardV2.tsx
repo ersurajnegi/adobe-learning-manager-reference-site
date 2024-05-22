@@ -61,6 +61,7 @@ import {
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
   getActiveInstance,
+  getAuthorName,
   handleRedirectionForLoggedIn,
   handleRedirectionForNonLoggedIn,
   hasSingleActiveInstance,
@@ -83,8 +84,8 @@ import {
 } from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getActiveInstances } from "../../../utils/catalog";
-import { useTrainingPage } from "../../../hooks";
+import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+
 import { useJobAids } from "../../../hooks/useJobAids";
 
 const UNDO_ACTIONS = {
@@ -409,7 +410,6 @@ const PrimeTrainingCardV2: React.FC<{
         const modelId = topRecommendation.modelId;
         const groupName = topRecommendation.modelValues.group_name;
         const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
-        const link = `${GetCatalogGroupFilterLink()}?userGroupId=${modelId}`;
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -450,7 +450,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skill = skillNames ? skillNames.split(",")[0] : "";
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
@@ -459,14 +459,20 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        const skill =
-          widget?.type === WidgetTypeNew.DISCOVERY_RECO
-            ? recommendationListById.get(firstParameterId)?.name
-            : skillNames && skillNames.split(",")[0];
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+        if (widget?.type === WidgetTypeNew.DISCOVERY_RECO) {
+          skill = recommendationListById.get(firstParameterId)?.name;
+        } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
+          skill = widget.attributes.recommendationConfig.skills[0].name;
+          //if skill name present in the skills, then show else show from the skills
+          if (skillNames?.search(skill) === -1) {
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+          }
+        }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
-      if (recommendationList.size == 0) {
+      if (recommendationList.size === 0) {
         return "";
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
@@ -478,7 +484,7 @@ const PrimeTrainingCardV2: React.FC<{
     if (checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const { recommendationAccountType, prlCriteria } = account;
       //if there is norecommendation and prl is enabled
-      if (recommendationList.size == 0 && prlCriteria.enabled) {
+      if (recommendationList.size === 0 && prlCriteria.enabled) {
         return null;
       }
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
@@ -549,9 +555,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const checkConflictingSessions = async () => {
-    const conflictingSessions = await getConflictingSessions(training.id, training.instances[0].id);
+    const activeInstance = getActiveInstance(training);
+    const conflictingSessions = await getConflictingSessions(training.id, activeInstance?.id!);
     if (!conflictingSessions || conflictingSessions.length === 0) {
-      handleEnroll();
+      handleEnroll(activeInstance);
       return;
     }
 
@@ -677,11 +684,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const handleEnroll = async () => {
+  const handleEnroll = async (instance?: PrimeLearningObjectInstance) => {
+    const instanceId = instance?.id || getActiveInstance(training)?.id;
     if (handleLoEnrollment) {
       try {
         setLoadingType(LOADING_TYPE.enroll);
-        await handleLoEnrollment(training.id, training.instances[0].id);
+        await handleLoEnrollment(training.id, instanceId);
         setShowEnrolledButton(true);
       } catch (reason: any) {
         setEnrollErrorMssage(reason.message);
@@ -781,7 +789,9 @@ const PrimeTrainingCardV2: React.FC<{
     handleRedirectionForLoggedIn(training, activeInstances);
   };
 
-  const authorName = training.authorNames?.length ? training.authorNames[0] : "";
+  const authorName = useMemo(() => {
+    return getAuthorName(training);
+  }, []);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);

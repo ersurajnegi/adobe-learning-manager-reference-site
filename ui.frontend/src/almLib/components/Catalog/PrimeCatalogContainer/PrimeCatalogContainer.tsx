@@ -46,6 +46,7 @@ import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFilter
 import { ALMCustomPicker } from "../../Common/ALMCustomPicker";
 import { getAvailableSortOptions } from "../../../utils/sort";
 import { updateSortOrder } from "../../../store";
+import { ALMGoToTop } from "../../ALMGoToTop";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -221,6 +222,8 @@ const PrimeCatalogContainer = (props: any) => {
 
   const renderSortPicker = () => {
     const sortOptions = getAvailableSortOptions(account as PrimeAccount, GetTranslation);
+    const defaultSortOption = sortOptions.defaultOption;
+    dispatch(updateSortOrder(defaultSortOption));
     return (
       <ALMCustomPicker
         options={sortOptions.availableSortOptions}
@@ -378,6 +381,8 @@ const PrimeCatalogContainer = (props: any) => {
               {isLoading ? <ALMLoader classes={styles.loader} /> : ""}
             </div>
           </div>
+
+          <ALMGoToTop />
         </div>
       </Provider>
     </ALMErrorBoundary>

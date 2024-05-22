@@ -50,6 +50,7 @@ import {
   PENDING_APPROVAL,
   REJECTED,
   SELF_PACED,
+  TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
   getLoId,
@@ -357,12 +358,19 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       <div className={styles.breadcrumbParent}>
         {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
-          const loId = getLoId(loDetails);
+          let loId = getLoId(loDetails);
+          let loInstanceId = "";
+          const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
+          if (loId.indexOf(instanceIdPath) > -1) {
+            const [id, instanceId] = loId.split(instanceIdPath);
+            loId = id;
+            loInstanceId = instanceId;
+          }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
+                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={getSentenceCaseOfString(loName)}
               >
                 {loName}

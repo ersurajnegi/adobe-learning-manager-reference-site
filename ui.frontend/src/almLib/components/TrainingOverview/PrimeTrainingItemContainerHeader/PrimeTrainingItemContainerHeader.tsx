@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useIntl } from "react-intl";
 import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
-import { COMPLETED, PREVIEW, STARTED } from "../../../utils/constants";
+import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -34,6 +34,8 @@ import {
   arePrerequisiteEnforcedAndCompleted,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { displayPendingRequirements } from "../../../utils/lo-utils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -46,12 +48,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
   showMandatoryLabel?: boolean;
   isprerequisiteLO?: boolean;
   isPreviewEnabled?: boolean;
   isParentLOEnrolled?: boolean;
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
+  parentHasSubLoOrderEnforced: boolean;
   isTrainingLocked: boolean;
 }> = props => {
   const {
@@ -62,15 +66,18 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     trainingInstance,
     launchPlayerHandler,
     isPartOfLP = false,
+    isPartOfCertification = false,
     showMandatoryLabel = false,
     isprerequisiteLO = false,
     isPreviewEnabled = false,
     isParentLOEnrolled = false,
     parentLoName,
     parentHasEnforcedPrerequisites,
+    parentHasSubLoOrderEnforced,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
+  const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
 
   const { cardBgStyle } = useCardIcon(training);
@@ -92,10 +99,29 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+
+  const handleDisabledLoClick = () => {
+    if (training.loType !== COURSE) {
+      return;
+    }
+    // showing alert box only for course ( same as old UI )
+    displayPendingRequirements(
+      hasEnforcedPrerequisites,
+      parentHasEnforcedPrerequisites,
+      parentHasSubLoOrderEnforced,
+      isPartOfLP,
+      almAlert
+    );
+  };
 
   const onClickHandler = (event: any) => {
-    //NOTE: Don't open player in case training name is clicked
+    if (isDisabled) {
+      handleDisabledLoClick();
+      return;
+    }
 
+    //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
     if (event.target?.tagName !== "A" && !isprerequisiteLO) {
       if (training.enrollment && launchPlayerHandler !== undefined) {
@@ -173,7 +199,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const showPrereqLabel = () => {
     return (
-      isPartOfLP &&
+      isPartOfParentLO &&
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       training.enrollment?.state !== COMPLETED &&
@@ -184,7 +210,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   return (
     <div
       className={`${styles.headerContainer} ${
-        isPartOfLP ? styles.isPartOfLP : ""
+        isPartOfParentLO ? styles.isPartOfParentLO : ""
       } ${isDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
     >
@@ -275,7 +301,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <a
             aria-label={name}
-            className={styles.title}
+            className={`${styles.title} ${isDisabled && styles.disabled}`}
             tabIndex={0}
             role="link"
             onClick={loClickHandler}

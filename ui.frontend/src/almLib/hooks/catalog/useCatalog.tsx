@@ -112,6 +112,7 @@ export const useCatalog = () => {
     filters.products,
     filters.roles,
     filters.levels,
+    filters.announcedGroups,
     //on checking with learner app this should be userGroupsByRecommendation
     query,
     sort,
@@ -193,8 +194,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        return emptyResponse;
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

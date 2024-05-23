@@ -23,6 +23,7 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
+  isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
@@ -120,9 +121,6 @@ const PrimeInstancePage = () => {
     return instances.length > 0;
   };
 
-  const isEnrolledLp = () => {
-    return training.loType === LEARNING_PROGRAM && training.enrollment;
-  };
   const showStartDateAndInstructor =
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
@@ -176,7 +174,7 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
-    if (isEnrolledLp()) {
+    if (isEnrolled(training, LEARNING_PROGRAM)) {
       return almObject.navigateToTrainingOverviewPage(
         training.id,
         training.enrollment.loInstance.id

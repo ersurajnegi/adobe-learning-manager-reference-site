@@ -40,8 +40,8 @@ import {
   UPDATE_ANNOUNCED_GROUPS_FILTERS,
   CLEAR_LEVELS,
   CLEAR_ALL,
+  UPDATE_TRAININGS,
 } from "../actions/catalog/actionTypes";
-import { updateURLParams } from "../../utils/global";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -129,6 +129,8 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
       return action.payload?.trainings || [];
     case PAGINATE_TRAININGS:
       return [...state!, ...action.payload?.trainings];
+    case UPDATE_TRAININGS:
+      return action.payload?.trainings || [];
     default:
       return state || [];
   }

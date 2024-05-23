@@ -52,7 +52,6 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     skills,
     skillNames,
   } = training;
-
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
       return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
@@ -96,7 +95,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
             loInstanceId: training.instances[0].id,
           };
           await APIServiceInstance.enrollToTraining(queryParam);
-          almAlert(true, GetTranslation("alm.jobaid.added"), AlertType.success);
+          almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
         }
         //if user logged in, then enroll if not already enrolled.
         //need to enroll silently here and then do the following

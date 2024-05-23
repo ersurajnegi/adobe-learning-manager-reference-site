@@ -159,10 +159,9 @@
   "alm.overview.deadline": "Deadlines",
   "alm.text.required.modules": "Required |||MODULE|||",
   "alm.text.required.modules.tooltip": "|||LEARNER||| must complete ${x} of ${y} core |||MODULE||| to achieve ||COURSE||",
+  "alm.jobaid.added": "||JOB_AID|| has been added to your list",
+  "alm.jobaid.view": "View ||JOB_AID||",
   "msg.info.mandatory.module.completion": "|||LEARNER||| must complete all required |||MODULE||| (marked with a *) to achieve ||COURSE|| completion status",
-  "alm.jobaid": "Job Aid",
-  "alm.jobaid.added": "Job aid has been added to your list",
-  "alm.jobaid.view": "View Job Aid",
   "alm.text.activeFieldsSuccess": "Active Fields saved successfully",
   "alm.text.activeFieldsFailure": "Active Fields could not be saved",
   "alm.overview.vc.url": "||VIRTUAL_CLASSROOM|| URL",
@@ -764,7 +763,7 @@
   "text.mastHeadHeading": "You are viewing masthead with total {{x}} slides",
   "text.mastHeadHeadingWithOneSlide": "Viewing masthead 1",
   "text.addedSuccessfully": "Added successfully",
-  "text.thousands": "{{numberInThousands}}k",
+  "text.thousands": "{{numberInThousands}}k ratings",
   "text.durationLabel": "Duration: {{duration}}",
   "text.masthead.sr.description": "The masthead is a set of rotating images and videos. You can pause the rotation by using keyboard tab controls, or when you hover over images/videos. Use left and right arrow keys, or the previous and next slide buttons, to change the slide.",
   "text.skillRemovedSuccessfully": "||SKILL|| removed successfully",
@@ -905,5 +904,6 @@
   "alm.level": "(Level)",
   "alm.proof.completion.pending": "Proof of completion pending",
   "alm.certification.completed": "||CERTIFICATION|| completed",
+  "alm.not.applicable": "NA",
   "alm.jobAid.view.button": "View"
 }

@@ -24,8 +24,8 @@ import { LaunchPlayer } from "../utils/playback-utils";
 
 export const useJobAids = (
   training: PrimeLearningObject,
-  handleLoEnrollment: Function,
-  jobAidClickHandler?: Function,
+  handleLoEnrollment?: Function,
+  updateLearningObject?: Function,
   unEnrollmentHandler?: Function
 ) => {
   const { formatMessage } = useIntl();
@@ -42,6 +42,9 @@ export const useJobAids = (
     try {
       await APIServiceInstance.unenrollFromTraining(enrollmentId);
       setIsEnrolled(false);
+      if (updateLearningObject) {
+        await updateLearningObject(training.id);
+      }
     } catch (error) {
       almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
       setIsEnrolled(true);
@@ -58,9 +61,16 @@ export const useJobAids = (
     handleUnenrollment(training?.enrollment?.id);
   };
 
-  const enroll = () => {
-    handleLoEnrollment(training.id, training.instances[0].id);
-    setIsEnrolled(true);
+  const enroll = async () => {
+    if (!handleLoEnrollment) {
+      return;
+    }
+    try {
+      await handleLoEnrollment(training.id, training.instances[0].id);
+      setIsEnrolled(true);
+    } catch (error) {
+      throw new Error();
+    }
   };
 
   const nameClickHandler = () => {
@@ -98,5 +108,6 @@ export const useJobAids = (
     nameClickHandler,
     isEnrolled,
     showAlert,
+    handleJobAidClick,
   };
 };

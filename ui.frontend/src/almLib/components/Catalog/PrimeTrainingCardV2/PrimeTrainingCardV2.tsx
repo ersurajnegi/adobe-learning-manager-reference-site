@@ -697,6 +697,13 @@ const PrimeTrainingCardV2: React.FC<{
       setLoadingType("");
     }
   };
+  const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (training.loType === JOBAID) {
+      const resourceLocation = (await fetchJobAidResource(training)) || "";
+      openJobAid(training, resourceLocation);
+      return;
+    }
+  };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
@@ -799,6 +806,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);
   const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
   return (
     <>
       <div className={styles.card}>
@@ -815,7 +823,7 @@ const PrimeTrainingCardV2: React.FC<{
             )}
             {training.duration ? (
               <div
-                className={`${styles.duration} ${showProgressBar ? styles.enrolled : ""}`}
+                className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
               >
                 {convertSecondsToHourAndMinsText(training.duration)}
@@ -940,7 +948,7 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Recommend reason row ends */}
           {/* Action Button starts */}
           <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`}>
-            {actionText && (
+            {!isJobAid && actionText && (
               <button
                 className={styles.actionButton}
                 onClick={(event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
@@ -951,6 +959,15 @@ const PrimeTrainingCardV2: React.FC<{
                 }
               >
                 {actionText}
+              </button>
+            )}
+            {isJobAid && (
+              <button
+                className={styles.actionButton}
+                onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
+                data-automationid={`jobAid- ${name}`}
+              >
+                {GetTranslation("alm.jobAid.view.button")}
               </button>
             )}
             {showDownloadButtonForJobAid && (

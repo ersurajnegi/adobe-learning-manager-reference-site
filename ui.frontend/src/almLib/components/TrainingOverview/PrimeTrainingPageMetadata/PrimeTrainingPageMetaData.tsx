@@ -39,6 +39,7 @@ import {
   Warning_ICON,
   YELLOW_ALERT_ICON,
   PURCHASE_DETAILS_ICON,
+  LO_RESOURCE_LINK_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeAccount,
@@ -612,6 +613,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment) && launchPlayer) {
+        if (isExternalCertification && !training.subLOs) {
+          return;
+        }
         if (!arePrerequisiteEnforcedAndCompleted(training)) {
           almAlert(
             true,
@@ -1446,7 +1450,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       const totalCount = coreContentModules?.length;
       let completionCount = 0;
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.hasPassed) {
+        if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
@@ -1461,6 +1465,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (enrollment) {
         return (
           <div className={styles.loResources} data-automationid={item.name} key={index}>
+            <span className={styles.resourceName}>{item.name}</span>
             <a
               href={item.location}
               download
@@ -1469,13 +1474,12 @@ const PrimeTrainingPageMetaData: React.FC<{
               rel="noreferrer"
               key={item.id}
             >
-              <span className={styles.resourceName}>{item.name}</span>
+              {item.isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}
             </a>
-            {LO_RESOURCE_DOWNLOAD_ICON()}
           </div>
         );
       } else {
-        return <span className={styles.subtleText}>{item.name}</span>;
+        return <div className={styles.subtleText}>{item.name}</div>;
       }
     });
   };
@@ -1755,7 +1759,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || coreContentCompleted ? true : false;
+    return showMandatoryModulesCount || showCoreContent ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {

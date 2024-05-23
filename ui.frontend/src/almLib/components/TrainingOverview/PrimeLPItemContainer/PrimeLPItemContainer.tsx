@@ -25,6 +25,7 @@ import { getPreferredLocalizedMetadata } from "../../../utils/translationService
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeLPItemContainer.module.css";
+import { getSectionLOsOrder } from "../../../utils/lo-utils";
 const PrimeLPItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -106,11 +107,56 @@ const PrimeLPItemContainer: React.FC<{
   const clickHandler = () => {
     setIsCollapsed(prevState => !prevState);
   };
-  const subLos = training.subLOs;
   useEffect(() => {
     // Expanded initally to get flex lp course count. Here collapsing it.
     setIsCollapsed(true);
   }, []);
+
+  const getSubLOsOfLP = () => {
+    const sectionSubLOs = getSectionLOsOrder(training);
+
+    return sectionSubLOs?.map(subLo => {
+      // There will only be list of courses inside nested LP
+      if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo[0].id)) {
+        // If instance is already selected, then not showing under unselected tab in flex lp
+        return;
+      }
+      return (
+        <div key={subLo[0].id} className={styles.lpListItemContainer}>
+          <PrimeCourseItemContainer
+            training={subLo[0]}
+            launchPlayerHandler={launchPlayerHandler}
+            isPartOfLP={isPartOfLP}
+            isPreviewEnabled={isPreviewEnabled}
+            isFlexLPValidationEnabled={isFlexLPValidationEnabled}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+            isParentLOEnrolled={training.enrollment ? true : false}
+            parentLoName={parentLoName}
+            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+            setSelectedInstanceInfo={setSelectedInstanceInfo}
+            isParentFlexLP={trainingInstance.isFlexible}
+            notes={notes}
+            updateNote={updateNote}
+            deleteNote={deleteNote}
+            downloadNotes={downloadNotes}
+            sendNotesOnMail={sendNotesOnMail}
+            lastPlayingLoResourceId={lastPlayingLoResourceId}
+            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+            showUnselectedLOs={showUnselectedLOs}
+            courseInstanceMapping={courseInstanceMapping}
+            showMandatoryLabel={showMandatoryLabel}
+            isTrainingLocked={isTrainingLocked}
+            updatePlayerLoState={updatePlayerLoState}
+            childLpId={training.id}
+            isRootLoCompleted={isRootLoCompleted}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
+          ></PrimeCourseItemContainer>
+        </div>
+      );
+    });
+  };
 
   return (
     <li className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}>
@@ -136,51 +182,7 @@ const PrimeLPItemContainer: React.FC<{
           {isCollapsed ? <ChevronDown /> : <ChevronUp />}
         </Button>
       </div>
-      {!isCollapsed && (
-        <ul className={styles.lpList}>
-          {subLos.map(subLo => {
-            // There will only be list of courses inside nested LP
-            if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo.id)) {
-              // If instance is already selected, then not showing under unselected tab in flex lp
-              return;
-            }
-            return (
-              <div key={subLo.id} className={styles.lpListItemContainer}>
-                <PrimeCourseItemContainer
-                  training={subLo}
-                  launchPlayerHandler={launchPlayerHandler}
-                  isPartOfLP={isPartOfLP}
-                  isPreviewEnabled={isPreviewEnabled}
-                  isFlexLPValidationEnabled={isFlexLPValidationEnabled}
-                  updateFileSubmissionUrl={updateFileSubmissionUrl}
-                  isParentLOEnrolled={training.enrollment ? true : false}
-                  parentLoName={parentLoName}
-                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                  setSelectedInstanceInfo={setSelectedInstanceInfo}
-                  isParentFlexLP={trainingInstance.isFlexible}
-                  notes={notes}
-                  updateNote={updateNote}
-                  deleteNote={deleteNote}
-                  downloadNotes={downloadNotes}
-                  sendNotesOnMail={sendNotesOnMail}
-                  lastPlayingLoResourceId={lastPlayingLoResourceId}
-                  parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
-                  parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-                  showUnselectedLOs={showUnselectedLOs}
-                  courseInstanceMapping={courseInstanceMapping}
-                  showMandatoryLabel={showMandatoryLabel}
-                  isTrainingLocked={isTrainingLocked}
-                  updatePlayerLoState={updatePlayerLoState}
-                  childLpId={training.id}
-                  isRootLoCompleted={isRootLoCompleted}
-                  setEnrollViaModuleClick={setEnrollViaModuleClick}
-                ></PrimeCourseItemContainer>
-              </div>
-            );
-          })}
-        </ul>
-      )}
+      {!isCollapsed && <ul className={styles.lpList}>{getSubLOsOfLP()}</ul>}
     </li>
   );
 };

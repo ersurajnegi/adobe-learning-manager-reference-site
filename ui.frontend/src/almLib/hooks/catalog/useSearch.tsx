@@ -35,6 +35,7 @@ export const useSearch = () => {
   const primeApiURL = getALMConfig().primeApiURL;
   const { locale } = useIntl();
   const [isMobileScreen, setIsMobileScreen] = useState(false);
+  const defaultCatalogSort = getALMConfig().defaultCatalogSort;
 
   useEffect(() => {
     setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
@@ -68,7 +69,7 @@ export const useSearch = () => {
   );
 
   const resetSearch = useCallback(() => {
-    updateURLParams({ searchText: "", snippetType: "", sort: "" });
+    updateURLParams({ searchText: "", snippetType: "", sort: defaultCatalogSort || "-date" });
     dispatch(resetSearchText());
   }, [dispatch]);
 

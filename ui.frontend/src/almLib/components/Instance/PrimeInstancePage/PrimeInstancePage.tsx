@@ -61,6 +61,8 @@ import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog"
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
+import { AlmModalDialog } from "../../Common/AlmModalDialog";
+import { useAccount } from "../../../hooks/account/useAccount";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -98,6 +100,11 @@ const PrimeInstancePage = () => {
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
   const almObject = getALMObject();
   const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
+  const { account } = useAccount();
+  const learnerHelpLinks = account.learnerHelpLinks;
+  const adminLink = learnerHelpLinks && learnerHelpLinks[1]?.localizedHelpLink;
+  const adminEmail = adminLink && (getPreferredLocalizedMetadata(adminLink, locale) as any).link;
+  const [isModalOpen, setIsModalOpen] = useState(true);
   const {
     isLoading,
     training,
@@ -593,6 +600,29 @@ const PrimeInstancePage = () => {
           ></ALMExtensionIframeDialog>
         ) : (
           ""
+        )}
+        {isModalOpen && activeInstances.length === 0 && training.loType === LEARNING_PROGRAM && (
+          <AlmModalDialog
+            title={GetTranslation("alm.no.active.instance", true)}
+            showCrossButton={true}
+            showCloseButton={true}
+            body={
+              <div
+                className={styles.noInstanceAvailable}
+                dangerouslySetInnerHTML={{
+                  __html: GetTranslationsReplaced(
+                    "alm.msg.lp.no.active.instances",
+                    {
+                      email: adminEmail,
+                      emailList: adminEmail,
+                    },
+                    true
+                  ),
+                }}
+              />
+            }
+            closeDialog={() => setIsModalOpen(false)} // Close the dialog
+          />
         )}
       </Provider>
     </ALMErrorBoundary>

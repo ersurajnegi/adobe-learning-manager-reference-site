@@ -274,7 +274,7 @@ img {
 }
 
 .enterCompletionDate [class$="spectrum-Field-field"] {
-  width: 80%;
+  width: 85%;
   margin-left: 5px;
 }
 
@@ -284,6 +284,7 @@ img {
   height: 38px;
   border: 1px solid var(--prime-color-neutral-2);
   border-right: 0;
+  padding: 5px;
 }
 
 .enterCompletionDate [class$="spectrum-FieldButton"] {
@@ -299,6 +300,10 @@ img {
 
 .enterCompletionDate [class$="spectrum-Datepicker-segments"] {
   font-weight: var(--prime-font-weight-500);
+}
+
+.enterCompletionDate [class$="spectrum-Datepicker-inputContents"] {
+  justify-content: center;
 }
 
 .enterCompletionDate [class$="spectrum-Icon"] {

@@ -21,7 +21,6 @@ import { getPreferredLocalizedMetadata } from "../../utils/translationService";
 import { useMasthead } from "../../hooks/widgets/masthead/useMasthead";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { IsAnyUrl, LoadScript } from "../../utils/widgets/utils";
-import { GetManifestResourcePath } from "../../../i18n/i18n";
 import {
   GetBrightCoveAccountId,
   GetBrightCovePlayerId,
@@ -457,7 +456,7 @@ const ALMMasthead = (props: any) => {
 
     slides?.addEventListener("keyup", (e: any) => {
       const activeElement = getActiveElement();
-      if ((activeElement && activeElement == primeDots) || primeDots?.contains(activeElement)) {
+      if ((activeElement && activeElement === primeDots) || primeDots?.contains(activeElement)) {
         let direction = "";
         const key = e.which || e.keyCode || 0;
         if (key === 39) {

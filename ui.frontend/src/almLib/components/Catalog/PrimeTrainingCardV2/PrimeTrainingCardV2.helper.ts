@@ -1,5 +1,5 @@
 import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
 import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import {
   getALMObject,
@@ -262,3 +262,9 @@ export const getAuthorName = (training: PrimeLearningObject): string => {
 
   return training.authorNames?.length ? training.authorNames[0] : "";
 };
+
+export const ratingFormatter = (num: number): string => {
+  return num > 999
+    ? GetTranslationReplaced('text.thousands', 1 * +(num / 1000).toFixed(1) + '')
+    : num + '';
+}

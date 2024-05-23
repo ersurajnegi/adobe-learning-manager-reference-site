@@ -101,7 +101,7 @@ const PrimeTrainingCard: React.FC<{
     training.loType === JOBAID ? (
       <div>
         <div onClick={nameClickHandler} className={styles.jobAidAction}>
-          {GetTranslation("alm.jobaid.view")}
+          {GetTranslation("alm.jobaid.view", true)}
         </div>
         {!isEnrolled ? (
           <a

@@ -23,6 +23,7 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
+  isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
@@ -97,7 +98,8 @@ const PrimeInstancePage = () => {
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
 
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
-  const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
+  const almObject = getALMObject();
+  const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
   const { account } = useAccount();
   const learnerHelpLinks = account.learnerHelpLinks;
   const adminLink = learnerHelpLinks && learnerHelpLinks[1]?.localizedHelpLink;
@@ -179,6 +181,12 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
+    if (isEnrolled(training, LEARNING_PROGRAM)) {
+      return almObject.navigateToTrainingOverviewPage(
+        training.id,
+        training.enrollment.loInstance.id
+      );
+    }
     const getLoInstanceExtension = async () => {
       const account = await getALMAccount();
       if (account) {
@@ -253,7 +261,7 @@ const PrimeInstancePage = () => {
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
+                onClick={() => almObject.navigateToTrainingOverviewPage(loId)}
                 title={loName}
               >
                 {loName}

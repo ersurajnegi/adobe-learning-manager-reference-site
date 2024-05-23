@@ -640,3 +640,7 @@ export function getQpFromHash() {
 export function isNotEmptyStr(val: string) {
   return val !== "";
 }
+
+export function isEnrolled(training: PrimeLearningObject, loType: string) {
+  return training.loType === loType && training.enrollment;
+}

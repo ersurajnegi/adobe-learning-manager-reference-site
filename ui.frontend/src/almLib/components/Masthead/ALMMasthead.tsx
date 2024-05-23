@@ -55,7 +55,6 @@ const ALMMasthead = (props: any) => {
   type DIRECTION = typeof LEFT | typeof RIGHT;
   // const MIN_WIDTH = 300;
 
-  let translate = 0;
   const slidesRef = useRef<HTMLDivElement>(null);
   let [mastHeadDimensions, setMastHeadDimensions] = useState<Dimensions>({});
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
@@ -64,7 +63,10 @@ const ALMMasthead = (props: any) => {
 
   const [rightArrowDisabled, setRightArrowDisabled] = useState(false);
   const [leftArrowDisabled, setLeftArrowDisabled] = useState(false);
-  let hideDots = false;
+  const [hideDots, setHideDots] = useState(false);
+
+  const translateRef = useRef<number>(0);
+  const intervalRef = useRef<NodeJS.Timer | undefined>();
 
   const defaultMastHead: MastHeadData = {
     contentUrl: mastheadImageMap[locale as keyof typeof mastheadImageMap] || "",
@@ -97,11 +99,17 @@ const ALMMasthead = (props: any) => {
   }, [mastHeadInitialized]);
 
   useEffect(() => {
-    if (isFirstRender && mastHeadsArray.length > 1) {
+    if (isFirstRender) {
       isFirstRender.current = false;
       animateMastHead();
     }
   }, [mastHeadsArray]);
+
+  useEffect(() => {
+    return () => {
+      clear();
+    };
+  }, []);
 
   const getMastHeadArray = async () => {
     const announcementsRes = await getAnnouncements();
@@ -260,7 +268,7 @@ const ALMMasthead = (props: any) => {
   };
 
   const continueButtonClickHandler = () => {
-    const currIndex = -translate / 100;
+    const currIndex = -translateRef.current / 100;
     const curMastHead = mastHeadsArray[currIndex];
     const actionUrl = curMastHead.actionUrl;
     if (actionUrl) {
@@ -272,23 +280,24 @@ const ALMMasthead = (props: any) => {
   const rotate = (index?: number, direction?: string, highLight = false) => {
     const numElements = getNumElements();
     const mastHead = getElement("#mastHead");
-    const currIndex = -translate / 100;
+    const currIndex = -translateRef.current / 100;
     if (index === currIndex) {
       return;
     } else if (direction === RIGHT) {
-      translate = translate === 0 ? (numElements - 1) * -100 : translate + 100;
+      translateRef.current =
+        translateRef.current === 0 ? (numElements - 1) * -100 : translateRef.current + 100;
     } else {
-      translate =
+      translateRef.current =
         index !== undefined
           ? -index * 100
-          : translate === (numElements - 1) * -100
+          : translateRef.current === (numElements - 1) * -100
             ? 0
-            : translate - 100;
+            : translateRef.current - 100;
     }
-    const nextIndex = -translate / 100;
+    const nextIndex = -translateRef.current / 100;
     updateUI(currIndex, nextIndex, highLight);
     if (mastHead) {
-      mastHead.style.transform = `translate(${translate}%)`;
+      mastHead.style.transform = `translate(${translateRef.current}%)`;
     }
     if (highLight) {
       showTablist();
@@ -317,7 +326,7 @@ const ALMMasthead = (props: any) => {
       });
 
       player.on("timeupdate", function () {
-        if (player.currentTime() >= 5) {
+        if (player.currentTime() >= speed / 1000) {
           player.currentTime(0);
           try {
             player.play();
@@ -337,24 +346,16 @@ const ALMMasthead = (props: any) => {
   const swipe = (direction: string) => {
     clear();
     rotate(undefined, direction, true);
-    interval = setInterval(rotate, speed);
+    resetInterval();
   };
 
-  let interval = setInterval(rotate, speed);
-
-  useEffect(() => {
-    return () => {
-      clear();
-    };
-  }, [interval]);
-
   const clear = () => {
-    clearInterval(interval);
+    clearInterval(intervalRef.current);
   };
 
   const resetInterval = () => {
     clear();
-    interval = setInterval(rotate, speed);
+    intervalRef.current = setInterval(rotate, speed);
   };
 
   const displaySelectedDot = (eventTarget: HTMLElement) => {
@@ -363,8 +364,7 @@ const ALMMasthead = (props: any) => {
       if (!isNaN(index)) {
         clear();
         rotate(index, undefined, true);
-        clear();
-        interval = setInterval(rotate, speed);
+        resetInterval();
       }
     }
   };
@@ -430,12 +430,16 @@ const ALMMasthead = (props: any) => {
 
     if (mastHeadsArray.length === 1) {
       setRightArrowDisabled(true);
-      hideDots = true;
+      setHideDots(true);
       //no need to add event listeners if there is only one element
       return;
     }
 
     addOrRemoveFocusOnDot("#index-0");
+
+    if (!intervalRef.current) {
+      intervalRef.current = setInterval(rotate, speed);
+    }
 
     if (videoMap.has(0)) {
       videoPlayer(videoMap.get(0), resetInterval, true);
@@ -530,6 +534,13 @@ const ALMMasthead = (props: any) => {
             playsInline={true}
             autoPlay={true}
             aria-hidden="true"
+            controls={false}
+            ref={(videoElement: any) => {
+              if (videoElement) {
+                videoElement.muted = true;
+                videoElement.defaultMuted = true;
+              }
+            }}
           >
             {mastHead.contentSources?.map((contentSource: any, index: number) => {
               const urlStr = contentSource["src"];
@@ -656,12 +667,12 @@ const ALMMasthead = (props: any) => {
                     onBlur={hideTablist}
                     className={styles.primeDots}
                   >
-                    {mastHeadsArray.length > 1
-                      ? mastHeadsArray.map((_mastHead, index) => {
+                    {hideDots
+                      ? ""
+                      : mastHeadsArray.map((_mastHead, index) => {
                           const dotId = `index-${index}`;
-                          return hideDots ? "" : getDot(dotId, index);
-                        })
-                      : ""}
+                          return getDot(dotId, index);
+                        })}
                   </ul>
                   <div className={styles.primeLearnMore}>
                     <button

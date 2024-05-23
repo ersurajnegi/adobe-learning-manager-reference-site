@@ -71,7 +71,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList;
-  } catch (e) { }
+  } catch (e) {}
 };
 
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
@@ -99,7 +99,23 @@ export async function getParamsForCatalogApi(
   const catalogAttributes = getALMAttribute("catalogAttributes");
   const { prlCriteria } = account;
   const queryParams = getQueryParamsFromUrl();
-  const { products, roles, levels, loTypes, skillName, tagName, learnerState, loFormat, duration, skillLevel, catalogs, price, priceRange, cities, announcedGroups } = filterState;
+  const {
+    products,
+    roles,
+    levels,
+    loTypes,
+    skillName,
+    tagName,
+    learnerState,
+    loFormat,
+    duration,
+    skillLevel,
+    catalogs,
+    price,
+    priceRange,
+    cities,
+    announcedGroups,
+  } = filterState;
   if (isAttributeEnabled(queryParams.myLearning)) {
     params["filter.learnerState"] = ["enrolled", "completed", "started"];
   }
@@ -128,7 +144,7 @@ export async function getParamsForCatalogApi(
       params["filter.skill.level"] = splitStringIntoArray(skillLevel);
     }
     if (catalogs && isAttributeEnabled(catalogAttributes?.catalogs)) {
-      params["filter.catalogIds"] = await getCatalogParamsForAPI(catalogs);
+      params["filter.catalogIds"] = splitStringIntoArray(catalogs);
     }
     if (price && isAttributeEnabled(catalogAttributes?.price)) {
       // Don't send anything if free and paid both are applied.
@@ -145,11 +161,23 @@ export async function getParamsForCatalogApi(
 
     if (prlCriteria?.enabled) {
       const { products: prlCriteriaProducts, roles: prlCriteriaRoles } = prlCriteria;
-      if (prlCriteriaProducts?.enabled && products && isAttributeEnabled(catalogAttributes?.products)) {
-        params["filter.recommendationProducts"] = getPRLFilters(products, prlCriteriaProducts.levelsEnabled, levels);
+      if (
+        prlCriteriaProducts?.enabled &&
+        products &&
+        isAttributeEnabled(catalogAttributes?.products)
+      ) {
+        params["filter.recommendationProducts"] = getPRLFilters(
+          products,
+          prlCriteriaProducts.levelsEnabled,
+          levels
+        );
       }
       if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
-        params["filter.recommendationRoles"] = getPRLFilters(roles, prlCriteriaRoles.levelsEnabled, levels);
+        params["filter.recommendationRoles"] = getPRLFilters(
+          roles,
+          prlCriteriaRoles.levelsEnabled,
+          levels
+        );
       }
     }
 
@@ -245,10 +273,7 @@ export function splitStringIntoArray(input: string, delimiter = ","): Array<stri
   return input.split(delimiter);
 }
 
-export async function fetchRecommendationData(
-  recommendationCriteria: string,
-  url: string
-) {
+export async function fetchRecommendationData(recommendationCriteria: string, url: string) {
   return await RestAdapter.get({
     url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
   });
@@ -258,13 +283,8 @@ export function getFilterNames(promise: any) {
   return promise ? JsonApiParse(promise)?.data?.names : null;
 }
 
-export function getPRLFilters(
-  filterValues: string,
-  isLevelsEnabled: boolean,
-  levels: string
-) {
+export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, levels: string) {
   const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
 
-  return splitStringIntoArray(filterValues)
-    .map(item => ({ name: item, levels: levelsArray }));
+  return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }

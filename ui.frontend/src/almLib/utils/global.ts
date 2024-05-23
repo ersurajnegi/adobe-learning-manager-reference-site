@@ -121,6 +121,7 @@ export interface PrimeConfig {
   _cardProperties: CardProperties;
   homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
+  defaultCatalogSort?: string;
 }
 
 export interface HomePageLayoutConfig {
@@ -171,6 +172,7 @@ export interface ALM {
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
   navigateToContentMarketplace: Function;
+  getTrainingUrl: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
@@ -621,7 +623,7 @@ export const needsLearnerDesktopUrlChange = (hash: string) => {
 export function setCartData(data: any) {
   const cartData = data.body;
   if (cartData) {
-      setItemToStorage(CART_DATA, cartData);
+    setItemToStorage(CART_DATA, cartData);
   }
 }
 
@@ -637,4 +639,8 @@ export function getQpFromHash() {
 
 export function isNotEmptyStr(val: string) {
   return val !== "";
+}
+
+export function isEnrolled(training: PrimeLearningObject, loType: string) {
+  return training.loType === loType && training.enrollment;
 }

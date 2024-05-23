@@ -38,6 +38,8 @@ import {
   DEFAULT_USER_SVG,
   Warning_ICON,
   YELLOW_ALERT_ICON,
+  PURCHASE_DETAILS_ICON,
+  LO_RESOURCE_LINK_ICON,
 } from "../../../utils/inline_svg";
 import {
   PrimeAccount,
@@ -140,6 +142,7 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
+import { getSectionLOsOrder } from "../../../utils/lo-utils";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -239,9 +242,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const currentLocation = new URL(window.location.href);
+  const loPrice = training.price;
   const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
-  const isPricingEnabled =
-    training.price && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
+  const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -320,7 +323,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseIdList = Object.keys(courseInstanceMapping);
 
   let showPreviewButton = isPreviewEnabled && training.hasPreview && !training.enrollment;
-  const showPriceDetails = isPricingEnabled && enrollment;
 
   const flexLpUpdationChecker = () => {
     const entries = Object.entries(courseInstanceMapping);
@@ -441,7 +443,33 @@ const PrimeTrainingPageMetaData: React.FC<{
       primaryEnrollment.loInstance.id !== trainingInstance.id &&
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval;
-
+  const purchasedDate = enrollment?.dateEnrolled || "";
+  const showPriceDetails = account.enableECommerce && loPrice && loPrice > 0 && enrollment;
+  const getPriceFormatHTML = (header: string, body: any) => {
+    return (
+      <>
+        <div className={styles.bodyHeader} data-automationid={GetTranslation(header)}>
+          {GetTranslation(header)}
+        </div>
+        <div className={styles.bodyText} data-automationid={`Purchased-details-${body}`}>
+          {body}
+        </div>
+      </>
+    );
+  };
+  const getPriceDetails = useMemo(() => {
+    return (
+      <>
+        <div> {getPriceFormatHTML("alm.training.price", `$${loPrice}`)}</div>
+        <div>
+          {getPriceFormatHTML(
+            "alm.overview.session.date.header",
+            modifyTime(purchasedDate, locale)
+          )}
+        </div>
+      </>
+    );
+  }, []);
   const seatsAvailableText = trainingInstance.seatLimit ? (
     seatLimit && seatsAvailable > 0 ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
@@ -497,12 +525,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="complete-prerequisite-message"
       >
         {YELLOW_ALERT_ICON()}
-        {formatMessage(
-          {
-            id: "alm.overview.complete.prerequisite.message",
-          },
-          { loType: loType }
-        )}
+        {isCourse
+          ? GetTranslation("alm.overview.complete.prerequisite.message.course", true)
+          : GetTranslation("alm.overview.complete.prerequisite.message.lp", true)}
       </p>
     );
 
@@ -512,27 +537,27 @@ const PrimeTrainingPageMetaData: React.FC<{
         {
           id: `alm.addToCart`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === ADD_TO_CART_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.addToCartNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     } else if (action === BUY_NOW_NATIVE_ACTION) {
       return formatMessage(
         {
           id: `alm.buyNowNative`,
         },
-        { x: getFormattedPrice(training.price) }
+        { x: getFormattedPrice(loPrice) }
       );
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
     });
-  }, [action, formatMessage, training.price]);
+  }, [action, formatMessage, loPrice]);
 
   const filteredSkills: Skill[] = useMemo(() => {
     let map: any = {};
@@ -589,6 +614,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         allowMultiEnrollment: isMultiEnrollmentEnabled,
       });
       if (checkIsEnrolled(newEnrollment) && launchPlayer) {
+        if (isExternalCertification && !training.subLOs) {
+          return;
+        }
         if (!arePrerequisiteEnforcedAndCompleted(training)) {
           almAlert(
             true,
@@ -1027,21 +1055,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
     if (isFlexLPOrContainsFlexLP) {
-      const sectionSubLOs = sections.map((section, index) => {
-        const trainingIds = section.loIds;
-
-        // Filter sub-LOs based on trainingIds
-        const subLOsInsideLP = training.subLOs.filter(
-          subLO => trainingIds.indexOf(subLO.id) !== -1
-        );
-
-        // Sort sub-LOs based on their order in trainingIds
-        subLOsInsideLP.sort(
-          (subLO1, subLO2) => trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
-        );
-
-        return subLOsInsideLP;
-      });
+      const sectionSubLOs = getSectionLOsOrder(training);
 
       let launchSubLO;
       for (const subLO of sectionSubLOs[0]) {
@@ -1319,7 +1333,9 @@ const PrimeTrainingPageMetaData: React.FC<{
           defaultMessage: "Unenrollment - ",
         })}
       </div>
-      <div className={styles.bodyText}>
+      <div
+        className={` ${styles.bodyText} ${isUnenrollmentDeadlinePassed ? styles.unenrollmentDeadlinePassed : ""}`}
+      >
         {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
       </div>
     </>
@@ -1341,7 +1357,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     };
     computeIsSynced();
-  }, [training.dateCreated, training.price]);
+  }, [training.dateCreated, loPrice]);
 
   const trainingNotAvailableForPurchaseText = !isTrainingSynced ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>
@@ -1421,7 +1437,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       const totalCount = coreContentModules?.length;
       let completionCount = 0;
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.hasPassed) {
+        if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
@@ -1436,6 +1452,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (enrollment) {
         return (
           <div className={styles.loResources} data-automationid={item.name} key={index}>
+            <span className={styles.resourceName}>{item.name}</span>
             <a
               href={item.location}
               download
@@ -1444,13 +1461,12 @@ const PrimeTrainingPageMetaData: React.FC<{
               rel="noreferrer"
               key={item.id}
             >
-              <span className={styles.resourceName}>{item.name}</span>
+              {item.isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}
             </a>
-            {LO_RESOURCE_DOWNLOAD_ICON()}
           </div>
         );
       } else {
-        return <span className={styles.subtleText}>{item.name}</span>;
+        return <div className={styles.subtleText}>{item.name}</div>;
       }
     });
   };
@@ -1730,7 +1746,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || coreContentCompleted ? true : false;
+    return showMandatoryModulesCount || showCoreContent ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {
@@ -2395,6 +2411,22 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       <section className={` ${styles.borderContainer} ${styles.container}`}>
+        {/* purchase details for LO container*/}
+        {showPriceDetails && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.purchase.details")}
+              >
+                {GetTranslation("alm.purchase.details")}
+              </div>
+            </div>
+            {getPriceDetails}
+          </div>
+        )}
+        {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
@@ -2467,12 +2499,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showLOResources()}
       </section>
       {/* UnEnroll button container */}
-      {canUnenroll && (
+      {canUnenroll && !isUnenrollmentDeadlinePassed && (
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
               className={`almButton secondary ${styles.unenrollButton}`}
-              disabled={isUnenrollmentDeadlinePassed}
               onClick={
                 hasMultipleInstances && isInstanceSwitchEnabled
                   ? instanceUnenrollConfirmationClickHandler

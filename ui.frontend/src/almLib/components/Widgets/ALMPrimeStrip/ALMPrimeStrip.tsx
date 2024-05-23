@@ -596,7 +596,7 @@ const ALMPrimeStrip: React.FC<{
                   `${nameId}-see-all`,
                   `${nameId}-see-all`,
                   styles.seeAll,
-                  "text.seeAll",
+                  "text.viewAll",
                   heading?.seeAllLink
                 )}
               {getNavIcons()}

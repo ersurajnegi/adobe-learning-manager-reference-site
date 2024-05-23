@@ -13,7 +13,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
 import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
-import { loadTrainings, paginateTrainings } from "../../store/actions/author/action";
+import {
+  loadTrainings,
+  paginateTrainings,
+  updateTrainingsAuthor,
+} from "../../store/actions/author/action";
 import { State } from "../../store/state";
 import { getALMConfig } from "../../utils/global";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
@@ -22,6 +26,7 @@ import { RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from "../../utils/constants";
+import { Light } from "three";
 
 export const useAuthor = (authorId: string, authorType: string) => {
   const [state, setState] = useState<{
@@ -91,7 +96,8 @@ export const useAuthor = (authorId: string, authorType: string) => {
       const index = list.findIndex(item => item.id === loId);
       list[index] = response!;
 
-      trainings = [...list];
+      const updatedTrainingsList = [...list];
+      dispatch(updateTrainingsAuthor({ trainings: updatedTrainingsList }));
 
       return response!;
     } catch (error) {

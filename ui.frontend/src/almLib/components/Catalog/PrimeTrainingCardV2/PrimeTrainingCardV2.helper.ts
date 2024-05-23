@@ -53,7 +53,9 @@ export const getActionTextForDisabledLinks = (widget: Widget): string => {
 };
 
 export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
-  return training.authorNames?.some(value => value.toLowerCase().includes(LINKED_IN_LEARNING.toLowerCase()));
+  return training.authorNames?.some(value =>
+    value.toLowerCase().includes(LINKED_IN_LEARNING.toLowerCase())
+  );
 };
 
 export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
@@ -169,7 +171,7 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
   if (getWidgetConfig()?.emitPlayerLaunchEvent) {
     SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
   } else {
-    const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
+    const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? "100%" : "70%";
     LaunchPlayer({ trainingId: training.id, playerDimension });
   }
 };
@@ -206,6 +208,10 @@ export const handleRedirectionForLoggedIn = (
     instanceId = activeInstances[0].id;
   } else if (activeInstances?.length === 0) {
     //for retired scenario, where all the instances are retired
+    if (training.loType === LEARNING_PROGRAM) {
+      alm.navigateToInstancePage(training.id);
+      return;
+    }
     instanceId = getDefaultIntsance(training)[0]?.id;
   } else {
     SendMessageToParent(
@@ -240,18 +246,22 @@ export const handleRedirectionForNonLoggedIn = (
 export const getAuthorName = (training: PrimeLearningObject): string => {
   const lowerCaseLinkedInLearning = LINKED_IN_LEARNING.toLowerCase();
   const lowerCaseGetAbstractCom = GET_ABSTRACT_COM;
-  const externalAuthorName = training?.authorNames?.find((authorName) => {
+  const externalAuthorName = training?.authorNames?.find(authorName => {
     const lowerCaseAuthorName = authorName.toLowerCase();
-    return lowerCaseAuthorName === lowerCaseLinkedInLearning || lowerCaseAuthorName === lowerCaseGetAbstractCom;
+    return (
+      lowerCaseAuthorName === lowerCaseLinkedInLearning ||
+      lowerCaseAuthorName === lowerCaseGetAbstractCom
+    );
   });
 
   if (externalAuthorName) {
-    return externalAuthorName.toLowerCase() === lowerCaseLinkedInLearning ? LINKED_IN_LEARNING : GET_ABSTRACT_COM;
+    return externalAuthorName.toLowerCase() === lowerCaseLinkedInLearning
+      ? LINKED_IN_LEARNING
+      : GET_ABSTRACT_COM;
   }
 
   return training.authorNames?.length ? training.authorNames[0] : "";
-}
-
+};
 
 export const ratingFormatter = (num: number): string => {
   return num > 999

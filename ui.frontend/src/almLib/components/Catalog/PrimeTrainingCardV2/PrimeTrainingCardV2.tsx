@@ -191,7 +191,7 @@ const PrimeTrainingCardV2: React.FC<{
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
-  const fomatLabel = useMemo(() => {
+  const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
 
@@ -329,27 +329,10 @@ const PrimeTrainingCardV2: React.FC<{
     };
   }, []);
 
-  const getNotRatedTemplate = (handleClick = false) => {
-    const label = GetTranslation("text.notRated");
-    return (
-      <>
-        <span
-          className={styles.notRatedContainer}
-          aria-label={label}
-          title={label}
-          onClick={() => handleClick && toggleEffectivenessDialog()}
-        >
-          {/*  this icons will be changed once confirmed from UX side */}
-          <Asterisk />
-          {GetTranslation("text.nr")}
-        </span>
-      </>
-    );
-  };
   const getEffectivenessIndexTemplate = () => {
     const effectivenessIndex = training.effectivenessIndex;
     if (effectivenessIndex === 0) {
-      return getNotRatedTemplate(true);
+      return null;
     }
     const label = GetTranslationsReplaced(
       `alm.title.effectiveness.rated.${training.loType}`,
@@ -374,7 +357,7 @@ const PrimeTrainingCardV2: React.FC<{
   const getRatingsTemplate = () => {
     const rating = training.rating;
     if (!rating || rating.ratingsCount === 0) {
-      return getNotRatedTemplate();
+      return null;
     }
     const { ratingsCount, averageRating: avgRating } = rating;
     let messageId = "text.starRatingForUsers";
@@ -701,6 +684,13 @@ const PrimeTrainingCardV2: React.FC<{
       setLoadingType("");
     }
   };
+  const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (training.loType === JOBAID) {
+      const resourceLocation = (await fetchJobAidResource(training)) || "";
+      openJobAid(training, resourceLocation);
+      return;
+    }
+  };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
@@ -715,11 +705,6 @@ const PrimeTrainingCardV2: React.FC<{
         //if Already enrolled, then Launch Player directly, else Enroll and launch player
         if (!enrollment) {
           await checkConflictingSessions();
-          if (training.loType === JOBAID) {
-            const resourceLocation = (await fetchJobAidResource(training)) || "";
-            openJobAid(training, resourceLocation);
-            return;
-          }
         }
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
@@ -803,6 +788,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);
   const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
   return (
     <>
       <div className={styles.card}>
@@ -811,15 +797,15 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {fomatLabel && <div className={styles.loFormat}>{fomatLabel}</div>}
+            {formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
             {showPrice && (
-              <div className={`${styles.loFormat} ${styles.price}`}>
+              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ""}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}
             {training.duration ? (
               <div
-                className={`${styles.duration} ${showProgressBar ? styles.enrolled : ""}`}
+                className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
               >
                 {convertSecondsToHourAndMinsText(training.duration)}
@@ -944,7 +930,7 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Recommend reason row ends */}
           {/* Action Button starts */}
           <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`}>
-            {actionText && (
+            {!isJobAid && actionText && (
               <button
                 className={styles.actionButton}
                 onClick={(event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
@@ -955,6 +941,15 @@ const PrimeTrainingCardV2: React.FC<{
                 }
               >
                 {actionText}
+              </button>
+            )}
+            {isJobAid && (
+              <button
+                className={styles.actionButton}
+                onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
+                data-automationid={`jobAid- ${name}`}
+              >
+                {GetTranslation("alm.jobAid.view.button")}
               </button>
             )}
             {showDownloadButtonForJobAid && (

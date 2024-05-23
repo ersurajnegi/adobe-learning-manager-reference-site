@@ -25,7 +25,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
   const [notificationIds, setNotificationIds] = useState([] as string[]);
-  const [learningObject, setLearningObject] = useState<PrimeLearningObject>();
+  const [learningObject, setLearningObject] = useState({} as PrimeLearningObject);
   const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
   const [progressPercent, setProgressPercent] = useState(0);
   const [enrollment, setEnrollment] = useState<PrimeLearningObjectInstanceEnrollment>();
@@ -53,18 +53,9 @@ const PrimeFeedbackWrapper: React.FC<{
       );
     });
   };
-  const connectedCallback = () => {
-    fetchLoDetails();
-    document.addEventListener(PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED, onL1FeedbackClose);
-  };
-  const disconnectedCallback = () => {
-    document.removeEventListener(PrimeEvent.L1_FEEDBACK_DIALOG_CLOSED, onL1FeedbackClose);
-  };
+
   useEffect(() => {
-    connectedCallback();
-    return () => {
-      disconnectedCallback();
-    };
+    fetchLoDetails();
   }, []);
 
   const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
@@ -86,8 +77,11 @@ const PrimeFeedbackWrapper: React.FC<{
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
   };
-  const closeFeedbackPopUp = () => {
+  const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     setLaunchFeedbackDialog(false);
+    if (parentLoId && userNotificationId) {
+      onL1FeedbackClose(parentLoId, userNotificationId);
+    }
   };
   const openAlmModalDialog = (showCrossButton: boolean, showCloseButton: boolean, body: any) => {
     return (
@@ -239,25 +233,23 @@ const PrimeFeedbackWrapper: React.FC<{
     return allNotificationsReceived;
   };
   const launchL1Feedback = () => {
-    const learningObject = orderedFeedbackLO.shift();
-    if (!learningObject) {
+    const learningObjectForFeedback = orderedFeedbackLO.shift();
+    if (!learningObjectForFeedback) {
       return;
     }
     const userNotification =
-      loNotificationMap.current.get(learningObject.id) || ({} as PrimeUserNotification);
+      loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
     return (
       <PrimeFeedbackDialog
-        training={learningObject}
+        training={learningObjectForFeedback}
+        parentLo={learningObject}
         userNotification={userNotification}
-        closeFeedbackPopUp={() => closeFeedbackPopUp()}
-        key={learningObject.id}
+        closeFeedbackPopUp={closeFeedbackPopUp}
+        key={learningObjectForFeedback.id}
       ></PrimeFeedbackDialog>
     );
   };
-  const onL1FeedbackClose = (event: any) => {
-    const eventDetail = event.detail;
-    const { parentLoId, notificationId } = eventDetail;
-
+  const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }

@@ -228,6 +228,7 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       params["enforcedFields[learningObject]"] = includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
+      params["enforcedFields[resource]"] = "isExternalUrl";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,
@@ -371,7 +372,9 @@ class ALMCustomHooks implements ICustomHooks {
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
-    const catalog = (catalogPromise as any).map((item: any) => item.name);
+    const catalog = (catalogPromise as any).map((item: any) => {
+      return { id: item.id, name: item.name };
+    });
 
     let announcedGroups: any = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList

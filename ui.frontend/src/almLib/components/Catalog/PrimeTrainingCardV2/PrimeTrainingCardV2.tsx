@@ -718,11 +718,6 @@ const PrimeTrainingCardV2: React.FC<{
         //if Already enrolled, then Launch Player directly, else Enroll and launch player
         if (!enrollment) {
           await checkConflictingSessions();
-          if (training.loType === JOBAID) {
-            const resourceLocation = (await fetchJobAidResource(training)) || "";
-            openJobAid(training, resourceLocation);
-            return;
-          }
         }
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}

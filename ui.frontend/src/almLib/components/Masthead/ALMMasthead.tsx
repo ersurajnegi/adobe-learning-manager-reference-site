@@ -52,6 +52,7 @@ const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements, mastheadImageMap } = useMasthead();
   let mastHeads = props.mastHeads;
+  const widget = props.widget;
   type DIRECTION = typeof LEFT | typeof RIGHT;
   // const MIN_WIDTH = 300;
 
@@ -158,7 +159,7 @@ const ALMMasthead = (props: any) => {
   };
 
   const getMastHeads = async () => {
-    setMastHeadDimensions(getMastHeadDimensions(mastHeads?.length ? "medium" : "moderate"));
+    setMastHeadDimensions(getMastHeadDimensions(widget.attributes?.size));
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
       let mastHeadForCurrentLocale: MastHeadData = {} as MastHeadData;

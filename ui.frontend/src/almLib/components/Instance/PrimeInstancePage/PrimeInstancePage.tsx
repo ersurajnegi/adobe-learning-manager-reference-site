@@ -42,6 +42,7 @@ import {
   COMPLETION_DATE,
   COURSE,
   ENGLISH_LOCALE,
+  LEARNING_PROGRAM,
   LIST_VIEW,
   LOCATION,
   TILE_VIEW,
@@ -94,7 +95,8 @@ const PrimeInstancePage = () => {
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
 
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
-  const locale = getALMObject().getALMConfig().locale || ENGLISH_LOCALE;
+  const almObject = getALMObject();
+  const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
   const {
     isLoading,
     training,
@@ -118,6 +120,9 @@ const PrimeInstancePage = () => {
     return instances.length > 0;
   };
 
+  const isEnrolledLp = () => {
+    return training.loType === LEARNING_PROGRAM && training.enrollment;
+  };
   const showStartDateAndInstructor =
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
@@ -171,6 +176,12 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
+    if (isEnrolledLp()) {
+      return almObject.navigateToTrainingOverviewPage(
+        training.id,
+        training.enrollment.loInstance.id
+      );
+    }
     const getLoInstanceExtension = async () => {
       const account = await getALMAccount();
       if (account) {
@@ -245,7 +256,7 @@ const PrimeInstancePage = () => {
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => getALMObject().navigateToTrainingOverviewPage(loId)}
+                onClick={() => almObject.navigateToTrainingOverviewPage(loId)}
                 title={loName}
               >
                 {loName}

@@ -17,6 +17,7 @@ import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
 import { PrimeExtension, PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import {
+  containsElement,
   getALMAccount,
   getALMConfig,
   getALMObject,
@@ -110,6 +111,7 @@ const PrimeInstancePage = () => {
     training,
     name,
     cardBgStyle,
+    listThumbnailBgStyle,
     activeInstances,
     selectInstanceHandler,
     getSummary,
@@ -308,7 +310,8 @@ const PrimeInstancePage = () => {
     const skills = training.skills || [];
     const skillList = [] as string[];
     skills.forEach(skill => {
-      skillList.push(skill.skillLevel?.skill.name);
+      if (!containsElement(skillList, skill.skillLevel?.skill.name))
+        skillList.push(skill.skillLevel?.skill.name);
     });
     return skillList.join(", ");
   };
@@ -324,7 +327,7 @@ const PrimeInstancePage = () => {
 
               {/* Hidden in mobile */}
               <div className={styles.courseDetailsContainer}>
-                <div className={styles.card} style={{ ...cardBgStyle }}>
+                <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
                   <div className={styles.band}></div>
                 </div>
                 <div className={styles.courseDetials}>

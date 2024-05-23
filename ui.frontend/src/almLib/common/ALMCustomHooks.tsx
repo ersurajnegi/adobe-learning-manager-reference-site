@@ -76,8 +76,9 @@ class ALMCustomHooks implements ICustomHooks {
     params["include"] = DEFUALT_LO_INCLUDE;
 
     let response;
+    let parsedResponse;
     if (searchText && catalogAttributes?.showSearch === "true") {
-      response = await this.handleSearchRequest(
+      const searchResponse = await this.handleSearchRequest(
         searchText,
         snippetType,
         filterState,
@@ -85,10 +86,17 @@ class ALMCustomHooks implements ICustomHooks {
         requestBody,
         user
       );
+      parsedResponse = JsonApiParse(searchResponse.response);
+      const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
+      parsedResponse.meta = {
+        ...parsedResponse.meta,
+        contentMarketPlaceCount: parsedMarketPlaceCount.count,
+      };
     } else {
       response = await this.handleNonSearchRequest(params, requestBody);
+      parsedResponse = JsonApiParse(response);
     }
-    const parsedResponse = JsonApiParse(response);
+
     if (searchText && parsedResponse.learningObjectList.length > 0) {
       sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
     }
@@ -160,10 +168,12 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["language"] = getALMConfig().useConfigLocale
       ? configLocale
       : user.contentLocale || configLocale || ENGLISH_LOCALE;
-    return await RestAdapter.get({
-      url,
-      params,
-    });
+    const contentMarketPlaceUrl = `${url}/marketplace/count?query=course`;
+    const [contentMarketPlaceResponse, response]: any = await Promise.all([
+      RestAdapter.get({ url: contentMarketPlaceUrl, params: {} }),
+      RestAdapter.get({ url, params }),
+    ]);
+    return { contentMarketPlaceResponse, response };
   }
 
   async handleNonSearchRequest(params: QueryParams, requestBody: any) {

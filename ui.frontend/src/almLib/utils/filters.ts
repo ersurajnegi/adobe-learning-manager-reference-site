@@ -417,19 +417,3 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
 };
-
-export function setFiltersForCatalogAndMyLearning(
-  queryParams: any,
-  account: PrimeAccount | undefined,
-  filterState: CatalogFilterState
-) {
-  if (!queryParams.myLearning) {
-    const areFiltersApplied = Object.keys(filterState).some(key => key in queryParams);
-
-    if (
-      (account?.recommendationAccountType === CPENEW || account?.prlCriteria?.enabled) &&
-      !areFiltersApplied
-    )
-      updateURLParams({ learnerState: NOT_ENROLLED });
-  }
-}

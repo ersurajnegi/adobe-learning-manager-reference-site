@@ -32,6 +32,7 @@ import { QueryParams } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { getTraining } from "../../utils/lo-utils";
+import { debounce } from "../../utils/catalog";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -80,47 +81,53 @@ export const useCatalog = () => {
     dispatch(updateSnippetType(payload));
   };
 
-  const fetchTrainings = useCallback(async () => {
-    try {
-      setState({ isLoading: true, errorCode: "" });
-      dispatch(loadTrainings([]));
-      const response = await APIServiceInstance.getTrainings(filters, sort, query);
-      dispatch(loadTrainings(response));
-      const meta = response?.meta || {};
-      setMetaData(meta);
-      setState({ isLoading: false, errorCode: "" });
-    } catch (error: any) {
-      dispatch(loadTrainings([] as PrimeLearningObject[]));
-      setState({ isLoading: false, errorCode: error.status });
-      setMetaData({});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    dispatch,
-    filters.duration,
-    filters.learnerState,
-    filters.loFormat,
-    filters.loTypes,
-    filters.skillName,
-    filters.tagName,
-    filters.cities,
-    filters.skillLevel,
-    filters.duration,
-    filters.catalogs,
-    filters.price,
-    filters.priceRange,
-    filters.products,
-    filters.roles,
-    filters.levels,
-    filters.announcedGroups,
-    //on checking with learner app this should be userGroupsByRecommendation
-    query,
-    sort,
-  ]);
+  const fetchTrainings = useCallback(
+    debounce(async () => {
+      try {
+        setState({ isLoading: true, errorCode: "" });
+        dispatch(loadTrainings([]));
+        const response = await APIServiceInstance.getTrainings(filters, sort, query);
+        dispatch(loadTrainings(response));
+        const meta = response?.meta || {};
+        setMetaData(meta);
+        setState({ isLoading: false, errorCode: "" });
+      } catch (error: any) {
+        dispatch(loadTrainings([] as PrimeLearningObject[]));
+        setState({ isLoading: false, errorCode: error.status });
+        setMetaData({});
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }),
+    [
+      dispatch,
+      filters.duration,
+      filters.learnerState,
+      filters.loFormat,
+      filters.loTypes,
+      filters.skillName,
+      filters.tagName,
+      filters.cities,
+      filters.skillLevel,
+      filters.duration,
+      filters.catalogs,
+      filters.price,
+      filters.priceRange,
+      filters.products,
+      filters.roles,
+      filters.levels,
+      filters.announcedGroups,
+      //on checking with learner app this should be userGroupsByRecommendation
+      query,
+      sort,
+    ]
+  );
 
   useEffect(() => {
-    fetchTrainings();
-    setCatalogAttributes(updatedCatalogAttributed);
+    const loadData = setTimeout(() => {
+      fetchTrainings();
+      setCatalogAttributes(updatedCatalogAttributed);
+    }, 100);
+    return () => clearTimeout(loadData);
   }, [fetchTrainings, catalogAttributes]);
 
   //for pagination

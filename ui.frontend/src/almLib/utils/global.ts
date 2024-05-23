@@ -121,6 +121,7 @@ export interface PrimeConfig {
   _cardProperties: CardProperties;
   homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
+  defaultCatalogSort?: string;
 }
 
 export interface HomePageLayoutConfig {

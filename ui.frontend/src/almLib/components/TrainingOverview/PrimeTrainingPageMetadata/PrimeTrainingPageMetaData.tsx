@@ -141,6 +141,7 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
+import { getSectionLOsOrder } from "../../../utils/lo-utils";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -1050,21 +1051,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
     if (isFlexLPOrContainsFlexLP) {
-      const sectionSubLOs = sections.map((section, index) => {
-        const trainingIds = section.loIds;
-
-        // Filter sub-LOs based on trainingIds
-        const subLOsInsideLP = training.subLOs.filter(
-          subLO => trainingIds.indexOf(subLO.id) !== -1
-        );
-
-        // Sort sub-LOs based on their order in trainingIds
-        subLOsInsideLP.sort(
-          (subLO1, subLO2) => trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
-        );
-
-        return subLOsInsideLP;
-      });
+      const sectionSubLOs = getSectionLOsOrder(training);
 
       let launchSubLO;
       for (const subLO of sectionSubLOs[0]) {

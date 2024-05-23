@@ -125,3 +125,20 @@ export const displayPendingRequirements = (
   }
   almAlert(true, messages, AlertType.error);
 };
+
+export const getSectionLOsOrder = (training: PrimeLearningObject) => {
+  // Specific for LPs - always have atleast one section
+  return training.sections.map((section, index) => {
+    const trainingIds = section.loIds;
+
+    // Filter sub-LOs based on trainingIds
+    const subLOsInsideLP = training.subLOs.filter(subLO => trainingIds.indexOf(subLO.id) !== -1);
+
+    // Sort sub-LOs based on their order in trainingIds
+    subLOsInsideLP.sort(
+      (subLO1, subLO2) => trainingIds.indexOf(subLO1.id) - trainingIds.indexOf(subLO2.id)
+    );
+
+    return subLOsInsideLP;
+  });
+};

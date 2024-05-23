@@ -174,7 +174,7 @@ governing permissions and limitations under the License.
 }
 
 .progressBar {
-  width: 55px;
+  width: 55px!important;
 }
 .progressValueText {
   font-family: var(--prime-font-family);

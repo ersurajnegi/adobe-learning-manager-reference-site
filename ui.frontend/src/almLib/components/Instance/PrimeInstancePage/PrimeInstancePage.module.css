@@ -355,3 +355,8 @@ governing permissions and limitations under the License.
 .instancePageHeading {
   display: none;
 }
+.noInstanceAvailable a {
+  color: var(--prime-color-link);
+  text-decoration: none;
+  cursor: pointer;
+}

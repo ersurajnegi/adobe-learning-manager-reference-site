@@ -25,7 +25,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.MASTHEAD:
           return (
             <div className={`${styles.singleWidgetContainer} ${styles.mastheadContainer}`}>
-              <ALMMasthead></ALMMasthead>
+              <ALMMasthead widget={widget}></ALMMasthead>
             </div>
           );
 

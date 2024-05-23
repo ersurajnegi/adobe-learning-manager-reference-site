@@ -111,6 +111,13 @@ const ALMMasthead = (props: any) => {
     };
   }, []);
 
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--prime-mh-height",
+      mastHeadDimensions.height || "240px"
+    );
+  }, [mastHeadDimensions]);
+
   const getMastHeadArray = async () => {
     const announcementsRes = await getAnnouncements();
     const parsedResponse = JsonApiParse(announcementsRes);

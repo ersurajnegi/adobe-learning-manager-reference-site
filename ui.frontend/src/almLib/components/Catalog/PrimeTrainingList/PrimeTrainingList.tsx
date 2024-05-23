@@ -41,6 +41,7 @@ import { useJobAids } from "../../../hooks/useJobAids";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
+import { useRatingsTemplate } from "../../../utils/hooks";
 
 interface SnippetTranslations {
   note: string;
@@ -142,6 +143,7 @@ const PrimeTrainingList: React.FC<{
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
   const [almAlert] = useAlert();
+  const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const renderSnippets = () => {
     const snippetsArr = training.snippets;
     return snippetsArr.map((snippet: PrimeSearchSnippet) => {
@@ -213,10 +215,10 @@ const PrimeTrainingList: React.FC<{
   };
 
   const publishedDate = useMemo(() => {
-    let translationKey = "alm.card.published.date";
-    let dateText =
+    const translationKey = "alm.card.published.date";
+    const dateText =
       training?.loType === LEARNING_PROGRAM ? training?.dateUpdated : training?.datePublished;
-    let id = "primelxp-datePublished";
+    const id = "primelxp-datePublished";
     return dateText
       ? {
           translationKey,
@@ -268,27 +270,6 @@ const PrimeTrainingList: React.FC<{
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
   };
-
-  const getRatingsTemplate = useMemo(() => {
-    const rating = training.rating;
-    if (!rating || rating.ratingsCount === 0) {
-      return null;
-    }
-    const { ratingsCount, averageRating: avgRating } = rating;
-    let messageId = "text.starRatingForUsers";
-    let messageParams: any = { avgRating, ratingsCount };
-    if (ratingsCount === 1) {
-      messageId = "text.starRatingForUser";
-      messageParams = { avgRating };
-    }
-    let ratingLabel = formatMessage({ id: messageId }, messageParams);
-    return (
-      <div className={styles.ratingsContainer} title={ratingLabel}>
-        {<Star />}
-        <span className={styles.rating}>{avgRating}/5</span> ({ratingsCount})
-      </div>
-    );
-  }, [training.rating, formatMessage]);
   const getEffectivenessIndexTemplate = () => {
     const effectivenessIndex = training.effectivenessIndex;
     if (effectivenessIndex === 0) {
@@ -337,7 +318,7 @@ const PrimeTrainingList: React.FC<{
     }
   }, [training?.instances?.length, type]);
 
-  const getExtraDetailsHtml = () => {
+  const getMetaDataHtml = () => {
     return (
       <>
         {/* Due Date starts */}
@@ -360,18 +341,16 @@ const PrimeTrainingList: React.FC<{
         </div>
         {/* Due Date ends */}
         {/* Progess Bar starts */}
-        {
-          <div className={styles.progressContainer}>
-            <ProgressBar
-              showValueLabel={false}
-              value={enrollment.progressPercent}
-              UNSAFE_className={styles.progressBar}
-            />
-            <span className={styles.progressValueText} title={progressPercentTitle}>
-              {progressPercentTitle}
-            </span>
-          </div>
-        }
+        <div className={styles.progressContainer}>
+          <ProgressBar
+            showValueLabel={false}
+            value={enrollment.progressPercent}
+            UNSAFE_className={styles.progressBar}
+          />
+          <span className={styles.progressValueText} title={progressPercentTitle}>
+            {progressPercentTitle}
+          </span>
+        </div>
         {/* Progess Bar ends */}
       </>
     );
@@ -410,64 +389,67 @@ const PrimeTrainingList: React.FC<{
     }
   }, [enrollment, jobAidDownloadUrl, enroll, almAlert]);
 
-  const getExtraDetailsHtmlForJobAid = () => {
+  const getMetaDataHtmlForJobAid = () => {
     const addLabel = GetTranslation("alm.overview.job.aid.add.from.list");
     const removeLabel = GetTranslation("alm.overview.job.aid.remove.from.list");
     const downloadLabel = GetTranslation("alm.text.download");
+    const addRemoveLinkHtml = enrollment ? (
+      <div className={styles.dueDateContainer}>
+        <span className={styles.icon}>{REMOVE_ICON()}</span>
+        <a
+          className={styles.addRemoveLink}
+          href="javascript:void(0)"
+          title={removeLabel}
+          onClick={unenroll}
+        >
+          {removeLabel}
+        </a>
+      </div>
+    ) : (
+      <div className={styles.dueDateContainer}>
+        <span className={styles.icon}>{ADD_ICON()}</span>
+        <a
+          className={styles.addRemoveLink}
+          href="javascript:void(0)"
+          title={addLabel}
+          onClick={addToMyListClickHandler}
+        >
+          {addLabel}
+        </a>
+      </div>
+    );
+
+    const downlodLinkHtml = showDownloadButtonForJobAid ? (
+      <div className={`${styles.progressContainer} ${styles.block}`}>
+        <span className={styles.icon}>{DOWNLOAD_ICON_WITHOUT_CIRCLE()}</span>
+        <a
+          className={styles.addRemoveLink}
+          href="javascript:void(0)"
+          title={downloadLabel}
+          onClick={downloadClickHandler}
+        >
+          {downloadLabel}
+        </a>
+      </div>
+    ) : null;
     return (
       <>
         {/* Add/Remove my learning  starts */}
-        {enrollment ? (
-          <div className={styles.dueDateContainer}>
-            <span className={styles.icon}>{REMOVE_ICON()}</span>
-            <a
-              className={styles.addRemoveLink}
-              href="javascript:void(0)"
-              title={removeLabel}
-              onClick={unenroll}
-            >
-              {removeLabel}
-            </a>
-          </div>
-        ) : (
-          <div className={styles.dueDateContainer}>
-            <span className={styles.icon}>{ADD_ICON()}</span>
-            <a
-              className={styles.addRemoveLink}
-              href="javascript:void(0)"
-              title={addLabel}
-              onClick={addToMyListClickHandler}
-            >
-              {addLabel}
-            </a>
-          </div>
-        )}
+        {addRemoveLinkHtml}
         {/* Add/Remove my learning ends */}
         {/* Download starts */}
-        {showDownloadButtonForJobAid && (
-          <div className={`${styles.progressContainer} ${styles.block}`}>
-            <span className={styles.icon}>{DOWNLOAD_ICON_WITHOUT_CIRCLE()}</span>
-            <a
-              className={styles.addRemoveLink}
-              href="javascript:void(0)"
-              title={downloadLabel}
-              onClick={downloadClickHandler}
-            >
-              {downloadLabel}
-            </a>
-          </div>
-        )}
+        {downlodLinkHtml}
         {/* Download ends */}
       </>
     );
   };
 
-  const getExtraDetailsTemplate = () => {
+  const getMetadataTemplate = () => {
     if (enrollment && type !== JOBAID) {
-      return getExtraDetailsHtml();
+      return getMetaDataHtml();
     }
     if (type === JOBAID) {
-      return getExtraDetailsHtmlForJobAid();
+      return getMetaDataHtmlForJobAid();
     }
     return null;
   };
@@ -534,13 +516,13 @@ const PrimeTrainingList: React.FC<{
                   </>
                 }
               </div>
-              {getExtraDetailsTemplate()}
+              {getMetadataTemplate()}
             </div>
           </div>
         </div>
         <div className={styles.actionsContainer}>
           <div className={styles.scoreContainer}>
-            {showRating && getRatingsTemplate}
+            {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}
           </div>
           <div>{showStateButton()}</div>

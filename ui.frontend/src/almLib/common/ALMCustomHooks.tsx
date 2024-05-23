@@ -228,6 +228,7 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       params["enforcedFields[learningObject]"] = includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
+      params["enforcedFields[resource]"] = "isExternalUrl";
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,

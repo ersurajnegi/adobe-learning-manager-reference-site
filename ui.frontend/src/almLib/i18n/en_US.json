@@ -904,5 +904,6 @@
   "alm.title.effectiveness.rated.learningProgram": "||LEARNING_PATH||: ${loName} ||EFFECTIVENESS||: ${effectiveness}",
   "alm.level": "(Level)",
   "alm.proof.completion.pending": "Proof of completion pending",
-  "alm.certification.completed": "||CERTIFICATION|| completed"
+  "alm.certification.completed": "||CERTIFICATION|| completed",
+  "alm.jobAid.view.button": "View"
 }

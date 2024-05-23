@@ -40,12 +40,12 @@ import {
 import {
   formatMap,
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
   ReplaceAccountTerminology,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import { GetCatalogGroupFilterLink } from "../../../utils/widgets/base/EventHandlingBase";
 import {
   CONTINUE,
   COURSE,
@@ -81,6 +81,7 @@ import {
   getConflictingSessions,
   getEnrolledInstancesCount,
   isEnrolledInAutoInstance,
+  useRatingsTemplate,
 } from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
@@ -188,6 +189,7 @@ const PrimeTrainingCardV2: React.FC<{
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
+  const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
@@ -331,7 +333,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const getEffectivenessIndexTemplate = () => {
     const effectivenessIndex = training.effectivenessIndex;
-    if (effectivenessIndex === 0) {
+    if (!effectivenessIndex || effectivenessIndex === 0) {
       return null;
     }
     const label = GetTranslationsReplaced(
@@ -342,6 +344,11 @@ const PrimeTrainingCardV2: React.FC<{
       },
       true
     );
+    const effectivenessLabel = GetTranslationReplaced(
+      "alm.lo.effectiveness",
+      effectivenessIndex.toString(),
+      true
+    );
     return (
       <div
         className={styles.ratingsContainer}
@@ -349,28 +356,7 @@ const PrimeTrainingCardV2: React.FC<{
         aria-label={label}
         title={label}
       >
-        <span className={styles.rating}>{effectivenessIndex}</span>
-      </div>
-    );
-  };
-
-  const getRatingsTemplate = () => {
-    const rating = training.rating;
-    if (!rating || rating.ratingsCount === 0) {
-      return null;
-    }
-    const { ratingsCount, averageRating: avgRating } = rating;
-    let messageId = "text.starRatingForUsers";
-    let messageParams: any = { avgRating, ratingsCount };
-    if (ratingsCount === 1) {
-      messageId = "text.starRatingForUser";
-      messageParams = { avgRating };
-    }
-    let ratingLabel = formatMessage({ id: messageId }, messageParams);
-    return (
-      <div className={styles.ratingsContainer} title={ratingLabel}>
-        {<Star />}
-        <span className={styles.rating}>{avgRating}/5</span> ({ratingsCount})
+        <span className={`${styles.rating} ${styles.effectiveness}`}>{effectivenessLabel}</span>
       </div>
     );
   };
@@ -856,7 +842,7 @@ const PrimeTrainingCardV2: React.FC<{
           {/* SKILLS Row starts */}
           <div className={styles.skillsContainer}>
             <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
-            {showRating && getRatingsTemplate()}
+            {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}
           </div>
           {/* SKILLS Row ENDS */}

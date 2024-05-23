@@ -905,5 +905,6 @@
   "alm.proof.completion.pending": "Proof of completion pending",
   "alm.certification.completed": "||CERTIFICATION|| completed",
   "alm.not.applicable": "NA",
-  "alm.jobAid.view.button": "View"
+  "alm.jobAid.view.button": "View",
+  "alm.lo.effectiveness": "||EFFECTIVENESS|| ({{effectivenessIndex}})"
 }

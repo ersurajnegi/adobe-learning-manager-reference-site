@@ -22,6 +22,7 @@ import { useCardIcon } from "../../utils/hooks";
 import { checkIfCompletionDeadlineNotPassed } from "../../utils/instance";
 import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
+import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
   "enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance";
@@ -83,7 +84,10 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
       : [];
   }, [training.instances]);
 
-  const { cardIconUrl, color, bannerUrl, cardBgStyle } = useCardIcon(training);
+  const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } = useCardIcon(
+    training,
+    INSTANCE_CARD_BACKGROUND_SIZE
+  );
 
   const selectInstanceHandler = useCallback(
     (instanceId: string) => {
@@ -112,6 +116,7 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
     overview,
     richTextOverview,
     cardBgStyle,
+    listThumbnailBgStyle,
     activeInstances,
     selectInstanceHandler,
     errorCode,

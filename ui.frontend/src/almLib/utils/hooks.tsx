@@ -38,7 +38,7 @@ interface CardIconDetials {
   listThumbnailBgStyle: CardBgStyle;
 }
 
-const useCardIcon = (training: PrimeLearningObject) => {
+const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -56,7 +56,13 @@ const useCardIcon = (training: PrimeLearningObject) => {
       color: color,
       bannerUrl: training?.bannerUrl,
       cardBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, false),
-      listThumbnailBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, true),
+      listThumbnailBgStyle: getCardBackgroundStyle(
+        training,
+        cardIconUrl,
+        color,
+        true,
+        backgroundSize
+      ),
     };
   }, [training?.id]);
 
@@ -69,7 +75,8 @@ const getCardBackgroundStyle = (
   training: PrimeLearningObject,
   cardIconUrl: string,
   color: string,
-  isListView?: boolean
+  isListView?: boolean,
+  backgroundSize?: string
 ): CardBgStyle => {
   if (!training) {
     return {};
@@ -85,7 +92,7 @@ const getCardBackgroundStyle = (
         background: `${color} url(
                   ${cardIconUrl}
               ) center center no-repeat`,
-        backgroundSize: isListView ? "80px" : "120px",
+        backgroundSize: isListView ? backgroundSize || "80px" : "120px",
       };
 };
 

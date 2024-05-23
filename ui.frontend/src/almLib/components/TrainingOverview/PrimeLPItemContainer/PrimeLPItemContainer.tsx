@@ -115,16 +115,16 @@ const PrimeLPItemContainer: React.FC<{
   const getSubLOsOfLP = () => {
     const sectionSubLOs = getSectionLOsOrder(training);
 
-    return sectionSubLOs?.map(subLo => {
+    return sectionSubLOs[0]?.map(subLo => {
       // There will only be list of courses inside nested LP
-      if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo[0].id)) {
+      if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo.id)) {
         // If instance is already selected, then not showing under unselected tab in flex lp
         return;
       }
       return (
-        <div key={subLo[0].id} className={styles.lpListItemContainer}>
+        <div key={subLo.id} className={styles.lpListItemContainer}>
           <PrimeCourseItemContainer
-            training={subLo[0]}
+            training={subLo}
             launchPlayerHandler={launchPlayerHandler}
             isPartOfLP={isPartOfLP}
             isPreviewEnabled={isPreviewEnabled}

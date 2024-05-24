@@ -687,14 +687,14 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     //If not enrolled, then enroll and open JobAid
-    handleJobAidEnroll();
+    await handleJobAidEnroll();
     const resourceLocation = (await fetchJobAidResource(training)) || "";
     openJobAid(training, resourceLocation);
     return;
   };
   const handleClickForJobAidDownload = async () => {
     //If not enrolled, then enroll and download
-    handleJobAidEnroll();
+    await handleJobAidEnroll();
     const downloadJobAid = getWindowObject().open(jobAidDownloadUrl, "_blank");
     downloadJobAid?.focus();
   };

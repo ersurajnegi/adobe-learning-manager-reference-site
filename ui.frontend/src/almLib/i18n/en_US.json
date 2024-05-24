@@ -271,7 +271,7 @@
   "alm.overview.error.unmetPreReqMessage.course": "Cannot skip pre-requisite |||COURSE|||. Please complete all the pre-requisite |||COURSE||| before starting this ||COURSE||",
   "alm.overview.error.module.no.preview": "This content cannot be previewed. Please enroll to the ||COURSE||/||LEARNING_PATH||/||CERTIFICATION||/||JOB_AID|| before playing this content or look for |||MODULE||| that are available for preview.",
   "alm.overview.complete.prerequisite.message.course": "Complete Prerequisites to proceed with this ||COURSE||",
-  "alm.overview.complete.prerequisite.message.lp": "Complete Prerequisites to proceed with this ||LEARNING_PATH||",
+  "alm.overview.complete.prerequisite.message.learningProgram": "Complete Prerequisites to proceed with this ||LEARNING_PATH||",
   "alm.overview.submissionPending.label": "Submission Pending",
   "alm.overview.module.uploadFile": "Upload File",
   "alm.overview.submissionAwaitingApproval.label": "Submission Awaiting Approval",

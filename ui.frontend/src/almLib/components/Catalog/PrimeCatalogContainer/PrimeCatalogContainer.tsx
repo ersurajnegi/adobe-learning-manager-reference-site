@@ -295,7 +295,12 @@ const PrimeCatalogContainer = (props: any) => {
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-              <h1 className={styles.label} tabIndex={0} data-automationid="catalogHeading">
+              <h1
+                className={styles.label}
+                tabIndex={0}
+                data-automationid="catalogHeading"
+                data-skip="skip-target"
+              >
                 {pageHeader}
               </h1>
 

@@ -127,7 +127,7 @@ export const useFilter = () => {
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    if (getALMConfig().learnerDesktopApp && !learnerDesktopParamsConverted) {
+    if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
       let hashQueryParams = getQpFromHash();
       if (hashQueryParams.length > 0) {
         hashQueryParams.forEach(param => {

@@ -71,7 +71,7 @@ import {
   openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
-import { getALMObject, getWidgetConfig } from "../../../utils/global";
+import { getALMObject, getWidgetConfig, getWindowObject } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
@@ -198,7 +198,7 @@ const PrimeTrainingCardV2: React.FC<{
         const downloadUrl = trainingJobAidResource.downloadUrl;
         const jobAidContentType = trainingJobAidResource.contentType;
         setJobAidDownloadUrl(downloadUrl);
-        return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+        return isJobAid && jobAidContentType !== OTHER && downloadUrl;
       }
     }
   }, [training]);
@@ -680,12 +680,23 @@ const PrimeTrainingCardV2: React.FC<{
       setLoadingType("");
     }
   };
-  const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (training.loType === JOBAID) {
-      const resourceLocation = (await fetchJobAidResource(training)) || "";
-      openJobAid(training, resourceLocation);
-      return;
+  const handleJobAidEnroll = async () => {
+    if (!isEnrolled) {
+      await enroll();
     }
+  };
+  const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    //If not enrolled, then enroll and open JobAid
+    handleJobAidEnroll();
+    const resourceLocation = (await fetchJobAidResource(training)) || "";
+    openJobAid(training, resourceLocation);
+    return;
+  };
+  const handleClickForJobAidDownload = async () => {
+    //If not enrolled, then enroll and download
+    handleJobAidEnroll();
+    const downloadJobAid = getWindowObject().open(jobAidDownloadUrl, "_blank");
+    downloadJobAid?.focus();
   };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -949,11 +960,13 @@ const PrimeTrainingCardV2: React.FC<{
               </button>
             )}
             {showDownloadButtonForJobAid && (
-              <a href={jobAidDownloadUrl} role="button" download target="_blank">
-                <div title={GetTranslation("alm.text.download")} className={styles.downloadJobAid}>
-                  {JOBAID_CARD_DOWNLOAD()}
-                </div>
-              </a>
+              <div
+                title={GetTranslation("alm.text.download")}
+                className={styles.downloadJobAid}
+                onClick={handleClickForJobAidDownload}
+              >
+                {JOBAID_CARD_DOWNLOAD()}
+              </div>
             )}
             {showDontRecommend && (
               <button

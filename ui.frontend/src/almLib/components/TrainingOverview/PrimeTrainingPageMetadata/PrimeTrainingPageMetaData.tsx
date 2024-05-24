@@ -241,9 +241,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const currentLocation = new URL(window.location.href);
   const loPrice = training.price;
-  const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
+  const isEmber = getALMConfig().learnerDesktopApp;
   const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;

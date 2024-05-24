@@ -954,7 +954,7 @@ const PrimeTrainingPage = (props: any) => {
                       isPartOfLP={loType === LEARNING_PROGRAM}
                       showMandatoryLabel={showMandatoryLabel}
                       isprerequisiteLO={true}
-                      isPreviewEnabled={false}
+                      isPreviewEnabled={true}
                       isParentLOEnrolled={isEnrolled}
                       parentLoName={loName}
                       key={name}

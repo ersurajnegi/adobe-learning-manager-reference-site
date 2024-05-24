@@ -93,13 +93,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     parentHasEnforcedPrerequisites ||
     (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
-  const isLocked = isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO);
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+  const isLocked =
+    isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
   const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
 
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
-  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const handleDisabledLoClick = () => {
     if (training.loType !== COURSE) {
@@ -331,12 +333,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             onClick={loClickHandler}
             data-automationid={`${name}-prerequisite`}
           >
-            {formatMessage(
-              {
-                id: "alm.overview.complete.prerequisite.message",
-              },
-              { loType: training.loType }
-            )}
+            {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
           </a>
         </div>
       )}

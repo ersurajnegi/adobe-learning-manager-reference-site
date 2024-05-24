@@ -499,8 +499,10 @@ const PrimeCourseItemContainer: React.FC<{
     parentHasEnforcedPrerequisites ||
     (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
   const isTrainingDisabled =
-    isTrainingLocked || (hasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED);
+    isTrainingLocked || (hasEnforcedPrerequisites && parentEnrollmentStatus);
 
   return (
     <>

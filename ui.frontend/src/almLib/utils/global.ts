@@ -518,6 +518,11 @@ export function getModalTheme(theme: string) {
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }
 
+export function getModalColorScheme(theme: string) {
+  const darkColorSchemes = [DEFAULT_THEME, VIVID_THEME];
+  return darkColorSchemes.indexOf(theme) > -1 ? "dark" : "light";
+}
+
 export function addHttpsToHref(htmlString: string): string {
   const anchorRegex = /<a\s+(?:[^>]*?\s+)?href=["']([^"']*)["']/gi;
 

@@ -3,7 +3,7 @@ import styles from "./AlertDialog.module.css";
 import Alert from "@spectrum-icons/workflow/Alert";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { Provider } from "@adobe/react-spectrum";
-import { getALMConfig, getModalTheme } from "../../utils/global";
+import { getALMConfig, getModalColorScheme, getModalTheme } from "../../utils/global";
 
 export enum AlertType {
   success = "success",
@@ -23,9 +23,9 @@ const AlertDialog: React.FC<{
   show: boolean;
   message: string;
 }> = ({ type, show, message }) => {
-  const themeData = getALMConfig().themeData;
+  const themeName = getALMConfig().themeData?.name;
   return (
-    <Provider theme={getModalTheme(themeData.name)} colorScheme={"light"}>
+    <Provider theme={getModalTheme(themeName)} colorScheme={getModalColorScheme(themeName)}>
       {show && (
         <div className={styles.alertbackdrop}>
           <div className={`${styles.alert} ${styles.dialog}`}>

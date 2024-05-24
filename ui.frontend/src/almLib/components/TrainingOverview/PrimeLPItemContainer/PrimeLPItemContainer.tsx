@@ -19,13 +19,14 @@ import {
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
   PrimeNote,
+  PrimeSections,
 } from "../../../models";
 import { filterTrainingInstance, getCourseInstanceMapping } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeLPItemContainer.module.css";
-import { getSectionLOsOrder } from "../../../utils/lo-utils";
+import { COURSE } from "../../../utils/constants";
 const PrimeLPItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -96,7 +97,7 @@ const PrimeLPItemContainer: React.FC<{
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const { locale } = useIntl();
+  const { formatMessage, locale } = useIntl();
 
   const trainingInstance = filterTrainingInstance(training);
   const { name, description, overview, richTextOverview } =
@@ -112,48 +113,117 @@ const PrimeLPItemContainer: React.FC<{
     setIsCollapsed(true);
   }, []);
 
-  const getSubLOsOfLP = () => {
-    const sectionSubLOs = getSectionLOsOrder(training);
+  const areAllInstancesOfSectionSelected = (section: PrimeSections) => {
+    const selectedLoObj = Object.keys(selectedLoList);
 
-    return sectionSubLOs[0]?.map(subLo => {
-      // There will only be list of courses inside nested LP
-      if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo.id)) {
-        // If instance is already selected, then not showing under unselected tab in flex lp
-        return;
+    return section.loIds.every(id => {
+      const lo = training.subLOs.find(subLO => subLO.id === id);
+
+      if (lo?.loType === COURSE) {
+        return !trainingInstance.isFlexible || selectedLoObj.includes(lo.id);
+      } else {
+        return (
+          !lo?.instances[0].isFlexible ||
+          lo?.subLOs.every(subLO => selectedLoObj.includes(subLO.id))
+        );
       }
+    });
+  };
+
+  const getSectionHeader = (section: PrimeSections) => {
+    const { name } = getPreferredLocalizedMetadata(section.localizedMetadata, locale);
+
+    const hasContent =
+      name || !section.mandatory || section.mandatoryLOCount !== section.loIds?.length;
+
+    return (
+      <div className={`${hasContent ? styles.sectionHeader : styles.noSection}`}>
+        {name && (
+          <h3 className={styles.sectionName} data-automationid={`${name}-section-name`}>
+            {name}
+          </h3>
+        )}
+        {!section.mandatory && (
+          <span className={styles.sectionOptional} data-automationid={`${name}-section-optional`}>
+            {formatMessage({
+              id: "alm.overview.section.optional",
+              defaultMessage: "Optional",
+            })}
+          </span>
+        )}
+        {section.mandatory && section.mandatoryLOCount !== section.loIds?.length && (
+          <span className={styles.sectionOptional} data-automationid={`${name}-section-options`}>
+            {formatMessage(
+              { id: "alm.overview.section.xOutOfy" },
+              {
+                0: section.mandatoryLOCount,
+                1: section.loIds?.length,
+              }
+            )}
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  const getSubLOsOfLP = () => {
+    return training.sections.map((section, index) => {
+      //Flex LP case - If all LO instances inside section is either selected or completed
+      if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
+        return ``;
+      }
+      const trainingIds = section.loIds;
+      const subLOs = training.subLOs.filter(subLO => trainingIds.indexOf(subLO.id) !== -1);
+      subLOs.sort(
+        (trainingId1, trainingId2) =>
+          trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)
+      );
+
       return (
-        <div key={subLo.id} className={styles.lpListItemContainer}>
-          <PrimeCourseItemContainer
-            training={subLo}
-            launchPlayerHandler={launchPlayerHandler}
-            isPartOfLP={isPartOfLP}
-            isPreviewEnabled={isPreviewEnabled}
-            isFlexLPValidationEnabled={isFlexLPValidationEnabled}
-            updateFileSubmissionUrl={updateFileSubmissionUrl}
-            isParentLOEnrolled={training.enrollment ? true : false}
-            parentLoName={parentLoName}
-            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            setSelectedInstanceInfo={setSelectedInstanceInfo}
-            isParentFlexLP={trainingInstance.isFlexible}
-            notes={notes}
-            updateNote={updateNote}
-            deleteNote={deleteNote}
-            downloadNotes={downloadNotes}
-            sendNotesOnMail={sendNotesOnMail}
-            lastPlayingLoResourceId={lastPlayingLoResourceId}
-            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
-            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-            showUnselectedLOs={showUnselectedLOs}
-            courseInstanceMapping={courseInstanceMapping}
-            showMandatoryLabel={showMandatoryLabel}
-            isTrainingLocked={isTrainingLocked}
-            updatePlayerLoState={updatePlayerLoState}
-            childLpId={training.id}
-            isRootLoCompleted={isRootLoCompleted}
-            setEnrollViaModuleClick={setEnrollViaModuleClick}
-          ></PrimeCourseItemContainer>
-        </div>
+        <section className={styles.trainingContainer} key={index}>
+          {getSectionHeader(section)}
+          {subLOs?.map(subLo => {
+            // There will only be list of courses inside nested LP
+            if (showUnselectedLOs && getCourseInstanceMapping(selectedLoList, subLo.id)) {
+              // If instance is already selected, then not showing under unselected tab in flex lp
+              return ``;
+            }
+            return (
+              <div key={subLo.id} className={styles.lpListItemContainer}>
+                <PrimeCourseItemContainer
+                  training={subLo}
+                  launchPlayerHandler={launchPlayerHandler}
+                  isPartOfLP={isPartOfLP}
+                  isPreviewEnabled={isPreviewEnabled}
+                  isFlexLPValidationEnabled={isFlexLPValidationEnabled}
+                  updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  isParentLOEnrolled={training.enrollment ? true : false}
+                  parentLoName={parentLoName}
+                  setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                  timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                  setSelectedInstanceInfo={setSelectedInstanceInfo}
+                  isParentFlexLP={trainingInstance.isFlexible}
+                  notes={notes}
+                  updateNote={updateNote}
+                  deleteNote={deleteNote}
+                  downloadNotes={downloadNotes}
+                  sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingLoResourceId={lastPlayingLoResourceId}
+                  parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                  parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+                  showUnselectedLOs={showUnselectedLOs}
+                  courseInstanceMapping={courseInstanceMapping}
+                  showMandatoryLabel={showMandatoryLabel}
+                  isTrainingLocked={isTrainingLocked}
+                  updatePlayerLoState={updatePlayerLoState}
+                  childLpId={training.id}
+                  isRootLoCompleted={isRootLoCompleted}
+                  setEnrollViaModuleClick={setEnrollViaModuleClick}
+                />
+              </div>
+            );
+          })}
+        </section>
       );
     });
   };

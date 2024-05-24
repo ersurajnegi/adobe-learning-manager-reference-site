@@ -525,9 +525,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="complete-prerequisite-message"
       >
         {YELLOW_ALERT_ICON()}
-        {isCourse
-          ? GetTranslation("alm.overview.complete.prerequisite.message.course", true)
-          : GetTranslation("alm.overview.complete.prerequisite.message.lp", true)}
+        {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
       </p>
     );
 
@@ -595,6 +593,27 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
+  const getLoTypeOfTrainingWithPrereq = (training: PrimeLearningObject): string => {
+    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+      return training.loType;
+    }
+
+    if (training.loType === CERTIFICATION) {
+      const firstCourse = training.subLOs[0];
+      return getLoTypeOfTrainingWithPrereq(firstCourse); // Return COURSE if certification's first course has prerequisites
+    }
+
+    if (training.loType === LEARNING_PROGRAM) {
+      const firstTrainingId = training.sections[0].loIds[0];
+      const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
+      if (!arePrerequisiteEnforcedAndCompleted(firstTraining!)) {
+        return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+      }
+    }
+
+    return "";
+  };
+
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
       const account = await getALMAccount();
@@ -617,10 +636,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         if (isExternalCertification && !training.subLOs) {
           return;
         }
-        if (!arePrerequisiteEnforcedAndCompleted(training)) {
+        const trainingType = getLoTypeOfTrainingWithPrereq(training);
+        if (trainingType) {
           almAlert(
             true,
-            GetTranslation(`alm.overview.error.unmetPreReqMessage.${training.loType}`, true),
+            GetTranslation(`alm.overview.error.unmetPreReqMessage.${trainingType}`, true),
             AlertType.error
           );
           return;

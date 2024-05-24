@@ -18,6 +18,7 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import Cancel from "@spectrum-icons/workflow/Cancel";
+import { AlertType } from "../../../common/Alert/AlertDialog";
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -88,6 +89,8 @@ import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert
 import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
 
 import { useJobAids } from "../../../hooks/useJobAids";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { downloadFile } from "../../../utils/widgets/utils";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -176,6 +179,7 @@ const PrimeTrainingCardV2: React.FC<{
     updateLearningObject
   );
   const [almConfirmationAlert] = useConfirmationAlert();
+  const [almAlert] = useAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(new Map());
@@ -189,6 +193,7 @@ const PrimeTrainingCardV2: React.FC<{
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
+  const downloadLabel = GetTranslation("alm.text.download");
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
@@ -673,20 +678,30 @@ const PrimeTrainingCardV2: React.FC<{
   const handleJobAidEnroll = async () => {
     if (!isEnrolled) {
       await enroll();
+      almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
     }
   };
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     //If not enrolled, then enroll and open JobAid
-    await handleJobAidEnroll();
-    const resourceLocation = (await fetchJobAidResource(training)) || "";
-    openJobAid(training, resourceLocation);
-    return;
+    try {
+      await handleJobAidEnroll();
+      const resourceLocation = (await fetchJobAidResource(training)) || "";
+      openJobAid(training, resourceLocation);
+      return;
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
   };
   const handleClickForJobAidDownload = async () => {
     //If not enrolled, then enroll and download
-    await handleJobAidEnroll();
-    const downloadJobAid = getWindowObject().open(jobAidDownloadUrl, "_blank");
-    downloadJobAid?.focus();
+    try {
+      await handleJobAidEnroll();
+      if (jobAidDownloadUrl) {
+        downloadFile(jobAidDownloadUrl);
+      }
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
   };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -950,13 +965,14 @@ const PrimeTrainingCardV2: React.FC<{
               </button>
             )}
             {showDownloadButtonForJobAid && (
-              <div
-                title={GetTranslation("alm.text.download")}
+              <a
                 className={styles.downloadJobAid}
+                href="javascript:void(0)"
+                title={downloadLabel}
                 onClick={handleClickForJobAidDownload}
               >
                 {JOBAID_CARD_DOWNLOAD()}
-              </div>
+              </a>
             )}
             {showDontRecommend && (
               <button

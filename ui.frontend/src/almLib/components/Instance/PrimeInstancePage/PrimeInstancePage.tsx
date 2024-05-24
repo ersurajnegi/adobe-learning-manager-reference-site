@@ -17,6 +17,8 @@ import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
 import { PrimeExtension, PrimeLearningObjectResource } from "../../../models/PrimeModels";
 import {
+  containsElement,
+  containsSubstr,
   getALMAccount,
   getALMConfig,
   getALMObject,
@@ -47,6 +49,7 @@ import {
   LIST_VIEW,
   LOCATION,
   TILE_VIEW,
+  TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import { getEnrollment, getLoId, getLoName, getParentPathStack } from "../../../utils/hooks";
 import React from "react";
@@ -110,6 +113,7 @@ const PrimeInstancePage = () => {
     training,
     name,
     cardBgStyle,
+    listThumbnailBgStyle,
     activeInstances,
     selectInstanceHandler,
     getSummary,
@@ -256,12 +260,19 @@ const PrimeInstancePage = () => {
       <div className={styles.breadcrumbParent}>
         {loDetailsArray.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
-          const loId = getLoId(loDetails);
+          let loId = getLoId(loDetails);
+          let loInstanceId = "";
+          const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
+          if (containsSubstr(loId, instanceIdPath)) {
+            const [id, instanceId] = loId.split(instanceIdPath);
+            loId = id;
+            loInstanceId = instanceId;
+          }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
               <a
                 className={styles.breadcrumbLink}
-                onClick={() => almObject.navigateToTrainingOverviewPage(loId)}
+                onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
               >
                 {loName}
@@ -308,7 +319,8 @@ const PrimeInstancePage = () => {
     const skills = training.skills || [];
     const skillList = [] as string[];
     skills.forEach(skill => {
-      skillList.push(skill.skillLevel?.skill.name);
+      if (!containsElement(skillList, skill.skillLevel?.skill.name))
+        skillList.push(skill.skillLevel?.skill.name);
     });
     return skillList.join(", ");
   };
@@ -324,7 +336,7 @@ const PrimeInstancePage = () => {
 
               {/* Hidden in mobile */}
               <div className={styles.courseDetailsContainer}>
-                <div className={styles.card} style={{ ...cardBgStyle }}>
+                <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
                   <div className={styles.band}></div>
                 </div>
                 <div className={styles.courseDetials}>

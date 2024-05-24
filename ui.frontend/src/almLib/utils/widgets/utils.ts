@@ -965,3 +965,15 @@ export function getDonutDimensions(isComplianceLabelEnabled = false) {
           "M 63 2 C 63 36.2417 35.2417 64 1 64 C -33.2417 64 -61 36.2417 -61 2 C -61 -32.2417 -33.2417 -60 1 -60 C 35.2417 -60 63 -32.2417 63 2 Z M -41.6127 2 C -41.6127 25.5343 -22.5343 44.613 1 44.613 C 24.5343 44.613 43.613 25.5343 43.613 2 C 43.613 -21.5343 24.5343 -40.6127 1 -40.6127 C -22.5343 -40.6127 -41.6127 -21.5343 -41.6127 2 Z",
       };
 }
+
+
+export function downloadFile(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.style.display = "none";
+  link.setAttribute("download", "");
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}

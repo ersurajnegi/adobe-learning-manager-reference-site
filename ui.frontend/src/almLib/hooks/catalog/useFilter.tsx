@@ -21,8 +21,6 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
-  setFiltersForCatalogAndMyLearning,
-  getDefaultFiltersState,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -101,17 +99,10 @@ export const useFilter = () => {
       }
     };
 
-    const setupFiltersForCatalogAndMyLearning = async () => {
-      const response = await getALMUser();
-      const account = response?.user.account;
-      let queryParams = getQueryParamsFromUrl();
-      setFiltersForCatalogAndMyLearning(queryParams, account, filtersFromState);
-      getFilters();
-      queryParams = getQueryParamsFromUrl(); // get updated query params
-      const updatedFilters = { ...filtersFromState, ...queryParams };
-      dispatch(updateFiltersOnLoad(updatedFilters));
-    };
-    setupFiltersForCatalogAndMyLearning();
+    getFilters();
+    queryParams = getQueryParamsFromUrl(); // get updated query params
+    const updatedFilters = { ...filtersFromState, ...queryParams };
+    dispatch(updateFiltersOnLoad(updatedFilters));
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

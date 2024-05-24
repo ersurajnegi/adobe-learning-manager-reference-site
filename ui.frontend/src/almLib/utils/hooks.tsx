@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 import { useMemo } from "react";
 import { useAccount } from "../hooks/account/useAccount";
 import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
+import Star from "@spectrum-icons/workflow/Star";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -27,6 +28,7 @@ import { GetTileColor, GetTileImageFromId } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
 import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
+import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -36,7 +38,7 @@ interface CardIconDetials {
   listThumbnailBgStyle: CardBgStyle;
 }
 
-const useCardIcon = (training: PrimeLearningObject) => {
+const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -54,7 +56,13 @@ const useCardIcon = (training: PrimeLearningObject) => {
       color: color,
       bannerUrl: training?.bannerUrl,
       cardBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, false),
-      listThumbnailBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, true),
+      listThumbnailBgStyle: getCardBackgroundStyle(
+        training,
+        cardIconUrl,
+        color,
+        true,
+        backgroundSize
+      ),
     };
   }, [training?.id]);
 
@@ -67,7 +75,8 @@ const getCardBackgroundStyle = (
   training: PrimeLearningObject,
   cardIconUrl: string,
   color: string,
-  isListView?: boolean
+  isListView?: boolean,
+  backgroundSize?: string
 ): CardBgStyle => {
   if (!training) {
     return {};
@@ -83,7 +92,7 @@ const getCardBackgroundStyle = (
         background: `${color} url(
                   ${cardIconUrl}
               ) center center no-repeat`,
-        backgroundSize: isListView ? "40px" : "120px",
+        backgroundSize: isListView ? backgroundSize || "80px" : "120px",
       };
 };
 
@@ -379,6 +388,38 @@ const getConflictingSessions = async (trainingId: string, instanceId: string) =>
   return JsonApiParse(response).sessionConflictList;
 };
 
+const useRatingsTemplate = (
+  styles: {
+    readonly [key: string]: string;
+  },
+  formatMessage: (message: any, messageParams: any) => string,
+  training: PrimeLearningObject
+) => {
+  const { ratingsContainer, starContainer, rating: styleRating } = styles;
+  const rating = training.rating;
+  return useMemo(() => {
+    if (!rating || rating.ratingsCount === 0) {
+      return null;
+    }
+    const { ratingsCount, averageRating: avgRating } = rating;
+    const ratingCountLabel = ratingFormatter(ratingsCount);
+    let messageId = "text.starRatingForUsers";
+    let messageParams: any = { avgRating, ratingsCount: ratingCountLabel };
+    if (ratingsCount === 1) {
+      messageId = "text.starRatingForUser";
+      messageParams = { avgRating };
+    }
+
+    const ratingLabel = formatMessage({ id: messageId }, messageParams);
+
+    return (
+      <div className={`${ratingsContainer} ${starContainer}`} title={ratingLabel}>
+        {<Star />}
+        <span className={`${styleRating}`}>{avgRating}/5</span> ({ratingCountLabel})
+      </div>
+    );
+  }, [formatMessage, styleRating, ratingsContainer, starContainer, rating]);
+};
 export {
   useCardIcon,
   useTrainingSkills,
@@ -408,4 +449,5 @@ export {
   getCourseInstanceMapping,
   checkEnrollmentValidity,
   getConflictingSessions,
+  useRatingsTemplate,
 };

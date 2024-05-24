@@ -9,18 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  ActionButton,
-  DialogTrigger,
-  Provider,
-  lightTheme,
-  AlertDialog,
-} from "@adobe/react-spectrum";
+import { ActionButton, DialogTrigger, Provider, AlertDialog } from "@adobe/react-spectrum";
 import { useEffect, useRef } from "react";
 import styles from "./PrimeAlertDialog.module.css";
+import { getALMConfig, getModalTheme } from "../../../utils/global";
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
+  const themeData = getALMConfig().themeData;
   let classes = "";
   if (props.classes) {
     classes = `${props.classes} ${styles.dialogButton} `;
@@ -53,7 +49,7 @@ const PrimeAlertDialog = (props: any) => {
 
   return (
     props.show && (
-      <Provider theme={lightTheme} colorScheme={"light"}>
+      <Provider theme={getModalTheme(themeData.name)} colorScheme={"light"}>
         <DialogTrigger>
           <ActionButton
             id="showAlert"

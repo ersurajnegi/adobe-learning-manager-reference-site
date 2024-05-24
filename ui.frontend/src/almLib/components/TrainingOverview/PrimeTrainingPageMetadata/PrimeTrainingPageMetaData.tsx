@@ -241,10 +241,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const currentLocation = new URL(window.location.href);
   const loPrice = training.price;
-  const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
-  const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
+  const learnerDesktopApp = getALMConfig().learnerDesktopApp;
+  const isPricingEnabled =
+    loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -371,9 +371,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       return REGISTER_INTEREST;
     } else if (isPricingEnabled) {
       const isMultiItemCart = account.multiItemCartEnabled;
-      if (isEmber && isMultiItemCart) {
+      if (learnerDesktopApp && isMultiItemCart) {
         return ADD_TO_CART_NATIVE_ACTION;
-      } else if (isEmber && !isMultiItemCart) {
+      } else if (learnerDesktopApp && !isMultiItemCart) {
         return BUY_NOW_NATIVE_ACTION;
       }
       return ADD_TO_CART_ACTION;

@@ -417,6 +417,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 aria-label={title}
                 title={title}
                 data-automationid={title}
+                data-skip="skip-target"
+                tabIndex={0}
               >
                 {getSentenceCaseOfString(title)}
               </h1>

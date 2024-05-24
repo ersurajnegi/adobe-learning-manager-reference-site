@@ -23,6 +23,8 @@ import {
   getALMObject,
   getALMUser,
   getWindowObject,
+  isEmptyArrString,
+  isStringArray,
 } from "../../global";
 import { PrimeEvent, Dimensions } from "../common";
 import { interpolateTemplate, getTemplateVariables } from "../utils";
@@ -111,7 +113,13 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
     values.push(userResponse?.user.id!);
 
     // Have to encode the values because the desktopLink_lxpv is encoded
-    values = values.map(v => encodeURIComponent(v));
+    values = values.map(v => {
+      if (!isStringArray(v)) {
+        return encodeURIComponent(v);
+      } else {
+        return isEmptyArrString(v) ? "" : v.replaceAll('"', "");
+      }
+    });
 
     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
 

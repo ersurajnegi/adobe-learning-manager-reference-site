@@ -644,3 +644,11 @@ export function isNotEmptyStr(val: string) {
 export function isEnrolled(training: PrimeLearningObject, loType: string) {
   return training.loType === loType && training.enrollment;
 }
+
+export const isStringArray = (val: string) => {
+  return val[0] === "[" && val[val.length - 1] === "]";
+};
+
+export const isEmptyArrString = (val: string) => {
+  return val === "[]";
+};

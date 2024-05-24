@@ -18,6 +18,7 @@ import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import Star from "@spectrum-icons/workflow/Star";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import Cancel from "@spectrum-icons/workflow/Cancel";
+import { AlertType } from "../../../common/Alert/AlertDialog";
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -71,7 +72,7 @@ import {
   openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
-import { getALMObject, getWidgetConfig } from "../../../utils/global";
+import { getALMObject, getWidgetConfig, getWindowObject } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
@@ -88,6 +89,8 @@ import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert
 import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
 
 import { useJobAids } from "../../../hooks/useJobAids";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { downloadFile } from "../../../utils/widgets/utils";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -176,6 +179,7 @@ const PrimeTrainingCardV2: React.FC<{
     updateLearningObject
   );
   const [almConfirmationAlert] = useConfirmationAlert();
+  const [almAlert] = useAlert();
   const [undoContainerType, setUndoContainerType] = useState("");
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(new Map());
@@ -189,6 +193,7 @@ const PrimeTrainingCardV2: React.FC<{
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
 
   const { formatMessage, locale } = useIntl();
+  const downloadLabel = GetTranslation("alm.text.download");
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
@@ -204,7 +209,7 @@ const PrimeTrainingCardV2: React.FC<{
         const downloadUrl = trainingJobAidResource.downloadUrl;
         const jobAidContentType = trainingJobAidResource.contentType;
         setJobAidDownloadUrl(downloadUrl);
-        return isJobAid && isEnrolled && jobAidContentType !== OTHER && downloadUrl;
+        return isJobAid && jobAidContentType !== OTHER && downloadUrl;
       }
     }
   }, [training]);
@@ -670,11 +675,32 @@ const PrimeTrainingCardV2: React.FC<{
       setLoadingType("");
     }
   };
+  const handleJobAidEnroll = async () => {
+    if (!isEnrolled) {
+      await enroll();
+      almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+    }
+  };
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (training.loType === JOBAID) {
+    //If not enrolled, then enroll and open JobAid
+    try {
+      await handleJobAidEnroll();
       const resourceLocation = (await fetchJobAidResource(training)) || "";
       openJobAid(training, resourceLocation);
       return;
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+  const handleClickForJobAidDownload = async () => {
+    //If not enrolled, then enroll and download
+    try {
+      await handleJobAidEnroll();
+      if (jobAidDownloadUrl) {
+        downloadFile(jobAidDownloadUrl);
+      }
+    } catch (error) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -939,10 +965,13 @@ const PrimeTrainingCardV2: React.FC<{
               </button>
             )}
             {showDownloadButtonForJobAid && (
-              <a href={jobAidDownloadUrl} role="button" download target="_blank">
-                <div title={GetTranslation("alm.text.download")} className={styles.downloadJobAid}>
-                  {JOBAID_CARD_DOWNLOAD()}
-                </div>
+              <a
+                className={styles.downloadJobAid}
+                href="javascript:void(0)"
+                title={downloadLabel}
+                onClick={handleClickForJobAidDownload}
+              >
+                {JOBAID_CARD_DOWNLOAD()}
               </a>
             )}
             {showDontRecommend && (

@@ -83,7 +83,7 @@ const getCardBackgroundStyle = (
   }
   return training.imageUrl
     ? {
-        backgroundImage: `url(${training.imageUrl})`,
+        backgroundImage: `url("${training.imageUrl}")`,
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",

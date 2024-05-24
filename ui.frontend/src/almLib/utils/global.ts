@@ -122,6 +122,7 @@ export interface PrimeConfig {
   homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
   defaultCatalogSort?: string;
+  learnerDesktopApp?: boolean;
 }
 
 export interface HomePageLayoutConfig {

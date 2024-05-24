@@ -645,8 +645,13 @@ export function isEnrolled(training: PrimeLearningObject, loType: string) {
   return training.loType === loType && training.enrollment;
 }
 
-export const isStringArray = (val: string) => {
-  return val[0] === "[" && val[val.length - 1] === "]";
+export const isStringAnArray = (str: string) => {
+  try {
+    var obj = JSON.parse(str);
+    return Array.isArray(obj);
+  } catch (e) {
+    return false;
+  }
 };
 
 export const isEmptyArrString = (val: string) => {

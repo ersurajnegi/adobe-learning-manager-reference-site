@@ -24,7 +24,7 @@ import {
   getALMUser,
   getWindowObject,
   isEmptyArrString,
-  isStringArray,
+  isStringAnArray,
 } from "../../global";
 import { PrimeEvent, Dimensions } from "../common";
 import { interpolateTemplate, getTemplateVariables } from "../utils";
@@ -114,7 +114,7 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
 
     // Have to encode the values because the desktopLink_lxpv is encoded
     values = values.map(v => {
-      if (!isStringArray(v)) {
+      if (!isStringAnArray(v)) {
         return encodeURIComponent(v);
       } else {
         return isEmptyArrString(v) ? "" : v.replaceAll('"', "");

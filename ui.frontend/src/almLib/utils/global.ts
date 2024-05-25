@@ -113,6 +113,7 @@ export interface PrimeConfig {
   themeData: PrimeTheme;
   hideBackButton: boolean;
   hideSearchInput: boolean;
+  hideSearchClearButton: boolean;
   handleShareExternally: boolean;
   handleLinkedInContentExternally: boolean;
   useConfigLocale: boolean;

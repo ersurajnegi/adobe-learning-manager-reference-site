@@ -32,7 +32,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     "7201-3600000": "longDurationSelected=true",
   },
   tagName: "selectedTags",
-  searchText: "searchText",
+  searchText: "searchString",
   skillName: "selectedCategories",
   cities: "selectedCities",
   catalogs: "selectedListableCatalogIds",
@@ -90,10 +90,11 @@ const REACT_PARAMS_MAP = {
     free: "freeSelected",
     paid: "paidSelected",
   },
+  searchString: "searchText",
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
-  "searchText",
+  // 'searchText',
   "snippetType",
   "allGroupsSelected",
   "mode",
@@ -135,6 +136,7 @@ const REACT_DYNAMIC_FILTERS = [
   "levels",
   "announcedGroups",
   "sort",
+  "searchText",
 ];
 
 const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
@@ -147,6 +149,7 @@ const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
   "selectedPrlLevels",
   "selectedGroups",
   "selectedSortOption",
+  "searchString",
 ];
 const EMPTY_STR = "";
 

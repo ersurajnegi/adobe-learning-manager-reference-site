@@ -296,7 +296,7 @@ const PrimeCatalogContainer = (props: any) => {
     </>
   );
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
-  const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
+  const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
   const clearButtonTitle = useMemo(
     () => GetTranslation("alm.community.search.clear.label", true),
     []

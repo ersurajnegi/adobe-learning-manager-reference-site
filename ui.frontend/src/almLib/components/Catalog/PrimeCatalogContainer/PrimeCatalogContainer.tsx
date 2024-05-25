@@ -288,6 +288,7 @@ const PrimeCatalogContainer = (props: any) => {
           className={styles.clearSearch}
           onClick={resetSearch}
           data-automationid="closeSearch"
+          aria-label={clearButtonTitle}
         >
           {CLOSE_SVG()}
         </button>
@@ -295,7 +296,11 @@ const PrimeCatalogContainer = (props: any) => {
     </>
   );
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
-  const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
+  const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
+  const clearButtonTitle = useMemo(
+    () => GetTranslation("alm.community.search.clear.label", true),
+    []
+  );
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>

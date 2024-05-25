@@ -283,7 +283,7 @@ const PrimeCatalogContainer = (props: any) => {
           </>
         )}
       </span>
-      {!almConfig.hideSearchClear && (
+      {!almConfig.hideSearchClearButton && (
         <button
           className={styles.clearSearch}
           onClick={resetSearch}

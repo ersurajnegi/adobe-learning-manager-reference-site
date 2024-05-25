@@ -22,6 +22,7 @@ import {
   getALMUser,
   getQueryParamsFromUrl,
   getWindowObject,
+  isMyLearningPage,
   updateURLParams,
 } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
@@ -69,7 +70,11 @@ export const useSearch = () => {
   );
 
   const resetSearch = useCallback(() => {
-    updateURLParams({ searchText: "", snippetType: "", sort: defaultCatalogSort || "-date" });
+    updateURLParams({
+      searchText: "",
+      snippetType: "",
+      sort: isMyLearningPage() ? "dueDate" : defaultCatalogSort || "-date",
+    });
     dispatch(resetSearchText());
   }, [dispatch]);
 

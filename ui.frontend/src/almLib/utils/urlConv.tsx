@@ -94,7 +94,6 @@ const REACT_PARAMS_MAP = {
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
-  // 'searchText',
   "snippetType",
   "allGroupsSelected",
   "mode",

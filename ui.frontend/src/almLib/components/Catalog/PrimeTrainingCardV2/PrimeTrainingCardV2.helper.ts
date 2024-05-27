@@ -59,7 +59,7 @@ export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
 };
 
 export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
-  return account.enableECommerce && training.price && training.price > 0 ? true : false;
+  return !training.enrollment && account.enableECommerce && training.price && training.price > 0 ? true : false;
 };
 
 export const canStart = (

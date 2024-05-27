@@ -120,6 +120,8 @@ const PrimeInstancePage = () => {
   } = useInstancePage(trainingId);
   // const { updateBookMark } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
+  const showNoActiveInstanceDialog =
+    activeInstances.length === 0 && training.loType === LEARNING_PROGRAM;
 
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
@@ -335,31 +337,35 @@ const PrimeInstancePage = () => {
               <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
 
               {/* Hidden in mobile */}
-              <div className={styles.courseDetailsContainer}>
-                <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
-                  <div className={styles.band}></div>
+              {!showNoActiveInstanceDialog && (
+                <div className={styles.courseDetailsContainer}>
+                  <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
+                    <div className={styles.band}></div>
+                  </div>
+                  <div className={styles.courseDetials}>
+                    <h3 className={styles.title}>{name}</h3>
+                    <p className={styles.type}>
+                      {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
+                    </p>
+                    {training.skills?.length && (
+                      <>
+                        <p
+                          className={styles.skills}
+                        >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
+                        <p className={styles.type}></p>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className={styles.courseDetials}>
-                  <h3 className={styles.title}>{name}</h3>
-                  <p className={styles.type}>
-                    {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
-                  </p>
-                  {training.skills?.length && (
-                    <>
-                      <p
-                        className={styles.skills}
-                      >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
-                      <p className={styles.type}></p>
-                    </>
-                  )}
-                </div>
-              </div>
+              )}
 
               {/* Shown only in Mobile */}
 
               <h2 className={styles.instancePageHeading}>{training.localizedMetadata[0].name}</h2>
 
-              <h2 className={styles.courseInfoHeader}>
+              <h2
+                className={`${styles.courseInfoHeader} ${showNoActiveInstanceDialog ? styles.topPaddingLarge : ""}`}
+              >
                 <div className={styles.courseInfoHeaderBlock}>
                   {GetTranslationsReplaced(
                     headerLabelId(),
@@ -370,24 +376,26 @@ const PrimeInstancePage = () => {
                   )}
                 </div>
               </h2>
-              <div className={styles.viewButtonBox}>
-                <button
-                  className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                  onClick={viewListHandler}
-                  tabIndex={0}
-                  aria-label={GetTranslation("alm.instance.listView", true)}
-                >
-                  <ViewList />
-                </button>
-                <button
-                  className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                  onClick={viewTileHandler}
-                  tabIndex={0}
-                  aria-label={GetTranslation("alm.instance.gridView", true)}
-                >
-                  <ClassicGridView />
-                </button>
-              </div>
+              {!showNoActiveInstanceDialog && (
+                <div className={styles.viewButtonBox}>
+                  <button
+                    className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
+                    onClick={viewListHandler}
+                    tabIndex={0}
+                    aria-label={GetTranslation("alm.instance.listView", true)}
+                  >
+                    <ViewList />
+                  </button>
+                  <button
+                    className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
+                    onClick={viewTileHandler}
+                    tabIndex={0}
+                    aria-label={GetTranslation("alm.instance.gridView", true)}
+                  >
+                    <ClassicGridView />
+                  </button>
+                </div>
+              )}
 
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
@@ -613,7 +621,7 @@ const PrimeInstancePage = () => {
         ) : (
           ""
         )}
-        {isModalOpen && activeInstances.length === 0 && training.loType === LEARNING_PROGRAM && (
+        {showNoActiveInstanceDialog && isModalOpen && (
           <AlmModalDialog
             title={GetTranslation("alm.no.active.instance", true)}
             showCrossButton={true}

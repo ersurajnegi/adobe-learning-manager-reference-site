@@ -606,7 +606,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (training.loType === LEARNING_PROGRAM) {
       const firstTrainingId = training.sections[0].loIds[0];
       const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
-      if (!arePrerequisiteEnforcedAndCompleted(firstTraining!)) {
+      if (!firstTraining) {
+        return "";
+      }
+
+      if (firstTraining.loType === LEARNING_PROGRAM) {
+        return getLoTypeOfTrainingWithPrereq(firstTraining);
+      }
+
+      // For course inside LP
+      if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
         return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
       }
     }
@@ -914,12 +923,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const flexLpEnrollmentConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: "alm.training.flexLp.enrollment.new",
+        defaultMessage: "Proceed with enrollment",
       }),
       flexLPInstanceConfirmationMessage(),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: primaryEnrollment ? "alm.text.update" : "alm.overview.button.enroll",
       }),
       formatMessage({
         id: "alm.overview.cancel",

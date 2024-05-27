@@ -374,7 +374,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </React.Fragment>
           );
         })}
-        {primaryEnrollment || !hasMultipleInstances ? (
+        {(primaryEnrollment && primaryEnrollment.loInstance) || !hasMultipleInstances ? (
           ""
         ) : (
           <a

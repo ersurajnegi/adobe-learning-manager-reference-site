@@ -787,16 +787,27 @@ const PrimeTrainingPageMetaData: React.FC<{
     setFlexLPCoursesList(flexLpCourseListUpdated);
 
     if (instanceSwitchAllowedForParentLO) {
-      await updateOrEnrollFlexLP(training, enrollRequestObj);
+      // Root training enrollment
+      await updateOrEnrollFlexLP(training, enrollRequestObj, trainingInstance.id);
+      if (
+        action === UPDATE_ENROLLMENT_ACTION &&
+        flexLpCourseListUpdated.unenrolledCourses.length === 0
+      ) {
+        almAlert(true, GetTranslation(`alm.text.saveSuccessfulMessage`), AlertType.success);
+      }
     }
 
     updateCourseInstanceMapping(flexLpCourseListUpdated);
   };
 
-  const updateOrEnrollFlexLP = async (training: PrimeLearningObject, requestBody: any) => {
+  const updateOrEnrollFlexLP = async (
+    training: PrimeLearningObject,
+    requestBody: any,
+    trainingInstanceId = ""
+  ) => {
     const payload = {
       id: training.id,
-      instanceId: training.instances[0].id,
+      instanceId: trainingInstanceId || training.instances[0].id,
       allowMultiEnrollment: training.multienrollmentEnabled,
     };
 

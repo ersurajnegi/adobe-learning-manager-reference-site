@@ -162,13 +162,13 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let statusText = "";
   let showCompletionMark = false;
   if (primaryEnrollment?.state) {
-    const { state } = primaryEnrollment;
+    const { state, hasPassed } = primaryEnrollment;
     if (state === STARTED) {
       statusText = formatMessage({
         id: "alm.overview.label.inProgress",
         defaultMessage: "In Progress",
       });
-    } else if (state === COMPLETED) {
+    } else if (state === COMPLETED || hasPassed) {
       showCompletionMark = true;
       statusText = formatMessage({
         id: "alm.overview.label.completed",

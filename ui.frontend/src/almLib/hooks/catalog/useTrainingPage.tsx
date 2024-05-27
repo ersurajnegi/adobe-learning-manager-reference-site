@@ -56,6 +56,7 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
+import { useProfile } from "../profile/useProfile";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -74,6 +75,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
+  const { profileAttributes } = useProfile();
   const csrfToken = getALMConfig().csrfToken;
 
   const [currentState, setCurrentState] = useState({
@@ -400,8 +402,8 @@ export const useTrainingPage = (
     loType: string;
   }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const user = profileAttributes.user;
+      const userId = user.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
         method: "GET",
@@ -432,8 +434,8 @@ export const useTrainingPage = (
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const user = profileAttributes.user;
+      const userId = user.id;
       const loId = trainingId;
       const loInstanceId =
         instanceId || trainingInstance.id || training?.enrollment?.loInstance?.id;

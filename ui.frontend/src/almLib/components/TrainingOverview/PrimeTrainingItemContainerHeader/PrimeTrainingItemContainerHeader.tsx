@@ -87,21 +87,23 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let loFormat = training.loFormat;
   // const isEnrolled = checkIsEnrolled(training.enrollment);
   const isPreviewable = isPreviewEnabled && training.hasPreview && !isParentLOEnrolled;
+  const primaryEnrollment = training.enrollment;
 
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
   const isLocked =
     isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
-  const isDisabled = isLocked && training.enrollment?.state !== COMPLETED;
+  const isDisabled = isLocked && primaryEnrollment?.state !== COMPLETED;
 
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
+  const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
   const handleDisabledLoClick = () => {
     if (training.loType !== COURSE) {
@@ -118,7 +120,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   };
 
   const onClickHandler = (event: any) => {
-    if (isDisabled) {
+    if (isDisabled && event.target.id !== "complete-prerequisite") {
       handleDisabledLoClick();
       return;
     }
@@ -126,7 +128,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
     if (event.target?.tagName !== "A" && !isprerequisiteLO) {
-      if (training.enrollment && launchPlayerHandler !== undefined) {
+      if (primaryEnrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }
     } else {
@@ -138,7 +140,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       pushToParentPathStack(parentDetails);
 
       if (
-        (!training.enrollment ||
+        (!primaryEnrollment ||
+          enrolledWithNoInstance ||
           (training.multienrollmentEnabled && getEnrolledInstancesCount(training) > 1)) &&
         hasMultipleInstances
       ) {
@@ -158,8 +161,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   let statusText = "";
   let showCompletionMark = false;
-  if (training.enrollment?.state) {
-    const { state } = training.enrollment;
+  if (primaryEnrollment?.state) {
+    const { state } = primaryEnrollment;
     if (state === STARTED) {
       statusText = formatMessage({
         id: "alm.overview.label.inProgress",
@@ -204,7 +207,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isPartOfParentLO &&
       isParentLOEnrolled &&
       !isprerequisiteLO &&
-      training.enrollment?.state !== COMPLETED &&
+      primaryEnrollment?.state !== COMPLETED &&
       !arePrerequisiteEnforcedAndCompleted(training)
     );
   };
@@ -332,6 +335,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             role="link"
             onClick={loClickHandler}
             data-automationid={`${name}-prerequisite`}
+            id="complete-prerequisite"
           >
             {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
           </a>

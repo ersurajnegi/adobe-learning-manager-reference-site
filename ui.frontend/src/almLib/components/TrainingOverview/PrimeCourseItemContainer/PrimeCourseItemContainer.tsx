@@ -487,7 +487,7 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
-  const selectedCourses = () => {
+  const getSelectedCourses = () => {
     if (showUnselectedLOs) {
       return courseInstanceMapping;
     }
@@ -506,7 +506,7 @@ const PrimeCourseItemContainer: React.FC<{
 
   return (
     <>
-      {(Object.keys(selectedCourses).indexOf(trainingId) === -1 || !isParentFlexLP) && (
+      {(Object.keys(getSelectedCourses()).indexOf(trainingId) === -1 || !isParentFlexLP) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
             name={name}

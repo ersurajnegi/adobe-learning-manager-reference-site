@@ -401,6 +401,7 @@
   "alm.training.flexLp.courseViewLabel": "This ||LEARNING_PATH|| requires you to select |||INSTANCE||| for individual |||COURSE|||. Scroll down to compare and select ||INSTANCE|| for each ||COURSE||.",
   "alm.training.flexLp.showAllView": "Show All |||COURSE||| (${x})",
   "alm.training.flexLp.unselectedView": "|||COURSE||| with Unselected |||INSTANCE||| (${x})",
+  "alm.training.flexLp.enrollment.new": "Proceed with enrollment",
   "alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage": "You will be enrolled into the selected |||INSTANCE||| of the |||COURSE|||.",
   "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage": "Note that in case you are changing already enrolled ||INSTANCE||, your progress of completed |||MODULE||| will be transferred to the new ||INSTANCE||.",
   "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage": "|||INSTANCE||| for the pending |||COURSE||| can be selected later.",

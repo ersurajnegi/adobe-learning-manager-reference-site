@@ -213,7 +213,9 @@ const PrimeLPItemContainer: React.FC<{
                   parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
-                  showMandatoryLabel={showMandatoryLabel}
+                  showMandatoryLabel={
+                    section.mandatory && section.mandatoryLOCount === section.loIds?.length
+                  }
                   isTrainingLocked={isTrainingLocked}
                   updatePlayerLoState={updatePlayerLoState}
                   childLpId={training.id}

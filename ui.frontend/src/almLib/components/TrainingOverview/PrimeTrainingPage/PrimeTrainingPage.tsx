@@ -857,7 +857,6 @@ const PrimeTrainingPage = (props: any) => {
                     __html:
                       richTextOverview ||
                       overview ||
-                      description ||
                       GetTranslation("alm.no.description.available", true),
                   }}
                   className={`${styles.overview} ql-editor`}

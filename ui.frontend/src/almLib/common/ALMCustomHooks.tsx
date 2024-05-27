@@ -97,7 +97,7 @@ class ALMCustomHooks implements ICustomHooks {
       parsedResponse = JsonApiParse(response);
     }
 
-    if (searchText && parsedResponse.learningObjectList.length > 0) {
+    if (searchText && parsedResponse.learningObjectList?.length > 0) {
       sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
     }
     return {

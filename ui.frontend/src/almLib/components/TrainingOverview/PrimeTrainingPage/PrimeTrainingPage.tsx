@@ -92,7 +92,7 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
-import { splitStringIntoArray } from "../../../utils/catalog";
+import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -269,12 +269,16 @@ const PrimeTrainingPage = (props: any) => {
       const redirectToTrainingPage =
         enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
       const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+      const loType = training.loType;
+      const lpHasNoActiveInstance =
+        loType === LEARNING_PROGRAM && getActiveInstances(training).length === 0;
 
       //Enrollments not coming under LP's instances, fix later
       if (
         !urlContainsInstanceId &&
-        ((training.loType === COURSE && !redirectToTrainingPage) ||
-          (training.loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment))
+        ((loType === COURSE && !redirectToTrainingPage) ||
+          (loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment) ||
+          lpHasNoActiveInstance)
       ) {
         getALMObject().navigateToInstancePage(training.id);
         return;

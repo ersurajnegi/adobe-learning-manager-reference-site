@@ -421,8 +421,6 @@ class ALMCustomHooks implements ICustomHooks {
       defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
         item => item.value !== NOT_ENROLLED
       );
-    } else {
-      skillsList.unshift({ value: "My skills", label: "My Skills", checked: false });
     }
     return {
       ...defaultFiltersState,

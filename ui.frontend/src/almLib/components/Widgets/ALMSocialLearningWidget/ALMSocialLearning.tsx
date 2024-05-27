@@ -30,6 +30,7 @@ import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSoci
 import { useIntl } from "react-intl";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { DELETED } from "../../../utils/constants";
+import { useEffect } from "react";
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -38,6 +39,9 @@ const ALMSocialLearning: React.FC<{
   widget: Widget;
 }> = ({ widget }) => {
   const { posts, showExploreBox, emptyView } = useSocialLearning();
+  useEffect(() => {
+    widget.attributes!.heading = GetTranslation("text.skipToSocial", true);
+  }, []);
 
   const { locale } = useIntl();
   const hideExploreButton = emptyView || showExploreBox;
@@ -104,7 +108,7 @@ const ALMSocialLearning: React.FC<{
         title={GetTranslation("socialFeed", true)}
         className={`${styles.header} ${emptyView ? styles.headerCenter : ""}`}
         style={{ width: `${headerWidth}px` }}
-        role="heading"
+        data-skip-link-target={widget.layoutAttributes?.id}
       >
         {GetTranslation("socialFeed", true)}
       </h2>

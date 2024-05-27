@@ -165,6 +165,7 @@ export interface Attributes {
   seeAllLink?: string;
   headerAriaLabel?: string;
   ignoreStrip?: string[] | string;
+  isStripHidden?: boolean;
 }
 
 export interface Dimensions {
@@ -238,6 +239,8 @@ export enum PrimeEvent {
   FLYOVER_NOTIFICATIONS_CLOSED = "FLYOVER_NOTIFICATIONS_CLOSED",
   ADD_WIDGETS = "ADD_WIDGETS",
   CONFIG_LOADED = "CONFIG_LOADED",
+  WIDGETS_TO_RENDER = "WIDGETS_TO_RENDER",
+  ALM_SKIP_LINKS = "ALM_SKIP_LINKS",
 }
 
 export interface IPrimeLayoutEngine {

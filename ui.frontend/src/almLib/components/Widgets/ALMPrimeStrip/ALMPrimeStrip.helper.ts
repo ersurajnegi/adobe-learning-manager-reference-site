@@ -1,13 +1,14 @@
 import { PrimeAccount, PrimeLearningObject, PrimeRecommendation } from "../../../models";
 import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
-import { getALMConfig } from "../../../utils/global";
+import { GetPrimeEmitEventLinks, getALMConfig } from "../../../utils/global";
 import { GetTranslation } from "../../../utils/translationService";
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
   GetMyLearningPageLink,
+  SendMessageToParent,
 } from "../../../utils/widgets/base/EventHandlingBase";
-import { Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
 import {
   ShuffleArray,
   SpliceArrayIntoChunks,
@@ -211,3 +212,26 @@ export const shuffleResults = <T>(entries: T[]): T[] => {
   }
   return retval;
 };
+
+export const sendSkipLinksEvent = (widgets: Widget[]) => {
+  const skipLinks: { elementId: string; label: string; widgetRef: string }[] = [];
+  widgets.forEach((item: any) => {
+    if (item.widgets && item.widgets.length > 0) {
+      item.widgets.forEach((widget: Widget) => {
+        const { attributes, layoutAttributes } = widget;
+        if (
+          attributes?.heading &&
+          attributes?.isStripHidden !== true &&
+          layoutAttributes?.id
+        ) {
+          skipLinks.push({
+            elementId: layoutAttributes.id,
+            label: attributes.heading,
+            widgetRef: widget.widgetRef
+          });
+        }
+      });
+    }
+  });
+  SendMessageToParent({ type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks }, GetPrimeEmitEventLinks());
+}

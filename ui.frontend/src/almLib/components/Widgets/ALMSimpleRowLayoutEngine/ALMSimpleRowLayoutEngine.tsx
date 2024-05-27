@@ -1,5 +1,5 @@
-import { useCallback } from "react";
-import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import { useCallback, useEffect } from "react";
+import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import React from "react";
 import { ALMPrimeStrip } from "../ALMPrimeStrip";
 import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
@@ -11,6 +11,8 @@ import { ALMSocialLearning } from "../ALMSocialLearningWidget";
 import { ALMLeaderboard } from "../ALMLeaderboard";
 import { ALMCompliance } from "../ALMComplianceWidget";
 import { ALMMasthead } from "../../Masthead";
+import { sendSkipLinksEvent } from "../ALMPrimeStrip/ALMPrimeStrip.helper";
+import { debounce } from "../../../utils/catalog";
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -19,6 +21,16 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   account: PrimeAccount;
   user: PrimeUser;
 }> = ({ config, doRefresh, aoiStripCount, account, user }) => {
+  useEffect(() => {
+    const debouncedSendSkipLinksData = debounce(sendSkipLinksData, 5000);
+    document.addEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
+    //emitting event for the first time to send the skip links data
+    debouncedSendSkipLinksData();
+    return () => {
+      document.removeEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
+    };
+  }, []);
+
   const getComponentTemplate = useCallback(
     (widget: Widget) => {
       switch (widget.type) {
@@ -100,6 +112,10 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     },
     [doRefresh, aoiStripCount, account]
   );
+
+  const sendSkipLinksData = () => {
+    sendSkipLinksEvent(config.widgets);
+  };
 
   return config.widgets.map((widgetRow: any, index: number) => {
     return (

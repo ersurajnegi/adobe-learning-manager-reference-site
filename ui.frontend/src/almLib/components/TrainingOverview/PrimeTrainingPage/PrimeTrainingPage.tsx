@@ -142,6 +142,8 @@ const PrimeTrainingPage = (props: any) => {
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    lastPlayingCourseId,
+    lastPlayingCourseInstanceId,
     waitlistPosition,
     setSelectedInstanceInfo,
     courseInstanceMapping,
@@ -1110,6 +1112,8 @@ const PrimeTrainingPage = (props: any) => {
                 isFlexLPOrContainsFlexLP={isFlexLPOrContainsFlexLP}
                 areAllInstancesSelected={areAllInstancesSelected}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                lastPlayingCourseId={lastPlayingCourseId}
+                lastPlayingCourseInstanceId={lastPlayingCourseInstanceId}
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
                 setCourseInstanceMapping={setCourseInstanceMapping}

@@ -155,6 +155,8 @@ const PrimeTrainingPage = (props: any) => {
     updatePlayerLoState,
     enrollViaModuleClick,
     setEnrollViaModuleClick,
+    isLoRegisteredInterest,
+    registerInterestHandler,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -1116,6 +1118,8 @@ const PrimeTrainingPage = (props: any) => {
                 setCourseInstanceMapping={setCourseInstanceMapping}
                 enrollViaModuleClick={enrollViaModuleClick}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
+                isLoRegisteredInterest={isLoRegisteredInterest}
+                registerInterestHandler={registerInterestHandler}
               />
             </div>
           </div>

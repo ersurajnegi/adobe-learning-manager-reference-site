@@ -29,8 +29,10 @@ import {
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  GET_REQUEST,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
+  RETIRED,
   SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
@@ -53,7 +55,7 @@ import {
 } from "../../utils/hooks";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 
@@ -95,6 +97,7 @@ export const useTrainingPage = (
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+  const [isLoRegisteredInterest, setIsLoRegisteredInterest] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -603,6 +606,32 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
+  useEffect(() => {
+    if (trainingInstance.state === RETIRED) {
+      registerInterestHandler(GET_REQUEST);
+    }
+  }, [trainingInstance]);
+  const registerInterestHandler = useCallback(
+    async (methodReq: IRestAdapterAjaxOptions["method"]) => {
+      try {
+        const response = await RestAdapter.ajax({
+          url: `${baseApiUrl}/learningObjects/${trainingId}/interest`,
+          method: methodReq,
+          headers: headers,
+          params: params,
+        });
+        if (methodReq == GET_REQUEST) {
+          const parsedResponse = JsonApiParse(response);
+          setIsLoRegisteredInterest(parsedResponse.loInterest.interested);
+        } else {
+          setIsLoRegisteredInterest(prevState => !prevState);
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    [dispatch]
+  );
 
   const updateRating = useCallback(
     async (rating: number, loInstanceId: string) => {
@@ -932,6 +961,8 @@ export const useTrainingPage = (
     enrollViaModuleClick,
     setEnrollViaModuleClick,
     getPlayerLoState,
+    registerInterestHandler,
+    isLoRegisteredInterest,
   };
   //date create, published, duration
 };

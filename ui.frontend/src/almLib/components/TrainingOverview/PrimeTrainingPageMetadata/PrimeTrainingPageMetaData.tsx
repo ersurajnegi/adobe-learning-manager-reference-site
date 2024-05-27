@@ -89,6 +89,9 @@ import {
   ALM_FETCH_CART,
   EXTERNAL_STR,
   ERROR_ALREADY_ADDED,
+  UNREGISTER_INTEREST,
+  POST_REQUEST,
+  DELETE_REQUEST,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -192,6 +195,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setCourseInstanceMapping: any;
   enrollViaModuleClick: any;
   setEnrollViaModuleClick: Function;
+  isLoRegisteredInterest: boolean;
+  registerInterestHandler: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -226,6 +231,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setCourseInstanceMapping,
   enrollViaModuleClick,
   setEnrollViaModuleClick,
+  isLoRegisteredInterest,
+  registerInterestHandler,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -264,6 +271,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isEnrolled = checkIsEnrolled(enrollment);
   const [account, setAccount] = useState({} as PrimeAccount);
   const recommendationText = GetTranslation("alm.lo.recommended.for");
+  const registerInterestSuccessfulMessage = GetTranslation(
+    "successMsg.learner.registerInterestSuccessMessage",
+    true
+  );
+  const unRegisterInterestSuccessfulMessage = GetTranslation(
+    "successMsg.learner.unregisterInterestSuccessMessage",
+    true
+  );
 
   useEffect(() => {
     if (enrollViaModuleClick.id) {
@@ -374,8 +389,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         return REVISIT;
       }
       return CONTINUE;
-    } else if (trainingInstance.state === RETIRED) {
+    } else if (trainingInstance.state === RETIRED && !isLoRegisteredInterest) {
       return REGISTER_INTEREST;
+    } else if (trainingInstance.state === RETIRED && isLoRegisteredInterest) {
+      return UNREGISTER_INTEREST;
     } else if (isPricingEnabled) {
       const isMultiItemCart = account.multiItemCartEnabled;
       if (isEmber && isMultiItemCart) {
@@ -388,7 +405,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UPDATE_ENROLLMENT_ACTION;
     }
     return ENROLL_ACTION;
-  }, [enrollment, trainingInstance.state, isPricingEnabled, account]);
+  }, [enrollment, trainingInstance.state, isPricingEnabled, account, isLoRegisteredInterest]);
 
   useEffect(() => {
     const getAndSetOverviewExtension = async () => {
@@ -2287,7 +2304,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-
+  const handleRegisterInterest = (method: string, successMessage: string) => {
+    registerInterestHandler(method);
+    almAlert(true, successMessage, AlertType.success);
+  };
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
@@ -2334,6 +2354,20 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton primary ${styles.commonButton}`}
               data-automationid={REGISTER_INTEREST}
+              onClick={() =>
+                handleRegisterInterest(POST_REQUEST, registerInterestSuccessfulMessage)
+              }
+            >
+              {actionText}
+            </button>
+          )}
+          {action === UNREGISTER_INTEREST && (
+            <button
+              className={`almButton primary ${styles.commonButton}`}
+              data-automationid={UNREGISTER_INTEREST}
+              onClick={() =>
+                handleRegisterInterest(DELETE_REQUEST, unRegisterInterestSuccessfulMessage)
+              }
             >
               {actionText}
             </button>

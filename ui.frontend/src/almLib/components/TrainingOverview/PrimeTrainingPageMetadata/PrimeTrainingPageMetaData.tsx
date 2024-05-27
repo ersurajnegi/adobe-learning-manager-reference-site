@@ -272,11 +272,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [account, setAccount] = useState({} as PrimeAccount);
   const recommendationText = GetTranslation("alm.lo.recommended.for");
   const registerInterestSuccessfulMessage = GetTranslation(
-    "successMsg.learner.registerInterestSuccessMessage",
+    "learner.registerInterestSuccessMessage",
     true
   );
   const unRegisterInterestSuccessfulMessage = GetTranslation(
-    "successMsg.learner.unregisterInterestSuccessMessage",
+    "learner.unregisterInterestSuccessMessage",
     true
   );
 

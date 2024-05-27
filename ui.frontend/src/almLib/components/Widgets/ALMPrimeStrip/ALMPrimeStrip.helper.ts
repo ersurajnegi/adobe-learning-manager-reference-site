@@ -233,6 +233,5 @@ export const sendSkipLinksEvent = (widgets: Widget[]) => {
       });
     }
   });
-  console.log("skipLinks", skipLinks);
   SendMessageToParent({ type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks }, GetPrimeEmitEventLinks());
 }

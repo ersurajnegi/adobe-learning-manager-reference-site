@@ -16,6 +16,7 @@ import {
   canResetLevelsFilter,
   canShowLevelsForProducts,
   canShowLevelsForRoles,
+  searchSkills,
 } from "../../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
 import { canShowPrice } from "../../../utils/price";
@@ -27,6 +28,7 @@ import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
 import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
+import { debounce } from "../../../utils/catalog";
 
 const START = "start";
 const END = "end";
@@ -56,6 +58,7 @@ const PrimeCatalogFilters = (props: any) => {
     catalogAttributes,
     updatePriceRangeFilter,
     account,
+    user,
     resetFilterList,
     areFiltersLoading,
   } = props;
@@ -76,6 +79,25 @@ const PrimeCatalogFilters = (props: any) => {
 
   const onChangeHandler = (data: UpdateFiltersEvent) => {
     updateFilters(data);
+  };
+
+  const searchSkillName = debounce(async (query: string) => {
+    const response = await searchSkills(query);
+    const skillNames = response?.data?.names;
+    const filterData = {
+      skillNames: skillNames || ([] as string[]),
+    };
+    // store.dispatch({
+    //   type: ActionTypes.UPDATE_SKILLS_LIST,
+    //   filterData,
+    //   selectedSkills: state.catalog.filterState.selectedSkills,
+    // });
+    //dispatch
+    return response;
+  });
+
+  const searchAndFilterMap = {
+    skillName: searchSkillName,
   };
 
   const dispatch = useDispatch();
@@ -127,6 +149,19 @@ const PrimeCatalogFilters = (props: any) => {
           <h3 className={styles.typeLabel} data-automationid="filtersText">
             {GetTranslation(filter?.label, true)}
           </h3>
+          {filter.canSearch && (
+            <div style={{ marginBottom: "10px" }}>
+              <SearchField
+                placeholder={GetTranslation("alm.catalog.filter.search.placeholder")}
+                onChange={event =>
+                  searchAndFilterMap[filter.type as keyof typeof searchAndFilterMap](event)
+                }
+                data-automationid={`filterSearchField${filter.type}`}
+                width="240px"
+                height="30px"
+              />
+            </div>
+          )}
 
           <ul className={styles.listContainer}>
             {filter.list?.map((item: any) => (
@@ -141,7 +176,6 @@ const PrimeCatalogFilters = (props: any) => {
                 />
               </li>
             ))}
-            {/* {renderOptions(filter)} */}
           </ul>
         </div>
       </div>
@@ -217,21 +251,21 @@ const PrimeCatalogFilters = (props: any) => {
           {showClearFiltersButton()}
         </div>
         {/* Group filter start */}
-        {renderFilterList(announcedGroups)}
+        {/* {renderFilterList(announcedGroups)} */}
         {/* Group filter ends */}
 
         {/* catalog Filter start */}
-        {renderFilterList(catalogs)}
+        {/* {renderFilterList(catalogs)} */}
         {/* catalog Filter ends */}
 
         {/* products Filter start */}
-        {renderFilterList(products)}
+        {/* {renderFilterList(products)} */}
 
         {canShowLevelsForProducts(account, filterState) && renderFilterList(levels)}
         {/* products Filter ends */}
 
         {/* roles Filter start */}
-        {renderFilterList(roles)}
+        {/* {renderFilterList(roles)} */}
 
         {canShowLevelsForRoles(account, filterState) && renderFilterList(levels)}
         {/* roles Filter ends */}
@@ -253,11 +287,11 @@ const PrimeCatalogFilters = (props: any) => {
         {/* skillName Filter ends */}
 
         {/* skillLevel Filter start */}
-        {renderFilterList(skillLevel)}
+        {/* {renderFilterList(skillLevel)} */}
         {/* skillLevel Filter ends */}
 
         {/* tagName Filter start */}
-        {renderFilterList(tagName, 1)}
+        {/* {renderFilterList(tagName, 1)} */}
         {/* tagName Filter ends */}
 
         {/* learnerState Filter start */}

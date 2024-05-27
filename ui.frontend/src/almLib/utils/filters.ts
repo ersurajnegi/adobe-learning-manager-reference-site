@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PRLCriteria, PrimeAccount } from "../models";
+import { PRLCriteria, PrimeAccount, PrimeUser } from "../models";
 import {
   updateCatalogsFilter,
   updateDurationFilter,
@@ -29,7 +29,9 @@ import {
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { CPENEW, NOT_ENROLLED, PRICE_RANGE } from "./constants";
-import { getQueryParamsFromUrl, updateURLParams } from "./global";
+import { getALMConfig, getQueryParamsFromUrl, updateURLParams } from "./global";
+import { JsonApiParse } from "./jsonAPIAdapter";
+import { QueryParams, RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
@@ -117,6 +119,7 @@ export const filtersDefaultState: FilterState = {
     label: "alm.catalog.filter.skills.label",
     list: [],
     isListDynamic: true,
+    canSearch: true,
   },
   products: {
     type: "products",
@@ -241,6 +244,7 @@ export interface FilterType {
   list?: Array<FilterListObject>;
   isListDynamic?: boolean;
   maxPrice?: number;
+  canSearch?: boolean;
 }
 
 // export interface PriceFilterType {
@@ -416,4 +420,34 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
+};
+
+const SKILL_SEARCH_PAGE_LIMIT = 10;
+export const searchSkills = async (query: string) => {
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const params: QueryParams = {
+    "page[limit]": SKILL_SEARCH_PAGE_LIMIT,
+    autoCompleteMode: true,
+    sort: "relevance",
+    "filter.loTypes": "skill",
+    matchType: "phrase",
+    persistSearchHistory: true,
+    highlightResults: false,
+  };
+  params.query = query;
+  let response: any = await RestAdapter.get({
+    url: `${baseApiUrl}/search`,
+    params: params,
+  });
+  const parsedResponse = JsonApiParse(response);
+  return parsedResponse;
+};
+
+export const getMySkills = async (user: PrimeUser) => {
+  const baseApiUrl = getALMConfig().primeApiURL;
+  let response: any = await RestAdapter.get({
+    url: `${baseApiUrl}users/${user.id}/userSkills?include=skill`,
+  });
+  const parsedResponse = JsonApiParse(response);
+  return parsedResponse;
 };

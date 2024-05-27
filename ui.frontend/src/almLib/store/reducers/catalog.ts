@@ -173,6 +173,10 @@ const skillName: Reducer<string, AnyAction> = (state: string | undefined, action
   }
 };
 
+// const selectedSkills: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
+
+// };
+
 const tagName: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_TAGS_FILTERS:

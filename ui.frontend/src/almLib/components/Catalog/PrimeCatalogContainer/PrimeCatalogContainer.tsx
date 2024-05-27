@@ -175,6 +175,7 @@ const PrimeCatalogContainer = (props: any) => {
           account={account}
           resetFilterList={resetFilterList}
           areFiltersLoading={areFiltersLoading}
+          user={user}
         ></PrimeCatalogFilters>
       </div>
     ) : (

@@ -98,6 +98,7 @@ const ALMCompliance: React.FC<{
 
   useEffect(() => {
     // connected callback
+    widget.attributes!.heading = GetTranslation("text.skipToCompliance");
     document.addEventListener("keydown", keydown);
 
     return () => {
@@ -1071,8 +1072,8 @@ const ALMCompliance: React.FC<{
           className={styles.containerHeader}
           data-automationid="compliance-header"
           aria-labelledby={widgetTitle}
-          role="heading"
           title={widgetTitle}
+          data-skip-link-target={widget.layoutAttributes?.id}
         >
           {widgetTitle}
         </h2>

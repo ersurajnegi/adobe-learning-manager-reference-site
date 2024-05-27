@@ -17,7 +17,7 @@ import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import styles from "./ALMMasthead.module.css";
 import { PrimeMastHeadContentData, PrimeMastHeadData } from "../../models";
-import { getPreferredLocalizedMetadata } from "../../utils/translationService";
+import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
 import { useMasthead } from "../../hooks/widgets/masthead/useMasthead";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { IsAnyUrl, LoadScript } from "../../utils/widgets/utils";
@@ -95,6 +95,7 @@ const ALMMasthead = (props: any) => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
+    widget.attributes!.heading = GetTranslation("text.skipToMastHead");
     getMastHeads();
   }, [mastHeadInitialized]);
 
@@ -618,6 +619,7 @@ const ALMMasthead = (props: any) => {
             role="complementary"
             aria-labelledby="masthead_title"
             aria-describedby="masthead_desc"
+            data-skip-link-target={widget.layoutAttributes?.id}
           >
             <h2 id="masthead_title" className={styles.primeMastheadSrOnly}>
               {mastHeadsArray.length > 1

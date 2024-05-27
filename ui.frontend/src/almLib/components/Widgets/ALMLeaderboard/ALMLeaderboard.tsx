@@ -55,6 +55,7 @@ const ALMLeaderboard = (props: any) => {
   const showExploreButton = !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
 
   useEffect(() => {
+    widget.attributes!.heading = GetTranslation("text.skipToLeaderboard", true);
     computeCompetitorsList();
   }, []);
 
@@ -389,7 +390,7 @@ const ALMLeaderboard = (props: any) => {
           data-automationid="leaderboardHeader"
           title={leaderboardStr}
           className={`${styles.header} `}
-          role="heading"
+          data-skip-link-target={widget.layoutAttributes?.id}
           tabIndex={1}
         >
           {leaderboardStr}

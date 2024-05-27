@@ -33,6 +33,7 @@ governing permissions and limitations under the License.
   transition: all 0.1s ease-in-out;
 }
 .loFormat {
+  max-width: calc(100% - 20px);
   position: absolute;
   transition: all 0.5s ease-in-out;
   top: 8px;
@@ -47,6 +48,9 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   background: var(--prime-color-black);
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .price {
   top: 40px;

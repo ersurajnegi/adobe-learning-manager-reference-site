@@ -1,4 +1,4 @@
-import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION, SORT } from "./constants";
+import { CATALOG_DEFAULT_SORT, MANDATORY_PARAMS, SELECTED_SORT_OPTION, SORT } from "./constants";
 import { containsElement, containsSubstr, getQpFromHash, isNotEmptyStr } from "./global";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
@@ -245,7 +245,10 @@ export function convertToReactParams(params: any) {
       );
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       dataMap[key] = formatString(params[key]);
-    } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
+    } else if (
+      containsElement(LEARNER_DESKTOP_PARAMS, key) ||
+      containsElement(MANDATORY_PARAMS, key)
+    ) {
       dataMap[key] = params[key].toString();
     } else {
       const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];

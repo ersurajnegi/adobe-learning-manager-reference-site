@@ -48,6 +48,7 @@ import {
   PREVIEW,
   PREWORK,
   REJECTED,
+  RETIRED,
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
@@ -409,7 +410,7 @@ const PrimeModuleItem: React.FC<{
       }),
       GetTranslation("alm.module.click.description", true),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: "text.continue",
       }),
       formatMessage({
         id: "alm.overview.cancel",
@@ -876,6 +877,9 @@ const PrimeModuleItem: React.FC<{
           GetTranslation("alm.overview.error.module.no.preview", true),
           AlertType.error
         );
+        return;
+      }
+      if (trainingInstance.state === RETIRED) {
         return;
       }
       if (!training.hasPreview) {

@@ -318,7 +318,7 @@ export const useTrainingPage = (
           return true;
         }
       } catch (error) {
-        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+        throw new Error();
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

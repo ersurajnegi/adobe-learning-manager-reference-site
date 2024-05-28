@@ -914,5 +914,13 @@
   "alm.not.applicable": "NA",
   "alm.jobAid.view.button": "View",
   "alm.lo.effectiveness": "||EFFECTIVENESS|| ({{effectivenessIndex}})",
+  "succMsg.learner.instance.unenroll": "Successfully unenrolled from this ||INSTANCE||",
+  "succMsg.learner.course.unenroll": "Successfully unenrolled from ||COURSE||",
+  "succMsg.learner.cert.unenroll": "Successfully unenrolled from ||CERTIFICATION||",
+  "succMsg.learner.lp.unenroll": "Successfully unenrolled from ||LEARNING_PATH||",
+  "errMsg.learner.cert.unenroll": "Could not unenroll from ||CERTIFICATION||.",
+  "errMsg.learner.course.unenroll": "Could not unenroll from ||COURSE||.",
+  "errMsg.learner.lp.unenroll": "Could not unenroll from ||LEARNING_PATH||.",
+  "errMsg.leaner.instance.unenroll": "Could not unenroll from this ||INSTANCE||",
   "alm.text.saveSuccessfulMessage": "Changes saved successfully."
 }

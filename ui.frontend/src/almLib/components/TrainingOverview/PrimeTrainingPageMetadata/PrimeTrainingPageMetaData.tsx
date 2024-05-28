@@ -590,16 +590,54 @@ const PrimeTrainingPageMetaData: React.FC<{
     return filteredSkills;
   }, [skills]);
 
+  function getUnenrollmentMessageKey(isSuccess: boolean) {
+    let type;
+    if (isCertification) {
+      type = "cert";
+    } else if (isLP) {
+      type = "lp";
+    } else if (hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1) {
+      type = "instance";
+    } else {
+      type = COURSE;
+    }
+    return `${isSuccess ? "succMsg" : "errMsg"}.learner.${type}.unenroll`;
+  }
+
+  function showUnenrollmentMessage(isSuccess: boolean) {
+    const messageKey = getUnenrollmentMessageKey(isSuccess);
+    return almAlert(
+      true,
+      GetTranslation(messageKey, true),
+      isSuccess ? AlertType.success : AlertType.error
+    );
+  }
+
+  function showUnenrollmentSuccessMessage() {
+    return showUnenrollmentMessage(true);
+  }
+
+  function showUnenrollmentErrorMessage() {
+    return showUnenrollmentMessage(false);
+  }
+
   const unEnrollmentClickHandler = async () => {
     try {
       const response = await unEnrollmentHandler({
         enrollmentId: enrollment.id,
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
-      if (hasMultipleInstances && response) {
+      showUnenrollmentSuccessMessage();
+      if (isCourse && hasMultipleInstances && response) {
+        //If course has multiple instances we navigate to instancePage
         viewAllInstanceHandler();
+      } else {
+        // For LP and Cert we go back to catalog page
+        alm.navigateToCatalogPage();
       }
-    } catch (e) {}
+    } catch (e) {
+      showUnenrollmentErrorMessage();
+    }
   };
 
   const instanceUpdateClickHandler = () => {

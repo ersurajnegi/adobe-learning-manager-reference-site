@@ -39,6 +39,7 @@ interface CardIconDetials {
 }
 
 const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
+  const { account } = useAccount();
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -49,10 +50,10 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-    const cardIconUrl = GetTileImageFromId(training.id);
+    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : "";
     const color = GetTileColor(training.id);
     return {
-      cardIconUrl: cardIconUrl,
+      cardIconUrl,
       color: color,
       bannerUrl: training?.bannerUrl,
       cardBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, false),
@@ -64,7 +65,7 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         backgroundSize
       ),
     };
-  }, [training?.id]);
+  }, [training?.id, account]);
 
   return {
     ...cardIconDetials,
@@ -81,16 +82,17 @@ const getCardBackgroundStyle = (
   if (!training) {
     return {};
   }
+  const url = cardIconUrl || "";
   return training.imageUrl
     ? {
-        backgroundImage: `url(${training.imageUrl})`,
+        backgroundImage: `url("${training.imageUrl}")`,
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
       }
     : {
         background: `${color} url(
-                  ${cardIconUrl}
+                  ${url}
               ) center center no-repeat`,
         backgroundSize: isListView ? backgroundSize || "80px" : "120px",
       };

@@ -22,6 +22,10 @@ governing permissions and limitations under the License.
   margin: 20px 0;
   font-weight: normal;
 }
+
+.topPaddingLarge {
+  padding-top: 40px;
+}
 .courseInfoHeader span {
   font-weight: bold;
 }

@@ -179,6 +179,7 @@
   "alm.overview.certification.deadline": "{0} days from enrollment",
   "alm.overview.session.date.header": "Date and time",
   "alm.overview.session.vc.link.header": "||VIRTUAL_CLASSROOM|| link",
+  "alm.adobeConnect.url.disabled": "||VIRTUAL_CLASSROOM|| URL (Link will be activated 15 mins before the session)",
   "alm.overview.session.instructor.header": "Instructor",
   "alm.overview.session.transcript.header": "Session transcript",
   "alm.overview.session.location.header": "Location",
@@ -276,7 +277,7 @@
   "alm.overview.error.unmetPreReqMessage.course": "Cannot skip pre-requisite |||COURSE|||. Please complete all the pre-requisite |||COURSE||| before starting this ||COURSE||",
   "alm.overview.error.module.no.preview": "This content cannot be previewed. Please enroll to the ||COURSE||/||LEARNING_PATH||/||CERTIFICATION||/||JOB_AID|| before playing this content or look for |||MODULE||| that are available for preview.",
   "alm.overview.complete.prerequisite.message.course": "Complete Prerequisites to proceed with this ||COURSE||",
-  "alm.overview.complete.prerequisite.message.lp": "Complete Prerequisites to proceed with this ||LEARNING_PATH||",
+  "alm.overview.complete.prerequisite.message.learningProgram": "Complete Prerequisites to proceed with this ||LEARNING_PATH||",
   "alm.overview.submissionPending.label": "Submission Pending",
   "alm.overview.module.uploadFile": "Upload File",
   "alm.overview.submissionAwaitingApproval.label": "Submission Awaiting Approval",
@@ -406,6 +407,7 @@
   "alm.training.flexLp.courseViewLabel": "This ||LEARNING_PATH|| requires you to select |||INSTANCE||| for individual |||COURSE|||. Scroll down to compare and select ||INSTANCE|| for each ||COURSE||.",
   "alm.training.flexLp.showAllView": "Show All |||COURSE||| (${x})",
   "alm.training.flexLp.unselectedView": "|||COURSE||| with Unselected |||INSTANCE||| (${x})",
+  "alm.training.flexLp.enrollment.new": "Proceed with enrollment",
   "alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage": "You will be enrolled into the selected |||INSTANCE||| of the |||COURSE|||.",
   "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage": "Note that in case you are changing already enrolled ||INSTANCE||, your progress of completed |||MODULE||| will be transferred to the new ||INSTANCE||.",
   "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage": "|||INSTANCE||| for the pending |||COURSE||| can be selected later.",
@@ -919,5 +921,6 @@
   "errMsg.learner.cert.unenroll": "Could not unenroll from ||CERTIFICATION||.",
   "errMsg.learner.course.unenroll": "Could not unenroll from ||COURSE||.",
   "errMsg.learner.lp.unenroll": "Could not unenroll from ||LEARNING_PATH||.",
-  "errMsg.leaner.instance.unenroll": "Could not unenroll from this ||INSTANCE||"
+  "errMsg.leaner.instance.unenroll": "Could not unenroll from this ||INSTANCE||",
+  "alm.text.saveSuccessfulMessage": "Changes saved successfully."
 }

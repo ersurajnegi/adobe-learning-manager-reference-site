@@ -255,10 +255,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const subLOs = training.subLOs;
   const sections = training.sections;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const currentLocation = new URL(window.location.href);
   const loPrice = training.price;
-  const isEmber = currentLocation.searchParams.get("isEmber") ? true : false;
-  const isPricingEnabled = loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || isEmber);
+  const learnerDesktopApp = getALMConfig().learnerDesktopApp;
+  const isPricingEnabled =
+    loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
@@ -392,9 +392,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UNREGISTER_INTEREST;
     } else if (isPricingEnabled) {
       const isMultiItemCart = account.multiItemCartEnabled;
-      if (isEmber && isMultiItemCart) {
+      if (learnerDesktopApp && isMultiItemCart) {
         return ADD_TO_CART_NATIVE_ACTION;
-      } else if (isEmber && !isMultiItemCart) {
+      } else if (learnerDesktopApp && !isMultiItemCart) {
         return BUY_NOW_NATIVE_ACTION;
       }
       return ADD_TO_CART_ACTION;
@@ -546,9 +546,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="complete-prerequisite-message"
       >
         {YELLOW_ALERT_ICON()}
-        {isCourse
-          ? GetTranslation("alm.overview.complete.prerequisite.message.course", true)
-          : GetTranslation("alm.overview.complete.prerequisite.message.lp", true)}
+        {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
       </p>
     );
 
@@ -654,6 +652,36 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
+  const getLoTypeOfTrainingWithPrereq = (training: PrimeLearningObject): string => {
+    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+      return training.loType;
+    }
+
+    if (training.loType === CERTIFICATION) {
+      const firstCourse = training.subLOs[0];
+      return getLoTypeOfTrainingWithPrereq(firstCourse); // Return COURSE if certification's first course has prerequisites
+    }
+
+    if (training.loType === LEARNING_PROGRAM) {
+      const firstTrainingId = training.sections[0].loIds[0];
+      const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
+      if (!firstTraining) {
+        return "";
+      }
+
+      if (firstTraining.loType === LEARNING_PROGRAM) {
+        return getLoTypeOfTrainingWithPrereq(firstTraining);
+      }
+
+      // For course inside LP
+      if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
+        return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+      }
+    }
+
+    return "";
+  };
+
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
       const account = await getALMAccount();
@@ -676,10 +704,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         if (isExternalCertification && !training.subLOs) {
           return;
         }
-        if (!arePrerequisiteEnforcedAndCompleted(training)) {
+        const trainingType = getLoTypeOfTrainingWithPrereq(training);
+        if (trainingType) {
           almAlert(
             true,
-            GetTranslation(`alm.overview.error.unmetPreReqMessage.${training.loType}`, true),
+            GetTranslation(`alm.overview.error.unmetPreReqMessage.${trainingType}`, true),
             AlertType.error
           );
           return;
@@ -810,16 +839,27 @@ const PrimeTrainingPageMetaData: React.FC<{
     setFlexLPCoursesList(flexLpCourseListUpdated);
 
     if (instanceSwitchAllowedForParentLO) {
-      await updateOrEnrollFlexLP(training, enrollRequestObj);
+      // Root training enrollment
+      await updateOrEnrollFlexLP(training, enrollRequestObj, trainingInstance.id);
+      if (
+        action === UPDATE_ENROLLMENT_ACTION &&
+        flexLpCourseListUpdated.unenrolledCourses.length === 0
+      ) {
+        almAlert(true, GetTranslation(`alm.text.saveSuccessfulMessage`), AlertType.success);
+      }
     }
 
     updateCourseInstanceMapping(flexLpCourseListUpdated);
   };
 
-  const updateOrEnrollFlexLP = async (training: PrimeLearningObject, requestBody: any) => {
+  const updateOrEnrollFlexLP = async (
+    training: PrimeLearningObject,
+    requestBody: any,
+    trainingInstanceId = ""
+  ) => {
     const payload = {
       id: training.id,
-      instanceId: training.instances[0].id,
+      instanceId: trainingInstanceId || training.instances[0].id,
       allowMultiEnrollment: training.multienrollmentEnabled,
     };
 
@@ -953,12 +993,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const flexLpEnrollmentConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: "alm.training.flexLp.enrollment.new",
+        defaultMessage: "Proceed with enrollment",
       }),
       flexLPInstanceConfirmationMessage(),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: primaryEnrollment ? "alm.text.update" : "alm.overview.button.enroll",
       }),
       formatMessage({
         id: "alm.overview.cancel",

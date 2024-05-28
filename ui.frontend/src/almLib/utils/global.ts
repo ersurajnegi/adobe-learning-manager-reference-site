@@ -113,6 +113,7 @@ export interface PrimeConfig {
   themeData: PrimeTheme;
   hideBackButton: boolean;
   hideSearchInput: boolean;
+  hideSearchClearButton: boolean;
   handleShareExternally: boolean;
   handleLinkedInContentExternally: boolean;
   useConfigLocale: boolean;
@@ -122,6 +123,7 @@ export interface PrimeConfig {
   homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
   defaultCatalogSort?: string;
+  learnerDesktopApp?: boolean;
 }
 
 export interface HomePageLayoutConfig {
@@ -518,6 +520,11 @@ export function getModalTheme(theme: string) {
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }
 
+export function getModalColorScheme(theme: string) {
+  const darkColorSchemes = [DEFAULT_THEME, VIVID_THEME];
+  return darkColorSchemes.indexOf(theme) > -1 ? "dark" : "light";
+}
+
 export function addHttpsToHref(htmlString: string): string {
   const anchorRegex = /<a\s+(?:[^>]*?\s+)?href=["']([^"']*)["']/gi;
 
@@ -644,3 +651,20 @@ export function isNotEmptyStr(val: string) {
 export function isEnrolled(training: PrimeLearningObject, loType: string) {
   return training.loType === loType && training.enrollment;
 }
+
+export const isStringAnArray = (str: string) => {
+  try {
+    var obj = JSON.parse(str);
+    return Array.isArray(obj);
+  } catch (e) {
+    return false;
+  }
+};
+
+export const isEmptyArrString = (val: string) => {
+  return val === "[]";
+};
+
+export const isMyLearningPage = () => {
+  return containsSubstr(window.location.href, "myLearning=true");
+};

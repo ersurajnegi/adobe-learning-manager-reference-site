@@ -12,11 +12,11 @@ governing permissions and limitations under the License.
 import { ActionButton, DialogTrigger, Provider, AlertDialog } from "@adobe/react-spectrum";
 import { useEffect, useRef } from "react";
 import styles from "./PrimeAlertDialog.module.css";
-import { getALMConfig, getModalTheme } from "../../../utils/global";
+import { getALMConfig, getModalColorScheme, getModalTheme } from "../../../utils/global";
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
-  const themeData = getALMConfig().themeData;
+  const themeName = getALMConfig().themeData?.name;
   let classes = "";
   if (props.classes) {
     classes = `${props.classes} ${styles.dialogButton} `;
@@ -49,7 +49,7 @@ const PrimeAlertDialog = (props: any) => {
 
   return (
     props.show && (
-      <Provider theme={getModalTheme(themeData.name)} colorScheme={"light"}>
+      <Provider theme={getModalTheme(themeName)} colorScheme={getModalColorScheme(themeName)}>
         <DialogTrigger>
           <ActionButton
             id="showAlert"

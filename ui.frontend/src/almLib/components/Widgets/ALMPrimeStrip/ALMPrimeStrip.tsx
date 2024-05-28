@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CARD_HEIGHT,
@@ -162,25 +163,29 @@ const ALMPrimeStrip: React.FC<{
       setState(prevState => {
         return { ...prevState, hideList: true };
       });
+      widget.attributes!.isStripHidden = true;
     }
   }, [firstFetchDone, items.length]);
 
   useEffect(() => {
-    if (!account) return;
-    let headingForStrip: any;
+    if (!account) {
+      return;
+    }
+    let stripMetaInfo: any;
     if (!heading || skillName) {
-      headingForStrip = getHeading(widget, account, searchString, {
+      stripMetaInfo = getHeading(widget, account, searchString, {
         skillName: skillName,
       });
-      if (headingForStrip && widget.attributes!.disableLinks) {
-        headingForStrip.link = undefined;
-        headingForStrip.seeAllLink = undefined;
+      if (stripMetaInfo && widget.attributes!.disableLinks) {
+        stripMetaInfo.link = undefined;
+        stripMetaInfo.seeAllLink = undefined;
       }
     }
     const lastUpdated = new Date();
+    widget.attributes!.heading = stripMetaInfo.name;
     setState(prevState => ({
       ...prevState,
-      heading: headingForStrip,
+      heading: stripMetaInfo,
       lastUpdated: lastUpdated,
     }));
   }, [widget, skillName, account]);
@@ -555,7 +560,7 @@ const ALMPrimeStrip: React.FC<{
             <div className={styles.stripHeaderLeft}>
               <h2>
                 <a
-                  href="javascript:void(0)"
+                  href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
                   id={nameId}
@@ -566,6 +571,7 @@ const ALMPrimeStrip: React.FC<{
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
                   onClick={event => handleLinkClick(event, heading?.link)}
+                  data-skip-link-target={widget.layoutAttributes?.id}
                 />
               </h2>
             </div>

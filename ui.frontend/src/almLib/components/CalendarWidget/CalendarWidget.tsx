@@ -115,6 +115,7 @@ const CalendarWidget = (props: any) => {
 
   useEffect(() => {
     setNoOfCards(widget.layoutAttributes?.cardsToShow || 1);
+    widget.attributes!.heading = GetTranslation("text.skipToCalendar");
   }, [doRefresh]);
 
   useEffect(() => {
@@ -1190,8 +1191,8 @@ const CalendarWidget = (props: any) => {
         <h2
           data-automationid="calendar-header"
           aria-labelledby={calendarStr}
-          role="heading"
           className={styles.header}
+          data-skip-link-target={widget.layoutAttributes?.id}
         >
           {calendarStr}
         </h2>

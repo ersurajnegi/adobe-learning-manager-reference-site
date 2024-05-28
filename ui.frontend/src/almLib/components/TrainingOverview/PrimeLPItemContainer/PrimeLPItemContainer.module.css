@@ -150,3 +150,34 @@ ul > li {
   width: 18px;
   height: 18px;
 }
+
+.trainingContainer {
+  gap: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.noSection {
+  display: none;
+}
+
+.sectionHeader {
+  display: flex;
+  padding: 24px 0 12px 0;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+}
+
+.sectionName {
+  font-size: var(--prime-font-size-14);
+  margin: 0;
+}
+.sectionOptional {
+  background: var(--prime-success-color);
+  border-radius: 42px;
+  color: var(--prime-color-white);
+  font-weight: var(--prime-font-weight-600);
+  font-size: var(--prime-font-size-12);
+  padding: 1px 8px;
+  letter-spacing: 0.4px;
+  margin-left: auto;
+}

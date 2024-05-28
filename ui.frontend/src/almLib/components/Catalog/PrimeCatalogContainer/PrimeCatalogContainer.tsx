@@ -74,7 +74,8 @@ const PrimeCatalogContainer = (props: any) => {
   const [user, setUser] = useState(null as PrimeUser | null);
   const [account, setAccount] = useState(null as PrimeAccount | null);
   const dispatch = useDispatch();
-  const hideSearchInput = getALMConfig().hideSearchInput;
+  const almConfig = getALMConfig();
+  const hideSearchInput = almConfig.hideSearchInput;
 
   const getInitialView = () => {
     return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
@@ -282,13 +283,24 @@ const PrimeCatalogContainer = (props: any) => {
           </>
         )}
       </span>
-      <button className={styles.clearSearch} onClick={resetSearch} data-automationid="closeSearch">
-        {CLOSE_SVG()}
-      </button>
+      {!almConfig.hideSearchClearButton && (
+        <button
+          className={styles.clearSearch}
+          onClick={resetSearch}
+          data-automationid="closeSearch"
+          aria-label={clearButtonTitle}
+        >
+          {CLOSE_SVG()}
+        </button>
+      )}
     </>
   );
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
   const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
+  const clearButtonTitle = useMemo(
+    () => GetTranslation("alm.community.search.clear.label", true),
+    []
+  );
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>

@@ -31,15 +31,13 @@ import {
 import {
   ACTIVITY,
   APPROVED,
-  CERTIFICATION,
   CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
-  COURSE,
+  CONNECTOR,
   ELEARNING,
   FAILED,
-  LEARNING_PROGRAM,
   MOBILE_SCREEN_WIDTH,
   PASSED,
   PENDING,
@@ -48,6 +46,7 @@ import {
   PREVIEW,
   PREWORK,
   REJECTED,
+  RETIRED,
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
@@ -121,6 +120,8 @@ const moduleIconMap = {
   QUIZ: QUIZ_SVG(),
   HTML: HTML_SVG(),
 };
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -409,7 +410,7 @@ const PrimeModuleItem: React.FC<{
       }),
       GetTranslation("alm.module.click.description", true),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: "text.continue",
       }),
       formatMessage({
         id: "alm.overview.cancel",
@@ -878,6 +879,9 @@ const PrimeModuleItem: React.FC<{
         );
         return;
       }
+      if (trainingInstance.state === RETIRED) {
+        return;
+      }
       if (!training.hasPreview) {
         enrollOnModuleClick();
         return;
@@ -1305,10 +1309,22 @@ const getSessionsTemplate = (
     return enrollment ? true : false;
   };
 
+  const canStartVcModule = () => {
+    const start = new Date(resource.dateStart!);
+    const now = new Date();
+    const diff = (start as never) - (now as never);
+    if (diff > FIFTEEN_MINUTES) {
+      return false;
+    }
+    return true;
+  };
+
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
+  const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
+  const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
     <div className={styles.metaDataContainer}>
       <div className={metadataClass} data-automationid={`${moduleName}-date`}>
@@ -1472,13 +1488,15 @@ const getSessionsTemplate = (
                   GetTranslation("alm.overview.vc.prereq.url.disabled", true)
                 ) : (
                   <a
-                    className={styles.link}
+                    className={`${linkDisabled ? styles.linkDisabled : styles.link}`}
                     href={resource.location}
                     target="_blank"
                     rel="noreferrer"
                     data-automationid={`${moduleName}-url`}
                   >
-                    {GetTranslation("alm.overview.vc.url", true)}
+                    {linkDisabled
+                      ? GetTranslation("alm.adobeConnect.url.disabled", true)
+                      : GetTranslation("alm.overview.vc.url", true)}
                   </a>
                 )}
               </div>

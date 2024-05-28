@@ -487,7 +487,7 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
-  const selectedCourses = () => {
+  const getSelectedCourses = () => {
     if (showUnselectedLOs) {
       return courseInstanceMapping;
     }
@@ -499,12 +499,14 @@ const PrimeCourseItemContainer: React.FC<{
     parentHasEnforcedPrerequisites ||
     (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
 
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
   const isTrainingDisabled =
-    isTrainingLocked || (hasEnforcedPrerequisites && training.enrollment?.state !== COMPLETED);
+    isTrainingLocked || (hasEnforcedPrerequisites && parentEnrollmentStatus);
 
   return (
     <>
-      {(Object.keys(selectedCourses).indexOf(trainingId) === -1 || !isParentFlexLP) && (
+      {(Object.keys(getSelectedCourses()).indexOf(trainingId) === -1 || !isParentFlexLP) && (
         <li className={styles.container}>
           <PrimeTrainingItemContainerHeader
             name={name}

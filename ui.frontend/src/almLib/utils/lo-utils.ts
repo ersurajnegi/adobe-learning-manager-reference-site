@@ -1,14 +1,21 @@
-import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
+import {
+  JsonApiResponse,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectResource,
+} from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
   ACTIVE,
   CERTIFICATION,
+  COMPLETION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
+  NONE_UPPERCASE,
   OTHER,
   SNIPPET_TYPES,
 } from "./constants";
@@ -154,4 +161,48 @@ export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
       state === ACTIVE && (enrollmentDeadline ? new Date(enrollmentDeadline) >= new Date() : true)
     );
   });
+};
+
+export const shouldResetAttempt = (
+  training: PrimeLearningObject,
+  loResource: PrimeLearningObjectResource
+) => {
+  if (!training.isMqaEnabled) {
+    return null;
+  }
+
+  if (isRevisitAllowed(loResource)) {
+    const multipleAttempt = loResource?.multipleAttempt;
+    const attemptDuration = multipleAttempt?.attemptDuration || 0;
+    if (attemptDuration > 0) {
+      // if attempt duration is set we can launch an attempt from within the player, hence returning true
+      return true;
+    }
+    return false;
+  }
+  if (isAdminReset(loResource)) {
+    return false;
+  }
+  return true;
+};
+
+export const isRevisitAllowed = (loResource: PrimeLearningObjectResource) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
+
+  if (attemptEndCriteria === NONE_UPPERCASE || attemptEndCriteria === COMPLETION) {
+    return true;
+  }
+  return false;
+};
+
+export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptInfo = loResource?.learnerAttemptInfo;
+
+  const maxAttemptCount = multipleAttempt?.maxAttemptCount;
+  const currentAttemptNum = attemptInfo ? attemptInfo.currentAttemptNumber : null;
+  const isInfiniteAttempts = multipleAttempt?.infiniteAttempts;
+
+  return currentAttemptNum && !isInfiniteAttempts && currentAttemptNum > maxAttemptCount;
 };

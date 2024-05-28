@@ -147,7 +147,7 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { getSectionLOsOrder } from "../../../utils/lo-utils";
+import { getSectionLOsOrder, shouldResetAttempt } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 
@@ -687,35 +687,39 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const getLoTypeOfTrainingWithPrereq = (training: PrimeLearningObject): string => {
+  const doesFirstTrainingHavePrerequisites = (
+    training: PrimeLearningObject
+  ): { hasPrerequisites: boolean; trainingType: string } => {
     if (!arePrerequisiteEnforcedAndCompleted(training)) {
-      return training.loType;
+      return { hasPrerequisites: true, trainingType: training.loType };
     }
 
     if (training.loType === CERTIFICATION) {
       const firstCourse = training.subLOs[0];
-      return getLoTypeOfTrainingWithPrereq(firstCourse); // Return COURSE if certification's first course has prerequisites
+      return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
     }
 
     if (training.loType === LEARNING_PROGRAM) {
       const firstTrainingId = training.sections[0].loIds[0];
       const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
       if (!firstTraining) {
-        return "";
+        return { hasPrerequisites: false, trainingType: "" };
       }
 
       if (firstTraining.loType === LEARNING_PROGRAM) {
-        return getLoTypeOfTrainingWithPrereq(firstTraining);
+        return doesFirstTrainingHavePrerequisites(firstTraining);
       }
 
       // For course inside LP
       if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
-        return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+        return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
       }
     }
 
-    return "";
+    return { hasPrerequisites: false, trainingType: "" };
   };
+
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -739,8 +743,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         if (isExternalCertification && !training.subLOs) {
           return;
         }
-        const trainingType = getLoTypeOfTrainingWithPrereq(training);
-        if (trainingType) {
+
+        if (hasPrerequisites) {
           almAlert(
             true,
             GetTranslation(`alm.overview.error.unmetPreReqMessage.${trainingType}`, true),
@@ -1178,11 +1182,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = true;
-  const infiniteAttempts = lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
-  if (infiniteAttempts || !lastPlayedloResource?.multipleAttemptEnabled) {
-    resetAttemptForFirstModule = false;
-  }
+  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource);
   const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;
@@ -1854,7 +1854,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (isFirstModuleCrOrVc() || !arePrerequisiteEnforcedAndCompleted(training))) ||
+        (isFirstModuleCrOrVc() ||
+          !arePrerequisiteEnforcedAndCompleted(training) ||
+          hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled

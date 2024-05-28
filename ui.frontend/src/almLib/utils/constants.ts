@@ -262,3 +262,5 @@ export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
 export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
 
 export const CONNECTOR = "CONNECTOR";
+export const NONE_UPPERCASE = "NONE";
+export const COMPLETION = "COMPLETION";

@@ -149,6 +149,7 @@ import {
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { getSectionLOsOrder } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
+import { useProfile } from "../../../hooks";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -238,6 +239,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
 
+  const { profileAttributes, updateProfileSettings } = useProfile();
   const [flexLPCoursesList, setFlexLPCoursesList] = useState({
     enrolledCourses: [],
     unenrolledCourses: [],
@@ -278,8 +280,41 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [trainingInstance.state]);
 
   useEffect(() => {
-    if (enrollViaModuleClick.id) {
-      checkConflictingSessions();
+    if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
+      const { user } = profileAttributes;
+      const enrollOnClick = user.enrollOnClick;
+
+      const makeEnrollmentCall = () => {
+        checkConflictingSessions();
+        return;
+      };
+
+      if (enrollOnClick) {
+        makeEnrollmentCall();
+        return;
+      }
+
+      almConfirmationAlert(
+        formatMessage({
+          id: "alm.community.board.confirmationRequired",
+          defaultMessage: "Confirmation Required",
+        }),
+        GetTranslation("alm.module.click.description", true),
+        formatMessage({
+          id: "text.continue",
+        }),
+        formatMessage({
+          id: "alm.overview.cancel",
+        }),
+        async () => {
+          try {
+            makeEnrollmentCall();
+            updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
+          } catch (e) {
+            almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+          }
+        }
+      );
     }
   }, [enrollViaModuleClick]);
 

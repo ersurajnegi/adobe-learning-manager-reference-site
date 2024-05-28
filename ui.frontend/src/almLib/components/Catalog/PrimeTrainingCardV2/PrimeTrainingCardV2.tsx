@@ -78,7 +78,7 @@ import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
 import {
-  clearParentLoDetails,
+  clearBreadcrumbPathDetails,
   getConflictingSessions,
   getEnrolledInstancesCount,
   isEnrolledInAutoInstance,
@@ -721,7 +721,7 @@ const PrimeTrainingCardV2: React.FC<{
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      clearParentLoDetails();
+      clearBreadcrumbPathDetails();
       handleRedirectionForLoggedIn(training, activeInstances);
     }
   };
@@ -752,7 +752,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
 
     const alm = getALMObject();
-    clearParentLoDetails();
+    clearBreadcrumbPathDetails();
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {
       handleRedirectionForNonLoggedIn(training, activeInstances);

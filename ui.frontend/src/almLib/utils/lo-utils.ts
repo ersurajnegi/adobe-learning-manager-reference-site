@@ -2,6 +2,7 @@ import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } fro
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
+  ACTIVE,
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -140,5 +141,17 @@ export const getSectionLOsOrder = (training: PrimeLearningObject) => {
     );
 
     return subLOsInsideLP;
+  });
+};
+
+export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
+  if (training.enrollment) {
+    return true;
+  }
+  return training.instances?.some((instance: PrimeLearningObjectInstance) => {
+    const { enrollmentDeadline, state } = instance;
+    return (
+      state === ACTIVE && (enrollmentDeadline ? new Date(enrollmentDeadline) >= new Date() : true)
+    );
   });
 };

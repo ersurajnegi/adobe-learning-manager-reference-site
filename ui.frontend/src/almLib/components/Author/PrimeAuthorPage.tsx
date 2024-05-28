@@ -37,7 +37,7 @@ import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
 import {
-  isLoPriceEnabled,
+  canShowPrice,
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
@@ -139,7 +139,7 @@ const PrimeAuthorPage = (props: any) => {
                 user={authorDetails}
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
-                showPrice={isLoPriceEnabled(training, account)}
+                showPrice={canShowPrice(training, account)}
                 showRating={showRating(training, account!)}
                 showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showActionButton={true}

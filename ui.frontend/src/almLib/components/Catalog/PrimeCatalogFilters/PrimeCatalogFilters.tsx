@@ -221,7 +221,7 @@ const PrimeCatalogFilters = (props: any) => {
         {/* Group filter ends */}
 
         {/* catalog Filter start */}
-        {renderFilterList(catalogs)}
+        {renderFilterList(catalogs, 2)}
         {/* catalog Filter ends */}
 
         {/* products Filter start */}

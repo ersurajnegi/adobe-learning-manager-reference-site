@@ -112,6 +112,7 @@ const PrimeInstancePage = () => {
     isLoading,
     training,
     name,
+    overview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -126,6 +127,10 @@ const PrimeInstancePage = () => {
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
+
+  const hasCrVcModule =
+    activeInstances[0] &&
+    (activeInstances[0].loResources?.filter(loResource => isClassroomOrVC(loResource))).length > 0;
 
   const showColumn = (columnName: string) => {
     const instances = list!.filter((item: any) => {
@@ -347,6 +352,7 @@ const PrimeInstancePage = () => {
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
+                    {overview && <p className={styles.type}>{overview}</p>}
                     {training.skills?.length && (
                       <>
                         <p
@@ -518,6 +524,7 @@ const PrimeInstancePage = () => {
                               extensionClickHandler={extensionClickHandler}
                               extension={loInstanceExtension}
                               instanceId={item.id}
+                              hasCrVcModule={hasCrVcModule}
                             />
                           ))}
                         </ul>
@@ -576,6 +583,7 @@ const PrimeInstancePage = () => {
                             extensionClickHandler={extensionClickHandler}
                             extension={loInstanceExtension}
                             instanceId={item.id}
+                            hasCrVcModule={hasCrVcModule}
                           />
                         ) : (
                           <PrimeInstanceCard

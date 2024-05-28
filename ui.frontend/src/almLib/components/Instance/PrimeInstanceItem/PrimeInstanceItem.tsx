@@ -53,6 +53,7 @@ const PrimeInstanceItem = (props: any) => {
     extension,
     extensionClickHandler,
     instanceId,
+    hasCrVcModule,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -110,6 +111,15 @@ const PrimeInstanceItem = (props: any) => {
         </span>
       )}
     </>
+  ) : hasCrVcModule ? (
+    <>
+      &nbsp; &#124; &nbsp;
+      <span className={styles.seatAvailable}>
+        {formatMessage({
+          id: `alm.overviewseatsAvailableMsg`,
+        })}
+      </span>
+    </>
   ) : (
     ""
   );
@@ -130,7 +140,7 @@ const PrimeInstanceItem = (props: any) => {
         {getInstanceName()}
         <p className={styles.instanceLoFormat}>
           {fomatLabel}
-          {seatsAvailableText}
+          {(!enrollment || enrollment?.state === WAITING) && seatsAvailableText}
         </p>
 
         {/* Instructors List */}

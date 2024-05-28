@@ -12,13 +12,13 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .instanceNameWrapper {
-  width: 100%;
+  width: 200%;
 }
 .dateWrapper {
-  width: 100%;
+  width: 130%;
 }
 .completionDateWrapper {
-  width: 100%;
+  width: 130%;
 }
 .priceWrapper {
   width: 15%;

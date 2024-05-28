@@ -68,7 +68,7 @@ import {
   hasSingleActiveInstance,
   isExtensionAllowed,
   isLinkedinLO,
-  isLoPriceEnabled,
+  canShowPrice,
   openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
@@ -574,7 +574,7 @@ const PrimeTrainingCardV2: React.FC<{
     if (
       !hasSingleInstance ||
       (hasSingleInstance && getActiveInstance(training)?.isFlexible) ||
-      isLoPriceEnabled(training, account)
+      canShowPrice(training, account)
     ) {
       return false;
     }

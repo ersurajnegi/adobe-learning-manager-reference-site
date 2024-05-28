@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useIntl } from "react-intl";
 import {
   PrimeAccount,
@@ -17,41 +17,25 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
 } from "../../../models/PrimeModels";
-import { CARD_VIEW, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { JOBAID, LIST_VIEW } from "../../../utils/constants";
 
 import { PrimeTrainingList } from "../PrimeTrainingList";
-import ViewList from "@spectrum-icons/workflow/ViewList";
-import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import {
-  getALMObject,
-  getQueryParamsFromUrl,
-  setTrainingsLayout,
-  updateURLParams,
-  navigateToLo,
-} from "../../../utils/global";
-import PrimeTrainingCard from "../PrimeTrainingCard/PrimeTrainingCard";
+import { navigateToLo } from "../../../utils/global";
 import {
   showAuthorInfo,
   showEffectivenessIndex,
   showRating,
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
-import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
-import { enrollTraining, getTraining } from "../../../utils/lo-utils";
-import { useCatalog, useLoadMore } from "../../../hooks";
+import { useLoadMore } from "../../../hooks";
 import {
-  isLoPriceEnabled,
+  canShowPrice,
   launchPlayerHandler,
   openJobAid,
 } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { SendLinkEvent } from "../../../utils/widgets/base/EventHandlingBase";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { GetTranslation } from "../../../utils/translationService";
 import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
-import { FilterState, UpdateFiltersEvent } from "../../../utils/filters";
-import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useFeedback } from "../../../hooks/feedback";
 
@@ -157,7 +141,7 @@ const PrimeTrainingsContainer: React.FC<{
                 updateLearningObject={updateLearningObject}
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={handleLoNameClick}
-                showPrice={isLoPriceEnabled(training, account)}
+                showPrice={canShowPrice(training, account)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
               ></PrimeTrainingCardV2>
             </div>

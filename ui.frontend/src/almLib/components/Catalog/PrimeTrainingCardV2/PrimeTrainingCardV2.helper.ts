@@ -58,7 +58,7 @@ export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
   );
 };
 
-export const isLoPriceEnabled = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
+export const canShowPrice = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
   return !training.enrollment && account.enableECommerce && training.price && training.price > 0 ? true : false;
 };
 
@@ -69,7 +69,7 @@ export const canStart = (
 ): boolean => {
   if (
     training.isMqaEnabled ||
-    (!training.enrollment && isLoPriceEnabled(training, account)) ||
+    (!training.enrollment && canShowPrice(training, account)) ||
     (isLinkedinLO(training) && getWidgetConfig()?.isLoadedInsideApp) ||
     (enrollExtensionPresent && !training.enrollment)
   ) {
@@ -122,7 +122,7 @@ export const hideEnrollIcon = (
   account: PrimeAccount
 ): boolean => {
   return (
-    Boolean(training.enrollment) || isLoPriceEnabled(training, account) || enrollExtensionPresent
+    Boolean(training.enrollment) || canShowPrice(training, account) || enrollExtensionPresent
   );
 };
 

@@ -273,18 +273,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const recommendationText = useMemo(() => {
     return GetTranslation("alm.lo.recommended.for");
   }, []);
-  const registerInterestSuccessfulMessage = useMemo(() => {
-    return GetTranslation("learner.registerInterestSuccessMessage", true);
-  }, []);
-  const unRegisterInterestSuccessfulMessage = useMemo(() => {
-    return GetTranslation("learner.unregisterInterestSuccessMessage", true);
-  }, []);
-  const registerInterestErrorMessage = useMemo(() => {
-    return GetTranslation("learner.registerInterestErrorMessage", true);
-  }, []);
-  const unregisterInterestErrorMessage = useMemo(() => {
-    return GetTranslation("learner.unregisterInterestErrorMessage", true);
-  }, []);
   const isInstanceRetired = useMemo(() => {
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
@@ -2374,8 +2362,8 @@ const PrimeTrainingPageMetaData: React.FC<{
               onClick={() =>
                 handleRegisterInterest(
                   POST_REQUEST,
-                  registerInterestSuccessfulMessage,
-                  registerInterestErrorMessage
+                  GetTranslation("learner.registerInterestSuccessMessage", true),
+                  GetTranslation("learner.registerInterestErrorMessage", true)
                 )
               }
             >
@@ -2389,8 +2377,8 @@ const PrimeTrainingPageMetaData: React.FC<{
               onClick={() =>
                 handleRegisterInterest(
                   DELETE_REQUEST,
-                  unRegisterInterestSuccessfulMessage,
-                  unregisterInterestErrorMessage
+                  GetTranslation("learner.unregisterInterestSuccessMessage", true),
+                  GetTranslation("learner.unregisterInterestErrorMessage", true)
                 )
               }
             >

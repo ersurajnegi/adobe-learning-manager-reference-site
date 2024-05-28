@@ -97,7 +97,7 @@ export const useTrainingPage = (
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
-  const [isLoRegisteredInterest, setIsLoRegisteredInterest] = useState(false);
+  const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -610,24 +610,24 @@ export const useTrainingPage = (
     if (trainingInstance.state === RETIRED) {
       registerInterestHandler(GET_REQUEST);
     }
-  }, [trainingInstance]);
+  }, [trainingInstance.state]);
   const registerInterestHandler = useCallback(
     async (methodReq: IRestAdapterAjaxOptions["method"]) => {
       try {
         const response = await RestAdapter.ajax({
           url: `${baseApiUrl}/learningObjects/${trainingId}/interest`,
           method: methodReq,
-          headers: headers,
+          headers,
           params: params,
         });
         if (methodReq == GET_REQUEST) {
           const parsedResponse = JsonApiParse(response);
-          setIsLoRegisteredInterest(parsedResponse.loInterest.interested);
+          setIsRegisterInterestEnabled(parsedResponse.loInterest.interested);
         } else {
-          setIsLoRegisteredInterest(prevState => !prevState);
+          setIsRegisterInterestEnabled(prevState => !prevState);
         }
       } catch (e) {
-        console.log(e);
+        throw new Error();
       }
     },
     [dispatch]
@@ -962,7 +962,7 @@ export const useTrainingPage = (
     setEnrollViaModuleClick,
     getPlayerLoState,
     registerInterestHandler,
-    isLoRegisteredInterest,
+    isRegisterInterestEnabled,
   };
   //date create, published, duration
 };

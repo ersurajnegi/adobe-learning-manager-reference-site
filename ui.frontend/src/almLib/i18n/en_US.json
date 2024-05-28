@@ -128,6 +128,8 @@
   "alm.overview.button.unregisterInterest": "Unregister Interest",
   "learner.registerInterestSuccessMessage": "Your interest for the ||COURSE|| has been registered successfully",
   "learner.unregisterInterestSuccessMessage": "Your interest for the ||COURSE|| has been unregistered successfully",
+  "learner.registerInterestErrorMessage": "There was an error while registering. Please try again",
+  "learner.unregisterInterestErrorMessage": "There was an error while unregistering. Please try again",
   "alm.overview.button.updateEnrollment": "Update Enrollment",
   "alm.overview.button.enroll": "Enroll",
   "alm.overview.button.pendingApproval": "Pending",

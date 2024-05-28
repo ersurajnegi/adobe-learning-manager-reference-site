@@ -188,6 +188,12 @@ a.details {
   text-decoration: none;
 }
 
+.linkDisabled {
+  pointer-events: none;
+  text-decoration: none;
+  color: var(--prime-color-neutral-2);
+}
+
 .previewable svg {
   fill: var(--prime-color-link);
   width: 18px;
@@ -447,6 +453,8 @@ a.details {
   border-color: transparent;
   position: relative;
   opacity: 50%;
+  display: flex;
+  align-items: center;
 }
 
 .attemptDescriptionContainer {

@@ -547,6 +547,7 @@ export interface PrimeLearningObjectResource {
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
+  vcHostingSystem: string;
 }
 
 export interface PrimeSessionRecordingInfo {

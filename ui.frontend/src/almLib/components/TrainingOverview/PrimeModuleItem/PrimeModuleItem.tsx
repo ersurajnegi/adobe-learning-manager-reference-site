@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { useProfile } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -50,7 +49,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMObject, getALMUser } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   checkIfLinkedInLearningCourse,
@@ -169,10 +168,8 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
-  const { profileAttributes } = useProfile();
 
   const [almAlert] = useAlert();
-  const [almConfirmationAlert] = useConfirmationAlert();
   const { account } = useAccount();
   const [showDialog, setShowDialog] = useState(false);
 
@@ -184,7 +181,6 @@ const PrimeModuleItem: React.FC<{
   const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
-  const { updateProfileSettings } = useProfile();
 
   const isModuleLocked = !canPlay && !isPreworkModule;
 
@@ -380,50 +376,16 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = async () => {
-    const { user } = profileAttributes;
-    const enrollOnClick = user.enrollOnClick;
+  const enrollOnModuleClick = () => {
+    const isMultienrolled = getEnrolledInstancesCount(training) > 1;
 
-    const setModuleData = () => {
-      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-
-      setEnrollViaModuleClick({
-        id: training.id,
-        moduleId: loResource.id,
-        instanceId: trainingInstance.id,
-        isMultienrolled: isMultienrolled,
-      });
-
-      updatePlayerState();
-      return;
-    };
-
-    if (enrollOnClick) {
-      setModuleData();
-      return;
-    }
-
-    almConfirmationAlert(
-      formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
-      }),
-      GetTranslation("alm.module.click.description", true),
-      formatMessage({
-        id: "text.continue",
-      }),
-      formatMessage({
-        id: "alm.overview.cancel",
-      }),
-      async () => {
-        try {
-          setModuleData();
-          await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
-        } catch (e) {
-          almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        }
-      }
-    );
+    setEnrollViaModuleClick({
+      id: training.id,
+      moduleId: loResource.id,
+      instanceId: trainingInstance.id,
+      isMultienrolled: isMultienrolled,
+    });
+    updatePlayerState();
   };
 
   const itemClickHandler = (event: any, reattemptButtonClicked = false) => {

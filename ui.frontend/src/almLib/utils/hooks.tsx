@@ -266,34 +266,37 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   );
 };
 
-const getParentPathStack = () => {
-  let parentPathString = getALMObject().storage.getItem("parentPath") || "";
-  if (!parentPathString) {
-    return [];
-  }
-  return JSON.parse(parentPathString);
+const getBreadcrumbPath = () => {
+  let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
+
+  return breadcrumbPathString
+    ? JSON.parse(breadcrumbPathString)
+    : { parentPath: [], currentPath: "" };
 };
 
-const pushToParentPathStack = (path: string) => {
-  let parentPathStack = getParentPathStack();
-  parentPathStack.push(path);
-  getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+const pushToBreadcrumbPath = (path: string, currentTraining: string) => {
+  let breadcrumbPath = getBreadcrumbPath();
+  breadcrumbPath.parentPath.push(path);
+  breadcrumbPath.currentPath = currentTraining;
+
+  getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
 };
 
-const popFromParentPathStack = (loId: string) => {
-  let parentPathStack = getParentPathStack();
+const popFromBreadcrumbPath = (loId: string) => {
+  const breadcrumbPath = getBreadcrumbPath();
 
-  while (parentPathStack.length > 0) {
-    let item = parentPathStack.pop();
+  while (breadcrumbPath.parentPath.length > 0) {
+    let item = breadcrumbPath.parentPath.pop();
+    breadcrumbPath.currentPath = item;
     if (item.startsWith(loId)) {
-      getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
       return;
     }
   }
 };
 
-const clearParentLoDetails = () => {
-  getALMObject().storage.removeItem("parentPath");
+const clearBreadcrumbPathDetails = () => {
+  getALMObject().storage.removeItem("breadcrumbPath");
 };
 
 const getTrainingUrl = (url: string) => {
@@ -439,10 +442,10 @@ export {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
-  getParentPathStack,
-  pushToParentPathStack,
-  popFromParentPathStack,
-  clearParentLoDetails,
+  getBreadcrumbPath,
+  pushToBreadcrumbPath,
+  popFromBreadcrumbPath,
+  clearBreadcrumbPathDetails,
   getTrainingUrl,
   getLocalizedData,
   getDuration,

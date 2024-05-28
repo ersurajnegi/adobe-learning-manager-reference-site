@@ -24,7 +24,7 @@ import {
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
-import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
+import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
 import {
   CERTIFICATION,
   COURSE,
@@ -45,9 +45,11 @@ import {
   getPageAttributes,
 } from "../../utils/global";
 import {
+  clearBreadcrumbPathDetails,
   filterTrainingInstance,
   getLocale,
-  popFromParentPathStack,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -905,7 +907,15 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.id) {
       const id = training?.id || trainingId;
-      popFromParentPathStack(id);
+      popFromBreadcrumbPath(id);
+
+      // Clearing the breadcrumb path details if the current path is not the same as the training id
+      // Case - when other course url is copied and pasted
+      const { currentPath } = getBreadcrumbPath();
+      const currentPathId = splitStringIntoArray(currentPath, "::")[0];
+      if (currentPathId && currentPathId !== trainingId) {
+        clearBreadcrumbPathDetails();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);

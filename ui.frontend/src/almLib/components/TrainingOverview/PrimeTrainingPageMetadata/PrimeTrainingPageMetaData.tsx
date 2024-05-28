@@ -89,6 +89,9 @@ import {
   ALM_FETCH_CART,
   EXTERNAL_STR,
   ERROR_ALREADY_ADDED,
+  UNREGISTER_INTEREST,
+  POST_REQUEST,
+  DELETE_REQUEST,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -192,6 +195,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setCourseInstanceMapping: any;
   enrollViaModuleClick: any;
   setEnrollViaModuleClick: Function;
+  isRegisterInterestEnabled: boolean;
+  registerInterestHandler: Function;
 }> = ({
   trainingInstance,
   skills,
@@ -226,6 +231,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setCourseInstanceMapping,
   enrollViaModuleClick,
   setEnrollViaModuleClick,
+  isRegisterInterestEnabled,
+  registerInterestHandler,
 }) => {
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -263,7 +270,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const trainingProgressPercent = enrollment && enrollment.progressPercent;
   const isEnrolled = checkIsEnrolled(enrollment);
   const [account, setAccount] = useState({} as PrimeAccount);
-  const recommendationText = GetTranslation("alm.lo.recommended.for");
+  const recommendationText = useMemo(() => {
+    return GetTranslation("alm.lo.recommended.for");
+  }, []);
+  const isInstanceRetired = useMemo(() => {
+    return trainingInstance.state === RETIRED;
+  }, [trainingInstance.state]);
 
   useEffect(() => {
     if (enrollViaModuleClick.id) {
@@ -374,8 +386,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         return REVISIT;
       }
       return CONTINUE;
-    } else if (trainingInstance.state === RETIRED) {
+    } else if (isInstanceRetired && !isRegisterInterestEnabled) {
       return REGISTER_INTEREST;
+    } else if (isInstanceRetired && isRegisterInterestEnabled) {
+      return UNREGISTER_INTEREST;
     } else if (isPricingEnabled) {
       const isMultiItemCart = account.multiItemCartEnabled;
       if (learnerDesktopApp && isMultiItemCart) {
@@ -388,7 +402,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UPDATE_ENROLLMENT_ACTION;
     }
     return ENROLL_ACTION;
-  }, [enrollment, trainingInstance.state, isPricingEnabled, account]);
+  }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
 
   useEffect(() => {
     const getAndSetOverviewExtension = async () => {
@@ -1716,7 +1730,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (hasSingleActiveInstance(training)) {
       if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
         return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
-      } else if (trainingInstance.state === RETIRED) {
+      } else if (isInstanceRetired) {
         return GetTranslation("alm.overview.manager.approval.pending.singleInstance", true);
       } else {
         return "alm.overview.manager.approval.pending";
@@ -1726,7 +1740,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance",
         true
       );
-    } else if (trainingInstance.state === RETIRED) {
+    } else if (isInstanceRetired) {
       return GetTranslation("alm.overview.manager.approval.pending.instance.retired", true);
     } else {
       return "alm.overview.manager.approval.pending";
@@ -2327,7 +2341,18 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-
+  const handleRegisterInterest = async (
+    method: string,
+    successMessage: string,
+    errorMessage: string
+  ) => {
+    try {
+      await registerInterestHandler(method);
+      almAlert(true, successMessage, AlertType.success);
+    } catch (error) {
+      almAlert(true, errorMessage, AlertType.error);
+    }
+  };
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
@@ -2374,6 +2399,28 @@ const PrimeTrainingPageMetaData: React.FC<{
             <button
               className={`almButton primary ${styles.commonButton}`}
               data-automationid={REGISTER_INTEREST}
+              onClick={() =>
+                handleRegisterInterest(
+                  POST_REQUEST,
+                  GetTranslation("learner.registerInterestSuccessMessage", true),
+                  GetTranslation("learner.registerInterestErrorMessage", true)
+                )
+              }
+            >
+              {actionText}
+            </button>
+          )}
+          {action === UNREGISTER_INTEREST && (
+            <button
+              className={`almButton primary ${styles.commonButton}`}
+              data-automationid={UNREGISTER_INTEREST}
+              onClick={() =>
+                handleRegisterInterest(
+                  DELETE_REQUEST,
+                  GetTranslation("learner.unregisterInterestSuccessMessage", true),
+                  GetTranslation("learner.unregisterInterestErrorMessage", true)
+                )
+              }
             >
               {actionText}
             </button>

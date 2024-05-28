@@ -12,8 +12,11 @@ export const STARTED = "STARTED";
 export const START = "start";
 export const REVISIT = "revisit";
 export const REGISTER_INTEREST = "registerInterest";
-
+export const UNREGISTER_INTEREST = "unregisterInterest";
 export const SELF_ENROLL = "Self Enroll";
+export const GET_REQUEST = "GET";
+export const POST_REQUEST = "POST";
+export const DELETE_REQUEST = "DELETE";
 
 export const COURSE = "course";
 export const CERTIFICATION = "certification";

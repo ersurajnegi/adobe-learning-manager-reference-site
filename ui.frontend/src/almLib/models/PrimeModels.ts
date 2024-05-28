@@ -1265,6 +1265,7 @@ export interface JsonApiResponse {
   leaderBoardUserList: PrimeUser[];
   leaderBoardUser: PrimeUser;
   gamificationSettingsList: PrimeGamificationSettings[];
+  loInterest: PrimeUserRegisterInterest;
 }
 
 export interface JsonApiResponseLinks {
@@ -1336,4 +1337,10 @@ export interface PrimeGamificationSettings {
   name: string;
   points: number;
   type: string;
+}
+
+export interface PrimeUserRegisterInterest {
+  interested: boolean;
+  learningObject: PrimeLearningObject;
+  userId: string;
 }

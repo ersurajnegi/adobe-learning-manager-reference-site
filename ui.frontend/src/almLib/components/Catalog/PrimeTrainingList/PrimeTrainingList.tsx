@@ -15,8 +15,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useCallback, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import Asterisk from "@spectrum-icons/workflow/Asterisk";
-import Star from "@spectrum-icons/workflow/Star";
+
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -395,41 +394,26 @@ const PrimeTrainingList: React.FC<{
     const downloadLabel = GetTranslation("alm.text.download");
     const addRemoveLinkHtml = enrollment ? (
       <div className={styles.dueDateContainer}>
-        <span className={styles.icon}>{REMOVE_ICON()}</span>
-        <a
-          className={styles.addRemoveLink}
-          href="javascript:void(0)"
-          title={removeLabel}
-          onClick={unenroll}
-        >
-          {removeLabel}
-        </a>
+        <button className={styles.iconActionButton} onClick={unenroll}>
+          {REMOVE_ICON()}
+          <span className={styles.iconActionButtonLabel}>{removeLabel}</span>
+        </button>
       </div>
     ) : (
       <div className={styles.dueDateContainer}>
-        <span className={styles.icon}>{ADD_ICON()}</span>
-        <a
-          className={styles.addRemoveLink}
-          href="javascript:void(0)"
-          title={addLabel}
-          onClick={addToMyListClickHandler}
-        >
-          {addLabel}
-        </a>
+        <button className={styles.iconActionButton} onClick={addToMyListClickHandler}>
+          {ADD_ICON()}
+          <span className={styles.iconActionButtonLabel}>{addLabel}</span>
+        </button>
       </div>
     );
 
     const downlodLinkHtml = showDownloadButtonForJobAid ? (
       <div className={`${styles.progressContainer} ${styles.block}`}>
-        <span className={styles.icon}>{DOWNLOAD_ICON_WITHOUT_CIRCLE()}</span>
-        <a
-          className={styles.addRemoveLink}
-          href="javascript:void(0)"
-          title={downloadLabel}
-          onClick={downloadClickHandler}
-        >
-          {downloadLabel}
-        </a>
+        <button className={styles.iconActionButton} onClick={downloadClickHandler}>
+          {DOWNLOAD_ICON_WITHOUT_CIRCLE()}
+          <span className={styles.iconActionButtonLabel}>{downloadLabel}</span>
+        </button>
       </div>
     ) : null;
     return (
@@ -462,6 +446,7 @@ const PrimeTrainingList: React.FC<{
       </a>
     );
   }, [exploreClickHandler, handleNavigation, name, type]);
+  const publishedDateLabel = formatMessage({ id: publishedDate.translationKey });
   return (
     <>
       <li className={styles.listItem}>
@@ -472,11 +457,15 @@ const PrimeTrainingList: React.FC<{
           <div className={styles.loDetailsContainer}>
             {getNameHtml}
             <div className={styles.extraDetails}>
-              <span className={styles.details}>{trainingTypeLabel}</span>
+              <span className={styles.details} title={trainingTypeLabel}>
+                {trainingTypeLabel}
+              </span>
               {formatLabel && (
                 <>
                   <span className={styles.dot}></span>
-                  <span className={styles.details}>{formatLabel}</span>
+                  <span className={styles.details} title={formatLabel}>
+                    {formatLabel}
+                  </span>
                 </>
               )}
               {/* Due/Published Date Starts */}
@@ -487,16 +476,17 @@ const PrimeTrainingList: React.FC<{
                     className={styles.details}
                     id={publishedDate.id}
                     data-automationid={`${name}-${publishedDate.id}`}
+                    title={`${publishedDateLabel} ${publishedDate.value}`}
                   >
-                    {formatMessage({ id: publishedDate.translationKey })}
+                    {publishedDateLabel}
                     <span>{publishedDate.value}</span>
                   </span>
                 </>
               )}
               {/* Due/Published Date Ends */}
             </div>
-            {training.snippets ? (
-              <p>{renderSnippets()}</p>
+            {training.snippets?.length ? (
+              <p className={styles.description}>{renderSnippets()}</p>
             ) : (
               <p className={styles.description} title={descriptionValue}>
                 {descriptionValue}

@@ -65,7 +65,7 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         backgroundSize
       ),
     };
-  }, [training?.id]);
+  }, [training?.id, account]);
 
   return {
     ...cardIconDetials,

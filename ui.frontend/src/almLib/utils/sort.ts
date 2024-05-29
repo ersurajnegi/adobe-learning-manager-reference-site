@@ -1,5 +1,6 @@
 import { PrimeAccount } from "../models";
 import {
+  CPENEW,
   SORT_A_TO_Z_PARAM,
   SORT_DUE_DATE_PARAM,
   SORT_EFFECTIVENESS_PARAM,
@@ -85,6 +86,7 @@ export const allSortOptions = (GetTranslation: Function) => {
 export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: Function) => {
   const queryParams = getQueryParamsFromUrl();
   const isPrlEnabled = account?.prlCriteria?.enabled;
+  const isCPENew = account?.recommendationAccountType === CPENEW;
 
   let sortType: string[];
   let defaultOption: string;
@@ -102,7 +104,7 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
     const shouldKeep = (type: string) => {
       switch (type) {
         case SORT_MOST_RECOMMENDED_PARAM:
-          return isPrlEnabled;
+          return isPrlEnabled || isCPENew;
         case SORT_EFFECTIVENESS_PARAM:
           return account?.showEffectiveness;
         case SORT_RATING_PARAM:

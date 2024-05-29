@@ -92,6 +92,7 @@ import {
   UNREGISTER_INTEREST,
   POST_REQUEST,
   DELETE_REQUEST,
+  PAPI_ERROR_CODES,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -119,7 +120,7 @@ import {
   getConflictingSessions,
 } from "../../../utils/hooks";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -147,7 +148,11 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { getSectionLOsOrder } from "../../../utils/lo-utils";
+import {
+  doesFirstTrainingHavePrerequisites,
+  getSectionLOsOrder,
+  shouldResetAttempt,
+} from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 
@@ -610,7 +615,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisiteEnforcedAndCompleted(training) && (
+    !arePrerequisitesEnforcedAndCompleted(training) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -722,35 +727,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const getLoTypeOfTrainingWithPrereq = (training: PrimeLearningObject): string => {
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
-      return training.loType;
-    }
-
-    if (training.loType === CERTIFICATION) {
-      const firstCourse = training.subLOs[0];
-      return getLoTypeOfTrainingWithPrereq(firstCourse); // Return COURSE if certification's first course has prerequisites
-    }
-
-    if (training.loType === LEARNING_PROGRAM) {
-      const firstTrainingId = training.sections[0].loIds[0];
-      const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
-      if (!firstTraining) {
-        return "";
-      }
-
-      if (firstTraining.loType === LEARNING_PROGRAM) {
-        return getLoTypeOfTrainingWithPrereq(firstTraining);
-      }
-
-      // For course inside LP
-      if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
-        return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
-      }
-    }
-
-    return "";
-  };
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -774,8 +751,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         if (isExternalCertification && !training.subLOs) {
           return;
         }
-        const trainingType = getLoTypeOfTrainingWithPrereq(training);
-        if (trainingType) {
+
+        if (hasPrerequisites) {
           almAlert(
             true,
             GetTranslation(`alm.overview.error.unmetPreReqMessage.${trainingType}`, true),
@@ -795,8 +772,17 @@ const PrimeTrainingPageMetaData: React.FC<{
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
-    } catch (e) {
-      console.log(e);
+    } catch (error: any) {
+      if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
+        almConfirmationAlert(
+          GetTranslation("alm.error.waitlist.limit.title"),
+          GetTranslation("alm.error.waitlist.limit.message"),
+          GetTranslation("alm.community.ok.label")
+        );
+        return;
+      }
+
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 
@@ -936,13 +922,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     const emptyRequest = Object.keys(requestBody).length === 0;
 
     if (action === ENROLL_ACTION) {
-      if (emptyRequest) {
-        await enrollmentHandler(payload);
-      } else {
-        await flexLpEnrollHandler({
-          ...payload,
-          body: { enroll: requestBody },
-        });
+      try {
+        if (emptyRequest) {
+          await enrollmentHandler(payload);
+        } else {
+          await flexLpEnrollHandler({
+            ...payload,
+            body: { enroll: requestBody },
+          });
+        }
+      } catch (error: any) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
       return;
     }
@@ -1213,11 +1203,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = true;
-  const infiniteAttempts = lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
-  if (infiniteAttempts || !lastPlayedloResource?.multipleAttemptEnabled) {
-    resetAttemptForFirstModule = false;
-  }
+  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource);
   const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;
@@ -1891,7 +1877,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (isFirstModuleCrOrVc() || !arePrerequisiteEnforcedAndCompleted(training))) ||
+        (isFirstModuleCrOrVc() ||
+          !arePrerequisitesEnforcedAndCompleted(training) ||
+          hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled

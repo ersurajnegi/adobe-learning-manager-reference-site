@@ -42,6 +42,7 @@ import {
   PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
+  PLAYER_CLOSE,
   PREVIEW,
   PREWORK,
   REJECTED,
@@ -83,7 +84,7 @@ import {
   ERROR_ICON_SVG,
 } from "../../../utils/inline_svg";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -99,7 +100,6 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
 import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 interface ActionMap {
   Classroom: string;
 }
@@ -178,7 +178,7 @@ const PrimeModuleItem: React.FC<{
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
@@ -224,7 +224,6 @@ const PrimeModuleItem: React.FC<{
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
-  const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
   // Reattempt By default is true
   let isResetRequired = true;
@@ -959,7 +958,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
     if (infiniteAttempts) {
-      if (!loResource.learnerAttemptInfo) {
+      if (!loResource.learnerAttemptInfo || !loResourceGrade.dateStarted) {
         return (
           <>
             {getSeparatorDot()}

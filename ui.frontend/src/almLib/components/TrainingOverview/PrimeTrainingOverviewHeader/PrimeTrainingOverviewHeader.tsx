@@ -414,7 +414,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <h1
                 className={styles.title}
                 id={title}
-                aria-label={title}
+                aria-label={`${training.loType} ${title}`}
                 title={title}
                 data-automationid={title}
                 data-skip="skip-target"

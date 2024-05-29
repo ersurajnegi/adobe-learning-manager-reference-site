@@ -36,14 +36,7 @@ import {
   SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
-import {
-  getAccessToken,
-  getALMAccount,
-  getALMConfig,
-  getALMObject,
-  getALMUser,
-  getPageAttributes,
-} from "../../utils/global";
+import { getALMAccount, getALMConfig, getALMUser, getPageAttributes } from "../../utils/global";
 import {
   clearBreadcrumbPathDetails,
   filterTrainingInstance,
@@ -255,9 +248,9 @@ export const useTrainingPage = (
           return response.learningObjectInstanceEnrollment;
         }
         return emptyResponse;
-      } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        return emptyResponse;
+      } catch (error: any) {
+        const errorId = JSON.parse(error.responseText).errorId;
+        throw new Error(errorId);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

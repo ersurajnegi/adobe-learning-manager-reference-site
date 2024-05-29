@@ -446,6 +446,7 @@ a.details {
   display: flex;
   align-items: center;
   padding: 0;
+  cursor: pointer;
 }
 
 .reattemptButtonDisabled {

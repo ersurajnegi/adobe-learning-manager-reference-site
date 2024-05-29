@@ -370,7 +370,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
-  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment.state === COMPLETED;
+  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment?.state === COMPLETED; //For ongoing session, once you complete the training, enrollment state takes around 10 mins to update to COMPLETED. For that case, we will be checking progress percent.
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 

@@ -25,7 +25,7 @@ import {
 import { JOBAID, LEARNING_PROGRAM, OTHER } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
 import { navigateToLogin } from "../../../utils/global";
-import { canShowPrice, getFormattedPrice } from "../../../utils/price";
+import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
   GetTranslationsReplaced,
@@ -41,6 +41,7 @@ import { downloadFile } from "../../../utils/widgets/utils";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useRatingsTemplate } from "../../../utils/hooks";
+import { canShowPrice } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 interface SnippetTranslations {
   note: string;
@@ -178,7 +179,7 @@ const PrimeTrainingList: React.FC<{
   }, [type]);
 
   const priceHtml = useMemo(() => {
-    if (training.price && canShowPrice(account)) {
+    if (canShowPrice(training, account)) {
       return (
         <div className={`${styles.loFormat} ${styles.price}`}>
           {getFormattedPrice(training.price)}

@@ -354,7 +354,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return false;
   };
 
-  function getCourseHasStartedResource(course: PrimeLearningObject) {
+  function hasAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
     // check if any module in the course is started
     return (
       course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) ||
@@ -377,13 +377,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     //If not enrolled, don't show continue button
     if (!isEnrolled) {
       return false;
-    }
-    if (isCourse) {
-      return getCourseHasStartedResource(training);
+    } else if (isCourse) {
+      return hasAnyModuleOfCourseLaunched(training);
     } else {
       const allCourses = getAllCoursesOfTraining(training);
       // For all the courses call getCourseHasStartedResource to check if any module is launched
-      return allCourses.some(course => getCourseHasStartedResource(course));
+      return allCourses.some(course => hasAnyModuleOfCourseLaunched(course));
     }
   }
 

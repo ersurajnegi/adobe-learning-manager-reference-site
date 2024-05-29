@@ -2555,7 +2555,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       {/* Enrollment information */}
-      {isCourse && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
+      {!isCertification && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>

@@ -444,9 +444,10 @@ const PrimeModuleItem: React.FC<{
     }
 
     // Case when no attempt is left
-    if (multipleAttempt && attemptsLeft <= 0 && !infiniteAttempts) {
-      return;
-    }
+    // if (multipleAttempt && attemptsLeft <= 0 && !infiniteAttempts) {
+    //   return;
+    // }
+    //Commenting above code as we are not exactly sure of what needs to be done
 
     // Case when module is completed
     if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {

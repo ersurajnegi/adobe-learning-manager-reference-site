@@ -42,7 +42,7 @@ import {
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
-import { canShowPrice } from "../utils/price";
+import { canShowPriceFilter } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
@@ -354,7 +354,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
@@ -393,7 +393,7 @@ class ALMCustomHooks implements ICustomHooks {
       return { id: group.id, name: group.name };
     });
     let maxPrice = 0;
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }

@@ -389,6 +389,38 @@ const PrimeTrainingPageMetaData: React.FC<{
     return false;
   };
 
+  function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
+    // check if any module in the course is started
+    return (
+      course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) ||
+      false
+    );
+  }
+  function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
+    // For Lp and cert get all the courses inside them
+    let allCourses: PrimeLearningObject[] = [];
+    training.subLOs?.forEach(subLO => {
+      if (subLO.loType === COURSE) {
+        allCourses.push(subLO);
+      } else {
+        allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));
+      }
+    });
+    return allCourses;
+  }
+  function shouldShowContinueButton() {
+    //If not enrolled, don't show continue button
+    if (!isEnrolled) {
+      return false;
+    } else if (isCourse) {
+      return isAnyModuleOfCourseLaunched(training);
+    } else {
+      const allCourses = getAllCoursesOfTraining(training);
+      // For all the courses call getCourseHasStartedResource to check if any module is launched
+      return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
+    }
+  }
+
   // Enrolled courses inside flex lp, for which instance not selected
   const courseInstanceNotSelected =
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
@@ -413,7 +445,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         isFlexLPOrContainsFlexLP
       ) {
         return UPDATE_ENROLLMENT_ACTION;
-      } else if (enrollment.state === STARTED && trainingProgressPercent != 100) {
+      } else if (
+        (enrollment.state === STARTED || shouldShowContinueButton()) &&
+        trainingProgressPercent != 100
+      ) {
         return CONTINUE;
       } else if (trainingProgressPercent === 0) {
         return START;
@@ -1606,23 +1641,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     mandatoryModulesCount > 0 && mandatoryModulesCount != coreContentModules?.length;
 
   const coreContentCompleted = useMemo(() => {
-    let value;
-    //shown only for courses in classic
-    if (!isEnrolled || !isCourse) {
-      return value;
+    // show completion status only for course and LP
+    if (!isEnrolled) {
+      return;
     }
+    let completionCount = 0;
     if (isCourse) {
-      const totalCount = coreContentModules?.length;
-      let completionCount = 0;
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
         if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
-
-      value = completionCount;
+    } else if (isLP) {
+      training.subLOs.forEach(subLO => {
+        if (subLO.enrollment.hasPassed && subLO.enrollment.progressPercent === 100) {
+          completionCount += 1;
+        }
+      });
     }
-    return value;
+    return completionCount;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
   function parseURLForHTTP(url: string) {
@@ -1882,7 +1919,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             "This feature is currently not available on teams app, please login to ALM to access this feature.",
         })
       : "";
-  const showCoreContent = isEnrolled && coreContentModules;
+  const showCoreContent = isCourse ? isEnrolled && coreContentModules : isEnrolled;
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
     minimiumCount: number,
@@ -1943,7 +1980,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {
-    const totalCount = isCertification ? training?.subLOs.length : coreContentModules?.length;
+    const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(

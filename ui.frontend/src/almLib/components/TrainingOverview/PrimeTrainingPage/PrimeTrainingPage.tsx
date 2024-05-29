@@ -248,14 +248,7 @@ const PrimeTrainingPage = (props: any) => {
                 });
                 flexLpEnrollHandler({ headers, body: { enroll } });
               } else {
-                try {
-                  enrollmentHandler({
-                    headers,
-                    allowMultiEnrollment: training.multienrollmentEnabled,
-                  });
-                } catch (e) {
-                  almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-                }
+                processEnrollment(queryParams.extToken);
               }
               return;
             }
@@ -610,7 +603,7 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
-  const iframeProceedHandler = (token: string) => {
+  const processEnrollment = (token: string) => {
     const headers = {
       "X-acap-extension-token": token,
     };
@@ -622,6 +615,13 @@ const PrimeTrainingPage = (props: any) => {
     } catch (e) {
       almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
+  };
+
+  const iframeProceedHandler = (token: string) => {
+    const headers = {
+      "X-acap-extension-token": token,
+    };
+    processEnrollment(token);
     if (trainingInstance && trainingInstance.isFlexible) {
       const lpCourseInstancesinfo = getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
       setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
@@ -631,14 +631,7 @@ const PrimeTrainingPage = (props: any) => {
       });
       flexLpEnrollHandler({ headers, body: { enroll } });
     } else {
-      try {
-        enrollmentHandler({
-          headers,
-          allowMultiEnrollment: training.multienrollmentEnabled,
-        });
-      } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-      }
+      processEnrollment(token);
     }
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);

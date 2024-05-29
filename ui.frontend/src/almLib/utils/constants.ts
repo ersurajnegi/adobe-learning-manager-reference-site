@@ -12,8 +12,11 @@ export const STARTED = "STARTED";
 export const START = "start";
 export const REVISIT = "revisit";
 export const REGISTER_INTEREST = "registerInterest";
-
+export const UNREGISTER_INTEREST = "unregisterInterest";
 export const SELF_ENROLL = "Self Enroll";
+export const GET_REQUEST = "GET";
+export const POST_REQUEST = "POST";
+export const DELETE_REQUEST = "DELETE";
 
 export const COURSE = "course";
 export const CERTIFICATION = "certification";
@@ -257,4 +260,5 @@ export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;
 export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
 export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
+
 export const CONNECTOR = "CONNECTOR";

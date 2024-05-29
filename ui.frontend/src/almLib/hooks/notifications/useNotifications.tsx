@@ -20,7 +20,7 @@ import {
 } from "../../store/actions/notification/action";
 import { State } from "../../store/state";
 import { getALMConfig, getALMObject, getALMUser } from "../../utils/global";
-import { clearParentLoDetails } from "../../utils/hooks";
+import { clearBreadcrumbPathDetails } from "../../utils/hooks";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
@@ -197,7 +197,7 @@ export const useNotifications = () => {
     }
     if (isJobAid) return;
 
-    clearParentLoDetails();
+    clearBreadcrumbPathDetails();
     alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
     return;
   }, []);

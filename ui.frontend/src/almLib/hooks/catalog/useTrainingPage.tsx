@@ -24,13 +24,15 @@ import {
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
-import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
+import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
 import {
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  GET_REQUEST,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
+  RETIRED,
   SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
@@ -43,9 +45,11 @@ import {
   getPageAttributes,
 } from "../../utils/global";
 import {
+  clearBreadcrumbPathDetails,
   filterTrainingInstance,
   getLocale,
-  popFromParentPathStack,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -53,9 +57,10 @@ import {
 } from "../../utils/hooks";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
+import { useProfile } from "../profile/useProfile";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -74,6 +79,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
+  const { profileAttributes } = useProfile();
   const csrfToken = getALMConfig().csrfToken;
 
   const [currentState, setCurrentState] = useState({
@@ -90,9 +96,12 @@ export const useTrainingPage = (
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
+  const [lastPlayingCourseId, setLastPlayingCourseId] = useState("");
+  const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+  const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -311,7 +320,7 @@ export const useTrainingPage = (
           return true;
         }
       } catch (error) {
-        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+        throw new Error();
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -398,8 +407,8 @@ export const useTrainingPage = (
     loType: string;
   }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const user = profileAttributes.user;
+      const userId = user.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
         method: "GET",
@@ -411,8 +420,10 @@ export const useTrainingPage = (
           setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
         } else if (parsedResponse.lastPlayingCourse) {
           const lastPlayingCourseId = `course:${parsedResponse.lastPlayingCourse}`;
+          setLastPlayingCourseId(lastPlayingCourseId);
           const loInstanceId = findPrimaryEnrolledInstance(training, lastPlayingCourseId);
           if (loInstanceId) {
+            setLastPlayingCourseInstanceId(loInstanceId);
             getPlayerLoState({
               loId: lastPlayingCourseId,
               loInstanceId: loInstanceId,
@@ -428,8 +439,8 @@ export const useTrainingPage = (
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const user = profileAttributes.user;
+      const userId = user.id;
       const loId = trainingId;
       const loInstanceId =
         instanceId || trainingInstance.id || training?.enrollment?.loInstance?.id;
@@ -597,6 +608,32 @@ export const useTrainingPage = (
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch]
+  );
+  useEffect(() => {
+    if (trainingInstance.state === RETIRED) {
+      registerInterestHandler(GET_REQUEST);
+    }
+  }, [trainingInstance.state]);
+  const registerInterestHandler = useCallback(
+    async (methodReq: IRestAdapterAjaxOptions["method"]) => {
+      try {
+        const response = await RestAdapter.ajax({
+          url: `${baseApiUrl}/learningObjects/${trainingId}/interest`,
+          method: methodReq,
+          headers,
+          params: params,
+        });
+        if (methodReq == GET_REQUEST) {
+          const parsedResponse = JsonApiParse(response);
+          setIsRegisterInterestEnabled(parsedResponse.loInterest.interested);
+        } else {
+          setIsRegisterInterestEnabled(prevState => !prevState);
+        }
+      } catch (e) {
+        throw new Error();
+      }
+    },
     [dispatch]
   );
 
@@ -870,7 +907,15 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.id) {
       const id = training?.id || trainingId;
-      popFromParentPathStack(id);
+      popFromBreadcrumbPath(id);
+
+      // Clearing the breadcrumb path details if the current path is not the same as the training id
+      // Case - when other course url is copied and pasted
+      const { currentPath } = getBreadcrumbPath();
+      const currentPathId = splitStringIntoArray(currentPath, "::")[0];
+      if (currentPathId && currentPathId !== trainingId) {
+        clearBreadcrumbPathDetails();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
@@ -915,6 +960,8 @@ export const useTrainingPage = (
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    lastPlayingCourseId,
+    lastPlayingCourseInstanceId,
     waitlistPosition,
     setSelectedInstanceInfo,
     courseInstanceMapping,
@@ -925,6 +972,9 @@ export const useTrainingPage = (
     updatePlayerLoState,
     enrollViaModuleClick,
     setEnrollViaModuleClick,
+    getPlayerLoState,
+    registerInterestHandler,
+    isRegisterInterestEnabled,
   };
   //date create, published, duration
 };

@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { useProfile } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -31,15 +30,13 @@ import {
 import {
   ACTIVITY,
   APPROVED,
-  CERTIFICATION,
   CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
-  COURSE,
+  CONNECTOR,
   ELEARNING,
   FAILED,
-  LEARNING_PROGRAM,
   MOBILE_SCREEN_WIDTH,
   PASSED,
   PENDING,
@@ -48,10 +45,11 @@ import {
   PREVIEW,
   PREWORK,
   REJECTED,
+  RETIRED,
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMObject, getALMUser } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   checkIfLinkedInLearningCourse,
@@ -122,6 +120,8 @@ const moduleIconMap = {
   HTML: HTML_SVG(),
 };
 
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
@@ -168,10 +168,8 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
-  const { profileAttributes } = useProfile();
 
   const [almAlert] = useAlert();
-  const [almConfirmationAlert] = useConfirmationAlert();
   const { account } = useAccount();
   const [showDialog, setShowDialog] = useState(false);
 
@@ -183,7 +181,6 @@ const PrimeModuleItem: React.FC<{
   const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
-  const { updateProfileSettings } = useProfile();
 
   const isModuleLocked = !canPlay && !isPreworkModule;
 
@@ -379,50 +376,16 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = async () => {
-    const { user } = profileAttributes;
-    const enrollOnClick = user.enrollOnClick;
+  const enrollOnModuleClick = () => {
+    const isMultienrolled = getEnrolledInstancesCount(training) > 1;
 
-    const setModuleData = () => {
-      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-
-      setEnrollViaModuleClick({
-        id: training.id,
-        moduleId: loResource.id,
-        instanceId: trainingInstance.id,
-        isMultienrolled: isMultienrolled,
-      });
-
-      updatePlayerState();
-      return;
-    };
-
-    if (enrollOnClick) {
-      setModuleData();
-      return;
-    }
-
-    almConfirmationAlert(
-      formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
-      }),
-      GetTranslation("alm.module.click.description", true),
-      formatMessage({
-        id: "alm.overview.confirm",
-      }),
-      formatMessage({
-        id: "alm.overview.cancel",
-      }),
-      async () => {
-        try {
-          setModuleData();
-          await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
-        } catch (e) {
-          almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        }
-      }
-    );
+    setEnrollViaModuleClick({
+      id: training.id,
+      moduleId: loResource.id,
+      instanceId: trainingInstance.id,
+      isMultienrolled: isMultienrolled,
+    });
+    updatePlayerState();
   };
 
   const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
@@ -878,6 +841,9 @@ const PrimeModuleItem: React.FC<{
         );
         return;
       }
+      if (trainingInstance.state === RETIRED) {
+        return;
+      }
       if (!training.hasPreview) {
         enrollOnModuleClick();
         return;
@@ -1305,10 +1271,22 @@ const getSessionsTemplate = (
     return enrollment ? true : false;
   };
 
+  const canStartVcModule = () => {
+    const start = new Date(resource.dateStart!);
+    const now = new Date();
+    const diff = (start as never) - (now as never);
+    if (diff > FIFTEEN_MINUTES) {
+      return false;
+    }
+    return true;
+  };
+
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
+  const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
+  const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
     <div className={styles.metaDataContainer}>
       <div className={metadataClass} data-automationid={`${moduleName}-date`}>
@@ -1472,13 +1450,15 @@ const getSessionsTemplate = (
                   GetTranslation("alm.overview.vc.prereq.url.disabled", true)
                 ) : (
                   <a
-                    className={styles.link}
+                    className={`${linkDisabled ? styles.linkDisabled : styles.link}`}
                     href={resource.location}
                     target="_blank"
                     rel="noreferrer"
                     data-automationid={`${moduleName}-url`}
                   >
-                    {GetTranslation("alm.overview.vc.url", true)}
+                    {linkDisabled
+                      ? GetTranslation("alm.adobeConnect.url.disabled", true)
+                      : GetTranslation("alm.overview.vc.url", true)}
                   </a>
                 )}
               </div>

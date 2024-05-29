@@ -68,7 +68,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, getDateString, modifyTimeDDMMYY } from "../../../utils/dateTime";
+import { convertSecondsToTimeText, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -92,7 +92,8 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
-import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+import { splitStringIntoArray } from "../../../utils/catalog";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -142,6 +143,8 @@ const PrimeTrainingPage = (props: any) => {
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    lastPlayingCourseId,
+    lastPlayingCourseInstanceId,
     waitlistPosition,
     setSelectedInstanceInfo,
     courseInstanceMapping,
@@ -153,6 +156,8 @@ const PrimeTrainingPage = (props: any) => {
     updatePlayerLoState,
     enrollViaModuleClick,
     setEnrollViaModuleClick,
+    isRegisterInterestEnabled,
+    registerInterestHandler,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -271,12 +276,12 @@ const PrimeTrainingPage = (props: any) => {
       const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
       const loType = training.loType;
       const lpHasNoActiveInstance =
-        loType === LEARNING_PROGRAM && getActiveInstances(training).length === 0;
+        loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
 
       //Enrollments not coming under LP's instances, fix later
       if (
         !urlContainsInstanceId &&
-        ((loType === COURSE && !redirectToTrainingPage) ||
+        ((loType !== CERTIFICATION && !redirectToTrainingPage) ||
           (loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment) ||
           lpHasNoActiveInstance)
       ) {
@@ -1110,11 +1115,15 @@ const PrimeTrainingPage = (props: any) => {
                 isFlexLPOrContainsFlexLP={isFlexLPOrContainsFlexLP}
                 areAllInstancesSelected={areAllInstancesSelected}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
+                lastPlayingCourseId={lastPlayingCourseId}
+                lastPlayingCourseInstanceId={lastPlayingCourseInstanceId}
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
                 enrollViaModuleClick={enrollViaModuleClick}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
+                isRegisterInterestEnabled={isRegisterInterestEnabled}
+                registerInterestHandler={registerInterestHandler}
               />
             </div>
           </div>

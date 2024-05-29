@@ -51,7 +51,7 @@ import {
   TILE_VIEW,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
-import { getEnrollment, getLoId, getLoName, getParentPathStack } from "../../../utils/hooks";
+import { getEnrollment, getLoId, getLoName, getBreadcrumbPath } from "../../../utils/hooks";
 import React from "react";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -66,6 +66,7 @@ import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -121,8 +122,7 @@ const PrimeInstancePage = () => {
   // const { updateBookMark } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
   const showNoActiveInstanceDialog =
-    activeInstances.length === 0 && training.loType === LEARNING_PROGRAM;
-
+    training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
@@ -253,14 +253,14 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-    const loDetailsArray = getParentPathStack();
+    const { parentPath, currentPath } = getBreadcrumbPath();
 
-    if (loDetailsArray.length === 0) {
+    if (parentPath.length === 0) {
       return;
     }
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails: string, index: number) => {
+        {parentPath.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
           let loId = getLoId(loDetails);
           let loInstanceId = "";
@@ -279,7 +279,7 @@ const PrimeInstancePage = () => {
               >
                 {loName}
               </a>
-              {index <= loDetailsArray.length - 1 && (
+              {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
             </React.Fragment>

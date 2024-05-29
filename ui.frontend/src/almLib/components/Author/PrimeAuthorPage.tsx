@@ -25,9 +25,7 @@ import {
   getALMConfig,
   getALMObject,
   getPathParams,
-  getQpFromHash,
   getQueryParamsFromUrl,
-  isNotEmptyStr,
   navigateToLo,
   setTrainingsLayout,
 } from "../../utils/global";
@@ -53,15 +51,6 @@ const PrimeAuthorPage = (props: any) => {
 
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
-  const hashParams = getQpFromHash();
-  if (hashParams.length > 0) {
-    hashParams.forEach(param => {
-      const [key, value] = param.split("=");
-      if (!queryParam[key] && isNotEmptyStr(value)) {
-        queryParam[key] = decodeURI(value);
-      }
-    });
-  }
   const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], "?")
     ? pathParams[AUTHOR_ID_STR].split("?")[0]
     : pathParams[AUTHOR_ID_STR];

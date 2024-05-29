@@ -25,10 +25,7 @@ import {
 import {
   getALMConfig,
   getALMObject,
-  getQpFromHash,
-  getALMUser,
   getQueryParamsFromUrl,
-  isNotEmptyStr,
   needsLearnerDesktopUrlChange,
   updateURLParams,
 } from "../../utils/global";
@@ -39,6 +36,7 @@ export const useFilter = () => {
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector((state: State) => state.catalog.filterState);
+  const isLearnerDesktopApp = getALMConfig().learnerDesktopApp;
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
@@ -127,16 +125,7 @@ export const useFilter = () => {
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
-      let hashQueryParams = getQpFromHash();
-      if (hashQueryParams.length > 0) {
-        hashQueryParams.forEach(param => {
-          let [key, value] = param.split("=");
-          if (isNotEmptyStr(value)) {
-            queryParams[key] = value;
-          }
-        });
-      }
+    if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {
       queryParams = getReactQueryParams(queryParams);
     }
     return { ...filtersFromState, ...queryParams };

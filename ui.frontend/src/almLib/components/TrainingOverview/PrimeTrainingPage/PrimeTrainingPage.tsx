@@ -25,7 +25,6 @@ import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
 import {
   CERTIFICATION,
   COMPLETED,
-  COMPLETION,
   COURSE,
   ENROLLED,
   FLEX_LP_COURSE_INFO,
@@ -371,7 +370,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
-  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment.state === COMPLETION;
+  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment.state === COMPLETED;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 

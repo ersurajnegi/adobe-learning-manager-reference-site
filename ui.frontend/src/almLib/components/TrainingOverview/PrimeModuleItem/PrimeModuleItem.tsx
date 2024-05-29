@@ -98,8 +98,11 @@ import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
-import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import {
+  displayPendingRequirements,
+  extractTrainingIdNum,
+  shouldResetAttempt,
+} from "../../../utils/lo-utils";
 interface ActionMap {
   Classroom: string;
 }
@@ -224,10 +227,9 @@ const PrimeModuleItem: React.FC<{
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
-  const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
   // Reattempt By default is true
-  let isResetRequired = true;
+  let isResetRequired = shouldResetAttempt(training, loResource);
 
   const isRootLoUnenrolled =
     (isPartOfParentLO && !isParentLOEnrolled) || (!isPartOfParentLO && !training.enrollment);

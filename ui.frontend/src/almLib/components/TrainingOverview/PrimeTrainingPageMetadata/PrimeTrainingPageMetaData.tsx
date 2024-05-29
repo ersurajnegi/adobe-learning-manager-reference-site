@@ -148,7 +148,11 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { getSectionLOsOrder, shouldResetAttempt } from "../../../utils/lo-utils";
+import {
+  doesFirstTrainingHavePrerequisites,
+  getSectionLOsOrder,
+  shouldResetAttempt,
+} from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 
@@ -688,38 +692,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const doesFirstTrainingHavePrerequisites = (
-    training: PrimeLearningObject
-  ): { hasPrerequisites: boolean; trainingType: string } => {
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
-      return { hasPrerequisites: true, trainingType: training.loType };
-    }
-
-    if (training.loType === CERTIFICATION) {
-      const firstCourse = training.subLOs[0];
-      return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
-    }
-
-    if (training.loType === LEARNING_PROGRAM) {
-      const firstTrainingId = training.sections[0].loIds[0];
-      const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
-      if (!firstTraining) {
-        return { hasPrerequisites: false, trainingType: "" };
-      }
-
-      if (firstTraining.loType === LEARNING_PROGRAM) {
-        return doesFirstTrainingHavePrerequisites(firstTraining);
-      }
-
-      // For course inside LP
-      if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
-        return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
-      }
-    }
-
-    return { hasPrerequisites: false, trainingType: "" };
-  };
-
   const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
@@ -765,14 +737,17 @@ const PrimeTrainingPageMetaData: React.FC<{
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
-    } catch (errorId: any) {
-      if (errorId === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
+    } catch (error: any) {
+      if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
         almConfirmationAlert(
           GetTranslation("alm.error.waitlist.limit.title"),
           GetTranslation("alm.error.waitlist.limit.message"),
           GetTranslation("alm.community.ok.label")
         );
+        return;
       }
+
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 
@@ -912,13 +887,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     const emptyRequest = Object.keys(requestBody).length === 0;
 
     if (action === ENROLL_ACTION) {
-      if (emptyRequest) {
-        await enrollmentHandler(payload);
-      } else {
-        await flexLpEnrollHandler({
-          ...payload,
-          body: { enroll: requestBody },
-        });
+      try {
+        if (emptyRequest) {
+          await enrollmentHandler(payload);
+        } else {
+          await flexLpEnrollHandler({
+            ...payload,
+            body: { enroll: requestBody },
+          });
+        }
+      } catch (error: any) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
       return;
     }

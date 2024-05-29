@@ -262,8 +262,8 @@ export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
 export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
 
 export const CONNECTOR = "CONNECTOR";
-export const NONE_UPPERCASE = "NONE";
 export const COMPLETION = "COMPLETION";
+export const PLAYER_CLOSE = "PLAYER_CLOSE";
 
 export const PAPI_ERROR_CODES = {
   ERROR_ENROLLMENT_WAITLIST_FULL: "ERROR_ENROLLMENT_WAITLIST_FULL",

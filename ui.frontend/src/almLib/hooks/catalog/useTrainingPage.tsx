@@ -31,7 +31,6 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   GET_REQUEST,
   LEARNING_PROGRAMS,
-  PAPI_ERROR_CODES,
   RECOMMENDATIONS,
   RETIRED,
   SKILLS_INCLUDE,
@@ -251,12 +250,7 @@ export const useTrainingPage = (
         return emptyResponse;
       } catch (error: any) {
         const errorId = JSON.parse(error.responseText).errorId;
-        if (errorId === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
-          throw errorId;
-        } else {
-          almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        }
-        return emptyResponse;
+        throw new Error(errorId);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -9,20 +9,20 @@ import { QueryParams, RestAdapter } from "./restAdapter";
 import {
   ACTIVE,
   CERTIFICATION,
-  COMPLETION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
-  NONE_UPPERCASE,
   OTHER,
+  PLAYER_CLOSE,
   SNIPPET_TYPES,
 } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
+import { arePrerequisiteEnforcedAndCompleted } from "./overview";
 
 export const enrollTraining = async (
   loId: string,
@@ -167,33 +167,25 @@ export const shouldResetAttempt = (
   training: PrimeLearningObject,
   loResource: PrimeLearningObjectResource
 ) => {
+  // If MQA is not enabled, return null
   if (!training.isMqaEnabled) {
     return null;
   }
 
   if (isRevisitAllowed(loResource)) {
-    const multipleAttempt = loResource?.multipleAttempt;
-    const attemptDuration = multipleAttempt?.attemptDuration || 0;
-    if (attemptDuration > 0) {
-      // if attempt duration is set we can launch an attempt from within the player, hence returning true
-      return true;
-    }
-    return false;
+    const attemptDuration = loResource?.multipleAttempt?.attemptDuration || 0;
+    // If attempt duration is set, return true, else return false
+    return attemptDuration > 0;
   }
-  if (isAdminReset(loResource)) {
-    return false;
-  }
-  return true;
+
+  return !isAdminReset(loResource);
 };
 
 export const isRevisitAllowed = (loResource: PrimeLearningObjectResource) => {
   const multipleAttempt = loResource?.multipleAttempt;
   const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
 
-  if (attemptEndCriteria === NONE_UPPERCASE || attemptEndCriteria === COMPLETION) {
-    return true;
-  }
-  return false;
+  return attemptEndCriteria !== PLAYER_CLOSE;
 };
 
 export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
@@ -205,4 +197,36 @@ export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
   const isInfiniteAttempts = multipleAttempt?.infiniteAttempts;
 
   return currentAttemptNum && !isInfiniteAttempts && currentAttemptNum > maxAttemptCount;
+};
+
+export const doesFirstTrainingHavePrerequisites = (
+  training: PrimeLearningObject
+): { hasPrerequisites: boolean; trainingType: string } => {
+  if (!arePrerequisiteEnforcedAndCompleted(training)) {
+    return { hasPrerequisites: true, trainingType: training.loType };
+  }
+
+  if (training.loType === CERTIFICATION) {
+    const firstCourse = training.subLOs[0];
+    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+  }
+
+  if (training.loType === LEARNING_PROGRAM) {
+    const firstTrainingId = training.sections[0].loIds[0];
+    const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
+    if (!firstTraining) {
+      return { hasPrerequisites: false, trainingType: "" };
+    }
+
+    if (firstTraining.loType === LEARNING_PROGRAM) {
+      return doesFirstTrainingHavePrerequisites(firstTraining);
+    }
+
+    // For course inside LP
+    if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
+      return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+    }
+  }
+
+  return { hasPrerequisites: false, trainingType: "" };
 };

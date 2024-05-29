@@ -125,10 +125,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance?.loResources) {
       if (module.resourceType !== firstModuleType) {
-        return BLENDED;
+        return GetTranslation("alm.catalog.card.blended", true);
       }
     }
-    return firstModuleType === ELEARNING ? SELF_PACED : firstModuleType;
+    return GetTranslation(formatMap[firstModuleType], true);
   };
 
   const formatLabel = useMemo(() => {

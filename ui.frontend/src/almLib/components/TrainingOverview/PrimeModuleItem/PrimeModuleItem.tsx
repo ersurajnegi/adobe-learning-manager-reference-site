@@ -42,6 +42,7 @@ import {
   PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
+  PLAYER_CLOSE,
   PREVIEW,
   PREWORK,
   REJECTED,
@@ -83,7 +84,7 @@ import {
   ERROR_ICON_SVG,
 } from "../../../utils/inline_svg";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -177,7 +178,7 @@ const PrimeModuleItem: React.FC<{
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
@@ -956,7 +957,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
     if (infiniteAttempts) {
-      if (!loResource.learnerAttemptInfo) {
+      if (!loResource.learnerAttemptInfo || !loResourceGrade.dateStarted) {
         return (
           <>
             {getSeparatorDot()}

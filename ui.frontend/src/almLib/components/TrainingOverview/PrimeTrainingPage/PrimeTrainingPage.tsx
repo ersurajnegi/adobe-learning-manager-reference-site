@@ -25,6 +25,7 @@ import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
 import {
   CERTIFICATION,
   COMPLETED,
+  COMPLETION,
   COURSE,
   ENROLLED,
   FLEX_LP_COURSE_INFO,
@@ -52,7 +53,7 @@ import {
   isEnrolledInAutoInstance,
 } from "../../../utils/hooks";
 import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
-import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
+import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -238,9 +239,7 @@ const PrimeTrainingPage = (props: any) => {
             const lpCourseInstancesinfo = getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
             setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
             if (token.extResult == 1) {
-              const headers = {
-                "X-acap-extension-token": queryParams.extToken,
-              };
+              const headers = getExtensionHeaders(token);
               if (trainingInstance && trainingInstance.isFlexible) {
                 const enroll: any = {};
                 Object.keys(lpCourseInstancesinfo)?.forEach(key => {
@@ -372,7 +371,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
-  const isRootLoCompleted = enrollment?.progressPercent === 100;
+  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment.state === COMPLETION;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 
@@ -603,10 +602,14 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
-  const processEnrollment = (token: string) => {
-    const headers = {
+  const getExtensionHeaders = (token: string) => {
+    return {
       "X-acap-extension-token": token,
     };
+  };
+
+  const processEnrollment = (token: string) => {
+    const headers = getExtensionHeaders(token);
     try {
       enrollmentHandler({
         headers,
@@ -618,9 +621,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const iframeProceedHandler = (token: string) => {
-    const headers = {
-      "X-acap-extension-token": token,
-    };
+    const headers = getExtensionHeaders(token);
     processEnrollment(token);
     if (trainingInstance && trainingInstance.isFlexible) {
       const lpCourseInstancesinfo = getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
@@ -667,7 +668,7 @@ const PrimeTrainingPage = (props: any) => {
         : false;
   };
 
-  const hasEnforcedPrerequisites = !arePrerequisiteEnforcedAndCompleted(training) && isEnrolled;
+  const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {

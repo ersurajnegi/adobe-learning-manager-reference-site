@@ -32,7 +32,7 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
-export const arePrerequisiteEnforcedAndCompleted = (training: PrimeLearningObject) => {
+export const arePrerequisitesEnforcedAndCompleted = (training: PrimeLearningObject) => {
   if (
     training.prerequisiteLOs &&
     training.isPrerequisiteEnforced &&
@@ -109,7 +109,7 @@ export const checkIsTrainingLocked = (
   if (!enrollment) {
     return false;
   }
-  if (!arePrerequisiteEnforcedAndCompleted(parentLO)) {
+  if (!arePrerequisitesEnforcedAndCompleted(parentLO)) {
     return true;
   }
   if (!isSubLoOrderEnforced) {

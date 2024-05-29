@@ -120,7 +120,7 @@ import {
   getConflictingSessions,
 } from "../../../utils/hooks";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -580,7 +580,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisiteEnforcedAndCompleted(training) && (
+    !arePrerequisitesEnforcedAndCompleted(training) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -1841,7 +1841,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       (action === START &&
         (isFirstModuleCrOrVc() ||
-          !arePrerequisiteEnforcedAndCompleted(training) ||
+          !arePrerequisitesEnforcedAndCompleted(training) ||
           hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||

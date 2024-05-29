@@ -22,7 +22,7 @@ import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
-import { arePrerequisiteEnforcedAndCompleted } from "./overview";
+import { arePrerequisitesEnforcedAndCompleted } from "./overview";
 
 export const enrollTraining = async (
   loId: string,
@@ -193,16 +193,16 @@ export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
   const attemptInfo = loResource?.learnerAttemptInfo;
 
   const maxAttemptCount = multipleAttempt?.maxAttemptCount;
-  const currentAttemptNum = attemptInfo ? attemptInfo.currentAttemptNumber : null;
-  const isInfiniteAttempts = multipleAttempt?.infiniteAttempts;
+  const currentAttemptNum = attemptInfo?.currentAttemptNumber;
+  const hasInfiniteAttempts = multipleAttempt?.infiniteAttempts;
 
-  return currentAttemptNum && !isInfiniteAttempts && currentAttemptNum > maxAttemptCount;
+  return currentAttemptNum && !hasInfiniteAttempts && currentAttemptNum > maxAttemptCount;
 };
 
 export const doesFirstTrainingHavePrerequisites = (
   training: PrimeLearningObject
 ): { hasPrerequisites: boolean; trainingType: string } => {
-  if (!arePrerequisiteEnforcedAndCompleted(training)) {
+  if (!arePrerequisitesEnforcedAndCompleted(training)) {
     return { hasPrerequisites: true, trainingType: training.loType };
   }
 
@@ -223,7 +223,7 @@ export const doesFirstTrainingHavePrerequisites = (
     }
 
     // For course inside LP
-    if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
       return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
     }
   }

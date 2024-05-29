@@ -31,7 +31,7 @@ import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -92,7 +92,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
@@ -211,7 +211,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       primaryEnrollment?.state !== COMPLETED &&
-      !arePrerequisiteEnforcedAndCompleted(training)
+      !arePrerequisitesEnforcedAndCompleted(training)
     );
   };
 

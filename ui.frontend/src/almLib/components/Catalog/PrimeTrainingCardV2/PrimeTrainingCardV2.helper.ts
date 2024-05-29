@@ -32,6 +32,7 @@ import { LaunchPlayer } from "../../../utils/playback-utils";
 import { ToastQueue } from "@react-spectrum/toast";
 import { getDefaultIntsance } from "../../../utils/catalog";
 import { CalculateIfTablet } from "../../../utils/widgets/utils";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
   const instances = training.instances;
@@ -59,7 +60,9 @@ export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
 };
 
 export const canShowPrice = (training: PrimeLearningObject, account: PrimeAccount): boolean => {
-  return !training.enrollment && account.enableECommerce && training.price && training.price > 0 ? true : false;
+  return !training.enrollment && account.enableECommerce && training.price && training.price > 0
+    ? true
+    : false;
 };
 
 export const canStart = (
@@ -121,9 +124,7 @@ export const hideEnrollIcon = (
   enrollExtensionPresent: boolean,
   account: PrimeAccount
 ): boolean => {
-  return (
-    Boolean(training.enrollment) || canShowPrice(training, account) || enrollExtensionPresent
-  );
+  return Boolean(training.enrollment) || canShowPrice(training, account) || enrollExtensionPresent;
 };
 
 export const checkIfRecoOrCPENEWDiscoveryStrip = (
@@ -204,6 +205,13 @@ export const handleRedirectionForLoggedIn = (
   const alm = getALMObject();
   let instanceId;
 
+  const lpHasNoActiveInstance =
+    training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
+
+  if (lpHasNoActiveInstance) {
+    alm.navigateToInstancePage(training.id);
+    return;
+  }
   if (activeInstances?.length === 1) {
     instanceId = activeInstances[0].id;
   } else if (activeInstances?.length === 0) {
@@ -265,6 +273,6 @@ export const getAuthorName = (training: PrimeLearningObject): string => {
 
 export const ratingFormatter = (num: number): string => {
   return num > 999
-    ? GetTranslationReplaced('text.thousands', 1 * +(num / 1000).toFixed(1) + '')
-    : num + '';
-}
+    ? GetTranslationReplaced("text.thousands", 1 * +(num / 1000).toFixed(1) + "")
+    : num + "";
+};

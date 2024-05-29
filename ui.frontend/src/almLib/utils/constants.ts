@@ -264,3 +264,7 @@ export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativ
 export const CONNECTOR = "CONNECTOR";
 export const NONE_UPPERCASE = "NONE";
 export const COMPLETION = "COMPLETION";
+
+export const PAPI_ERROR_CODES = {
+  ERROR_ENROLLMENT_WAITLIST_FULL: "ERROR_ENROLLMENT_WAITLIST_FULL",
+};

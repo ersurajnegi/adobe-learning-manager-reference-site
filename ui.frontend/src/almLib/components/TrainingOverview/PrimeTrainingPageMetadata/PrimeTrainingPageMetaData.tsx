@@ -92,6 +92,7 @@ import {
   UNREGISTER_INTEREST,
   POST_REQUEST,
   DELETE_REQUEST,
+  PAPI_ERROR_CODES,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -764,8 +765,14 @@ const PrimeTrainingPageMetaData: React.FC<{
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
-    } catch (e) {
-      console.log(e);
+    } catch (errorId: any) {
+      if (errorId === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
+        almConfirmationAlert(
+          GetTranslation("alm.error.waitlist.limit.title"),
+          GetTranslation("alm.error.waitlist.limit.message"),
+          GetTranslation("alm.community.ok.label")
+        );
+      }
     }
   };
 

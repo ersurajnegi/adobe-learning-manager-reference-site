@@ -922,5 +922,7 @@
   "errMsg.learner.course.unenroll": "Could not unenroll from ||COURSE||.",
   "errMsg.learner.lp.unenroll": "Could not unenroll from ||LEARNING_PATH||.",
   "errMsg.leaner.instance.unenroll": "Could not unenroll from this ||INSTANCE||",
-  "alm.text.saveSuccessfulMessage": "Changes saved successfully."
+  "alm.text.saveSuccessfulMessage": "Changes saved successfully.",
+  "alm.error.waitlist.limit.title": "Waitlist limit reached",
+  "alm.error.waitlist.limit.message": "Please contact the Instructor(s) or try again in the next session."
 }

@@ -375,7 +375,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
-  const isRootLoCompleted = enrollment?.state === COMPLETED;
+  const isRootLoCompleted = enrollment?.progressPercent === 100;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 

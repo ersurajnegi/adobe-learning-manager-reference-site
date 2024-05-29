@@ -117,7 +117,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  height: 18px;
+  min-height: 18px;
 }
 
 .skillsContainer {

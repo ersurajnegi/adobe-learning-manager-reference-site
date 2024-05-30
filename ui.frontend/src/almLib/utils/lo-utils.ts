@@ -175,7 +175,7 @@ export const shouldResetAttempt = (
     return null;
   }
 
-  const filteredResourceGrades = enrollment?.loResourceGrades.filter(
+  const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 

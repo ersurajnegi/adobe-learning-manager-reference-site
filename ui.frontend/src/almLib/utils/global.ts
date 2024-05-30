@@ -659,7 +659,3 @@ export const isStringAnArray = (str: string) => {
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
 };
-
-export const isMyLearningPage = () => {
-  return containsSubstr(window.location.href, "myLearning=true");
-};

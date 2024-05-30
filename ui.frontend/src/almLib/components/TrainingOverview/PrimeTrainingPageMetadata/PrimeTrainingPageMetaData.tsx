@@ -1203,7 +1203,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource);
+  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
   const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;

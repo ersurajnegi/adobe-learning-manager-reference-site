@@ -1074,6 +1074,7 @@ const ALMCompliance: React.FC<{
           aria-labelledby={widgetTitle}
           title={widgetTitle}
           data-skip-link-target={widget.layoutAttributes?.id}
+          tabIndex={1}
         >
           {widgetTitle}
         </h2>

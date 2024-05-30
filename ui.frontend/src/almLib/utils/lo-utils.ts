@@ -2,6 +2,7 @@ import {
   JsonApiResponse,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from "../models";
@@ -167,12 +168,20 @@ export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
 export const shouldResetAttempt = (
   training: PrimeLearningObject,
   loResource: PrimeLearningObjectResource,
-  loResourceGrade: PrimeLearningObjectResourceGrade
+  enrollment: PrimeLearningObjectInstanceEnrollment
 ) => {
   // If MQA is not enabled, return null
   if (!training.isMqaEnabled) {
     return null;
   }
+
+  const filteredResourceGrades = enrollment?.loResourceGrades.filter(
+    loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
+  );
+
+  const loResourceGrade = filteredResourceGrades?.length
+    ? filteredResourceGrades[0]
+    : ({} as PrimeLearningObjectResourceGrade);
 
   if (isRevisitAllowed(loResource, loResourceGrade)) {
     const attemptDuration = loResource?.multipleAttempt?.attemptDuration || 0;

@@ -775,42 +775,33 @@ const PrimeModuleItem: React.FC<{
     ((!isPartOfParentLO && enrollment.state !== COMPLETED) ||
       (isPartOfParentLO && !isRootLoCompleted));
 
-  // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
-  let attemptsLeft =
-    (maxAttemptCount || 0) -
-    (learnerAttemptInfo?.currentAttemptNumber || learnerAttemptInfo?.attemptsFinishedCount || 0);
-
-  if (infiniteAttempts) {
-    attemptsLeft = 0;
-  }
-
-  if (!infiniteAttempts && multipleAttempt?.attemptEndCriteria === "COMPLETION") {
-    if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
-      if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
-      } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
-      }
-    } else if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
-      attemptsLeft =
-        (maxAttemptCount || 0) -
-        (learnerAttemptInfo?.currentAttemptNumber ||
-          learnerAttemptInfo?.attemptsFinishedCount ||
-          0);
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
-      if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
-      } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
-      }
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
-      attemptsLeft =
-        (maxAttemptCount || 0) -
-        (learnerAttemptInfo?.currentAttemptNumber ||
-          learnerAttemptInfo?.attemptsFinishedCount ||
-          0);
+  function calculateAttemptsLeft() {
+    if (infiniteAttempts) {
+      return 0;
     }
+    const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
+    const maxAttempts = maxAttemptCount || 0;
+    const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
+    const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
+    const remainingCount = maxAttempts - (currentAttemptNum || attemptsFinished);
+
+    if (remainingCount >= 0) {
+      return remainingCount;
+    }
+    if (attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) {
+      return 1;
+    }
+    if (
+      learnerAttemptInfo &&
+      !learnerAttemptInfo.currentAttemptStartTime &&
+      !learnerAttemptInfo.currentAttemptEndTime
+    ) {
+      return 1;
+    }
+    return 0;
   }
+
+  const attemptsLeft = calculateAttemptsLeft();
 
   // Reset Modules
   if (
@@ -818,7 +809,6 @@ const PrimeModuleItem: React.FC<{
     !learnerAttemptInfo?.currentAttemptStartTime &&
     !learnerAttemptInfo?.currentAttemptEndTime
   ) {
-    attemptsLeft = 1;
     isResetRequired = false;
   }
 

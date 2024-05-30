@@ -22,7 +22,6 @@ import {
   getALMUser,
   getQueryParamsFromUrl,
   getWindowObject,
-  isMyLearningPage,
   updateURLParams,
 } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
@@ -36,7 +35,6 @@ export const useSearch = () => {
   const primeApiURL = getALMConfig().primeApiURL;
   const { locale } = useIntl();
   const [isMobileScreen, setIsMobileScreen] = useState(false);
-  const defaultCatalogSort = getALMConfig().defaultCatalogSort;
 
   useEffect(() => {
     setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
@@ -73,7 +71,6 @@ export const useSearch = () => {
     updateURLParams({
       searchText: "",
       snippetType: "",
-      sort: isMyLearningPage() ? "dueDate" : defaultCatalogSort || "-date",
     });
     dispatch(resetSearchText());
   }, [dispatch]);

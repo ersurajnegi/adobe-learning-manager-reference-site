@@ -1876,10 +1876,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === START &&
-        (isFirstModuleCrOrVc() ||
-          !arePrerequisitesEnforcedAndCompleted(training) ||
-          hasPrerequisites)) ||
+      (action === START && (!arePrerequisitesEnforcedAndCompleted(training) || hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled
@@ -1907,7 +1904,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             "This feature is currently not available on teams app, please login to ALM to access this feature.",
         })
       : "";
-  const showCoreContent = isCourse ? isEnrolled && coreContentModules : isEnrolled;
+  const showCoreContent = isEnrolled && (isCourse ? coreContentModules : isLP);
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
     minimiumCount: number,
@@ -1978,7 +1975,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    const coreContent = showCoreContent && (
+    const coreContent = !isCertification && showCoreContent && (
       <div>
         {getCompletionStatus(
           coreContentCompleted,

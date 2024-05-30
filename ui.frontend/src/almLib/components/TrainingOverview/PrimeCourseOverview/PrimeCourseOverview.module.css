@@ -76,6 +76,10 @@ governing permissions and limitations under the License.
   height: 2px;
   border-radius: 1px;
 }
+
+.tablist div[role="tab"] > span {
+  cursor: pointer;
+}
 /* CSS override for inside LP */
 .isPartOfParentLO {
   padding-left: 80px;

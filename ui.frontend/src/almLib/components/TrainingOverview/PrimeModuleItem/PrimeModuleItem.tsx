@@ -1108,58 +1108,59 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
-                {formatLabel}
-                {isUploading && (
-                  <div className={styles.progressArea}>
-                    <ProgressBar
-                      label={formatMessage({
-                        id: "alm.uploading.label",
-                        defaultMessage: "Uploading...",
-                      })}
-                      value={fileUploadProgress}
-                    />
-                    <button
-                      className={styles.primeStatusSvg}
-                      title={formatMessage({
-                        id: "alm.removeUpload.label",
-                        defaultMessage: "Remove upload",
-                      })}
-                      onClick={cancelClickHandler}
+              <div>
+                <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
+                  {formatLabel}
+                  {isUploading && (
+                    <div className={styles.progressArea}>
+                      <ProgressBar
+                        label={formatMessage({
+                          id: "alm.uploading.label",
+                          defaultMessage: "Uploading...",
+                        })}
+                        value={fileUploadProgress}
+                      />
+                      <button
+                        className={styles.primeStatusSvg}
+                        title={formatMessage({
+                          id: "alm.removeUpload.label",
+                          defaultMessage: "Remove upload",
+                        })}
+                        onClick={cancelClickHandler}
+                      >
+                        {SOCIAL_CANCEL_SVG()}
+                      </button>
+                    </div>
+                  )}
+                  {isParentEnrollmentValid && (
+                    <>
+                      {!isUploading && showFileSubmission() && (
+                        <>
+                          {getSeparatorDot()}
+                          {getFileUploadSection(isClassroomOrVC, submissionState)}
+                        </>
+                      )}
+                      {attemptDescription()}
+                    </>
+                  )}
+                  {canPlay && (
+                    <span
+                      className={styles.checklistStatus}
+                      data-automationid={`${name}-checklist-status`}
                     >
-                      {SOCIAL_CANCEL_SVG()}
-                    </button>
-                  </div>
-                )}
-                {isParentEnrollmentValid && (
-                  <>
-                    {!isUploading && showFileSubmission() && (
-                      <>
-                        {getSeparatorDot()}
-                        {getFileUploadSection(isClassroomOrVC, submissionState)}
-                      </>
-                    )}
-                    {attemptDescription()}
-                  </>
-                )}
-                {canPlay && (
-                  <span
-                    className={styles.checklistStatus}
-                    data-automationid={`${name}-checklist-status`}
-                  >
-                    {showChecklistStatus()}
-                  </span>
-                )}
+                      {showChecklistStatus()}
+                    </span>
+                  )}
+                </span>
                 {showChecklistFailInfo() && (
                   <span
                     className={styles.checklistFailInfo}
                     data-automationid={`${name}-checklist-fail-info`}
                   >
-                    {getSeparatorDot()}
                     {GetTranslation("alm.overview.checklistFailInfo", true)}
                   </span>
                 )}
-              </span>
+              </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
           </div>

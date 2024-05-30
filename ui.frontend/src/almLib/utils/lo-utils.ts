@@ -3,7 +3,6 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
-  PrimeLearningObjectResourceGrade,
 } from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
@@ -166,15 +165,14 @@ export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
 
 export const shouldResetAttempt = (
   training: PrimeLearningObject,
-  loResource: PrimeLearningObjectResource,
-  loResourceGrade: PrimeLearningObjectResourceGrade
+  loResource: PrimeLearningObjectResource
 ) => {
   // If MQA is not enabled, return null
   if (!training.isMqaEnabled) {
     return null;
   }
 
-  if (isRevisitAllowed(loResource, loResourceGrade)) {
+  if (isRevisitAllowed(loResource)) {
     const attemptDuration = loResource?.multipleAttempt?.attemptDuration || 0;
     // If attempt duration is set, return true, else return false
     return attemptDuration > 0;
@@ -183,16 +181,9 @@ export const shouldResetAttempt = (
   return !isAdminReset(loResource);
 };
 
-export const isRevisitAllowed = (
-  loResource: PrimeLearningObjectResource,
-  loResourceGrade: PrimeLearningObjectResourceGrade
-) => {
+export const isRevisitAllowed = (loResource: PrimeLearningObjectResource) => {
   const multipleAttempt = loResource?.multipleAttempt;
   const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
-
-  if (!loResourceGrade || !loResourceGrade.dateStarted) {
-    return true;
-  }
 
   return attemptEndCriteria !== PLAYER_CLOSE;
 };

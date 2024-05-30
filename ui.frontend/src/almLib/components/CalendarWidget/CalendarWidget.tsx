@@ -1193,6 +1193,7 @@ const CalendarWidget = (props: any) => {
           aria-labelledby={calendarStr}
           className={styles.header}
           data-skip-link-target={widget.layoutAttributes?.id}
+          tabIndex={1}
         >
           {calendarStr}
         </h2>

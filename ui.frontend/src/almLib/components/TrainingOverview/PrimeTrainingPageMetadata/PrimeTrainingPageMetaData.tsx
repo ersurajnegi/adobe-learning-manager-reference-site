@@ -152,6 +152,7 @@ import {
   doesFirstTrainingHavePrerequisites,
   getSectionLOsOrder,
   shouldResetAttempt,
+  shouldShowContinueButton,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -393,39 +394,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return false;
   };
-
-  function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
-    // check if any module in the course is started
-    return (
-      course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) ||
-      false
-    );
-  }
-  function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
-    // For Lp and cert get all the courses inside them
-    let allCourses: PrimeLearningObject[] = [];
-    training.subLOs?.forEach(subLO => {
-      if (subLO.loType === COURSE) {
-        allCourses.push(subLO);
-      } else {
-        allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));
-      }
-    });
-    return allCourses;
-  }
-  function shouldShowContinueButton() {
-    //If not enrolled, don't show continue button
-    if (!isEnrolled) {
-      return false;
-    } else if (isCourse) {
-      return isAnyModuleOfCourseLaunched(training);
-    } else {
-      const allCourses = getAllCoursesOfTraining(training);
-      // For all the courses call getCourseHasStartedResource to check if any module is launched
-      return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
-    }
-  }
-
   // Enrolled courses inside flex lp, for which instance not selected
   const courseInstanceNotSelected =
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
@@ -451,7 +419,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       ) {
         return UPDATE_ENROLLMENT_ACTION;
       } else if (
-        (enrollment.state === STARTED || shouldShowContinueButton()) &&
+        (enrollment.state === STARTED ||
+          shouldShowContinueButton(isEnrolled, isCourse, training)) &&
         trainingProgressPercent != 100
       ) {
         return CONTINUE;
@@ -2566,7 +2535,6 @@ const PrimeTrainingPageMetaData: React.FC<{
               </button>
               {trainingNotAvailableForPurchaseText}
               {enrollmentDeadlinePassedText}
-              {seatsAvailableText}
             </>
           )}
           {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (

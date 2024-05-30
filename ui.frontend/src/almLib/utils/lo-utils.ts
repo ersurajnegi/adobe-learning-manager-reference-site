@@ -248,3 +248,38 @@ export const doesFirstTrainingHavePrerequisites = (
 
   return { hasPrerequisites: false, trainingType: "" };
 };
+export function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
+  // For Lp and cert get all the courses inside them
+  let allCourses: PrimeLearningObject[] = [];
+  training.subLOs?.forEach(subLO => {
+    if (subLO.loType === COURSE) {
+      allCourses.push(subLO);
+    } else {
+      allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));
+    }
+  });
+  return allCourses;
+}
+function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
+  // check if any module in the course is started
+  return (
+    course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) || false
+  );
+}
+
+export function shouldShowContinueButton(
+  isEnrolled: boolean,
+  isCourse: boolean,
+  training: PrimeLearningObject
+) {
+  //If not enrolled, don't show continue button
+  if (!isEnrolled) {
+    return false;
+  } else if (isCourse) {
+    return isAnyModuleOfCourseLaunched(training);
+  } else {
+    const allCourses = getAllCoursesOfTraining(training);
+    // For all the courses call getCourseHasStartedResource to check if any module is launched
+    return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
+  }
+}

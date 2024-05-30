@@ -1203,7 +1203,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource);
+  const filteredResourceGrades = enrollment?.loResourceGrades.filter(
+    loResourceGrade => loResourceGrade.id.search(lastPlayedloResource.id) !== -1
+  );
+
+  const loResourceGrade = filteredResourceGrades?.length
+    ? filteredResourceGrades[0]
+    : ({} as PrimeLearningObjectResourceGrade);
+
+  let resetAttemptForFirstModule = shouldResetAttempt(
+    training,
+    lastPlayedloResource,
+    loResourceGrade
+  );
   const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;

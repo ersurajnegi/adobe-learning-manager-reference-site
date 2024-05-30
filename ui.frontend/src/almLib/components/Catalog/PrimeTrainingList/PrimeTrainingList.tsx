@@ -28,6 +28,7 @@ import { navigateToLogin } from "../../../utils/global";
 import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
   formatMap,
 } from "../../../utils/translationService";
@@ -272,7 +273,7 @@ const PrimeTrainingList: React.FC<{
   };
   const getEffectivenessIndexTemplate = () => {
     const effectivenessIndex = training.effectivenessIndex;
-    if (effectivenessIndex === 0) {
+    if (!effectivenessIndex || effectivenessIndex === 0) {
       return null;
     }
     const label = GetTranslationsReplaced(
@@ -283,11 +284,11 @@ const PrimeTrainingList: React.FC<{
       },
       true
     );
-    const uiLabel =
-      GetTranslation(`effectiveness.heading.${training.loType}`, true) +
-      " (" +
-      effectivenessIndex +
-      ")";
+    const uiLabel = GetTranslationReplaced(
+      "alm.lo.effectiveness",
+      effectivenessIndex.toString(),
+      true
+    );
     return (
       <a
         className={styles.ratingsContainer}

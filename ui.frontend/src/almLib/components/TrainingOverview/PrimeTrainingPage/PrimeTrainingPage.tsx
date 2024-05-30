@@ -1037,59 +1037,73 @@ const PrimeTrainingPage = (props: any) => {
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
-              {loType === LEARNING_PROGRAM &&
-                sections.map((section, index) => {
-                  //Flex LP case - If all LO instances inside section is either selected or completed
-                  if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
-                    return;
-                  }
-                  const trainingIds = section.loIds;
-                  const subLOs = training.subLOs.filter(
-                    subLO => trainingIds.indexOf(subLO.id) !== -1
-                  );
-                  subLOs.sort(
-                    (trainingId1, trainingId2) =>
-                      trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)
-                  );
+              {loType === LEARNING_PROGRAM && (
+                <>
+                  {/* Adding header to separate subLOs and prerequisites inside LP */}
+                  {prerequisiteLOs && (
+                    <header
+                      role="heading"
+                      className={styles.subLOsHeader}
+                      aria-level={2}
+                      data-automationid="coreContent"
+                    >
+                      {GetTranslation("alm.text.coreContent", true)}
+                    </header>
+                  )}
+                  {sections.map((section, index) => {
+                    //Flex LP case - If all LO instances inside section is either selected or completed
+                    if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
+                      return;
+                    }
+                    const trainingIds = section.loIds;
+                    const subLOs = training.subLOs.filter(
+                      subLO => trainingIds.indexOf(subLO.id) !== -1
+                    );
+                    subLOs.sort(
+                      (trainingId1, trainingId2) =>
+                        trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)
+                    );
 
-                  return (
-                    <section className={styles.trainingOverviewContainer} key={index}>
-                      {getSectionHeader(section)}
-                      <PrimeTrainingOverview
-                        trainings={subLOs}
-                        launchPlayerHandler={launchPlayerHandler}
-                        isPartOfLP={loType === LEARNING_PROGRAM}
-                        showMandatoryLabel={
-                          section.mandatory && section.mandatoryLOCount === section.loIds?.length
-                        }
-                        isPreviewEnabled={isPreviewEnabled}
-                        isFlexLPValidationEnabled={isFlexLPValidationEnabled}
-                        updateFileSubmissionUrl={updateFileSubmissionUrl}
-                        isParentLOEnrolled={isEnrolled}
-                        parentLO={training}
-                        parentLoName={loName}
-                        setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-                        timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                        setSelectedInstanceInfo={setSelectedInstanceInfo}
-                        isFlexible={isFlexible}
-                        courseInstanceMapping={courseInstanceMapping}
-                        notes={notes}
-                        updateNote={updateNote}
-                        deleteNote={deleteNote}
-                        downloadNotes={downloadNotes}
-                        sendNotesOnMail={sendNotesOnMail}
-                        lastPlayingLoResourceId={lastPlayingLoResourceId}
-                        selectedLoList={selectedLoList}
-                        showUnselectedLOs={showUnselectedLOs}
-                        parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
-                        updatePlayerLoState={updatePlayerLoState}
-                        isRootLoCompleted={isRootLoCompleted}
-                        parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
-                        setEnrollViaModuleClick={setEnrollViaModuleClick}
-                      />
-                    </section>
-                  );
-                })}
+                    return (
+                      <section className={styles.trainingOverviewContainer} key={index}>
+                        {getSectionHeader(section)}
+                        <PrimeTrainingOverview
+                          trainings={subLOs}
+                          launchPlayerHandler={launchPlayerHandler}
+                          isPartOfLP={loType === LEARNING_PROGRAM}
+                          showMandatoryLabel={
+                            section.mandatory && section.mandatoryLOCount === section.loIds?.length
+                          }
+                          isPreviewEnabled={isPreviewEnabled}
+                          isFlexLPValidationEnabled={isFlexLPValidationEnabled}
+                          updateFileSubmissionUrl={updateFileSubmissionUrl}
+                          isParentLOEnrolled={isEnrolled}
+                          parentLO={training}
+                          parentLoName={loName}
+                          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                          setSelectedInstanceInfo={setSelectedInstanceInfo}
+                          isFlexible={isFlexible}
+                          courseInstanceMapping={courseInstanceMapping}
+                          notes={notes}
+                          updateNote={updateNote}
+                          deleteNote={deleteNote}
+                          downloadNotes={downloadNotes}
+                          sendNotesOnMail={sendNotesOnMail}
+                          lastPlayingLoResourceId={lastPlayingLoResourceId}
+                          selectedLoList={selectedLoList}
+                          showUnselectedLOs={showUnselectedLOs}
+                          parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                          updatePlayerLoState={updatePlayerLoState}
+                          isRootLoCompleted={isRootLoCompleted}
+                          parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
+                          setEnrollViaModuleClick={setEnrollViaModuleClick}
+                        />
+                      </section>
+                    );
+                  })}
+                </>
+              )}
             </div>
             <div className={styles.right}>
               <PrimeTrainingPageMetadata

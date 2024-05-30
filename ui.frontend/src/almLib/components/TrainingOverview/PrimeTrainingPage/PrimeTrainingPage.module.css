@@ -455,3 +455,11 @@ img {
 .radioGroup > div > div > label {
   font-weight: var(--prime-font-weight-400);
 }
+
+.subLOsHeader {
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  margin-bottom: -48px;
+  margin-top: 48px;
+}

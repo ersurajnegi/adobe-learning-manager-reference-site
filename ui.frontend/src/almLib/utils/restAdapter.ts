@@ -62,8 +62,9 @@ export class RestAdapter {
   }
 
   public static resetPreviousRequest(options: IRestAdapterAjaxOptions): void {
-    if (options.cancelToken) {
-      this.currentRequest[options.cancelToken] = undefined;
+    const { cancelToken } = options;
+    if (cancelToken) {
+      this.currentRequest[cancelToken] = undefined;
     }
   }
 

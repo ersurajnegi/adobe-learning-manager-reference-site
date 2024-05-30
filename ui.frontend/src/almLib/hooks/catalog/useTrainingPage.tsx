@@ -815,27 +815,30 @@ export const useTrainingPage = (
     try {
     } catch (error) {}
   };
-  const getRelatedLoList = useCallback(async (type: string, limit = 3) => {
-    try {
-      let url = "";
-      const params: QueryParams = {};
-      params["limit"] = limit;
-      params["type"] = type;
-      params["include"] = SKILLS_INCLUDE;
-      url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
-      let response = await RestAdapter.ajax({
-        url: url,
-        method: "GET",
-        headers: headers,
-        params: params,
-      });
-      const parsedResponse = JsonApiParse(response);
-      return parsedResponse.learningObjectList;
-    } catch (e) {
-      console.log(e);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const getRelatedLoList = useCallback(
+    async (type: string, limit = 3) => {
+      try {
+        let url = "";
+        const params: QueryParams = {};
+        params["limit"] = limit;
+        params["type"] = type;
+        params["include"] = SKILLS_INCLUDE;
+        url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
+        let response = await RestAdapter.ajax({
+          url: url,
+          method: "GET",
+          headers,
+          params: params,
+        });
+        const parsedResponse = JsonApiParse(response);
+        return parsedResponse.learningObjectList;
+      } catch (e) {
+        console.log(e);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [trainingId]
+  );
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = "") => {
       const userResponse = await getALMUser();

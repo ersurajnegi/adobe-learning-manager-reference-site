@@ -21,6 +21,7 @@ import {
   COMPREHENSIVE_LEARNER,
 } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
+import { getALMAccount, getALMObject } from "../../utils/global";
 
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;
@@ -37,7 +38,6 @@ const PrimeLoLeaderBoard: React.FC<{
   const [learnersDisplay, setLearnersDisplay] = useState(NONE);
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
-  const [showSeeAll, setShowSeeAll] = useState(false);
   const toggle = () => {
     setIsCollapsed(prevState => !prevState);
   };
@@ -203,22 +203,11 @@ const PrimeLoLeaderBoard: React.FC<{
     setShowRulesModal(true);
   };
   const handleSeeAllModal = async () => {
-    setShowSeeAll(true);
+    const account = await getALMAccount();
+    // sending it to parent to handle the seeAll modal
+    getALMObject().handleLpLeaderBoardSeeAllModal(account.id, training.id, trainingInstanceId.id);
   };
-  const openSeeAllModal = () => {
-    return (
-      <AlmModalDialog
-        title={learnerLeaderBoard}
-        showCrossButton={true}
-        showCloseButton={true}
-        body={leaderBoardUserData(leaderBoardList)}
-        closeDialog={() => closeSeeAllModal()}
-      />
-    );
-  };
-  const closeSeeAllModal = () => {
-    setShowSeeAll(false);
-  };
+
   const showRulesAndSeeAll = () => {
     return (
       <div className={styles.leaderBoardTextContainer}>
@@ -257,7 +246,6 @@ const PrimeLoLeaderBoard: React.FC<{
       </div>
       {!isCollapsed && showLeaderBoardData()}
       {showRulesModal && openAlmModalDialog()}
-      {showSeeAll && openSeeAllModal()}
     </div>
   ) : null;
 };

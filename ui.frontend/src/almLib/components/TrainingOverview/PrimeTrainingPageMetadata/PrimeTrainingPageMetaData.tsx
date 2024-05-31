@@ -44,6 +44,7 @@ import {
 import {
   PrimeAccount,
   PrimeExtension,
+  PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -150,6 +151,7 @@ import {
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
   doesFirstTrainingHavePrerequisites,
+  getAllJobAidsInTraining,
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
@@ -1178,7 +1180,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       return Lo;
     }
     if (Lo.loType != COURSE && Lo.subLOs && Lo.subLOs.length > 0) {
-      return getLOToLaunch(Lo.subLOs[0]);
+      const allSubLOs = getSectionLOsOrder(Lo);
+      return getLOToLaunch(allSubLOs[0][0]);
     }
   };
 
@@ -2237,22 +2240,32 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
   const isRecommendationAvailable = training.products || training.roles;
-  const getJobAids = (data: PrimeLearningObject) => {
-    return data.supplementaryLOs?.map(item => {
-      return item.instances[0].loResources.map(loResource => {
-        return loResource.resources.map(resource => (
-          <PrimeTrainingPageExtraJobAid
-            resource={resource}
-            training={item}
-            enrollmentHandler={enrollmentHandler}
-            key={item.id}
-            unEnrollmentHandler={unEnrollmentHandler}
-            jobAidClickHandler={jobAidClickHandler}
-          />
-        ));
-      });
+  const getJobAids = (resources: PrimeJobAidTrainingMap[]) => {
+    return resources.map((resource, index) => {
+      return (
+        <PrimeTrainingPageExtraJobAid
+          resource={resource.resource}
+          training={resource.item}
+          key={index}
+          enrollmentHandler={enrollmentHandler}
+          unEnrollmentHandler={unEnrollmentHandler}
+          jobAidClickHandler={jobAidClickHandler}
+        />
+      );
     });
   };
+  const getAllJobAidsForTraining = useMemo(() => {
+    const resources: PrimeJobAidTrainingMap[] = [];
+    if (isCourse) {
+      resources.push(...getAllJobAidsInTraining(training));
+    } else if (isLP) {
+      training.subLOs.forEach(lo => {
+        resources.push(...getAllJobAidsInTraining(lo));
+      });
+    }
+    const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
+    return uniqueResources;
+  }, [training.supplementaryLOs]);
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -2263,13 +2276,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {GetTranslation("alm.training.jobAid", true)}
             </div>
           </div>
-          <div className={styles.bodyText}>
-            {isCourse && getJobAids(training)}
-            {isLP &&
-              training.subLOs.map(lo => {
-                return getJobAids(lo);
-              })}
-          </div>
+          <div className={styles.bodyText}>{getJobAids(getAllJobAidsForTraining)}</div>
         </div>
       )
     );

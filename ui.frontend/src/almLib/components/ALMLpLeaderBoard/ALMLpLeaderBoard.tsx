@@ -21,7 +21,7 @@ import {
   COMPREHENSIVE_LEARNER,
 } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
-import { getALMAccount, getALMObject } from "../../utils/global";
+import { getALMObject } from "../../utils/global";
 
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;

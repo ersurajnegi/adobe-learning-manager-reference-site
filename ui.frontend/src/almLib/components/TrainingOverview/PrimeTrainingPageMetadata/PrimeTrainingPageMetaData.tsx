@@ -1192,7 +1192,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     const childLo = isCertification ? training.subLOs[0] : isLP ? sectionSubLOs[0][0] : training;
     const subLoToLaunch = isCourse ? training : getLOToLaunch(childLo);
     const trainingId = subLoToLaunch && subLoToLaunch.id;
-    const trainingInstanceId = subLoToLaunch && subLoToLaunch.instances[0].id;
+    const trainingInstanceId =
+      subLoToLaunch &&
+      (subLoToLaunch.enrollment
+        ? subLoToLaunch.enrollment.loInstance.id
+        : subLoToLaunch.instances[0].id);
     const loResourceId = subLoToLaunch && subLoToLaunch.instances[0].loResources[0].id;
     launchPlayerHandler({
       id: trainingId,

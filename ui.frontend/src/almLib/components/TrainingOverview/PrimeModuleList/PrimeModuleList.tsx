@@ -18,7 +18,7 @@ import {
 import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
 import { filterLoReourcesBasedOnResourceType, getEnrollment } from "../../../utils/hooks";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
   isNonBlockingChecklistModule,
 } from "../../../utils/overview";
@@ -140,7 +140,7 @@ const PrimeModuleList: React.FC<{
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+    if (!arePrerequisitesEnforcedAndCompleted(training)) {
       // prerequisite enforced and not completed
       return true;
     }

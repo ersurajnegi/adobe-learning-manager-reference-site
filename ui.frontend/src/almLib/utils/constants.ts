@@ -259,5 +259,17 @@ export const LINKED_IN_LEARNING = "LinkedIn Learning";
 export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;
 export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
+export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
 
 export const CONNECTOR = "CONNECTOR";
+export const COMPLETION = "COMPLETION";
+export const PLAYER_CLOSE = "PLAYER_CLOSE";
+
+export const PAPI_ERROR_CODES = {
+  ERROR_ENROLLMENT_WAITLIST_FULL: "ERROR_ENROLLMENT_WAITLIST_FULL",
+};
+
+export const API_REQUEST_CANCEL_TOKEN = {
+  GET_TRAININGS: "GET_TRAININGS",
+  GET_CONTENT_MARKEPLACE_COUNT: "GET_CONTENT_MARKEPLACE_COUNT"
+}

@@ -53,7 +53,7 @@ import {
 import {
   getLoId,
   getLoName,
-  getParentPathStack,
+  getBreadcrumbPath,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
@@ -125,10 +125,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance?.loResources) {
       if (module.resourceType !== firstModuleType) {
-        return BLENDED;
+        return GetTranslation("alm.catalog.card.blended", true);
       }
     }
-    return firstModuleType === ELEARNING ? SELF_PACED : firstModuleType;
+    return GetTranslation(formatMap[firstModuleType], true);
   };
 
   const formatLabel = useMemo(() => {
@@ -343,13 +343,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    const loDetailsArray = getParentPathStack();
-    if (loDetailsArray.length === 0) {
+    const { parentPath, currentPath } = getBreadcrumbPath();
+    if (parentPath.length === 0) {
       return;
     }
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails: string, index: number) => {
+        {parentPath.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
           let loId = getLoId(loDetails);
           let loInstanceId = "";
@@ -368,7 +368,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {loName}
               </a>
-              {index <= loDetailsArray.length - 1 && (
+              {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
             </React.Fragment>
@@ -414,7 +414,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <h1
                 className={styles.title}
                 id={title}
-                aria-label={title}
+                aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${title}`}
                 title={title}
                 data-automationid={title}
                 data-skip="skip-target"

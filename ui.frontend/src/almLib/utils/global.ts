@@ -174,6 +174,7 @@ export interface ALM {
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
   navigateToContentMarketplace: Function;
+  handleLpLeaderBoardSeeAllModal: Function;
   getTrainingUrl: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
@@ -638,12 +639,6 @@ export function getSkuId(trainingId: string) {
   return trainingId.replace("_", ":");
 }
 
-export function getQpFromHash() {
-  return containsSubstr(window.location.hash, "?")
-    ? window.location.hash.split("?")[1].split("&")
-    : [];
-}
-
 export function isNotEmptyStr(val: string) {
   return val !== "";
 }
@@ -663,8 +658,4 @@ export const isStringAnArray = (str: string) => {
 
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
-};
-
-export const isMyLearningPage = () => {
-  return containsSubstr(window.location.href, "myLearning=true");
 };

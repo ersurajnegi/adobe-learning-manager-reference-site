@@ -52,7 +52,7 @@ import {
   isEnrolledInAutoInstance,
 } from "../../../utils/hooks";
 import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
-import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
+import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -68,7 +68,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, getDateString, modifyTimeDDMMYY } from "../../../utils/dateTime";
+import { convertSecondsToTimeText, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -92,7 +92,8 @@ import Info from "@spectrum-icons/workflow/Info";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
-import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+import { splitStringIntoArray } from "../../../utils/catalog";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -237,9 +238,7 @@ const PrimeTrainingPage = (props: any) => {
             const lpCourseInstancesinfo = getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
             setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
             if (token.extResult == 1) {
-              const headers = {
-                "X-acap-extension-token": queryParams.extToken,
-              };
+              const headers = getExtensionHeaders(token);
               if (trainingInstance && trainingInstance.isFlexible) {
                 const enroll: any = {};
                 Object.keys(lpCourseInstancesinfo)?.forEach(key => {
@@ -247,10 +246,7 @@ const PrimeTrainingPage = (props: any) => {
                 });
                 flexLpEnrollHandler({ headers, body: { enroll } });
               } else {
-                enrollmentHandler({
-                  headers,
-                  allowMultiEnrollment: training.multienrollmentEnabled,
-                });
+                processEnrollment(queryParams.extToken);
               }
               return;
             }
@@ -275,12 +271,12 @@ const PrimeTrainingPage = (props: any) => {
       const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
       const loType = training.loType;
       const lpHasNoActiveInstance =
-        loType === LEARNING_PROGRAM && getActiveInstances(training).length === 0;
+        loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
 
       //Enrollments not coming under LP's instances, fix later
       if (
         !urlContainsInstanceId &&
-        ((loType === COURSE && !redirectToTrainingPage) ||
+        ((loType !== CERTIFICATION && !redirectToTrainingPage) ||
           (loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment) ||
           lpHasNoActiveInstance)
       ) {
@@ -374,7 +370,7 @@ const PrimeTrainingPage = (props: any) => {
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
-  const isRootLoCompleted = enrollment?.state === COMPLETED;
+  const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment?.state === COMPLETED; //For ongoing session, once you complete the training, enrollment state takes around 10 mins to update to COMPLETED. For that case, we will be checking progress percent.
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 
@@ -605,14 +601,27 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
-  const iframeProceedHandler = (token: string) => {
-    const headers = {
+  const getExtensionHeaders = (token: string) => {
+    return {
       "X-acap-extension-token": token,
     };
-    enrollmentHandler({
-      headers,
-      allowMultiEnrollment: training.multienrollmentEnabled,
-    });
+  };
+
+  const processEnrollment = (token: string) => {
+    const headers = getExtensionHeaders(token);
+    try {
+      enrollmentHandler({
+        headers,
+        allowMultiEnrollment: training.multienrollmentEnabled,
+      });
+    } catch (e) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+
+  const iframeProceedHandler = (token: string) => {
+    const headers = getExtensionHeaders(token);
+    processEnrollment(token);
     if (trainingInstance && trainingInstance.isFlexible) {
       const lpCourseInstancesinfo = getALMObject().storage.getItem(FLEX_LP_COURSE_INFO) || {};
       setInstancesForFlexLPOnLoad(lpCourseInstancesinfo);
@@ -622,10 +631,7 @@ const PrimeTrainingPage = (props: any) => {
       });
       flexLpEnrollHandler({ headers, body: { enroll } });
     } else {
-      enrollmentHandler({
-        headers,
-        allowMultiEnrollment: training.multienrollmentEnabled,
-      });
+      processEnrollment(token);
     }
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
@@ -661,7 +667,7 @@ const PrimeTrainingPage = (props: any) => {
         : false;
   };
 
-  const hasEnforcedPrerequisites = !arePrerequisiteEnforcedAndCompleted(training) && isEnrolled;
+  const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -1031,59 +1037,73 @@ const PrimeTrainingPage = (props: any) => {
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                 />
               )}
-              {loType === LEARNING_PROGRAM &&
-                sections.map((section, index) => {
-                  //Flex LP case - If all LO instances inside section is either selected or completed
-                  if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
-                    return;
-                  }
-                  const trainingIds = section.loIds;
-                  const subLOs = training.subLOs.filter(
-                    subLO => trainingIds.indexOf(subLO.id) !== -1
-                  );
-                  subLOs.sort(
-                    (trainingId1, trainingId2) =>
-                      trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)
-                  );
+              {loType === LEARNING_PROGRAM && (
+                <>
+                  {/* Adding header to separate subLOs and prerequisites inside LP */}
+                  {prerequisiteLOs && (
+                    <header
+                      role="heading"
+                      className={styles.subLOsHeader}
+                      aria-level={2}
+                      data-automationid="coreContent"
+                    >
+                      {GetTranslation("alm.text.coreContent", true)}
+                    </header>
+                  )}
+                  {sections.map((section, index) => {
+                    //Flex LP case - If all LO instances inside section is either selected or completed
+                    if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
+                      return;
+                    }
+                    const trainingIds = section.loIds;
+                    const subLOs = training.subLOs.filter(
+                      subLO => trainingIds.indexOf(subLO.id) !== -1
+                    );
+                    subLOs.sort(
+                      (trainingId1, trainingId2) =>
+                        trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)
+                    );
 
-                  return (
-                    <section className={styles.trainingOverviewContainer} key={index}>
-                      {getSectionHeader(section)}
-                      <PrimeTrainingOverview
-                        trainings={subLOs}
-                        launchPlayerHandler={launchPlayerHandler}
-                        isPartOfLP={loType === LEARNING_PROGRAM}
-                        showMandatoryLabel={
-                          section.mandatory && section.mandatoryLOCount === section.loIds?.length
-                        }
-                        isPreviewEnabled={isPreviewEnabled}
-                        isFlexLPValidationEnabled={isFlexLPValidationEnabled}
-                        updateFileSubmissionUrl={updateFileSubmissionUrl}
-                        isParentLOEnrolled={isEnrolled}
-                        parentLO={training}
-                        parentLoName={loName}
-                        setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-                        timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-                        setSelectedInstanceInfo={setSelectedInstanceInfo}
-                        isFlexible={isFlexible}
-                        courseInstanceMapping={courseInstanceMapping}
-                        notes={notes}
-                        updateNote={updateNote}
-                        deleteNote={deleteNote}
-                        downloadNotes={downloadNotes}
-                        sendNotesOnMail={sendNotesOnMail}
-                        lastPlayingLoResourceId={lastPlayingLoResourceId}
-                        selectedLoList={selectedLoList}
-                        showUnselectedLOs={showUnselectedLOs}
-                        parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
-                        updatePlayerLoState={updatePlayerLoState}
-                        isRootLoCompleted={isRootLoCompleted}
-                        parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
-                        setEnrollViaModuleClick={setEnrollViaModuleClick}
-                      />
-                    </section>
-                  );
-                })}
+                    return (
+                      <section className={styles.trainingOverviewContainer} key={index}>
+                        {getSectionHeader(section)}
+                        <PrimeTrainingOverview
+                          trainings={subLOs}
+                          launchPlayerHandler={launchPlayerHandler}
+                          isPartOfLP={loType === LEARNING_PROGRAM}
+                          showMandatoryLabel={
+                            section.mandatory && section.mandatoryLOCount === section.loIds?.length
+                          }
+                          isPreviewEnabled={isPreviewEnabled}
+                          isFlexLPValidationEnabled={isFlexLPValidationEnabled}
+                          updateFileSubmissionUrl={updateFileSubmissionUrl}
+                          isParentLOEnrolled={isEnrolled}
+                          parentLO={training}
+                          parentLoName={loName}
+                          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                          timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                          setSelectedInstanceInfo={setSelectedInstanceInfo}
+                          isFlexible={isFlexible}
+                          courseInstanceMapping={courseInstanceMapping}
+                          notes={notes}
+                          updateNote={updateNote}
+                          deleteNote={deleteNote}
+                          downloadNotes={downloadNotes}
+                          sendNotesOnMail={sendNotesOnMail}
+                          lastPlayingLoResourceId={lastPlayingLoResourceId}
+                          selectedLoList={selectedLoList}
+                          showUnselectedLOs={showUnselectedLOs}
+                          parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
+                          updatePlayerLoState={updatePlayerLoState}
+                          isRootLoCompleted={isRootLoCompleted}
+                          parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
+                          setEnrollViaModuleClick={setEnrollViaModuleClick}
+                        />
+                      </section>
+                    );
+                  })}
+                </>
+              )}
             </div>
             <div className={styles.right}>
               <PrimeTrainingPageMetadata

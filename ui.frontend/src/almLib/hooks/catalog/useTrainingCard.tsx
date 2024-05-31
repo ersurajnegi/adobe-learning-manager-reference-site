@@ -25,7 +25,7 @@ import {
 import { ALM_LEARNER_UPDATE_URL, COURSE } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import {
-  clearParentLoDetails,
+  clearBreadcrumbPathDetails,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
@@ -74,7 +74,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
     let alm = getALMObject();
-    clearParentLoDetails();
+    clearBreadcrumbPathDetails();
     if (!alm.isPrimeUserLoggedIn()) {
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);

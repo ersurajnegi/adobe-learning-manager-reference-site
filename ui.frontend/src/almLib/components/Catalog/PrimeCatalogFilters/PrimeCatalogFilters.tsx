@@ -18,7 +18,7 @@ import {
   canShowLevelsForRoles,
 } from "../../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
-import { canShowPrice } from "../../../utils/price";
+import { canShowPriceFilter } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import { ALMLoader } from "../../Common/ALMLoader";
 import styles from "./PrimeCatalogFilters.module.css";
@@ -221,7 +221,7 @@ const PrimeCatalogFilters = (props: any) => {
         {/* Group filter ends */}
 
         {/* catalog Filter start */}
-        {renderFilterList(catalogs)}
+        {renderFilterList(catalogs, 2)}
         {/* catalog Filter ends */}
 
         {/* products Filter start */}
@@ -268,10 +268,10 @@ const PrimeCatalogFilters = (props: any) => {
         {renderFilterList(cities)}
         {/* cities Filter ends */}
 
-        {canShowPrice(account) && renderFilterList(price)}
+        {canShowPriceFilter(account) && renderFilterList(price)}
 
         {/* Price Filter start */}
-        {canShowPrice(account) &&
+        {canShowPriceFilter(account) &&
         catalogAttributes[PRICE_RANGE] === "true" &&
         priceRange &&
         priceRange.maxPrice ? (

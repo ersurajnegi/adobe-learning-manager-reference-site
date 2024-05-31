@@ -1,7 +1,15 @@
-import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
+import {
+  JsonApiResponse,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResource,
+  PrimeLearningObjectResourceGrade,
+} from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
+  ACTIVE,
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -9,12 +17,14 @@ import {
   LEARNING_PROGRAM,
   LO_TYPES,
   OTHER,
+  PLAYER_CLOSE,
   SNIPPET_TYPES,
 } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
+import { arePrerequisitesEnforcedAndCompleted } from "./overview";
 
 export const enrollTraining = async (
   loId: string,
@@ -142,3 +152,134 @@ export const getSectionLOsOrder = (training: PrimeLearningObject) => {
     return subLOsInsideLP;
   });
 };
+
+export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
+  if (training.enrollment) {
+    return true;
+  }
+  return training.instances?.some((instance: PrimeLearningObjectInstance) => {
+    const { enrollmentDeadline, state } = instance;
+    return (
+      state === ACTIVE && (enrollmentDeadline ? new Date(enrollmentDeadline) >= new Date() : true)
+    );
+  });
+};
+
+export const shouldResetAttempt = (
+  training: PrimeLearningObject,
+  loResource: PrimeLearningObjectResource,
+  enrollment: PrimeLearningObjectInstanceEnrollment
+) => {
+  // If MQA is not enabled, return null
+  if (!training.isMqaEnabled) {
+    return null;
+  }
+
+  const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
+    loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
+  );
+
+  const loResourceGrade = filteredResourceGrades?.length
+    ? filteredResourceGrades[0]
+    : ({} as PrimeLearningObjectResourceGrade);
+
+  if (isRevisitAllowed(loResource, loResourceGrade)) {
+    const attemptDuration = loResource?.multipleAttempt?.attemptDuration || 0;
+    // If attempt duration is set, return true, else return false
+    return attemptDuration > 0;
+  }
+
+  return !isAdminReset(loResource);
+};
+
+export const isRevisitAllowed = (
+  loResource: PrimeLearningObjectResource,
+  loResourceGrade: PrimeLearningObjectResourceGrade
+) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
+
+  if (!loResourceGrade || !loResourceGrade.dateStarted) {
+    return true;
+  }
+
+  return attemptEndCriteria !== PLAYER_CLOSE;
+};
+
+export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptInfo = loResource?.learnerAttemptInfo;
+
+  const maxAttemptCount = multipleAttempt?.maxAttemptCount;
+  const currentAttemptNum = attemptInfo?.currentAttemptNumber;
+  const hasInfiniteAttempts = multipleAttempt?.infiniteAttempts;
+
+  return currentAttemptNum && !hasInfiniteAttempts && currentAttemptNum > maxAttemptCount;
+};
+
+export const doesFirstTrainingHavePrerequisites = (
+  training: PrimeLearningObject
+): { hasPrerequisites: boolean; trainingType: string } => {
+  if (!arePrerequisitesEnforcedAndCompleted(training)) {
+    return { hasPrerequisites: true, trainingType: training.loType };
+  }
+
+  if (training.loType === CERTIFICATION) {
+    const firstCourse = training.subLOs[0];
+    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+  }
+
+  if (training.loType === LEARNING_PROGRAM) {
+    const firstTrainingId = training.sections[0].loIds[0];
+    const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
+    if (!firstTraining) {
+      return { hasPrerequisites: false, trainingType: "" };
+    }
+
+    if (firstTraining.loType === LEARNING_PROGRAM) {
+      return doesFirstTrainingHavePrerequisites(firstTraining);
+    }
+
+    // For course inside LP
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
+      return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+    }
+  }
+
+  return { hasPrerequisites: false, trainingType: "" };
+};
+export function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
+  // For Lp and cert get all the courses inside them
+  let allCourses: PrimeLearningObject[] = [];
+  training.subLOs?.forEach(subLO => {
+    if (subLO.loType === COURSE) {
+      allCourses.push(subLO);
+    } else {
+      allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));
+    }
+  });
+  return allCourses;
+}
+function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
+  // check if any module in the course is started
+  return (
+    course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) || false
+  );
+}
+
+export function shouldShowContinueButton(
+  isEnrolled: boolean,
+  isCourse: boolean,
+  training: PrimeLearningObject
+) {
+  //If not enrolled, don't show continue button
+  if (!isEnrolled) {
+    return false;
+  } else if (isCourse) {
+    return isAnyModuleOfCourseLaunched(training);
+  } else {
+    const allCourses = getAllCoursesOfTraining(training);
+    // For all the courses call getCourseHasStartedResource to check if any module is launched
+    return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
+  }
+}

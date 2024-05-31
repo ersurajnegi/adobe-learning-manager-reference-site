@@ -92,6 +92,7 @@ import {
   UNREGISTER_INTEREST,
   POST_REQUEST,
   DELETE_REQUEST,
+  PAPI_ERROR_CODES,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -119,7 +120,7 @@ import {
   getConflictingSessions,
 } from "../../../utils/hooks";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -147,8 +148,14 @@ import {
   isExtensionAllowedForLO,
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { getSectionLOsOrder } from "../../../utils/lo-utils";
+import {
+  doesFirstTrainingHavePrerequisites,
+  getSectionLOsOrder,
+  shouldResetAttempt,
+  shouldShowContinueButton,
+} from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
+import { useProfile } from "../../../hooks";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -238,6 +245,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
 
+  const { profileAttributes, updateProfileSettings } = useProfile();
   const [flexLPCoursesList, setFlexLPCoursesList] = useState({
     enrolledCourses: [],
     unenrolledCourses: [],
@@ -278,8 +286,41 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [trainingInstance.state]);
 
   useEffect(() => {
-    if (enrollViaModuleClick.id) {
-      checkConflictingSessions();
+    if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
+      const { user } = profileAttributes;
+      const enrollOnClick = user.enrollOnClick;
+
+      const makeEnrollmentCall = () => {
+        checkConflictingSessions();
+        return;
+      };
+
+      if (enrollOnClick) {
+        makeEnrollmentCall();
+        return;
+      }
+
+      almConfirmationAlert(
+        formatMessage({
+          id: "alm.community.board.confirmationRequired",
+          defaultMessage: "Confirmation Required",
+        }),
+        GetTranslation("alm.module.click.description", true),
+        formatMessage({
+          id: "text.continue",
+        }),
+        formatMessage({
+          id: "alm.overview.cancel",
+        }),
+        async () => {
+          try {
+            makeEnrollmentCall();
+            updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
+          } catch (e) {
+            almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+          }
+        }
+      );
     }
   }, [enrollViaModuleClick]);
 
@@ -353,7 +394,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return false;
   };
-
   // Enrolled courses inside flex lp, for which instance not selected
   const courseInstanceNotSelected =
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
@@ -378,7 +418,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         isFlexLPOrContainsFlexLP
       ) {
         return UPDATE_ENROLLMENT_ACTION;
-      } else if (enrollment.state === STARTED && trainingProgressPercent != 100) {
+      } else if (
+        (enrollment.state === STARTED ||
+          shouldShowContinueButton(isEnrolled, isCourse, training)) &&
+        trainingProgressPercent != 100
+      ) {
         return CONTINUE;
       } else if (trainingProgressPercent === 0) {
         return START;
@@ -540,7 +584,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisiteEnforcedAndCompleted(training) && (
+    !arePrerequisitesEnforcedAndCompleted(training) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -590,16 +634,54 @@ const PrimeTrainingPageMetaData: React.FC<{
     return filteredSkills;
   }, [skills]);
 
+  function getUnenrollmentMessageKey(isSuccess: boolean) {
+    let type;
+    if (isCertification) {
+      type = "cert";
+    } else if (isLP) {
+      type = "lp";
+    } else if (hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1) {
+      type = "instance";
+    } else {
+      type = COURSE;
+    }
+    return `${isSuccess ? "succMsg" : "errMsg"}.learner.${type}.unenroll`;
+  }
+
+  function showUnenrollmentMessage(isSuccess: boolean) {
+    const messageKey = getUnenrollmentMessageKey(isSuccess);
+    return almAlert(
+      true,
+      GetTranslation(messageKey, true),
+      isSuccess ? AlertType.success : AlertType.error
+    );
+  }
+
+  function showUnenrollmentSuccessMessage() {
+    return showUnenrollmentMessage(true);
+  }
+
+  function showUnenrollmentErrorMessage() {
+    return showUnenrollmentMessage(false);
+  }
+
   const unEnrollmentClickHandler = async () => {
     try {
       const response = await unEnrollmentHandler({
         enrollmentId: enrollment.id,
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
-      if (hasMultipleInstances && response) {
+      showUnenrollmentSuccessMessage();
+      if (isCourse && hasMultipleInstances && response) {
+        //If course has multiple instances we navigate to instancePage
         viewAllInstanceHandler();
+      } else {
+        // For LP and Cert we go back to catalog page
+        alm.navigateToCatalogPage();
       }
-    } catch (e) {}
+    } catch (e) {
+      showUnenrollmentErrorMessage();
+    }
   };
 
   const instanceUpdateClickHandler = () => {
@@ -614,35 +696,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const getLoTypeOfTrainingWithPrereq = (training: PrimeLearningObject): string => {
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
-      return training.loType;
-    }
-
-    if (training.loType === CERTIFICATION) {
-      const firstCourse = training.subLOs[0];
-      return getLoTypeOfTrainingWithPrereq(firstCourse); // Return COURSE if certification's first course has prerequisites
-    }
-
-    if (training.loType === LEARNING_PROGRAM) {
-      const firstTrainingId = training.sections[0].loIds[0];
-      const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
-      if (!firstTraining) {
-        return "";
-      }
-
-      if (firstTraining.loType === LEARNING_PROGRAM) {
-        return getLoTypeOfTrainingWithPrereq(firstTraining);
-      }
-
-      // For course inside LP
-      if (!arePrerequisiteEnforcedAndCompleted(firstTraining)) {
-        return LEARNING_PROGRAM; // Return LEARNING_PROGRAM if LP's first child has prerequisites
-      }
-    }
-
-    return "";
-  };
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -666,8 +720,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         if (isExternalCertification && !training.subLOs) {
           return;
         }
-        const trainingType = getLoTypeOfTrainingWithPrereq(training);
-        if (trainingType) {
+
+        if (hasPrerequisites) {
           almAlert(
             true,
             GetTranslation(`alm.overview.error.unmetPreReqMessage.${trainingType}`, true),
@@ -687,8 +741,17 @@ const PrimeTrainingPageMetaData: React.FC<{
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
-    } catch (e) {
-      console.log(e);
+    } catch (error: any) {
+      if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
+        almConfirmationAlert(
+          GetTranslation("alm.error.waitlist.limit.title"),
+          GetTranslation("alm.error.waitlist.limit.message"),
+          GetTranslation("alm.community.ok.label")
+        );
+        return;
+      }
+
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 
@@ -828,13 +891,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     const emptyRequest = Object.keys(requestBody).length === 0;
 
     if (action === ENROLL_ACTION) {
-      if (emptyRequest) {
-        await enrollmentHandler(payload);
-      } else {
-        await flexLpEnrollHandler({
-          ...payload,
-          body: { enroll: requestBody },
-        });
+      try {
+        if (emptyRequest) {
+          await enrollmentHandler(payload);
+        } else {
+          await flexLpEnrollHandler({
+            ...payload,
+            body: { enroll: requestBody },
+          });
+        }
+      } catch (error: any) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
       }
       return;
     }
@@ -1105,11 +1172,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = true;
-  const infiniteAttempts = lastPlayedloResource?.multipleAttempt?.infiniteAttempts;
-  if (infiniteAttempts || !lastPlayedloResource?.multipleAttemptEnabled) {
-    resetAttemptForFirstModule = false;
-  }
+  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
   const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;
@@ -1533,23 +1596,25 @@ const PrimeTrainingPageMetaData: React.FC<{
     mandatoryModulesCount > 0 && mandatoryModulesCount != coreContentModules?.length;
 
   const coreContentCompleted = useMemo(() => {
-    let value;
-    //shown only for courses in classic
-    if (!isEnrolled || !isCourse) {
-      return value;
+    // show completion status only for course and LP
+    if (!isEnrolled) {
+      return;
     }
+    let completionCount = 0;
     if (isCourse) {
-      const totalCount = coreContentModules?.length;
-      let completionCount = 0;
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
         if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
-
-      value = completionCount;
+    } else if (isLP) {
+      training.subLOs.forEach(subLO => {
+        if (subLO.enrollment.hasPassed && subLO.enrollment.progressPercent === 100) {
+          completionCount += 1;
+        }
+      });
     }
-    return value;
+    return completionCount;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
   function parseURLForHTTP(url: string) {
@@ -1780,8 +1845,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === START &&
-        (isFirstModuleCrOrVc() || !arePrerequisiteEnforcedAndCompleted(training))) ||
+      (action === START && (!arePrerequisitesEnforcedAndCompleted(training) || hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled
@@ -1809,7 +1873,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             "This feature is currently not available on teams app, please login to ALM to access this feature.",
         })
       : "";
-  const showCoreContent = isEnrolled && coreContentModules;
+  const showCoreContent = isEnrolled && (isCourse ? coreContentModules : isLP);
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
     minimiumCount: number,
@@ -1870,7 +1934,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [mandatoryModulesCount, coreContentCompleted]);
 
   const showCompletionStatus = () => {
-    const totalCount = isCertification ? training?.subLOs.length : coreContentModules?.length;
+    const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
@@ -1880,7 +1944,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    const coreContent = showCoreContent && (
+    const coreContent = !isCertification && showCoreContent && (
       <div>
         {getCompletionStatus(
           coreContentCompleted,
@@ -2471,7 +2535,6 @@ const PrimeTrainingPageMetaData: React.FC<{
               </button>
               {trainingNotAvailableForPurchaseText}
               {enrollmentDeadlinePassedText}
-              {seatsAvailableText}
             </>
           )}
           {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
@@ -2517,7 +2580,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       {/* Enrollment information */}
-      {isCourse && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
+      {!isCertification && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>

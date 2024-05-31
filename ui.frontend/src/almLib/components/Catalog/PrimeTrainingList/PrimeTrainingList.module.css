@@ -17,14 +17,15 @@ governing permissions and limitations under the License.
   padding: 24px 0;
   border-top: none !important;
   border-bottom: 1px solid var(--prime-color-neutral-3);
+  gap: 20px;
 }
 .detailsContainer {
-  width: 75%;
+  width: 85%;
   display: flex;
 }
 
 .actionsContainer {
-  width: 25%;
+  width: 15%;
   padding-left: 10px;
   position: relative;
   display: flex;
@@ -73,13 +74,13 @@ governing permissions and limitations under the License.
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
-  margin-bottom: 5px;
   text-decoration: none;
 }
 .extraDetails {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
 }
 .details {
   position: relative;
@@ -112,20 +113,20 @@ governing permissions and limitations under the License.
   text-align: left;
   white-space: break-spaces;
   color: var(--prime-color-neutral-1);
-  margin: 12px 0;
+  margin: 5px 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-height: 18px;
 }
 
 .skillsContainer {
   display: flex;
   align-items: center;
-  margin-top: 5px;
 }
 
 .loSkillsData {
-  width: 40%;
+  width: 33%;
   font-family: var(--prime-font-family);
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-700);
@@ -135,6 +136,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding: 5px 0;
   padding-right: 5px;
 }
 .skillsLabel {
@@ -147,7 +149,8 @@ governing permissions and limitations under the License.
 }
 
 .dueDateContainer {
-  width: 30%;
+  width: 33%;
+  padding: 5px 0;
   padding-right: 5px;
   position: relative;
   font-family: var(--prime-font-family);
@@ -158,6 +161,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-left: 5px;
 }
 .dueDateLabel {
   display: inline-block;
@@ -169,13 +173,34 @@ governing permissions and limitations under the License.
   right: 3px;
 }
 .progressContainer {
-  width: 30%;
+  width: 33%;
   display: flex;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding: 5px 0;
+  padding-left: 5px;
 }
-
+.iconActionButton{
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: none;
+  border: none;
+  width: auto;
+  cursor: pointer;
+  max-width: 100%;
+}
+.iconActionButtonLabel{
+  width: 90%;
+  overflow: hidden;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+  display: block;
+  text-align: left;
+  color: var(--prime-color-link);
+}
 .progressBar {
   width: 55px!important;
 }
@@ -305,8 +330,7 @@ governing permissions and limitations under the License.
   padding-left: 2px;
 }
 .icon{
-  position: relative;
-  top: 2px;
+  padding-right: 4px;
 }
 .block{
   display: block;

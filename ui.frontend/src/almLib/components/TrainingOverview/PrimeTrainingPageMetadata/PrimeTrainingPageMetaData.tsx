@@ -498,6 +498,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
+  const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
+  const hasCompletedPrimaryEnrollment = primaryEnrollment?.state === COMPLETED;
+  const isSwitchToOtherInstanceDisabled =
+    isInstanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
+
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
@@ -505,9 +510,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       !isMultiEnrollmentEnabled &&
       primaryEnrollment &&
       primaryEnrollment.loInstance &&
-      primaryEnrollment.loInstance.id !== trainingInstance.id &&
+      !isEnrolledInPrimaryInstance &&
       !isPrimaryEnrollmentWaitlisted) ||
-    isPendingApproval;
+    isPendingApproval ||
+    isSwitchToOtherInstanceDisabled;
   const purchasedDate = enrollment?.dateEnrolled || "";
   const showPriceDetails = account.enableECommerce && loPrice && loPrice > 0 && enrollment;
   const getPriceFormatHTML = (header: string, body: any) => {
@@ -1776,8 +1782,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     ) {
       return (
         <div>
-          {enrollmentDeadlinePassedText}
-          {seatsAvailableText}
+          {/* Only for instance switch enabled courses */}
+          {isSwitchToOtherInstanceDisabled ? (
+            <>
+              <p className={styles.centerAlign}>{GetTranslation(`alm.instance.completed`, true)}</p>
+              {navigateToEnrolledInstance}
+            </>
+          ) : (
+            <>
+              {enrollmentDeadlinePassedText}
+              {seatsAvailableText}
+            </>
+          )}
         </div>
       );
     } else if (primaryEnrollment && enrollment === undefined) {

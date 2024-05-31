@@ -540,6 +540,7 @@ const PrimeCourseItemContainer: React.FC<{
               <Button
                 variant="overBackground"
                 onPress={() => setIsCollapsed(prevState => !prevState)}
+                data-automationid={`${name}-collapse`}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>

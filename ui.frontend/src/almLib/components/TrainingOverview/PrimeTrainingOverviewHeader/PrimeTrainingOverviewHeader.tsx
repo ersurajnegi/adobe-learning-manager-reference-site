@@ -97,18 +97,21 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
   const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
+  const previousExpiryDate = enrollment?.previousExpiryDate;
+  const gracePeriod = training?.gracePeriod;
   const displayProgressBar =
     !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
 
-  const certificationStatus = useMemo(() => {
+  const certificationStatusForExternalCert = useMemo(() => {
     const state = enrollment?.state;
     if (isExternalCertification) {
       switch (state) {
         case ENROLLED:
-        case REJECTED:
           return GetTranslation("alm.proof.completion.pending");
+        case REJECTED:
+          return GetTranslation("msg.proof.rejected");
         case PENDING_APPROVAL:
-          return GetTranslation("alm.overview.awaitingApproval.label");
+          return GetTranslation("msg.managerApprovalPending");
         case COMPLETED:
           return GetTranslation("alm.certification.completed", true);
         default:
@@ -120,6 +123,43 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     //Doing this for the overview page loName text
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
+  const isCertificationExpired = useMemo(() => {
+    if (!previousExpiryDate) {
+      return false;
+    } else {
+      const previousVersionExpiryDate = new Date(previousExpiryDate);
+      const currentDate = new Date();
+      if (currentDate > previousVersionExpiryDate) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  }, [previousExpiryDate]);
+  const shouldDisplayExpiredMessage = useMemo(() => {
+    const isCertificationCompleted = enrollment?.state === COMPLETED;
+    return !isCertificationCompleted && isCertificationExpired && enrollment;
+  }, []);
+  const isCertificationInNotificationPeriod = useMemo(() => {
+    if (!previousExpiryDate) {
+      return false;
+    } else {
+      const previousVersionExpiryDate = new Date(previousExpiryDate);
+      let notificationPeriodStartDate = new Date();
+      notificationPeriodStartDate.setDate(previousVersionExpiryDate.getDate() - gracePeriod);
+      const currentDate = new Date();
+      if (currentDate > notificationPeriodStartDate && currentDate < previousVersionExpiryDate) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  }, [previousExpiryDate, gracePeriod]);
+
+  const shouldDisplayExpiringMessage = useMemo(() => {
+    return isCertificationInNotificationPeriod && enrollment?.state != COMPLETED && enrollment;
+  }, [enrollment?.state, isCertificationInNotificationPeriod]);
+
   const getCourseFormat = () => {
     const loModules = trainingInstance?.loResources;
     const firstModuleType = loModules[0]?.resourceType;
@@ -422,8 +462,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {getSentenceCaseOfString(title)}
               </h1>
-              {isExternalCertification && (
-                <div className={styles.certificationStatus}>{certificationStatus}</div>
+              {isExternalCertification && shouldDisplayExpiredMessage && (
+                <div className={styles.certificationStatus}>
+                  {certificationStatusForExternalCert}
+                </div>
               )}
               <div className={styles.format}>{formatLabel}</div>
             </div>

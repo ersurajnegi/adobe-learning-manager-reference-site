@@ -283,3 +283,13 @@ export function shouldShowContinueButton(
     return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
   }
 }
+
+export function getCurrentPlayedCourse(
+  allCoursesInTheCurrentTraining: PrimeLearningObject[],
+  Id: string
+) {
+  return (
+    allCoursesInTheCurrentTraining &&
+    allCoursesInTheCurrentTraining.find(course => course.id === Id)
+  );
+}

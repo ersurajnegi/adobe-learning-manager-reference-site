@@ -282,6 +282,7 @@
   "alm.overview.module.uploadFile": "Upload File",
   "alm.overview.submissionAwaitingApproval.label": "Submission Awaiting Approval",
   "alm.overview.awaitingApproval.label": "Awaiting approval",
+  "msg.managerApprovalPending": "Awaiting Manager approval.",
   "alm.overview.cert.approved.label": "Approved",
   "alm.overview.confirm": "Confirm",
   "alm.overview.cancel": "Cancel",
@@ -924,5 +925,6 @@
   "errMsg.leaner.instance.unenroll": "Could not unenroll from this ||INSTANCE||",
   "alm.text.saveSuccessfulMessage": "Changes saved successfully.",
   "alm.error.waitlist.limit.title": "Waitlist limit reached",
-  "alm.error.waitlist.limit.message": "Please contact the Instructor(s) or try again in the next session."
+  "alm.error.waitlist.limit.message": "Please contact the Instructor(s) or try again in the next session.",
+  "msg.proof.rejected": "Proof rejected by Manager."
 }

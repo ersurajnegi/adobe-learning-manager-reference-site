@@ -347,7 +347,7 @@ const PrimeInstancePage = () => {
                   <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
                     <div className={styles.band}></div>
                   </div>
-                  <div className={styles.courseDetials}>
+                  <div className={styles.loDetails}>
                     <h3
                       className={styles.title}
                       aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}

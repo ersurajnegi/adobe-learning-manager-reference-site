@@ -253,7 +253,7 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Training price */}
-      {price && (
+      {!enrollment && price && (
         <div className={styles.priceWrapper}>
           <p className={styles.startDate}>
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">

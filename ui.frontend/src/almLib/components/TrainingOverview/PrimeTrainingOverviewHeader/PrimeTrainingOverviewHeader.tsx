@@ -94,6 +94,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   let menuRef = useRef<HTMLInputElement>(null);
   const showRating = useCanShowRating(training);
   const enrollmentCount = instanceSummary?.enrollmentCount;
+  const progressPercent = enrollment?.progressPercent;
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
   const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
@@ -438,10 +439,15 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
                 <ProgressBar
                   showValueLabel={false}
-                  value={enrollment.progressPercent}
+                  value={progressPercent}
                   UNSAFE_className={styles.progressBar}
                 />
-                <span className={styles.percent}>{enrollment.progressPercent}%</span>
+                <span
+                  className={styles.percent}
+                  data-automationid={`progress-value-${progressPercent}`}
+                >
+                  {progressPercent}%
+                </span>
               </div>
             )}
           </div>

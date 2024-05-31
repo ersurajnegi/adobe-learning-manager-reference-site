@@ -1345,3 +1345,8 @@ export interface PrimeUserRegisterInterest {
   learningObject: PrimeLearningObject;
   userId: string;
 }
+
+export interface PrimeJobAidTrainingMap {
+  resource: PrimeResource;
+  item: PrimeLearningObject;
+}

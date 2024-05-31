@@ -343,7 +343,14 @@ const PrimeInstancePage = () => {
                     <div className={styles.band}></div>
                   </div>
                   <div className={styles.courseDetials}>
-                    <h3 className={styles.title}>{name}</h3>
+                    <h3
+                      className={styles.title}
+                      aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
+                      tabIndex={0}
+                      data-skip="skip-target"
+                    >
+                      {name}
+                    </h3>
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>

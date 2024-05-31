@@ -204,7 +204,16 @@ const PrimeAuthorPage = (props: any) => {
             <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span className={styles.authorName} data-automationid={getAuthorName()}>
+            <span
+              className={styles.authorName}
+              data-automationid={getAuthorName()}
+              aria-label={`${formatMessage({
+                id: "alm.label.authorName",
+                defaultMessage: "Author name",
+              })} ${getAuthorName()}`}
+              tabIndex={0}
+              data-skip="skip-target"
+            >
               {getAuthorName()}
             </span>
           </div>

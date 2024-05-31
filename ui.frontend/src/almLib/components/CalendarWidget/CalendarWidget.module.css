@@ -369,6 +369,8 @@
 
 .loSessiontime {
   color: var(--prime-color-neutral-1);
+  padding-top: 3px;
+  line-height: 14px;
 }
 
 .loLink {

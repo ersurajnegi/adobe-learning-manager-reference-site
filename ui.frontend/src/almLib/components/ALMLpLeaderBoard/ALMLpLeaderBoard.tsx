@@ -203,10 +203,9 @@ const PrimeLoLeaderBoard: React.FC<{
     setShowRulesModal(true);
   };
   const handleSeeAllModal = async () => {
-    const account = await getALMAccount();
     // sending it to parent to handle the seeAll modal
     getALMObject().handleLpLeaderBoardSeeAllModal &&
-      getALMObject().handleLpLeaderBoardSeeAllModal(account.id, training.id, trainingInstanceId.id);
+      getALMObject().handleLpLeaderBoardSeeAllModal(training.id, trainingInstanceId.id);
   };
 
   const showRulesAndSeeAll = () => {

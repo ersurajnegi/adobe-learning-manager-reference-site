@@ -503,7 +503,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
   const hasCompletedPrimaryEnrollment = primaryEnrollment?.state === COMPLETED;
   const isSwitchToOtherInstanceDisabled =
-    isInstanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
+    training.instanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
 
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||

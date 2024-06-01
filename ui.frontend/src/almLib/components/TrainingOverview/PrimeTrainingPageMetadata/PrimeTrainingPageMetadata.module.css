@@ -181,6 +181,7 @@ governing permissions and limitations under the License.
   padding-left: 8px;
   cursor: pointer;
   text-transform: capitalize;
+  text-decoration: none;
 }
 .authorHeader {
   display: flex;

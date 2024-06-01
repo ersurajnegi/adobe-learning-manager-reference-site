@@ -18,7 +18,7 @@ import {
   RadioGroup,
 } from "@adobe/react-spectrum";
 import { parseDate, today, getLocalTimeZone } from "@internationalized/date";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
@@ -94,7 +94,6 @@ import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
-import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();

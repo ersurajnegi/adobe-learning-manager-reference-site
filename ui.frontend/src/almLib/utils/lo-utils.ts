@@ -26,7 +26,6 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
-import { Prime } from "./widgets/common";
 
 export const enrollTraining = async (
   loId: string,

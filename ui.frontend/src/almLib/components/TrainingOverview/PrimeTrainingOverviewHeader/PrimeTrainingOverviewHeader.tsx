@@ -107,36 +107,22 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const displayProgressBar =
     !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
   const isCertificationExpired = useMemo(() => {
-    if (!previousExpiryDate) {
-      return false;
-    } else {
-      const previousVersionExpiryDate = new Date(previousExpiryDate);
-      const currentDate = new Date();
-      if (currentDate > previousVersionExpiryDate) {
-        return true;
-      } else {
-        return false;
-      }
-    }
+    if (!previousExpiryDate) return false;
+    return new Date() > new Date(previousExpiryDate);
   }, [previousExpiryDate]);
+
   const shouldDisplayExpiredMessage = useMemo(() => {
     const isCertificationCompleted = enrollment?.state === COMPLETED;
     return !isCertificationCompleted && isCertificationExpired && enrollment;
-  }, []);
+  }, [enrollment?.state, isCertificationExpired]);
   const isCertificationInNotificationPeriod = useMemo(() => {
-    if (!previousExpiryDate) {
-      return false;
-    } else {
-      const previousVersionExpiryDate = new Date(previousExpiryDate);
-      let notificationPeriodStartDate = new Date();
-      notificationPeriodStartDate.setDate(previousVersionExpiryDate.getDate() - gracePeriod);
-      const currentDate = new Date();
-      if (currentDate > notificationPeriodStartDate && currentDate < previousVersionExpiryDate) {
-        return true;
-      } else {
-        return false;
-      }
-    }
+    if (!previousExpiryDate) return false;
+
+    const previousVersionExpiryDate = new Date(previousExpiryDate);
+    const notificationPeriodStartDate = new Date();
+    notificationPeriodStartDate.setDate(notificationPeriodStartDate.getDate() - gracePeriod);
+    const currentDate = new Date();
+    return currentDate > notificationPeriodStartDate && currentDate < previousVersionExpiryDate;
   }, [previousExpiryDate, gracePeriod]);
 
   const shouldDisplayExpiringMessage = useMemo(() => {

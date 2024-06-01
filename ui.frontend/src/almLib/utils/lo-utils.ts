@@ -25,6 +25,7 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
+import { Prime } from "./widgets/common";
 
 export const enrollTraining = async (
   loId: string,
@@ -284,12 +285,8 @@ export function shouldShowContinueButton(
   }
 }
 
-export function getCurrentPlayedCourse(
-  allCoursesInTheCurrentTraining: PrimeLearningObject[],
-  Id: string
-) {
-  return (
-    allCoursesInTheCurrentTraining &&
-    allCoursesInTheCurrentTraining.find(course => course.id === Id)
-  );
+export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
+  return training.modulesMandatory
+    ? GetTranslation("msg.mandatory.completionProof.pending")
+    : GetTranslation("alm.proof.completion.pending");
 }

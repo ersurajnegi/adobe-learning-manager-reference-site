@@ -447,6 +447,7 @@ export interface PrimeLearningObject {
   roles: Array<PrimeRecommendations>;
   snippets: PrimeSearchSnippet[];
   gracePeriod: number;
+  modulesMandatory: boolean;
   // price?: {
   //   currency: string;
   //   value: number;

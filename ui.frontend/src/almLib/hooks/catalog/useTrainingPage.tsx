@@ -95,8 +95,6 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
-  const [currentPlayedLoId, setCurrentPlayedLoId] = useState("");
-  const [currentPlayedInstanceId, setCurrentPlayedInstanceId] = useState("");
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
@@ -496,8 +494,6 @@ export const useTrainingPage = (
       };
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
-      setCurrentPlayedLoId(loId);
-      setCurrentPlayedInstanceId(loInstanceId);
       LaunchPlayer({
         trainingId: loId,
         callBackFn: refreshTrainingandNotes,
@@ -973,8 +969,6 @@ export const useTrainingPage = (
     getPlayerLoState,
     registerInterestHandler,
     isRegisterInterestEnabled,
-    currentPlayedLoId,
-    currentPlayedInstanceId,
   };
   //date create, published, duration
 };

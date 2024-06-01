@@ -93,11 +93,7 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
-import {
-  doesLPHaveActiveInstance,
-  getAllCoursesOfTraining,
-  getCurrentPlayedCourse,
-} from "../../../utils/lo-utils";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 
 const PrimeTrainingPage = (props: any) => {
@@ -163,8 +159,6 @@ const PrimeTrainingPage = (props: any) => {
     setEnrollViaModuleClick,
     isRegisterInterestEnabled,
     registerInterestHandler,
-    currentPlayedLoId,
-    currentPlayedInstanceId,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -189,30 +183,7 @@ const PrimeTrainingPage = (props: any) => {
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
-  const [launchFeedback, setLaunchFeedback] = useState(false);
-  const allCoursesInTheCurrentTraining = useMemo(() => {
-    return training && getAllCoursesOfTraining(training);
-  }, [training]);
 
-  useEffect(() => {
-    if (training) {
-      if (
-        training.id === currentPlayedLoId &&
-        training.loType === COURSE &&
-        training.enrollment?.progressPercent === 100
-      ) {
-        setLaunchFeedback(true);
-      } else if (training.loType != COURSE) {
-        const getCurrentLo = getCurrentPlayedCourse(
-          allCoursesInTheCurrentTraining,
-          currentPlayedLoId
-        );
-        if (getCurrentLo?.enrollment?.progressPercent === 100) {
-          setLaunchFeedback(true);
-        }
-      }
-    }
-  }, [currentPlayedLoId, training]);
   useEffect(() => {
     if (certProofFileName) {
       if (
@@ -878,13 +849,6 @@ const PrimeTrainingPage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
-        {launchFeedback && (
-          <PrimeFeedbackWrapper
-            trainingId={currentPlayedLoId}
-            trainingInstanceId={currentPlayedInstanceId}
-            playerLaunchTimeStamp={0}
-          />
-        )}
         <div className={styles.backgroundPage}>
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <PrimeTrainingOverviewHeader

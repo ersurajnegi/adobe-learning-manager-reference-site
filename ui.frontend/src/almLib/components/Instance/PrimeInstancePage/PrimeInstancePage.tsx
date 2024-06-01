@@ -704,6 +704,17 @@ const getInstanceLocationAndInstructorsName = (
   return [Array.from(location), Array.from(instructorNames)];
 };
 
+const sort = (a: string, b: string) => {
+  if (!a && !b) {
+    return 0;
+  } else if (!a) {
+    return 1;
+  } else if (!b) {
+    return -1;
+  }
+  return b.localeCompare(a);
+};
+
 const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
   if (sortParam === "name") {
@@ -715,28 +726,10 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   if (sortParam === LOCATION) {
     return sortOrder
       ? listCopy.sort((a: any, b: any) => {
-          const locationA = a[sortParam][0];
-          const locationB = b[sortParam][0];
-          if (!locationA && !locationB) {
-            return 0;
-          } else if (!locationA) {
-            return 1;
-          } else if (!locationB) {
-            return -1;
-          }
-          return b[sortParam][0].localeCompare(a[sortParam][0]);
+          return sort(a[sortParam][0], b[sortParam][0]);
         })
       : listCopy.sort((a: any, b: any) => {
-          const locationA = a[sortParam][0];
-          const locationB = b[sortParam][0];
-          if (!locationA && !locationB) {
-            return 0;
-          } else if (!locationA) {
-            return -1;
-          } else if (!locationB) {
-            return 1;
-          }
-          return a[sortParam][0].localeCompare(b[sortParam][0]);
+          return sort(b[sortParam][0], a[sortParam][0]);
         });
   }
 

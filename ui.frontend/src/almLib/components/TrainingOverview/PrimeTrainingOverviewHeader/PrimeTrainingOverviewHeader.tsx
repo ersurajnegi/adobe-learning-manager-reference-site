@@ -37,18 +37,15 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
-  BLENDED,
   CERTIFICATION,
   COMPLETED,
   COURSE,
-  ELEARNING,
   ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
   REJECTED,
-  SELF_PACED,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
@@ -60,7 +57,7 @@ import {
   useCanShowRating,
 } from "../../../utils/hooks";
 import { useAccount } from "../../../hooks/account/useAccount";
-import { modifyTime } from "../../../utils/dateTime";
+import { GetFormattedDate } from "../../../utils/dateTime";
 import { getCertificationProofPendingMessage } from "../../../utils/lo-utils";
 interface trainingOverviewProps {
   format: string;
@@ -139,7 +136,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       isExpiring && previousExpiryDate
         ? formatMessage(
             { id: "msg.validityExpiration.short" },
-            { date: modifyTime(previousExpiryDate, locale).slice(0, -10) }
+            { date: GetFormattedDate(previousExpiryDate, locale) }
           )
         : GetTranslation("msg.validity.expired.external");
 
@@ -204,7 +201,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (shouldDisplayExpiringMessage && previousExpiryDate) {
       return GetTranslationReplaced(
         "msg.validityExpiration",
-        modifyTime(previousExpiryDate, locale).slice(0, -10),
+        GetFormattedDate(previousExpiryDate, locale),
         true
       );
     }

@@ -30,6 +30,7 @@ import {
   PRODUCT,
   ROLE,
   COURSE,
+  API_REQUEST_CANCEL_TOKEN,
 } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
@@ -170,8 +171,12 @@ class ALMCustomHooks implements ICustomHooks {
       : user.contentLocale || configLocale || ENGLISH_LOCALE;
     const contentMarketPlaceUrl = `${url}/marketplace/count?query=course`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
-      RestAdapter.get({ url: contentMarketPlaceUrl, params: {} }),
-      RestAdapter.get({ url, params }),
+      RestAdapter.get({
+        url: contentMarketPlaceUrl,
+        params: {},
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
+      }),
+      RestAdapter.get({ url, params, cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS }),
     ]);
     return { contentMarketPlaceResponse, response };
   }
@@ -186,6 +191,7 @@ class ALMCustomHooks implements ICustomHooks {
       headers: {
         "Content-Type": "application/vnd.api+json;charset=UTF-8",
       },
+      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
     });
   }
 
@@ -201,6 +207,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (searchText) {
       response = await RestAdapter.get({
         url,
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
       });
     } else {
       response = await RestAdapter.post({
@@ -210,6 +217,7 @@ class ALMCustomHooks implements ICustomHooks {
         headers: {
           "Content-Type": "application/vnd.api+json;charset=UTF-8",
         },
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
       });
     }
     const parsedResponse = JsonApiParse(response);

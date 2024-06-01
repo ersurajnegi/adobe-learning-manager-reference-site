@@ -1,5 +1,6 @@
 import {
   JsonApiResponse,
+  PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -290,3 +291,17 @@ export function getCertificationProofPendingMessage(training: PrimeLearningObjec
     ? GetTranslation("msg.mandatory.completionProof.pending")
     : GetTranslation("alm.proof.completion.pending");
 }
+export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
+  const resources: PrimeJobAidTrainingMap[] = [];
+  data.supplementaryLOs?.forEach(item => {
+    item.instances[0].loResources.forEach(loResource => {
+      loResource.resources.forEach(resource => {
+        resources.push({ resource, item });
+      });
+    });
+  });
+  const uniqueJobAids = Array.from(
+    new Map(resources.map(resource => [resource.resource.id, resource])).values()
+  );
+  return uniqueJobAids;
+};

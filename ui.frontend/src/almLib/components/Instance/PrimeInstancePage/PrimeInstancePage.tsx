@@ -343,7 +343,14 @@ const PrimeInstancePage = () => {
                     <div className={styles.band}></div>
                   </div>
                   <div className={styles.courseDetials}>
-                    <h3 className={styles.title}>{name}</h3>
+                    <h3
+                      className={styles.title}
+                      aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
+                      tabIndex={0}
+                      data-skip="skip-target"
+                    >
+                      {name}
+                    </h3>
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
@@ -408,10 +415,13 @@ const PrimeInstancePage = () => {
                 <>
                   {list!?.length > 0 && (
                     <>
-                      <div className={styles.instancesContainer}>
-                        <div className={styles.instancesHeaderSection}>
+                      <div role="table" className={styles.instancesContainer}>
+                        <div role="row" className={styles.instancesHeaderSection}>
                           {/* Instance Name Column */}
-                          <div className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}>
+                          <div
+                            role="columnheader"
+                            className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
+                          >
                             {GetTranslation("alm.instance.name", true)}
                             <span onClick={() => applySort("name")} className={styles.sortIcon}>
                               {SORT_ORDER_SVG()}
@@ -420,7 +430,10 @@ const PrimeInstancePage = () => {
 
                           {showStartDateAndInstructor && (
                             // Starting date for CR/VCR Course
-                            <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
+                            <div
+                              role="columnheader"
+                              className={`${styles.dateWrapper} ${styles.commonHeader} `}
+                            >
                               {formatMessage({
                                 id: "alm.instance.start.date",
                                 defaultMessage: "Starts On",
@@ -437,6 +450,7 @@ const PrimeInstancePage = () => {
                           {showColumn(COMPLETION_DATE) && (
                             // Completion Deadline
                             <div
+                              role="columnheader"
                               className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
                             >
                               <>
@@ -457,7 +471,10 @@ const PrimeInstancePage = () => {
 
                           {/* List of CR/VCR locations */}
                           {showColumn(LOCATION) && (
-                            <div className={`${styles.locationWrapper} ${styles.commonHeader}`}>
+                            <div
+                              role="columnheader"
+                              className={`${styles.locationWrapper} ${styles.commonHeader}`}
+                            >
                               {formatMessage({
                                 id: "alm.instance.location",
                                 defaultMessage: "Location(s)",
@@ -471,7 +488,10 @@ const PrimeInstancePage = () => {
 
                           {/* Training Price */}
                           {training.price && (
-                            <div className={`${styles.priceWrapper} ${styles.commonHeader}`}>
+                            <div
+                              role="columnheader"
+                              className={`${styles.priceWrapper} ${styles.commonHeader}`}
+                            >
                               {formatMessage({
                                 id: "alm.instance.price",
                                 defaultMessage: "Price",
@@ -481,6 +501,7 @@ const PrimeInstancePage = () => {
 
                           {/* View instance button */}
                           <div
+                            role="columnheader"
                             className={`${styles.actionWrapper} ${styles.commonHeader}`}
                             style={{ alignItems: "center" }}
                           >
@@ -490,61 +511,61 @@ const PrimeInstancePage = () => {
                             })}
                           </div>
                         </div>
-                      </div>
 
-                      {/* Instances list */}
-                      {showStartDateAndInstructor ? (
-                        <ul className={styles.instanceList}>
-                          {list!.map((item: any) => (
-                            <PrimeInstanceItem
-                              key={item.id}
-                              showStartDateAndInstructor={true}
-                              showLocation={showColumn(LOCATION)}
-                              name={item.name}
-                              format={item.format}
-                              startDate={item.startDate}
-                              enrollByDate={item.enrollByDate}
-                              completionDate={item.completionDate}
-                              location={item.location}
-                              instructorsName={item.instructorsName}
-                              id={item.id}
-                              selectInstanceHandler={selectInstanceHandler}
-                              locale={locale}
-                              price={training.price}
-                              enrollment={item.enrollment}
-                              showProgressBar={item.enrollment}
-                              seatLimit={item.seatLimit}
-                              seatsAvailable={item.seatsAvailable}
-                              extensionClickHandler={extensionClickHandler}
-                              extension={loInstanceExtension}
-                              instanceId={item.id}
-                            />
-                          ))}
-                        </ul>
-                      ) : (
-                        <ul className={styles.instanceList}>
-                          {list!.map((item: any) => (
-                            <PrimeInstanceItem
-                              key={item.id}
-                              name={item.name}
-                              showStartDateAndInstructor={false}
-                              showLocation={false}
-                              format={item.format}
-                              completionDate={item.completionDate}
-                              enrollByDate={item.enrollByDate}
-                              id={item.id}
-                              price={training.price}
-                              selectInstanceHandler={selectInstanceHandler}
-                              locale={locale}
-                              enrollment={item.enrollment}
-                              showProgressBar={item.enrollment}
-                              extensionClickHandler={extensionClickHandler}
-                              extension={loInstanceExtension}
-                              instanceId={item.id}
-                            />
-                          ))}
-                        </ul>
-                      )}
+                        {/* Instances list */}
+                        {showStartDateAndInstructor ? (
+                          <div className={styles.instanceList}>
+                            {list!.map((item: any) => (
+                              <PrimeInstanceItem
+                                key={item.id}
+                                showStartDateAndInstructor={true}
+                                showLocation={showColumn(LOCATION)}
+                                name={item.name}
+                                format={item.format}
+                                startDate={item.startDate}
+                                enrollByDate={item.enrollByDate}
+                                completionDate={item.completionDate}
+                                location={item.location}
+                                instructorsName={item.instructorsName}
+                                id={item.id}
+                                selectInstanceHandler={selectInstanceHandler}
+                                locale={locale}
+                                price={training.price}
+                                enrollment={item.enrollment}
+                                showProgressBar={item.enrollment}
+                                seatLimit={item.seatLimit}
+                                seatsAvailable={item.seatsAvailable}
+                                extensionClickHandler={extensionClickHandler}
+                                extension={loInstanceExtension}
+                                instanceId={item.id}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className={styles.instanceList}>
+                            {list!.map((item: any) => (
+                              <PrimeInstanceItem
+                                key={item.id}
+                                name={item.name}
+                                showStartDateAndInstructor={false}
+                                showLocation={false}
+                                format={item.format}
+                                completionDate={item.completionDate}
+                                enrollByDate={item.enrollByDate}
+                                id={item.id}
+                                price={training.price}
+                                selectInstanceHandler={selectInstanceHandler}
+                                locale={locale}
+                                enrollment={item.enrollment}
+                                showProgressBar={item.enrollment}
+                                extensionClickHandler={extensionClickHandler}
+                                extension={loInstanceExtension}
+                                instanceId={item.id}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </>
                   )}
                 </>

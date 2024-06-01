@@ -18,6 +18,7 @@ export interface IRestAdapterGetOptions {
   params?: QueryParams;
   withCredentials?: boolean;
   responseType?: XMLHttpRequestResponseType;
+  cancelToken?: string;
 }
 
 export interface IRestAdapterAjaxOptions extends IRestAdapterGetOptions {
@@ -34,6 +35,7 @@ function getUrl(urlStr: string, params?: QueryParams) {
 }
 
 export class RestAdapter {
+  static currentRequest: { [key: string]: XMLHttpRequest | undefined } = {};
   public static get(options: IRestAdapterGetOptions): Promise<unknown> {
     (options as IRestAdapterAjaxOptions).method = "GET";
     return this.ajax(options as IRestAdapterAjaxOptions);
@@ -59,9 +61,22 @@ export class RestAdapter {
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
+  public static resetPreviousRequest(options: IRestAdapterAjaxOptions): void {
+    const { cancelToken } = options;
+    if (cancelToken) {
+      this.currentRequest[cancelToken] = undefined;
+    }
+  }
+
   public static ajax(options: IRestAdapterAjaxOptions): Promise<unknown> {
+    let xhr = new XMLHttpRequest();
+    const context = this;
+    if (options.cancelToken) {
+      //cancel the previous call, if any
+      context.currentRequest[options.cancelToken]?.abort();
+      context.currentRequest[options.cancelToken] = xhr;
+    }
     return new Promise(function (resolve, reject) {
-      const xhr = new XMLHttpRequest();
       if (getALMObject().isPrimeUserLoggedIn()) {
         if (getALMConfig().csrfToken) {
           const location = new URL(options.url);
@@ -84,8 +99,10 @@ export class RestAdapter {
       }
       xhr.onload = function () {
         if ((this.status >= 200 && this.status < 300) || this.status === 304) {
+          context.resetPreviousRequest(options);
           resolve(xhr.response);
         } else {
+          context.resetPreviousRequest(options);
           reject({
             status: this.status,
             statusText: xhr.statusText,
@@ -94,6 +111,7 @@ export class RestAdapter {
         }
       };
       xhr.onerror = function () {
+        context.resetPreviousRequest(options);
         reject({
           status: this.status,
           statusText: xhr.statusText,
@@ -103,6 +121,7 @@ export class RestAdapter {
 
       xhr.onreadystatechange = function () {
         if (this.readyState === XMLHttpRequest.DONE && this.status === 401) {
+          context.resetPreviousRequest(options);
           redirectToLoginAndAbort(true);
           return;
         }

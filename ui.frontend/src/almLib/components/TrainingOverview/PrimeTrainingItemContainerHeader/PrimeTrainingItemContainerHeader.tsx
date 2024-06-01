@@ -313,7 +313,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             tabIndex={0}
             role="link"
             onClick={loClickHandler}
-            data-automationid={`${name}-lo-title`}
+            data-automationid={`go-to-${name}`}
           >
             {name}
           </a>

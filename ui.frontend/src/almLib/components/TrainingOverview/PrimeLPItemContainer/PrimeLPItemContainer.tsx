@@ -250,7 +250,12 @@ const PrimeLPItemContainer: React.FC<{
         isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>
-        <Button variant="overBackground" isQuiet onPress={clickHandler}>
+        <Button
+          variant="overBackground"
+          isQuiet
+          onPress={clickHandler}
+          data-automationid={`${name}-collapse`}
+        >
           {isCollapsed ? <ChevronDown /> : <ChevronUp />}
         </Button>
       </div>

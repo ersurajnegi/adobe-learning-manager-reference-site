@@ -2050,7 +2050,16 @@ const PrimeTrainingPageMetaData: React.FC<{
             ) : (
               <>
                 {trainingInstance.localizedMetadata[0].name}
-                <a className={styles.allInstances} onClick={viewAllInstanceHandler}>
+                <a
+                  className={styles.allInstances}
+                  onClick={e => {
+                    e.preventDefault();
+                    viewAllInstanceHandler();
+                  }}
+                  href="#"
+                  tabIndex={0}
+                  aria-label={GetTranslation(`alm.instances`, true)}
+                >
                   {GetTranslation(`alm.instances`, true)}
                 </a>
               </>
@@ -2137,7 +2146,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           <a
             className={styles.authorNames}
             data-automationid={`author-name- ${authorName}`}
-            onClick={() => navigateToAuthorPage(author)}
+            onClick={e => {
+              e.preventDefault();
+              navigateToAuthorPage(author);
+            }}
+            href="#"
+            aria-label={authorName}
+            tabIndex={0}
           >
             {authorName}
           </a>

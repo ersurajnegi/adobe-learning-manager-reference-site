@@ -933,5 +933,7 @@
   "msg.validityExpired.internal": "Validity has expired. Please take the |||COURSE||| again for recertification.",
   "msg.validityExpiration": "Validity expires on {{expiry}}. Please take the |||COURSE||| again for recertification.",
   "msg.approvalPending": "Awaiting Approval.",
-  "alm.label.authorName": "Author name"
+  "alm.label.authorName": "Author name",
+  "alm.star.checked": "{x} start checked",
+  "alm.star.unchecked": "{x} start not checked"
 }

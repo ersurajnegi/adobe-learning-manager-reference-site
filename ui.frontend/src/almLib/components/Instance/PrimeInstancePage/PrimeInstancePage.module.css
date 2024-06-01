@@ -107,13 +107,13 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 .instanceNameWrapper {
-  width: 200%;
+  width: 100%;
 }
 .dateWrapper {
-  width: 130%;
+  width: 100%;
 }
 .completionDateWrapper {
-  width: 130%;
+  width: 100%;
 }
 .priceWrapper {
   width: 15%;

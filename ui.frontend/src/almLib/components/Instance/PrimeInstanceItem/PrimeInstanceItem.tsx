@@ -221,16 +221,16 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Completion Deadline */}
-      <div className={styles.completionDateWrapper}>
-        {completionDateValue && (
+      {completionDate && (
+        <div className={styles.completionDateWrapper}>
           <p className={styles.completionDate}>
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <Calendar />
             </span>
             {completionDateValue} {`(${completionTimeValue})`}
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* List of CR/VCR locations */}
       {showLocation && (
@@ -253,7 +253,7 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Training price */}
-      {!enrollment && price && (
+      {price && (
         <div className={styles.priceWrapper}>
           <p className={styles.startDate}>
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">

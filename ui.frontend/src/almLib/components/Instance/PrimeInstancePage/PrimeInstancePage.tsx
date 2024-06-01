@@ -67,6 +67,7 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -332,6 +333,10 @@ const PrimeInstancePage = () => {
     return skillList.join(", ");
   };
 
+  const getPrice = () => {
+    return canShowPrice(training, account) ? training.price : undefined;
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -483,7 +488,7 @@ const PrimeInstancePage = () => {
                           )}
 
                           {/* Training Price */}
-                          {training.price && (
+                          {canShowPrice(training, account) && (
                             <div className={`${styles.priceWrapper} ${styles.commonHeader}`}>
                               {formatMessage({
                                 id: "alm.instance.price",
@@ -523,7 +528,7 @@ const PrimeInstancePage = () => {
                               id={item.id}
                               selectInstanceHandler={selectInstanceHandler}
                               locale={locale}
-                              price={training.price}
+                              price={getPrice()}
                               enrollment={item.enrollment}
                               showProgressBar={item.enrollment}
                               seatLimit={item.seatLimit}
@@ -547,7 +552,7 @@ const PrimeInstancePage = () => {
                               completionDate={item.completionDate}
                               enrollByDate={item.enrollByDate}
                               id={item.id}
-                              price={training.price}
+                              price={getPrice()}
                               selectInstanceHandler={selectInstanceHandler}
                               locale={locale}
                               enrollment={item.enrollment}
@@ -579,7 +584,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}
@@ -603,7 +608,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}

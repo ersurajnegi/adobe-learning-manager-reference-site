@@ -100,21 +100,23 @@ const getCardBackgroundStyle = (
 
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
   return useMemo(() => {
-    const trainingSkills = training?.skills?.map(skill => {
-      const skillLevel = skill.skillLevel;
-      const badge = skillLevel.badge;
-      return {
-        name: skillLevel.skill.name,
-        levelName: skillLevel.name,
-        level: skillLevel.level,
-        credits: skill.credits,
-        maxCredits: skillLevel.maxCredits,
-        type: skill.type,
-        badgeName: badge?.name,
-        badgeUrl: badge?.imageUrl,
-        badgeState: badge?.state,
-      };
-    });
+    const trainingSkills = training?.skills
+      ?.filter(skill => skill.learningObjectId === training.id)
+      ?.map(skill => {
+        const skillLevel = skill.skillLevel;
+        const badge = skillLevel.badge;
+        return {
+          name: skillLevel.skill.name,
+          levelName: skillLevel.name,
+          level: skillLevel.level,
+          credits: skill.credits,
+          maxCredits: skillLevel.maxCredits,
+          type: skill.type,
+          badgeName: badge?.name,
+          badgeUrl: badge?.imageUrl,
+          badgeState: badge?.state,
+        };
+      });
     return trainingSkills;
   }, [training]);
 };

@@ -714,8 +714,30 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
 
   if (sortParam === LOCATION) {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => b[sortParam][0].localeCompare(a[sortParam][0]))
-      : listCopy.sort((a: any, b: any) => a[sortParam][0].localeCompare(b[sortParam][0]));
+      ? listCopy.sort((a: any, b: any) => {
+          const locationA = a[sortParam][0];
+          const locationB = b[sortParam][0];
+          if (!locationA && !locationB) {
+            return 0;
+          } else if (!locationA) {
+            return 1;
+          } else if (!locationB) {
+            return -1;
+          }
+          return b[sortParam][0].localeCompare(a[sortParam][0]);
+        })
+      : listCopy.sort((a: any, b: any) => {
+          const locationA = a[sortParam][0];
+          const locationB = b[sortParam][0];
+          if (!locationA && !locationB) {
+            return 0;
+          } else if (!locationA) {
+            return -1;
+          } else if (!locationB) {
+            return 1;
+          }
+          return a[sortParam][0].localeCompare(b[sortParam][0]);
+        });
   }
 
   if (sortParam === COMPLETION_DATE || sortParam === "startDate") {

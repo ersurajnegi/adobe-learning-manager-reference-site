@@ -493,9 +493,9 @@ export const useTrainingPage = (
         setRefreshTraining(prevState => !prevState);
         setRefreshNotes(prevState => !prevState);
       };
-
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
+
       LaunchPlayer({
         trainingId: loId,
         callBackFn: refreshTrainingandNotes,

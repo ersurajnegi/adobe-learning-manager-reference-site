@@ -195,8 +195,7 @@ const PrimeInstancePage = () => {
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
     if (isEnrolled(training, LEARNING_PROGRAM)) {
-      // not allowed to see lp instance page after enroll
-      return window.history.back();
+      return almObject.handleInstanceNavigationAfterEnroll();
     }
     const getLoInstanceExtension = async () => {
       const account = await getALMAccount();

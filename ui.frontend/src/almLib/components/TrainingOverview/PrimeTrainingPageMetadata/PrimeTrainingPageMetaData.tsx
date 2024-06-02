@@ -1194,7 +1194,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
+  const resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
   const getFirstSubLoOfParentLo = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;
@@ -1884,6 +1884,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     const isModuleCrOrVc = isFirstModuleCrOrVc();
     const crOrVcTime =
       coreContentModules && new Date(coreContentModules[0].resources[0].dateStart).getTime();
+    if (!crOrVcTime && isModuleCrOrVc) return true;
     const currentTime = Date.now();
     const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
     return isModuleCrOrVc && differenceInMinutes >= 15;
@@ -1899,9 +1900,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       const coreContent =
         Lo && filterLoReourcesBasedOnResourceType(Lo.enrollment.loInstance, CONTENT);
       return coreContent && shouldDisableStart(coreContent);
-    } else {
-      return shouldDisableStart(coreContentModules);
     }
+    return shouldDisableStart(coreContentModules);
   }, [coreContentModules, isFirstModuleCrOrVc]);
 
   const isButtonDisabled = () => {

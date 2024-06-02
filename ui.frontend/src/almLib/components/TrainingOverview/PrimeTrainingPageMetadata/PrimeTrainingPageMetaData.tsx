@@ -1879,17 +1879,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
-  const disableStartForCRorVC = useMemo(() => {
-    const isFirstModuleCrOrVcModule = isFirstModuleCrOrVc();
+  const disableStartForCrOrVc = useMemo(() => {
+    const isModuleCrOrVc = isFirstModuleCrOrVc();
     // Disable start if there's only one module and the module is CR or VC
     if (coreContentModules.length > 1) {
       return false;
     }
     const crOrVcTime = new Date(coreContentModules[0].resources[0].dateStart).getTime();
     const currentTime = Date.now();
-    const minutesDifference = (crOrVcTime - currentTime) / (1000 * 60);
+    const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
 
-    return isFirstModuleCrOrVcModule && minutesDifference >= 15;
+    return isModuleCrOrVc && differenceInMinutes >= 15;
   }, [coreContentModules, isFirstModuleCrOrVc]);
 
   const isButtonDisabled = () => {
@@ -1898,7 +1898,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled ||
-      disableStartForCRorVC
+      disableStartForCrOrVc
     );
   };
 

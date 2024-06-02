@@ -446,6 +446,8 @@ export interface PrimeLearningObject {
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
   snippets: PrimeSearchSnippet[];
+  gracePeriod: number;
+  modulesMandatory: boolean;
   // price?: {
   //   currency: string;
   //   value: number;
@@ -503,6 +505,7 @@ export interface PrimeLearningObjectInstanceEnrollment {
   learningObject: PrimeLearningObject;
   loInstance: PrimeLearningObjectInstance;
   loResourceGrades: PrimeLearningObjectResourceGrade[];
+  previousExpiryDate: string;
 }
 
 export interface MultipleAttempt {

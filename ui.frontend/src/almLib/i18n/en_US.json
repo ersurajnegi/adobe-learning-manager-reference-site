@@ -283,6 +283,7 @@
   "alm.overview.module.uploadFile": "Upload File",
   "alm.overview.submissionAwaitingApproval.label": "Submission Awaiting Approval",
   "alm.overview.awaitingApproval.label": "Awaiting approval",
+  "msg.managerApprovalPending": "Awaiting Manager approval.",
   "alm.overview.cert.approved.label": "Approved",
   "alm.overview.confirm": "Confirm",
   "alm.overview.cancel": "Cancel",
@@ -926,5 +927,12 @@
   "alm.text.saveSuccessfulMessage": "Changes saved successfully.",
   "alm.error.waitlist.limit.title": "Waitlist limit reached",
   "alm.error.waitlist.limit.message": "Please contact the Instructor(s) or try again in the next session.",
+  "msg.proof.rejected": "Proof rejected by Manager.",
+  "msg.validity.expired.external": "Validity has expired",
+  "msg.mandatory.completionProof.pending": "Required |||COURSE||| and Proof of completion pending.",
+  "msg.validityExpiration.short": "Validity expires on {{date}}",
+  "msg.validityExpired.internal": "Validity has expired. Please take the |||COURSE||| again for recertification.",
+  "msg.validityExpiration": "Validity expires on {{expiry}}. Please take the |||COURSE||| again for recertification.",
+  "msg.approvalPending": "Awaiting Approval.",
   "alm.label.authorName": "Author name"
 }

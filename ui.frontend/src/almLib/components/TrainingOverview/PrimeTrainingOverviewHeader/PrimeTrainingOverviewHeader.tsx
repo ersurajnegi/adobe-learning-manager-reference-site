@@ -22,6 +22,7 @@ import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   formatMap,
+  GetTranslationReplaced,
 } from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -36,18 +37,15 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
-  BLENDED,
   CERTIFICATION,
   COMPLETED,
   COURSE,
-  ELEARNING,
   ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
   REJECTED,
-  SELF_PACED,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
@@ -59,6 +57,11 @@ import {
   useCanShowRating,
 } from "../../../utils/hooks";
 import { useAccount } from "../../../hooks/account/useAccount";
+import { GetFormattedDate } from "../../../utils/dateTime";
+import {
+  getCertificationProofPendingMessage,
+  getCertificationStatusMessage,
+} from "../../../utils/lo-utils";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -87,6 +90,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   } = props;
   const { account } = useAccount();
   const { formatMessage } = useIntl();
+  const { locale } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -98,29 +102,108 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
   const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
+  const previousExpiryDate = enrollment?.previousExpiryDate;
+  const gracePeriod = training?.gracePeriod;
   const displayProgressBar =
     !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
+  const isCertificationExpired = useMemo(() => {
+    if (!previousExpiryDate) return false;
+    return new Date() > new Date(previousExpiryDate);
+  }, [previousExpiryDate]);
 
-  const certificationStatus = useMemo(() => {
+  const shouldDisplayExpiredMessage = useMemo(() => {
+    const isCertificationCompleted = enrollment?.state === COMPLETED;
+    return !isCertificationCompleted && isCertificationExpired && enrollment;
+  }, [enrollment?.state, isCertificationExpired]);
+  const isCertificationInNotificationPeriod = useMemo(() => {
+    if (!previousExpiryDate) return false;
+
+    const previousVersionExpiryDate = new Date(previousExpiryDate);
+    const notificationPeriodStartDate = new Date();
+    notificationPeriodStartDate.setDate(notificationPeriodStartDate.getDate() - gracePeriod);
+    const currentDate = new Date();
+    return currentDate > notificationPeriodStartDate && currentDate < previousVersionExpiryDate;
+  }, [previousExpiryDate, gracePeriod]);
+
+  const shouldDisplayExpiringMessage = useMemo(() => {
+    return isCertificationInNotificationPeriod && enrollment?.state != COMPLETED && enrollment;
+  }, [enrollment?.state, isCertificationInNotificationPeriod]);
+
+  const certificationStatusForExternalCertIfExpired = useMemo(
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        false,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
+    [enrollment]
+  );
+
+  const certificationStatusForExternalCertIfExpiring = useMemo(
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        true,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
+    [enrollment]
+  );
+
+  const externalCertificationStatus = useMemo(() => {
     const state = enrollment?.state;
-    if (isExternalCertification) {
-      switch (state) {
-        case ENROLLED:
-        case REJECTED:
-          return GetTranslation("alm.proof.completion.pending");
-        case PENDING_APPROVAL:
-          return GetTranslation("alm.overview.awaitingApproval.label");
-        case COMPLETED:
-          return GetTranslation("alm.certification.completed", true);
-        default:
-          return "";
-      }
+    if (!isExternalCertification) return "";
+
+    switch (state) {
+      case ENROLLED:
+        return getCertificationProofPendingMessage(training);
+      case REJECTED:
+        return GetTranslation("msg.proof.rejected");
+      case PENDING_APPROVAL:
+        return GetTranslation("msg.approvalPending");
+      case COMPLETED:
+        return GetTranslation("alm.certification.completed", true);
+      default:
+        return "";
     }
   }, [enrollment]);
+
+  const certificationStatusMessage = useMemo(() => {
+    if (isExternalCertification) {
+      if (shouldDisplayExpiredMessage) {
+        return certificationStatusForExternalCertIfExpired;
+      } else if (shouldDisplayExpiringMessage) {
+        return certificationStatusForExternalCertIfExpiring;
+      }
+      return externalCertificationStatus;
+    }
+    return "";
+  }, [shouldDisplayExpiredMessage, shouldDisplayExpiringMessage, externalCertificationStatus]);
+
+  const internalCertificationStatusMessage = useMemo(() => {
+    if (!isExternalCertification && shouldDisplayExpiredMessage) {
+      return GetTranslation("msg.validityExpired.internal", true);
+    }
+    if (shouldDisplayExpiringMessage && previousExpiryDate) {
+      return GetTranslationReplaced(
+        "msg.validityExpiration",
+        GetFormattedDate(previousExpiryDate, locale),
+        true
+      );
+    }
+    return "";
+  }, [isExternalCertification, previousExpiryDate, shouldDisplayExpiredMessage]);
+
   function getSentenceCaseOfString(str: string) {
     //Doing this for the overview page loName text
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
+
   const getCourseFormat = () => {
     const loModules = trainingInstance?.loResources;
     const firstModuleType = loModules[0]?.resourceType;
@@ -220,8 +303,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     )}`;
     setShowShareMenu(false);
   }
-
-  const { locale } = useIntl();
 
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
@@ -423,9 +504,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {getSentenceCaseOfString(title)}
               </h1>
-              {isExternalCertification && (
-                <div className={styles.certificationStatus}>{certificationStatus}</div>
-              )}
+              <div className={styles.certificationStatus}>{certificationStatusMessage}</div>
+              <div className={styles.certificationStatus}>{internalCertificationStatusMessage}</div>
               <div className={styles.format}>{formatLabel}</div>
             </div>
             {displayProgressBar && (

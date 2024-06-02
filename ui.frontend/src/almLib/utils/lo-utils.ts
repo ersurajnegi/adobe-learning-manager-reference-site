@@ -12,20 +12,25 @@ import { QueryParams, RestAdapter } from "./restAdapter";
 import {
   ACTIVE,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  ENROLLED,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
   OTHER,
+  PENDING_APPROVAL,
   PLAYER_CLOSE,
+  REJECTED,
   SNIPPET_TYPES,
 } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { GetTranslation } from "./translationService";
+import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
+import { GetFormattedDate } from "./dateTime";
 
 export const enrollTraining = async (
   loId: string,
@@ -285,6 +290,11 @@ export function shouldShowContinueButton(
   }
 }
 
+export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
+  return training.modulesMandatory
+    ? GetTranslation("msg.mandatory.completionProof.pending")
+    : GetTranslation("alm.proof.completion.pending");
+}
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
   data.supplementaryLOs?.forEach(item => {
@@ -298,4 +308,38 @@ export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
     new Map(resources.map(resource => [resource.resource.id, resource])).values()
   );
   return uniqueJobAids;
+};
+export const getCertificationStatusMessage = (
+  isExpiring: boolean,
+  training: PrimeLearningObject,
+  previousExpiryDate: string,
+  isExternalCertification: boolean,
+  locale: string
+) => {
+  const state = training?.enrollment?.state;
+  const mandatoryCompletionMessage = getCertificationProofPendingMessage(training);
+
+  if (!isExternalCertification) return "";
+
+  const validityMessage =
+    isExpiring && previousExpiryDate
+      ? GetTranslationReplaced(
+          "msg.validityExpiration.short",
+          GetFormattedDate(previousExpiryDate, locale),
+          true
+        )
+      : GetTranslation("msg.validity.expired.external");
+
+  switch (state) {
+    case ENROLLED:
+      return `${validityMessage} | ${mandatoryCompletionMessage}`;
+    case REJECTED:
+      return GetTranslation("msg.proof.rejected");
+    case PENDING_APPROVAL:
+      return `${validityMessage} | ${GetTranslation("msg.managerApprovalPending")}`;
+    case COMPLETED:
+      return GetTranslation("alm.certification.completed", true);
+    default:
+      return "";
+  }
 };

@@ -58,7 +58,10 @@ import {
 } from "../../../utils/hooks";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { GetFormattedDate } from "../../../utils/dateTime";
-import { getCertificationProofPendingMessage } from "../../../utils/lo-utils";
+import {
+  getCertificationProofPendingMessage,
+  getCertificationStatusMessage,
+} from "../../../utils/lo-utils";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -126,41 +129,29 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     return isCertificationInNotificationPeriod && enrollment?.state != COMPLETED && enrollment;
   }, [enrollment?.state, isCertificationInNotificationPeriod]);
 
-  const getCertificationStatusMessage = (isExpiring: boolean) => {
-    const state = enrollment?.state;
-    const mandatoryCompletionMessage = getCertificationProofPendingMessage(training);
-
-    if (!isExternalCertification) return "";
-
-    const validityMessage =
-      isExpiring && previousExpiryDate
-        ? formatMessage(
-            { id: "msg.validityExpiration.short" },
-            { date: GetFormattedDate(previousExpiryDate, locale) }
-          )
-        : GetTranslation("msg.validity.expired.external");
-
-    switch (state) {
-      case ENROLLED:
-        return `${validityMessage} | ${mandatoryCompletionMessage}`;
-      case REJECTED:
-        return GetTranslation("msg.proof.rejected");
-      case PENDING_APPROVAL:
-        return `${validityMessage} | ${GetTranslation("msg.managerApprovalPending")}`;
-      case COMPLETED:
-        return GetTranslation("alm.certification.completed", true);
-      default:
-        return "";
-    }
-  };
-
   const certificationStatusForExternalCertIfExpired = useMemo(
-    () => getCertificationStatusMessage(false),
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        false,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
     [enrollment]
   );
 
   const certificationStatusForExternalCertIfExpiring = useMemo(
-    () => getCertificationStatusMessage(true),
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        true,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
     [enrollment]
   );
 
@@ -206,7 +197,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       );
     }
     return "";
-  }, [isExternalCertification, previousExpiryDate]);
+  }, [isExternalCertification, previousExpiryDate, shouldDisplayExpiredMessage]);
 
   function getSentenceCaseOfString(str: string) {
     //Doing this for the overview page loName text

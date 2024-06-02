@@ -163,7 +163,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
 
     const currentLink = new URL(window.location.href);
-    params["filter.snippetTypes"] = currentLink.searchParams?.get("snippetType") || snippetType;
+    params["snippetType"] = currentLink.searchParams?.get("snippetType") || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale

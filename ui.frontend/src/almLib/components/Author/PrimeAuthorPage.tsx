@@ -103,7 +103,10 @@ const PrimeAuthorPage = (props: any) => {
     { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
     { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
   ];
+  const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+
   const handleOptionSelected = (selectedOption: string) => {
+    setSelectedOptionId(selectedOption);
     fetchTrainings(selectedOption);
   };
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
@@ -233,7 +236,7 @@ const PrimeAuthorPage = (props: any) => {
                   <ALMCustomPicker
                     options={sortByDropdown}
                     onOptionSelected={handleOptionSelected}
-                    defaultSelectedOptionId={sortByDropdown[0].id}
+                    defaultSelectedOptionId={selectedOptionId}
                   />
                 </div>
                 <div className={styles.toggle}>

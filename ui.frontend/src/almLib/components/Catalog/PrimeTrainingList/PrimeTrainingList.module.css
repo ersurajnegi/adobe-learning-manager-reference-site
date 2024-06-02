@@ -200,6 +200,8 @@ governing permissions and limitations under the License.
   display: block;
   text-align: left;
   color: var(--prime-color-link);
+  position: relative;
+  top: 2px;
 }
 .progressBar {
   width: 55px!important;

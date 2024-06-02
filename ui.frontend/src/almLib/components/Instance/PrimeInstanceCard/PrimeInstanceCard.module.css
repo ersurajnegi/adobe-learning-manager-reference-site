@@ -150,7 +150,7 @@ governing permissions and limitations under the License.
   padding-left: 40px;
   width: 180%;
   margin-left: 0px;
-  margin-bottom: 6px;
+  font-size: var(--prime-font-size-14);
 }
 
 .topBar {
@@ -391,7 +391,8 @@ governing permissions and limitations under the License.
 }
 
 .forLeftSpace {
-  padding-left: 4px;
+  padding: 0px 4px;
+  font-size: var(--prime-font-size-16);
 }
 
 .hideBlock {

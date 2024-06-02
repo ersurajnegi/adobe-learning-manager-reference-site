@@ -461,7 +461,10 @@ const PrimeTrainingPage = (props: any) => {
     return (
       <>
         <div className={styles.uploadFileBox} data-automationid={`${name}-file-submission`}>
-          <div className={styles.uploadContainerHeading}>
+          <div
+            className={styles.uploadContainerHeading}
+            data-automationid={`${name}-certificate-upload-header`}
+          >
             {formatMessage({
               id: "alm.overview.uploadProof.label",
               defaultMessage: "Upload Proof of Completion",
@@ -684,7 +687,10 @@ const PrimeTrainingPage = (props: any) => {
         className={styles.enterCompletionDate}
         data-automationid={`${name}-cert-completion-date`}
       >
-        <div className={styles.uploadContainerHeading}>
+        <div
+          className={styles.uploadContainerHeading}
+          data-automationid={`${name}-certificate-completion-header`}
+        >
           <span className={styles.completionDateInfo}>
             <span
               className={styles.completionDateInfoIcon}
@@ -895,7 +901,10 @@ const PrimeTrainingPage = (props: any) => {
                 <>
                   {!isProofUploaded() && (
                     <div className={styles.externalCertUploadInfo}>
-                      <span className={styles.externalCertUploadMessage}>
+                      <span
+                        className={styles.externalCertUploadMessage}
+                        data-automationId={`${name}-external-certificate-message`}
+                      >
                         {formatMessage({ id: "alm.overview.externalCertInfo" })}
                       </span>
                     </div>

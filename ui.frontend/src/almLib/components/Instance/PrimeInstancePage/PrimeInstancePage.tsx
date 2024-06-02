@@ -718,77 +718,48 @@ const getInstanceLocationAndInstructorsName = (
   return [Array.from(location), Array.from(instructorNames)];
 };
 
+const sort = (value1: any, value2: any, type?: string) => {
+  if (!value1 && !value2) {
+    return 0;
+  }
+  if (!value1) {
+    return 1;
+  }
+  if (!value2) {
+    return -1;
+  }
+  return type === "date" ? value1.getTime() - value2.getTime() : value2.localeCompare(value1);
+};
+
 const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
   if (sortParam === "name") {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => b[sortParam].localeCompare(a[sortParam]))
-      : listCopy.sort((a: any, b: any) => a[sortParam].localeCompare(b[sortParam]));
+      ? listCopy.sort((arr1, arr2) => arr2[sortParam].localeCompare(arr1[sortParam]))
+      : listCopy.sort((arr1, arr2) => arr1[sortParam].localeCompare(arr2[sortParam]));
   }
 
   if (sortParam === LOCATION) {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => b[sortParam][0].localeCompare(a[sortParam][0]))
-      : listCopy.sort((a: any, b: any) => a[sortParam][0].localeCompare(b[sortParam][0]));
-  }
-
-  if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
-    return sortOrder
-      ? listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return 1;
-          } else if (dateB === null) {
-            return -1;
-          }
-          return dateA.getTime() - dateB.getTime();
+      ? listCopy.sort((arr1, arr2) => {
+          return sort(arr1[sortParam][0], arr2[sortParam][0]);
         })
-      : listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return -1;
-          } else if (dateB === null) {
-            return 1;
-          }
-          return dateB.getTime() - dateA.getTime();
+      : listCopy.sort((arr1, arr2) => {
+          return sort(arr2[sortParam][0], arr1[sortParam][0]);
         });
   }
 
   if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
     return sortOrder
-      ? listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return 1;
-          } else if (dateB === null) {
-            return -1;
-          }
-          return dateA.getTime() - dateB.getTime();
+      ? listCopy.sort((arr1, arr2) => {
+          const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
+          const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
+          return sort(dateA, dateB, "date");
         })
-      : listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return -1;
-          } else if (dateB === null) {
-            return 1;
-          }
-          return dateB.getTime() - dateA.getTime();
+      : listCopy.sort((arr1, arr2) => {
+          const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
+          const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
+          return sort(dateB, dateA, "date");
         });
   }
 };

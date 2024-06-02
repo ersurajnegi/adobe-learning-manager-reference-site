@@ -38,6 +38,7 @@ const PrimeInstanceItem = (props: any) => {
     format,
     showStartDateAndInstructor,
     showLocation,
+    showCompletionDateColumn,
     startDate,
     completionDate,
     enrollByDate,
@@ -53,6 +54,7 @@ const PrimeInstanceItem = (props: any) => {
     extension,
     extensionClickHandler,
     instanceId,
+    hasCrVcModule,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -109,6 +111,15 @@ const PrimeInstanceItem = (props: any) => {
           })}
         </span>
       )}
+    </>
+  ) : hasCrVcModule ? (
+    <>
+      &nbsp; &#124; &nbsp;
+      <span className={styles.seatAvailable}>
+        {formatMessage({
+          id: `alm.overviewseatsAvailableMsg`,
+        })}
+      </span>
     </>
   ) : (
     ""
@@ -211,16 +222,18 @@ const PrimeInstanceItem = (props: any) => {
       )}
 
       {/* Completion Deadline */}
-      <div role="cell" className={styles.completionDateWrapper}>
-        {completionDateValue && (
-          <p className={styles.completionDate}>
-            <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-              <Calendar />
-            </span>
-            {completionDateValue} {`(${completionTimeValue})`}
-          </p>
-        )}
-      </div>
+      {showCompletionDateColumn && (
+        <div role="cell" className={styles.completionDateWrapper}>
+          {completionDateValue && (
+            <p className={styles.completionDate}>
+              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+                <Calendar />
+              </span>
+              {completionDateValue} {`(${completionTimeValue})`}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* List of CR/VCR locations */}
       {showLocation && (

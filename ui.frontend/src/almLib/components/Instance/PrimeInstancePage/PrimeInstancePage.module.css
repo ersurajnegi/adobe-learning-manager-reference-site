@@ -159,6 +159,17 @@ governing permissions and limitations under the License.
   margin: 0 auto;
   min-height: 750px;
 }
+.loDetails {
+  max-width: 85%;
+}
+.breadcrumbMobile {
+  background: var(--prime-color-sidebarColor);
+  position: absolute;
+  width: 100%;
+  left: 0;
+  justify-content: center;
+  display: flex;
+}
 
 @media screen and (max-width: 1024px) {
   .pageContainer {
@@ -268,9 +279,13 @@ governing permissions and limitations under the License.
 .breadcrumbParent {
   display: flex;
   padding-top: 25px;
+  max-width: var(--prime-container-max-width-desktop);
+  width: 950px;
+  justify-content: flex-start;
+  color: var(--prime-color-neutral-3);
 }
 .breadcrumbLink {
-  color: var(--prime-color-black);
+  color: var(--prime-color-neutral-3);
   cursor: pointer;
   max-width: 165px;
   white-space: nowrap;
@@ -282,7 +297,7 @@ governing permissions and limitations under the License.
   text-decoration: underline;
 }
 .breadcrumbArrow {
-  color: var(--prime-color-black);
+  color: var(--prime-color-neutral-3);
   cursor: pointer;
 }
 .breadcrumbDesktop {

@@ -67,6 +67,7 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -113,6 +114,7 @@ const PrimeInstancePage = () => {
     isLoading,
     training,
     name,
+    overview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -126,6 +128,10 @@ const PrimeInstancePage = () => {
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
+
+  const hasCrVcModule =
+    activeInstances[0] &&
+    (activeInstances[0].loResources?.filter(loResource => isClassroomOrVC(loResource))).length > 0;
 
   const showColumn = (columnName: string) => {
     const instances = list!.filter((item: any) => {
@@ -327,6 +333,10 @@ const PrimeInstancePage = () => {
     return skillList.join(", ");
   };
 
+  const getPrice = () => {
+    return canShowPrice(training, account) ? training.price : undefined;
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -342,7 +352,7 @@ const PrimeInstancePage = () => {
                   <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
                     <div className={styles.band}></div>
                   </div>
-                  <div className={styles.courseDetials}>
+                  <div className={styles.loDetails}>
                     <h3
                       className={styles.title}
                       aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
@@ -354,6 +364,7 @@ const PrimeInstancePage = () => {
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
+                    {overview && <p className={styles.type}>{overview}</p>}
                     {training.skills?.length && (
                       <>
                         <p
@@ -487,7 +498,7 @@ const PrimeInstancePage = () => {
                           )}
 
                           {/* Training Price */}
-                          {training.price && (
+                          {canShowPrice(training, account) && (
                             <div
                               role="columnheader"
                               className={`${styles.priceWrapper} ${styles.commonHeader}`}
@@ -520,6 +531,7 @@ const PrimeInstancePage = () => {
                                 key={item.id}
                                 showStartDateAndInstructor={true}
                                 showLocation={showColumn(LOCATION)}
+                                showCompletionDateColumn={showColumn(COMPLETION_DATE)}
                                 name={item.name}
                                 format={item.format}
                                 startDate={item.startDate}
@@ -530,7 +542,7 @@ const PrimeInstancePage = () => {
                                 id={item.id}
                                 selectInstanceHandler={selectInstanceHandler}
                                 locale={locale}
-                                price={training.price}
+                                price={getPrice()}
                                 enrollment={item.enrollment}
                                 showProgressBar={item.enrollment}
                                 seatLimit={item.seatLimit}
@@ -538,6 +550,7 @@ const PrimeInstancePage = () => {
                                 extensionClickHandler={extensionClickHandler}
                                 extension={loInstanceExtension}
                                 instanceId={item.id}
+                                hasCrVcModule={hasCrVcModule}
                               />
                             ))}
                           </div>
@@ -549,11 +562,12 @@ const PrimeInstancePage = () => {
                                 name={item.name}
                                 showStartDateAndInstructor={false}
                                 showLocation={false}
+                                showCompletionDateColumn={showColumn(COMPLETION_DATE)}
                                 format={item.format}
                                 completionDate={item.completionDate}
                                 enrollByDate={item.enrollByDate}
                                 id={item.id}
-                                price={training.price}
+                                price={getPrice()}
                                 selectInstanceHandler={selectInstanceHandler}
                                 locale={locale}
                                 enrollment={item.enrollment}
@@ -586,7 +600,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}
@@ -597,6 +611,7 @@ const PrimeInstancePage = () => {
                             extensionClickHandler={extensionClickHandler}
                             extension={loInstanceExtension}
                             instanceId={item.id}
+                            hasCrVcModule={hasCrVcModule}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -609,7 +624,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}

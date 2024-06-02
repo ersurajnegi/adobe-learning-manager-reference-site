@@ -194,7 +194,7 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
-    if (isEnrolled(training, LEARNING_PROGRAM)) {
+    if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {
       return almObject.handleInstanceNavigationAfterEnroll();
     }
     const getLoInstanceExtension = async () => {

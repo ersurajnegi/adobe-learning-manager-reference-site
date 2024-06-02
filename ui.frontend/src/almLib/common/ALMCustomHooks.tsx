@@ -53,7 +53,7 @@ export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
   "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill,instances.loResources.resources.room";
 const DEFAULT_SEARCH_SNIPPETTYPE =
-  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+  "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =
   "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
 const includeParams = "products,roles,extensionOverrides";
@@ -150,7 +150,8 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody: any,
     user: PrimeUser
   ) {
-    updateURLParams({ snippetType: snippetType });
+    //For snippet Types URL is not updated in old Learner app now
+    // updateURLParams({ snippetType: snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;
@@ -162,8 +163,7 @@ class ALMCustomHooks implements ICustomHooks {
       ...(await getParamsForCatalogApi(filterState, user.account)),
     };
 
-    const currentLink = new URL(window.location.href);
-    params["snippetType"] = currentLink.searchParams?.get("snippetType") || snippetType;
+    params["filter.snippetTypes"] = snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale

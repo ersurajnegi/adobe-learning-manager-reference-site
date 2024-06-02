@@ -58,14 +58,14 @@ export const useCatalog = () => {
     areFiltersLoading,
   } = useFilter();
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    const queryParams = getQueryParamsFromUrl();
-    if (queryParams.snippetType) {
-      const updatedSnippetType = queryParams.snippetType;
-      dispatch(updateSnippetOnLoad(updatedSnippetType));
-    }
-  }, [dispatch]);
+  //Not there in ember app anymore
+  // useEffect(() => {
+  //   const queryParams = getQueryParamsFromUrl();
+  //   if (queryParams.snippetType) {
+  //     const updatedSnippetType = queryParams.snippetType;
+  //     dispatch(updateSnippetOnLoad(updatedSnippetType));
+  //   }
+  // }, [dispatch]);
 
   const updateSnippet = (checked: boolean, data: any) => {
     let payload = "";

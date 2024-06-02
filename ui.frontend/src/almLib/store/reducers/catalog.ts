@@ -49,11 +49,11 @@ export const DEFUALT_FILTERS_VALUE = {
 };
 
 const COURSE_METADATA_SNIPPET =
-  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview";
+  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview";
 const NOTES_SNIPPET = "note";
 const SKILL_SNIPPET = "skillName,skillDescription";
 const BADGES_SNIPPET = "badgeName";
-const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
+const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag";
 const DISCUSSION_SNIPPET = "discussion";
 
 const lo_types = "loTypes";

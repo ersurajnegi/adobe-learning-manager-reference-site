@@ -422,7 +422,7 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
 
 export const getMySkills = async (user: PrimeUser) => {
   const baseApiUrl = getALMConfig().primeApiURL;
-  let response: any = await RestAdapter.get({
+  const response: any = await RestAdapter.get({
     url: `${baseApiUrl}users/${user.id}/userSkills?include=skill`,
   });
   const parsedResponse = JsonApiParse(response);

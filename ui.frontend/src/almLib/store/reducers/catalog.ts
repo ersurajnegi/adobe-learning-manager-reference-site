@@ -41,6 +41,7 @@ import {
   CLEAR_LEVELS,
   CLEAR_ALL,
   UPDATE_TRAININGS,
+  LOAD_USER_SKILLS,
 } from "../actions/catalog/actionTypes";
 
 export const DEFUALT_FILTERS_VALUE = {
@@ -117,6 +118,7 @@ export interface CatalogState {
   query: string;
   snippetType: string;
   openSearchInDialog: boolean;
+  userSkills: string;
   // paginating: boolean;
 }
 
@@ -168,6 +170,15 @@ const skillName: Reducer<string, AnyAction> = (state: string | undefined, action
       return action.payload.skillName;
     case CLEAR_ALL:
       return "";
+    default:
+      return state || "";
+  }
+};
+
+const userSkills: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
+  switch (action.type) {
+    case LOAD_USER_SKILLS:
+      return action.payload;
     default:
       return state || "";
   }
@@ -448,6 +459,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   next,
   query,
   snippetType,
+  userSkills,
   openSearchInDialog,
 });
 

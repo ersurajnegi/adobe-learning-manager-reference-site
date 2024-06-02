@@ -47,6 +47,7 @@ import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { defaultCartValues } from "../utils/lo-utils";
+import { GetTranslation } from "../utils/translationService";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
@@ -293,7 +294,8 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};
     const promises = [];
-    if (catalogAttributes?.skillName === "true") {
+    //we show user skills as skill filter options on my learning page, thus no need of this API call in that case
+    if (catalogAttributes?.skillName === "true" && !isMyLearning) {
       promises.push(
         RestAdapter.get({
           url: `${dataEndpoint}?filter.skillName=true`,
@@ -364,6 +366,16 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
+    if (catalogAttributes?.skillName === "true" && isMyLearning) {
+      promises.push(
+        RestAdapter.get({
+          url: `${config.primeApiURL}users/${userId}/userSkills?include=skill`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+
     const [
       skillsPromise,
       tagsPromise,
@@ -374,6 +386,7 @@ class ALMCustomHooks implements ICustomHooks {
       levelsPromise,
       announcedGroupsPromise,
       pricePromise,
+      userSkillsPromise,
     ] = await Promise.all(promises);
 
     const roles = getFilterNames(rolesPromise);
@@ -385,13 +398,17 @@ class ALMCustomHooks implements ICustomHooks {
     const catalog = (catalogPromise as any).map((item: any) => {
       return { id: item.id, name: item.name };
     });
-
-    let announcedGroups: any = announcedGroupsPromise
-      ? JsonApiParse(announcedGroupsPromise)?.userGroupList
+    const userSkills = userSkillsPromise
+      ? JsonApiParse(userSkillsPromise).userSkillList.map((item: any) => item.skill.name)
       : null;
-    announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
-      return { id: group.id, name: group.name };
-    });
+
+    const announcedGroups = announcedGroupsPromise
+      ? JsonApiParse(announcedGroupsPromise).userGroupList.map((group: PrimeUserGroup) => ({
+          id: group.id,
+          name: group.name,
+        }))
+      : null;
+
     let maxPrice = 0;
     if (canShowPrice(account)) {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
@@ -406,12 +423,15 @@ class ALMCustomHooks implements ICustomHooks {
       }));
       return updateFilterList(list, queryParams, filterType);
     }
+    let skillFilterOptions = skills;
+    if (isMyLearning) {
+      skillFilterOptions = userSkills;
+    }
     const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
     const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
     const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);
     const announcedGroupsList = createAndUpdateFilterList(announcedGroups, FILTER.ANNOUNCED_GROUPS);
-
-    const skillsList = createAndUpdateFilterList(skills, FILTER.SKILL_NAME);
+    const skillsList = createAndUpdateFilterList(skillFilterOptions, FILTER.SKILL_NAME);
     const tagsList = createAndUpdateFilterList(tags, FILTER.TAG_NAME);
     const citiesList = createAndUpdateFilterList(cities, FILTER.CITIES);
     const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
@@ -421,6 +441,13 @@ class ALMCustomHooks implements ICustomHooks {
       defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
         item => item.value !== NOT_ENROLLED
       );
+    } else {
+      //on catalog page show mySkill filter option
+      skillsList.unshift({
+        value: "",
+        label: GetTranslation("alm.text.mySkills", true),
+        checked: false,
+      });
     }
     return {
       ...defaultFiltersState,

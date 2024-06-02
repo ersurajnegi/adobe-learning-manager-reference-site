@@ -21,6 +21,7 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
+  getMySkills,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -31,8 +32,13 @@ import {
   isNotEmptyStr,
   needsLearnerDesktopUrlChange,
   updateURLParams,
+  getALMAttribute,
+  isMyLearningPage,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
+import { GetTranslation } from "../../utils/translationService";
+import { loadUserSkills } from "../../store/actions/social";
+import store from "../../../store/APIStore";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -61,12 +67,40 @@ export const useFilter = () => {
     if (action && action instanceof Function) dispatch(action(payload));
   };
 
+  const selectUserSkills = async (data: UpdateFiltersEvent, payload: string, checked: boolean) => {
+    const {
+      catalog: { userSkills },
+    } = store.getState();
+
+    const updatedSkillList =
+      filterState.skillName.list?.map((item: any) => {
+        if (
+          item.label === GetTranslation("alm.text.mySkills", true) ||
+          userSkills?.includes(item.value)
+        ) {
+          return { ...item, checked: checked };
+        }
+        return item;
+      }) ?? [];
+
+    updatedSkillList.forEach(item => {
+      if (item.checked) {
+        payload = payload ? `${payload},${item.value}` : `${item.value}`;
+      }
+    });
+    filterState.skillName.list = updatedSkillList;
+    setFiltersAndDispatch(data, filterState.skillName, payload);
+  };
+
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
     let payload = "";
-
+    if (data.label === GetTranslation("alm.text.mySkills", true)) {
+      selectUserSkills(data, payload, data.checked!);
+      return;
+    }
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
@@ -88,12 +122,32 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
+  const getUserSkills = async () => {
+    const catalogAttributes = getALMAttribute("catalogAttributes");
+    const userSkillsList = async () => {
+      const userResponse = await getALMUser();
+      const user = userResponse?.user;
+      const parsedSkillsResponse = await getMySkills(user!);
+      return parsedSkillsResponse;
+    };
+
+    let userSkills = [];
+    if (catalogAttributes?.skillName && !isMyLearningPage()) {
+      const userSkillListRes: any = await userSkillsList();
+      userSkills = userSkillListRes?.userSkillList?.map((item: any) => item.skill.name);
+    }
+
+    return userSkills;
+  };
+
   useEffect(() => {
     const getFilters = async () => {
       try {
         const filters = await APIServiceInstance.getFilters();
         setFilterState(filters);
         setAreFiltersLoading(false);
+        const userSkills = await getUserSkills();
+        dispatch(loadUserSkills(userSkills));
       } catch (error) {
         console.log(error);
       }

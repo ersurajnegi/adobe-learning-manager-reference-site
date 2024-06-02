@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import { loadUserSkills, updateFiltersOnLoad } from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -37,7 +37,7 @@ import {
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
 import { GetTranslation } from "../../utils/translationService";
-import { loadUserSkills } from "../../store/actions/social";
+
 import store from "../../../store/APIStore";
 
 export const useFilter = () => {

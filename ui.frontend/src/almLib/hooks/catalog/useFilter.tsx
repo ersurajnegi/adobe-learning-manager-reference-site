@@ -21,7 +21,7 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
-  getMySkills,
+  userSkillsList,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -67,26 +67,25 @@ export const useFilter = () => {
     if (action && action instanceof Function) dispatch(action(payload));
   };
 
-  const selectUserSkills = async (data: UpdateFiltersEvent, payload: string, checked: boolean) => {
+  const selectUserSkills = async (
+    data: UpdateFiltersEvent,
+    payload: string,
+    isMySkillChecked: boolean
+  ) => {
     const {
       catalog: { userSkills },
     } = store.getState();
-
-    const updatedSkillList =
-      filterState.skillName.list?.map((item: any) => {
-        if (
-          item.label === GetTranslation("alm.text.mySkills", true) ||
-          userSkills?.includes(item.value)
-        ) {
-          return { ...item, checked: checked };
-        }
-        return item;
-      }) ?? [];
-
-    updatedSkillList.forEach(item => {
-      if (item.checked) {
+    const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
+    const updatedSkillList = (filterState.skillName.list || []).map((item: any) => {
+      const shouldItemBeChecked = item.label === mySkillsLabel || userSkills?.includes(item.value);
+      const shouldIncludeInPayload = isMySkillChecked && shouldItemBeChecked;
+      if (shouldIncludeInPayload) {
         payload = payload ? `${payload},${item.value}` : `${item.value}`;
       }
+      return {
+        ...item,
+        checked: shouldIncludeInPayload,
+      };
     });
     filterState.skillName.list = updatedSkillList;
     setFiltersAndDispatch(data, filterState.skillName, payload);
@@ -123,13 +122,7 @@ export const useFilter = () => {
   };
 
   const getUserSkills = async () => {
-    const catalogAttributes = getALMAttribute("catalogAttributes");
-    const userSkillsList = async () => {
-      const userResponse = await getALMUser();
-      const user = userResponse?.user;
-      const parsedSkillsResponse = await getMySkills(user!);
-      return parsedSkillsResponse;
-    };
+    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
 
     let userSkills = [];
     if (catalogAttributes?.skillName && !isMyLearningPage()) {
@@ -147,7 +140,9 @@ export const useFilter = () => {
         setFilterState(filters);
         setAreFiltersLoading(false);
         const userSkills = await getUserSkills();
-        dispatch(loadUserSkills(userSkills));
+        if (userSkills.length > 0) {
+          dispatch(loadUserSkills(userSkills));
+        }
       } catch (error) {
         console.log(error);
       }

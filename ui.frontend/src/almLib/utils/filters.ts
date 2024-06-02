@@ -29,7 +29,7 @@ import {
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { PRICE_RANGE } from "./constants";
-import { getALMConfig, getQueryParamsFromUrl } from "./global";
+import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
@@ -427,4 +427,10 @@ export const getMySkills = async (user: PrimeUser) => {
   });
   const parsedResponse = JsonApiParse(response);
   return parsedResponse;
+};
+export const userSkillsList = async () => {
+  const userResponse = await getALMUser();
+  const user = userResponse?.user;
+  const parsedSkillsResponse = await getMySkills(user!);
+  return parsedSkillsResponse;
 };

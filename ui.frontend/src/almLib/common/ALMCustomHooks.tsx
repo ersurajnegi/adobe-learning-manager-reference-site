@@ -423,10 +423,7 @@ class ALMCustomHooks implements ICustomHooks {
       }));
       return updateFilterList(list, queryParams, filterType);
     }
-    let skillFilterOptions = skills;
-    if (isMyLearning) {
-      skillFilterOptions = userSkills;
-    }
+    const skillFilterOptions = isMyLearning ? userSkills : skills;
     const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
     const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
     const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);

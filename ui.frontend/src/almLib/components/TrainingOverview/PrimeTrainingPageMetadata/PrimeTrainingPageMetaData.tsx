@@ -48,6 +48,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeLoInstanceSummary,
   PrimeRecommendations,
@@ -1879,17 +1880,28 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
-  const disableStartForCrOrVc = useMemo(() => {
+  function shouldDisableStart(coreContentModules: PrimeLearningObjectResource[]) {
     const isModuleCrOrVc = isFirstModuleCrOrVc();
-    // Disable start if there's only one module and the module is CR or VC
-    if (coreContentModules.length > 1) {
-      return false;
-    }
-    const crOrVcTime = new Date(coreContentModules[0].resources[0].dateStart).getTime();
+    const crOrVcTime =
+      coreContentModules && new Date(coreContentModules[0].resources[0].dateStart).getTime();
     const currentTime = Date.now();
     const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-
     return isModuleCrOrVc && differenceInMinutes >= 15;
+  }
+
+  const disableStartForCrOrVc = useMemo(() => {
+    if (coreContentModules?.length > 1 || isCertification) {
+      return false;
+    }
+    // Disable start if there's only one module and the module is CR or VC
+    if (isLP) {
+      const Lo = getLOToLaunch(training);
+      const coreContent =
+        Lo && filterLoReourcesBasedOnResourceType(Lo.enrollment.loInstance, CONTENT);
+      return coreContent && shouldDisableStart(coreContent);
+    } else {
+      return shouldDisableStart(coreContentModules);
+    }
   }, [coreContentModules, isFirstModuleCrOrVc]);
 
   const isButtonDisabled = () => {

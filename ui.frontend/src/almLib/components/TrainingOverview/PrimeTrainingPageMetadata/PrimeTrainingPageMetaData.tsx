@@ -48,6 +48,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeLoInstanceSummary,
   PrimeRecommendations,
@@ -1193,14 +1194,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     }) ||
     (trainingInstance?.loResources && trainingInstance?.loResources[0]);
 
-  let resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
-  const getLOToLaunch = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
+  const resetAttemptForFirstModule = shouldResetAttempt(training, lastPlayedloResource, enrollment);
+  const getFirstSubLoOfParentLo = (Lo: PrimeLearningObject): PrimeLearningObject | undefined => {
     if (Lo.loType === COURSE) {
       return Lo;
     }
     if (Lo.loType != COURSE && Lo.subLOs && Lo.subLOs.length > 0) {
       const allSubLOs = getSectionLOsOrder(Lo);
-      return getLOToLaunch(allSubLOs[0][0]);
+      return getFirstSubLoOfParentLo(allSubLOs[0][0]);
     }
   };
 
@@ -1209,7 +1210,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     //For certification we take the first course, for LP we take the first course of the first section
     const sectionSubLOs = isLP ? getSectionLOsOrder(training) : [];
     const childLo = isCertification ? training.subLOs[0] : isLP ? sectionSubLOs[0][0] : training;
-    const subLoToLaunch = isCourse ? training : getLOToLaunch(childLo);
+    const subLoToLaunch = isCourse ? training : getFirstSubLoOfParentLo(childLo);
     const trainingId = subLoToLaunch && subLoToLaunch.id;
     const trainingInstanceId =
       subLoToLaunch &&
@@ -1253,7 +1254,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           break;
         }
       }
-      const subLoToLaunch = getLOToLaunch(sectionSubLOs[0][0]);
+      const subLoToLaunch = getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       const trainingId = (launchSubLO && launchSubLO.id) || (subLoToLaunch && subLoToLaunch.id);
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
@@ -1879,17 +1880,30 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
-  const disableStartForCrOrVc = useMemo(() => {
+  function shouldDisableStart(coreContentModules: PrimeLearningObjectResource[]) {
     const isModuleCrOrVc = isFirstModuleCrOrVc();
-    // Disable start if there's only one module and the module is CR or VC
-    if (coreContentModules.length > 1) {
-      return false;
+    const crOrVcTime =
+      coreContentModules && new Date(coreContentModules[0].resources[0].dateStart).getTime();
+    if (!crOrVcTime && isModuleCrOrVc) {
+      return true;
     }
-    const crOrVcTime = new Date(coreContentModules[0].resources[0].dateStart).getTime();
     const currentTime = Date.now();
     const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-
     return isModuleCrOrVc && differenceInMinutes >= 15;
+  }
+
+  const disableStartForCrOrVc = useMemo(() => {
+    if (coreContentModules?.length > 1 || isCertification) {
+      return false;
+    }
+    // Disable start if there's only one module and the module is CR or VC
+    if (isLP) {
+      const Lo = getFirstSubLoOfParentLo(training);
+      const coreContent =
+        Lo && filterLoReourcesBasedOnResourceType(Lo.enrollment.loInstance, CONTENT);
+      return coreContent && shouldDisableStart(coreContent);
+    }
+    return shouldDisableStart(coreContentModules);
   }, [coreContentModules, isFirstModuleCrOrVc]);
 
   const isButtonDisabled = () => {

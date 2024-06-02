@@ -1884,7 +1884,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     const isModuleCrOrVc = isFirstModuleCrOrVc();
     const crOrVcTime =
       coreContentModules && new Date(coreContentModules[0].resources[0].dateStart).getTime();
-    if (!crOrVcTime && isModuleCrOrVc) return true;
+    if (!crOrVcTime && isModuleCrOrVc) {
+      return true;
+    }
     const currentTime = Date.now();
     const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
     return isModuleCrOrVc && differenceInMinutes >= 15;

@@ -71,6 +71,8 @@ export interface CssInjection {
   homePageBackgroundImage: string;
   homePageBackgroundColor: string;
   fonts: FontInjection;
+  cursor: string;
+  loaderImage: string;
 }
 
 export interface FontInjection {

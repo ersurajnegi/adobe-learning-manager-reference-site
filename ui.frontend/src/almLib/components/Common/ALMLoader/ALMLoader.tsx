@@ -10,14 +10,16 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import loadingImage from "../../../assets/images/LoadingButton.gif";
+import { getALMConfig } from "../../../utils/global";
 
 import styles from "./ALMLoader.module.css";
 
 const ALMLoader: React.FC<{ classes?: string }> = ({ classes = "" }) => {
   const loadingContainerClass = `${styles.loadingContainer} ${classes}`;
+  const customLoaderImage = getALMConfig().customLoaderImage;
   return (
     <section className={loadingContainerClass}>
-      <img src={loadingImage} alt="loading"></img>
+      <img src={customLoaderImage || loadingImage} alt="loading"></img>
     </section>
   );
 };

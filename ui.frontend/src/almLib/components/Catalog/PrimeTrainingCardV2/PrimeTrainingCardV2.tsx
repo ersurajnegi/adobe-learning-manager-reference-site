@@ -15,8 +15,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import Star from "@spectrum-icons/workflow/Star";
-import Asterisk from "@spectrum-icons/workflow/Asterisk";
+
 import Cancel from "@spectrum-icons/workflow/Cancel";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import {
@@ -198,6 +197,8 @@ const PrimeTrainingCardV2: React.FC<{
   const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
+  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
@@ -731,8 +732,9 @@ const PrimeTrainingCardV2: React.FC<{
     if (!trainingId || trainingId !== training.id) {
       return;
     }
-    updateLearningObject && updateLearningObject(trainingId);
     const response = updateLearningObject && (await updateLearningObject(trainingId));
+    const actionButton = document.getElementById(actionButtonId);
+    actionButton?.focus();
     if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
       return;
     } else {
@@ -951,6 +953,7 @@ const PrimeTrainingCardV2: React.FC<{
                     ? `${name}-${CONTINUE}`
                     : `${name}-${VIEW}`
                 }
+                id={actionButtonId}
               >
                 {actionText}
               </button>
@@ -960,6 +963,7 @@ const PrimeTrainingCardV2: React.FC<{
                 className={styles.actionButton}
                 onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
                 data-automationid={`jobAid- ${name}`}
+                id={actionButtonId}
               >
                 {GetTranslation("alm.jobAid.view.button")}
               </button>

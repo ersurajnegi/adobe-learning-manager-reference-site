@@ -230,6 +230,10 @@ export const doesFirstTrainingHavePrerequisites = (
     return { hasPrerequisites: true, trainingType: training.loType };
   }
 
+  if (!training.subLOs) {
+    return { hasPrerequisites: false, trainingType: "" };
+  }
+
   if (training.loType === CERTIFICATION) {
     const firstCourse = training.subLOs[0];
     return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites

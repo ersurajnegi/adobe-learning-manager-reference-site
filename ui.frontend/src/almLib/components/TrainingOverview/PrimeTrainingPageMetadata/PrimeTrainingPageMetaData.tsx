@@ -641,7 +641,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
     return filteredSkills;
   }, [skills]);
-  const doesLoSkillsExist = filteredSkills.length > 0;
+  const doesLoSkillsExist = filteredSkills?.length > 0;
   function getUnenrollmentMessageKey(isSuccess: boolean) {
     let type;
     if (isCertification) {

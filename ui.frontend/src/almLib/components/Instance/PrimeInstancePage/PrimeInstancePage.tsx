@@ -131,6 +131,7 @@ const PrimeInstancePage = () => {
 
   const hasCrVcModule =
     activeInstances[0] &&
+    training.loType === COURSE &&
     (activeInstances[0].loResources?.filter(loResource => isClassroomOrVC(loResource))).length > 0;
 
   const showColumn = (columnName: string) => {

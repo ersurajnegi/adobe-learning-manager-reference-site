@@ -191,7 +191,8 @@ img {
 
 .uploadFileSubmission {
   height: 38px;
-  opacity: 0;
+  width: inherit;
+  padding: 6px 0px 6px 15px;
 }
 
 .uploadFileSubmission button {
@@ -291,6 +292,10 @@ img {
 .enterCompletionDate [class$="spectrum-FieldButton"] {
   height: 38px;
   width: 25%;
+}
+
+.enterCompletionDate [class$="focus-ring"] {
+  height: 38px;
 }
 
 .enterCompletionDate [class$="spectrum-FieldButton"]:before {

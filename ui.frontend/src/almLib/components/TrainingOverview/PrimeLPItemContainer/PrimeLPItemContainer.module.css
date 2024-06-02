@@ -151,6 +151,10 @@ ul > li {
   height: 18px;
 }
 
+.collapsibleContainer > button:focus {
+  outline: 2px solid var(--prime-color-link);
+}
+
 .trainingContainer {
   gap: 14px;
   display: flex;

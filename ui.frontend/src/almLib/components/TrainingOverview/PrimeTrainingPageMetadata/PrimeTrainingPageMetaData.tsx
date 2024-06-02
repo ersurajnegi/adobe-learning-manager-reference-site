@@ -158,6 +158,7 @@ import {
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -326,6 +327,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   }, [enrollViaModuleClick]);
 
+  useEffect(() => {
+    document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    return () => {
+      document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    };
+  }, []);
+
+  const handlePlayerClose = async (event: any) => {
+    const actionButton = document.getElementById(actionButtonId);
+    actionButton?.focus();
+  };
   const toggle = () => {
     setIsBookMarked(prevState => !prevState);
     updateBookMark(!isBookMarked, training.id);
@@ -629,6 +641,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       id: `alm.overview.button.${action}`,
     });
   }, [action, formatMessage, loPrice]);
+  const actionButtonId = `actionButton-${actionText}`;
 
   const filteredSkills: Skill[] = useMemo(() => {
     let map: any = {};
@@ -1866,12 +1879,26 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
+  const disableStartForCrOrVc = useMemo(() => {
+    const isModuleCrOrVc = isFirstModuleCrOrVc();
+    // Disable start if there's only one module and the module is CR or VC
+    if (coreContentModules.length > 1) {
+      return false;
+    }
+    const crOrVcTime = new Date(coreContentModules[0].resources[0].dateStart).getTime();
+    const currentTime = Date.now();
+    const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
+
+    return isModuleCrOrVc && differenceInMinutes >= 15;
+  }, [coreContentModules, isFirstModuleCrOrVc]);
+
   const isButtonDisabled = () => {
     return (
       (action === START && (!arePrerequisitesEnforcedAndCompleted(training) || hasPrerequisites)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
-      timeBetweenAttemptEnabled
+      timeBetweenAttemptEnabled ||
+      disableStartForCrOrVc
     );
   };
 
@@ -2537,6 +2564,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               onClick={checkConflictingSessions}
               disabled={isEnrollButtonDisabled || false}
               data-automationid={actionText}
+              id={actionButtonId}
             >
               {actionText}
             </button>
@@ -2548,6 +2576,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 onClick={() => playerHandler()}
                 disabled={isButtonDisabled()}
                 data-automationid={actionText}
+                id={actionButtonId}
               >
                 {actionText}
               </button>
@@ -2561,6 +2590,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               onClick={() => launchPlayerForNewEnrollmentOrRevisit()}
               disabled={isButtonDisabled()}
               data-automationid={actionText}
+              id={actionButtonId}
             >
               {actionText}
             </button>

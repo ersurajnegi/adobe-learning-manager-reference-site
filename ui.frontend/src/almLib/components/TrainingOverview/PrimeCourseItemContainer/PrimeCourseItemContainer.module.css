@@ -163,7 +163,7 @@ governing permissions and limitations under the License.
   height: 18px;
 }
 
-.collapsibleContainer > button:focus {
+.collapsibleContainer [class$="focus-ring"] {
   outline: 2px solid var(--prime-color-link);
 }
 

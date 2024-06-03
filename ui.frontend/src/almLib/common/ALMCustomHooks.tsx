@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { get } from "http";
 import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge, PrimeUserGroup } from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
   fetchRecommendationData,
   getFilterNames,
+  getLocalesForSearch,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
@@ -166,6 +166,7 @@ class ALMCustomHooks implements ICustomHooks {
     const snippetsFromUrl = query.snippetType;
     params["filter.snippetTypes"] = snippetsFromUrl || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
+    params["language"] = getLocalesForSearch(user);
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale
       ? configLocale

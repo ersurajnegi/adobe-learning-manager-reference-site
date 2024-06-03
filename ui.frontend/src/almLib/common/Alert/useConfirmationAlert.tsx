@@ -69,6 +69,7 @@ const useConfirmationAlert = (): [
         onPrimaryAction={onPrimaryActionHandler}
         onSecondaryAction={onSecondaryActionHandler}
         show={showConfirmation}
+        classes="confirmationAlert"
       ></PrimeAlertDialog>
     );
   };

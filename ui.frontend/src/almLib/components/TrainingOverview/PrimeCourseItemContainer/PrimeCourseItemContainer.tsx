@@ -22,7 +22,7 @@ import {
   getDuration,
   checkEnrollmentValidity,
 } from "../../../utils/hooks";
-import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
+import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -497,7 +497,7 @@ const PrimeCourseItemContainer: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
+    (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
@@ -540,6 +540,7 @@ const PrimeCourseItemContainer: React.FC<{
               <Button
                 variant="overBackground"
                 onPress={() => setIsCollapsed(prevState => !prevState)}
+                data-automationid={`${name}-collapse`}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>

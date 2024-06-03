@@ -25,9 +25,7 @@ import {
   getALMConfig,
   getALMObject,
   getPathParams,
-  getQpFromHash,
   getQueryParamsFromUrl,
-  isNotEmptyStr,
   navigateToLo,
   setTrainingsLayout,
 } from "../../utils/global";
@@ -37,7 +35,7 @@ import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
 import {
-  isLoPriceEnabled,
+  canShowPrice,
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
@@ -53,15 +51,6 @@ const PrimeAuthorPage = (props: any) => {
 
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
-  const hashParams = getQpFromHash();
-  if (hashParams.length > 0) {
-    hashParams.forEach(param => {
-      const [key, value] = param.split("=");
-      if (!queryParam[key] && isNotEmptyStr(value)) {
-        queryParam[key] = decodeURI(value);
-      }
-    });
-  }
   const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], "?")
     ? pathParams[AUTHOR_ID_STR].split("?")[0]
     : pathParams[AUTHOR_ID_STR];
@@ -114,7 +103,10 @@ const PrimeAuthorPage = (props: any) => {
     { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
     { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
   ];
+  const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+
   const handleOptionSelected = (selectedOption: string) => {
+    setSelectedOptionId(selectedOption);
     fetchTrainings(selectedOption);
   };
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
@@ -139,7 +131,7 @@ const PrimeAuthorPage = (props: any) => {
                 user={authorDetails}
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
-                showPrice={isLoPriceEnabled(training, account)}
+                showPrice={canShowPrice(training, account)}
                 showRating={showRating(training, account!)}
                 showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showActionButton={true}
@@ -215,7 +207,16 @@ const PrimeAuthorPage = (props: any) => {
             <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span className={styles.authorName} data-automationid={getAuthorName()}>
+            <span
+              className={styles.authorName}
+              data-automationid={getAuthorName()}
+              aria-label={`${formatMessage({
+                id: "alm.label.authorName",
+                defaultMessage: "Author name",
+              })} ${getAuthorName()}`}
+              tabIndex={0}
+              data-skip="skip-target"
+            >
               {getAuthorName()}
             </span>
           </div>
@@ -235,7 +236,7 @@ const PrimeAuthorPage = (props: any) => {
                   <ALMCustomPicker
                     options={sortByDropdown}
                     onOptionSelected={handleOptionSelected}
-                    defaultSelectedOptionId={sortByDropdown[0].id}
+                    defaultSelectedOptionId={selectedOptionId}
                   />
                 </div>
                 <div className={styles.toggle}>

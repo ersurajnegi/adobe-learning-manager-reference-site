@@ -19,19 +19,19 @@ import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
-  pushToParentPathStack,
+  pushToBreadcrumbPath,
   useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
-import { debounce } from "../../../utils/catalog";
+import { debounce, splitStringIntoArray } from "../../../utils/catalog";
 import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -92,7 +92,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
@@ -135,9 +135,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
 
-      let parentLoId = window.location.href.split("trainingId/")[1];
-      let parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
-      pushToParentPathStack(parentDetails);
+      let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
+      parentLoId = splitStringIntoArray(parentLoId, "/")[0];
+      const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
+      const currentLoDetails = training.id + "::" + name;
+
+      pushToBreadcrumbPath(parentDetails, currentLoDetails);
 
       if (
         (!primaryEnrollment ||
@@ -162,13 +165,13 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let statusText = "";
   let showCompletionMark = false;
   if (primaryEnrollment?.state) {
-    const { state } = primaryEnrollment;
+    const { state, hasPassed } = primaryEnrollment;
     if (state === STARTED) {
       statusText = formatMessage({
         id: "alm.overview.label.inProgress",
         defaultMessage: "In Progress",
       });
-    } else if (state === COMPLETED) {
+    } else if (state === COMPLETED || hasPassed) {
       showCompletionMark = true;
       statusText = formatMessage({
         id: "alm.overview.label.completed",
@@ -208,7 +211,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       primaryEnrollment?.state !== COMPLETED &&
-      !arePrerequisiteEnforcedAndCompleted(training)
+      !arePrerequisitesEnforcedAndCompleted(training)
     );
   };
 
@@ -310,7 +313,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             tabIndex={0}
             role="link"
             onClick={loClickHandler}
-            data-automationid={`${name}-lo-title`}
+            data-automationid={`go-to-${name}`}
           >
             {name}
           </a>

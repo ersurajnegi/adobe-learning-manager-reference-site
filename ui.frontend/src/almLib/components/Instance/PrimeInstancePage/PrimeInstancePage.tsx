@@ -51,7 +51,7 @@ import {
   TILE_VIEW,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
-import { getEnrollment, getLoId, getLoName, getParentPathStack } from "../../../utils/hooks";
+import { getEnrollment, getLoId, getLoName, getBreadcrumbPath } from "../../../utils/hooks";
 import React from "react";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -66,6 +66,8 @@ import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
+import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -112,6 +114,7 @@ const PrimeInstancePage = () => {
     isLoading,
     training,
     name,
+    overview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -121,11 +124,15 @@ const PrimeInstancePage = () => {
   // const { updateBookMark } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
   const showNoActiveInstanceDialog =
-    activeInstances.length === 0 && training.loType === LEARNING_PROGRAM;
-
+    training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
+
+  const hasCrVcModule =
+    activeInstances[0] &&
+    training.loType === COURSE &&
+    (activeInstances[0].loResources?.filter(loResource => isClassroomOrVC(loResource))).length > 0;
 
   const showColumn = (columnName: string) => {
     const instances = list!.filter((item: any) => {
@@ -187,11 +194,8 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
-    if (isEnrolled(training, LEARNING_PROGRAM)) {
-      return almObject.navigateToTrainingOverviewPage(
-        training.id,
-        training.enrollment.loInstance.id
-      );
+    if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {
+      return almObject.handleInstanceNavigationAfterEnroll();
     }
     const getLoInstanceExtension = async () => {
       const account = await getALMAccount();
@@ -253,14 +257,14 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-    const loDetailsArray = getParentPathStack();
+    const { parentPath, currentPath } = getBreadcrumbPath();
 
-    if (loDetailsArray.length === 0) {
+    if (parentPath.length === 0) {
       return;
     }
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails: string, index: number) => {
+        {parentPath.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
           let loId = getLoId(loDetails);
           let loInstanceId = "";
@@ -279,7 +283,7 @@ const PrimeInstancePage = () => {
               >
                 {loName}
               </a>
-              {index <= loDetailsArray.length - 1 && (
+              {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
             </React.Fragment>
@@ -327,6 +331,10 @@ const PrimeInstancePage = () => {
     return skillList.join(", ");
   };
 
+  const getPrice = () => {
+    return canShowPrice(training, account) ? training.price : undefined;
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -342,11 +350,19 @@ const PrimeInstancePage = () => {
                   <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
                     <div className={styles.band}></div>
                   </div>
-                  <div className={styles.courseDetials}>
-                    <h3 className={styles.title}>{name}</h3>
+                  <div className={styles.loDetails}>
+                    <h3
+                      className={styles.title}
+                      aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
+                      tabIndex={0}
+                      data-skip="skip-target"
+                    >
+                      {name}
+                    </h3>
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
+                    {overview && <p className={styles.type}>{overview}</p>}
                     {training.skills?.length && (
                       <>
                         <p
@@ -408,10 +424,13 @@ const PrimeInstancePage = () => {
                 <>
                   {list!?.length > 0 && (
                     <>
-                      <div className={styles.instancesContainer}>
-                        <div className={styles.instancesHeaderSection}>
+                      <div role="table" className={styles.instancesContainer}>
+                        <div role="row" className={styles.instancesHeaderSection}>
                           {/* Instance Name Column */}
-                          <div className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}>
+                          <div
+                            role="columnheader"
+                            className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
+                          >
                             {GetTranslation("alm.instance.name", true)}
                             <span onClick={() => applySort("name")} className={styles.sortIcon}>
                               {SORT_ORDER_SVG()}
@@ -420,7 +439,10 @@ const PrimeInstancePage = () => {
 
                           {showStartDateAndInstructor && (
                             // Starting date for CR/VCR Course
-                            <div className={`${styles.dateWrapper} ${styles.commonHeader} `}>
+                            <div
+                              role="columnheader"
+                              className={`${styles.dateWrapper} ${styles.commonHeader} `}
+                            >
                               {formatMessage({
                                 id: "alm.instance.start.date",
                                 defaultMessage: "Starts On",
@@ -437,6 +459,7 @@ const PrimeInstancePage = () => {
                           {showColumn(COMPLETION_DATE) && (
                             // Completion Deadline
                             <div
+                              role="columnheader"
                               className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
                             >
                               <>
@@ -457,7 +480,10 @@ const PrimeInstancePage = () => {
 
                           {/* List of CR/VCR locations */}
                           {showColumn(LOCATION) && (
-                            <div className={`${styles.locationWrapper} ${styles.commonHeader}`}>
+                            <div
+                              role="columnheader"
+                              className={`${styles.locationWrapper} ${styles.commonHeader}`}
+                            >
                               {formatMessage({
                                 id: "alm.instance.location",
                                 defaultMessage: "Location(s)",
@@ -470,8 +496,11 @@ const PrimeInstancePage = () => {
                           )}
 
                           {/* Training Price */}
-                          {training.price && (
-                            <div className={`${styles.priceWrapper} ${styles.commonHeader}`}>
+                          {canShowPrice(training, account) && (
+                            <div
+                              role="columnheader"
+                              className={`${styles.priceWrapper} ${styles.commonHeader}`}
+                            >
                               {formatMessage({
                                 id: "alm.instance.price",
                                 defaultMessage: "Price",
@@ -481,6 +510,7 @@ const PrimeInstancePage = () => {
 
                           {/* View instance button */}
                           <div
+                            role="columnheader"
                             className={`${styles.actionWrapper} ${styles.commonHeader}`}
                             style={{ alignItems: "center" }}
                           >
@@ -490,61 +520,64 @@ const PrimeInstancePage = () => {
                             })}
                           </div>
                         </div>
-                      </div>
 
-                      {/* Instances list */}
-                      {showStartDateAndInstructor ? (
-                        <ul className={styles.instanceList}>
-                          {list!.map((item: any) => (
-                            <PrimeInstanceItem
-                              key={item.id}
-                              showStartDateAndInstructor={true}
-                              showLocation={showColumn(LOCATION)}
-                              name={item.name}
-                              format={item.format}
-                              startDate={item.startDate}
-                              enrollByDate={item.enrollByDate}
-                              completionDate={item.completionDate}
-                              location={item.location}
-                              instructorsName={item.instructorsName}
-                              id={item.id}
-                              selectInstanceHandler={selectInstanceHandler}
-                              locale={locale}
-                              price={training.price}
-                              enrollment={item.enrollment}
-                              showProgressBar={item.enrollment}
-                              seatLimit={item.seatLimit}
-                              seatsAvailable={item.seatsAvailable}
-                              extensionClickHandler={extensionClickHandler}
-                              extension={loInstanceExtension}
-                              instanceId={item.id}
-                            />
-                          ))}
-                        </ul>
-                      ) : (
-                        <ul className={styles.instanceList}>
-                          {list!.map((item: any) => (
-                            <PrimeInstanceItem
-                              key={item.id}
-                              name={item.name}
-                              showStartDateAndInstructor={false}
-                              showLocation={false}
-                              format={item.format}
-                              completionDate={item.completionDate}
-                              enrollByDate={item.enrollByDate}
-                              id={item.id}
-                              price={training.price}
-                              selectInstanceHandler={selectInstanceHandler}
-                              locale={locale}
-                              enrollment={item.enrollment}
-                              showProgressBar={item.enrollment}
-                              extensionClickHandler={extensionClickHandler}
-                              extension={loInstanceExtension}
-                              instanceId={item.id}
-                            />
-                          ))}
-                        </ul>
-                      )}
+                        {/* Instances list */}
+                        {showStartDateAndInstructor ? (
+                          <div className={styles.instanceList}>
+                            {list!.map((item: any) => (
+                              <PrimeInstanceItem
+                                key={item.id}
+                                showStartDateAndInstructor={true}
+                                showLocation={showColumn(LOCATION)}
+                                showCompletionDateColumn={showColumn(COMPLETION_DATE)}
+                                name={item.name}
+                                format={item.format}
+                                startDate={item.startDate}
+                                enrollByDate={item.enrollByDate}
+                                completionDate={item.completionDate}
+                                location={item.location}
+                                instructorsName={item.instructorsName}
+                                id={item.id}
+                                selectInstanceHandler={selectInstanceHandler}
+                                locale={locale}
+                                price={getPrice()}
+                                enrollment={item.enrollment}
+                                showProgressBar={item.enrollment}
+                                seatLimit={item.seatLimit}
+                                seatsAvailable={item.seatsAvailable}
+                                extensionClickHandler={extensionClickHandler}
+                                extension={loInstanceExtension}
+                                instanceId={item.id}
+                                hasCrVcModule={hasCrVcModule}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className={styles.instanceList}>
+                            {list!.map((item: any) => (
+                              <PrimeInstanceItem
+                                key={item.id}
+                                name={item.name}
+                                showStartDateAndInstructor={false}
+                                showLocation={false}
+                                showCompletionDateColumn={showColumn(COMPLETION_DATE)}
+                                format={item.format}
+                                completionDate={item.completionDate}
+                                enrollByDate={item.enrollByDate}
+                                id={item.id}
+                                price={getPrice()}
+                                selectInstanceHandler={selectInstanceHandler}
+                                locale={locale}
+                                enrollment={item.enrollment}
+                                showProgressBar={item.enrollment}
+                                extensionClickHandler={extensionClickHandler}
+                                extension={loInstanceExtension}
+                                instanceId={item.id}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </>
                   )}
                 </>
@@ -565,7 +598,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}
@@ -576,6 +609,7 @@ const PrimeInstancePage = () => {
                             extensionClickHandler={extensionClickHandler}
                             extension={loInstanceExtension}
                             instanceId={item.id}
+                            hasCrVcModule={hasCrVcModule}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -588,7 +622,7 @@ const PrimeInstancePage = () => {
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
                             id={item.id}
-                            price={training.price}
+                            price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}
                             locale={locale}
                             enrollment={item.enrollment}
@@ -697,77 +731,48 @@ const getInstanceLocationAndInstructorsName = (
   return [Array.from(location), Array.from(instructorNames)];
 };
 
+const sort = (value1: any, value2: any, type?: string) => {
+  if (!value1 && !value2) {
+    return 0;
+  }
+  if (!value1) {
+    return 1;
+  }
+  if (!value2) {
+    return -1;
+  }
+  return type === "date" ? value1.getTime() - value2.getTime() : value2.localeCompare(value1);
+};
+
 const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
   if (sortParam === "name") {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => b[sortParam].localeCompare(a[sortParam]))
-      : listCopy.sort((a: any, b: any) => a[sortParam].localeCompare(b[sortParam]));
+      ? listCopy.sort((arr1, arr2) => arr2[sortParam].localeCompare(arr1[sortParam]))
+      : listCopy.sort((arr1, arr2) => arr1[sortParam].localeCompare(arr2[sortParam]));
   }
 
   if (sortParam === LOCATION) {
     return sortOrder
-      ? listCopy.sort((a: any, b: any) => b[sortParam][0].localeCompare(a[sortParam][0]))
-      : listCopy.sort((a: any, b: any) => a[sortParam][0].localeCompare(b[sortParam][0]));
-  }
-
-  if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
-    return sortOrder
-      ? listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return 1;
-          } else if (dateB === null) {
-            return -1;
-          }
-          return dateA.getTime() - dateB.getTime();
+      ? listCopy.sort((arr1, arr2) => {
+          return sort(arr1[sortParam][0], arr2[sortParam][0]);
         })
-      : listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return -1;
-          } else if (dateB === null) {
-            return 1;
-          }
-          return dateB.getTime() - dateA.getTime();
+      : listCopy.sort((arr1, arr2) => {
+          return sort(arr2[sortParam][0], arr1[sortParam][0]);
         });
   }
 
   if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
     return sortOrder
-      ? listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return 1;
-          } else if (dateB === null) {
-            return -1;
-          }
-          return dateA.getTime() - dateB.getTime();
+      ? listCopy.sort((arr1, arr2) => {
+          const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
+          const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
+          return sort(dateA, dateB, "date");
         })
-      : listCopy.sort((a, b) => {
-          const dateA = a[sortParam] ? new Date(a[sortParam]) : null;
-          const dateB = b[sortParam] ? new Date(b[sortParam]) : null;
-
-          if (dateA === null && dateB === null) {
-            return 0;
-          } else if (dateA === null) {
-            return -1;
-          } else if (dateB === null) {
-            return 1;
-          }
-          return dateB.getTime() - dateA.getTime();
+      : listCopy.sort((arr1, arr2) => {
+          const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
+          const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
+          return sort(dateB, dateA, "date");
         });
   }
 };

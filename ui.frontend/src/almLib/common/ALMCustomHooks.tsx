@@ -30,6 +30,7 @@ import {
   PRODUCT,
   ROLE,
   COURSE,
+  API_REQUEST_CANCEL_TOKEN,
 } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
@@ -42,7 +43,7 @@ import {
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
-import { canShowPrice } from "../utils/price";
+import { canShowPriceFilter } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
@@ -171,8 +172,12 @@ class ALMCustomHooks implements ICustomHooks {
       : user.contentLocale || configLocale || ENGLISH_LOCALE;
     const contentMarketPlaceUrl = `${url}/marketplace/count?query=course`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
-      RestAdapter.get({ url: contentMarketPlaceUrl, params: {} }),
-      RestAdapter.get({ url, params }),
+      RestAdapter.get({
+        url: contentMarketPlaceUrl,
+        params: {},
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
+      }),
+      RestAdapter.get({ url, params, cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS }),
     ]);
     return { contentMarketPlaceResponse, response };
   }
@@ -187,6 +192,7 @@ class ALMCustomHooks implements ICustomHooks {
       headers: {
         "Content-Type": "application/vnd.api+json;charset=UTF-8",
       },
+      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
     });
   }
 
@@ -202,6 +208,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (searchText) {
       response = await RestAdapter.get({
         url,
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
       });
     } else {
       response = await RestAdapter.post({
@@ -211,6 +218,7 @@ class ALMCustomHooks implements ICustomHooks {
         headers: {
           "Content-Type": "application/vnd.api+json;charset=UTF-8",
         },
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
       });
     }
     const parsedResponse = JsonApiParse(response);
@@ -240,6 +248,10 @@ class ALMCustomHooks implements ICustomHooks {
       params["enforcedFields[learningObject]"] = includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       params["enforcedFields[resource]"] = "isExternalUrl";
+      if (id.includes(CERTIFICATION)) {
+        params["enforcedFields[learningObjectInstanceEnrollment]"] =
+          "previousState,previousExpiryDate";
+      }
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,
@@ -356,7 +368,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
@@ -410,7 +422,7 @@ class ALMCustomHooks implements ICustomHooks {
       : null;
 
     let maxPrice = 0;
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }

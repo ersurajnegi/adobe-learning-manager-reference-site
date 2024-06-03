@@ -191,7 +191,8 @@ img {
 
 .uploadFileSubmission {
   height: 38px;
-  opacity: 0;
+  width: inherit;
+  padding: 6px 0px 6px 15px;
 }
 
 .uploadFileSubmission button {
@@ -291,6 +292,10 @@ img {
 .enterCompletionDate [class$="spectrum-FieldButton"] {
   height: 38px;
   width: 25%;
+}
+
+.enterCompletionDate [class$="focus-ring"] {
+  height: 38px;
 }
 
 .enterCompletionDate [class$="spectrum-FieldButton"]:before {
@@ -454,4 +459,12 @@ img {
 
 .radioGroup > div > div > label {
   font-weight: var(--prime-font-weight-400);
+}
+
+.subLOsHeader {
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  margin-bottom: -48px;
+  margin-top: 48px;
 }

@@ -39,6 +39,7 @@ interface CardIconDetials {
 }
 
 const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
+  const { account } = useAccount();
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -49,10 +50,10 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-    const cardIconUrl = GetTileImageFromId(training.id);
+    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : "";
     const color = GetTileColor(training.id);
     return {
-      cardIconUrl: cardIconUrl,
+      cardIconUrl,
       color: color,
       bannerUrl: training?.bannerUrl,
       cardBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, false),
@@ -64,7 +65,7 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         backgroundSize
       ),
     };
-  }, [training?.id]);
+  }, [training?.id, account]);
 
   return {
     ...cardIconDetials,
@@ -81,6 +82,7 @@ const getCardBackgroundStyle = (
   if (!training) {
     return {};
   }
+  const url = cardIconUrl || "";
   return training.imageUrl
     ? {
         backgroundImage: `url("${training.imageUrl}")`,
@@ -90,7 +92,7 @@ const getCardBackgroundStyle = (
       }
     : {
         background: `${color} url(
-                  ${cardIconUrl}
+                  ${url}
               ) center center no-repeat`,
         backgroundSize: isListView ? backgroundSize || "80px" : "120px",
       };
@@ -98,21 +100,23 @@ const getCardBackgroundStyle = (
 
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
   return useMemo(() => {
-    const trainingSkills = training?.skills?.map(skill => {
-      const skillLevel = skill.skillLevel;
-      const badge = skillLevel.badge;
-      return {
-        name: skillLevel.skill.name,
-        levelName: skillLevel.name,
-        level: skillLevel.level,
-        credits: skill.credits,
-        maxCredits: skillLevel.maxCredits,
-        type: skill.type,
-        badgeName: badge?.name,
-        badgeUrl: badge?.imageUrl,
-        badgeState: badge?.state,
-      };
-    });
+    const trainingSkills = training?.skills
+      ?.filter(skill => skill.learningObjectId === training.id)
+      ?.map(skill => {
+        const skillLevel = skill.skillLevel;
+        const badge = skillLevel.badge;
+        return {
+          name: skillLevel.skill.name,
+          levelName: skillLevel.name,
+          level: skillLevel.level,
+          credits: skill.credits,
+          maxCredits: skillLevel.maxCredits,
+          type: skill.type,
+          badgeName: badge?.name,
+          badgeUrl: badge?.imageUrl,
+          badgeState: badge?.state,
+        };
+      });
     return trainingSkills;
   }, [training]);
 };
@@ -264,34 +268,37 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   );
 };
 
-const getParentPathStack = () => {
-  let parentPathString = getALMObject().storage.getItem("parentPath") || "";
-  if (!parentPathString) {
-    return [];
-  }
-  return JSON.parse(parentPathString);
+const getBreadcrumbPath = () => {
+  let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
+
+  return breadcrumbPathString
+    ? JSON.parse(breadcrumbPathString)
+    : { parentPath: [], currentPath: "" };
 };
 
-const pushToParentPathStack = (path: string) => {
-  let parentPathStack = getParentPathStack();
-  parentPathStack.push(path);
-  getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+const pushToBreadcrumbPath = (path: string, currentTraining: string) => {
+  let breadcrumbPath = getBreadcrumbPath();
+  breadcrumbPath.parentPath.push(path);
+  breadcrumbPath.currentPath = currentTraining;
+
+  getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
 };
 
-const popFromParentPathStack = (loId: string) => {
-  let parentPathStack = getParentPathStack();
+const popFromBreadcrumbPath = (loId: string) => {
+  const breadcrumbPath = getBreadcrumbPath();
 
-  while (parentPathStack.length > 0) {
-    let item = parentPathStack.pop();
+  while (breadcrumbPath.parentPath.length > 0) {
+    let item = breadcrumbPath.parentPath.pop();
+    breadcrumbPath.currentPath = item;
     if (item.startsWith(loId)) {
-      getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
       return;
     }
   }
 };
 
-const clearParentLoDetails = () => {
-  getALMObject().storage.removeItem("parentPath");
+const clearBreadcrumbPathDetails = () => {
+  getALMObject().storage.removeItem("breadcrumbPath");
 };
 
 const getTrainingUrl = (url: string) => {
@@ -437,10 +444,10 @@ export {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
-  getParentPathStack,
-  pushToParentPathStack,
-  popFromParentPathStack,
-  clearParentLoDetails,
+  getBreadcrumbPath,
+  pushToBreadcrumbPath,
+  popFromBreadcrumbPath,
+  clearBreadcrumbPathDetails,
   getTrainingUrl,
   getLocalizedData,
   getDuration,

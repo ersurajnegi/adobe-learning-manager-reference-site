@@ -47,7 +47,7 @@ const AlmModalDialog: React.FC<{
                     data-automationid="close"
                     onClick={closeDialog}
                   >
-                    <div>{GetTranslation("text.close")}</div>
+                    <div>{GetTranslation("text.ok")}</div>
                   </button>
                 </div>
               </div>

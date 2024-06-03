@@ -278,7 +278,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
   const [enrollExtension, setEnrollExtension] = useState<PrimeExtension>();
-  const [firstLoLaunchedForFlexLp, setFirstLoLaunchedForFlexLp] = useState<PrimeLearningObject>();
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<string[]>([]);
   const trainingProgressPercent = enrollment && enrollment.progressPercent;
   const isEnrolled = checkIsEnrolled(enrollment);
@@ -1251,7 +1250,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       const subLoToLaunch = launchSubLO
         ? getFirstSubLoOfParentLo(launchSubLO)
         : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
-      setFirstLoLaunchedForFlexLp(subLoToLaunch);
       const trainingId = subLoToLaunch && subLoToLaunch.id;
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);

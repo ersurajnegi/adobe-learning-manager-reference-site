@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from "../../utils/translationService";
 import { FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
 import { getALMUser, getWidgetConfig } from "../../utils/global";
 import { ONE_DAY, add, diffBetweenDates, isAfter } from "../../utils/widgets/dates";
@@ -60,6 +60,7 @@ const CalendarWidget = (props: any) => {
     month: "",
     year: 1999,
   });
+  const enrolledSessionsRef = useRef<HTMLInputElement>(null);
   const [cpCalendarData, setCpCalendarData] = useState<null | {
     [id: number]: PrimeUserCalendar[][][];
   }>(null);
@@ -140,6 +141,11 @@ const CalendarWidget = (props: any) => {
       document.removeEventListener("keydown", keydown);
     };
   }, []);
+  useEffect(() => {
+    if (enrolledSessionsRef.current) {
+      enrolledSessionsRef.current.focus();
+    }
+  }, [singleCalendarView, doubleCalendarView]);
 
   const getActiveElement = () => {
     return document.activeElement;
@@ -1073,6 +1079,7 @@ const CalendarWidget = (props: any) => {
               onClick={() => viewEnrolledSessionChange()}
               checked={viewEnrolledSessionsOnly}
               className={styles.filterCheckbox}
+              ref={enrolledSessionsRef}
             />
             <label htmlFor="view-enrolled-only">
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
@@ -1108,7 +1115,6 @@ const CalendarWidget = (props: any) => {
         <div className={styles.sessionFilter}>
           <button
             className={styles.applyFilter}
-            tabIndex={0}
             aria-label={GetTranslation("cw.filter.apply")}
             onClick={() => handleApplyFilterClick()}
             id="calendar-apply-filter"

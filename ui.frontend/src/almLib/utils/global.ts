@@ -341,7 +341,7 @@ export function updateURLParams(params: any) {
     window.location.protocol +
     "//" +
     window.location.host +
-    window.location.pathname +
+    (containsSubstr(window.location.pathname, ".html") ? window.location.pathname : "") +
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");

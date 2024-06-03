@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PRLCriteria, PrimeAccount } from "../models";
+import { PRLCriteria, PrimeAccount, PrimeUser } from "../models";
 import {
   updateCatalogsFilter,
   updateDurationFilter,
@@ -28,8 +28,10 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { CPENEW, NOT_ENROLLED, PRICE_RANGE } from "./constants";
-import { getQueryParamsFromUrl, updateURLParams } from "./global";
+import { PRICE_RANGE } from "./constants";
+import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
+import { JsonApiParse } from "./jsonAPIAdapter";
+import { RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
@@ -416,4 +418,19 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
+};
+
+export const getMySkills = async (user: PrimeUser) => {
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const response: any = await RestAdapter.get({
+    url: `${baseApiUrl}users/${user.id}/userSkills?include=skill`,
+  });
+  const parsedResponse = JsonApiParse(response);
+  return parsedResponse;
+};
+export const userSkillsList = async () => {
+  const userResponse = await getALMUser();
+  const user = userResponse?.user;
+  const parsedSkillsResponse = await getMySkills(user!);
+  return parsedSkillsResponse;
 };

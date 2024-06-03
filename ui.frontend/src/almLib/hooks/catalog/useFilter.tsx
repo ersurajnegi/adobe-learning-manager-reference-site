@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import { loadUserSkills, updateFiltersOnLoad } from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -21,6 +21,7 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
+  userSkillsList,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -28,8 +29,12 @@ import {
   getQueryParamsFromUrl,
   needsLearnerDesktopUrlChange,
   updateURLParams,
+  getALMAttribute,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
+import { GetTranslation } from "../../utils/translationService";
+
+import store from "../../../store/APIStore";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -59,12 +64,39 @@ export const useFilter = () => {
     if (action && action instanceof Function) dispatch(action(payload));
   };
 
+  const selectUserSkills = async (
+    data: UpdateFiltersEvent,
+    payload: string,
+    isMySkillChecked: boolean
+  ) => {
+    const {
+      catalog: { userSkills },
+    } = store.getState();
+    const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
+    const updatedSkillList = (filterState.skillName.list || []).map((item: any) => {
+      const shouldItemBeChecked = item.label === mySkillsLabel || userSkills?.includes(item.value);
+      const shouldIncludeInPayload = isMySkillChecked && shouldItemBeChecked;
+      if (shouldIncludeInPayload) {
+        payload = payload ? `${payload},${item.value}` : `${item.value}`;
+      }
+      return {
+        ...item,
+        checked: shouldIncludeInPayload,
+      };
+    });
+    filterState.skillName.list = updatedSkillList;
+    setFiltersAndDispatch(data, filterState.skillName, payload);
+  };
+
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
     let payload = "";
-
+    if (data.label === GetTranslation("alm.text.mySkills", true)) {
+      selectUserSkills(data, payload, data.checked!);
+      return;
+    }
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
@@ -86,12 +118,29 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
+  const getUserSkills = async (isMyLearning: boolean) => {
+    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+
+    let userSkills = [];
+    if (catalogAttributes?.skillName && !isMyLearning) {
+      const userSkillListRes: any = await userSkillsList();
+      userSkills = userSkillListRes?.userSkillList?.map((item: any) => item.skill.name);
+    }
+
+    return userSkills;
+  };
+
   useEffect(() => {
     const getFilters = async () => {
       try {
         const filters = await APIServiceInstance.getFilters();
         setFilterState(filters);
         setAreFiltersLoading(false);
+        const isMyLearning = queryParams.myLearning === "true";
+        const userSkills = await getUserSkills(isMyLearning);
+        if (userSkills.length > 0) {
+          dispatch(loadUserSkills(userSkills));
+        }
       } catch (error) {
         console.log(error);
       }

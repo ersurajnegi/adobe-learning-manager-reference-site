@@ -433,7 +433,7 @@
   "alm.text.myBoards": "My Boards",
   "alm.text.allBoards": "All Boards",
   "alm.text.favorites": "Favorites",
-  "alm.text.mySkills": "My |||SKILLS|||",
+  "alm.text.mySkills": "My |||SKILL|||",
   "alm.text.peopleIfollow": "People I follow",
   "alm.text.leaderboard": "Social ||LEADERBOARD||",
   "alm.text.points": " Points",
@@ -934,5 +934,6 @@
   "msg.validityExpired.internal": "Validity has expired. Please take the |||COURSE||| again for recertification.",
   "msg.validityExpiration": "Validity expires on {{expiry}}. Please take the |||COURSE||| again for recertification.",
   "msg.approvalPending": "Awaiting Approval.",
-  "alm.label.authorName": "Author name"
+  "alm.label.authorName": "Author name",
+  "alm.sort.selectedOption": "Sort By ${selectedOption}"
 }

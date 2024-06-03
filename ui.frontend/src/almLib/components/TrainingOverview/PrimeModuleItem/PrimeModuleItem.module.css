@@ -185,13 +185,18 @@ a.details {
 .link {
   color: var(--prime-color-link);
   cursor: pointer;
-  text-decoration: none;
 }
 
 .linkDisabled {
   pointer-events: none;
-  text-decoration: none;
   color: var(--prime-color-neutral-2);
+}
+
+.vcUrlButton {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
 }
 
 .previewable svg {

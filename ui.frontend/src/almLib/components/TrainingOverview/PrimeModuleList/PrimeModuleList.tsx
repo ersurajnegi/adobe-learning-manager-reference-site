@@ -33,6 +33,7 @@ const PrimeModuleList: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   isParentFlexLP?: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -56,6 +57,7 @@ const PrimeModuleList: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
     parentHasSubLoOrderEnforced = false,
@@ -172,6 +174,7 @@ const PrimeModuleList: React.FC<{
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}
+            isRootLOEnrolled={isRootLOEnrolled}
             isParentFlexLP={isParentFlexLP}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}

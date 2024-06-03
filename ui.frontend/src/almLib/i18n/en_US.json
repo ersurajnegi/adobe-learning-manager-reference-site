@@ -727,6 +727,7 @@
   "text.disagree": "Disagree",
   "text.ok": "OK",
   "text.agree": "Agree",
+  "text.information": "Information",
   "heading.courseFeedback": "||COURSE|| Feedback",
   "text.course": "||COURSE||",
   "errMsg.L1feedback": "Encountered an error while submitting L1 feedback.",
@@ -935,5 +936,6 @@
   "msg.validityExpiration": "Validity expires on {{expiry}}. Please take the |||COURSE||| again for recertification.",
   "msg.approvalPending": "Awaiting Approval.",
   "alm.label.authorName": "Author name",
-  "alm.sort.selectedOption": "Sort By ${selectedOption}"
+  "alm.sort.selectedOption": "Sort By ${selectedOption}",
+  "alm.vc.url.sessionCompleted": "This ||VIRTUAL_CLASSROOM|| session cannot be joined as it has already passed the due date."
 }

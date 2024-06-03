@@ -35,6 +35,7 @@ const PrimeCourseOverview: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentFlexLP?: boolean;
@@ -77,6 +78,7 @@ const PrimeCourseOverview: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
@@ -265,6 +267,7 @@ const PrimeCourseOverview: React.FC<{
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                isRootLOEnrolled={isRootLOEnrolled}
                 isParentFlexLP={isParentFlexLP}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -304,6 +307,7 @@ const PrimeCourseOverview: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             isParentLOEnrolled={isParentLOEnrolled}
+            isRootLOEnrolled={isRootLOEnrolled}
             isParentFlexLP={isParentFlexLP}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -327,6 +331,7 @@ const PrimeCourseOverview: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isRootLOEnrolled={isRootLOEnrolled}
               isParentFlexLP={isParentFlexLP}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}

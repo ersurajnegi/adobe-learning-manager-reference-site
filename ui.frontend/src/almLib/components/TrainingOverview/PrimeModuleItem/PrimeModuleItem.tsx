@@ -100,6 +100,7 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
 import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 interface ActionMap {
   Classroom: string;
 }
@@ -134,6 +135,7 @@ const PrimeModuleItem: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
+  isRootLOEnrolled?: boolean;
   isParentFlexLP: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -156,6 +158,7 @@ const PrimeModuleItem: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -170,6 +173,7 @@ const PrimeModuleItem: React.FC<{
   const { formatMessage, locale } = useIntl();
 
   const [almAlert] = useAlert();
+  const [almConfirmationAlert] = useConfirmationAlert();
   const { account } = useAccount();
   const [showDialog, setShowDialog] = useState(false);
 
@@ -229,7 +233,7 @@ const PrimeModuleItem: React.FC<{
   let isResetRequired = true;
 
   const isRootLoUnenrolled =
-    (isPartOfParentLO && !isParentLOEnrolled) || (!isPartOfParentLO && !training.enrollment);
+    (isPartOfParentLO && !isRootLOEnrolled) || (!isPartOfParentLO && !training.enrollment);
 
   const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
@@ -340,7 +344,8 @@ const PrimeModuleItem: React.FC<{
     name,
     enrollment,
     isEnforcedPrerequisiteIncomplete,
-    isModuleLocked
+    isModuleLocked,
+    almConfirmationAlert
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -821,7 +826,7 @@ const PrimeModuleItem: React.FC<{
 
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
-    const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isParentLOEnrolled;
+    const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
     if (isNotEnrolled) {
       if (training.hasPreview && !isModulePreviewAble) {
         almAlert(
@@ -1237,7 +1242,8 @@ const getSessionsTemplate = (
   moduleName: string,
   enrollment: PrimeLearningObjectInstanceEnrollment,
   isEnforcedPrerequisiteIncomplete: boolean,
-  isModuleLocked: boolean
+  isModuleLocked: boolean,
+  almConfirmationAlert: Function
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1270,6 +1276,23 @@ const getSessionsTemplate = (
       return false;
     }
     return true;
+  };
+
+  const handleVcUrlClick = () => {
+    const isSessionPassed = new Date() > new Date(resource.completionDeadline);
+    if (isConnectorTypeModule && isSessionPassed) {
+      almConfirmationAlert(
+        formatMessage({ id: "text.information", defaultMessage: "Information" }),
+        GetTranslation("alm.vc.url.sessionCompleted", true),
+        formatMessage({
+          id: "alm.community.ok.label",
+          defaultMessage: "Ok",
+        })
+      );
+      return;
+    }
+
+    window.open(resource.location, "_blank", "noreferrer");
   };
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
@@ -1440,17 +1463,15 @@ const getSessionsTemplate = (
                 {isEnforcedPrerequisiteIncomplete ? (
                   GetTranslation("alm.overview.vc.prereq.url.disabled", true)
                 ) : (
-                  <a
-                    className={`${linkDisabled ? styles.linkDisabled : styles.link}`}
-                    href={resource.location}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    className={`${styles.vcUrlButton} ${linkDisabled ? styles.linkDisabled : styles.link}`}
+                    onClick={handleVcUrlClick}
                     data-automationid={`${moduleName}-url`}
                   >
                     {linkDisabled
                       ? GetTranslation("alm.adobeConnect.url.disabled", true)
                       : GetTranslation("alm.overview.vc.url", true)}
-                  </a>
+                  </button>
                 )}
               </div>
             </div>

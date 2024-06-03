@@ -165,6 +165,7 @@ export const useFilter = () => {
     queryParams = convertToReactParams(queryParams);
     const url = new URL(window.location.href);
     if (needsLearnerDesktopUrlChange(url.hash)) {
+      window.history.replaceState(null, "null", convertJsonToUri(queryParams));
       updateURLParams(queryParams);
       setLearnerDesktopParamsConverted(true);
     }

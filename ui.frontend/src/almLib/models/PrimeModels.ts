@@ -64,6 +64,7 @@ export interface PrimeAccount {
   prlCriteria: PRLCriteria;
   learnerCustomInjections: string;
   multiItemCartEnabled: boolean;
+  viewType: string;
 }
 
 export interface CssInjection {

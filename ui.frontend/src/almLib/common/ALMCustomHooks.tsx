@@ -162,8 +162,9 @@ class ALMCustomHooks implements ICustomHooks {
       ...params,
       ...(await getParamsForCatalogApi(filterState, user.account)),
     };
-
-    params["filter.snippetTypes"] = snippetType;
+    const query = getQueryParamsFromUrl();
+    const snippetsFromUrl = query.snippetType;
+    params["filter.snippetTypes"] = snippetsFromUrl ? snippetsFromUrl : snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale

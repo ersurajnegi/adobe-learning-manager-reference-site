@@ -30,7 +30,6 @@ import {
   needsLearnerDesktopUrlChange,
   updateURLParams,
   getALMAttribute,
-  isMyLearningPage,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
 import { GetTranslation } from "../../utils/translationService";
@@ -119,11 +118,11 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
-  const getUserSkills = async () => {
+  const getUserSkills = async (isMyLearning: boolean) => {
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};
 
     let userSkills = [];
-    if (catalogAttributes?.skillName && !isMyLearningPage()) {
+    if (catalogAttributes?.skillName && !isMyLearning) {
       const userSkillListRes: any = await userSkillsList();
       userSkills = userSkillListRes?.userSkillList?.map((item: any) => item.skill.name);
     }
@@ -137,7 +136,8 @@ export const useFilter = () => {
         const filters = await APIServiceInstance.getFilters();
         setFilterState(filters);
         setAreFiltersLoading(false);
-        const userSkills = await getUserSkills();
+        const isMyLearning = queryParams.myLearning === "true";
+        const userSkills = await getUserSkills(isMyLearning);
         if (userSkills.length > 0) {
           dispatch(loadUserSkills(userSkills));
         }

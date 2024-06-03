@@ -151,8 +151,7 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody: any,
     user: PrimeUser
   ) {
-    //For snippet Types URL is not updated in old Learner app now
-    // updateURLParams({ snippetType: snippetType });
+    updateURLParams({ snippetType: snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;
@@ -415,7 +414,7 @@ class ALMCustomHooks implements ICustomHooks {
       : null;
 
     const announcedGroups = announcedGroupsPromise
-      ? JsonApiParse(announcedGroupsPromise).userGroupList.map((group: PrimeUserGroup) => ({
+      ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({
           id: group.id,
           name: group.name,
         }))

@@ -57,7 +57,7 @@ const DEFAULT_SEARCH_SNIPPETTYPE =
   "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =
   "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
-const includeParams = "products,roles,extensionOverrides";
+const includeParams = "products,roles,extensionOverrides,effectivenessData";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
   async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {

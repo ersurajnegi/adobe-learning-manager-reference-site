@@ -14,6 +14,7 @@ import {
   PrimeCatalog,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeUser,
 } from "../models/PrimeModels";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { ENGLISH_LOCALE } from "./constants";
@@ -287,4 +288,15 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
   const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
 
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
+}
+
+export function getLocalesForSearch(user: PrimeUser): Array<string> {
+  const localesForSearch: Set<string> = new Set([ENGLISH_LOCALE]);
+  const locales = [user.contentLocale, user.uiLocale, user.account?.locale];
+
+  locales.forEach(locale => {
+    locale && localesForSearch.add(locale);
+  });
+
+  return Array.from(localesForSearch);
 }

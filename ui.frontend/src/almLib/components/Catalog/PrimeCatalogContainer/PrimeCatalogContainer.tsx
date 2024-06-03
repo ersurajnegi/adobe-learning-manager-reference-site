@@ -78,6 +78,10 @@ const PrimeCatalogContainer = (props: any) => {
   const hideSearchInput = almConfig.hideSearchInput;
 
   const getInitialView = () => {
+    const viewFromStorage = getALMObject().storage.getItem(CARD_VIEW);
+    if (viewFromStorage) {
+      return viewFromStorage;
+    }
     const viewType = account?.viewType;
     let defaultView;
 
@@ -92,7 +96,7 @@ const PrimeCatalogContainer = (props: any) => {
         defaultView = TILE_VIEW;
     }
 
-    return getALMObject().storage.getItem(CARD_VIEW) || defaultView;
+    return defaultView;
   };
   const [view, setView] = useState(getInitialView());
 

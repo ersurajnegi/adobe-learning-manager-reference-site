@@ -152,6 +152,7 @@ import {
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
   doesFirstTrainingHavePrerequisites,
+  findSubLoToLaunchForFlexLp,
   getAllJobAidsInTraining,
   getSectionLOsOrder,
   shouldResetAttempt,
@@ -277,7 +278,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
   const [enrollExtension, setEnrollExtension] = useState<PrimeExtension>();
-
+  const [firstLoLaunchedForFlexLp, setFirstLoLaunchedForFlexLp] = useState<PrimeLearningObject>();
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<string[]>([]);
   const trainingProgressPercent = enrollment && enrollment.progressPercent;
   const isEnrolled = checkIsEnrolled(enrollment);
@@ -1246,23 +1247,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     if (isFlexLPOrContainsFlexLP) {
       const sectionSubLOs = getSectionLOsOrder(training);
-
-      let launchSubLO;
-      for (const subLO of sectionSubLOs[0]) {
-        if (subLO.enrollment && subLO.enrollment.loInstance) {
-          launchSubLO = subLO;
-          break;
-        }
-      }
-      const subLoToLaunch = getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
-      const trainingId = (launchSubLO && launchSubLO.id) || (subLoToLaunch && subLoToLaunch.id);
+      const launchSubLO = findSubLoToLaunchForFlexLp(sectionSubLOs[0]);
+      const subLoToLaunch = launchSubLO
+        ? getFirstSubLoOfParentLo(launchSubLO)
+        : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
+      setFirstLoLaunchedForFlexLp(subLoToLaunch);
+      const trainingId = subLoToLaunch && subLoToLaunch.id;
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        selectedInstanceDetails?.instanceId ||
-        (launchSubLO && launchSubLO.enrollment.loInstance.id) ||
-        subLOs[0].enrollment.loInstance.id;
+        (subLoToLaunch && subLoToLaunch.enrollment.loInstance.id) ||
+        selectedInstanceDetails?.instanceId;
 
       launchPlayerHandler({
         id: trainingId,

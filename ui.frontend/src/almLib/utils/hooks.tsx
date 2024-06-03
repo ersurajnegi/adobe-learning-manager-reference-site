@@ -389,6 +389,19 @@ const checkEnrollmentValidity = (enrollment: PrimeLearningObjectInstanceEnrollme
   return enrollment && !enrollment.id.includes("-1");
 };
 
+const checkInstanceValidity = (instance: PrimeLearningObjectInstance) => {
+  return instance && instance.id && !instance.id.includes("-1");
+};
+
+const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
+  return (
+    subLo.enrollment &&
+    checkEnrollmentValidity(subLo.enrollment) &&
+    subLo.enrollment.loInstance &&
+    checkInstanceValidity(subLo.enrollment.loInstance)
+  );
+};
+
 const getConflictingSessions = async (trainingId: string, instanceId: string) => {
   const url = `${getALMConfig().primeApiURL}learningObjects/${trainingId}/instances/${instanceId}/conflictingSessions`;
   const response = await RestAdapter.get({ url });
@@ -457,4 +470,5 @@ export {
   checkEnrollmentValidity,
   getConflictingSessions,
   useRatingsTemplate,
+  isValidSubLoForFlexLpToLaunch,
 };

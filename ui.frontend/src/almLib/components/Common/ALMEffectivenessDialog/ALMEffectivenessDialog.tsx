@@ -27,7 +27,7 @@ const ALMEffectivenessDialog: React.FC<{
   const showDialog = useRef(false);
   const { locale } = useIntl();
   const [isExpanded, setIsExpanded] = useState(false);
-  const loType = training.loType;
+  const { loType, effectivenessData } = training;
   useEffect(() => {
     if (!showDialog.current) {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
@@ -37,8 +37,8 @@ const ALMEffectivenessDialog: React.FC<{
   }, [showDialog]);
 
   const helperText = useMemo(() => {
-    if (training.effectivenessData) {
-      const { L1, totalCompletions } = JSON.parse(training.effectivenessData);
+    if (effectivenessData) {
+      const { L1, totalCompletions } = JSON.parse(effectivenessData);
       if (L1) {
         let completions = 0;
         const { distribution } = L1;
@@ -58,7 +58,7 @@ const ALMEffectivenessDialog: React.FC<{
       }
     }
     return GetTranslation(`effectiveness.meaning.${loType}`, true);
-  }, [training?.effectivenessData, loType]);
+  }, [effectivenessData, loType]);
 
   const hideDialog = () => {
     showDialog.current = false;

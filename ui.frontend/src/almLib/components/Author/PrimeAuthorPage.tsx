@@ -219,6 +219,9 @@ const PrimeAuthorPage = (props: any) => {
             >
               {getAuthorName()}
             </span>
+            <div className={styles.authorDescription} data-automationId="author-description">
+              {authorDetails.bio}
+            </div>
           </div>
         </div>
         <div className={styles.authorLoContainer}>

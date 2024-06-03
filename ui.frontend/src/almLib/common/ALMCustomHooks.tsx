@@ -86,7 +86,8 @@ class ALMCustomHooks implements ICustomHooks {
         filterState,
         params,
         requestBody,
-        user
+        user,
+        sort
       );
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
@@ -149,13 +150,14 @@ class ALMCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     params: QueryParams,
     requestBody: any,
-    user: PrimeUser
+    user: PrimeUser,
+    sort: string
   ) {
     updateURLParams({ snippetType: snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;
-    params["sort"] = "relevance";
+    params["sort"] = sort;
     params["query"] = searchText;
     params["matchType"] = "phrase_and_match";
     params = {

@@ -1368,6 +1368,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       } else {
         if (redirectionUrl && window.parent) {
           window.parent.location = redirectionUrl;
+        } else if (redirectionUrl) {
+          window.location.href = redirectionUrl;
         }
       }
     } catch (e) {}

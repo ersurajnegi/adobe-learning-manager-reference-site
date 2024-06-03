@@ -124,8 +124,10 @@ const PrimeCatalogContainer = (props: any) => {
       const response = await getALMUser();
       const user = response?.user;
       const account = user?.account;
+
       setUser(user || ({} as PrimeUser));
       setAccount(account || ({} as PrimeAccount));
+
       const viewType = account?.viewType;
       const defaultView = getInitialView(viewType!);
       setView(defaultView);

@@ -198,7 +198,7 @@ const ALMCompliance: React.FC<{
   }
 
   function focusOnLastElement() {
-    const checkIntervalId = setInterval(() => {
+    setTimeout(() => {
       if (lastFocusedElement.current) {
         const lastFocusedDiv = querySelector(
           `.${lastFocusedElement.current.classList[0]}`
@@ -206,10 +206,9 @@ const ALMCompliance: React.FC<{
         if (lastFocusedDiv) {
           lastFocusedDiv.focus();
           lastFocusedDiv.setAttribute("aria-pressed", "false");
-          clearInterval(checkIntervalId);
         }
       }
-    }, 100);
+    });
   }
 
   function keydown(event: any) {

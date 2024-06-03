@@ -1366,8 +1366,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         const errorKey = "alm.addToCart.general.error";
         almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);
       } else {
-        if (redirectionUrl) {
-          window.location.href = redirectionUrl;
+        if (redirectionUrl && window.parent) {
+          window.parent.location = redirectionUrl;
         }
       }
     } catch (e) {}

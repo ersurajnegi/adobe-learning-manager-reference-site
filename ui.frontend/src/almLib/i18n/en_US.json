@@ -915,6 +915,7 @@
   "alm.certification.completed": "||CERTIFICATION|| completed",
   "alm.not.applicable": "NA",
   "alm.jobAid.view.button": "View",
+  "alm.label.ratingsAndEnrollments": "{x} star of {y} by {ratingsCount} Users, {count} Enrollments",
   "alm.lo.effectiveness": "||EFFECTIVENESS|| ({{effectivenessIndex}})",
   "succMsg.learner.instance.unenroll": "Successfully unenrolled from this ||INSTANCE||",
   "succMsg.learner.course.unenroll": "Successfully unenrolled from ||COURSE||",

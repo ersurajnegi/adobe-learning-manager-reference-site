@@ -394,11 +394,12 @@ const checkInstanceValidity = (instance: PrimeLearningObjectInstance) => {
 };
 
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
+  const enrollment = subLo.enrollment;
   return (
-    subLo.enrollment &&
-    checkEnrollmentValidity(subLo.enrollment) &&
-    subLo.enrollment.loInstance &&
-    checkInstanceValidity(subLo.enrollment.loInstance)
+    enrollment &&
+    checkEnrollmentValidity(enrollment) &&
+    enrollment.loInstance &&
+    checkInstanceValidity(enrollment.loInstance)
   );
 };
 

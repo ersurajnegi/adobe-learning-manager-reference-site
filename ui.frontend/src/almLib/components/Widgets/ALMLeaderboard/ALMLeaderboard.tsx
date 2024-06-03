@@ -372,7 +372,6 @@ const ALMLeaderboard = (props: any) => {
         style={{ width: cardWidth, height: `${CARD_HEIGHT}px` }}
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
-        tabIndex={1}
       >
         <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
           {levelToRender()}
@@ -391,7 +390,7 @@ const ALMLeaderboard = (props: any) => {
           title={leaderboardStr}
           className={`${styles.header} `}
           data-skip-link-target={widget.layoutAttributes?.id}
-          tabIndex={1}
+          tabIndex={0}
         >
           {leaderboardStr}
         </h2>
@@ -400,7 +399,6 @@ const ALMLeaderboard = (props: any) => {
             className={styles.exploreButton}
             onClick={handleExploreClick}
             data-automationid={`social-explore-button`}
-            tabIndex={2}
             style={{
               pointerEvents: isLeaderboardLinkDisabled() ? "none" : "auto",
             }}

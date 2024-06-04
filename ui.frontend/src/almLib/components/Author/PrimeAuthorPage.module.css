@@ -12,7 +12,9 @@
 .authorBox {
   width: 200px;
   margin-top: 10px;
-  position: fixed;
+  position: sticky;
+  top: 57px;
+  height: 100vh;
 }
 
 .profile {
@@ -53,7 +55,7 @@
 
 .authorLoContainer {
   width: calc(100% - 200px);
-  margin-left: 250px;
+  margin-left: 60px;
 }
 .loCard {
   width: var(--prime-card-width);

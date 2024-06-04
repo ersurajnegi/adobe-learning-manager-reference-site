@@ -127,7 +127,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
     //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
-    if (event.target?.tagName !== "A" && !isprerequisiteLO) {
+    if (
+      event.target?.id !== "navigate-to-training" &&
+      event.target?.id !== "complete-prerequisite" &&
+      !isprerequisiteLO
+    ) {
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }
@@ -221,6 +225,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         isPartOfParentLO ? styles.isPartOfParentLO : ""
       } ${isDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
+      onClick={loClickHandler}
     >
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
@@ -299,24 +304,24 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <a
+        <button
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
-        ></a>
+          id={"navigate-to-training"}
+        ></button>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
-          <a
+          <button
             aria-label={name}
             className={`${styles.title} ${isDisabled && styles.disabled}`}
-            tabIndex={0}
-            role="link"
             onClick={loClickHandler}
+            id={"navigate-to-training"}
             data-automationid={`go-to-${name}`}
           >
             {name}
-          </a>
+          </button>
           <p
             className={styles.description}
             data-automationid={`${name}-description`}
@@ -332,16 +337,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           data-automationid="complete-prerequisite-message"
         >
           <LockClosed aria-hidden="true" />
-          <a
+          <button
+            className={styles.completePrerequisite}
             aria-label={name}
-            tabIndex={0}
-            role="link"
             onClick={loClickHandler}
             data-automationid={`${name}-prerequisite`}
             id="complete-prerequisite"
           >
             {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
-          </a>
+          </button>
         </div>
       )}
     </div>

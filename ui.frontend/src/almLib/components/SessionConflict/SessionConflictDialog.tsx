@@ -64,7 +64,7 @@ const SessionConflictDialog = async (props: sessionData) => {
   confirmationDialog(
     GetTranslation("text.warning"),
     sessionInfo,
-    GetTranslation("text.proceed"),
+    GetTranslation("alm.overview.button.enroll"),
     GetTranslation("alm.overview.cancel"),
     () => setTimeout(handleEnrollment, delay)
   );

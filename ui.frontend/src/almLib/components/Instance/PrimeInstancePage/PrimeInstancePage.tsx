@@ -276,13 +276,13 @@ const PrimeInstancePage = () => {
           }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
-              <a
+              <button
                 className={styles.breadcrumbLink}
                 onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
               >
                 {loName}
-              </a>
+              </button>
               {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}

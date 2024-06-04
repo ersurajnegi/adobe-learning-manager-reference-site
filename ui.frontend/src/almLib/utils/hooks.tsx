@@ -18,6 +18,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
+  PrimeLearningObjectSkill,
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
@@ -97,26 +98,33 @@ const getCardBackgroundStyle = (
         backgroundSize: isListView ? backgroundSize || "80px" : "120px",
       };
 };
-
+const formattedSkill = (skill: PrimeLearningObjectSkill) => {
+  const skillLevel = skill.skillLevel;
+  const badge = skillLevel.badge;
+  return {
+    name: skillLevel.skill.name,
+    levelName: skillLevel.name,
+    level: skillLevel.level,
+    credits: skill.credits,
+    maxCredits: skillLevel.maxCredits,
+    type: skill.type,
+    badgeName: badge?.name,
+    badgeUrl: badge?.imageUrl,
+    badgeState: badge?.state,
+  };
+};
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
   return useMemo(() => {
-    const trainingSkills = training?.skills
-      ?.filter(skill => skill.learningObjectId === training.id)
-      ?.map(skill => {
-        const skillLevel = skill.skillLevel;
-        const badge = skillLevel.badge;
-        return {
-          name: skillLevel.skill.name,
-          levelName: skillLevel.name,
-          level: skillLevel.level,
-          credits: skill.credits,
-          maxCredits: skillLevel.maxCredits,
-          type: skill.type,
-          badgeName: badge?.name,
-          badgeUrl: badge?.imageUrl,
-          badgeState: badge?.state,
-        };
-      });
+    const trainingSkills =
+      training?.skills
+        ?.filter(skill => skill.learningObjectId === training.id)
+        ?.map(formattedSkill) || [];
+
+    // If LP has no skills, then show the first skill
+    if (trainingSkills.length === 0 && training?.skills?.length > 0) {
+      trainingSkills.push(formattedSkill(training.skills[0]));
+    }
+
     return trainingSkills;
   }, [training]);
 };
@@ -169,7 +177,7 @@ const filterTrainingInstance = (training: PrimeLearningObject, instanceId: strin
   const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
-  const isValidEnrollment = checkEnrollmentValidity(primaryEnrollment);
+  const isValidEnrollment = checkIfEntityIsValid(primaryEnrollment);
   if (primaryEnrollment && isValidEnrollment) {
     instances = [...instances, primaryEnrollment.loInstance];
   }
@@ -384,22 +392,16 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
   return Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId];
 };
 
-const checkEnrollmentValidity = (enrollment: PrimeLearningObjectInstanceEnrollment) => {
-  // when there is no enrolled instance
-  return enrollment && !enrollment.id.includes("-1");
+const checkIfEntityIsValid = (Item: any) => {
+  return Item && !Item.id.includes("-1");
 };
-
-const checkInstanceValidity = (instance: PrimeLearningObjectInstance) => {
-  return instance && instance.id && !instance.id.includes("-1");
-};
-
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
   const enrollment = subLo.enrollment;
   return (
     enrollment &&
-    checkEnrollmentValidity(enrollment) &&
+    checkIfEntityIsValid(enrollment) &&
     enrollment.loInstance &&
-    checkInstanceValidity(enrollment.loInstance)
+    checkIfEntityIsValid(enrollment.loInstance)
   );
 };
 
@@ -468,8 +470,8 @@ export {
   getCoursesInsideFlexLP,
   hasFlexibleChildLP,
   getCourseInstanceMapping,
-  checkEnrollmentValidity,
   getConflictingSessions,
   useRatingsTemplate,
   isValidSubLoForFlexLpToLaunch,
+  checkIfEntityIsValid,
 };

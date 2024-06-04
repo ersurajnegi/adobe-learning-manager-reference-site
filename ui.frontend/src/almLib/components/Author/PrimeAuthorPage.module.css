@@ -12,7 +12,9 @@
 .authorBox {
   width: 200px;
   margin-top: 10px;
-  position: fixed;
+  position: sticky;
+  top: 57px;
+  height: 100vh;
 }
 
 .profile {
@@ -57,11 +59,11 @@
   font-weight: var(--prime-font-weight-400);
   margin-top: 12px;
   color: var(--prime-color-body);
-  width: 260px;
+  width: 270px;
 }
 .authorLoContainer {
   width: calc(100% - 200px);
-  margin-left: 290px;
+  margin-left: 100px;
 }
 .loCard {
   width: var(--prime-card-width);

@@ -153,7 +153,7 @@ class ALMCustomHooks implements ICustomHooks {
     user: PrimeUser,
     sort: string
   ) {
-    updateURLParams({ snippetType: snippetType });
+    updateURLParams({ "filter.snippetTypes": snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;
@@ -165,7 +165,7 @@ class ALMCustomHooks implements ICustomHooks {
       ...(await getParamsForCatalogApi(filterState, user.account)),
     };
     const query = getQueryParamsFromUrl();
-    const snippetsFromUrl = query.snippetType;
+    const snippetsFromUrl = query["filter.snippetTypes"];
     params["filter.snippetTypes"] = snippetsFromUrl || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     params["language"] = getLocalesForSearch(user);

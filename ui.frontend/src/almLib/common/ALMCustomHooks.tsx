@@ -153,7 +153,6 @@ class ALMCustomHooks implements ICustomHooks {
     user: PrimeUser,
     sort: string
   ) {
-    updateURLParams({ "filter.snippetTypes": snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;

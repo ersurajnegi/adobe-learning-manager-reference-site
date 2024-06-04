@@ -34,6 +34,7 @@ import {
   WIDGET_HEIGHT,
 } from "../../utils/widgets/common";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
+import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -617,9 +618,7 @@ const CalendarWidget = (props: any) => {
 
   const DetailView = (props: { entry: any; handleClickOnSessions: (entry: any) => void }) => {
     const { entry } = props;
-    const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } = useCardIcon(
-      entry.course
-    );
+    const { listThumbnailBgStyle } = useCardIcon(entry.course, INSTANCE_CARD_BACKGROUND_SIZE);
     let imageUrl = entry.course.imageUrl;
     let previewImageClass = styles.loImage;
     let previewImageContainerClass = "";

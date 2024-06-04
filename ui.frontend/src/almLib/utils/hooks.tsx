@@ -249,6 +249,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
 };
 
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
+  if (training.loType !== COURSE) {
+    return training.enrollment ? 1 : 0;
+  }
   const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {

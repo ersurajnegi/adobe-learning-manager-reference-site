@@ -164,9 +164,9 @@ export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
     return true;
   }
   return training.instances?.some((instance: PrimeLearningObjectInstance) => {
-    const { enrollmentDeadline, state } = instance;
+    const { completionDeadline, state } = instance;
     return (
-      state === ACTIVE && (enrollmentDeadline ? new Date(enrollmentDeadline) >= new Date() : true)
+      state === ACTIVE && (completionDeadline ? new Date(completionDeadline) >= new Date() : true)
     );
   });
 };

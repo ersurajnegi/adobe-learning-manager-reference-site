@@ -257,7 +257,17 @@ governing permissions and limitations under the License.
 .emptyCardImageContainer {
   margin-top: 15px;
 }
-
+.emptyCardMessageContainer{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.ellipsis{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 .emptyCardHeading {
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-700);

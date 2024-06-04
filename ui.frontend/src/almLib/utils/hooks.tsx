@@ -91,10 +91,11 @@ const getCardBackgroundStyle = (
         backgroundPosition: "center",
       }
     : {
-        background: `${color} url(
-                  ${url}
-              ) center center no-repeat`,
-        backgroundSize: isListView ? backgroundSize || "80px" : "120px",
+        backgroundColor: `${color}`,
+        backgroundImage: `url(${url})`,
+        backgroundPosition: "center center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
       };
 };
 

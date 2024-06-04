@@ -82,6 +82,7 @@
   "alm.instance.details": "||INSTANCE|| details",
   "alm.instances": "View All |||INSTANCE|||",
   "alm.breadcrumb.all.instances": "All |||INSTANCE|||",
+  "alm.change.instance.enrollment": "Your enrollment will now be changed to this ||INSTANCE|| of the ||COURSE||.",
   "alm.instance.switch.detail": "You can switch to an alternate ||INSTANCE|| from the |||INSTANCE||| available",
   "alm.instance.switch.confirmation": "Your enrollment and progress of completed |||MODULE||| will be transferred from ${x} ||INSTANCE|| to ${y} ||INSTANCE||.",
   "alm.instance.completed": "You have already completed another ||INSTANCE||.",
@@ -91,7 +92,6 @@
   "alm.multi.enrollment.unenrolled.instance.detail": "You can retake this ||COURSE|| by enrolling on this or any other available ||INSTANCE||",
   "alm.multi.enrollment.confirmation": "You are already enrolled in other ||INSTANCE||(s). On confirming you will be enrolled on multiple |||INSTANCE|||. Are you sure you want to proceed?",
   "alm.update.enrollment.confirmationRequired": "Change of enrollment",
-  "alm.update.enrollment.confirmationInfo": "You are already waitlisted in another ||INSTANCE||. On confirming your enrollment will switch to this ||INSTANCE||. Are you sure you want to proceed?",
   "alm.community.post.commentHere": "Comment here",
   "alm.community.post.charactersLeft": "characters left",
   "alm.loading.label": "Loading",
@@ -726,7 +726,9 @@
   "text.strongly.disagree": "Strongly disagree",
   "text.disagree": "Disagree",
   "text.ok": "OK",
+  "text.proceed": "Proceed",
   "text.agree": "Agree",
+  "text.information": "Information",
   "heading.courseFeedback": "||COURSE|| Feedback",
   "text.course": "||COURSE||",
   "errMsg.L1feedback": "Encountered an error while submitting L1 feedback.",
@@ -939,5 +941,6 @@
   "effectiveness.meaning.course": "Higher the ||COURSE|| ||EFFECTIVENESS|| score, better is the ||COURSE||.",
   "effectiveness.meaning.learningProgram": "Higher the ||LEARNING_PATH|| ||EFFECTIVENESS|| score, better is the ||LEARNING_PATH||.",
   "effectiveness.details.course": "The ||COURSE|| ||EFFECTIVENESS|| for this ||COURSE|| was calculated after receiving feedback from {{l1CompletionPercent}}% of the users.",
-  "effectiveness.details.learningProgram": "The ||LEARNING_PATH|| ||EFFECTIVENESS|| for this ||LEARNING_PATH|| was calculated after receiving feedback from {{l1CompletionPercent}}% of the users."
+  "effectiveness.details.learningProgram": "The ||LEARNING_PATH|| ||EFFECTIVENESS|| for this ||LEARNING_PATH|| was calculated after receiving feedback from {{l1CompletionPercent}}% of the users.",
+  "alm.vc.url.sessionCompleted": "This ||VIRTUAL_CLASSROOM|| session cannot be joined as it has already passed the due date."
 }

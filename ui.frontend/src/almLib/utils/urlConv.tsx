@@ -45,6 +45,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     free: "freeSelected=true",
     paid: "paidSelected=true",
   },
+  "filter.snippetTypes": "snippetType",
 } as any;
 
 const REACT_PARAMS_MAP = {
@@ -91,10 +92,10 @@ const REACT_PARAMS_MAP = {
     paid: "paidSelected",
   },
   searchString: "searchText",
+  snippetType: "filter.snippetTypes",
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
-  "snippetType",
   "allGroupsSelected",
   "mode",
   "myLearning",
@@ -135,6 +136,7 @@ const REACT_DYNAMIC_FILTERS = [
   "announcedGroups",
   "sort",
   "searchText",
+  "filter.snippetTypes",
 ];
 
 const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
@@ -148,6 +150,7 @@ const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
   "selectedGroups",
   "selectedSortOption",
   "searchString",
+  "snippetType",
 ];
 const EMPTY_STR = "";
 

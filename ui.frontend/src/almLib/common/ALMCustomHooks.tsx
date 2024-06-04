@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { get } from "http";
 import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge, PrimeUserGroup } from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
   fetchRecommendationData,
   getFilterNames,
+  getLocalesForSearch,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
 } from "../utils/catalog";
@@ -86,7 +86,8 @@ class ALMCustomHooks implements ICustomHooks {
         filterState,
         params,
         requestBody,
-        user
+        user,
+        sort
       );
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
@@ -149,22 +150,25 @@ class ALMCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     params: QueryParams,
     requestBody: any,
-    user: PrimeUser
+    user: PrimeUser,
+    sort: string
   ) {
-    updateURLParams({ snippetType: snippetType });
+    updateURLParams({ "filter.snippetTypes": snippetType });
     params["includeContentMarketplaceCount"] = true;
 
     const url = `${this.primeApiURL}search`;
-    params["sort"] = "relevance";
+    params["sort"] = sort;
     params["query"] = searchText;
     params["matchType"] = "phrase_and_match";
     params = {
       ...params,
       ...(await getParamsForCatalogApi(filterState, user.account)),
     };
-
-    params["filter.snippetTypes"] = snippetType;
+    const query = getQueryParamsFromUrl();
+    const snippetsFromUrl = query["filter.snippetTypes"];
+    params["filter.snippetTypes"] = snippetsFromUrl || snippetType;
     params["include"] = DEFAULT_SEARCH_INCLUDE;
+    params["language"] = getLocalesForSearch(user);
     const configLocale = getALMConfig().locale;
     requestBody["language"] = getALMConfig().useConfigLocale
       ? configLocale

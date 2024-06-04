@@ -170,7 +170,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
 }) => {
-  const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
+  const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
     training,
@@ -802,6 +802,9 @@ const PrimeTrainingCardV2: React.FC<{
 
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);
   const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const trainingTypeLabel = useMemo(() => {
+    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+  }, [type]);
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
   return (
     <>
@@ -884,6 +887,7 @@ const PrimeTrainingCardV2: React.FC<{
               className={styles.title}
               data-automationid={`${name}-title`}
               onClick={cardClickHandler}
+              aria-label={`${trainingTypeLabel}, ${name}`}
             >
               {name}
             </a>
@@ -954,6 +958,7 @@ const PrimeTrainingCardV2: React.FC<{
                     : `${name}-${VIEW}`
                 }
                 id={actionButtonId}
+                aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
               >
                 {actionText}
               </button>

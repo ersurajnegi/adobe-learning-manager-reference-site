@@ -131,6 +131,7 @@ const PrimeInstancePage = () => {
 
   const hasCrVcModule =
     activeInstances[0] &&
+    training.loType === COURSE &&
     (activeInstances[0].loResources?.filter(loResource => isClassroomOrVC(loResource))).length > 0;
 
   const showColumn = (columnName: string) => {
@@ -193,11 +194,8 @@ const PrimeInstancePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
   useEffect(() => {
-    if (isEnrolled(training, LEARNING_PROGRAM)) {
-      return almObject.navigateToTrainingOverviewPage(
-        training.id,
-        training.enrollment.loInstance.id
-      );
+    if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {
+      return almObject.handleInstanceNavigationAfterEnroll();
     }
     const getLoInstanceExtension = async () => {
       const account = await getALMAccount();

@@ -198,6 +198,7 @@ const PrimeLPItemContainer: React.FC<{
                   isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={training.enrollment ? true : false}
+                  isRootLOEnrolled={isParentLOEnrolled}
                   parentLoName={parentLoName}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}

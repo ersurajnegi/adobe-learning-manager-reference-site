@@ -64,6 +64,7 @@ export interface PrimeAccount {
   prlCriteria: PRLCriteria;
   learnerCustomInjections: string;
   multiItemCartEnabled: boolean;
+  viewType: string;
 }
 
 export interface CssInjection {
@@ -403,6 +404,7 @@ export interface PrimeLearningObject {
   duration: number;
   effectiveModifiedDate: string;
   effectivenessIndex: number;
+  effectivenessData: string;
   enrollmentType: string;
   externalSkillNames: string[];
   completionDateSameAsApprovalDate: boolean;

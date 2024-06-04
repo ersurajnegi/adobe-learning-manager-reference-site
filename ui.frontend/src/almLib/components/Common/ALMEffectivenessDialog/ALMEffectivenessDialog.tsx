@@ -4,17 +4,20 @@ import {
   Divider,
   Content,
   Provider,
-  darkTheme,
   lightTheme,
 } from "@adobe/react-spectrum";
 import { DialogContainer, Dialog } from "@react-spectrum/dialog";
 import styles from "./ALMEffectivenessDialog.module.css";
 import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { PrimeLearningObject } from "../../../models";
-import { GetTranslation, getPreferredLocalizedMetadata } from "../../../utils/translationService";
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+  getPreferredLocalizedMetadata,
+} from "../../../utils/translationService";
 import effectivenessImage from "../../../assets/images/effectiveness.png";
 
 const ALMEffectivenessDialog: React.FC<{
@@ -24,6 +27,7 @@ const ALMEffectivenessDialog: React.FC<{
   const showDialog = useRef(false);
   const { locale } = useIntl();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { loType, effectivenessData } = training;
   useEffect(() => {
     if (!showDialog.current) {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
@@ -32,22 +36,45 @@ const ALMEffectivenessDialog: React.FC<{
     }
   }, [showDialog]);
 
+  const helperText = useMemo(() => {
+    const effectivenessMeaningString = GetTranslation(`effectiveness.meaning.${loType}`, true);
+
+    if (!effectivenessData) {
+      return effectivenessMeaningString;
+    }
+    const { L1, totalCompletions } = JSON.parse(effectivenessData);
+
+    if (!L1) {
+      return effectivenessMeaningString;
+    }
+
+    let completions = 0;
+    const { distribution } = L1;
+    for (var i = 5; i > 0; i--) {
+      completions += distribution[i] || 0;
+    }
+    const L1UsersFeedbackPercent = Math.floor(
+      totalCompletions ? (completions / totalCompletions) * 100 : 0
+    );
+    if (L1UsersFeedbackPercent) {
+      return `${GetTranslationReplaced(`effectiveness.details.${loType}`, L1UsersFeedbackPercent.toString(), true)}
+         ${effectivenessMeaningString}`;
+    }
+    return effectivenessMeaningString;
+  }, [effectivenessData, loType]);
+
   const hideDialog = () => {
     showDialog.current = false;
     setTimeout(() => {
       typeof onClose === "function" && onClose();
     }, 0);
   };
-  const loType = training.loType;
   const headingKey = `effectiveness.heading.${loType}`;
   const { name } = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
 
   const effectiveCalculationKey = `effectiveness.calculation.${loType}`;
   const isEffectivenessCalculated = training.effectivenessIndex ? true : false;
   const effectivenessDescriptionKey = `effectiveness.desc.${loType}`;
-  const effectivenessHelperTextKey = isEffectivenessCalculated
-    ? `effectiveness.helperText.${loType}`
-    : `effectiveness.missing.expl.${loType}`;
 
   return (
     <Provider theme={lightTheme} colorScheme={"light"}>
@@ -67,14 +94,12 @@ const ALMEffectivenessDialog: React.FC<{
                   ? training.effectivenessIndex
                   : GetTranslation("text.notRated")}
               </p>
-              <p className={styles.effectivenessHelpText}>
-                {GetTranslation(effectivenessHelperTextKey, true)}
-              </p>
+              <p className={styles.effectivenessHelpText}>{helperText}</p>
               <div className={styles.flex}>
                 <a
                   className={styles.effectivenessCalculationText}
                   onClick={() => setIsExpanded(value => !value)}
-                  tabIndex={1}
+                  tabIndex={0}
                   href="javascript:void(0)"
                 >
                   {GetTranslation(effectiveCalculationKey, true)}

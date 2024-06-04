@@ -36,6 +36,7 @@ export interface CardBgStyle {
   backgroundRepeat?: string;
   backgroundPosition?: string;
   background?: string;
+  backgroundColor?: string;
 }
 
 export interface AccountActiveFields {

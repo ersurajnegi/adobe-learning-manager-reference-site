@@ -55,6 +55,7 @@ const PrimeCourseItemContainer: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled: boolean;
@@ -100,6 +101,7 @@ const PrimeCourseItemContainer: React.FC<{
     isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
@@ -569,6 +571,7 @@ const PrimeCourseItemContainer: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isRootLOEnrolled={isRootLOEnrolled}
               isParentFlexLP={isParentFlexLP}
               notes={notes}
               updateNote={updateNote}

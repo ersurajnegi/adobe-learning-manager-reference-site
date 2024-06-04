@@ -37,3 +37,4 @@ export const CLEAR_LEVELS = "CLEAR_LEVELS";
 export const CLEAR_ALL = "CLEAR_ALL";
 export const UPDATE_SORT = "UPDATE_SORT";
 export const UPDATE_TRAININGS = "UPDATE_TRAININGS";
+export const LOAD_USER_SKILLS = "LOAD_USER_SKILLS";

@@ -514,7 +514,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     : false;
 
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
-  const hasCompletedPrimaryEnrollment = primaryEnrollment?.state === COMPLETED;
+  const hasCompletedPrimaryEnrollment =
+    primaryEnrollment?.state === COMPLETED || primaryEnrollment?.progressPercent === 100;
   const isSwitchToOtherInstanceDisabled =
     training.instanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
 
@@ -1104,14 +1105,14 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.update.enrollment.confirmationRequired",
       }),
-      GetTranslation("alm.update.enrollment.confirmationInfo", true),
+      GetTranslation("alm.change.instance.enrollment", true),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: "text.proceed",
       }),
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      updateEnrollmentClickHandler
+      isInstanceSwitchEnabled ? instanceUpdateClickHandler : updateEnrollmentClickHandler
     );
   };
 
@@ -1366,7 +1367,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         const errorKey = "alm.addToCart.general.error";
         almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);
       } else {
-        if (redirectionUrl) {
+        if (redirectionUrl && window.parent) {
+          window.parent.location = redirectionUrl;
+        } else if (redirectionUrl) {
           window.location.href = redirectionUrl;
         }
       }

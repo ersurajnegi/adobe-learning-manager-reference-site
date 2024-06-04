@@ -92,10 +92,11 @@ const getCardBackgroundStyle = (
         backgroundPosition: "center",
       }
     : {
-        background: `${color} url(
-                  ${url}
-              ) center center no-repeat`,
-        backgroundSize: isListView ? backgroundSize || "80px" : "120px",
+        backgroundColor: `${color}`,
+        backgroundImage: `url(${url})`,
+        backgroundPosition: "center center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
       };
 };
 const formattedSkill = (skill: PrimeLearningObjectSkill) => {
@@ -256,6 +257,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
 };
 
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
+  if (training.loType !== COURSE) {
+    return training.enrollment ? 1 : 0;
+  }
   const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {

@@ -37,27 +37,30 @@ const ALMEffectivenessDialog: React.FC<{
   }, [showDialog]);
 
   const helperText = useMemo(() => {
-    if (effectivenessData) {
-      const { L1, totalCompletions } = JSON.parse(effectivenessData);
-      if (L1) {
-        let completions = 0;
-        const { distribution } = L1;
-        for (var i = 5; i > 0; i--) {
-          if (!distribution[i]) {
-            distribution[i] = 0;
-          }
-          completions += distribution[i];
-        }
-        let L1UsersFeedbackPercent = Math.floor(
-          totalCompletions ? (completions / totalCompletions) * 100 : 0
-        );
-        if (L1UsersFeedbackPercent) {
-          return `${GetTranslationReplaced(`effectiveness.details.${loType}`, L1UsersFeedbackPercent.toString(), true)}
-           ${GetTranslation(`effectiveness.meaning.${loType}`, true)}`;
-        }
-      }
+    const effectivenessMeaningString = GetTranslation(`effectiveness.meaning.${loType}`, true);
+
+    if (!effectivenessData) {
+      return effectivenessMeaningString;
     }
-    return GetTranslation(`effectiveness.meaning.${loType}`, true);
+    const { L1, totalCompletions } = JSON.parse(effectivenessData);
+
+    if (!L1) {
+      return effectivenessMeaningString;
+    }
+
+    let completions = 0;
+    const { distribution } = L1;
+    for (var i = 5; i > 0; i--) {
+      completions += distribution[i] || 0;
+    }
+    const L1UsersFeedbackPercent = Math.floor(
+      totalCompletions ? (completions / totalCompletions) * 100 : 0
+    );
+    if (L1UsersFeedbackPercent) {
+      return `${GetTranslationReplaced(`effectiveness.details.${loType}`, L1UsersFeedbackPercent.toString(), true)}
+         ${effectivenessMeaningString}`;
+    }
+    return effectivenessMeaningString;
   }, [effectivenessData, loType]);
 
   const hideDialog = () => {

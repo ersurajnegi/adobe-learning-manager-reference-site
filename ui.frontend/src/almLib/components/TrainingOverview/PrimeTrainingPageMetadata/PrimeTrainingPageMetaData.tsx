@@ -377,7 +377,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled && primaryEnrollment?.state !== COMPLETED;
+    training.instanceSwitchEnabled &&
+    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 

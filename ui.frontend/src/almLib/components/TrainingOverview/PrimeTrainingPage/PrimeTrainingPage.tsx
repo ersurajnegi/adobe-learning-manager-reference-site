@@ -999,6 +999,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  isRootLOEnrolled={isEnrolled}
                   showNotes={isEnrolled}
                   notes={notes}
                   updateNote={updateNote}
@@ -1023,6 +1024,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  isRootLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   parentLO={training}
                   isPartOfCertification={true}
@@ -1087,6 +1089,7 @@ const PrimeTrainingPage = (props: any) => {
                           isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                           updateFileSubmissionUrl={updateFileSubmissionUrl}
                           isParentLOEnrolled={isEnrolled}
+                          isRootLOEnrolled={isEnrolled}
                           parentLO={training}
                           parentLoName={loName}
                           setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}

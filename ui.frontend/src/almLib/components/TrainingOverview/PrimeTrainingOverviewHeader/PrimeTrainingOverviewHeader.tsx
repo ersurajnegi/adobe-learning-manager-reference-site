@@ -357,6 +357,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
+  const ratingAndEnrollmentLabel = formatMessage(
+    { id: "alm.label.ratingsAndEnrollments" },
+    { x: avgRating, y: 5, ratingsCount: training?.rating?.ratingsCount, count: enrollmentCount }
+  );
 
   const shareButtonDisplay = () => {
     return (
@@ -533,7 +537,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           </div>
           <div className={styles.right}>
             {(avgRatingDisplay || enrollmentDisplay) && (
-              <div className={styles.ratingAndEnrollment}>
+              <div className={styles.ratingAndEnrollment} aria-label={ratingAndEnrollmentLabel}>
                 {showRating && avgRating !== 0 && (
                   <div data-automationid="avgRating">{avgRatingDisplay}</div>
                 )}

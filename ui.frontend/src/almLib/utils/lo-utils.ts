@@ -31,6 +31,7 @@ import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
 import { GetFormattedDate } from "./dateTime";
+import { isValidSubLoForFlexLpToLaunch } from "./hooks";
 
 export const enrollTraining = async (
   loId: string,
@@ -347,3 +348,32 @@ export const getCertificationStatusMessage = (
       return "";
   }
 };
+
+export function getCourseToLaunchForFlexLP(
+  LO: PrimeLearningObject
+): PrimeLearningObject | undefined {
+  for (const course of getAllCoursesOfTraining(LO)) {
+    if (isValidSubLoForFlexLpToLaunch(course)) {
+      return course;
+    }
+  }
+}
+
+export function findSubLoToLaunchForFlexLp(LOSection: PrimeLearningObject[]) {
+  let subLoToLaunch: PrimeLearningObject | undefined = {} as PrimeLearningObject;
+  for (const subLO of LOSection) {
+    if (subLO.loType === LEARNING_PROGRAM) {
+      subLoToLaunch = getCourseToLaunchForFlexLP(subLO);
+    } else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {
+      subLoToLaunch = subLO;
+    }
+  }
+  return subLoToLaunch;
+}
+
+export function getSubLoDetails(
+  subLO: PrimeLearningObject[],
+  trainingId: string
+): PrimeLearningObject {
+  return subLO.find(subLo => subLo.id === trainingId) || ({} as PrimeLearningObject);
+}

@@ -20,7 +20,7 @@ import {
   filterTrainingInstance,
   getCourseInstanceMapping,
   getDuration,
-  checkEnrollmentValidity,
+  checkIfEntityIsValid,
 } from "../../../utils/hooks";
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
@@ -128,7 +128,7 @@ const PrimeCourseItemContainer: React.FC<{
   const trainingInstance = filterTrainingInstance(training);
   const primaryEnrollment = training.enrollment;
   const enrolledTrainingInstance =
-    checkEnrollmentValidity(primaryEnrollment) && primaryEnrollment.loInstance;
+    checkIfEntityIsValid(primaryEnrollment) && primaryEnrollment.loInstance;
   const isEnrolled = checkIsEnrolled(primaryEnrollment);
   const state = primaryEnrollment?.state;
   const isCompleted = state === COMPLETED;

@@ -118,7 +118,7 @@ import {
   isEnrolledInAutoInstance,
   getCoursesInsideFlexLP,
   getCourseInstanceMapping,
-  checkEnrollmentValidity,
+  checkIfEntityIsValid,
   getConflictingSessions,
 } from "../../../utils/hooks";
 import {
@@ -152,6 +152,7 @@ import {
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
   doesFirstTrainingHavePrerequisites,
+  findSubLoToLaunchForFlexLp,
   getAllJobAidsInTraining,
   getSectionLOsOrder,
   shouldResetAttempt,
@@ -277,7 +278,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
   const [overviewExtension, setOverviewExtension] = useState<PrimeExtension>();
   const [enrollExtension, setEnrollExtension] = useState<PrimeExtension>();
-
   const [alternativesLangAvailable, setAlternativesLangAvailable] = useState<string[]>([]);
   const trainingProgressPercent = enrollment && enrollment.progressPercent;
   const isEnrolled = checkIsEnrolled(enrollment);
@@ -773,6 +773,9 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation("alm.community.ok.label")
         );
         return;
+      } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
+        almAlert(true, GetTranslation("enrollment.limit.reached.error"), AlertType.error);
+        return;
       }
 
       almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
@@ -1003,7 +1006,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 courseInstanceMapping,
                 item.id
               );
-              const isValidEnrollment = checkEnrollmentValidity(item.enrollment);
+              const isValidEnrollment = checkIfEntityIsValid(item.enrollment);
 
               const trainingName = item.localizedMetadata[0].name;
               let instanceName = "";
@@ -1248,23 +1251,23 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     if (isFlexLPOrContainsFlexLP) {
       const sectionSubLOs = getSectionLOsOrder(training);
-
       let launchSubLO;
-      for (const subLO of sectionSubLOs[0]) {
-        if (subLO.enrollment && subLO.enrollment.loInstance) {
-          launchSubLO = subLO;
+      for (const section of sectionSubLOs) {
+        launchSubLO = findSubLoToLaunchForFlexLp(section);
+        if (launchSubLO) {
           break;
         }
       }
-      const subLoToLaunch = getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
-      const trainingId = (launchSubLO && launchSubLO.id) || (subLoToLaunch && subLoToLaunch.id);
+      const subLoToLaunch = launchSubLO
+        ? getFirstSubLoOfParentLo(launchSubLO)
+        : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
+      const trainingId = subLoToLaunch && subLoToLaunch.id;
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        selectedInstanceDetails?.instanceId ||
-        (launchSubLO && launchSubLO.enrollment.loInstance.id) ||
-        subLOs[0].enrollment.loInstance.id;
+        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance.id) ||
+        selectedInstanceDetails?.instanceId;
 
       launchPlayerHandler({
         id: trainingId,
@@ -1868,9 +1871,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getModuleTypeOfFirstSubLo = () => {
     let firstLoInstance = subLOs[0].instances[0];
     if (hasFirstSubLoAsLP()) {
-      firstLoInstance = firstLoInstance.subLoInstances[0];
+      firstLoInstance = firstLoInstance?.subLoInstances?.[0];
     }
-    return firstLoInstance.loResources[0].resourceType;
+    return firstLoInstance?.loResources?.[0].resourceType;
   };
 
   const isFirstResourceType = (type: string) => {
@@ -1907,7 +1910,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isLP) {
       const Lo = getFirstSubLoOfParentLo(training);
       const coreContent =
-        Lo && filterLoReourcesBasedOnResourceType(Lo.enrollment.loInstance, CONTENT);
+        Lo && filterLoReourcesBasedOnResourceType(Lo?.enrollment?.loInstance, CONTENT);
       return coreContent && shouldDisableStart(coreContent, isModuleCrOrVc);
     }
     return shouldDisableStart(coreContentModules, isModuleCrOrVc);
@@ -2155,7 +2158,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {skill.name} -{" "}
                 <span className={styles.skillLevel}>
                   {skill.levelName}{" "}
-                  {formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
+                  {isCourse &&
+                    formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
                 </span>
               </div>
             );

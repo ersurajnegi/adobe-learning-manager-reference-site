@@ -47,15 +47,23 @@
   font-weight: var(--prime-font-weight-700);
   font-size: var(--prime-font-size-24);
   text-transform: capitalize;
+  color: var(--prime-color-black);
 }
 
 .allLearningsHeader {
   font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-black);
 }
-
+.authorDescription {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  margin-top: 12px;
+  color: var(--prime-color-body);
+  width: 270px;
+}
 .authorLoContainer {
   width: calc(100% - 200px);
-  margin-left: 60px;
+  margin-left: 100px;
 }
 .loCard {
   width: var(--prime-card-width);

@@ -248,6 +248,7 @@ const PrimeAuthorPage = (props: any) => {
                     title={gridButtonTitle}
                     aria-label={gridButtonTitle}
                     data-automationid="trainingsTileView"
+                    aria-pressed={view === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>
@@ -260,6 +261,7 @@ const PrimeAuthorPage = (props: any) => {
                     title={listButtonTitle}
                     aria-label={listButtonTitle}
                     data-automationid="trainingsListView"
+                    aria-pressed={view === LIST_VIEW}
                   >
                     <ViewList />
                   </button>

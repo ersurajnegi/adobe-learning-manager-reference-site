@@ -661,7 +661,7 @@ const CalendarWidget = (props: any) => {
             {entry.location ? (
               <>
                 <div className={styles.separatorDot}></div>
-                <div className={styles.subText} title={entry.location}>
+                <div className={styles.loSessiontime} title={entry.location}>
                   {entry.location}
                 </div>
               </>

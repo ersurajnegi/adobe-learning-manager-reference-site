@@ -34,6 +34,7 @@ import {
   WIDGET_HEIGHT,
 } from "../../utils/widgets/common";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
+import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -120,19 +121,6 @@ const CalendarWidget = (props: any) => {
   }, [doRefresh]);
 
   useEffect(() => {
-    const lastSelectedDateBlockScoped = new Date(lastSelectedDate);
-    if (
-      lastSelectedDateBlockScoped.getFullYear() === year &&
-      lastSelectedDateBlockScoped.getMonth() === month
-    ) {
-      addSelectedClass(lastSelectedDate);
-    } else {
-      removeSelectedClass();
-    }
-    setLastFocusedDayElement(null);
-  }, [daysTemplate, lastSelectedDate]);
-
-  useEffect(() => {
     // connected callback
     document.addEventListener("keydown", keydown);
 
@@ -202,7 +190,7 @@ const CalendarWidget = (props: any) => {
 
   function getFormatedSession(sessions: any[]) {
     const data: { [id: number]: Array<PrimeUserCalendar[]>[] } = {};
-    if (!sessions) {
+    if (!sessions?.length) {
       return data;
     }
 
@@ -554,7 +542,7 @@ const CalendarWidget = (props: any) => {
     setLastSelectedDate(currentTarget?.getAttribute("data-of-day"));
     currentTarget?.setAttribute("tabindex", "0");
     currentTarget?.setAttribute("aria-pressed", "true");
-    addSelectedClass(lastSelectedDate);
+    addSelectedClass(currentTarget?.getAttribute("data-of-day"));
 
     const day: number = new Date(currentTarget?.getAttribute("data-of-day")).getDate();
     const entries: Array<Record<string, unknown>> = sessionsForTheCurrentMonth[day]
@@ -630,9 +618,7 @@ const CalendarWidget = (props: any) => {
 
   const DetailView = (props: { entry: any; handleClickOnSessions: (entry: any) => void }) => {
     const { entry } = props;
-    const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } = useCardIcon(
-      entry.course
-    );
+    const { listThumbnailBgStyle } = useCardIcon(entry.course, INSTANCE_CARD_BACKGROUND_SIZE);
     let imageUrl = entry.course.imageUrl;
     let previewImageClass = styles.loImage;
     let previewImageContainerClass = "";
@@ -792,7 +778,7 @@ const CalendarWidget = (props: any) => {
     if (calendarViewEvent) {
       showDetailView(calendarViewEvent);
     }
-  }, [calendarViewEvent, sessionsForTheCurrentMonth]);
+  }, [calendarViewEvent]);
   async function generateNextMonth(focusDates = false): Promise<void> {
     let yearCopy = year;
     let monthCopy = month;
@@ -845,11 +831,10 @@ const CalendarWidget = (props: any) => {
     if (singleCalendarView) {
       generateMonthFor(year, month);
     }
+    const todaysDate = new Date().getDate();
     generateDetailView(
-      sessionsForTheCurrentMonthLoc[detailViewTitle.day]
-        ? sessionsForTheCurrentMonthLoc[detailViewTitle.day]
-        : [],
-      detailViewTitle.day
+      sessionsForTheCurrentMonth[todaysDate] ? sessionsForTheCurrentMonth[todaysDate] : [],
+      todaysDate
     );
   }, [cpCalendarData]);
 

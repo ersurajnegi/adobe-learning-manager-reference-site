@@ -233,9 +233,11 @@ export function convertToReactParams(params: any) {
       // Dynamic Param
       // Needs formatting
       const sortOption = params[key] || getALMConfig().defaultCatalogSort;
-      dataMap[REACT_PARAMS_MAP[key]] = formatString(
-        key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
-      );
+      dataMap[REACT_PARAMS_MAP[key]] = new URLSearchParams(
+        `param=${formatString(
+          key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
+        )}`
+      ).get("param");
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       //Already converted, retain the param
       //Needs formatting

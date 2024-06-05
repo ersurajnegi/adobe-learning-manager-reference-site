@@ -1390,10 +1390,29 @@ const PrimeTrainingPageMetaData: React.FC<{
     showAuthorInfo === "true" &&
     training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
-  var legacyAuthorNames = new Set(training.authorNames);
+  let legacyAuthorNames = new Set(training.authorNames);
   training.authorDetails?.forEach(author => {
     legacyAuthorNames.delete(author.authorName);
   });
+
+  const showLegacyAuthorDetails = useMemo(() => {
+    return Array.from(legacyAuthorNames).map(authorName => {
+      return (
+        <div className={styles.authorHeader} data-automationid="avatar-image">
+          <span
+            className={styles.cpauthorcircle}
+            data-automationid="default-avatar"
+            aria-label="default-avatar"
+          >
+            {DEFAULT_USER_SVG()}
+          </span>
+          <span className={styles.externalAuthor} data-automationid={authorName}>
+            {authorName}
+          </span>
+        </div>
+      );
+    });
+  }, [legacyAuthorNames]);
 
   const showEnrollmentDeadline = !enrollment && trainingInstance.enrollmentDeadline;
 
@@ -2240,18 +2259,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {training.authors?.map(author => {
             return getAuthorDetails(author, false);
           })}
-          {Array.from(legacyAuthorNames).map(legacyAuthorName => {
-            return (
-              <div className={styles.authorHeader} data-automationid="avatar-image">
-                <span className={styles.cpauthorcircle} data-automationid="default-avatar">
-                  {DEFAULT_USER_SVG()}
-                </span>
-                <span className={styles.ExternalAuthor} data-automationid={legacyAuthorName}>
-                  {legacyAuthorName}
-                </span>
-              </div>
-            );
-          })}
+          {legacyAuthorNames && showLegacyAuthorDetails}
         </div>
       )
     );

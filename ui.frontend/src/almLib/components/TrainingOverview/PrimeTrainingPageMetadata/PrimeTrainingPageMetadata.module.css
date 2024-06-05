@@ -183,7 +183,7 @@ governing permissions and limitations under the License.
   text-transform: capitalize;
   text-decoration: none;
 }
-.ExternalAuthor {
+.externalAuthor {
   font-weight: var(--prime-font-weight-400);
   font-size: var(--prime-font-size-14);
   padding-left: 8px;

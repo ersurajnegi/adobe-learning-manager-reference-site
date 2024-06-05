@@ -67,7 +67,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
   let endpoint = "/recommendations";
   let maxItemToFetch = undefined;
   let pageLimit = 10;
-  params["enforcedFields[learningObject]"] = "extensionOverrides";
+  params["enforcedFields[learningObject]"] = "extensionOverrides,effectivenessData";
   switch (widget.widgetRef) {
     case WidgetType.BOOKMARKS:
       params["include"] = [
@@ -222,7 +222,8 @@ const getApiOptions = async (query: string, widget: Widget) => {
       params["include"] = "instances.loResources.resources";
       const account = await getALMAccount();
       if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
-        params["enforcedFields[learningObject]"] = "products,roles,extensionOverrides";
+        params["enforcedFields[learningObject]"] =
+          "products,roles,extensionOverrides,effectivenessData";
         body["filter.excludeIgnoredRecommendations"] = true;
       } else {
         body["filter.loTypes"] = ["course", "learningProgram", "certification"];

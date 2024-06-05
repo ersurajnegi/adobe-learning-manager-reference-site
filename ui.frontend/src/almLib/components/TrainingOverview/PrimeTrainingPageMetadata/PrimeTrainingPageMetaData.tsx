@@ -154,6 +154,8 @@ import {
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
   getAllJobAidsInTraining,
+  getInstanceDetails,
+  getInstanceIdToLaunch,
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
@@ -1219,9 +1221,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     const trainingInstanceId =
       subLoToLaunch &&
       (subLoToLaunch.enrollment
-        ? subLoToLaunch.enrollment.loInstance.id
-        : subLoToLaunch.instances[0].id);
-    const loResourceId = subLoToLaunch && subLoToLaunch.instances[0].loResources[0].id;
+        ? subLoToLaunch?.enrollment?.loInstance.id
+        : getInstanceIdToLaunch(subLoToLaunch, trainingInstance.id));
+    const loResourceId =
+      subLoToLaunch &&
+      trainingInstanceId &&
+      getInstanceDetails(subLoToLaunch, trainingInstanceId)?.loResources?.[0].id;
     launchPlayerHandler({
       id: trainingId,
       moduleId: loResourceId,
@@ -1595,7 +1600,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return (
       <>
-        {primaryEnrollment && isInstanceSwitchEnabled && (
+        {primaryEnrollment && training.instanceSwitchEnabled && !hasCompletedPrimaryEnrollment && (
           <div className={styles.bodyHeader} data-automationid="instance-switch-description">
             {GetTranslation(`alm.instance.switch.detail`, true)}
             <ALMTooltip message={progressMessage}></ALMTooltip>
@@ -2747,6 +2752,11 @@ const PrimeTrainingPageMetaData: React.FC<{
             {getPriceDetails}
           </div>
         )}
+
+        {/* Instances configurations */}
+        {showInstanceConfiguration()}
+        {/* Alternate Languages */}
+        {showAlternateLanguages()}
         {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
@@ -2768,12 +2778,13 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
         )}
         {/* Certificate Validity container */}
-
         {isCertification && (
           <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
         )}
-        {/* Alternate Languages */}
-        {showAlternateLanguages()}
+        {/* Who should Attend */}
+        {showWhoShouldAttend()}
+        {/* Skills Container */}
+        {showLOSkills()}
         {/*Deadline container */}
         {(showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
           <div className={styles.paddingSeperator}>
@@ -2788,17 +2799,10 @@ const PrimeTrainingPageMetaData: React.FC<{
             {completionDeadlineContainer}
           </div>
         )}
-        {/* Instances configurations */}
-        {showInstanceConfiguration()}
-        {/* Who should Attend */}
-        {showWhoShouldAttend()}
+
         {/* Badge Container */}
         {showBadgeContainer()}
 
-        {/* Skills Container */}
-        {showLOSkills()}
-        {/* Author */}
-        {showAuthorDetails()}
         {/* Recommendation container */}
         {isRecommendationAvailable && (
           <div className={styles.paddingSeperator}>
@@ -2818,6 +2822,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showJobAidsForLO()}
         {/* Resources container */}
         {showLOResources()}
+        {/* Author */}
+        {showAuthorDetails()}
       </section>
       {/* UnEnroll button container */}
       {canUnenroll && !isUnenrollmentDeadlinePassed && (

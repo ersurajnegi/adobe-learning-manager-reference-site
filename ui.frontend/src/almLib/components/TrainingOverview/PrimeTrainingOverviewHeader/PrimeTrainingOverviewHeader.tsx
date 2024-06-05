@@ -354,13 +354,31 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       )
     );
   };
+  const formatRatingsAndEnrollments = (id: string, values: any) => formatMessage({ id }, values);
+
+  const getAriaLabelForRatingsAndEnrollments = useMemo(() => {
+    if (isAvgRatingAvailable && avgRating) {
+      if (showEnrollmentCount) {
+        return formatRatingsAndEnrollments("alm.label.ratingsAndEnrollments", {
+          x: avgRating,
+          y: 5,
+          ratingsCount: training?.rating?.ratingsCount,
+          count: enrollmentCount,
+        });
+      }
+      return formatRatingsAndEnrollments("alm.label.ratings", {
+        x: avgRating,
+        y: 5,
+        ratingsCount: training?.rating?.ratingsCount,
+      });
+    } else if (showEnrollmentCount) {
+      return formatRatingsAndEnrollments("alm.label.enrollments", { count: enrollmentCount });
+    }
+  }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
-  const ratingAndEnrollmentLabel = formatMessage(
-    { id: "alm.label.ratingsAndEnrollments" },
-    { x: avgRating, y: 5, ratingsCount: training?.rating?.ratingsCount, count: enrollmentCount }
-  );
+  const ratingAndEnrollmentLabel = getAriaLabelForRatingsAndEnrollments;
 
   const shareButtonDisplay = () => {
     return (

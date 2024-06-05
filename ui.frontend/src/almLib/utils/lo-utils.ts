@@ -119,6 +119,7 @@ export const displayPendingRequirements = (
   parentHasEnforcedPrerequisites: boolean,
   parentHasSubLoOrderEnforced: boolean,
   isPartOfLP: boolean,
+  isPartOfCertification: boolean,
   almAlert: Function
 ) => {
   // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
@@ -137,7 +138,11 @@ export const displayPendingRequirements = (
       true
     );
   } else if (parentHasSubLoOrderEnforced) {
-    const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+    const parentLoType = isPartOfLP
+      ? LEARNING_PROGRAM
+      : isPartOfCertification
+        ? CERTIFICATION
+        : COURSE;
     messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
   }
   almAlert(true, messages, AlertType.error);
@@ -293,6 +298,18 @@ export function shouldShowContinueButton(
     // For all the courses call getCourseHasStartedResource to check if any module is launched
     return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
   }
+}
+
+export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+  if (!training.modulesMandatory || !training.subLOs) {
+    return true;
+  }
+
+  const completedCourses = training.subLOs.filter(
+    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+  );
+
+  return completedCourses?.length >= training.loResourceCompletionCount;
 }
 
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {

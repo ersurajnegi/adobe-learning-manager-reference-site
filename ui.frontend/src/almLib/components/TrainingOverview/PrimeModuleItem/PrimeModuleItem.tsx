@@ -197,6 +197,7 @@ const PrimeModuleItem: React.FC<{
       parentHasEnforcedPrerequisites,
       parentHasSubLoOrderEnforced,
       isPartOfLP,
+      isPartOfCertification,
       almAlert
     );
   }, [almAlert, showDialog]);

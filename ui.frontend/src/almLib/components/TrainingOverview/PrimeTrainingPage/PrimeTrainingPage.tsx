@@ -93,7 +93,7 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
-import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -558,6 +558,7 @@ const PrimeTrainingPage = (props: any) => {
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
+          disabled={!areAllMandatoryCoursesCompleted(training)}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
           <span>

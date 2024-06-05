@@ -115,6 +115,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       parentHasEnforcedPrerequisites,
       parentHasSubLoOrderEnforced,
       isPartOfLP,
+      isPartOfCertification,
       almAlert
     );
   };

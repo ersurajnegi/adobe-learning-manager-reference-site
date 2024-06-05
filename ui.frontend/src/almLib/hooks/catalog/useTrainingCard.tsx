@@ -22,7 +22,7 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
-import { ALM_LEARNER_UPDATE_URL, COURSE } from "../../utils/constants";
+import { ALM_LEARNER_UPDATE_URL, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import {
   clearBreadcrumbPathDetails,
@@ -35,6 +35,7 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
+import { doesLPHaveActiveInstance } from "../../utils/lo-utils";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
@@ -83,6 +84,14 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       } else {
         alm.navigateToInstancePage(training.id);
       }
+      return;
+    }
+
+    const lpHasNoActiveInstance =
+      training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
+
+    if (lpHasNoActiveInstance) {
+      alm.navigateToInstancePage(training.id);
       return;
     }
 

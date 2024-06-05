@@ -1390,7 +1390,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     showAuthorInfo === "true" &&
     training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
-  let legacyAuthorNames = new Set(training.authorNames);
+  const legacyAuthorNames = new Set(training.authorNames);
   training.authorDetails?.forEach(author => {
     legacyAuthorNames.delete(author.authorName);
   });

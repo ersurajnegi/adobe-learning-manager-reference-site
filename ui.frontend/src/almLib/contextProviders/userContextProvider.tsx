@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { State, initAccountUser } from "../store";
 import { PrimeUser } from "../models";
-import { getALMUser } from "../utils/global";
+import { getALMUser, updateALMUser } from "../utils/global";
+import { PrimeEvent } from "../utils/widgets/common";
 
 const UserContext = createContext<any | undefined>(undefined);
 const Provider = (props: any) => {
@@ -16,11 +17,19 @@ const Provider = (props: any) => {
       setUser(user || ({} as PrimeUser));
     })();
   }, []);
-  //   const dispatch = useDispatch();
+  useEffect(() => {
+    document.addEventListener(PrimeEvent.ALM_USER_PROFILE_UPDATED, updateUser);
+    return () => {
+      document.removeEventListener(PrimeEvent.ALM_USER_PROFILE_UPDATED, updateUser);
+    };
+  }, []);
 
-  //   const initAccountUserUpdater = (payload: any) => dispatch(initAccountUser(payload));
+  const updateUser = async () => {
+    const response = await updateALMUser();
+    const user = response?.user;
+    user && setUser(user);
+  };
 
-  //   const contextValue = { user};
   return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
 };
 

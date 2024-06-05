@@ -1402,7 +1402,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <span
             className={styles.cpauthorcircle}
             data-automationid="default-avatar"
-            aria-label="default-avatar"
+            aria-label={GetTranslation("author.Avatar.text")}
           >
             {DEFAULT_USER_SVG()}
           </span>

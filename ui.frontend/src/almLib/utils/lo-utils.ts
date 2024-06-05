@@ -394,3 +394,15 @@ export function getSubLoDetails(
 ): PrimeLearningObject {
   return subLO.find(subLo => subLo.id === trainingId) || ({} as PrimeLearningObject);
 }
+
+export function getInstanceIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
+  if (trainingInstanceId.includes(course.id)) {
+    return trainingInstanceId;
+  } else {
+    return course?.instances?.[0].id;
+  }
+}
+
+export function getInstanceDetails(course: PrimeLearningObject, trainingInstanceId: string) {
+  return course?.instances.find(lo => lo.id === trainingInstanceId);
+}

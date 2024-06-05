@@ -157,7 +157,7 @@ const getLocale = (
   if (trainingInstance && trainingInstance.loResources) {
     trainingInstance.loResources.forEach(loResource => {
       loResource.resources?.forEach(resource => {
-        if (resource?.locale !== currentLocale) {
+        if (resource?.locale != currentLocale) {
           locale.add(resource?.locale);
         }
       });

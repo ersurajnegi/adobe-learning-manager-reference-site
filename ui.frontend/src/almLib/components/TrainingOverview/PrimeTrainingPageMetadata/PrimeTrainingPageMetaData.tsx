@@ -1390,9 +1390,31 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showAuthors =
     showAuthorInfo === "true" &&
-    training.authorDetails &&
-    training.authorDetails?.length > 0 &&
+    training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
+  const legacyAuthorNames = new Set(training.authorNames);
+  training.authorDetails?.forEach(author => {
+    legacyAuthorNames.delete(author.authorName);
+  });
+
+  const showLegacyAuthorDetails = useMemo(() => {
+    return Array.from(legacyAuthorNames).map(authorName => {
+      return (
+        <div className={styles.authorHeader} data-automationid="avatar-image">
+          <span
+            className={styles.cpauthorcircle}
+            data-automationid="default-avatar"
+            aria-label={GetTranslation("author.Avatar.text")}
+          >
+            {DEFAULT_USER_SVG()}
+          </span>
+          <span className={styles.externalAuthor} data-automationid={authorName}>
+            {authorName}
+          </span>
+        </div>
+      );
+    });
+  }, [legacyAuthorNames]);
 
   const showEnrollmentDeadline = !enrollment && trainingInstance.enrollmentDeadline;
 
@@ -2239,6 +2261,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {training.authors?.map(author => {
             return getAuthorDetails(author, false);
           })}
+          {legacyAuthorNames && showLegacyAuthorDetails}
         </div>
       )
     );

@@ -314,7 +314,7 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
 
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
   return training.modulesMandatory
-    ? GetTranslation("msg.mandatory.completionProof.pending")
+    ? GetTranslation("msg.mandatory.completionProof.pending", true)
     : GetTranslation("alm.proof.completion.pending");
 }
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {

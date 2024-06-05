@@ -189,7 +189,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (!isExternalCertification && shouldDisplayExpiredMessage) {
       return GetTranslation("msg.validityExpired.internal", true);
     }
-    if (shouldDisplayExpiringMessage && previousExpiryDate) {
+    if (shouldDisplayExpiringMessage && previousExpiryDate && !isExternalCertification) {
       return GetTranslationReplaced(
         "msg.validityExpiration",
         GetFormattedDate(previousExpiryDate, locale),

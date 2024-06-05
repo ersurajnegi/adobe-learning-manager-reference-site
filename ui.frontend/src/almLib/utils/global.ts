@@ -170,6 +170,7 @@ export interface ALM {
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
   navigateFromComplianceWidget: Function;
+  navigateToHomePage: Function;
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;

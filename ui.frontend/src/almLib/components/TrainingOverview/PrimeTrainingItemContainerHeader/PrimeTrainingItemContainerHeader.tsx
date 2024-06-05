@@ -17,6 +17,7 @@ import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
+  getActiveInstances,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToBreadcrumbPath,
@@ -139,6 +140,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     } else {
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
+      const activeInstances = getActiveInstances(training);
 
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
@@ -146,6 +148,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       const currentLoDetails = training.id + "::" + name;
 
       pushToBreadcrumbPath(parentDetails, currentLoDetails);
+
+      if (activeInstances.length === 1) {
+        // If there is only one active instance, navigate to that instance only
+        getALMObject().navigateToTrainingOverviewPage(training.id, activeInstances[0].id);
+        return;
+      }
 
       if (
         (!primaryEnrollment ||

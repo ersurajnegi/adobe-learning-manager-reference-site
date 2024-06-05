@@ -16,13 +16,18 @@ import Star from "@spectrum-icons/workflow/Star";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
-  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectSkill,
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, ENGLISH_LOCALE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
+import {
+  ACTIVE,
+  COURSE,
+  ENGLISH_LOCALE,
+  LEARNING_PROGRAM,
+  TRAINING_INSTANCE_ID_STR,
+} from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { GetTileColor, GetTileImageFromId } from "./themes";
@@ -256,6 +261,16 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   return count === 0 ? false : true;
 };
 
+const getActiveInstances = (training: PrimeLearningObject) => {
+  const activeInstances = training.instances.filter(
+    instance =>
+      (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
+      instance.enrollment
+  );
+
+  return activeInstances;
+};
+
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
   if (training.loType !== COURSE) {
     return training.enrollment ? 1 : 0;
@@ -461,6 +476,7 @@ export {
   getLoName,
   getLoId,
   hasSingleActiveInstance,
+  getActiveInstances,
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,

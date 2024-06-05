@@ -370,7 +370,7 @@ const ALMCompliance: React.FC<{
           </span>
           <span className={styles.loDescriptionContainer}>
             <span className={styles.courseDetails}>
-              <h3
+              <button
                 className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
                 data-automationid={enrollment.learningObject.localizedMetadata[0].name}
                 onClick={() => handleClickOnSessions(enrollment)}
@@ -380,10 +380,10 @@ const ALMCompliance: React.FC<{
                   }
                 }}
                 title={enrollment.learningObject.localizedMetadata[0].name}
-                role="button"
+                tabIndex={0}
               >
                 {enrollment.learningObject.localizedMetadata[0].name}
-              </h3>
+              </button>
             </span>
 
             <span
@@ -454,7 +454,7 @@ const ALMCompliance: React.FC<{
 
   function showDetailView(event: any, filter: string, donutClicked: boolean) {
     // for scroll handling call
-    isLoading.current = false;
+    isLoading[filter] = false;
 
     setSingleComplianceView(
       noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS
@@ -487,7 +487,7 @@ const ALMCompliance: React.FC<{
       }
     }
 
-    scrollToTopOfDetailView(".detailBody");
+    scrollToTopOfDetailView(".trainingListContainer");
 
     generateDetailView();
 
@@ -1002,7 +1002,7 @@ const ALMCompliance: React.FC<{
           </div>
         </div>
         <ul
-          className={styles.detailBody}
+          className={`${styles.detailBody} trainingListContainer`}
           style={{ width: `${contentWidth}px` }}
           onScroll={handleScroll}
           data-automationid="enrollment-list"

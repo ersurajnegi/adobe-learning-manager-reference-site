@@ -160,6 +160,7 @@ import {
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 import { PrimeEvent } from "../../../utils/widgets/common";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -245,6 +246,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isRegisterInterestEnabled,
   registerInterestHandler,
 }) => {
+  const user = useUserContext() || {};
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -291,7 +293,6 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   useEffect(() => {
     if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
-      const { user } = profileAttributes;
       const enrollOnClick = user.enrollOnClick;
 
       const makeEnrollmentCall = () => {

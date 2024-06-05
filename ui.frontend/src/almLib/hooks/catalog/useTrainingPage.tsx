@@ -36,7 +36,13 @@ import {
   SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
-import { getALMAccount, getALMConfig, getALMUser, getPageAttributes } from "../../utils/global";
+import {
+  getALMAccount,
+  getALMConfig,
+  getALMObject,
+  getALMUser,
+  getPageAttributes,
+} from "../../utils/global";
 import {
   clearBreadcrumbPathDetails,
   filterTrainingInstance,
@@ -180,6 +186,8 @@ export const useTrainingPage = (
           isLoading: false,
           errorCode: error.status,
         });
+        almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
+        getALMObject().navigateToHomePage();
       }
     };
     if (!shouldSkipLOCalls) {

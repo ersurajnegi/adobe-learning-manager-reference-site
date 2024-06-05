@@ -145,15 +145,24 @@ const ALMRatingsComponent = (props: ratingProps) => {
     if (editStars) {
       return [...Array(5)].map((star, i) => {
         const index = i + 1;
+        const isChecked = ratingGiven == index;
         return (
           <div
-            role="radiogroup"
-            tabIndex={0}
+            role="radio"
+            tabIndex={index == 1 ? 0 : -1}
             className={styles.givenRatingStars}
             onClick={() => submitRating(index)}
+            onKeyDown={(event: any) => {
+              if (event.key === "Enter") {
+                setHover(index);
+                submitRating(index);
+              }
+            }}
             onMouseEnter={() => setHover(index)}
             onMouseLeave={() => setHover(ratingGiven)}
             key={index}
+            aria-checked={isChecked}
+            aria-label={`${index} ${GetTranslation("text.star")}`}
           >
             <span>{index <= hover ? FULL_STAR_SVG() : EMPTY_STAR_SVG()}</span>
           </div>
@@ -162,7 +171,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
     }
   };
 
-  return <div>{displayRating()}</div>;
+  return <div role="radiogroup">{displayRating()}</div>;
 };
 
 export default ALMRatingsComponent;

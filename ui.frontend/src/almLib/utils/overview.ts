@@ -182,14 +182,21 @@ const checkIsTrainingLockedInsideSections = (
   }
 
   // For Section Index > 0 and LO Index > 0
-  return checkIsTrainingLockedForSubLOs(training, parentSubLOs);
+  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, sections);
 };
 
 const checkIsTrainingLockedForSubLOs = (
   training: PrimeLearningObject,
-  parentSubLOs: PrimeLearningObject[]
+  parentSubLOs: PrimeLearningObject[],
+  sections?: PrimeSections[]
 ) => {
-  const subLoIndex = parentSubLOs.findIndex(item => item.id === training.id);
+  let subLoIndex = parentSubLOs.findIndex(item => item.id === training.id);
+
+  if (sections) {
+    const loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
+    subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);
+  }
+
   if (subLoIndex === 0) {
     return false;
   }

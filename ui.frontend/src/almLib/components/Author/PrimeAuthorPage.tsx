@@ -225,65 +225,70 @@ const PrimeAuthorPage = (props: any) => {
           </div>
         </div>
         <div className={styles.authorLoContainer}>
-          {!isLoading && (
-            <div className={styles.actionsContainer}>
-              <div
-                className={styles.totalTrainingsDetails}
-                data-automationid="total-trainings-by-author"
-              >
-                {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
-              </div>
-              <div className={styles.right}>
-                <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
-                <div className={styles.picker}>
-                  <ALMCustomPicker
-                    options={sortByDropdown}
-                    onOptionSelected={handleOptionSelected}
-                    defaultSelectedOptionId={selectedOptionId}
-                  />
-                </div>
-                <div className={styles.toggle}>
-                  <button
-                    className={`${styles.viewButton} ${
-                      view === TILE_VIEW ? styles.selectedView : ""
-                    }`}
-                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-                    title={gridButtonTitle}
-                    aria-label={gridButtonTitle}
-                    data-automationid="trainingsTileView"
-                    aria-pressed={view === TILE_VIEW}
-                  >
-                    <ClassicGridView />
-                  </button>
-
-                  <button
-                    className={`${styles.viewButton} ${
-                      view === LIST_VIEW ? styles.selectedView : ""
-                    }`}
-                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-                    title={listButtonTitle}
-                    aria-label={listButtonTitle}
-                    data-automationid="trainingsListView"
-                    aria-pressed={view === LIST_VIEW}
-                  >
-                    <ViewList />
-                  </button>
-                </div>
-              </div>
+          <div className={styles.actionsContainer}>
+            <div
+              className={styles.totalTrainingsDetails}
+              data-automationid="total-trainings-by-author"
+            >
+              {isLoading
+                ? ""
+                : formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
             </div>
-          )}
-          <div className={styles.top}>
-            <div>
-              {listHtml}
-              <div
-                ref={elementRef}
-                id="load-more-trainings"
-                data-automationid="loadMoreTrainingsLoader"
-              >
-                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+            <div className={styles.right}>
+              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
+              <div className={styles.picker}>
+                <ALMCustomPicker
+                  options={sortByDropdown}
+                  onOptionSelected={handleOptionSelected}
+                  defaultSelectedOptionId={selectedOptionId}
+                />
+              </div>
+              <div className={styles.toggle}>
+                <button
+                  className={`${styles.viewButton} ${
+                    view === TILE_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                  title={gridButtonTitle}
+                  aria-label={gridButtonTitle}
+                  data-automationid="trainingsTileView"
+                  aria-pressed={view === TILE_VIEW}
+                >
+                  <ClassicGridView />
+                </button>
+
+                <button
+                  className={`${styles.viewButton} ${
+                    view === LIST_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                  title={listButtonTitle}
+                  aria-label={listButtonTitle}
+                  data-automationid="trainingsListView"
+                  aria-pressed={view === LIST_VIEW}
+                >
+                  <ViewList />
+                </button>
               </div>
             </div>
           </div>
+
+          {!isLoading ? (
+            <div className={styles.top}>
+              <div>
+                {listHtml}
+                <div
+                  ref={elementRef}
+                  id="load-more-trainings"
+                  data-automationid="loadMoreTrainingsLoader"
+                >
+                  {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ALMLoader classes={styles.loader} />
+          )}
         </div>
         <ALMGoToTop />
       </div>

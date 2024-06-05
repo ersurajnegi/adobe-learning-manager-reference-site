@@ -55,6 +55,7 @@ const PrimeInstanceItem = (props: any) => {
     extensionClickHandler,
     instanceId,
     hasCrVcModule,
+    waitlistPosition,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -101,8 +102,9 @@ const PrimeInstanceItem = (props: any) => {
       ) : enrollment && enrollment.state === WAITING ? (
         <span>
           {formatMessage({
-            id: `alm.overview.waitlist`,
+            id: `alm.overview.waitlist.position`,
           })}
+          {waitlistPosition}
         </span>
       ) : (
         <span className={styles.seatNotAvailable}>

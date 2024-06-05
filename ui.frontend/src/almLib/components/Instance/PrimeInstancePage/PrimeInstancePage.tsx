@@ -68,6 +68,7 @@ import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useTrainingPage } from "../../../hooks";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -121,7 +122,7 @@ const PrimeInstancePage = () => {
     selectInstanceHandler,
     getSummary,
   } = useInstancePage(trainingId);
-  // const { updateBookMark } = useTrainingPage(trainingId);
+  const { waitlistPosition } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
   const showNoActiveInstanceDialog =
     training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
@@ -549,6 +550,7 @@ const PrimeInstancePage = () => {
                                 extension={loInstanceExtension}
                                 instanceId={item.id}
                                 hasCrVcModule={hasCrVcModule}
+                                waitlistPosition={waitlistPosition}
                               />
                             ))}
                           </div>
@@ -610,6 +612,7 @@ const PrimeInstancePage = () => {
                             extension={loInstanceExtension}
                             instanceId={item.id}
                             hasCrVcModule={hasCrVcModule}
+                            waitlistPosition={waitlistPosition}
                           />
                         ) : (
                           <PrimeInstanceCard

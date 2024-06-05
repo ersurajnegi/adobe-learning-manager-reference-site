@@ -370,6 +370,7 @@ governing permissions and limitations under the License.
   padding: 0;
   margin: 0;
   font-family: var(--prime-font-family);
+  font-weight: var(--prime-font-weight-700);
 }
 
 .leftArrow {

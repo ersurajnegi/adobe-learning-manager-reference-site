@@ -566,7 +566,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showChecklistFailInfo = () => {
-    return loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
+    return isRootLOEnrolled && loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
   };
 
   const showChecklistStatus = () => {
@@ -1149,7 +1149,7 @@ const PrimeModuleItem: React.FC<{
                       {attemptDescription()}
                     </>
                   )}
-                  {canPlay && (
+                  {canPlay && isRootLOEnrolled && (
                     <span
                       className={styles.checklistStatus}
                       data-automationid={`${name}-checklist-status`}

@@ -84,7 +84,7 @@
   "alm.breadcrumb.all.instances": "All |||INSTANCE|||",
   "alm.change.instance.enrollment": "Your enrollment will now be changed to this ||INSTANCE|| of the ||COURSE||.",
   "alm.instance.switch.detail": "You can switch to an alternate ||INSTANCE|| from the |||INSTANCE||| available",
-  "alm.instance.switch.confirmation": "Your enrollment and progress of completed |||MODULE||| will be transferred from ${x} ||INSTANCE|| to ${y} ||INSTANCE||.",
+  "alm.instance.switch.confirmation": "Your enrollment and progress of completed |||MODULE||| will be transferred from '${x}' ||INSTANCE|| to '${y}' ||INSTANCE||.",
   "alm.instance.completed": "You have already completed another ||INSTANCE||.",
   "alm.instance.enrolled": "You are already enrolled into another ||INSTANCE||.",
   "alm.visit.enrolled.instance": "Click to visit",

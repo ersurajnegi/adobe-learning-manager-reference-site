@@ -44,6 +44,7 @@ import {
   getTokenForNativeExtensions,
 } from "../../../utils/global";
 import {
+  getAllActiveInstances,
   getCoursesInsideFlexLP,
   getEnrolledInstancesCount,
   getEnrollment,
@@ -263,6 +264,7 @@ const PrimeTrainingPage = (props: any) => {
     if (training) {
       const enrollmentCount = getEnrolledInstancesCount(training);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
+      const activeInstances = getAllActiveInstances(training);
 
       //Auto Instance scenario
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
@@ -273,8 +275,10 @@ const PrimeTrainingPage = (props: any) => {
       const lpHasNoActiveInstance =
         loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
 
-      //Enrollments not coming under LP's instances, fix later
+      // Enrollments not coming under LP's instances, fix later
+      // If only one instance is active, navigate to overview page of that instance
       if (
+        activeInstances.length !== 1 &&
         !urlContainsInstanceId &&
         ((loType !== CERTIFICATION && !redirectToTrainingPage) ||
           (loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment) ||

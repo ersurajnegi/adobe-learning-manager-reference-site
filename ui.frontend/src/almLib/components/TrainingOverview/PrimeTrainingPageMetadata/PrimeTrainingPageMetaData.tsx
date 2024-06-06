@@ -440,7 +440,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return UPDATE_ENROLLMENT_ACTION;
       } else if (
         (enrollment.state === STARTED ||
-          shouldShowContinueButton(isEnrolled, isCourse, training)) &&
+          shouldShowContinueButton(isEnrolled, isCourse, training, isFlexLPOrContainsFlexLP)) &&
         trainingProgressPercent != 100
       ) {
         return CONTINUE;
@@ -1625,15 +1625,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     ""
   );
 
-  const enrollmentDeadlinePassedText = hasEnrollmentDeadlinePassed ? (
-    <p className={`${styles.errorText} ${styles.centerAlign}`}>
-      {formatMessage({
-        id: "alm.training.overview.enrollmentDeadline.passed",
-      })}
-    </p>
-  ) : (
-    ""
-  );
+  const enrollmentDeadlinePassedText =
+    !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
+      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+        {formatMessage({
+          id: "alm.training.overview.enrollmentDeadline.passed",
+        })}
+      </p>
+    ) : (
+      ""
+    );
 
   const showInstanceContainerDetail = () => {
     const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`, true);
@@ -1684,7 +1685,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let completionCount = 0;
     if (isCourse) {
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
+        if (item.progressPercent === 100 && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
@@ -2830,19 +2831,20 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Skills Container */}
         {showLOSkills()}
         {/*Deadline container */}
-        {(showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-          <div className={styles.paddingSeperator}>
-            <div className={styles.headerContainer} data-automationid="deadlines">
-              {CALENDAR_ICON()}
-              <div className={styles.headerText}>
-                {GetTranslation("alm.overview.deadline", true)}
+        {!isInstanceRetired &&
+          (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
+            <div className={styles.paddingSeperator}>
+              <div className={styles.headerContainer} data-automationid="deadlines">
+                {CALENDAR_ICON()}
+                <div className={styles.headerText}>
+                  {GetTranslation("alm.overview.deadline", true)}
+                </div>
               </div>
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
             </div>
-            {enrollmentDeadlineContainer}
-            {unenrollmentDeadlineContainer}
-            {completionDeadlineContainer}
-          </div>
-        )}
+          )}
 
         {/* Badge Container */}
         {showBadgeContainer()}

@@ -219,9 +219,9 @@ const PrimeAuthorPage = (props: any) => {
             >
               {getAuthorName()}
             </span>
-            <div className={styles.authorDescription} data-automationId="author-description">
-              {authorDetails.bio}
-            </div>
+          </div>
+          <div className={styles.authorDescription} data-automationId="author-description">
+            {authorDetails.bio}
           </div>
         </div>
         <div className={styles.authorLoContainer}>
@@ -273,22 +273,18 @@ const PrimeAuthorPage = (props: any) => {
             </div>
           </div>
 
-          {!isLoading ? (
-            <div className={styles.top}>
-              <div>
-                {listHtml}
-                <div
-                  ref={elementRef}
-                  id="load-more-trainings"
-                  data-automationid="loadMoreTrainingsLoader"
-                >
-                  {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
-                </div>
+          <div className={styles.top}>
+            <div>
+              {listHtml}
+              <div
+                ref={elementRef}
+                id="load-more-trainings"
+                data-automationid="loadMoreTrainingsLoader"
+              >
+                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
               </div>
             </div>
-          ) : (
-            <ALMLoader classes={styles.loader} />
-          )}
+          </div>
         </div>
         <ALMGoToTop />
       </div>

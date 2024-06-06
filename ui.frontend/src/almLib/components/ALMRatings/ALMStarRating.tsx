@@ -147,31 +147,35 @@ const ALMRatingsComponent = (props: ratingProps) => {
         const index = i + 1;
         const isChecked = ratingGiven == index;
         return (
-          <div
-            role="radio"
-            tabIndex={index == 1 ? 0 : -1}
-            className={styles.givenRatingStars}
-            onClick={() => submitRating(index)}
-            onKeyDown={(event: any) => {
-              if (event.key === "Enter") {
+          <>
+            <input
+              onChange={() => {
                 setHover(index);
                 submitRating(index);
-              }
-            }}
-            onMouseEnter={() => setHover(index)}
-            onMouseLeave={() => setHover(ratingGiven)}
-            key={index}
-            aria-checked={isChecked}
-            aria-label={`${index} ${GetTranslation("text.star")}`}
-          >
-            <span>{index <= hover ? FULL_STAR_SVG() : EMPTY_STAR_SVG()}</span>
-          </div>
+              }}
+              className={styles.starInputHidden}
+              type="radio"
+              name="rating"
+              value={index}
+              checked={isChecked}
+              id={`rating${index}`}
+              aria-label={`${index} ${GetTranslation("text.star")}`}
+            />
+            <label
+              onMouseEnter={() => setHover(index)}
+              onMouseLeave={() => setHover(ratingGiven)}
+              className={styles.givenRatingStars}
+              htmlFor={`rating${index}`}
+            >
+              {index <= hover ? FULL_STAR_SVG() : EMPTY_STAR_SVG()}
+            </label>
+          </>
         );
       });
     }
   };
 
-  return <div role="radiogroup">{displayRating()}</div>;
+  return <div className={styles.starRadioGroup}>{displayRating()}</div>;
 };
 
 export default ALMRatingsComponent;

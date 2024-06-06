@@ -61,6 +61,21 @@ governing permissions and limitations under the License.
   text-align: center;
 }
 
+input[type="radio"].starInputHidden {
+  opacity: 0.01;
+  margin: 0;
+  padding: 0;
+  display: inline !important;
+  position: absolute;
+  top: 0;
+  left: unset;
+  z-index: 1;
+}
+
+.starRadioGroup {
+  position: relative;
+}
+
 @media screen and (max-width: 450px) {
   .overviewAvgRating {
     font-size: var(--prime-font-size-14);

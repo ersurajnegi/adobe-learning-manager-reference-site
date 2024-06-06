@@ -40,7 +40,6 @@
   flex-direction: column;
   color: var(---prime-color-black);
   width: 197px;
-  height: 51px;
 }
 
 .authorName {
@@ -63,7 +62,7 @@
 }
 .authorLoContainer {
   width: 100%;
-  margin-left: 80px;
+  margin-left: 15px;
 }
 .loCard {
   width: var(--prime-card-width);

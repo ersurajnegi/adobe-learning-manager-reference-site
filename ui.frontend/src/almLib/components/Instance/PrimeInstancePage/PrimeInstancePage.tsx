@@ -722,7 +722,8 @@ const getInstanceLocationAndInstructorsName = (
       location.add(resource.room.roomName);
     } else if (resource.roomLocation) {
       location.add(resource.roomLocation);
-    } else if (resource.location) {
+    } else if (resource.contentType !== VIRTUAL_CLASSROOM && resource.location) {
+      // For VIRTUAL_CLASSROOM, location contains url always which must not be shown in instances page
       location.add(resource.location);
     }
 

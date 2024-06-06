@@ -221,20 +221,21 @@ const PrimeInstancePage = () => {
     return b.enrollment.progressPercent - a.enrollment.progressPercent;
   };
 
-  const sortingInstanceList = (listArray: any[]) => {
-    let instanceList = [];
-    instanceList = listArray.filter((item: any) => {
-      if (item.enrollment) {
+  const getInstances = (arr: any, enrolled: boolean) => {
+    return arr.filter((item: any) => {
+      const value = enrolled ? item.enrollment : !item.enrollment;
+      if (value) {
         return item;
       }
     });
+  };
+
+  const sortingInstanceList = (listArray: any[]) => {
+    let instanceList = getInstances(listArray, true);
     instanceList.sort(comparatorByProgressPercent);
-    for (let i = 0; i < listArray.length; i++) {
-      if (!listArray[i].enrollment) {
-        instanceList.push(listArray[i]);
-      }
-    }
-    setList(instanceList);
+    let unenrolledInstanceList = getInstances(listArray, false);
+    unenrolledInstanceList = sortList(unenrolledInstanceList, COMPLETION_DATE, false) as any;
+    setList(instanceList.concat(unenrolledInstanceList));
   };
 
   const applySort = (sortParam: string) => {

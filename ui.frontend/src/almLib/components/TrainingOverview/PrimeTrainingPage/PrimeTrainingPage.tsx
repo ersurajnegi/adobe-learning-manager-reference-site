@@ -671,6 +671,27 @@ const PrimeTrainingPage = (props: any) => {
         : false;
   };
 
+  // Use case : To unlock first module before enrollment in ordered trainings
+  const getFirstCourseId = () => {
+    if (loType === COURSE) {
+      return training.id;
+    }
+    if (sections) {
+      // For LP Sections
+      const firstSubLOIdx = sections[0].loIds[0];
+      const firstSubLO = training.subLOs.find(subLO => subLO.id === firstSubLOIdx);
+
+      if (firstSubLO?.loType === LEARNING_PROGRAM) {
+        return firstSubLO?.subLOs?.[0].id || "";
+      }
+
+      return firstSubLO?.id || "";
+    }
+
+    // For Certifications
+    return training.subLOs ? training.subLOs[0].id : "";
+  };
+
   const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
@@ -1016,6 +1037,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  firstCourseId={getFirstCourseId()}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1047,6 +1069,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  firstCourseId={getFirstCourseId()}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1111,6 +1134,7 @@ const PrimeTrainingPage = (props: any) => {
                           isRootLoCompleted={isRootLoCompleted}
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
+                          firstCourseId={getFirstCourseId()}
                         />
                       </section>
                     );

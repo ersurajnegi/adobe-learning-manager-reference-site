@@ -406,3 +406,7 @@ export function getInstanceIdToLaunch(course: PrimeLearningObject, trainingInsta
 export function getInstanceDetails(course: PrimeLearningObject, trainingInstanceId: string) {
   return course?.instances.find(lo => lo.id === trainingInstanceId);
 }
+
+export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
+  return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
+}

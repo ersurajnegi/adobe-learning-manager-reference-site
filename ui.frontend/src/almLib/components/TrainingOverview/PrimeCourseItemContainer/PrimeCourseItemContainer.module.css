@@ -100,7 +100,7 @@ governing permissions and limitations under the License.
   border-right: 1px solid var(--prime-color-neutral-3);
 }
 
-.locked {
+.trainingDisabled {
   opacity: 0.5;
 }
 

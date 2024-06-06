@@ -36,10 +36,10 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import { doesLPHaveActiveInstance } from "../../utils/lo-utils";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const { locale } = useIntl();
   let {
     loFormat: format,
     loType: type,
@@ -53,10 +53,11 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     skills,
     skillNames,
   } = training;
+  const { contentLocale } = useUserContext() || {};
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+      return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+    }, [training.localizedMetadata, contentLocale]);
 
   const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
     useCardIcon(training);

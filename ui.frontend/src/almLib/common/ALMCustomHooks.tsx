@@ -18,6 +18,7 @@ import {
   getLocalesForSearch,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
+  isAttributeEnabled,
 } from "../utils/catalog";
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
@@ -360,7 +361,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.announcedGroups) {
+    if (isAttributeEnabled(catalogAttributes?.announcedGroups)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,

@@ -128,7 +128,7 @@ const PrimeInstanceItem = (props: any) => {
   );
 
   const otherInstructorNames = () => {
-    const names = instructorsName.join(", ");
+    const names = instructorsName.slice(1).join(", ");
     return names;
   };
 
@@ -269,12 +269,12 @@ const PrimeInstanceItem = (props: any) => {
         </div>
       )}
 
-      {/* View instance button */}
+      {/* Select instance button */}
       <div role="cell" className={styles.actionWrapper}>
         <button onClick={selectHandler} className={`almButton secondary ${styles.button}`}>
           {formatMessage({
-            id: "alm.instance.view",
-            defaultMessage: "View",
+            id: "alm.instance.select",
+            defaultMessage: "Select",
           })}
         </button>
         {extension && (

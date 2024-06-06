@@ -523,11 +523,11 @@ export const useTrainingPage = (
     const userResponse = await getALMUser();
     const userContentLocale = userResponse?.user.contentLocale;
     const currentLocale = userContentLocale || locale;
-    getLocale(trainingInstance, alternateLanguages, currentLocale);
+    getLocale(trainingInstance, alternateLanguages, "");
     if (training && training.subLOs) {
       training.subLOs.forEach(subLo => {
         subLo.instances?.forEach(instance => {
-          getLocale(instance, alternateLanguages, currentLocale);
+          getLocale(instance, alternateLanguages, "");
         });
       });
     }
@@ -535,15 +535,21 @@ export const useTrainingPage = (
       training.subLOs.forEach(subLo =>
         subLo.subLOs?.forEach(subLo => {
           subLo.instances?.forEach(instances => {
-            getLocale(instances, alternateLanguages, currentLocale);
+            getLocale(instances, alternateLanguages, "");
           });
         })
       );
     }
+
     let alternateLocales: string[] = [];
     var contentLocale = await getContentLocales();
-
-    if (alternateLanguages && alternateLanguages.size) {
+    // If there's only on language we don't show anything
+    if (alternateLanguages.size == 1) {
+      return alternateLocales;
+    }
+    if (alternateLanguages && alternateLanguages.size && alternateLanguages.size > 1) {
+      // Remove the current locale from the alternate languages
+      alternateLanguages.delete(currentLocale);
       contentLocale?.forEach(contentLocale => {
         if (alternateLanguages.has(contentLocale.locale)) {
           alternateLocales.push(contentLocale.name);

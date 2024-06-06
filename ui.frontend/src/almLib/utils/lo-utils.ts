@@ -281,13 +281,25 @@ function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
 export function shouldShowContinueButton(
   isEnrolled: boolean,
   isCourse: boolean,
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  isFlexLPOrContainsFlexLP: boolean
 ) {
   //If not enrolled, don't show continue button
   if (!isEnrolled) {
     return false;
   } else if (isCourse) {
     return isAnyModuleOfCourseLaunched(training);
+  } else if (
+    isFlexLPOrContainsFlexLP &&
+    training?.isSubLoOrderEnforced &&
+    training?.enrollment?.progressPercent === 0
+  ) {
+    const sectionSubLOs = getSectionLOsOrder(training);
+    // Launch the first course if subLoOrder is enforced after enrollment, if instance not selected throw error
+    const firstSubLO = sectionSubLOs[0][0];
+    const firstCourse = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0];
+    //If any module is started in first course we show completed
+    return firstCourse && isAnyModuleOfCourseLaunched(firstCourse);
   } else {
     const allCourses = getAllCoursesOfTraining(training);
     // For all the courses call getCourseHasStartedResource to check if any module is launched
@@ -364,8 +376,10 @@ export function findSubLoToLaunchForFlexLp(LOSection: PrimeLearningObject[]) {
   for (const subLO of LOSection) {
     if (subLO.loType === LEARNING_PROGRAM) {
       subLoToLaunch = getCourseToLaunchForFlexLP(subLO);
+      break;
     } else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {
       subLoToLaunch = subLO;
+      break;
     }
   }
   return subLoToLaunch;

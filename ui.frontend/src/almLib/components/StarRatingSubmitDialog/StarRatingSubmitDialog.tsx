@@ -56,35 +56,48 @@ const StarRatingSubmitDialog = (props: rating) => {
     }
   };
 
-  return showElement ? (
-    <div className={styles.ratingSubmittedSuccessfullyDialog}>
-      <div className={styles.ratingSuccessfullySubmittedSvg}>{ADDED_TICK_SVG()}</div>
-      <h3>{GetTranslation("alm.text.ratingSuccess")}</h3>
-    </div>
-  ) : (
-    <div className={[styles.commonContainer, styles.submitRating].join(" ")}>
-      <div className={styles.rateTheTrainingBlock}>
-        <h3 className={styles.ratingHeading}>
-          {formatMessage(
-            {
-              id: "alm.text.provideRating",
-            },
-            { training: GetTranslation(`alm.training.${props.loType}`, true) }
-          )}
-        </h3>
-        <ALMStarRating ratingGiven={rating} submitRating={setRating} />
+  return (
+    <>
+      <div
+        className={styles.srOnly}
+        aria-live="polite"
+        role="region"
+        aria-atomic="false"
+        aria-relevant="additions"
+      >
+        {showElement ? GetTranslation("alm.text.ratingSuccess") : ""}
       </div>
-      <div className={` ${styles.ratingSubmitButton} ${styles.submitButton}`}>
-        <button
-          className={`almButton secondary ${styles.ratingSubmitButton}`}
-          type="submit"
-          onClick={handleSubmit}
-          {...(rating === ratingGiven && { disabled: true })}
-        >
-          {GetTranslation("alm.text.submit")}
-        </button>
-      </div>
-    </div>
+      {showElement ? (
+        <div className={styles.ratingSubmittedSuccessfullyDialog}>
+          <div className={styles.ratingSuccessfullySubmittedSvg}>{ADDED_TICK_SVG()}</div>
+          <h3>{GetTranslation("alm.text.ratingSuccess")}</h3>
+        </div>
+      ) : (
+        <div className={[styles.commonContainer, styles.submitRating].join(" ")}>
+          <div className={styles.rateTheTrainingBlock}>
+            <h3 className={styles.ratingHeading}>
+              {formatMessage(
+                {
+                  id: "alm.text.provideRating",
+                },
+                { training: GetTranslation(`alm.training.${props.loType}`, true) }
+              )}
+            </h3>
+            <ALMStarRating ratingGiven={rating} submitRating={setRating} />
+          </div>
+          <div className={` ${styles.ratingSubmitButton} ${styles.submitButton}`}>
+            <button
+              className={`almButton secondary ${styles.ratingSubmitButton}`}
+              type="submit"
+              onClick={handleSubmit}
+              {...(rating === ratingGiven && { disabled: true })}
+            >
+              {GetTranslation("alm.text.submit")}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

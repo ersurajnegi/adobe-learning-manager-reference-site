@@ -966,7 +966,6 @@ export function getDonutDimensions(isComplianceLabelEnabled = false) {
       };
 }
 
-
 export function downloadFile(url: string) {
   const link = document.createElement("a");
   link.href = url;

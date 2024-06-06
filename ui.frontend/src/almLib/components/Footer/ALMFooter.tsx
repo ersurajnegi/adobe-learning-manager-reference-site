@@ -77,11 +77,7 @@ const ALMFooter = (props: any) => {
 
   const getSeparator = () => {
     return (
-      <span
-        className={
-          props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator
-        }
-      ></span>
+      <span className={props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator}></span>
     );
   };
 

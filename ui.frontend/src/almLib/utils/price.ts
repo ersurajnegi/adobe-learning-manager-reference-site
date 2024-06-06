@@ -27,4 +27,4 @@ export const isCommerceEnabled = () => {
 };
 export const canShowPriceFilter = (account: PrimeAccount) => {
   return isCommerceEnabled() || account.enableECommerce;
-}
+};

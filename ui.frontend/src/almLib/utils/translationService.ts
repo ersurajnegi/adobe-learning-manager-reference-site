@@ -84,8 +84,9 @@ export function getPreferredLocalizedMetadata<T>(localizedMetadata: T[], locale:
   if (locale) {
     locale = locale.replace("-", "_");
   }
+
   let data = localizedMetadata.find(
-    (item: any) => item.locale === locale || item.locale === locale.replace("_", "-")
+    (item: any) => item.locale === locale || item.locale === locale?.replace("_", "-")
   );
 
   return (

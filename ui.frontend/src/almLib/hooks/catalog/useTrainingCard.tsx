@@ -10,7 +10,6 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useCallback, useMemo } from "react";
-import { useIntl } from "react-intl";
 import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
@@ -22,7 +21,12 @@ import {
   isJobaid,
   isJobaidContentTypeUrl,
 } from "../../utils/catalog";
-import { ALM_LEARNER_UPDATE_URL, COURSE, LEARNING_PROGRAM } from "../../utils/constants";
+import {
+  ALM_LEARNER_UPDATE_URL,
+  COURSE,
+  ENGLISH_LOCALE,
+  LEARNING_PROGRAM,
+} from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import {
   clearBreadcrumbPathDetails,
@@ -36,10 +40,11 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import { doesLPHaveActiveInstance } from "../../utils/lo-utils";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const { locale } = useIntl();
+  const {contentLocale} =  useUserContext()
   let {
     loFormat: format,
     loType: type,
@@ -55,8 +60,11 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   } = training;
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+      return getPreferredLocalizedMetadata(
+        training.localizedMetadata,
+        contentLocale || ENGLISH_LOCALE
+      );
+    }, [training.localizedMetadata, contentLocale]);
 
   const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =
     useCardIcon(training);

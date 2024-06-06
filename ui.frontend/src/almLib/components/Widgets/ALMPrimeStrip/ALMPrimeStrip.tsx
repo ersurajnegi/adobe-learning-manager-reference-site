@@ -776,11 +776,11 @@ const ALMPrimeStrip: React.FC<{
     return (
       <div className={styles.emptyCard}>
         <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
-        <div>
-          <h2 className={styles.emptyCardHeading}>{actionLinkHeading}</h2>
-          <p className={styles.emptyCardHelper}>{actionHelpText}</p>
+        <div className={styles.emptyCardMessageContainer}>
+          <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
+          <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
           <a
-            className={styles.emptyCardLink}
+            className={`${styles.emptyCardLink} ${styles.ellipsis}`}
             data-automationid="primelxp-lo-link"
             href="javascript:void(0)"
             onClick={event => handleLinkClick(event, actionLink)}

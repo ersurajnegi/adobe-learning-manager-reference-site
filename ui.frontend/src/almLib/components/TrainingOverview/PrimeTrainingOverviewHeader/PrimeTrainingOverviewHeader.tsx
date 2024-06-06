@@ -473,13 +473,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
-              <a
+              <button
                 className={styles.breadcrumbLink}
                 onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={getSentenceCaseOfString(loName)}
               >
                 {loName}
-              </a>
+              </button>
               {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
@@ -489,14 +489,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         {(primaryEnrollment && primaryEnrollment.loInstance) || !hasMultipleInstances ? (
           ""
         ) : (
-          <a
+          <button
             className={styles.breadcrumbLink}
             onClick={() => {
               getALMObject().navigateToInstancePage(training.id);
             }}
           >
             {GetTranslation("alm.breadcrumb.all.instances", true)}
-          </a>
+          </button>
         )}
       </div>
     );

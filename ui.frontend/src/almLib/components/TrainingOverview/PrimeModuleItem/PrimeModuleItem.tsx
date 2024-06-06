@@ -180,13 +180,12 @@ const PrimeModuleItem: React.FC<{
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
-  const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
-  const isModuleLocked = !canPlay && !isPreworkModule;
+  const isModuleLocked = !canPlay;
 
   useEffect(() => {
     if (!showDialog) {
@@ -197,6 +196,7 @@ const PrimeModuleItem: React.FC<{
       parentHasEnforcedPrerequisites,
       parentHasSubLoOrderEnforced,
       isPartOfLP,
+      isPartOfCertification,
       almAlert
     );
   }, [almAlert, showDialog]);
@@ -565,7 +565,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showChecklistFailInfo = () => {
-    return loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
+    return isRootLOEnrolled && loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
   };
 
   const showChecklistStatus = () => {
@@ -827,7 +827,7 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
-    if (isNotEnrolled) {
+    if (isNotEnrolled && !isModuleLocked) {
       if (training.hasPreview && !isModulePreviewAble) {
         almAlert(
           true,
@@ -1148,7 +1148,7 @@ const PrimeModuleItem: React.FC<{
                       {attemptDescription()}
                     </>
                   )}
-                  {canPlay && (
+                  {canPlay && isRootLOEnrolled && (
                     <span
                       className={styles.checklistStatus}
                       data-automationid={`${name}-checklist-status`}

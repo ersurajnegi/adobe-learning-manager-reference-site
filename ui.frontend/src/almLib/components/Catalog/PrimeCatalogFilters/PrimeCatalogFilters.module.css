@@ -38,7 +38,7 @@ governing permissions and limitations under the License.
   padding-bottom: 20px;
   border-bottom: 1px solid var(--prime-color-neutral-2);
   overflow-x: hidden;
-  scrollbar-color: var(--prime-color-neutral-3) transparent;
+  scrollbar-color: var(--prime-color-neutral-2) transparent;
   scrollbar-width: thin;
 }
 

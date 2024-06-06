@@ -181,7 +181,7 @@ governing permissions and limitations under the License.
   padding: 5px 0;
   padding-left: 5px;
 }
-.iconActionButton{
+.iconActionButton {
   display: flex;
   gap: 4px;
   padding: 5px;
@@ -191,7 +191,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   max-width: 100%;
 }
-.iconActionButtonLabel{
+.iconActionButtonLabel {
   width: 90%;
   overflow: hidden;
   white-space: nowrap;
@@ -204,7 +204,7 @@ governing permissions and limitations under the License.
   top: 2px;
 }
 .progressBar {
-  width: 55px!important;
+  width: 55px !important;
 }
 .progressValueText {
   font-family: var(--prime-font-family);
@@ -274,7 +274,7 @@ governing permissions and limitations under the License.
   padding-left: 2px;
   padding-right: 2px;
 }
-.bold{
+.bold {
   font-weight: var(--prime-font-weight-700);
 }
 
@@ -320,8 +320,8 @@ governing permissions and limitations under the License.
   background: var(--prime-color-primary);
 }
 
-.addRemoveLink{
-  color:var(--prime-color-link);
+.addRemoveLink {
+  color: var(--prime-color-link);
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-500);
   line-height: 15.6px;
@@ -331,10 +331,10 @@ governing permissions and limitations under the License.
   bottom: 2px;
   padding-left: 2px;
 }
-.icon{
+.icon {
   padding-right: 4px;
 }
-.block{
+.block {
   display: block;
 }
 .loEnrollmentData {
@@ -382,7 +382,7 @@ governing permissions and limitations under the License.
   margin-top: 5px;
   font-size: var(--prime-font-size-14);
 }
-.snippetType{
+.snippetType {
   font-weight: var(--prime-font-weight-700);
   margin-right: 5px;
 }

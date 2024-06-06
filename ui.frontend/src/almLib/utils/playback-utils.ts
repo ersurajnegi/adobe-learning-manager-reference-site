@@ -55,7 +55,7 @@ export function LaunchPlayer(props: any) {
     props.isResetRequired
   );
   cleanUp();
-  const iframeDimension = props?.playerDimension || '100%';
+  const iframeDimension = props?.playerDimension || "100%";
   const overlay = document.createElement("div");
   overlay.id = "primePlayerOverlay";
   overlay.style.display = "grid";

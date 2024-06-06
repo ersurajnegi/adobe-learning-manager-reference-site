@@ -119,6 +119,7 @@ export const displayPendingRequirements = (
   parentHasEnforcedPrerequisites: boolean,
   parentHasSubLoOrderEnforced: boolean,
   isPartOfLP: boolean,
+  isPartOfCertification: boolean,
   almAlert: Function
 ) => {
   // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
@@ -137,7 +138,11 @@ export const displayPendingRequirements = (
       true
     );
   } else if (parentHasSubLoOrderEnforced) {
-    const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+    const parentLoType = isPartOfLP
+      ? LEARNING_PROGRAM
+      : isPartOfCertification
+        ? CERTIFICATION
+        : COURSE;
     messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
   }
   almAlert(true, messages, AlertType.error);
@@ -307,6 +312,18 @@ export function shouldShowContinueButton(
   }
 }
 
+export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+  if (!training.modulesMandatory || !training.subLOs) {
+    return true;
+  }
+
+  const completedCourses = training.subLOs.filter(
+    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+  );
+
+  return completedCourses?.length >= training.loResourceCompletionCount;
+}
+
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
   return training.modulesMandatory
     ? GetTranslation("msg.mandatory.completionProof.pending", true)
@@ -402,4 +419,8 @@ export function getInstanceIdToLaunch(course: PrimeLearningObject, trainingInsta
 
 export function getInstanceDetails(course: PrimeLearningObject, trainingInstanceId: string) {
   return course?.instances.find(lo => lo.id === trainingInstanceId);
+}
+
+export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
+  return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
 }

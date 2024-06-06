@@ -129,6 +129,7 @@ import {
 import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
   getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
@@ -163,6 +164,7 @@ import {
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 import { PrimeEvent } from "../../../utils/widgets/common";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -248,6 +250,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isRegisterInterestEnabled,
   registerInterestHandler,
 }) => {
+  const user = useUserContext() || {};
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -293,7 +296,6 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   useEffect(() => {
     if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
-      const { user } = profileAttributes;
       const enrollOnClick = user.enrollOnClick;
 
       const makeEnrollmentCall = () => {
@@ -379,7 +381,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
 
   const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled && primaryEnrollment?.state !== COMPLETED;
+    training.instanceSwitchEnabled &&
+    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -1255,23 +1258,41 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     if (isFlexLPOrContainsFlexLP) {
       const sectionSubLOs = getSectionLOsOrder(training);
-      let launchSubLO;
-      for (const section of sectionSubLOs) {
-        launchSubLO = findSubLoToLaunchForFlexLp(section);
-        if (launchSubLO) {
-          break;
+      let subLoToLaunch;
+
+      if (training.isSubLoOrderEnforced && action === START) {
+        // Launch the first course if subLoOrder is enforced after enrollment, if instance not selected throw error
+        const firstSubLO = sectionSubLOs[0][0];
+        subLoToLaunch = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0]; // For LP, we take the first course of the first section
+      } else {
+        let launchSubLO;
+        for (const section of sectionSubLOs) {
+          launchSubLO = findSubLoToLaunchForFlexLp(section);
+          if (launchSubLO) {
+            break;
+          }
         }
+        subLoToLaunch = launchSubLO
+          ? getFirstSubLoOfParentLo(launchSubLO)
+          : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       }
-      const subLoToLaunch = launchSubLO
-        ? getFirstSubLoOfParentLo(launchSubLO)
-        : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       const trainingId = subLoToLaunch && subLoToLaunch.id;
+      const trainingName = subLoToLaunch?.localizedMetadata[0].name || "";
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance.id) ||
+        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance?.id) ||
         selectedInstanceDetails?.instanceId;
+
+      if (!trainingInstanceId) {
+        almAlert(
+          true,
+          GetTranslationReplaced("alm.flexlp.error.player.select.instance", trainingName, true),
+          AlertType.error
+        );
+        return;
+      }
 
       launchPlayerHandler({
         id: trainingId,

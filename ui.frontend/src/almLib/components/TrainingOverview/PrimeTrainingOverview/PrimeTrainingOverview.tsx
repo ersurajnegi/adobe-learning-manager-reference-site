@@ -28,6 +28,7 @@ const PrimeTrainingOverview: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled?: boolean;
@@ -62,6 +63,7 @@ const PrimeTrainingOverview: React.FC<{
   isRootLoCompleted: boolean;
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
+  firstCourseId: string;
 }> = props => {
   const {
     trainings,
@@ -73,6 +75,7 @@ const PrimeTrainingOverview: React.FC<{
     isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     parentLO,
     parentLoName,
     setTimeBetweenAttemptEnabled,
@@ -93,6 +96,7 @@ const PrimeTrainingOverview: React.FC<{
     isRootLoCompleted,
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
+    firstCourseId,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -105,16 +109,13 @@ const PrimeTrainingOverview: React.FC<{
     return allSelected;
   };
 
-  const isFlexLPOrContainsFlexLP = isParentFlexLP || hasFlexibleChildLP(parentLO);
-
   return (
     <>
       {trainings?.map(training => {
         const loType = training.loType;
 
         // Enforced subLOs inside flex lp not handled
-        const isTrainingLocked =
-          !isFlexLPOrContainsFlexLP && checkIsTrainingLocked(parentLO, training);
+        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
 
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
@@ -133,6 +134,7 @@ const PrimeTrainingOverview: React.FC<{
                 isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                isRootLOEnrolled={isRootLOEnrolled}
                 parentLoName={parentLoName}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -152,6 +154,7 @@ const PrimeTrainingOverview: React.FC<{
                 updatePlayerLoState={updatePlayerLoState}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
+                firstCourseId={firstCourseId}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -171,6 +174,7 @@ const PrimeTrainingOverview: React.FC<{
               isFlexLPValidationEnabled={isFlexLPValidationEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isRootLOEnrolled={isRootLOEnrolled}
               parentLoName={parentLoName}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -190,6 +194,7 @@ const PrimeTrainingOverview: React.FC<{
               updatePlayerLoState={updatePlayerLoState}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
+              firstCourseId={firstCourseId}
             ></PrimeLPItemContainer>
           );
         }

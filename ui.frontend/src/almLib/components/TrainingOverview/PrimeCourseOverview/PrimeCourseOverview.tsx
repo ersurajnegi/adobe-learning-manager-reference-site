@@ -68,6 +68,7 @@ const PrimeCourseOverview: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
+  firstCourseId: string;
 }> = (props: any) => {
   const {
     training,
@@ -97,6 +98,7 @@ const PrimeCourseOverview: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
+    firstCourseId,
   } = props;
 
   const { locale } = useIntl();
@@ -279,6 +281,7 @@ const PrimeCourseOverview: React.FC<{
                 childLpId={childLpId}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
+                firstCourseId={firstCourseId}
               ></PrimeModuleList>
             </>
           )}
@@ -319,6 +322,7 @@ const PrimeCourseOverview: React.FC<{
             childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
             setEnrollViaModuleClick={setEnrollViaModuleClick}
+            firstCourseId={firstCourseId}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -330,6 +334,8 @@ const PrimeCourseOverview: React.FC<{
               trainingInstance={trainingInstance}
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
+              isPartOfLP={isPartOfLP}
+              isPartOfCertification={isPartOfCertification}
               isParentLOEnrolled={isParentLOEnrolled}
               isRootLOEnrolled={isRootLOEnrolled}
               isParentFlexLP={isParentFlexLP}
@@ -343,6 +349,7 @@ const PrimeCourseOverview: React.FC<{
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
+              firstCourseId={firstCourseId}
             ></PrimeModuleList>
           </Item>
         )}

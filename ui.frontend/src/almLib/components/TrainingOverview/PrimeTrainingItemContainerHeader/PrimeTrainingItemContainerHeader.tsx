@@ -17,6 +17,7 @@ import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
+  getActiveInstances,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToBreadcrumbPath,
@@ -35,7 +36,7 @@ import {
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { displayPendingRequirements } from "../../../utils/lo-utils";
+import { displayPendingRequirements, isTrainingCompleted } from "../../../utils/lo-utils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -47,6 +48,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
+  isParentFlexLP?: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   showMandatoryLabel?: boolean;
@@ -65,6 +67,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     training,
     trainingInstance,
     launchPlayerHandler,
+    isParentFlexLP = false,
     isPartOfLP = false,
     isPartOfCertification = false,
     showMandatoryLabel = false,
@@ -96,9 +99,19 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+
+  // Training should not be locked if its completed
+  const isTrainingIncomplete =
+    !trainingInstance.enrollment ||
+    (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment));
+
   const isLocked =
-    isTrainingLocked || (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
-  const isDisabled = isLocked && primaryEnrollment?.state !== COMPLETED;
+    (isTrainingLocked && isTrainingIncomplete) ||
+    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
+
+  // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
+  // Navigation are prohibited for locked trainings
+  const isTrainingDisabled = isLocked && !isParentFlexLP;
 
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
@@ -115,25 +128,31 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       parentHasEnforcedPrerequisites,
       parentHasSubLoOrderEnforced,
       isPartOfLP,
+      isPartOfCertification,
       almAlert
     );
   };
 
   const onClickHandler = (event: any) => {
-    if (isDisabled && event.target.id !== "complete-prerequisite") {
+    if (isLocked && event.target.id !== "complete-prerequisite") {
       handleDisabledLoClick();
       return;
     }
 
     //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
-    if (event.target?.tagName !== "A" && !isprerequisiteLO) {
+    if (
+      event.target?.id !== "navigate-to-training" &&
+      event.target?.id !== "complete-prerequisite" &&
+      !isprerequisiteLO
+    ) {
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }
     } else {
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
+      const activeInstances = getActiveInstances(training);
 
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
@@ -141,6 +160,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       const currentLoDetails = training.id + "::" + name;
 
       pushToBreadcrumbPath(parentDetails, currentLoDetails);
+
+      if (activeInstances.length === 1) {
+        // If there is only one active instance, navigate to that instance only
+        getALMObject().navigateToTrainingOverviewPage(training.id, activeInstances[0].id);
+        return;
+      }
 
       if (
         (!primaryEnrollment ||
@@ -219,8 +244,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     <div
       className={`${styles.headerContainer} ${
         isPartOfParentLO ? styles.isPartOfParentLO : ""
-      } ${isDisabled && styles.locked} `}
+      } ${isTrainingDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
+      onClick={loClickHandler}
     >
       {/* <h2 className={styles.courseInfoHeader}>{name} </h2> */}
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
@@ -257,7 +283,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             <>
               {getSeparatorDot()}
               <span
-                className={`${styles.mandatory} ${isLocked && styles.disabledMandatory}`}
+                className={`${styles.mandatory} ${isTrainingDisabled && styles.disabledMandatory}`}
                 data-automationid={`${name}-required`}
               >
                 {formatMessage({
@@ -299,24 +325,24 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <a
+        <button
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...cardBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
-        ></a>
+          id={"navigate-to-training"}
+        ></button>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
-          <a
+          <button
             aria-label={name}
-            className={`${styles.title} ${isDisabled && styles.disabled}`}
-            tabIndex={0}
-            role="link"
+            className={`${styles.title} ${isTrainingDisabled && styles.disabled}`}
             onClick={loClickHandler}
+            id={"navigate-to-training"}
             data-automationid={`go-to-${name}`}
           >
             {name}
-          </a>
+          </button>
           <p
             className={styles.description}
             data-automationid={`${name}-description`}
@@ -332,16 +358,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           data-automationid="complete-prerequisite-message"
         >
           <LockClosed aria-hidden="true" />
-          <a
+          <button
+            className={styles.completePrerequisite}
             aria-label={name}
-            tabIndex={0}
-            role="link"
             onClick={loClickHandler}
             data-automationid={`${name}-prerequisite`}
             id="complete-prerequisite"
           >
             {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
-          </a>
+          </button>
         </div>
       )}
     </div>

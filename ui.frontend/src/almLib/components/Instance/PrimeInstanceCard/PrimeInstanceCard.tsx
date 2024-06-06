@@ -46,6 +46,7 @@ const PrimeInstanceCard = (props: any) => {
     instanceId,
     price,
     hasCrVcModule,
+    waitlistPosition,
   } = props;
 
   const { formatMessage } = useIntl();
@@ -93,8 +94,9 @@ const PrimeInstanceCard = (props: any) => {
       ) : enrollment && enrollment.state === WAITING ? (
         <span>
           {formatMessage({
-            id: `alm.overview.waitlist`,
+            id: `alm.overview.waitlist.position`,
           })}
+          {waitlistPosition}
         </span>
       ) : (
         <span className={styles.seatAvailable}>

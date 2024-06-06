@@ -93,7 +93,7 @@ import Refresh from "@spectrum-icons/workflow/Refresh";
 import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
-import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -558,6 +558,7 @@ const PrimeTrainingPage = (props: any) => {
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
+          disabled={!areAllMandatoryCoursesCompleted(training)}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
           <span>
@@ -668,6 +669,27 @@ const PrimeTrainingPage = (props: any) => {
       : submissionUrl || enrollment.url
         ? true
         : false;
+  };
+
+  // Use case : To unlock first module before enrollment in ordered trainings
+  const getFirstCourseId = () => {
+    if (loType === COURSE) {
+      return training.id;
+    }
+    if (sections) {
+      // For LP Sections
+      const firstSubLOIdx = sections[0].loIds[0];
+      const firstSubLO = training.subLOs.find(subLO => subLO.id === firstSubLOIdx);
+
+      if (firstSubLO?.loType === LEARNING_PROGRAM) {
+        return firstSubLO?.subLOs?.[0].id || "";
+      }
+
+      return firstSubLO?.id || "";
+    }
+
+    // For Certifications
+    return training.subLOs ? training.subLOs[0].id : "";
   };
 
   const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
@@ -999,6 +1021,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  isRootLOEnrolled={isEnrolled}
                   showNotes={isEnrolled}
                   notes={notes}
                   updateNote={updateNote}
@@ -1014,6 +1037,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  firstCourseId={getFirstCourseId()}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1023,6 +1047,7 @@ const PrimeTrainingPage = (props: any) => {
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
+                  isRootLOEnrolled={isEnrolled}
                   parentLoName={loName}
                   parentLO={training}
                   isPartOfCertification={true}
@@ -1044,6 +1069,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  firstCourseId={getFirstCourseId()}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1087,6 +1113,7 @@ const PrimeTrainingPage = (props: any) => {
                           isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                           updateFileSubmissionUrl={updateFileSubmissionUrl}
                           isParentLOEnrolled={isEnrolled}
+                          isRootLOEnrolled={isEnrolled}
                           parentLO={training}
                           parentLoName={loName}
                           setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
@@ -1107,6 +1134,7 @@ const PrimeTrainingPage = (props: any) => {
                           isRootLoCompleted={isRootLoCompleted}
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
+                          firstCourseId={getFirstCourseId()}
                         />
                       </section>
                     );

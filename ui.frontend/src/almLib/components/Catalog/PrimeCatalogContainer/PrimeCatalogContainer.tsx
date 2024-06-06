@@ -371,6 +371,7 @@ const PrimeCatalogContainer = (props: any) => {
                     data-automationid="trainingsTileView"
                     title={gridButtonTitle}
                     aria-label={gridButtonTitle}
+                    aria-pressed={view === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>
@@ -382,6 +383,7 @@ const PrimeCatalogContainer = (props: any) => {
                     data-automationid="trainingsListView"
                     title={listButtonTitle}
                     aria-label={listButtonTitle}
+                    aria-pressed={view === LIST_VIEW}
                   >
                     <ViewList />
                   </button>

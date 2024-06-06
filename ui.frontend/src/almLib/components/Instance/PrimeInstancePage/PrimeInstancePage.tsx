@@ -68,6 +68,7 @@ import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useTrainingPage } from "../../../hooks";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -121,7 +122,7 @@ const PrimeInstancePage = () => {
     selectInstanceHandler,
     getSummary,
   } = useInstancePage(trainingId);
-  // const { updateBookMark } = useTrainingPage(trainingId);
+  const { waitlistPosition } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
   const showNoActiveInstanceDialog =
     training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
@@ -220,20 +221,21 @@ const PrimeInstancePage = () => {
     return b.enrollment.progressPercent - a.enrollment.progressPercent;
   };
 
-  const sortingInstanceList = (listArray: any[]) => {
-    let instanceList = [];
-    instanceList = listArray.filter((item: any) => {
-      if (item.enrollment) {
+  const getInstances = (arr: any, enrolled: boolean) => {
+    return arr.filter((item: any) => {
+      const value = enrolled ? item.enrollment : !item.enrollment;
+      if (value) {
         return item;
       }
     });
+  };
+
+  const sortingInstanceList = (listArray: any[]) => {
+    let instanceList = getInstances(listArray, true);
     instanceList.sort(comparatorByProgressPercent);
-    for (let i = 0; i < listArray.length; i++) {
-      if (!listArray[i].enrollment) {
-        instanceList.push(listArray[i]);
-      }
-    }
-    setList(instanceList);
+    let unenrolledInstanceList = getInstances(listArray, false);
+    unenrolledInstanceList = sortList(unenrolledInstanceList, COMPLETION_DATE, false) as any;
+    setList(instanceList.concat(unenrolledInstanceList));
   };
 
   const applySort = (sortParam: string) => {
@@ -276,13 +278,13 @@ const PrimeInstancePage = () => {
           }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
-              <a
+              <button
                 className={styles.breadcrumbLink}
                 onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
               >
                 {loName}
-              </a>
+              </button>
               {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
@@ -549,6 +551,7 @@ const PrimeInstancePage = () => {
                                 extension={loInstanceExtension}
                                 instanceId={item.id}
                                 hasCrVcModule={hasCrVcModule}
+                                waitlistPosition={waitlistPosition}
                               />
                             ))}
                           </div>
@@ -610,6 +613,7 @@ const PrimeInstancePage = () => {
                             extension={loInstanceExtension}
                             instanceId={item.id}
                             hasCrVcModule={hasCrVcModule}
+                            waitlistPosition={waitlistPosition}
                           />
                         ) : (
                           <PrimeInstanceCard

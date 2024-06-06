@@ -360,7 +360,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.announcedGroups) {
+    if (catalogAttributes?.announcedGroups === "true") {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,

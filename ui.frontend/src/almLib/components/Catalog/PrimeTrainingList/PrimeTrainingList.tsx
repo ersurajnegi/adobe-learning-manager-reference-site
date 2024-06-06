@@ -448,7 +448,9 @@ const PrimeTrainingList: React.FC<{
       </a>
     );
   }, [exploreClickHandler, handleNavigation, name, type]);
-  const publishedDateLabel = formatMessage({ id: publishedDate.translationKey });
+  const publishedDateLabel = publishedDate.translationKey
+    ? formatMessage({ id: publishedDate.translationKey })
+    : "";
   return (
     <>
       <li className={styles.listItem}>

@@ -364,6 +364,7 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+          headers: { "x-acap-future-response-version": "true" },
         })
       );
     } else {

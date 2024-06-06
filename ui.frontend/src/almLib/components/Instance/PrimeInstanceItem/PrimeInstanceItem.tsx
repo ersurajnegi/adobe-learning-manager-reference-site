@@ -128,7 +128,7 @@ const PrimeInstanceItem = (props: any) => {
   );
 
   const otherInstructorNames = () => {
-    const names = instructorsName.join(", ");
+    const names = instructorsName.slice(1).join(", ");
     return names;
   };
 

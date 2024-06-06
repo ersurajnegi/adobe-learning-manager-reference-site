@@ -88,7 +88,7 @@ const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<strin
   return splitStringIntoArray(returnValue);
 };
 
-const isAttributeEnabled = (attribute: string) => {
+export const isAttributeEnabled = (attribute: string) => {
   return attribute === "true";
 };
 

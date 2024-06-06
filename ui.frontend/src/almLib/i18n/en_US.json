@@ -429,6 +429,7 @@
   "alm.flexlp.error.enroll.successCourses": "You are enrolled/already enrolled into following |||COURSE|||:",
   "alm.flexlp.error.retry.enroll": "Please enroll again with available |||INSTANCE|||.",
   "alm.flexlp.error.enroll": "The |||INSTANCE||| you selected from the following |||COURSE||| are not available and need to be enrolled again:",
+  "alm.flexlp.error.player.select.instance": "Please select ||INSTANCE|| for ||COURSE|| {{name}} to proceed.",
   "alm.text.boards": "BOARDS",
   "alm.text.myBoards": "My Boards",
   "alm.text.allBoards": "All Boards",

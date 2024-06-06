@@ -129,6 +129,7 @@ import {
 import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
+  GetTranslationReplaced,
   GetTranslationsReplaced,
   getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
@@ -1257,23 +1258,41 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     if (isFlexLPOrContainsFlexLP) {
       const sectionSubLOs = getSectionLOsOrder(training);
-      let launchSubLO;
-      for (const section of sectionSubLOs) {
-        launchSubLO = findSubLoToLaunchForFlexLp(section);
-        if (launchSubLO) {
-          break;
+      let subLoToLaunch;
+
+      if (training.isSubLoOrderEnforced && action === START) {
+        // Launch the first course if subLoOrder is enforced after enrollment, if instance not selected throw error
+        const firstSubLO = sectionSubLOs[0][0];
+        subLoToLaunch = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0]; // For LP, we take the first course of the first section
+      } else {
+        let launchSubLO;
+        for (const section of sectionSubLOs) {
+          launchSubLO = findSubLoToLaunchForFlexLp(section);
+          if (launchSubLO) {
+            break;
+          }
         }
+        subLoToLaunch = launchSubLO
+          ? getFirstSubLoOfParentLo(launchSubLO)
+          : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       }
-      const subLoToLaunch = launchSubLO
-        ? getFirstSubLoOfParentLo(launchSubLO)
-        : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       const trainingId = subLoToLaunch && subLoToLaunch.id;
+      const trainingName = subLoToLaunch?.localizedMetadata[0].name || "";
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance.id) ||
+        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance?.id) ||
         selectedInstanceDetails?.instanceId;
+
+      if (!trainingInstanceId) {
+        almAlert(
+          true,
+          GetTranslationReplaced("alm.flexlp.error.player.select.instance", trainingName, true),
+          AlertType.error
+        );
+        return;
+      }
 
       launchPlayerHandler({
         id: trainingId,

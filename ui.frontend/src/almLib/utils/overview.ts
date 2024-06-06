@@ -16,6 +16,7 @@ import {
   WAITING,
 } from "./constants";
 import { getALMObject, updateURLParams } from "./global";
+import { isTrainingCompleted } from "./lo-utils";
 
 export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
   return (
@@ -146,26 +147,31 @@ const checkIsTrainingLockedInsideSections = (
       return false;
     }
 
-    // For Lo Index > 0, Look at the Previous LO and check if it passed
-    const previousLoId = section.loIds[loIndex - 1];
-    const previousLo = parentSubLOs?.find(item => item.id === previousLoId);
+    // For Lo Index > 0, Look at the Previous LOs and check if all are passed
+    const previousLoIds = section.loIds.slice(0, loIndex);
+    const previousLOs = parentSubLOs.filter(lo => previousLoIds.includes(lo.id));
 
     // When the LP is immediately enrolled, in Redux we don't have enrollment info in subLOs
-    return !isCurrentOrPreviousTrainingCompleted(trainingEnrollment, previousLo!);
+    return !isCurrentOrPreviousTrainingsCompleted(trainingEnrollment, previousLOs);
   }
 
   // For Section Index > 0
-  // Checking last mandatory training section, if not found, then checking previous section
-  const previousSection =
-    getPreviousRequiredSection(sections, loSectionIndex) || sections[loSectionIndex - 1];
-  const previousSectionMandatoryLOsNotCompleted =
-    previousSection.mandatory &&
-    !areMandatoryLOsCompletedInsideSection(previousSection, parentSubLOs);
+  // Checking last mandatory training sections, if not found, then checking previous section
+  const mandatorySections = getPreviousRequiredSections(sections, loSectionIndex);
+
+  const previousSectionMandatoryLOsNotCompleted = mandatorySections.some(previousSection => {
+    return (
+      previousSection.mandatory &&
+      !areMandatoryLOsCompletedInsideSection(previousSection, parentSubLOs)
+    );
+  });
 
   // If mandatory trainings of previous section are completed, then don't lock
   if (previousSectionMandatoryLOsNotCompleted) {
     return true;
   }
+
+  const previousSection = mandatorySections[0] || sections[loSectionIndex - 1];
 
   // For Section Index > 0 and LO Index === 0
   if (loIndex === 0) {
@@ -206,22 +212,19 @@ const checkIsTrainingLockedForSubLOs = (
   }
 
   // For subLoIndex > 0
-  const previousLo = parentSubLOs[subLoIndex - 1];
-  return !isCurrentOrPreviousTrainingCompleted(training.enrollment, previousLo);
+  const previousLos = parentSubLOs.slice(0, subLoIndex);
+  return !isCurrentOrPreviousTrainingsCompleted(training.enrollment, previousLos);
 };
 
-const isCurrentOrPreviousTrainingCompleted = (
+const isCurrentOrPreviousTrainingsCompleted = (
   currLOEnrollment: PrimeLearningObjectInstanceEnrollment,
-  previousLo: PrimeLearningObject
+  previousLos: PrimeLearningObject[]
 ) => {
   // If Current LO or previous LO is passed don't lock it
-  if (
-    currLOEnrollment?.progressPercent === 100 ||
-    (previousLo.enrollment && previousLo.enrollment.progressPercent === 100)
-  ) {
+  if (isTrainingCompleted(currLOEnrollment)) {
     return true;
   }
-  return false;
+  return previousLos.every(lo => lo.enrollment && isTrainingCompleted(lo.enrollment));
 };
 
 const areMandatoryLOsCompletedInsideSection = (
@@ -237,11 +240,14 @@ const areMandatoryLOsCompletedInsideSection = (
   return completedLOs >= mandatoryLOCount;
 };
 
-const getPreviousRequiredSection = (sections: PrimeSections[], currentSectionIdx: number) => {
+const getPreviousRequiredSections = (sections: PrimeSections[], currentSectionIdx: number) => {
+  let mandatorySections = [];
+
+  // Need reverse order here, to check immediate previous mandatory sections
   for (let i = currentSectionIdx - 1; i >= 0; i--) {
     if (sections[i].mandatory) {
-      return sections[i];
+      mandatorySections.push(sections[i]);
     }
   }
-  return null;
+  return mandatorySections;
 };

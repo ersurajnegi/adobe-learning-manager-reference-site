@@ -401,6 +401,7 @@ const PrimeInstancePage = () => {
                     onClick={viewListHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.listView", true)}
+                    aria-pressed={viewType === LIST_VIEW}
                   >
                     <ViewList />
                   </button>
@@ -409,6 +410,7 @@ const PrimeInstancePage = () => {
                     onClick={viewTileHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.gridView", true)}
+                    aria-pressed={viewType === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>

@@ -327,7 +327,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           } catch (e) {
             almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
           }
-        }
+        },
+        setEnrollViaModuleClick([]) // setting empty
       );
     }
   }, [enrollViaModuleClick, user]);

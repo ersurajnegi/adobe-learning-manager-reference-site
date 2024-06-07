@@ -187,7 +187,7 @@ export const useTrainingPage = (
           errorCode: error.status,
         });
         almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
-        getALMObject().navigateToHomePage();
+        getALMObject().navigateToHomePage(3000);
       }
     };
     if (!shouldSkipLOCalls) {

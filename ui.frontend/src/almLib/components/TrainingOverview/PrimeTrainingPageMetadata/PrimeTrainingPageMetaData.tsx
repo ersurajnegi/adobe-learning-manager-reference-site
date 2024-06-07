@@ -154,9 +154,12 @@ import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
+  getAllCoreContentModulesOfTraining,
+  getAllCoursesOfTraining,
   getAllJobAidsInTraining,
-  getInstanceDetails,
+  getAllPreviewableModules,
   getInstanceIdToLaunch,
+  getModuleIdToLaunch,
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
@@ -418,9 +421,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseInstanceNotSelected =
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const courseInstanceInsideFlexLPSelected = training.subLOs?.some(lo => {
-    return lo.enrollment?.loInstance !== undefined;
-  });
+  const courseInstanceInsideFlexLPSelected = useMemo(() => {
+    const allCoursesOfFlexLP = getAllCoursesOfTraining(training);
+    return allCoursesOfFlexLP?.some(
+      subLO =>
+        checkIfEntityIsValid(subLO.enrollment) &&
+        checkIfEntityIsValid(subLO?.enrollment?.loInstance)
+    );
+  }, [training.subLOs]);
 
   const action: string = useMemo(() => {
     if (courseInstanceNotSelected) {
@@ -1193,9 +1201,20 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const previewHandler = async () => {
     storeActionInNonLoggedMode(PREVIEW);
-    playerHandler();
+    playerHandlerForPreview();
   };
 
+  const playerHandlerForPreview = () => {
+    const coreContentModules = getAllCoreContentModulesOfTraining(training, trainingInstance);
+    const previewableModules = getAllPreviewableModules(coreContentModules);
+    const previewableModuleToLaunch = previewableModules[0];
+    launchPlayerHandler({
+      id: previewableModuleToLaunch?.learningObject.id,
+      moduleId: previewableModuleToLaunch?.id,
+      trainingInstanceId: previewableModuleToLaunch?.loInstance.id,
+      isResetRequired: resetAttemptForFirstModule,
+    });
+  };
   // MQA Case
   const lastPlayedloResource =
     trainingInstance?.loResources?.find(loResource => {
@@ -1227,9 +1246,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         ? subLoToLaunch?.enrollment?.loInstance.id
         : getInstanceIdToLaunch(subLoToLaunch, trainingInstance.id));
     const loResourceId =
-      subLoToLaunch &&
-      trainingInstanceId &&
-      getInstanceDetails(subLoToLaunch, trainingInstanceId)?.loResources?.[0].id;
+      subLoToLaunch && trainingInstanceId && getModuleIdToLaunch(subLoToLaunch, trainingInstanceId);
     launchPlayerHandler({
       id: trainingId,
       moduleId: loResourceId,
@@ -1240,7 +1257,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const launchPlayerForExistingEnrollment = async () => {
     //If PlayerLoState API returns empty response then launch the first module
-    if (!lastPlayingCourseId || !lastPlayingLoResourceId || !lastPlayingCourseInstanceId) {
+    if (!lastPlayingLoResourceId) {
       launchPlayerForNewEnrollmentOrRevisit();
     } else {
       launchPlayerHandler({
@@ -1268,7 +1285,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         let launchSubLO;
         for (const section of sectionSubLOs) {
           launchSubLO = findSubLoToLaunchForFlexLp(section);
-          if (launchSubLO) {
+          if (launchSubLO && Object.keys(launchSubLO).length !== 0) {
             break;
           }
         }
@@ -1691,7 +1708,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (isLP) {
       training.subLOs.forEach(subLO => {
-        if (subLO.enrollment.hasPassed && subLO.enrollment.progressPercent === 100) {
+        if (subLO.enrollment?.progressPercent === 100) {
           completionCount += 1;
         }
       });

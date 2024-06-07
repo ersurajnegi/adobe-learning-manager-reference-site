@@ -127,8 +127,14 @@ const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
         ?.map(formattedSkill) || [];
 
     // If LP has no skills, then show the first skill
-    if (trainingSkills.length === 0 && training?.skills?.length > 0) {
-      trainingSkills.push(formattedSkill(training.skills[0]));
+    if (trainingSkills.length === 0 && training?.subLOs?.length > 0) {
+      training.subLOs.forEach(subLO => {
+        subLO.skills?.forEach(skill => {
+          if (skill.learningObjectId === subLO.id) {
+            trainingSkills.push(formattedSkill(skill));
+          }
+        });
+      });
     }
 
     return trainingSkills;

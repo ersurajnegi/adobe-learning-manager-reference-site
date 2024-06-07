@@ -31,7 +31,7 @@ const PrimeTrainingRelatedLO: React.FC<{
   };
   const relatedLOName = relatedLO.localizedMetadata[0].name;
   const imageUrl = relatedLO.imageUrl ? relatedLO.imageUrl : GetTileImageFromId(relatedLO.id);
-  const relatedLoSkill = relatedLO.skills[0].skillLevel.skill.name;
+  const relatedLoSkill = relatedLO?.skills?.[0].skillLevel?.skill.name;
   return (
     <div key={relatedLO.id}>
       <div className={styles.borderContainer}>
@@ -57,12 +57,14 @@ const PrimeTrainingRelatedLO: React.FC<{
               {relatedLOName}
             </a>
             <div className={styles.skillsText} data-automationid="skills">
-              <div className={styles.skillsInfo}>
-                {GetTranslation("alm.related.lo.skills", true)}
-                <span className={styles.skillName} data-automationid={relatedLoSkill}>
-                  {relatedLoSkill}
-                </span>
-              </div>
+              {relatedLoSkill && (
+                <div className={styles.skillsInfo}>
+                  {GetTranslation("alm.related.lo.skills", true)}
+                  <span className={styles.skillName} data-automationid={relatedLoSkill}>
+                    {relatedLoSkill}
+                  </span>
+                </div>
+              )}
               <button className={styles.bookMark} onClick={toggle} data-automationid="bookmark">
                 {getBookMarkIcon}
               </button>

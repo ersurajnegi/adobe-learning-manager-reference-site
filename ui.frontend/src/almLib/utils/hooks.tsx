@@ -21,13 +21,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import {
-  ACTIVE,
-  COURSE,
-  ENGLISH_LOCALE,
-  LEARNING_PROGRAM,
-  TRAINING_INSTANCE_ID_STR,
-} from "./constants";
+import { COURSE, ENGLISH_LOCALE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { GetTileColor, GetTileImageFromId } from "./themes";
@@ -35,6 +29,7 @@ import { getPreferredLocalizedMetadata } from "./translationService";
 import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { getActiveInstances } from "./catalog";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -180,6 +175,12 @@ const getEnrollment = (
 };
 
 const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = "") => {
+  // If there is only one active instance, navigate to that instance only
+  const activeInstances = getActiveInstances(training);
+  if (activeInstances.length === 1) {
+    return activeInstances[0];
+  }
+
   const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
@@ -259,16 +260,6 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
     }
   }
   return count === 0 ? false : true;
-};
-
-const getAllActiveInstances = (training: PrimeLearningObject) => {
-  const activeInstances = training.instances.filter(
-    instance =>
-      (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
-      instance.enrollment
-  );
-
-  return activeInstances;
 };
 
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
@@ -476,7 +467,6 @@ export {
   getLoName,
   getLoId,
   hasSingleActiveInstance,
-  getAllActiveInstances,
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,

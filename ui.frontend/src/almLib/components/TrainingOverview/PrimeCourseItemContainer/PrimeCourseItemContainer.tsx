@@ -65,6 +65,7 @@ const PrimeCourseItemContainer: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   isParentFlexLP: boolean;
+  flexLPTraining: boolean;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -108,6 +109,7 @@ const PrimeCourseItemContainer: React.FC<{
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     isParentFlexLP,
+    flexLPTraining,
     notes,
     updateNote,
     deleteNote,
@@ -538,8 +540,10 @@ const PrimeCourseItemContainer: React.FC<{
             trainingInstance={trainingInstance}
             launchPlayerHandler={launchPlayerHandler}
             isParentFlexLP={isParentFlexLP}
+            flexLPTraining={flexLPTraining}
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
+            isRootLOEnrolled={isRootLOEnrolled}
             showMandatoryLabel={showMandatoryLabel}
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}

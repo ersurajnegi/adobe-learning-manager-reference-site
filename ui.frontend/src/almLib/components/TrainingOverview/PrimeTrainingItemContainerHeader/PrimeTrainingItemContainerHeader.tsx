@@ -17,7 +17,6 @@ import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
-  getAllActiveInstances,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToBreadcrumbPath,
@@ -49,6 +48,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isParentFlexLP?: boolean;
+  flexLPTraining?: boolean;
+  isRootLOEnrolled: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   showMandatoryLabel?: boolean;
@@ -68,6 +69,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     trainingInstance,
     launchPlayerHandler,
     isParentFlexLP = false,
+    flexLPTraining = false,
+    isRootLOEnrolled = false,
     isPartOfLP = false,
     isPartOfCertification = false,
     showMandatoryLabel = false,
@@ -147,7 +150,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       !isprerequisiteLO
     ) {
       // Blocking player launch in case of flex lp
-      if (isParentFlexLP) {
+      if (loType !== COURSE || !isRootLOEnrolled || flexLPTraining) {
         return;
       }
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
@@ -156,20 +159,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     } else {
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-      const activeInstances = getAllActiveInstances(training);
-
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
       const currentLoDetails = training.id + "::" + name;
 
       pushToBreadcrumbPath(parentDetails, currentLoDetails);
-
-      if (activeInstances.length === 1) {
-        // If there is only one active instance, navigate to that instance only
-        getALMObject().navigateToTrainingOverviewPage(training.id, activeInstances[0].id);
-        return;
-      }
 
       if (
         (!primaryEnrollment ||

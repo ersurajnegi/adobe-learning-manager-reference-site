@@ -417,16 +417,13 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
   return Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId];
 };
 
-const checkIfEntityIsValid = (Item: any) => {
-  return Item && !Item.id.includes("-1");
+const checkIfEntityIsValid = (item: any) => {
+  return item && !item.id.includes("-1");
 };
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
   const enrollment = subLo.enrollment;
   return (
-    enrollment &&
-    checkIfEntityIsValid(enrollment) &&
-    enrollment.loInstance &&
-    checkIfEntityIsValid(enrollment.loInstance)
+    enrollment && checkIfEntityIsValid(enrollment) && checkIfEntityIsValid(enrollment.loInstance)
   );
 };
 

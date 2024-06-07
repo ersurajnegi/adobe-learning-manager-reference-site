@@ -437,7 +437,7 @@ export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanc
 }
 
 export function getAllPreviewableModules(coreContentModules: PrimeLearningObjectResource[]) {
-  return coreContentModules.filter(
+  return coreContentModules?.filter(
     coreContentModule => coreContentModule?.previewEnabled && coreContentModule?.resources?.length
   );
 }
@@ -455,7 +455,9 @@ export function getAllCoreContentModulesOfTraining(
   }
   const allCourses = getAllCoursesOfTraining(training);
   allCourses.forEach(course => {
-    coreContentModules = coreContentModules.concat(getContentModules(course?.instances[0]));
+    if (coreContentModules) {
+      coreContentModules = coreContentModules.concat(getContentModules(course?.instances[0]));
+    }
   });
   return coreContentModules;
 }

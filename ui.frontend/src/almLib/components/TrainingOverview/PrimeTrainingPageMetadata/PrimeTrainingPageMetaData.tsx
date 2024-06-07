@@ -425,11 +425,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseInstanceInsideFlexLPSelected = useMemo(() => {
     const allCoursesOfFlexLP = getAllCoursesOfTraining(training);
     return allCoursesOfFlexLP?.some(
-      subLO =>
-        checkIfEntityIsValid(subLO.enrollment) &&
-        checkIfEntityIsValid(subLO?.enrollment?.loInstance)
+      course =>
+        checkIfEntityIsValid(course.enrollment) &&
+        checkIfEntityIsValid(course.enrollment?.loInstance)
     );
-  }, [training.subLOs]);
+  }, [training?.subLOs]);
 
   const action: string = useMemo(() => {
     if (courseInstanceNotSelected) {
@@ -1248,6 +1248,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         : getInstanceIdToLaunch(subLoToLaunch, trainingInstance.id));
     const loResourceId =
       subLoToLaunch && trainingInstanceId && getModuleIdToLaunch(subLoToLaunch, trainingInstanceId);
+    if (!loResourceId) {
+      // If loResourceId is not present don't launch the player
+      return;
+    }
     launchPlayerHandler({
       id: trainingId,
       moduleId: loResourceId,

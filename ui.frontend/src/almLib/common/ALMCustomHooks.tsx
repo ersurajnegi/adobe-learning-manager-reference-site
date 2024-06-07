@@ -414,9 +414,11 @@ class ALMCustomHooks implements ICustomHooks {
     const catalog = (catalogPromise as any).map((item: any) => {
       return { id: item.id, name: item.name };
     });
-    const userSkills = userSkillsPromise
+    let userSkills = userSkillsPromise
       ? JsonApiParse(userSkillsPromise).userSkillList.map((item: any) => item.skill.name)
       : null;
+
+    userSkills = [...new Set(userSkills)];
 
     const announcedGroups = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({

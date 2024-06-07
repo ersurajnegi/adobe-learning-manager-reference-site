@@ -455,7 +455,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return CONTINUE;
       } else if (trainingProgressPercent === 0) {
         return START;
-      } else if (trainingProgressPercent === 100) {
+      } else if (trainingProgressPercent === 100 || enrollment.state === COMPLETED) {
         return REVISIT;
       }
       return CONTINUE;

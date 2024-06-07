@@ -309,7 +309,10 @@ export function shouldShowContinueButton(
   } else {
     const allCourses = getAllCoursesOfTraining(training);
     // For all the courses call getCourseHasStartedResource to check if any module is launched
-    return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
+    return (
+      allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&
+      training?.enrollment.state !== COMPLETED
+    );
   }
 }
 

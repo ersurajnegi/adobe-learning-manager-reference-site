@@ -151,7 +151,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         return;
       }
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
-        launchPlayerHandler({ id: training.id });
+        launchPlayerHandler({ id: training.id, trainingInstanceId: trainingInstance.id });
       }
     } else {
       event.target?.classList.add(styles.disabled);
@@ -188,7 +188,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const previewHandler = async () => {
     storeActionInNonLoggedMode(PREVIEW);
-    launchPlayerHandler({ id: training.id });
+    launchPlayerHandler({ id: training.id, trainingInstanceId: trainingInstance.id });
   };
 
   let statusText = "";

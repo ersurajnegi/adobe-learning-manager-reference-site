@@ -1544,7 +1544,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const canUnenroll =
     (enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-    isPendingApproval;
+    (isPendingApproval && training.unenrollmentAllowed);
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
   const showUnenrollmentDeadlineData =

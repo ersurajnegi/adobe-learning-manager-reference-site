@@ -330,7 +330,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       );
     }
-  }, [enrollViaModuleClick]);
+  }, [enrollViaModuleClick, user]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);

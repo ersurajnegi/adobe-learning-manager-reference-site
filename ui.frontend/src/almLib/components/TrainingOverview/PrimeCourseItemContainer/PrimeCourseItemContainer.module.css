@@ -97,7 +97,6 @@ governing permissions and limitations under the License.
 .picker > div > button > span {
   color: var(--prime-color-neutral-1) !important;
   font-style: normal !important;
-  border-right: 1px solid var(--prime-color-neutral-3);
 }
 
 .trainingDisabled {

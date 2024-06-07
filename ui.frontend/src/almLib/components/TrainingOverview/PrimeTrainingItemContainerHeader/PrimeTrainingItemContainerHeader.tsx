@@ -146,6 +146,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       event.target?.id !== "complete-prerequisite" &&
       !isprerequisiteLO
     ) {
+      // Blocking player launch in case of flex lp
+      if (isParentFlexLP) {
+        return;
+      }
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
         launchPlayerHandler({ id: training.id });
       }

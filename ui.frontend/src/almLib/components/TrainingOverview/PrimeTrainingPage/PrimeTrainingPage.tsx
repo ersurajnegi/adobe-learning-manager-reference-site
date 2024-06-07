@@ -44,7 +44,6 @@ import {
   getTokenForNativeExtensions,
 } from "../../../utils/global";
 import {
-  getAllActiveInstances,
   getCoursesInsideFlexLP,
   getEnrolledInstancesCount,
   getEnrollment,
@@ -264,7 +263,6 @@ const PrimeTrainingPage = (props: any) => {
     if (training) {
       const enrollmentCount = getEnrolledInstancesCount(training);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-      const activeInstances = getAllActiveInstances(training);
 
       //Auto Instance scenario
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
@@ -278,7 +276,6 @@ const PrimeTrainingPage = (props: any) => {
       // Enrollments not coming under LP's instances, fix later
       // If only one instance is active, navigate to overview page of that instance
       if (
-        activeInstances.length !== 1 &&
         !urlContainsInstanceId &&
         ((loType !== CERTIFICATION && !redirectToTrainingPage) ||
           (loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment) ||
@@ -1004,6 +1001,7 @@ const PrimeTrainingPage = (props: any) => {
                       isprerequisiteLO={true}
                       isPreviewEnabled={isPreviewEnabled}
                       isParentLOEnrolled={isEnrolled}
+                      isRootLOEnrolled={isEnrolled}
                       parentLoName={loName}
                       key={name}
                       parentHasEnforcedPrerequisites={hasEnforcedPrerequisites}
@@ -1059,6 +1057,7 @@ const PrimeTrainingPage = (props: any) => {
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   setSelectedInstanceInfo={setSelectedInstanceInfo}
                   isFlexible={false}
+                  flexLPTraining={isFlexLPOrContainsFlexLP}
                   notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
@@ -1124,6 +1123,7 @@ const PrimeTrainingPage = (props: any) => {
                           timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                           setSelectedInstanceInfo={setSelectedInstanceInfo}
                           isFlexible={isFlexible}
+                          flexLPTraining={isFlexLPOrContainsFlexLP}
                           courseInstanceMapping={courseInstanceMapping}
                           notes={notes}
                           updateNote={updateNote}

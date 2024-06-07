@@ -27,6 +27,7 @@ import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeLPItemContainer.module.css";
 import { COURSE } from "../../../utils/constants";
+import { checkIsTrainingLocked } from "../../../utils/overview";
 const PrimeLPItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -36,6 +37,7 @@ const PrimeLPItemContainer: React.FC<{
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled: boolean;
+  flexLPTraining: boolean;
   updateFileSubmissionUrl: Function;
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
@@ -75,6 +77,7 @@ const PrimeLPItemContainer: React.FC<{
     showMandatoryLabel = false,
     isPreviewEnabled = false,
     isFlexLPValidationEnabled = false,
+    flexLPTraining = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled,
     isRootLOEnrolled,
@@ -192,6 +195,9 @@ const PrimeLPItemContainer: React.FC<{
               // If instance is already selected, then not showing under unselected tab in flex lp
               return ``;
             }
+
+            const isLocked = isTrainingLocked || checkIsTrainingLocked(training, subLo);
+
             return (
               <div key={subLo.id} className={styles.lpListItemContainer}>
                 <PrimeCourseItemContainer
@@ -208,6 +214,7 @@ const PrimeLPItemContainer: React.FC<{
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                   setSelectedInstanceInfo={setSelectedInstanceInfo}
                   isParentFlexLP={trainingInstance.isFlexible}
+                  flexLPTraining={flexLPTraining}
                   notes={notes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
@@ -215,13 +222,15 @@ const PrimeLPItemContainer: React.FC<{
                   sendNotesOnMail={sendNotesOnMail}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
-                  parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+                  parentHasSubLoOrderEnforced={
+                    parentHasSubLoOrderEnforced || training.isSubLoOrderEnforced
+                  }
                   showUnselectedLOs={showUnselectedLOs}
                   courseInstanceMapping={courseInstanceMapping}
                   showMandatoryLabel={
                     section.mandatory && section.mandatoryLOCount === section.loIds?.length
                   }
-                  isTrainingLocked={isTrainingLocked}
+                  isTrainingLocked={isLocked}
                   updatePlayerLoState={updatePlayerLoState}
                   childLpId={training.id}
                   isRootLoCompleted={isRootLoCompleted}
@@ -247,6 +256,9 @@ const PrimeLPItemContainer: React.FC<{
         richTextOverview={richTextOverview}
         launchPlayerHandler={launchPlayerHandler}
         isPartOfLP={isPartOfLP}
+        isParentFlexLP={trainingInstance.isFlexible} // If immediate parent is flex LP
+        flexLPTraining={flexLPTraining} // If root training is flex lp or contains flex lp
+        isRootLOEnrolled={isRootLOEnrolled}
         showMandatoryLabel={showMandatoryLabel}
         isPreviewEnabled={isPreviewEnabled}
         isParentLOEnrolled={isParentLOEnrolled}

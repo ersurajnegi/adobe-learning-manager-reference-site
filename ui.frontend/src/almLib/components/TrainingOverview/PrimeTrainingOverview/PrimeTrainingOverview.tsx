@@ -39,6 +39,7 @@ const PrimeTrainingOverview: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   isFlexible: boolean;
+  flexLPTraining: boolean;
   courseInstanceMapping: any;
   notes: PrimeNote[];
   updateNote: (
@@ -82,6 +83,7 @@ const PrimeTrainingOverview: React.FC<{
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     isFlexible: isParentFlexLP,
+    flexLPTraining = false,
     courseInstanceMapping,
     notes,
     updateNote,
@@ -140,6 +142,7 @@ const PrimeTrainingOverview: React.FC<{
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 setSelectedInstanceInfo={setSelectedInstanceInfo}
                 isParentFlexLP={isParentFlexLP}
+                flexLPTraining={flexLPTraining}
                 notes={notes}
                 updateNote={updateNote}
                 deleteNote={deleteNote}
@@ -169,6 +172,7 @@ const PrimeTrainingOverview: React.FC<{
               training={training}
               launchPlayerHandler={launchPlayerHandler}
               isPartOfLP={isPartOfLP}
+              flexLPTraining={flexLPTraining}
               showMandatoryLabel={showMandatoryLabel}
               isPreviewEnabled={isPreviewEnabled}
               isFlexLPValidationEnabled={isFlexLPValidationEnabled}

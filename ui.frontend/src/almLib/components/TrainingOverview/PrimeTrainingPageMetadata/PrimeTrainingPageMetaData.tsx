@@ -1713,7 +1713,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (isLP) {
       training.subLOs.forEach(subLO => {
-        if (subLO.enrollment?.progressPercent === 100) {
+        if (subLO.enrollment?.state === COMPLETED) {
           completionCount += 1;
         }
       });

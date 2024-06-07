@@ -120,6 +120,7 @@ import {
   getCourseInstanceMapping,
   checkIfEntityIsValid,
   getConflictingSessions,
+  isValidSubLoForFlexLpToLaunch,
 } from "../../../utils/hooks";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -1283,7 +1284,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance?.id) ||
+        (subLoToLaunch &&
+          isValidSubLoForFlexLpToLaunch(subLoToLaunch) &&
+          subLoToLaunch.enrollment.loInstance.id) ||
         selectedInstanceDetails?.instanceId;
 
       if (!trainingInstanceId) {

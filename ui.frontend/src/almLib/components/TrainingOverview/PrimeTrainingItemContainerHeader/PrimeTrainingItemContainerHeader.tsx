@@ -17,7 +17,7 @@ import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
-  getActiveInstances,
+  getAllActiveInstances,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   pushToBreadcrumbPath,
@@ -146,13 +146,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       event.target?.id !== "complete-prerequisite" &&
       !isprerequisiteLO
     ) {
+      // Blocking player launch in case of flex lp
+      if (isParentFlexLP) {
+        return;
+      }
       if (primaryEnrollment && launchPlayerHandler !== undefined) {
-        launchPlayerHandler({ id: training.id });
+        launchPlayerHandler({ id: training.id, trainingInstanceId: trainingInstance.id });
       }
     } else {
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-      const activeInstances = getActiveInstances(training);
+      const activeInstances = getAllActiveInstances(training);
 
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
@@ -184,7 +188,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   const previewHandler = async () => {
     storeActionInNonLoggedMode(PREVIEW);
-    launchPlayerHandler({ id: training.id });
+    launchPlayerHandler({ id: training.id, trainingInstanceId: trainingInstance.id });
   };
 
   let statusText = "";
@@ -331,6 +335,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
           id={"navigate-to-training"}
+          tabIndex={-1}
         ></button>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}

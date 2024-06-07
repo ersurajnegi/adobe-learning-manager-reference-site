@@ -401,6 +401,7 @@ const PrimeInstancePage = () => {
                     onClick={viewListHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.listView", true)}
+                    aria-pressed={viewType === LIST_VIEW}
                   >
                     <ViewList />
                   </button>
@@ -409,6 +410,7 @@ const PrimeInstancePage = () => {
                     onClick={viewTileHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.gridView", true)}
+                    aria-pressed={viewType === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>
@@ -722,7 +724,8 @@ const getInstanceLocationAndInstructorsName = (
       location.add(resource.room.roomName);
     } else if (resource.roomLocation) {
       location.add(resource.roomLocation);
-    } else if (resource.location) {
+    } else if (resource.contentType !== VIRTUAL_CLASSROOM && resource.location) {
+      // For VIRTUAL_CLASSROOM, location contains url always which must not be shown in instances page
       location.add(resource.location);
     }
 

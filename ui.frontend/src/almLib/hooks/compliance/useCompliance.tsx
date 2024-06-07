@@ -27,6 +27,9 @@ import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from "../../utils/widgets/common";
 import { splitStringIntoArray } from "../../utils/catalog";
+import { GetTranslation } from "../../utils/translationService";
+import { AlertType } from "../../common/Alert/AlertDialog";
+import { useAlert } from "../../common/Alert/useAlert";
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: "COMPLIANCE",
@@ -99,6 +102,7 @@ export const useCompliance = (
   isComplianceLabelEnabled: boolean,
   complianceLabelDefaultValueId = ""
 ) => {
+  const [almAlert] = useAlert();
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
   const [isEnrollmentsOverLimit, setIsEnrollmentsOverLimit] = useState("");
@@ -156,7 +160,8 @@ export const useCompliance = (
     if (
       learningObjectInstanceEnrollmentList.length === 0 &&
       !isLoading[type] &&
-      enrollmentIds.length === count
+      count &&
+      count === enrollmentIds.length
     ) {
       try {
         fetchBatchEnrollments(type);
@@ -166,21 +171,35 @@ export const useCompliance = (
     }
   };
 
-  async function loadComplianceLoDetails() {
-    try {
-      await Promise.all([
-        fetchBatchEnrollmentsHelper(complianceData.OVERDUE, OVERDUE),
-        fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING),
-        fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK),
-        fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES),
-      ]);
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
   // Getting first 10 enrollments for each category
-  loadComplianceLoDetails();
+  useEffect(() => {
+    const loadComplianceLoDetails = async () => {
+      try {
+        await Promise.all([
+          fetchBatchEnrollmentsHelper(complianceData.OVERDUE, OVERDUE),
+          fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING),
+          fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK),
+        ]);
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    };
+
+    loadComplianceLoDetails();
+  }, [complianceData]);
+
+  // Getting first 10 enrollments for all deadlines
+  useEffect(() => {
+    const loadAllEnrollments = async () => {
+      try {
+        await fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES);
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    };
+
+    loadAllEnrollments();
+  }, [allEnrollmentsData]);
 
   // Accumulate enrollments from all three categories to allEnrollmentsData
   useEffect(() => {
@@ -326,7 +345,6 @@ export const useCompliance = (
     selectedComplianceValueId.current = key;
     setCPrimeComplianceDataBySelectedLabel();
     reloadDonutForNewCategory.current = true;
-    await loadComplianceLoDetails();
   }
 
   function setCPrimeComplianceDataBySelectedLabel() {

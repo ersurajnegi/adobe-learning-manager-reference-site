@@ -330,10 +330,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           } catch (e) {
             almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
           }
-        }
+        },
+        setEnrollViaModuleClick([]) // setting empty
       );
     }
-  }, [enrollViaModuleClick]);
+  }, [enrollViaModuleClick, user]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);

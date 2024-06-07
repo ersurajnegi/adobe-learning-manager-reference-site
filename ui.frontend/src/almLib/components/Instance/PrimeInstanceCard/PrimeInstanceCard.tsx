@@ -231,7 +231,7 @@ const PrimeInstanceCard = (props: any) => {
                           }}
                           tabIndex={0}
                         >
-                          {GetTranslation("alm.instance.view", false)}
+                          {GetTranslation("alm.instance.select", false)}
                         </span>
                       </div>
                     </div>
@@ -248,7 +248,7 @@ const PrimeInstanceCard = (props: any) => {
                       }}
                       tabIndex={0}
                     >
-                      {GetTranslation("alm.instance.view", true)}
+                      {GetTranslation("alm.instance.select", true)}
                     </span>
                   </div>
                 )}

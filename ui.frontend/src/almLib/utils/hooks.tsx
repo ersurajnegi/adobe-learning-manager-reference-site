@@ -267,7 +267,7 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   return count === 0 ? false : true;
 };
 
-const getActiveInstances = (training: PrimeLearningObject) => {
+const getAllActiveInstances = (training: PrimeLearningObject) => {
   const activeInstances = training.instances.filter(
     instance =>
       (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
@@ -482,7 +482,7 @@ export {
   getLoName,
   getLoId,
   hasSingleActiveInstance,
-  getActiveInstances,
+  getAllActiveInstances,
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,

@@ -603,6 +603,7 @@ const PrimeModuleItem: React.FC<{
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
         <>
+          {getSeparatorDot()}
           <span data-automationid={`${name}-submission-notAccessible`}>
             {formatMessage({
               id: "alm.overview.document.not.accessible.note",
@@ -1289,6 +1290,10 @@ const getSessionsTemplate = (
           defaultMessage: "Ok",
         })
       );
+      return;
+    }
+
+    if (!resource.location) {
       return;
     }
 

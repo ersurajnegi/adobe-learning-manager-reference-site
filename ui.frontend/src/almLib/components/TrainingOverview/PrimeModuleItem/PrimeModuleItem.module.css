@@ -311,6 +311,7 @@ a.details {
 
 .fileSubmissionContainer {
   text-transform: none;
+  display: flex;
 }
 
 .fileSubmissionContainer:hover {

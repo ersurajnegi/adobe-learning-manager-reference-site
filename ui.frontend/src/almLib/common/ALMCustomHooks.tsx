@@ -53,7 +53,7 @@ import { GetTranslation } from "../utils/translationService";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
-  "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill,instances.loResources.resources.room";
+  "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill";
 const DEFAULT_SEARCH_SNIPPETTYPE =
   "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =

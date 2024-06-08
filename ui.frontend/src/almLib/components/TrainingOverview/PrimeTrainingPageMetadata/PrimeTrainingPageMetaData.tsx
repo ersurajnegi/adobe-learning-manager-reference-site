@@ -95,6 +95,7 @@ import {
   POST_REQUEST,
   DELETE_REQUEST,
   PAPI_ERROR_CODES,
+  EXTERNAL_AUTHOR,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -1437,12 +1438,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     return GetTranslation("alm.text.externalAuthor");
   }, []);
   const checkIfAuthorNamesIncludeExternalAuthor = useMemo(
-    () => training?.authorNames?.includes("External Author"),
+    () => training?.authorNames?.includes(EXTERNAL_AUTHOR),
     [training?.authorNames]
   );
   //If authorDetails has ExternalAuthor as name then course is not external
   const checkIfCourseHasExternalAuthorName = useMemo(
-    () => training?.authorDetails?.some(author => author.authorName === "External Author"),
+    () => training?.authorDetails?.some(author => author.authorName === EXTERNAL_AUTHOR),
     [training?.authorDetails]
   );
   const shouldShowOnlyExternalAuthor = useMemo(

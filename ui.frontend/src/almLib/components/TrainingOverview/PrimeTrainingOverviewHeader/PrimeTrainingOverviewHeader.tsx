@@ -127,7 +127,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, [previousExpiryDate, gracePeriod]);
 
   const shouldDisplayExpiringMessage = useMemo(() => {
-    return isCertificationInNotificationPeriod && enrollment?.state != COMPLETED && enrollment;
+    return (
+      isCertificationInNotificationPeriod &&
+      enrollment &&
+      enrollment?.state != COMPLETED &&
+      !(enrollment?.progressPercent === 100)
+    );
   }, [enrollment?.state, isCertificationInNotificationPeriod]);
 
   const certificationStatusForExternalCertIfExpired = useMemo(

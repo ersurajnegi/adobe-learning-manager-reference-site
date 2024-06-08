@@ -118,6 +118,7 @@ const PrimeCourseOverview: React.FC<{
 
   const contentModuleDuration = getDuration(moduleResources, locale);
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const isTrainingDisabled = isTrainingLocked && !isParentFlexLP;
 
   if (isPartOfParentLO) {
     moduleResources = [...preWorkResources, ...moduleResources];
@@ -235,7 +236,7 @@ const PrimeCourseOverview: React.FC<{
       aria-label={GetTranslation("alm.text.moduleList", true)}
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
-          ${isTrainingLocked && styles.tabsDisabled}`}
+          ${isTrainingDisabled && styles.tabsDisabled}`}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">

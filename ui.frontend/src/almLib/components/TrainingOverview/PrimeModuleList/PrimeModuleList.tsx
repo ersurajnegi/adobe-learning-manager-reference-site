@@ -92,22 +92,26 @@ const PrimeModuleList: React.FC<{
 
     const coreContentResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
     const isFirstModuleOfCoreContent = coreContentResources[0].id === loResource.id;
+    const loResourceType = loResource.loResourceType;
 
     if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
-      // if parent has subLOs enforced and not enrolled, lock the module except first one
-      // Not locking PREWORK and TESTOUT modules of first course
-      if (
-        firstCourseId &&
-        training.id === firstCourseId &&
-        (isFirstModuleOfCoreContent || loResource.loResourceType !== CONTENT)
-      ) {
-        return false;
+      // if parent has subLOs enforced and not enrolled, lock all modules except first course's modules
+
+      if (!firstCourseId || training.id !== firstCourseId) {
+        return true;
       }
-      return true;
+
+      // First course of training
+      if (training.isSubLoOrderEnforced) {
+        // If subLO order is enforced, lock all modules except first one
+        // Not locking PREWORK and TESTOUT modules of first course
+        return loResourceType === CONTENT && !isFirstModuleOfCoreContent;
+      }
+      return false;
     }
 
     // If the module is a prework or testout, it should be unlocked
-    if (loResource.loResourceType !== CONTENT) {
+    if (loResourceType !== CONTENT) {
       return false;
     }
 
@@ -115,7 +119,8 @@ const PrimeModuleList: React.FC<{
       return false;
     }
 
-    const enrollment = getEnrollment(training, trainingInstance);
+    // Flex lp check to handle the case if course is enrolled but not instance is selected
+    const enrollment = isParentFlexLP ? training.enrollment : trainingInstance.enrollment;
     if (!enrollment || !isParentLOEnrolled) {
       if (loResourceIndex === 0) {
         return false;

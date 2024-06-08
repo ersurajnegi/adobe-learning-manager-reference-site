@@ -122,8 +122,14 @@ const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
         ?.map(formattedSkill) || [];
 
     // If LP has no skills, then show the first skill
-    if (trainingSkills.length === 0 && training?.skills?.length > 0) {
-      trainingSkills.push(formattedSkill(training.skills[0]));
+    if (trainingSkills.length === 0 && training?.subLOs?.length > 0) {
+      training.subLOs.forEach(subLO => {
+        subLO.skills?.forEach(skill => {
+          if (skill.learningObjectId === subLO.id) {
+            trainingSkills.push(formattedSkill(skill));
+          }
+        });
+      });
     }
 
     return trainingSkills;
@@ -402,16 +408,13 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
   return Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId];
 };
 
-const checkIfEntityIsValid = (Item: any) => {
-  return Item && !Item.id.includes("-1");
+const checkIfEntityIsValid = (item: any) => {
+  return item && !item.id.includes("-1");
 };
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
   const enrollment = subLo.enrollment;
   return (
-    enrollment &&
-    checkIfEntityIsValid(enrollment) &&
-    enrollment.loInstance &&
-    checkIfEntityIsValid(enrollment.loInstance)
+    enrollment && checkIfEntityIsValid(enrollment) && checkIfEntityIsValid(enrollment.loInstance)
   );
 };
 

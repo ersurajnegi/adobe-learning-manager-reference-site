@@ -1433,28 +1433,62 @@ const PrimeTrainingPageMetaData: React.FC<{
     showAuthorInfo === "true" &&
     training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
+  const externalAuthorString = useMemo(() => {
+    return GetTranslation("alm.text.externalAuthor");
+  }, []);
+  const checkIfAuthorNamesIncludeExternalAuthor = useMemo(
+    () => training?.authorNames?.includes("External Author"),
+    [training?.authorNames]
+  );
+  //If authorDetails has ExternalAuthor as name then course is not external
+  const checkIfCourseHasExternalAuthorName = useMemo(
+    () => training?.authorDetails?.some(author => author.authorName === "External Author"),
+    [training?.authorDetails]
+  );
+  const shouldShowOnlyExternalAuthor = useMemo(
+    () => checkIfAuthorNamesIncludeExternalAuthor && !checkIfCourseHasExternalAuthorName,
+    [checkIfAuthorNamesIncludeExternalAuthor, checkIfCourseHasExternalAuthorName]
+  );
+  const renderAuthorDetails = () => {
+    if (shouldShowOnlyExternalAuthor) {
+      return externalAuthorDetails;
+    }
+    return (
+      <>
+        {training?.authorDetails?.map(
+          author => isAuthorExternal(author) && getAuthorDetails(author, true)
+        )}
+        {training?.authors?.map(author => getAuthorDetails(author, false))}
+        {legacyAuthorNames && showLegacyAuthorDetails}
+      </>
+    );
+  };
+  const getAuthorDetailElement = (dataAutomationId: string, authorName: string) => (
+    <div className={styles.authorHeader} data-automationid="avatar-image">
+      <span
+        className={styles.cpauthorcircle}
+        data-automationid="default-avatar"
+        aria-label={GetTranslation("author.Avatar.text")}
+      >
+        {DEFAULT_USER_SVG()}
+      </span>
+      <span className={styles.externalAuthor} data-automationid={dataAutomationId}>
+        {authorName}
+      </span>
+    </div>
+  );
   const legacyAuthorNames = new Set(training.authorNames);
   training.authorDetails?.forEach(author => {
     legacyAuthorNames.delete(author.authorName);
   });
+  const externalAuthorDetails = useMemo(() => {
+    return getAuthorDetailElement(externalAuthorString, externalAuthorString);
+  }, [shouldShowOnlyExternalAuthor]);
 
   const showLegacyAuthorDetails = useMemo(() => {
-    return Array.from(legacyAuthorNames).map(authorName => {
-      return (
-        <div className={styles.authorHeader} data-automationid="avatar-image">
-          <span
-            className={styles.cpauthorcircle}
-            data-automationid="default-avatar"
-            aria-label={GetTranslation("author.Avatar.text")}
-          >
-            {DEFAULT_USER_SVG()}
-          </span>
-          <span className={styles.externalAuthor} data-automationid={authorName}>
-            {authorName}
-          </span>
-        </div>
-      );
-    });
+    return Array.from(legacyAuthorNames).map(authorName =>
+      getAuthorDetailElement(authorName, authorName)
+    );
   }, [legacyAuthorNames]);
 
   const showEnrollmentDeadline = !enrollment && trainingInstance.enrollmentDeadline;
@@ -2295,15 +2329,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {GetTranslation("alm.text.author(s)")}
             </div>
           </div>
-          {training.authorDetails?.map(author => {
-            if (isAuthorExternal(author)) {
-              return getAuthorDetails(author, true);
-            }
-          })}
-          {training.authors?.map(author => {
-            return getAuthorDetails(author, false);
-          })}
-          {legacyAuthorNames && showLegacyAuthorDetails}
+          {renderAuthorDetails()}
         </div>
       )
     );

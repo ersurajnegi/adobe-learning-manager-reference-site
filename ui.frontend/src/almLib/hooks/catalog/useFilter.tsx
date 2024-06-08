@@ -36,7 +36,7 @@ import { GetTranslation } from "../../utils/translationService";
 
 import store from "../../../store/APIStore";
 
-export const useFilter = () => {
+export const useFilter = (props?: any) => {
   const emptyFilterState = {} as FilterState;
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
@@ -131,26 +131,27 @@ export const useFilter = () => {
   };
 
   useEffect(() => {
-    const getFilters = async () => {
-      try {
-        const filters = await APIServiceInstance.getFilters();
-        setFilterState(filters);
-        setAreFiltersLoading(false);
-        const isMyLearning = queryParams.myLearning === "true";
-        const userSkills = await getUserSkills(isMyLearning);
-        if (userSkills.length > 0) {
-          dispatch(loadUserSkills(userSkills));
+    //props is only sent when useFilter hook is used to resetFilters
+    if (!props || !props.isResetFilters) {
+      const getFilters = async () => {
+        try {
+          const filters = await APIServiceInstance.getFilters();
+          setFilterState(filters);
+          setAreFiltersLoading(false);
+          const isMyLearning = queryParams.myLearning === "true";
+          const userSkills = await getUserSkills(isMyLearning);
+          if (userSkills.length > 0) {
+            dispatch(loadUserSkills(userSkills));
+          }
+        } catch (error) {
+          console.log(error);
         }
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    getFilters();
-    queryParams = getQueryParamsFromUrl(); // get updated query params
-    const updatedFilters = { ...filtersFromState, ...queryParams };
-    dispatch(updateFiltersOnLoad(updatedFilters));
-
+      };
+      getFilters();
+      queryParams = getQueryParamsFromUrl(); // get updated query params
+      const updatedFilters = { ...filtersFromState, ...queryParams };
+      dispatch(updateFiltersOnLoad(updatedFilters));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

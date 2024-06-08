@@ -68,7 +68,7 @@ const PrimeLPItemContainer: React.FC<{
   updatePlayerLoState: Function;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     training,
@@ -100,7 +100,7 @@ const PrimeLPItemContainer: React.FC<{
     updatePlayerLoState,
     isRootLoCompleted,
     setEnrollViaModuleClick,
-    firstCourseId,
+    isPartOfFirstChildTraining,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -235,7 +235,7 @@ const PrimeLPItemContainer: React.FC<{
                   childLpId={training.id}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
-                  firstCourseId={firstCourseId}
+                  isPartOfFirstChildTraining={isPartOfFirstChildTraining}
                 />
               </div>
             );

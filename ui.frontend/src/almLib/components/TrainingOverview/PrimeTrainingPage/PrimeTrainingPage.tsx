@@ -388,6 +388,9 @@ const PrimeTrainingPage = (props: any) => {
 
   const coursesInsideFlexLPCount = allCoursesInsideFlexLP.length;
 
+  // Case - Certificate is approved by manager but proof is not uploaded
+  const certificateApprovedByManager = enrollment?.state === COMPLETED && !enrollment?.url;
+
   const startFileUpload = async () => {
     const inputElement = document.getElementById(inputElementId) as HTMLInputElement;
     const file = inputElement!.files!.item(0)!;
@@ -672,21 +675,15 @@ const PrimeTrainingPage = (props: any) => {
         : false;
   };
 
-  // Use case : To unlock first module before enrollment in ordered trainings
-  const getFirstCourseId = () => {
+  // Use case : To unlock first child subLO before enrollment in ordered trainings
+  const getFirstChildId = () => {
     if (loType === COURSE) {
-      return training.id;
+      // Not valid if root training is course
+      return "";
     }
     if (sections) {
       // For LP Sections
-      const firstSubLOIdx = sections[0].loIds[0];
-      const firstSubLO = training.subLOs.find(subLO => subLO.id === firstSubLOIdx);
-
-      if (firstSubLO?.loType === LEARNING_PROGRAM) {
-        return firstSubLO?.subLOs?.[0].id || "";
-      }
-
-      return firstSubLO?.id || "";
+      return sections[0].loIds[0];
     }
 
     // For Certifications
@@ -928,7 +925,9 @@ const PrimeTrainingPage = (props: any) => {
                         className={styles.externalCertUploadMessage}
                         data-automationId={`${name}-external-certificate-message`}
                       >
-                        {formatMessage({ id: "alm.overview.externalCertInfo" })}
+                        {certificateApprovedByManager
+                          ? formatMessage({ id: "alm.overview.manager.approved.externalCert" })
+                          : formatMessage({ id: "alm.overview.externalCertInfo" })}
                       </span>
                     </div>
                   )}
@@ -953,7 +952,7 @@ const PrimeTrainingPage = (props: any) => {
                       </button>
                     </div>
                   )}
-                  {!isUploading && (
+                  {!isUploading && !certificateApprovedByManager && (
                     <div>
                       <div className={styles.fileSubmissionContainer}>
                         {getCertUploadSection(enrollment.state)}
@@ -1039,7 +1038,6 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
-                  firstCourseId={getFirstCourseId()}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1072,7 +1070,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
-                  firstCourseId={getFirstCourseId()}
+                  firstChildId={getFirstChildId()}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1138,7 +1136,7 @@ const PrimeTrainingPage = (props: any) => {
                           isRootLoCompleted={isRootLoCompleted}
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
-                          firstCourseId={getFirstCourseId()}
+                          firstChildId={getFirstChildId()}
                         />
                       </section>
                     );

@@ -48,7 +48,7 @@ const PrimeModuleList: React.FC<{
   childLpId: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     loResources,
@@ -73,7 +73,7 @@ const PrimeModuleList: React.FC<{
     childLpId,
     isRootLoCompleted,
     setEnrollViaModuleClick,
-    firstCourseId,
+    isPartOfFirstChildTraining,
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
@@ -97,7 +97,7 @@ const PrimeModuleList: React.FC<{
     if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
       // if parent has subLOs enforced and not enrolled, lock all modules except first course's modules
 
-      if (!firstCourseId || training.id !== firstCourseId) {
+      if (!isPartOfFirstChildTraining) {
         return true;
       }
 

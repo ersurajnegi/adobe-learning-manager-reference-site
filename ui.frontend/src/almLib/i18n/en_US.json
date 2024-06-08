@@ -294,6 +294,7 @@
   "alm.purchase.details": "Purchase details",
   "alm.training.price": "Price",
   "alm.overview.externalCertInfo": "This is an external Certification. Please upload the proof of completion for Manager approval. Contact your platform Administrator or your Manager in case of queries.",
+  "alm.overview.manager.approved.externalCert": "Your manager has already approved your external certificate. You need not submit any documents for verification.",
   "alm.overview.uploadProof.label": "Upload Proof of Completion",
   "alm.overview.uploadedProof.label": "Uploaded Proof of Completion",
   "alm.overview.upload.completion.date.greater.than": "Completion date should be greater than {{certificateCreationDate}}",

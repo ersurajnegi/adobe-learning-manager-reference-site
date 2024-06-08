@@ -64,7 +64,7 @@ const PrimeTrainingOverview: React.FC<{
   isRootLoCompleted: boolean;
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  firstChildId: string;
 }> = props => {
   const {
     trainings,
@@ -98,7 +98,7 @@ const PrimeTrainingOverview: React.FC<{
     isRootLoCompleted,
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
-    firstCourseId,
+    firstChildId,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -118,6 +118,8 @@ const PrimeTrainingOverview: React.FC<{
 
         // Enforced subLOs inside flex lp not handled
         const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+
+        const isPartOfFirstChildTraining = firstChildId === training.id;
 
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
@@ -157,7 +159,7 @@ const PrimeTrainingOverview: React.FC<{
                 updatePlayerLoState={updatePlayerLoState}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
-                firstCourseId={firstCourseId}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -198,7 +200,7 @@ const PrimeTrainingOverview: React.FC<{
               updatePlayerLoState={updatePlayerLoState}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
-              firstCourseId={firstCourseId}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             ></PrimeLPItemContainer>
           );
         }

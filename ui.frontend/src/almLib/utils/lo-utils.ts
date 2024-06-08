@@ -458,8 +458,9 @@ export function getAllCoreContentModulesOfTraining(
   }
   const allCourses = getAllCoursesOfTraining(training);
   allCourses.forEach(course => {
-    if (coreContentModules) {
-      coreContentModules = coreContentModules.concat(getContentModules(course?.instances[0]));
+    const contentModules = getContentModules(course?.instances[0]);
+    if (contentModules) {
+      coreContentModules = coreContentModules.concat(contentModules);
     }
   });
   return coreContentModules;

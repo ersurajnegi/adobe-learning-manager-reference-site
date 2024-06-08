@@ -1208,7 +1208,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandlerForPreview = () => {
     const coreContentModules = getAllCoreContentModulesOfTraining(training, trainingInstance);
     const previewableModules = getAllPreviewableModules(coreContentModules);
-    const previewableModuleToLaunch = previewableModules[0];
+    const previewableModuleToLaunch = previewableModules?.[0];
     launchPlayerHandler({
       id: previewableModuleToLaunch?.learningObject.id,
       moduleId: previewableModuleToLaunch?.id,
@@ -1713,7 +1713,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (isLP) {
       training.subLOs.forEach(subLO => {
-        if (subLO.enrollment?.state === COMPLETED) {
+        if (subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100) {
           completionCount += 1;
         }
       });

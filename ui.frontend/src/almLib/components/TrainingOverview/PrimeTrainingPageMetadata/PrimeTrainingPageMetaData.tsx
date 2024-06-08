@@ -1464,16 +1464,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  const getAuthorDetailElement = (dataAutomationId: string, authorName: string) => (
+  const getAuthorDetailElement = (authorName: string) => (
     <div className={styles.authorHeader} data-automationid="avatar-image">
       <span
         className={styles.cpauthorcircle}
         data-automationid="default-avatar"
-        aria-label={GetTranslation("author.Avatar.text")}
+        aria-label={GetTranslation("author.avatar.text")}
       >
         {DEFAULT_USER_SVG()}
       </span>
-      <span className={styles.externalAuthor} data-automationid={dataAutomationId}>
+      <span className={styles.externalAuthor} data-automationid={authorName}>
         {authorName}
       </span>
     </div>
@@ -1483,13 +1483,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     legacyAuthorNames.delete(author.authorName);
   });
   const externalAuthorDetails = useMemo(() => {
-    return getAuthorDetailElement(externalAuthorString, externalAuthorString);
+    return getAuthorDetailElement(externalAuthorString);
   }, [shouldShowOnlyExternalAuthor]);
 
   const showLegacyAuthorDetails = useMemo(() => {
-    return Array.from(legacyAuthorNames).map(authorName =>
-      getAuthorDetailElement(authorName, authorName)
-    );
+    return Array.from(legacyAuthorNames).map(authorName => getAuthorDetailElement(authorName));
   }, [legacyAuthorNames]);
 
   const showEnrollmentDeadline = !enrollment && trainingInstance.enrollmentDeadline;
@@ -2297,7 +2295,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <img
               className={styles.cpauthorcircle}
               src={author.avatarUrl}
-              alt={GetTranslation("author.Avatar.text")}
+              alt={GetTranslation("author.avatar.text")}
             />
           )}
           <a

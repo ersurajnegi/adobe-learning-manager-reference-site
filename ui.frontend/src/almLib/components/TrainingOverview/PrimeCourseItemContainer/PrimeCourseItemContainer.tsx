@@ -91,7 +91,7 @@ const PrimeCourseItemContainer: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     training,
@@ -125,7 +125,7 @@ const PrimeCourseItemContainer: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
-    firstCourseId,
+    isPartOfFirstChildTraining,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -612,7 +612,7 @@ const PrimeCourseItemContainer: React.FC<{
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
-              firstCourseId={firstCourseId}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             />
           ) : null}
         </li>

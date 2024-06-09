@@ -85,7 +85,14 @@ governing permissions and limitations under the License.
   margin: 0;
   text-transform: capitalize;
 }
-
+.overview {
+  overflow: hidden;
+  display: inline-block;
+  width: 100%;
+  white-space: normal !important;
+  height: auto !important;
+  font-family: var(--prime-font-family);
+}
 .instancesContainer {
   opacity: 1;
   margin-top: 50px;

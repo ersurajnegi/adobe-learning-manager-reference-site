@@ -181,11 +181,23 @@ const PrimeInstanceCard = (props: any) => {
                         </p>
                       </>
                     ) : (
-                      <ProgressBar
-                        showValueLabel={false}
-                        value={enrollment.progressPercent}
-                        UNSAFE_className={styles.progressBar}
-                      />
+                      <>
+                        <ProgressBar
+                          showValueLabel={false}
+                          value={enrollment.progressPercent}
+                          UNSAFE_className={styles.progressBar}
+                        />
+                        <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
+                          {formatMessage(
+                            {
+                              id: "alm.catalog.card.progress.percent",
+                              defaultMessage: `${enrollment?.progressPercent}% complete`,
+                            },
+                            { "0": enrollment?.progressPercent }
+                          )}
+                        </span>
+                        {extraIconHtml}
+                      </>
                     )}
                   </div>
                 ) : (

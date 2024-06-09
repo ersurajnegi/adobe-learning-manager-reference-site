@@ -66,6 +66,7 @@
   "alm.catalog.filters": "Filters",
   "alm.instance.header.course.multienroll.label": "The ||COURSE|| ${x} has following ||COURSE|| |||INSTANCE|||. To retake this ||COURSE||, enroll on any available ||INSTANCE|| below.",
   "alm.instance.switch.header.course.label": "This ||COURSE||, has the following ||COURSE|| |||INSTANCE|||. Select a suitable ||INSTANCE|| to enroll.",
+  "alm.instance.switch.header.enrolled.label": "To switch to an alternate ||INSTANCE||, enroll to any available ||INSTANCE|| below.",
   "alm.instance.header.course.label": "This ||COURSE|| has following ||COURSE|| |||INSTANCE|||. Select a suitable ||INSTANCE|| to enroll.",
   "alm.instance.header.learningProgram.label": "This ||LEARNING_PATH||, has following ||LEARNING_PATH|| |||INSTANCE|||. Select a suitable ||INSTANCE|| to enroll.",
   "alm.instance.header.certification.label": "This ||CERTIFICATION||, has following ||CERTIFICATION|| |||INSTANCE|||. Select a suitable ||INSTANCE|| to enroll.",

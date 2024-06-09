@@ -116,6 +116,7 @@ const PrimeInstancePage = () => {
     training,
     name,
     overview,
+    richTextOverview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -250,7 +251,9 @@ const PrimeInstancePage = () => {
 
   const headerLabelId = () => {
     if (training.instanceSwitchEnabled) {
-      return `alm.instance.switch.header.${training.loType}.label`;
+      return training.enrollment
+        ? "alm.instance.switch.header.enrolled.label"
+        : `alm.instance.switch.header.${training.loType}.label`;
     } else if (training.multienrollmentEnabled && training.enrollment) {
       return `alm.instance.header.${training.loType}.multienroll.label`;
     } else {
@@ -364,7 +367,14 @@ const PrimeInstancePage = () => {
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
-                    {overview && <p className={styles.type}>{overview}</p>}
+                    {(richTextOverview || overview) && (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: richTextOverview || overview,
+                        }}
+                        className={`${styles.overview}`}
+                      ></div>
+                    )}
                     {training.skills?.length && (
                       <>
                         <p

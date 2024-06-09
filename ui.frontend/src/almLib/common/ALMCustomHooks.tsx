@@ -415,7 +415,7 @@ class ALMCustomHooks implements ICustomHooks {
       return { id: item.id, name: item.name };
     });
     let userSkills = userSkillsPromise
-      ? JsonApiParse(userSkillsPromise).userSkillList.map((item: any) => item.skill.name)
+      ? JsonApiParse(userSkillsPromise).userSkillList?.map((item: any) => item.skill.name)
       : null;
 
     userSkills = [...new Set(userSkills)];

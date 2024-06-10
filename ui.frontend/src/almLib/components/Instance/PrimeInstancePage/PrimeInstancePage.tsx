@@ -116,6 +116,7 @@ const PrimeInstancePage = () => {
     training,
     name,
     overview,
+    richTextOverview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -250,7 +251,9 @@ const PrimeInstancePage = () => {
 
   const headerLabelId = () => {
     if (training.instanceSwitchEnabled) {
-      return `alm.instance.switch.header.${training.loType}.label`;
+      return training.enrollment
+        ? "alm.instance.switch.header.enrolled.label"
+        : `alm.instance.switch.header.${training.loType}.label`;
     } else if (training.multienrollmentEnabled && training.enrollment) {
       return `alm.instance.header.${training.loType}.multienroll.label`;
     } else {
@@ -364,7 +367,14 @@ const PrimeInstancePage = () => {
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
-                    {overview && <p className={styles.type}>{overview}</p>}
+                    {(richTextOverview || overview) && (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: richTextOverview || overview,
+                        }}
+                        className={`${styles.overview}`}
+                      ></div>
+                    )}
                     {training.skills?.length && (
                       <>
                         <p
@@ -441,77 +451,81 @@ const PrimeInstancePage = () => {
                             </span>
                           </div>
 
-                          {showStartDateAndInstructor && (
-                            // Starting date for CR/VCR Course
-                            <div
-                              role="columnheader"
-                              className={`${styles.dateWrapper} ${styles.commonHeader} `}
-                            >
-                              {formatMessage({
-                                id: "alm.instance.start.date",
-                                defaultMessage: "Starts On",
-                              })}
-
-                              <span
-                                onClick={() => applySort("startDate")}
-                                className={styles.sortIcon}
+                          <div className={styles.middleSection}>
+                            {showStartDateAndInstructor && (
+                              // Starting date for CR/VCR Course
+                              <div
+                                role="columnheader"
+                                className={`${styles.dateWrapper} ${styles.commonHeader} `}
                               >
-                                {SORT_ORDER_SVG()}
-                              </span>
-                            </div>
-                          )}
-                          {showColumn(COMPLETION_DATE) && (
-                            // Completion Deadline
-                            <div
-                              role="columnheader"
-                              className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
-                            >
-                              <>
                                 {formatMessage({
-                                  id: "alm.instance.completeBy.label",
-                                  defaultMessage: "Complete By",
+                                  id: "alm.instance.start.date",
+                                  defaultMessage: "Starts On",
                                 })}
 
                                 <span
-                                  onClick={() => applySort(COMPLETION_DATE)}
+                                  onClick={() => applySort("startDate")}
                                   className={styles.sortIcon}
                                 >
                                   {SORT_ORDER_SVG()}
                                 </span>
-                              </>
-                            </div>
-                          )}
+                              </div>
+                            )}
+                            {showColumn(COMPLETION_DATE) && (
+                              // Completion Deadline
+                              <div
+                                role="columnheader"
+                                className={`${styles.completionDateWrapper} ${styles.commonHeader}`}
+                              >
+                                <>
+                                  {formatMessage({
+                                    id: "alm.instance.completeBy.label",
+                                    defaultMessage: "Complete By",
+                                  })}
 
-                          {/* List of CR/VCR locations */}
-                          {showColumn(LOCATION) && (
-                            <div
-                              role="columnheader"
-                              className={`${styles.locationWrapper} ${styles.commonHeader}`}
-                            >
-                              {formatMessage({
-                                id: "alm.instance.location",
-                                defaultMessage: "Location(s)",
-                              })}
+                                  <span
+                                    onClick={() => applySort(COMPLETION_DATE)}
+                                    className={styles.sortIcon}
+                                  >
+                                    {SORT_ORDER_SVG()}
+                                  </span>
+                                </>
+                              </div>
+                            )}
 
-                              <span onClick={() => applySort(LOCATION)} className={styles.sortIcon}>
-                                {SORT_ORDER_SVG()}
-                              </span>
-                            </div>
-                          )}
+                            {/* List of CR/VCR locations */}
+                            {showColumn(LOCATION) && (
+                              <div
+                                role="columnheader"
+                                className={`${styles.locationWrapper} ${styles.commonHeader}`}
+                              >
+                                {formatMessage({
+                                  id: "alm.instance.location",
+                                  defaultMessage: "Location(s)",
+                                })}
 
-                          {/* Training Price */}
-                          {canShowPrice(training, account) && (
-                            <div
-                              role="columnheader"
-                              className={`${styles.priceWrapper} ${styles.commonHeader}`}
-                            >
-                              {formatMessage({
-                                id: "alm.instance.price",
-                                defaultMessage: "Price",
-                              })}
-                            </div>
-                          )}
+                                <span
+                                  onClick={() => applySort(LOCATION)}
+                                  className={styles.sortIcon}
+                                >
+                                  {SORT_ORDER_SVG()}
+                                </span>
+                              </div>
+                            )}
 
+                            {/* Training Price */}
+                            {canShowPrice(training, account) && (
+                              <div
+                                role="columnheader"
+                                className={`${styles.priceWrapper} ${styles.commonHeader}`}
+                              >
+                                {formatMessage({
+                                  id: "alm.instance.price",
+                                  defaultMessage: "Price",
+                                })}
+                              </div>
+                            )}
+                          </div>
                           {/* View instance button */}
                           <div
                             role="columnheader"

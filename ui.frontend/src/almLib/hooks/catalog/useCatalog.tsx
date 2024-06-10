@@ -43,7 +43,7 @@ export const useCatalog = () => {
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
-  }>({ isLoading: false, errorCode: "" });
+  }>({ isLoading: true, errorCode: "" });
   const { isLoading, errorCode } = state;
   const { sort, next } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);

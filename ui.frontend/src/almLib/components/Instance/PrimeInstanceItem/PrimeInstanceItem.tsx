@@ -89,15 +89,13 @@ const PrimeInstanceItem = (props: any) => {
 
   const seatsAvailableText = seatLimit ? (
     <>
-      &nbsp; &#124; &nbsp;
       {seatsAvailable > 0 ? (
-        <span className={styles.seatAvailable}>
-          {formatMessage(
-            {
-              id: `alm.overview.seatsAvailable`,
-            },
-            { x: seatsAvailable }
-          )}
+        <span className={styles.label}>
+          {formatMessage({
+            id: `alm.overviewseatsAvailableMsg`,
+          })}
+          {": "}
+          <span className={styles.value}>{seatsAvailable}</span>
         </span>
       ) : enrollment && enrollment.state === WAITING ? (
         <span>
@@ -116,8 +114,7 @@ const PrimeInstanceItem = (props: any) => {
     </>
   ) : hasCrVcModule ? (
     <>
-      &nbsp; &#124; &nbsp;
-      <span className={styles.seatAvailable}>
+      <span className={styles.label}>
         {formatMessage({
           id: `alm.overviewseatsAvailableMsg`,
         })}
@@ -141,8 +138,8 @@ const PrimeInstanceItem = (props: any) => {
     <div className={styles.instanceListItem} role="row">
       <div role="cell" className={styles.instanceNameWrapper}>
         {getInstanceName()}
-        <p className={styles.instanceLoFormat}>
-          {fomatLabel}
+        <p className={styles.instanceLoFormat}>{fomatLabel}</p>
+        <p className={styles.seatsInfo}>
           {(!enrollment || enrollment?.state === WAITING) && seatsAvailableText}
         </p>
 
@@ -154,7 +151,7 @@ const PrimeInstanceItem = (props: any) => {
                 id: "alm.instance.instructors",
                 defaultMessage: "Instructors",
               })}
-              {" : "}
+              {": "}
             </span>
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <User />
@@ -199,79 +196,83 @@ const PrimeInstanceItem = (props: any) => {
 
         {/* Enrollment Deadline */}
         {!enrollment && enrollByDateValue && (
-          <div className={styles.instanceLoFormat}>
+          <p className={styles.label}>
             {formatMessage({
               id: "alm.instance.enrolBy.label",
-              defaultMessage: "Enrol by: ",
+              defaultMessage: "Enroll by",
             })}
-            {enrollByDateValue}
+            {": "}
+            <span className={styles.value}>{enrollByDateValue}</span>
+          </p>
+        )}
+      </div>
+
+      <div className={styles.middleSection}>
+        {/* Starting Date for CR/VCR course */}
+        {showStartDateAndInstructor && (
+          <div role="cell" className={styles.dateWrapper}>
+            {startDateValue && (
+              <p className={styles.startDate}>
+                <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+                  <Calendar />
+                </span>
+                {startDateValue} <br />
+                {`(${startTimeValue})`}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Completion Deadline */}
+        {showCompletionDateColumn && (
+          <div role="cell" className={styles.completionDateWrapper}>
+            {completionDateValue && (
+              <p className={styles.completionDate}>
+                <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+                  <Calendar />
+                </span>
+                {completionDateValue} <br /> {`(${completionTimeValue})`}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* List of CR/VCR locations */}
+        {showLocation && (
+          <div role="cell" className={styles.locationWrapper} title={otherLocations()}>
+            {location.length > 0 && (
+              <p className={styles.startDate}>
+                <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+                  <Location />
+                </span>
+                {location[0]}
+                {location.length > 1 && (
+                  <>
+                    <span> </span>
+                    <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Training price */}
+        {price && (
+          <div role="cell" className={styles.priceWrapper}>
+            <p className={styles.startDate}>
+              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
+                <Money />
+              </span>
+              {getFormattedPrice(price)}
+            </p>
           </div>
         )}
       </div>
 
-      {/* Starting Date for CR/VCR course */}
-      {showStartDateAndInstructor && (
-        <div role="cell" className={styles.dateWrapper}>
-          {startDateValue && (
-            <p className={styles.startDate}>
-              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-                <Calendar />
-              </span>
-              {startDateValue} {`(${startTimeValue})`}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Completion Deadline */}
-      {showCompletionDateColumn && (
-        <div role="cell" className={styles.completionDateWrapper}>
-          {completionDateValue && (
-            <p className={styles.completionDate}>
-              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-                <Calendar />
-              </span>
-              {completionDateValue} {`(${completionTimeValue})`}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* List of CR/VCR locations */}
-      {showLocation && (
-        <div role="cell" className={styles.locationWrapper} title={otherLocations()}>
-          {location.length > 0 && (
-            <p className={styles.startDate}>
-              <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-                <Location />
-              </span>
-              {location[0]}
-              {location.length > 1 && (
-                <>
-                  <span>, </span>
-                  <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
-                </>
-              )}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Training price */}
-      {price && (
-        <div role="cell" className={styles.priceWrapper}>
-          <p className={styles.startDate}>
-            <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
-              <Money />
-            </span>
-            {getFormattedPrice(price)}
-          </p>
-        </div>
-      )}
-
       {/* Select instance button */}
       <div role="cell" className={styles.actionWrapper}>
-        <button onClick={selectHandler} className={`almButton secondary ${styles.button}`}>
+        <button onClick={selectHandler} className={`almButton secondary ${styles.buttonLabel}`}>
           {formatMessage({
             id: "alm.instance.select",
             defaultMessage: "Select",

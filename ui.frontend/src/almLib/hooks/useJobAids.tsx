@@ -21,6 +21,8 @@ import APIServiceInstance from "../common/APIService";
 import { GetTranslation } from "../utils/translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { LaunchPlayer } from "../utils/playback-utils";
+import { getWidgetConfig } from "../utils/global";
+import { CalculateIfTablet } from "../utils/widgets/utils";
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -54,7 +56,8 @@ export const useJobAids = (
     if (isJobaidContentTypeUrl(training)) {
       window.open(getJobaidUrl(training), "_blank");
     } else {
-      LaunchPlayer({ trainingId: training.id });
+      const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? "100%" : "70%";
+      LaunchPlayer({ trainingId: training.id, playerDimension });
     }
   }, []);
   const unenroll = () => {

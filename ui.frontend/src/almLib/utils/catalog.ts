@@ -17,7 +17,7 @@ import {
   PrimeUser,
 } from "../models/PrimeModels";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { ENGLISH_LOCALE } from "./constants";
+import { ACTIVE, ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -25,6 +25,7 @@ import {
   getQueryParamsFromUrl,
   setItemToStorage,
 } from "./global";
+import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { RestAdapter } from "./restAdapter";
 
@@ -45,7 +46,12 @@ export function getJobaidUrl(training: PrimeLearningObject): string {
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
-  return training.instances?.filter(i => i && i.state === "Active");
+  // Instances which are active and have not passed the completion deadline
+  return training.instances?.filter(
+    instance =>
+      (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
+      instance.enrollment
+  );
 }
 
 export function getDefaultIntsance(training: PrimeLearningObject): PrimeLearningObjectInstance[] {

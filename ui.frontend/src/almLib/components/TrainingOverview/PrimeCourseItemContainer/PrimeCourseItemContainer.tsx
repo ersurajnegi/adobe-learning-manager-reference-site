@@ -65,6 +65,7 @@ const PrimeCourseItemContainer: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   isParentFlexLP: boolean;
+  flexLPTraining: boolean;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -90,7 +91,7 @@ const PrimeCourseItemContainer: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     training,
@@ -108,6 +109,7 @@ const PrimeCourseItemContainer: React.FC<{
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     isParentFlexLP,
+    flexLPTraining,
     notes,
     updateNote,
     deleteNote,
@@ -123,7 +125,7 @@ const PrimeCourseItemContainer: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
-    firstCourseId,
+    isPartOfFirstChildTraining,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
@@ -538,8 +540,10 @@ const PrimeCourseItemContainer: React.FC<{
             trainingInstance={trainingInstance}
             launchPlayerHandler={launchPlayerHandler}
             isParentFlexLP={isParentFlexLP}
+            flexLPTraining={flexLPTraining}
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
+            isRootLOEnrolled={isRootLOEnrolled}
             showMandatoryLabel={showMandatoryLabel}
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
@@ -608,7 +612,7 @@ const PrimeCourseItemContainer: React.FC<{
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
-              firstCourseId={firstCourseId}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             />
           ) : null}
         </li>

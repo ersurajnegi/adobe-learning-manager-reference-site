@@ -197,7 +197,7 @@ const PrimeTrainingList: React.FC<{
 
     if (type === JOBAID) {
       return (
-        <button className={styles.exploreButton} onClick={exploreClickHandler}>
+        <button className={styles.exploreButton} onClick={exploreClickHandler} title={buttonText}>
           {buttonText}
         </button>
       );
@@ -209,7 +209,7 @@ const PrimeTrainingList: React.FC<{
       });
     }
     return (
-      <button className={styles.exploreButton} onClick={handleNavigation}>
+      <button className={styles.exploreButton} onClick={handleNavigation} title={buttonText}>
         {buttonText}
       </button>
     );

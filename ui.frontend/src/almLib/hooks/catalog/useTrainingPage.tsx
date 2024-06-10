@@ -60,10 +60,11 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useProfile } from "../profile/useProfile";
+
+import { useUserContext } from "../../contextProviders/userContextProvider";
 interface RatingResponse {
   awardedPoints: number;
 }
-
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
@@ -81,8 +82,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
-  const { profileAttributes } = useProfile();
-  const csrfToken = getALMConfig().csrfToken;
+  const user = useUserContext() || {};
 
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
@@ -412,7 +412,6 @@ export const useTrainingPage = (
     loType: string;
   }) => {
     try {
-      const user = profileAttributes.user;
       const userId = user.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
@@ -444,7 +443,6 @@ export const useTrainingPage = (
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
-      const user = profileAttributes.user;
       const userId = user.id;
       const loId = trainingId;
       const loInstanceId =

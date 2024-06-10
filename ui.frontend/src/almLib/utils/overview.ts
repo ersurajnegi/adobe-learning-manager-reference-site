@@ -88,7 +88,11 @@ export const checkLoResourceForModuleLocking = (
       const prevResGrade = training.enrollment.loResourceGrades.filter(
         loResourceGrade => loResourceGrade.id.search(prevResId) > -1
       );
-      if (!prevResGrade || (prevResGrade && prevResource.checklistEvaluationStatus === PENDING)) {
+      if (
+        !prevResGrade ||
+        prevResGrade.length === 0 ||
+        prevResource.checklistEvaluationStatus === PENDING
+      ) {
         return true;
       }
 

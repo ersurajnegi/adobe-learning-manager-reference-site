@@ -199,7 +199,7 @@ const PrimeInstanceItem = (props: any) => {
           <p className={styles.label}>
             {formatMessage({
               id: "alm.instance.enrolBy.label",
-              defaultMessage: "Enrol by",
+              defaultMessage: "Enroll by",
             })}
             {": "}
             <span className={styles.value}>{enrollByDateValue}</span>

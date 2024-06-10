@@ -29,6 +29,7 @@ import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
 import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
+import { Content, InlineAlert } from "@adobe/react-spectrum";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -287,44 +288,55 @@ const PrimeCourseOverview: React.FC<{
             </>
           )}
 
-          {showDuration && (
+          {moduleResources.length > 0 ? (
             <>
-              <div className={styles.overviewcontainer} data-automationid="coreContent">
-                <header role="heading" className={styles.header} aria-level={2}>
-                  <div className={styles.loResourceType}>
-                    {GetTranslation("alm.text.coreContent", true)}
+              {showDuration && (
+                <>
+                  <div className={styles.overviewcontainer} data-automationid="coreContent">
+                    <header role="heading" className={styles.header} aria-level={2}>
+                      <div className={styles.loResourceType}>
+                        {GetTranslation("alm.text.coreContent", true)}
+                      </div>
+                      {getTotalDuration(contentModuleDuration)}
+                    </header>
                   </div>
-                  {getTotalDuration(contentModuleDuration)}
-                </header>
-              </div>
-              <hr className={styles.panelSeperator} />
+                  <hr className={styles.panelSeperator} />
+                </>
+              )}
+              <PrimeModuleList
+                launchPlayerHandler={launchPlayerHandler}
+                loResources={moduleResources}
+                training={training}
+                isPartOfLP={isPartOfLP}
+                isPartOfCertification={isPartOfCertification}
+                trainingInstance={trainingInstance}
+                isContent={true}
+                isPreviewEnabled={isPreviewEnabled}
+                updateFileSubmissionUrl={updateFileSubmissionUrl}
+                isParentLOEnrolled={isParentLOEnrolled}
+                isRootLOEnrolled={isRootLOEnrolled}
+                isParentFlexLP={isParentFlexLP}
+                parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                isLocked={isTrainingLocked}
+                updatePlayerLoState={updatePlayerLoState}
+                childLpId={childLpId}
+                isRootLoCompleted={isRootLoCompleted}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              ></PrimeModuleList>
             </>
+          ) : (
+            <InlineAlert variant="neutral" UNSAFE_className={styles.noModulesContainer}>
+              <Content UNSAFE_className={styles.noModulesContainerHeader}>
+                {GetTranslation("alm.overview.no.modules.header", true)}
+              </Content>
+              <Content>{GetTranslation("alm.overview.no.modules", true)}</Content>
+            </InlineAlert>
           )}
-          <PrimeModuleList
-            launchPlayerHandler={launchPlayerHandler}
-            loResources={moduleResources}
-            training={training}
-            isPartOfLP={isPartOfLP}
-            isPartOfCertification={isPartOfCertification}
-            trainingInstance={trainingInstance}
-            isContent={true}
-            isPreviewEnabled={isPreviewEnabled}
-            updateFileSubmissionUrl={updateFileSubmissionUrl}
-            isParentLOEnrolled={isParentLOEnrolled}
-            isRootLOEnrolled={isRootLOEnrolled}
-            isParentFlexLP={isParentFlexLP}
-            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
-            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-            lastPlayingLoResourceId={lastPlayingLoResourceId}
-            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            isLocked={isTrainingLocked}
-            updatePlayerLoState={updatePlayerLoState}
-            childLpId={childLpId}
-            isRootLoCompleted={isRootLoCompleted}
-            setEnrollViaModuleClick={setEnrollViaModuleClick}
-            isPartOfFirstChildTraining={isPartOfFirstChildTraining}
-          ></PrimeModuleList>
         </Item>
         {showTestout && (
           <Item key="Testout">

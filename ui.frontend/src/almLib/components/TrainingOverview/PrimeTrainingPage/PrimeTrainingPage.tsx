@@ -329,10 +329,8 @@ const PrimeTrainingPage = (props: any) => {
   }, [training, courseInstanceMapping]);
 
   function coursesViewHandler(value: string) {
-    let selectedCourses = {};
     let showUnselectedLOs = false;
     if (value === "no") {
-      selectedCourses = courseInstanceMapping;
       showUnselectedLOs = true;
     }
     setShowUnselectedLOs(showUnselectedLOs);

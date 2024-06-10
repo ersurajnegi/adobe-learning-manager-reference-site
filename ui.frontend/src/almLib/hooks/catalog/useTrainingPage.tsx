@@ -26,6 +26,7 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
 import {
+  ADMIN_ENROLL,
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -167,6 +168,10 @@ export const useTrainingPage = (
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
+          if (response.enrollmentType === ADMIN_ENROLL) {
+            navigateToHomePageHandler();
+            return;
+          }
           const trainingInstance = filterTrainingInstance(response, instanceId);
           setCurrentState({
             trainingInstance,
@@ -185,8 +190,7 @@ export const useTrainingPage = (
           isLoading: false,
           errorCode: error.status,
         });
-        almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
-        getALMObject().navigateToHomePage(3000);
+        navigateToHomePageHandler();
       }
     };
     if (!shouldSkipLOCalls) {
@@ -228,6 +232,11 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
+  };
+
+  const navigateToHomePageHandler = () => {
+    almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
+    getALMObject().navigateToHomePage(3000);
   };
 
   const enrollmentHandler = useCallback(

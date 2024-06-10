@@ -39,6 +39,7 @@ const PrimeTrainingOverview: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   isFlexible: boolean;
+  flexLPTraining: boolean;
   courseInstanceMapping: any;
   notes: PrimeNote[];
   updateNote: (
@@ -63,7 +64,7 @@ const PrimeTrainingOverview: React.FC<{
   isRootLoCompleted: boolean;
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  firstChildId: string;
 }> = props => {
   const {
     trainings,
@@ -82,6 +83,7 @@ const PrimeTrainingOverview: React.FC<{
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     isFlexible: isParentFlexLP,
+    flexLPTraining = false,
     courseInstanceMapping,
     notes,
     updateNote,
@@ -96,7 +98,7 @@ const PrimeTrainingOverview: React.FC<{
     isRootLoCompleted,
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
-    firstCourseId,
+    firstChildId,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -116,6 +118,8 @@ const PrimeTrainingOverview: React.FC<{
 
         // Enforced subLOs inside flex lp not handled
         const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+
+        const isPartOfFirstChildTraining = firstChildId === training.id;
 
         if (loType === COURSE) {
           if (showUnselectedLOs && !isParentFlexLP) {
@@ -140,6 +144,7 @@ const PrimeTrainingOverview: React.FC<{
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
                 setSelectedInstanceInfo={setSelectedInstanceInfo}
                 isParentFlexLP={isParentFlexLP}
+                flexLPTraining={flexLPTraining}
                 notes={notes}
                 updateNote={updateNote}
                 deleteNote={deleteNote}
@@ -154,7 +159,7 @@ const PrimeTrainingOverview: React.FC<{
                 updatePlayerLoState={updatePlayerLoState}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
-                firstCourseId={firstCourseId}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -169,6 +174,7 @@ const PrimeTrainingOverview: React.FC<{
               training={training}
               launchPlayerHandler={launchPlayerHandler}
               isPartOfLP={isPartOfLP}
+              flexLPTraining={flexLPTraining}
               showMandatoryLabel={showMandatoryLabel}
               isPreviewEnabled={isPreviewEnabled}
               isFlexLPValidationEnabled={isFlexLPValidationEnabled}
@@ -194,7 +200,7 @@ const PrimeTrainingOverview: React.FC<{
               updatePlayerLoState={updatePlayerLoState}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
-              firstCourseId={firstCourseId}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             ></PrimeLPItemContainer>
           );
         }

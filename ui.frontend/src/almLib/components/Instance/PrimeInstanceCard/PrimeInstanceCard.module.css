@@ -52,11 +52,15 @@ governing permissions and limitations under the License.
   display: flex;
 }
 .progressBar {
-  width: 100%;
+  width: 40%;
 }
 
 .progressBar div[class^="spectrum-BarLoader-fill"] {
   background: var(--prime-success-color);
+}
+
+.progressPercentLabel {
+  margin: 2px 0 0 5px;
 }
 
 .completed {

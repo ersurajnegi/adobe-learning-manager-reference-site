@@ -36,6 +36,7 @@ export const TRAINING_INSTANCE_ID_STR = "trainingInstanceId";
 export const AUTHOR_ID_STR = "author";
 export const IS_LEGACY_AUTHOR = "isLegacyAuthor";
 export const AUTHOR_NAME = "authorName";
+export const EXTERNAL_AUTHOR = "External Author";
 export const ENROLLED = "ENROLLED";
 export const REJECTED = "REJECTED";
 export const COMPLETED = "COMPLETED";

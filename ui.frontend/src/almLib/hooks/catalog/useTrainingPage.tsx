@@ -59,7 +59,7 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
-import { useProfile } from "../profile/useProfile";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -78,8 +78,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
-  const { profileAttributes } = useProfile();
-  const csrfToken = getALMConfig().csrfToken;
+  const user = useUserContext() || {};
 
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
@@ -187,7 +186,7 @@ export const useTrainingPage = (
           errorCode: error.status,
         });
         almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
-        getALMObject().navigateToHomePage();
+        getALMObject().navigateToHomePage(3000);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -408,7 +407,6 @@ export const useTrainingPage = (
     loType: string;
   }) => {
     try {
-      const user = profileAttributes.user;
       const userId = user.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
@@ -440,7 +438,6 @@ export const useTrainingPage = (
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
-      const user = profileAttributes.user;
       const userId = user.id;
       const loId = trainingId;
       const loInstanceId =
@@ -523,11 +520,11 @@ export const useTrainingPage = (
     const userResponse = await getALMUser();
     const userContentLocale = userResponse?.user.contentLocale;
     const currentLocale = userContentLocale || locale;
-    getLocale(trainingInstance, alternateLanguages, currentLocale);
+    getLocale(trainingInstance, alternateLanguages, "");
     if (training && training.subLOs) {
       training.subLOs.forEach(subLo => {
         subLo.instances?.forEach(instance => {
-          getLocale(instance, alternateLanguages, currentLocale);
+          getLocale(instance, alternateLanguages, "");
         });
       });
     }
@@ -535,15 +532,21 @@ export const useTrainingPage = (
       training.subLOs.forEach(subLo =>
         subLo.subLOs?.forEach(subLo => {
           subLo.instances?.forEach(instances => {
-            getLocale(instances, alternateLanguages, currentLocale);
+            getLocale(instances, alternateLanguages, "");
           });
         })
       );
     }
+
     let alternateLocales: string[] = [];
     var contentLocale = await getContentLocales();
-
-    if (alternateLanguages && alternateLanguages.size) {
+    // If there's only on language we don't show anything
+    if (alternateLanguages.size == 1) {
+      return alternateLocales;
+    }
+    if (alternateLanguages && alternateLanguages.size && alternateLanguages.size > 1) {
+      // Remove the current locale from the alternate languages
+      alternateLanguages.delete(currentLocale);
       contentLocale?.forEach(contentLocale => {
         if (alternateLanguages.has(contentLocale.locale)) {
           alternateLocales.push(contentLocale.name);

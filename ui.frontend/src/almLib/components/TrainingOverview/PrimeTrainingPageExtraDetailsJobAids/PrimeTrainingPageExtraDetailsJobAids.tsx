@@ -32,14 +32,14 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
   jobAidClickHandler: Function;
 }> = ({ resource, training, enrollmentHandler, unEnrollmentHandler, jobAidClickHandler }) => {
   const {
-    enroll,
-    unenroll,
+    enrollJobAid,
+    unenrollJobAid,
     jobAidAddToListMsg,
     jobAidRemoveToListMsg,
     nameClickHandler,
     isEnrolled,
     showAlert,
-  } = useJobAids(training, enrollmentHandler, unEnrollmentHandler, jobAidClickHandler);
+  } = useJobAids(training, enrollmentHandler, () => {}, unEnrollmentHandler);
 
   return (
     <div className={styles.jobAid}>
@@ -54,11 +54,11 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
       </a>
       <span className={styles.jobAidIcon}>
         {isEnrolled ? (
-          <span title={jobAidRemoveToListMsg} onClick={unenroll} role="button" tabIndex={0}>
+          <span title={jobAidRemoveToListMsg} onClick={unenrollJobAid} role="button" tabIndex={0}>
             {JOBAID_ICON_REMOVE()}
           </span>
         ) : (
-          <span title={jobAidAddToListMsg} onClick={enroll} role="button" tabIndex={0}>
+          <span title={jobAidAddToListMsg} onClick={enrollJobAid} role="button" tabIndex={0}>
             {JOBAID_ICON_ADD()}
           </span>
         )}

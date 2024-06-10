@@ -53,7 +53,7 @@ import { GetTranslation } from "../utils/translationService";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
-  "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill,instances.loResources.resources.room";
+  "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill";
 const DEFAULT_SEARCH_SNIPPETTYPE =
   "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =
@@ -414,9 +414,11 @@ class ALMCustomHooks implements ICustomHooks {
     const catalog = (catalogPromise as any).map((item: any) => {
       return { id: item.id, name: item.name };
     });
-    const userSkills = userSkillsPromise
-      ? JsonApiParse(userSkillsPromise).userSkillList.map((item: any) => item.skill.name)
+    let userSkills = userSkillsPromise
+      ? JsonApiParse(userSkillsPromise).userSkillList?.map((item: any) => item.skill.name)
       : null;
+
+    userSkills = [...new Set(userSkills)];
 
     const announcedGroups = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({
@@ -450,11 +452,25 @@ class ALMCustomHooks implements ICustomHooks {
     const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
 
     const defaultFiltersState = getDefaultFiltersState();
+    const learnerStateList = defaultFiltersState.learnerState.list || [];
+
     if (isMyLearning) {
-      defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
+      defaultFiltersState.learnerState.list = learnerStateList.filter(
         item => item.value !== NOT_ENROLLED
       );
     } else {
+      const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);
+
+      if (!notEnrolledFilterExists) {
+        learnerStateList.push({
+          value: "notenrolled",
+          label: "alm.catalog.filter.notenrolled",
+          checked: false,
+        });
+      }
+
+      defaultFiltersState.learnerState.list = learnerStateList;
+
       //on catalog page show mySkill filter option
       skillsList.unshift({
         value: "",

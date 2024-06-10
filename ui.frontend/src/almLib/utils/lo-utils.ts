@@ -13,6 +13,7 @@ import {
   ACTIVE,
   CERTIFICATION,
   COMPLETED,
+  CONTENT,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENROLLED,
@@ -31,7 +32,7 @@ import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
 import { GetFormattedDate } from "./dateTime";
-import { isValidSubLoForFlexLpToLaunch } from "./hooks";
+import { filterLoReourcesBasedOnResourceType, isValidSubLoForFlexLpToLaunch } from "./hooks";
 
 export const enrollTraining = async (
   loId: string,
@@ -286,17 +287,32 @@ function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
 export function shouldShowContinueButton(
   isEnrolled: boolean,
   isCourse: boolean,
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  isFlexLPOrContainsFlexLP: boolean
 ) {
   //If not enrolled, don't show continue button
   if (!isEnrolled) {
     return false;
   } else if (isCourse) {
     return isAnyModuleOfCourseLaunched(training);
+  } else if (
+    isFlexLPOrContainsFlexLP &&
+    training?.isSubLoOrderEnforced &&
+    training?.enrollment?.progressPercent === 0
+  ) {
+    const sectionSubLOs = getSectionLOsOrder(training);
+    // Launch the first course if subLoOrder is enforced after enrollment, if instance not selected throw error
+    const firstSubLO = sectionSubLOs[0][0];
+    const firstCourse = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0];
+    //If any module is started in first course we show completed
+    return firstCourse && isAnyModuleOfCourseLaunched(firstCourse);
   } else {
     const allCourses = getAllCoursesOfTraining(training);
     // For all the courses call getCourseHasStartedResource to check if any module is launched
-    return allCourses.some(course => isAnyModuleOfCourseLaunched(course));
+    return (
+      allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&
+      training?.enrollment.state !== COMPLETED
+    );
   }
 }
 
@@ -381,8 +397,12 @@ export function findSubLoToLaunchForFlexLp(LOSection: PrimeLearningObject[]) {
   for (const subLO of LOSection) {
     if (subLO.loType === LEARNING_PROGRAM) {
       subLoToLaunch = getCourseToLaunchForFlexLP(subLO);
+      if (subLoToLaunch) {
+        break;
+      }
     } else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {
       subLoToLaunch = subLO;
+      break;
     }
   }
   return subLoToLaunch;
@@ -409,4 +429,39 @@ export function getInstanceDetails(course: PrimeLearningObject, trainingInstance
 
 export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
   return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
+}
+
+export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
+  const instanceDetails =
+    course && trainingInstanceId && getInstanceDetails(course, trainingInstanceId);
+  const coreContentModules =
+    instanceDetails && filterLoReourcesBasedOnResourceType(instanceDetails, CONTENT);
+  return coreContentModules && coreContentModules[0]?.id;
+}
+
+export function getAllPreviewableModules(coreContentModules: PrimeLearningObjectResource[]) {
+  return coreContentModules?.filter(
+    coreContentModule => coreContentModule?.previewEnabled && coreContentModule?.resources?.length
+  );
+}
+
+export function getAllCoreContentModulesOfTraining(
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+) {
+  let coreContentModules: PrimeLearningObjectResource[] = [];
+  const getContentModules = (instance: PrimeLearningObjectInstance) =>
+    filterLoReourcesBasedOnResourceType(instance, CONTENT);
+  if (training.loType === COURSE) {
+    coreContentModules = getContentModules(trainingInstance);
+    return coreContentModules;
+  }
+  const allCourses = getAllCoursesOfTraining(training);
+  allCourses.forEach(course => {
+    const contentModules = getContentModules(course?.instances[0]);
+    if (contentModules) {
+      coreContentModules = coreContentModules.concat(contentModules);
+    }
+  });
+  return coreContentModules;
 }

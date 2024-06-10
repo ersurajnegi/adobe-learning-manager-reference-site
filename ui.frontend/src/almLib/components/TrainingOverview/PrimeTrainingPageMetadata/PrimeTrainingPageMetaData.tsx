@@ -95,6 +95,7 @@ import {
   POST_REQUEST,
   DELETE_REQUEST,
   PAPI_ERROR_CODES,
+  EXTERNAL_AUTHOR,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -120,6 +121,7 @@ import {
   getCourseInstanceMapping,
   checkIfEntityIsValid,
   getConflictingSessions,
+  isValidSubLoForFlexLpToLaunch,
 } from "../../../utils/hooks";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -154,9 +156,12 @@ import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
+  getAllCoreContentModulesOfTraining,
+  getAllCoursesOfTraining,
   getAllJobAidsInTraining,
-  getInstanceDetails,
+  getAllPreviewableModules,
   getInstanceIdToLaunch,
+  getModuleIdToLaunch,
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
@@ -327,10 +332,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           } catch (e) {
             almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
           }
-        }
+        },
+        setEnrollViaModuleClick([]) // setting empty
       );
     }
-  }, [enrollViaModuleClick]);
+  }, [enrollViaModuleClick, user]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
@@ -418,9 +424,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const courseInstanceNotSelected =
     loType == COURSE && primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const courseInstanceInsideFlexLPSelected = training.subLOs?.some(lo => {
-    return lo.enrollment?.loInstance !== undefined;
-  });
+  const courseInstanceInsideFlexLPSelected = useMemo(() => {
+    const allCoursesOfFlexLP = getAllCoursesOfTraining(training);
+    return allCoursesOfFlexLP?.some(
+      course =>
+        checkIfEntityIsValid(course.enrollment) &&
+        checkIfEntityIsValid(course.enrollment?.loInstance)
+    );
+  }, [training?.subLOs]);
 
   const action: string = useMemo(() => {
     if (courseInstanceNotSelected) {
@@ -440,13 +451,13 @@ const PrimeTrainingPageMetaData: React.FC<{
         return UPDATE_ENROLLMENT_ACTION;
       } else if (
         (enrollment.state === STARTED ||
-          shouldShowContinueButton(isEnrolled, isCourse, training)) &&
+          shouldShowContinueButton(isEnrolled, isCourse, training, isFlexLPOrContainsFlexLP)) &&
         trainingProgressPercent != 100
       ) {
         return CONTINUE;
       } else if (trainingProgressPercent === 0) {
         return START;
-      } else if (trainingProgressPercent === 100) {
+      } else if (trainingProgressPercent === 100 || enrollment.state === COMPLETED) {
         return REVISIT;
       }
       return CONTINUE;
@@ -1193,9 +1204,20 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const previewHandler = async () => {
     storeActionInNonLoggedMode(PREVIEW);
-    playerHandler();
+    playerHandlerForPreview();
   };
 
+  const playerHandlerForPreview = () => {
+    const coreContentModules = getAllCoreContentModulesOfTraining(training, trainingInstance);
+    const previewableModules = getAllPreviewableModules(coreContentModules);
+    const previewableModuleToLaunch = previewableModules?.[0];
+    launchPlayerHandler({
+      id: previewableModuleToLaunch?.learningObject.id,
+      moduleId: previewableModuleToLaunch?.id,
+      trainingInstanceId: previewableModuleToLaunch?.loInstance.id,
+      isResetRequired: resetAttemptForFirstModule,
+    });
+  };
   // MQA Case
   const lastPlayedloResource =
     trainingInstance?.loResources?.find(loResource => {
@@ -1227,9 +1249,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         ? subLoToLaunch?.enrollment?.loInstance.id
         : getInstanceIdToLaunch(subLoToLaunch, trainingInstance.id));
     const loResourceId =
-      subLoToLaunch &&
-      trainingInstanceId &&
-      getInstanceDetails(subLoToLaunch, trainingInstanceId)?.loResources?.[0].id;
+      subLoToLaunch && trainingInstanceId && getModuleIdToLaunch(subLoToLaunch, trainingInstanceId);
+    if (!loResourceId) {
+      // If loResourceId is not present don't launch the player
+      return;
+    }
     launchPlayerHandler({
       id: trainingId,
       moduleId: loResourceId,
@@ -1240,7 +1264,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const launchPlayerForExistingEnrollment = async () => {
     //If PlayerLoState API returns empty response then launch the first module
-    if (!lastPlayingCourseId || !lastPlayingLoResourceId || !lastPlayingCourseInstanceId) {
+    if (!lastPlayingLoResourceId) {
       launchPlayerForNewEnrollmentOrRevisit();
     } else {
       launchPlayerHandler({
@@ -1268,7 +1292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         let launchSubLO;
         for (const section of sectionSubLOs) {
           launchSubLO = findSubLoToLaunchForFlexLp(section);
-          if (launchSubLO) {
+          if (launchSubLO && Object.keys(launchSubLO).length !== 0) {
             break;
           }
         }
@@ -1282,7 +1306,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
       const trainingInstanceId =
-        (subLoToLaunch && subLoToLaunch?.enrollment?.loInstance?.id) ||
+        (subLoToLaunch &&
+          isValidSubLoForFlexLpToLaunch(subLoToLaunch) &&
+          subLoToLaunch.enrollment.loInstance.id) ||
         selectedInstanceDetails?.instanceId;
 
       if (!trainingInstanceId) {
@@ -1411,28 +1437,60 @@ const PrimeTrainingPageMetaData: React.FC<{
     showAuthorInfo === "true" &&
     training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
+  const externalAuthorString = useMemo(() => {
+    return GetTranslation("alm.text.externalAuthor");
+  }, []);
+  const checkIfAuthorNamesIncludeExternalAuthor = useMemo(
+    () => training?.authorNames?.includes(EXTERNAL_AUTHOR),
+    [training?.authorNames]
+  );
+  //If authorDetails has ExternalAuthor as name then course is not external
+  const checkIfCourseHasExternalAuthorName = useMemo(
+    () => training?.authorDetails?.some(author => author.authorName === EXTERNAL_AUTHOR),
+    [training?.authorDetails]
+  );
+  const shouldShowOnlyExternalAuthor = useMemo(
+    () => checkIfAuthorNamesIncludeExternalAuthor && !checkIfCourseHasExternalAuthorName,
+    [checkIfAuthorNamesIncludeExternalAuthor, checkIfCourseHasExternalAuthorName]
+  );
+  const renderAuthorDetails = () => {
+    if (shouldShowOnlyExternalAuthor) {
+      return externalAuthorDetails;
+    }
+    return (
+      <>
+        {training?.authorDetails?.map(
+          author => isAuthorExternal(author) && getAuthorDetails(author, true)
+        )}
+        {training?.authors?.map(author => getAuthorDetails(author, false))}
+        {legacyAuthorNames && showLegacyAuthorDetails}
+      </>
+    );
+  };
+  const getAuthorDetailElement = (authorName: string) => (
+    <div className={styles.authorHeader} data-automationid="avatar-image">
+      <span
+        className={styles.cpauthorcircle}
+        data-automationid="default-avatar"
+        aria-label={GetTranslation("author.avatar.text")}
+      >
+        {DEFAULT_USER_SVG()}
+      </span>
+      <span className={styles.externalAuthor} data-automationid={authorName}>
+        {authorName}
+      </span>
+    </div>
+  );
   const legacyAuthorNames = new Set(training.authorNames);
   training.authorDetails?.forEach(author => {
     legacyAuthorNames.delete(author.authorName);
   });
+  const externalAuthorDetails = useMemo(() => {
+    return getAuthorDetailElement(externalAuthorString);
+  }, [shouldShowOnlyExternalAuthor]);
 
   const showLegacyAuthorDetails = useMemo(() => {
-    return Array.from(legacyAuthorNames).map(authorName => {
-      return (
-        <div className={styles.authorHeader} data-automationid="avatar-image">
-          <span
-            className={styles.cpauthorcircle}
-            data-automationid="default-avatar"
-            aria-label={GetTranslation("author.Avatar.text")}
-          >
-            {DEFAULT_USER_SVG()}
-          </span>
-          <span className={styles.externalAuthor} data-automationid={authorName}>
-            {authorName}
-          </span>
-        </div>
-      );
-    });
+    return Array.from(legacyAuthorNames).map(authorName => getAuthorDetailElement(authorName));
   }, [legacyAuthorNames]);
 
   const showEnrollmentDeadline = !enrollment && trainingInstance.enrollmentDeadline;
@@ -1521,8 +1579,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     : false;
 
   const canUnenroll =
-    (enrollment && training.unenrollmentAllowed && !(enrollment?.progressPercent === 100)) ||
-    isPendingApproval;
+    (enrollment && training.unenrollmentAllowed && !(enrollment?.state === COMPLETED)) ||
+    (isPendingApproval && training.unenrollmentAllowed);
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
   const showUnenrollmentDeadlineData =
@@ -1625,15 +1683,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     ""
   );
 
-  const enrollmentDeadlinePassedText = hasEnrollmentDeadlinePassed ? (
-    <p className={`${styles.errorText} ${styles.centerAlign}`}>
-      {formatMessage({
-        id: "alm.training.overview.enrollmentDeadline.passed",
-      })}
-    </p>
-  ) : (
-    ""
-  );
+  const enrollmentDeadlinePassedText =
+    !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
+      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+        {formatMessage({
+          id: "alm.training.overview.enrollmentDeadline.passed",
+        })}
+      </p>
+    ) : (
+      ""
+    );
 
   const showInstanceContainerDetail = () => {
     const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`, true);
@@ -1684,13 +1743,13 @@ const PrimeTrainingPageMetaData: React.FC<{
     let completionCount = 0;
     if (isCourse) {
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.hasPassed && item.loResource.loResourceType === CONTENT) {
+        if (item.progressPercent === 100 && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });
     } else if (isLP) {
       training.subLOs.forEach(subLO => {
-        if (subLO.enrollment.hasPassed && subLO.enrollment.progressPercent === 100) {
+        if (subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100) {
           completionCount += 1;
         }
       });
@@ -2239,7 +2298,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <img
               className={styles.cpauthorcircle}
               src={author.avatarUrl}
-              alt={GetTranslation("author.Avatar.text")}
+              alt={GetTranslation("author.avatar.text")}
             />
           )}
           <a
@@ -2272,15 +2331,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {GetTranslation("alm.text.author(s)")}
             </div>
           </div>
-          {training.authorDetails?.map(author => {
-            if (isAuthorExternal(author)) {
-              return getAuthorDetails(author, true);
-            }
-          })}
-          {training.authors?.map(author => {
-            return getAuthorDetails(author, false);
-          })}
-          {legacyAuthorNames && showLegacyAuthorDetails}
+          {renderAuthorDetails()}
         </div>
       )
     );
@@ -2830,19 +2881,20 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/* Skills Container */}
         {showLOSkills()}
         {/*Deadline container */}
-        {(showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-          <div className={styles.paddingSeperator}>
-            <div className={styles.headerContainer} data-automationid="deadlines">
-              {CALENDAR_ICON()}
-              <div className={styles.headerText}>
-                {GetTranslation("alm.overview.deadline", true)}
+        {!isInstanceRetired &&
+          (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
+            <div className={styles.paddingSeperator}>
+              <div className={styles.headerContainer} data-automationid="deadlines">
+                {CALENDAR_ICON()}
+                <div className={styles.headerText}>
+                  {GetTranslation("alm.overview.deadline", true)}
+                </div>
               </div>
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
             </div>
-            {enrollmentDeadlineContainer}
-            {unenrollmentDeadlineContainer}
-            {completionDeadlineContainer}
-          </div>
-        )}
+          )}
 
         {/* Badge Container */}
         {showBadgeContainer()}

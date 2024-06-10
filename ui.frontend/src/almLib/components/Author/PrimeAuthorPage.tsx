@@ -164,7 +164,7 @@ const PrimeAuthorPage = (props: any) => {
       <img
         className={styles.avatar}
         src={authorDetails.avatarUrl}
-        alt={GetTranslation("author.Avatar.text")}
+        alt={GetTranslation("author.avatar.text")}
       />
     );
   };

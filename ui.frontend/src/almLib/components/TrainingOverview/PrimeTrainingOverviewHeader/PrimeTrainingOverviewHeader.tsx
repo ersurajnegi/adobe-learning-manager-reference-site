@@ -110,6 +110,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (!previousExpiryDate) return false;
     return new Date() > new Date(previousExpiryDate);
   }, [previousExpiryDate]);
+  const starRatingCount = training?.rating?.ratingsCount;
 
   const shouldDisplayExpiredMessage = useMemo(() => {
     const isCertificationCompleted = enrollment?.state === COMPLETED;
@@ -126,7 +127,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, [previousExpiryDate, gracePeriod]);
 
   const shouldDisplayExpiringMessage = useMemo(() => {
-    return isCertificationInNotificationPeriod && enrollment?.state != COMPLETED && enrollment;
+    return (
+      isCertificationInNotificationPeriod &&
+      enrollment &&
+      enrollment?.state != COMPLETED &&
+      !(enrollment?.progressPercent === 100)
+    );
   }, [enrollment?.state, isCertificationInNotificationPeriod]);
 
   const certificationStatusForExternalCertIfExpired = useMemo(
@@ -328,13 +334,20 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     setShowShareMenu(prevState => !prevState);
   };
 
+  const getFormattedRating = useMemo(() => {
+    if (starRatingCount >= 1000) {
+      return (starRatingCount / 1000).toFixed(2) + "k";
+    }
+    return starRatingCount?.toString();
+  }, [starRatingCount]);
+
   const displayAvgStarRating = () => {
     if (showRating && isAvgRatingAvailable) {
       return (
         <div className={styles.averageRatingCount}>
-          <ALMStarRating avgRating={avgRating} ratingsCount={training?.rating?.ratingsCount} />
+          <ALMStarRating avgRating={avgRating} ratingsCount={starRatingCount} />
           <div className={styles.ratingContainer}>
-            ({training?.rating?.ratingsCount}
+            ({getFormattedRating}
             <div className={styles.ratingsText}>{GetTranslation("alm.text.ratings")}</div>)
           </div>
         </div>

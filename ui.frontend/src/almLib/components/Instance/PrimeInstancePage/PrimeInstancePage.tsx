@@ -116,6 +116,7 @@ const PrimeInstancePage = () => {
     training,
     name,
     overview,
+    richTextOverview,
     cardBgStyle,
     listThumbnailBgStyle,
     activeInstances,
@@ -250,7 +251,9 @@ const PrimeInstancePage = () => {
 
   const headerLabelId = () => {
     if (training.instanceSwitchEnabled) {
-      return `alm.instance.switch.header.${training.loType}.label`;
+      return training.enrollment
+        ? "alm.instance.switch.header.enrolled.label"
+        : `alm.instance.switch.header.${training.loType}.label`;
     } else if (training.multienrollmentEnabled && training.enrollment) {
       return `alm.instance.header.${training.loType}.multienroll.label`;
     } else {
@@ -364,7 +367,14 @@ const PrimeInstancePage = () => {
                     <p className={styles.type}>
                       {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
                     </p>
-                    {overview && <p className={styles.type}>{overview}</p>}
+                    {(richTextOverview || overview) && (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: richTextOverview || overview,
+                        }}
+                        className={`${styles.overview}`}
+                      ></div>
+                    )}
                     {training.skills?.length && (
                       <>
                         <p
@@ -401,6 +411,7 @@ const PrimeInstancePage = () => {
                     onClick={viewListHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.listView", true)}
+                    aria-pressed={viewType === LIST_VIEW}
                   >
                     <ViewList />
                   </button>
@@ -409,6 +420,7 @@ const PrimeInstancePage = () => {
                     onClick={viewTileHandler}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.gridView", true)}
+                    aria-pressed={viewType === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>
@@ -722,7 +734,8 @@ const getInstanceLocationAndInstructorsName = (
       location.add(resource.room.roomName);
     } else if (resource.roomLocation) {
       location.add(resource.roomLocation);
-    } else if (resource.location) {
+    } else if (resource.contentType !== VIRTUAL_CLASSROOM && resource.location) {
+      // For VIRTUAL_CLASSROOM, location contains url always which must not be shown in instances page
       location.add(resource.location);
     }
 

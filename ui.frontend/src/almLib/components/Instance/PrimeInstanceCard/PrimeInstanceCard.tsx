@@ -181,11 +181,23 @@ const PrimeInstanceCard = (props: any) => {
                         </p>
                       </>
                     ) : (
-                      <ProgressBar
-                        showValueLabel={false}
-                        value={enrollment.progressPercent}
-                        UNSAFE_className={styles.progressBar}
-                      />
+                      <>
+                        <ProgressBar
+                          showValueLabel={false}
+                          value={enrollment.progressPercent}
+                          UNSAFE_className={styles.progressBar}
+                        />
+                        <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
+                          {formatMessage(
+                            {
+                              id: "alm.catalog.card.progress.percent",
+                              defaultMessage: `${enrollment?.progressPercent}% complete`,
+                            },
+                            { "0": enrollment?.progressPercent }
+                          )}
+                        </span>
+                        {extraIconHtml}
+                      </>
                     )}
                   </div>
                 ) : (
@@ -231,7 +243,7 @@ const PrimeInstanceCard = (props: any) => {
                           }}
                           tabIndex={0}
                         >
-                          {GetTranslation("alm.instance.view", false)}
+                          {GetTranslation("alm.instance.select", false)}
                         </span>
                       </div>
                     </div>
@@ -248,7 +260,7 @@ const PrimeInstanceCard = (props: any) => {
                       }}
                       tabIndex={0}
                     >
-                      {GetTranslation("alm.instance.view", true)}
+                      {GetTranslation("alm.instance.select", true)}
                     </span>
                   </div>
                 )}

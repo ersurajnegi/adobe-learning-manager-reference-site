@@ -21,13 +21,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import {
-  ACTIVE,
-  COURSE,
-  ENGLISH_LOCALE,
-  LEARNING_PROGRAM,
-  TRAINING_INSTANCE_ID_STR,
-} from "./constants";
+import { COURSE, ENGLISH_LOCALE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { GetTileColor, GetTileImageFromId } from "./themes";
@@ -35,6 +29,7 @@ import { getPreferredLocalizedMetadata } from "./translationService";
 import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { getActiveInstances } from "./catalog";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -127,8 +122,14 @@ const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
         ?.map(formattedSkill) || [];
 
     // If LP has no skills, then show the first skill
-    if (trainingSkills.length === 0 && training?.skills?.length > 0) {
-      trainingSkills.push(formattedSkill(training.skills[0]));
+    if (trainingSkills.length === 0 && training?.subLOs?.length > 0) {
+      training.subLOs.forEach(subLO => {
+        subLO.skills?.forEach(skill => {
+          if (skill.learningObjectId === subLO.id) {
+            trainingSkills.push(formattedSkill(skill));
+          }
+        });
+      });
     }
 
     return trainingSkills;
@@ -180,6 +181,12 @@ const getEnrollment = (
 };
 
 const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = "") => {
+  // If there is only one active instance, navigate to that instance only
+  const activeInstances = getActiveInstances(training);
+  if (activeInstances.length === 1) {
+    return activeInstances[0];
+  }
+
   const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
@@ -259,16 +266,6 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
     }
   }
   return count === 0 ? false : true;
-};
-
-const getActiveInstances = (training: PrimeLearningObject) => {
-  const activeInstances = training.instances.filter(
-    instance =>
-      (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
-      instance.enrollment
-  );
-
-  return activeInstances;
 };
 
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
@@ -411,16 +408,13 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
   return Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId];
 };
 
-const checkIfEntityIsValid = (Item: any) => {
-  return Item && !Item.id.includes("-1");
+const checkIfEntityIsValid = (item: any) => {
+  return item && !item.id.includes("-1");
 };
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
   const enrollment = subLo.enrollment;
   return (
-    enrollment &&
-    checkIfEntityIsValid(enrollment) &&
-    enrollment.loInstance &&
-    checkIfEntityIsValid(enrollment.loInstance)
+    enrollment && checkIfEntityIsValid(enrollment) && checkIfEntityIsValid(enrollment.loInstance)
   );
 };
 
@@ -476,7 +470,6 @@ export {
   getLoName,
   getLoId,
   hasSingleActiveInstance,
-  getActiveInstances,
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,

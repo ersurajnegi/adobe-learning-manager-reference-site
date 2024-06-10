@@ -61,6 +61,24 @@ export const useJobAids = (
     handleUnenrollment(training?.enrollment?.id);
   };
 
+  const handleJobAidEnrollment = (isEnrolling: boolean) => {
+    if (isEnrolling) {
+      handleLoEnrollment?.({
+        id: training.id,
+        instanceId: training.instances[0].id,
+        isSupplementaryLO: false,
+      });
+    } else if (training?.enrollment?.id) {
+      unEnrollmentHandler?.({
+        enrollmentId: training.enrollment.id,
+        isSupplementaryLO: true,
+      });
+    }
+    setIsEnrolled(isEnrolling);
+  };
+
+  const enrollJobAid = () => handleJobAidEnrollment(true);
+  const unenrollJobAid = () => handleJobAidEnrollment(false);
   const enroll = async () => {
     if (!handleLoEnrollment) {
       return;
@@ -106,6 +124,8 @@ export const useJobAids = (
     jobAidAddToListMsg,
     jobAidRemoveToListMsg,
     nameClickHandler,
+    enrollJobAid,
+    unenrollJobAid,
     isEnrolled,
     showAlert,
     handleJobAidClick,

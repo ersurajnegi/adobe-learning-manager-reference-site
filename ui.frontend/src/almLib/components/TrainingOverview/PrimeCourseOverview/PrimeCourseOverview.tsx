@@ -68,7 +68,7 @@ const PrimeCourseOverview: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
-  firstCourseId: string;
+  isPartOfFirstChildTraining?: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -98,7 +98,7 @@ const PrimeCourseOverview: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
-    firstCourseId,
+    isPartOfFirstChildTraining = false,
   } = props;
 
   const { locale } = useIntl();
@@ -118,6 +118,7 @@ const PrimeCourseOverview: React.FC<{
 
   const contentModuleDuration = getDuration(moduleResources, locale);
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const isTrainingDisabled = isTrainingLocked && !isParentFlexLP;
 
   if (isPartOfParentLO) {
     moduleResources = [...preWorkResources, ...moduleResources];
@@ -235,7 +236,7 @@ const PrimeCourseOverview: React.FC<{
       aria-label={GetTranslation("alm.text.moduleList", true)}
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
-          ${isTrainingLocked && styles.tabsDisabled}`}
+          ${isTrainingDisabled && styles.tabsDisabled}`}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -281,7 +282,7 @@ const PrimeCourseOverview: React.FC<{
                 childLpId={childLpId}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
-                firstCourseId={firstCourseId}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
               ></PrimeModuleList>
             </>
           )}
@@ -322,7 +323,7 @@ const PrimeCourseOverview: React.FC<{
             childLpId={childLpId}
             isRootLoCompleted={isRootLoCompleted}
             setEnrollViaModuleClick={setEnrollViaModuleClick}
-            firstCourseId={firstCourseId}
+            isPartOfFirstChildTraining={isPartOfFirstChildTraining}
           ></PrimeModuleList>
         </Item>
         {showTestout && (
@@ -349,7 +350,7 @@ const PrimeCourseOverview: React.FC<{
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
-              firstCourseId={firstCourseId}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             ></PrimeModuleList>
           </Item>
         )}

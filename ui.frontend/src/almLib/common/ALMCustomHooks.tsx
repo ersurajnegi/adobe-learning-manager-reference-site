@@ -154,33 +154,34 @@ class ALMCustomHooks implements ICustomHooks {
     user: PrimeUser,
     sort: string
   ) {
-    params["includeContentMarketplaceCount"] = true;
-
-    const url = `${this.primeApiURL}search`;
-    params["sort"] = sort;
-    params["query"] = searchText;
-    params["matchType"] = "phrase_and_match";
-    params = {
-      ...params,
-      ...(await getParamsForCatalogApi(filterState, user.account)),
-    };
-    const query = getQueryParamsFromUrl();
-    const snippetsFromUrl = query["filter.snippetTypes"];
-    params["filter.snippetTypes"] = snippetsFromUrl || snippetType;
+    const url = `${this.primeApiURL}search/query`;
+    const queryParams = getQueryParamsFromUrl();
     params["include"] = DEFAULT_SEARCH_INCLUDE;
-    params["language"] = getLocalesForSearch(user);
-    const configLocale = getALMConfig().locale;
-    requestBody["language"] = getALMConfig().useConfigLocale
-      ? configLocale
-      : user.contentLocale || configLocale || ENGLISH_LOCALE;
-    const contentMarketPlaceUrl = `${url}/marketplace/count?query=course`;
+    params["sort"] = sort;
+
+    const snippetsFromUrl = queryParams["filter.snippetTypes"];
+    requestBody["language"] = getLocalesForSearch(user);
+    requestBody["matchType"] = "phrase_and_match";
+    requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
+    requestBody["query"] = searchText;
+
+    const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
       RestAdapter.get({
         url: contentMarketPlaceUrl,
         params: {},
         cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
       }),
-      RestAdapter.get({ url, params, cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS }),
+      RestAdapter.post({
+        url,
+        params,
+        body: JSON.stringify(requestBody),
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
+      }),
     ]);
     return { contentMarketPlaceResponse, response };
   }
@@ -208,22 +209,31 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     const userResponse = await getALMUser();
     const requestBody = await getParamsForCatalogApi(filterState, userResponse?.user?.account!);
+    const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
+    const headers = {
+      "Content-Type": "application/vnd.api+json;charset=UTF-8",
+    };
     if (searchText) {
-      response = await RestAdapter.get({
-        url,
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
-      });
-    } else {
-      response = await RestAdapter.post({
-        url,
-        method: "POST",
-        body: JSON.stringify(requestBody),
-        headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
-        },
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
-      });
+      const queryParams = getQueryParamsFromUrl();
+      const snippetsFromUrl = queryParams["filter.snippetTypes"];
+      const storeState = store.getState();
+      const catalogState = storeState.catalog;
+      const snippetType = catalogState.snippetType
+        ? catalogState.snippetType
+        : DEFAULT_SEARCH_SNIPPETTYPE;
+
+      requestBody["language"] = getLocalesForSearch(userResponse?.user!);
+      requestBody["matchType"] = "phrase_and_match";
+      requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
+      requestBody["query"] = searchText;
     }
+    response = await RestAdapter.post({
+      url,
+      cancelToken,
+      method: "POST",
+      body: JSON.stringify(requestBody),
+      headers,
+    });
     const parsedResponse = JsonApiParse(response);
 
     return {

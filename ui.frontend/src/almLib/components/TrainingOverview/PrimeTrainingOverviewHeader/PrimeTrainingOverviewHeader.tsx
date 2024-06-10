@@ -569,12 +569,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           <div className={styles.right}>
             {(avgRatingDisplay || enrollmentDisplay) && (
               <div className={styles.ratingAndEnrollment} aria-label={ratingAndEnrollmentLabel}>
-                {showRating && avgRating !== 0 && (
-                  <div data-automationid="avgRating">{avgRatingDisplay}</div>
-                )}
-                {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
-                <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
-                  {enrollmentDisplay}
+                <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
+                  {showRating && avgRating !== 0 && (
+                    <div data-automationid="avgRating">{avgRatingDisplay}</div>
+                  )}
+                  {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+                  <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+                    {enrollmentDisplay}
+                  </div>
                 </div>
               </div>
             )}

@@ -91,7 +91,7 @@ export const checkLoResourceForModuleLocking = (
       if (
         !prevResGrade ||
         prevResGrade.length === 0 ||
-        (prevResGrade && prevResource.checklistEvaluationStatus === PENDING)
+        prevResource.checklistEvaluationStatus === PENDING
       ) {
         return true;
       }

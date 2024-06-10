@@ -59,7 +59,6 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
-import { useProfile } from "../profile/useProfile";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
 interface RatingResponse {

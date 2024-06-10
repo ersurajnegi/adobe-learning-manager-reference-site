@@ -313,6 +313,9 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-700);
   line-height: 17.53px;
   font-family: var(--prime-font-family);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .exploreButton:hover {

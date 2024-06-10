@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .instanceNameWrapper {
-  width: 100%;
+  width: 25%;
 }
 .dateWrapper {
   width: 100%;
@@ -21,17 +21,21 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .priceWrapper {
-  width: 15%;
+  width: 100%;
 }
 .locationWrapper {
   width: 100%;
 }
 .actionWrapper {
-  width: 100%;
+  width: 20%;
   text-align: right;
 }
 .actionWrapper button {
   margin-left: auto;
+}
+.middleSection {
+  display: flex;
+  width: 55%;
 }
 
 .instanceListItem {
@@ -49,6 +53,7 @@ governing permissions and limitations under the License.
   display: inline-flex;
   text-decoration: none;
   cursor: pointer;
+  font-weight: var(--prime-font-weight-700);
 }
 .instanceLoFormat {
   display: flex;
@@ -57,10 +62,17 @@ governing permissions and limitations under the License.
   letter-spacing: 0px;
   color: var(--prime-color-nc3);
   opacity: 1;
-  margin: 0 0 5px 0;
 }
-.seatAvailable {
-  color: var(--prime-success-color);
+.instanceLoFormat {
+  margin: 0 0 15px 0;
+}
+.label,
+.buttonLabel,
+.aboveMobile {
+  font-weight: var(--prime-font-weight-700);
+}
+.value {
+  font-weight: normal;
 }
 .seatNotAvailable {
   color: var(--prime-error-color);
@@ -80,13 +92,14 @@ governing permissions and limitations under the License.
   opacity: 1;
   margin: 0;
 }
-.instructorsName {
-  font-size: var(--prime-font-size-14);
+.instructorsName,
+.seatsInfo,
+.label {
+  font-size: var(--prime-font-size-12);
   line-height: 19px;
   letter-spacing: 0px;
   color: var(--prime-color-nc1);
   opacity: 1;
-  margin: 0 0 5px 0;
 }
 .mobileOnly {
   display: none;

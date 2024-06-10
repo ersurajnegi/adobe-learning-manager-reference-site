@@ -452,14 +452,26 @@ class ALMCustomHooks implements ICustomHooks {
     const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
 
     const defaultFiltersState = getDefaultFiltersState();
-    const catalogLearnerStateList = defaultFiltersState.learnerState.list;
+    const learnerStateList = defaultFiltersState.learnerState.list || [];
+
     if (isMyLearning) {
-      defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
+      defaultFiltersState.learnerState.list = learnerStateList.filter(
         item => item.value !== NOT_ENROLLED
       );
     } else {
+      const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);
+
+      if (!notEnrolledFilterExists) {
+        learnerStateList.push({
+          value: "notenrolled",
+          label: "alm.catalog.filter.notenrolled",
+          checked: false,
+        });
+      }
+
+      defaultFiltersState.learnerState.list = learnerStateList;
+
       //on catalog page show mySkill filter option
-      defaultFiltersState.learnerState.list = catalogLearnerStateList;
       skillsList.unshift({
         value: "",
         label: GetTranslation("alm.text.mySkills", true),

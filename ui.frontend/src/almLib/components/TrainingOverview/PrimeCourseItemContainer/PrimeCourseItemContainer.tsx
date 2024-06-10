@@ -570,11 +570,11 @@ const PrimeCourseItemContainer: React.FC<{
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>
-              {numModules > 0 && isCollapsed && (
+              {isCollapsed && (
                 <span className={styles.count} data-automationid={`${name}-modules-count`}>
                   {numModules}{" "}
                   {GetTranslation(
-                    numModules == 1 ? "alm.training.module" : "alm.training.modules",
+                    numModules === 1 ? "alm.training.module" : "alm.training.modules",
                     true
                   )}
                 </span>

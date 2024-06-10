@@ -853,6 +853,7 @@
   "alm.module.completion.status": "Completion status",
   "alm.minimum.module.required": "Minimum required",
   "alm.modules.required": "${x} out of ${y} |||MODULE|||",
+  "alm.modules.completed": "${x} out of ${y} |||COURSE|||/|||PATH|||",
   "alm.related.Los": "Related |||COURSE|||",
   "social.explore.message1": "Connect with your peers and share your views",
   "social.explore.message2": "Explore ||SOCIAL|| Learning",
@@ -951,5 +952,10 @@
   "alm.vc.url.sessionCompleted": "This ||VIRTUAL_CLASSROOM|| session cannot be joined as it has already passed the due date.",
   "enrollment.limit.reached.error": "Cannot enroll into the ||COURSE||, enrollment limit has been reached.",
   "alm.no.permission.error.text": "You do not have the permission to perform this operation. The ||COURSE||/||LEARNING_PATH|| is not accessible.",
-  "alm.text.externalAuthor": "External Author"
+  "alm.text.externalAuthor": "External Author",
+  "gamification.congrats.msg": "Congrats! You’ve earned {{points}} points.",
+  "learning.improvement.msg": "Thank you for your feedback. It helps Administrators to improve the learning experience.",
+  "text.gamification.awesome": "Awesome",
+  "gamification.text.leaderboard": "||LEADERBOARD||",
+  "gamification.points.achieved.img": "Image of points achieved"
 }

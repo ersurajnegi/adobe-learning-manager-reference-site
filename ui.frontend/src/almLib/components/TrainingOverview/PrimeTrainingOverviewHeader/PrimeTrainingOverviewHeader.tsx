@@ -336,7 +336,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const getFormattedRating = useMemo(() => {
     if (starRatingCount >= 1000) {
-      return (starRatingCount / 1000).toFixed(2) + "k";
+      return (starRatingCount / 1000).toFixed(0) + "k";
     }
     return starRatingCount?.toString();
   }, [starRatingCount]);

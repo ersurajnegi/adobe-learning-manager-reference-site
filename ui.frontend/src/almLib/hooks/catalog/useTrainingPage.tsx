@@ -60,6 +60,9 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useProfile } from "../profile/useProfile";
+interface RatingResponse {
+  awardedPoints: number;
+}
 
 export const useTrainingPage = (
   trainingId: string,
@@ -101,6 +104,7 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
+  const [awardedPoints, setAwardedPoints] = useState<number>(0);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -653,12 +657,17 @@ export const useTrainingPage = (
       };
 
       try {
-        await RestAdapter.ajax({
+        const response = await RestAdapter.ajax({
           url: `${baseApiUrl}enrollments/${loInstanceId}_${userId}/rate`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,
         });
+        const ratingResponseObject: RatingResponse = JSON.parse(
+          response as string
+        ) as RatingResponse;
+        Object.keys(ratingResponseObject).length != 0 &&
+          setAwardedPoints(ratingResponseObject.awardedPoints);
         setRefreshTraining(prevState => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
@@ -985,6 +994,7 @@ export const useTrainingPage = (
     getPlayerLoState,
     registerInterestHandler,
     isRegisterInterestEnabled,
+    awardedPoints,
   };
   //date create, published, duration
 };

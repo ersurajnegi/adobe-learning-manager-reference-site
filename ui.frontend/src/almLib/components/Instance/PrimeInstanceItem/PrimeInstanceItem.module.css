@@ -53,7 +53,7 @@ governing permissions and limitations under the License.
   display: inline-flex;
   text-decoration: none;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
 }
 .instanceLoFormat {
   display: flex;
@@ -69,9 +69,9 @@ governing permissions and limitations under the License.
 .label,
 .buttonLabel,
 .aboveMobile {
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
 }
-.value{
+.value {
   font-weight: normal;
 }
 .seatNotAvailable {

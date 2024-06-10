@@ -35,9 +35,16 @@ import {
   updateURLParams,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
-import { GetTranslation } from "../../utils/translationService";
-import { debounce, getFilterNames, getTrueProperties } from "../../utils/catalog";
+import {
+  convertStringToObject,
+  debounce,
+  getFilterNames,
+  getObjectWithTrueProperties,
+  getTruePropertiesAsString,
+  hasKeys,
+} from "../../utils/catalog";
 import { RestAdapter } from "../../utils/restAdapter";
+import store from "../../../store/APIStore";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
@@ -58,36 +65,37 @@ export const useFilter = () => {
   const setFiltersAndDispatch = (
     data: UpdateFiltersEvent,
     filters: FilterType,
-    // payload: string | { [key: string]: string }
-    payload: any
+    payload: any,
+    urlParams?: string
   ) => {
-    updateURLParams({ [data.filterType as string]: payload });
+    updateURLParams({ [data.filterType as string]: urlParams || payload });
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
     const action = ACTION_MAP[data.filterType as keyof ActionMap];
 
     if (action && action instanceof Function) dispatch(action(payload));
   };
 
-  const getMySkillsList = () => {
-    let p: any = [];
-    const userSkillsList = async () => {
-      const userResponse = await getALMUser();
-      const user = userResponse?.user;
-      const parsedResponse = await getMySkills(user!);
-      p = parsedResponse;
-      // console.log(p.userSkillList[0].skill.name);
-      return parsedResponse;
-    };
-    const userSkillListRes: any = userSkillsList();
+  // const getMySkillsList = () => {
+  //   let p: any = [];
+  //   const userSkillsList = async () => {
+  //     const userResponse = await getALMUser();
+  //     const user = userResponse?.user;
+  //     const parsedResponse = await getMySkills(user!);
+  //     p = parsedResponse;
+  //     // console.log(p.userSkillList[0].skill.name);
+  //     return parsedResponse;
+  //   };
+  //   const userSkillListRes: any = userSkillsList();
 
-    // const skill = userSkillListRes?.userSkillList[0].skill;
-  };
+  //   // const skill = userSkillListRes?.userSkillList[0].skill;
+  // };
 
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
     let payload: string | { [key: string]: boolean };
+    let payloadForSearchableFilters: { [key: string]: boolean } = {};
     payload = "";
     filters.list?.forEach(item => {
       if (item.label === data.label) {
@@ -95,15 +103,22 @@ export const useFilter = () => {
       }
       if (item.checked) {
         payload = payload ? `${payload},${item.value}` : `${item.value}`;
+        payloadForSearchableFilters[item.value] = true;
+      } else if (filters.canSearch) {
+        payloadForSearchableFilters[item.value] = false;
       }
     });
     //payload: a,b,c
     //select ; {d:true}
     //newpayload = {a:true, b:true,c:true,d:true}
-    if (filters.canSearch) {
-      payload = getTrueProperties();
+    if (data.filterType === "skillName") {
+      const selectedSkills = store.getState().catalog.filterState?.skillName;
+      payloadForSearchableFilters = { ...selectedSkills, ...payloadForSearchableFilters };
+      payloadForSearchableFilters = getObjectWithTrueProperties(payloadForSearchableFilters);
+      payload = getTruePropertiesAsString(payloadForSearchableFilters);
+      setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
+      return;
     }
-    // payload = payload ? `${payload},${selectedSkills}` : selectedSkills;
     setFiltersAndDispatch(data, filters, payload);
   };
 
@@ -131,6 +146,10 @@ export const useFilter = () => {
     getFilters();
     queryParams = getQueryParamsFromUrl(); // get updated query params
     const updatedFilters = { ...filtersFromState, ...queryParams };
+    //[MONIKA]:need to change here for skills and tags format
+    if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
+      updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
+    }
     dispatch(updateFiltersOnLoad(updatedFilters));
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,6 +186,10 @@ export const useFilter = () => {
         });
       }
       queryParams = getReactQueryParams(queryParams);
+    }
+    //[MONIKA]:need to change here for skills and tags format
+    if (queryParams.skillName && hasKeys(queryParams.skillName)) {
+      queryParams.skillName = convertStringToObject(queryParams.skillName as any);
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
@@ -219,11 +242,7 @@ export const useFilter = () => {
     if (query.length < 3) return;
     const response = await searchSkills(query);
     const skillNamesList = response?.skillList?.map((skill: any) => {
-      // const matchingSkill = selectedSkills.includes(skill.name);
-      // if (matchingSkill) {
-      //   return { label: skill.name, value: skill.name, checked: true };
-      // }
-      return { label: skill.name, value: skill.name, checked: selectedSkills[skill] || false };
+      return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
     });
     const updatedskillName = { ...skillName, list: skillNamesList };
     setFilterState({ ...filterState, skillName: { ...updatedskillName } });

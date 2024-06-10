@@ -125,9 +125,8 @@ export async function getParamsForCatalogApi(
       params["filter.loTypes"] = splitStringIntoArray(loTypes);
     }
 
-    if (skillName && isAttributeEnabled(catalogAttributes?.skillName)) {
-      // params["filter.skillName"] = splitStringIntoArray(skillName);
-      //change to object and read from it
+    if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
+      params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || '');
     }
     if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
       params["filter.tagName"] = splitStringIntoArray(tagName);
@@ -291,14 +290,31 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }
 
-export const getTrueProperties = (obj: { [key: string]: boolean }) => {
-  let trueProperties = "";
+//[MONIKA]:CHANGE Method name
+export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
+  return Object.entries(obj)
+    .filter(([key, value]) => value)
+    .map(([key]) => key)
+    .join(",");
+};
+//[MONIKA]:CHANGE Method name
+export const getObjectWithTrueProperties = (obj: { [key: string]: boolean }) => {
 
-  for (const [key, value] of Object.entries(obj)) {
-    if (value === true) {
-      trueProperties += key;
-    }
-  }
+  return Object.entries(obj)
+    .filter(([key, value]) => value)
+    .reduce((acc: any, [key]) => {
+      acc[key] = true;
+      return acc;
+    }, {});
+}
+//[MONIKA]:CHANGE Method name
+export const convertStringToObject = (str: string, value = true) => {
+  return str.split(',').reduce((obj: any, key) => {
+    obj[key] = true;
+    return obj;
+  }, {});
+};
 
-  return trueProperties;
+export const hasKeys = (obj: {}) => {
+  return Object.keys(obj).length > 0;
 };

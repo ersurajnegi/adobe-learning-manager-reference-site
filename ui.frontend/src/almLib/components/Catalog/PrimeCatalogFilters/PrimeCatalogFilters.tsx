@@ -29,6 +29,7 @@ import { useDispatch } from "react-redux";
 import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
 import { debounce } from "../../../utils/catalog";
+import store from "../../../../store/APIStore";
 
 const START = "start";
 const END = "end";
@@ -176,21 +177,29 @@ const PrimeCatalogFilters = (props: any) => {
     }
 
     if (showNoResultsText) {
+      //[MONIKA]:need to update translation
       return <li>No Results Found</li>;
     }
 
-    return filter.list?.map((item: any) => (
-      <li key={item.value} className={styles.item}>
-        <PrimeCheckbox
-          filterType={filter.type!}
-          label={item.label}
-          checked={item.checked}
-          changeHandler={onChangeHandler}
-          isListDynamic={filter.isListDynamic}
-          automationId={`input-${item.label}:::selected:::${item.checked}`}
-        />
-      </li>
-    ));
+    return filter.list?.map((item: any) => {
+      let isItemChecked = item.checked;
+      if (filter.type === "skillName") {
+        const selectedSkills = store.getState().catalog.filterState?.skillName;
+        isItemChecked = selectedSkills[item.value] || false;
+      }
+      return (
+        <li key={item.value} className={styles.item}>
+          <PrimeCheckbox
+            filterType={filter.type!}
+            label={item.label}
+            checked={isItemChecked}
+            changeHandler={onChangeHandler}
+            isListDynamic={filter.isListDynamic}
+            automationId={`input-${item.label}:::selected:::${isItemChecked}`}
+          />
+        </li>
+      );
+    });
   };
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {

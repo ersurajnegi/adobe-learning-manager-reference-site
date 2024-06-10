@@ -115,7 +115,7 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 .instanceNameWrapper {
-  width: 100%;
+  width: 25%;
 }
 .dateWrapper {
   width: 100%;
@@ -124,16 +124,20 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .priceWrapper {
-  width: 15%;
+  width: 100%;
 }
 .locationWrapper {
   width: 100%;
 }
 .actionWrapper {
-  width: 100%;
+  width: 20%;
   align-items: flex-start;
   justify-content: flex-end;
   display: flex;
+}
+.middleSection {
+  display: flex;
+  width: 55%;
 }
 
 .instanceList {

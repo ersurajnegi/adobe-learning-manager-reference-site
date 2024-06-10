@@ -114,7 +114,7 @@ const PrimeInstanceItem = (props: any) => {
     </>
   ) : hasCrVcModule ? (
     <>
-      <span className={styles.seatAvailable}>
+      <span className={styles.label}>
         {formatMessage({
           id: `alm.overviewseatsAvailableMsg`,
         })}
@@ -248,7 +248,7 @@ const PrimeInstanceItem = (props: any) => {
                 {location[0]}
                 {location.length > 1 && (
                   <>
-                    <span>, </span>
+                    <span> </span>
                     <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
                   </>
                 )}

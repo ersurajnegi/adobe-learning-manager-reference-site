@@ -190,6 +190,11 @@ governing permissions and limitations under the License.
   margin-bottom: 1rem;
 }
 
+.ratingAndEnrollmentText {
+  display: flex;
+  align-items: center;
+}
+
 .headingContainer {
   margin: 0 auto;
   display: flex;

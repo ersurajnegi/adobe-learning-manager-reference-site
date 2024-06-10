@@ -21,6 +21,8 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
+  getMySkills,
+  searchSkills,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -33,12 +35,16 @@ import {
   updateURLParams,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
+import { GetTranslation } from "../../utils/translationService";
+import { debounce, getFilterNames, getTrueProperties } from "../../utils/catalog";
+import { RestAdapter } from "../../utils/restAdapter";
 
 export const useFilter = () => {
   const emptyFilterState = {} as FilterState;
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector((state: State) => state.catalog.filterState);
+  let selectedSkills = useSelector((state: State) => state.catalog.filterState.skillName);
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
@@ -52,7 +58,8 @@ export const useFilter = () => {
   const setFiltersAndDispatch = (
     data: UpdateFiltersEvent,
     filters: FilterType,
-    payload: string
+    // payload: string | { [key: string]: string }
+    payload: any
   ) => {
     updateURLParams({ [data.filterType as string]: payload });
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
@@ -61,12 +68,27 @@ export const useFilter = () => {
     if (action && action instanceof Function) dispatch(action(payload));
   };
 
+  const getMySkillsList = () => {
+    let p: any = [];
+    const userSkillsList = async () => {
+      const userResponse = await getALMUser();
+      const user = userResponse?.user;
+      const parsedResponse = await getMySkills(user!);
+      p = parsedResponse;
+      // console.log(p.userSkillList[0].skill.name);
+      return parsedResponse;
+    };
+    const userSkillListRes: any = userSkillsList();
+
+    // const skill = userSkillListRes?.userSkillList[0].skill;
+  };
+
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
-    let payload = "";
-
+    let payload: string | { [key: string]: boolean };
+    payload = "";
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
@@ -75,6 +97,13 @@ export const useFilter = () => {
         payload = payload ? `${payload},${item.value}` : `${item.value}`;
       }
     });
+    //payload: a,b,c
+    //select ; {d:true}
+    //newpayload = {a:true, b:true,c:true,d:true}
+    if (filters.canSearch) {
+      payload = getTrueProperties();
+    }
+    // payload = payload ? `${payload},${selectedSkills}` : selectedSkills;
     setFiltersAndDispatch(data, filters, payload);
   };
 
@@ -141,7 +170,66 @@ export const useFilter = () => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
+  console.log("selectedSkills", selectedSkills);
 
+  // const searchSkillName = debounce(async (query: string, skillName: any) => {
+  //   if (query.length < 3) return;
+  //   const response = await searchSkills(query);
+  //   // if (response) {
+  //   //   setLoadingOptions(false);
+  //   // }
+  //   const skillNamesList = response?.skillList?.map((skill: any) => {
+  //     // const matchingSkill = skillName?.list.find((item: any) => item.label === skill.name);
+  //     // if (matchingSkill) {
+  //     //   return matchingSkill;
+  //     // }
+  //     const matchingSkill = selectedSkills.includes(skill.name);
+  //     if (matchingSkill) {
+  //       return { label: skill.name, value: skill.name, checked: true };
+  //     }
+  //     return { label: skill.name, value: skill.name, checked: false };
+  //   });
+  //   const updatedskillName = { ...skillName, list: skillNamesList };
+  //   setFilterState({ ...filterState, skillName: { ...updatedskillName } });
+  // });
+  const clearSkillNameSearch = async () => {
+    const baseApiUrl = getALMConfig().primeApiURL;
+    const allSkillsResponse = await RestAdapter.get({
+      url: `${baseApiUrl}data?filter.skillName=true`,
+    });
+    const allSkillNames: any = getFilterNames(allSkillsResponse) || [];
+    const currSkillNameObj = filterState.skillName;
+    const qp = getQueryParamsFromUrl();
+    console.log(qp.skillName);
+    const selectedSkills = qp.skillName;
+    const list = allSkillNames?.map((skillName: any) => {
+      const isSelectedSkill = selectedSkills.includes(skillName);
+
+      return {
+        value: skillName,
+        label: skillName,
+        checked: isSelectedSkill || false,
+      };
+    });
+    const updatedskillName = { ...currSkillNameObj, list: list };
+    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
+  };
+
+  const searchSkillName = debounce(async (query: string, skillName: any) => {
+    if (query.length < 3) return;
+    const response = await searchSkills(query);
+    const skillNamesList = response?.skillList?.map((skill: any) => {
+      // const matchingSkill = selectedSkills.includes(skill.name);
+      // if (matchingSkill) {
+      //   return { label: skill.name, value: skill.name, checked: true };
+      // }
+      return { label: skill.name, value: skill.name, checked: selectedSkills[skill] || false };
+    });
+    const updatedskillName = { ...skillName, list: skillNamesList };
+    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
+  });
+
+  // const debouncedSearchSkillName = debounce(searchSkillName, 300);
   return {
     filterState,
     updateFilters,
@@ -150,5 +238,7 @@ export const useFilter = () => {
     updatePriceRangeFilter,
     setFilterState,
     resetFilterList,
+    searchSkillName,
+    clearSkillNameSearch,
   };
 };

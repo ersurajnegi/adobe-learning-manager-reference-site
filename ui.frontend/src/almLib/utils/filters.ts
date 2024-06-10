@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { AnyAction } from "redux";
 import { PRLCriteria, PrimeAccount, PrimeUser } from "../models";
 import {
   updateCatalogsFilter,
@@ -120,6 +121,8 @@ export const filtersDefaultState: FilterState = {
     list: [],
     isListDynamic: true,
     canSearch: true,
+    searchText: "",
+    isLoading: false,
   },
   products: {
     type: "products",
@@ -245,6 +248,8 @@ export interface FilterType {
   isListDynamic?: boolean;
   maxPrice?: number;
   canSearch?: boolean;
+  searchText?: string;
+  isLoading?: false;
 }
 
 // export interface PriceFilterType {
@@ -256,6 +261,13 @@ export interface FilterType {
 
 export interface ActionMap {
   loTypes: Function;
+  skillName: (
+    payload:
+      | string
+      | {
+          [key: string]: string;
+        }
+  ) => AnyAction;
 }
 export const ACTION_MAP = {
   loTypes: updateLoTypesFilter,

@@ -126,7 +126,8 @@ export async function getParamsForCatalogApi(
     }
 
     if (skillName && isAttributeEnabled(catalogAttributes?.skillName)) {
-      params["filter.skillName"] = splitStringIntoArray(skillName);
+      // params["filter.skillName"] = splitStringIntoArray(skillName);
+      //change to object and read from it
     }
     if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
       params["filter.tagName"] = splitStringIntoArray(tagName);
@@ -202,7 +203,8 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
       loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
       deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
+      // loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
+      //change to object and read from it
       tags: tagName ? splitStringIntoArray(filterState.tagName) : null,
       catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
       cities: cities ? splitStringIntoArray(cities) : null,
@@ -253,8 +255,8 @@ export function getIndividualFiltersForCommerce(
       optionsMap[element.label] = element.value;
     }
   });
-
-  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState]);
+  //  add if condition for skill and tags
+  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState] as string);
   let value: any[] = [];
   loTypes.forEach(element => {
     if (optionsMap[element]) {
@@ -288,3 +290,15 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
 
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }
+
+export const getTrueProperties = (obj: { [key: string]: boolean }) => {
+  let trueProperties = "";
+
+  for (const [key, value] of Object.entries(obj)) {
+    if (value === true) {
+      trueProperties += key;
+    }
+  }
+
+  return trueProperties;
+};

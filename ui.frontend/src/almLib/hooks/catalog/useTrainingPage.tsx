@@ -63,6 +63,10 @@ import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useUserContext } from "../../contextProviders/userContextProvider";
 import { getTraining } from "../../utils/lo-utils";
 
+import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
+interface RatingResponse {
+  awardedPoints: number;
+}
 export const useTrainingPage = (
   trainingId: string,
   instanceId: string = "",
@@ -102,6 +106,7 @@ export const useTrainingPage = (
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
+  const [awardedPoints, setAwardedPoints] = useState<number>(0);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -159,18 +164,18 @@ export const useTrainingPage = (
   useEffect(() => {
     if (!trainingId) return;
     const getTrainingInstance = async () => {
+      const loType = determineLoType(trainingId);
       try {
         let queryParam: QueryParams = {};
         queryParam["include"] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
         queryParam["useCache"] = true;
         queryParam["filter.ignoreEnhancedLP"] = false;
         const account = await getALMAccount();
-
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
           if (response.enrollmentType === ADMIN_ENROLL) {
-            navigateToHomePageHandler();
+            navigateToHomePageHandler(GetTranslation("alm.no.permission.error.text", true));
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
@@ -191,7 +196,8 @@ export const useTrainingPage = (
           isLoading: false,
           errorCode: error.status,
         });
-        navigateToHomePageHandler();
+        const errorMessage = loType && getErrorMessage(loType);
+        errorMessage && navigateToHomePageHandler(errorMessage);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -235,8 +241,8 @@ export const useTrainingPage = (
     }
   };
 
-  const navigateToHomePageHandler = () => {
-    almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
+  const navigateToHomePageHandler = (errorMessage: string) => {
+    almAlert(true, errorMessage, AlertType.error);
     getALMObject().navigateToHomePage(3000);
   };
 
@@ -660,12 +666,17 @@ export const useTrainingPage = (
       };
 
       try {
-        await RestAdapter.ajax({
+        const response = await RestAdapter.ajax({
           url: `${baseApiUrl}enrollments/${loInstanceId}_${userId}/rate`,
           method: "PATCH",
           body: JSON.stringify(body),
           headers: headers,
         });
+        const ratingResponseObject: RatingResponse = JSON.parse(
+          response as string
+        ) as RatingResponse;
+        Object.keys(ratingResponseObject).length != 0 &&
+          setAwardedPoints(ratingResponseObject.awardedPoints);
         setRefreshTraining(prevState => !prevState);
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
@@ -1001,6 +1012,7 @@ export const useTrainingPage = (
     getPlayerLoState,
     registerInterestHandler,
     isRegisterInterestEnabled,
+    awardedPoints,
     updateLearningObject,
   };
   //date create, published, duration

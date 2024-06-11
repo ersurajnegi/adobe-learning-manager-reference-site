@@ -95,6 +95,7 @@ import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from "../../../utils/lo-utils";
+import { GamificationModal } from "../../GamificationModal";
 import { PrimeEvent } from "../../../utils/widgets/common";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
@@ -163,6 +164,7 @@ const PrimeTrainingPage = (props: any) => {
     setEnrollViaModuleClick,
     isRegisterInterestEnabled,
     registerInterestHandler,
+    awardedPoints,
     updateLearningObject,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
@@ -195,7 +197,24 @@ const PrimeTrainingPage = (props: any) => {
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
+  const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
 
+  useEffect(() => {
+    if (awardedPoints > 0) {
+      setShowGamificationPointsModal(true);
+    }
+  }, [awardedPoints]);
+  const closeGamificationModal = () => {
+    setShowGamificationPointsModal(false);
+  };
+  const openGamificationModal = () => {
+    return (
+      <GamificationModal
+        awardedPoints={awardedPoints}
+        closeGamificationModal={closeGamificationModal}
+      />
+    );
+  };
   useEffect(() => {
     if (certProofFileName) {
       if (
@@ -908,6 +927,7 @@ const PrimeTrainingPage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
+        {showGamificationPointsModal && openGamificationModal()}
         {shouldLaunchFeedback && (
           <PrimeFeedbackWrapper
             trainingId={trainingId}

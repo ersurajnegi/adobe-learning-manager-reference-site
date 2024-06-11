@@ -23,6 +23,8 @@ import { GetTranslation } from "../../../utils/translationService";
 import { useIntl } from "react-intl";
 import { useJobAids } from "../../../hooks/useJobAids";
 import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from "../../../utils/inline_svg";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { AlertType } from "../../../common/Alert/AlertDialog";
 
 const PrimeTrainingPageExtraJobAid: React.FC<{
   resource: PrimeResource;
@@ -40,7 +42,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
     isEnrolled,
     showAlert,
   } = useJobAids(training, enrollmentHandler, () => {}, unEnrollmentHandler);
-
+  const [almAlert] = useAlert();
   return (
     <div className={styles.jobAid}>
       <a
@@ -64,15 +66,8 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
         )}
       </span>
 
-      {showAlert && (
-        <PrimeAlertDialog
-          variant="warning"
-          title={GetTranslation("alm.overview.job.aid.not.in.list", true)}
-          primaryActionLabel="Ok"
-          classes={styles.warningDialog}
-          show={true}
-        ></PrimeAlertDialog>
-      )}
+      {showAlert &&
+        almAlert(true, GetTranslation("alm.overview.job.aid.not.in.list", true), AlertType.error)}
     </div>
   );
 };

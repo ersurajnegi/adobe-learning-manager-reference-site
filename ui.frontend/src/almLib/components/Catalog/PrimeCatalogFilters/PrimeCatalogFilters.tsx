@@ -122,9 +122,14 @@ const PrimeCatalogFilters = (props: any) => {
       containerClasses += ` ${styles.levelsFilterContainer}`;
     }
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type} className={containerClasses}>
+      <div
+        key={filter.type}
+        className={containerClasses}
+        role="group"
+        aria-labelledby="filterText filterHeading"
+      >
         <div className={classes}>
-          <h3 className={styles.typeLabel} data-automationid="filtersText">
+          <h3 className={styles.typeLabel} data-automationid="filtersText" id="filterHeading">
             {GetTranslation(filter?.label, true)}
           </h3>
 
@@ -213,7 +218,9 @@ const PrimeCatalogFilters = (props: any) => {
     <>
       <div className={styles.primeFilterContainer}>
         <div className={styles.filterHeader}>
-          <h3 className={styles.filtersLabel}>{GetTranslation("alm.catalog.filters")}</h3>
+          <h3 className={styles.filtersLabel} id="filterText">
+            {GetTranslation("alm.catalog.filters")}
+          </h3>
           {showClearFiltersButton()}
         </div>
         {/* Group filter start */}

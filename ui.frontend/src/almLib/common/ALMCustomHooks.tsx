@@ -395,7 +395,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (catalogAttributes?.skillName === "true" && isMyLearning) {
       promises.push(
         RestAdapter.get({
-          url: `${config.primeApiURL}users/${userId}/userSkills?include=skill`,
+          url: `${dataEndpoint}?filter.enrolled.skillName=true`,
         })
       );
     } else {
@@ -424,10 +424,7 @@ class ALMCustomHooks implements ICustomHooks {
     const catalog = (catalogPromise as any).map((item: any) => {
       return { id: item.id, name: item.name };
     });
-    let userSkills = userSkillsPromise
-      ? JsonApiParse(userSkillsPromise).userSkillList?.map((item: any) => item.skill.name)
-      : null;
-
+    let userSkills = getFilterNames(userSkillsPromise);
     userSkills = [...new Set(userSkills)];
 
     const announcedGroups = announcedGroupsPromise

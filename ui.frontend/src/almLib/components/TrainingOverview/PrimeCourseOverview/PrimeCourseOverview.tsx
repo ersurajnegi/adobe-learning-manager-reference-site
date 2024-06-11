@@ -20,7 +20,7 @@ import {
   PrimeNote,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { CONTENT, PREWORK, TESTOUT } from "../../../utils/constants";
+import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
@@ -30,6 +30,7 @@ import styles from "./PrimeCourseOverview.module.css";
 import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -103,6 +104,8 @@ const PrimeCourseOverview: React.FC<{
   } = props;
 
   const { locale } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   interface INotesbyModuleName {
     moduleName: string;
     moduleId: string;
@@ -207,11 +210,11 @@ const PrimeCourseOverview: React.FC<{
   const handleNotesDownload = () => {
     const trainingMetadata = getPreferredLocalizedMetadata(
       training.localizedMetadata,
-      locale
+      contentLocale
     ) as PrimeLocalizationMetadata;
     const trainingInstanceMetadata = getPreferredLocalizedMetadata(
       trainingInstance.localizedMetadata,
-      locale
+      contentLocale
     ) as PrimeLocalizationMetadata;
     downloadNotes(
       training.id,

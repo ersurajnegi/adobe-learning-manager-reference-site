@@ -31,7 +31,7 @@ import {
 import { PrimeCourseOverview } from "../PrimeCourseOverview";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeCourseItemContainer.module.css";
-import { COMPLETED, CONTENT, RETIRED } from "../../../utils/constants";
+import { COMPLETED, CONTENT, ENGLISH_LOCALE, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
   PrimeLearningObjectInstance,
@@ -48,6 +48,7 @@ import {
 } from "../../../utils/instance";
 import { ERROR_ICON_SVG } from "../../../utils/inline_svg";
 import { getInstanceSummary, isTrainingCompleted } from "../../../utils/lo-utils";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
@@ -128,6 +129,8 @@ const PrimeCourseItemContainer: React.FC<{
     isPartOfFirstChildTraining,
   } = props;
   const { locale, formatMessage } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const trainingId = training.id;
   const trainingInstance = filterTrainingInstance(training);
   const primaryEnrollment = training.enrollment;
@@ -187,7 +190,10 @@ const PrimeCourseItemContainer: React.FC<{
         if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {
           const item: any = {};
           item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(instance.localizedMetadata, locale)?.name;
+          item.name = getPreferredLocalizedMetadata(
+            instance.localizedMetadata,
+            contentLocale
+          )?.name;
           item.enrollment = getEnrollment(training, instance);
           return item;
         }
@@ -219,8 +225,8 @@ const PrimeCourseItemContainer: React.FC<{
 
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+      return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+    }, [training.localizedMetadata, contentLocale]);
 
   function enrolledInstanceName() {
     const enrolledInstanceInfo = instanceList.find((item: any) => item.id === enrolledInstanceId);

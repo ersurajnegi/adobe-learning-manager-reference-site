@@ -40,6 +40,7 @@ import {
   CERTIFICATION,
   COMPLETED,
   COURSE,
+  ENGLISH_LOCALE,
   ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
@@ -63,6 +64,7 @@ import {
   getCertificationStatusMessage,
 } from "../../../utils/lo-utils";
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -92,6 +94,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const { account } = useAccount();
   const { formatMessage } = useIntl();
   const { locale } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -310,10 +314,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     )}`;
     setShowShareMenu(false);
   }
-
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
-    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-  }, [training.localizedMetadata, locale]);
+    return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+  }, [training.localizedMetadata, contentLocale]);
 
   const almTrainingShareInTeams = () => {
     const shareEvent = {

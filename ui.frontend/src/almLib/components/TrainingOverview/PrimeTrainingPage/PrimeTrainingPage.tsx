@@ -26,6 +26,7 @@ import {
   CERTIFICATION,
   COMPLETED,
   COURSE,
+  ENGLISH_LOCALE,
   ENROLLED,
   FLEX_LP_COURSE_INFO,
   LEARNING_PROGRAM,
@@ -100,6 +101,7 @@ import { PrimeEvent } from "../../../utils/widgets/common";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -174,6 +176,9 @@ const PrimeTrainingPage = (props: any) => {
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
   } = useFeedback();
+
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
   const [almAlert] = useAlert();
@@ -825,7 +830,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getSectionHeader = (section: PrimeSections) => {
-    const { name } = getPreferredLocalizedMetadata(section.localizedMetadata, locale);
+    const { name } = getPreferredLocalizedMetadata(section.localizedMetadata, contentLocale);
 
     return (
       <div className={styles.sectionHeader}>
@@ -1037,7 +1042,7 @@ const PrimeTrainingPage = (props: any) => {
               )}
               {prerequisiteLOs?.map((prerequisiteLO, index) => {
                 const { name, description, overview, richTextOverview } =
-                  getPreferredLocalizedMetadata(prerequisiteLO.localizedMetadata, locale);
+                  getPreferredLocalizedMetadata(prerequisiteLO.localizedMetadata, contentLocale);
 
                 let showMandatoryLabel = false;
                 const instance = prerequisiteLO.instances[0];

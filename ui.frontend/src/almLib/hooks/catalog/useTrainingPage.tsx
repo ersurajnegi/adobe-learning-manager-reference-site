@@ -30,6 +30,7 @@ import {
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  ENGLISH_LOCALE,
   GET_REQUEST,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
@@ -85,6 +86,7 @@ export const useTrainingPage = (
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
   const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
@@ -578,7 +580,7 @@ export const useTrainingPage = (
     description = "",
     overview = "",
     richTextOverview = "",
-  } = useLocalizedMetaData(training, locale);
+  } = useLocalizedMetaData(training, contentLocale);
 
   const { cardIconUrl, color, bannerUrl, cardBgStyle } = useCardIcon(training);
 

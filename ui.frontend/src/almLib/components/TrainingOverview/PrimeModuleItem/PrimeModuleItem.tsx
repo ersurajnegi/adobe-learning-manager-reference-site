@@ -36,6 +36,7 @@ import {
   COMPLETED,
   CONNECTOR,
   ELEARNING,
+  ENGLISH_LOCALE,
   FAILED,
   MOBILE_SCREEN_WIDTH,
   PASSED,
@@ -101,6 +102,7 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
 import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 interface ActionMap {
   Classroom: string;
 }
@@ -171,6 +173,8 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -215,7 +219,10 @@ const PrimeModuleItem: React.FC<{
   }, []);
 
   let localizedMetadata = loResource.localizedMetadata;
-  const { name, description, overview } = getPreferredLocalizedMetadata(localizedMetadata, locale);
+  const { name, description, overview } = getPreferredLocalizedMetadata(
+    localizedMetadata,
+    contentLocale
+  );
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
 

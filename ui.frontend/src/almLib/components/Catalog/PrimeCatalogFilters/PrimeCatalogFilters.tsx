@@ -68,8 +68,6 @@ const PrimeCatalogFilters = (props: any) => {
   } = props;
 
   const [skillList, setSkillList] = useState(skillName);
-  const [loadingOptions, setLoadingOptions] = useState(false);
-  const [filterSearchText, setFilterSearchText] = useState("");
   useEffect(() => {
     const { levels } = filterState;
     const { prlCriteria } = account;
@@ -83,60 +81,19 @@ const PrimeCatalogFilters = (props: any) => {
     }
   }, [filterState.products, filterState.roles]);
 
-  // useEffect(() => {
-  //   if (filterState.skillName) {
-  //     setSkillList(skillName);
-  //   }
-  // }, [filterState]);
-  const isFirstRender = useRef(true);
-
   useEffect(() => {
-    // if (isFirstRender.current && Object.keys(filterState).length !== 0) {
     setSkillList(skillName);
-    // isFirstRender.current = false;
-    // }
   }, [filterState, skillName]);
-  // useEffect(() => {
-  //   if (skillList?.list?.length && skillName.list?.length !== 0) {
-  //     const updatedSkillList = skillList?.list?.map((skill: any) => {
-  //       const matchingSkill = skillName?.list.find((item: any) => item.label === skill.label);
-  //       if (matchingSkill) {
-  //         return { ...skill, checked: matchingSkill.checked };
-  //       }
-  //       return skill;
-  //     });
 
-  //     setSkillList((prevState: any) => ({ ...prevState, list: updatedSkillList }));
-  //   }
-  // }, [skillName]);
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   const onChangeHandler = (data: UpdateFiltersEvent) => {
     updateFilters(data);
   };
 
-  // const searchSkillName = debounce(async (query: string) => {
-  //   if (query.length < 3) return;
-  //   setLoadingOptions(true);
-  //   const response = await searchSkills(query);
-  //   if (response) {
-  //     setLoadingOptions(false);
-  //   }
-  //   const skillNamesList = response?.skillList?.map((skill: any) => {
-  //     const matchingSkill = skillName?.list.find((item: any) => item.label === skill.name);
-  //     if (matchingSkill) {
-  //       return matchingSkill;
-  //     }
-  //     return { label: skill.name, value: skill.name, checked: false };
-  //   });
-
-  //   setSkillList((prevState: any) => ({ ...prevState, list: skillNamesList }));
-  //   // return response;
-  // });
-
-  const searchAndFilterMap: { [key: string]: Function } = {
-    skillName: searchSkillName,
-  };
+  // const searchAndFilterMap: { [key: string]: Function } = {
+  //   skillName: searchSkillName,
+  // };
 
   const dispatch = useDispatch();
 
@@ -172,13 +129,12 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterListItems = (filter: any, showNoResultsText: boolean) => {
-    if (loadingOptions && filter.type === "skillName") {
+    if (filter.isLoading && filter.type === "skillName") {
       return <ALMLoader classes={styles.loader} />;
     }
 
     if (showNoResultsText) {
-      //[MONIKA]:need to update translation
-      return <li>No Results Found</li>;
+      return <li>{GetTranslation("alm.text.noResultsFound")}</li>;
     }
 
     return filter.list?.map((item: any) => {
@@ -245,7 +201,6 @@ const PrimeCatalogFilters = (props: any) => {
                 data-automationid={`filterSearchField${filter.type}`}
                 onClear={() => {
                   clearSkillNameSearch();
-                  setLoadingOptions(false);
                 }}
                 width="240px"
                 height="30px"

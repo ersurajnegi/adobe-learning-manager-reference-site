@@ -907,5 +907,6 @@
   "alm.certification.completed": "||CERTIFICATION|| completed",
   "alm.not.applicable": "NA",
   "alm.jobAid.view.button": "View",
-  "alm.lo.effectiveness": "||EFFECTIVENESS|| ({{effectivenessIndex}})"
+  "alm.lo.effectiveness": "||EFFECTIVENESS|| ({{effectivenessIndex}})",
+  "alm.text.noResultsFound": "No Data Available"
 }

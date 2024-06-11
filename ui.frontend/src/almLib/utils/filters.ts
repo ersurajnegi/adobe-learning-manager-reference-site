@@ -249,7 +249,7 @@ export interface FilterType {
   maxPrice?: number;
   canSearch?: boolean;
   searchText?: string;
-  isLoading?: false;
+  isLoading?: boolean;
 }
 
 // export interface PriceFilterType {

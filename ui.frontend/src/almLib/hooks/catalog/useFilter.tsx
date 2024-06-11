@@ -217,16 +217,18 @@ export const useFilter = () => {
   // });
   const clearSkillNameSearch = async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
+    let updatedskillFilterState = { ...filterState.skillName, isLoading: true };
+    setFilterState({ ...filterState, skillName: { ...updatedskillFilterState } });
     const allSkillsResponse = await RestAdapter.get({
       url: `${baseApiUrl}data?filter.skillName=true`,
     });
     const allSkillNames: any = getFilterNames(allSkillsResponse) || [];
     const currSkillNameObj = filterState.skillName;
     const qp = getQueryParamsFromUrl();
-    console.log(qp.skillName);
+
     const selectedSkills = qp.skillName;
     const list = allSkillNames?.map((skillName: any) => {
-      const isSelectedSkill = selectedSkills.includes(skillName);
+      const isSelectedSkill = selectedSkills?.includes(skillName);
 
       return {
         value: skillName,
@@ -234,17 +236,21 @@ export const useFilter = () => {
         checked: isSelectedSkill || false,
       };
     });
-    const updatedskillName = { ...currSkillNameObj, list: list };
+    const updatedskillName = { ...currSkillNameObj, list: list, isLoading: false };
     setFilterState({ ...filterState, skillName: { ...updatedskillName } });
   };
 
   const searchSkillName = debounce(async (query: string, skillName: any) => {
     if (query.length < 3) return;
+    //display loader
+    let updatedskillName = { ...skillName, isLoading: true };
+    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
     const response = await searchSkills(query);
     const skillNamesList = response?.skillList?.map((skill: any) => {
       return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
     });
-    const updatedskillName = { ...skillName, list: skillNamesList };
+    //remove loader
+    updatedskillName = { ...skillName, list: skillNamesList, isLoading: false };
     setFilterState({ ...filterState, skillName: { ...updatedskillName } });
   });
 

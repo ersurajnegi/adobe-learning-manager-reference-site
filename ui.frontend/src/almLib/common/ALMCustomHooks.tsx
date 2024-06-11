@@ -332,7 +332,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (catalogAttributes?.tagName === "true") {
       promises.push(
         RestAdapter.get({
-          url: `${dataEndpoint}?filter.tagName=true`,
+          url: `${dataEndpoint}?filter.tagName=true&page[limit]=100`,
         })
       );
     } else {

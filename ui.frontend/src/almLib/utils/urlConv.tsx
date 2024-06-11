@@ -1,5 +1,7 @@
 import { LEARNER_DESKTOP_MANDATORY_PARAMS, SELECTED_SORT_OPTION, SORT } from "./constants";
 import { containsElement, containsSubstr, getALMConfig } from "./global";
+const LEARNER_SEARCH_PARAM = "searchString";
+const REACT_SEARCH_PARAM = "searchText";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
   skillLevel: {
@@ -154,6 +156,9 @@ const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
 ];
 const EMPTY_STR = "";
 
+function formatSearchString(str: string) {
+  return str.replace('["', "").replace('"]', "");
+}
 function formatString(str: string) {
   // function to create the format of params from '["a","b","c"]' to 'a,b,c'
   return str.replace(/"/g, "").replace("[", "").replace("]", "");
@@ -234,14 +239,21 @@ export function convertToReactParams(params: any) {
       // Needs formatting
       const sortOption = params[key] || getALMConfig().defaultCatalogSort;
       dataMap[REACT_PARAMS_MAP[key]] = new URLSearchParams(
-        `param=${formatString(
-          key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
-        )}`
+        `param=${
+          key === LEARNER_SEARCH_PARAM
+            ? formatSearchString(params[key])
+            : formatString(
+                key === SELECTED_SORT_OPTION
+                  ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption]
+                  : params[key]
+              )
+        }`
       ).get("param");
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       //Already converted, retain the param
       //Needs formatting
-      dataMap[key] = formatString(params[key]);
+      dataMap[key] =
+        key === REACT_SEARCH_PARAM ? formatSearchString(params[key]) : formatString(params[key]);
     } else if (key in REACT_PARAMS_MAP) {
       // Already converted, retain the param
       dataMap[key] = params[key].toString();

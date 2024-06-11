@@ -964,5 +964,6 @@
   "learning.improvement.msg": "Thank you for your feedback. It helps Administrators to improve the learning experience.",
   "text.gamification.awesome": "Awesome",
   "gamification.text.leaderboard": "||LEADERBOARD||",
-  "gamification.points.achieved.img": "Points achieved"
+  "gamification.points.achieved.img": "Points achieved",
+  "gamification.leaderBoard.link": "||LEADERBOARD|| link"
 }

@@ -55,7 +55,7 @@ const GamificationModal: React.FC<{
                     href="#"
                     data-automationid="modalLeaderBoardLink"
                     onClick={goToLeaderBoard}
-                    aria-label="LeaderboardLink"
+                    aria-label={GetTranslation("gamification.leaderBoard.link")}
                   >
                     {GetTranslation("gamification.text.leaderboard", true)}
                   </a>

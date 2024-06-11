@@ -95,16 +95,6 @@ const ALMMasthead = (props: any) => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
-    const videos = document.querySelectorAll("#masthead video");
-
-    videos.forEach(videoElement => {
-      const video = videoElement as HTMLVideoElement;
-      if (video) {
-        video.muted = true;
-      }
-    });
-  }, []);
-  useEffect(() => {
     getMastHeads();
   }, [mastHeadInitialized]);
 
@@ -329,10 +319,7 @@ const ALMMasthead = (props: any) => {
       //player.errorDisplay!.el_!.classList!.add("vjs-hidden");
       player.errors.timeout(300 * 1000);
     }
-    const video: any = document.querySelector(id);
-    if (video) {
-      video.muted = true;
-    }
+
     player.controls(false);
     player.muted(true);
 
@@ -551,7 +538,7 @@ const ALMMasthead = (props: any) => {
             data-application-id
             className="video-js"
             preload="auto"
-            muted
+            muted={true}
             playsInline={true}
             autoPlay={true}
             aria-hidden="true"

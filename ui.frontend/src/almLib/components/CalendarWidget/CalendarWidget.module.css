@@ -228,7 +228,6 @@
 .detailBody {
   overflow-y: scroll;
   overflow-x: hidden;
-  gap: 14px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -324,7 +323,7 @@
   width: 3px;
   border-radius: 50%;
   background-color: var(--prime-color-neutral-2);
-  margin: 0px 3px;
+  margin: 4px 3px 0px 3px;
 }
 
 .pendingIndicator {
@@ -353,7 +352,6 @@
 
 .loCourseName {
   padding: 0;
-  padding-top: 1px;
   overflow: hidden;
   text-align: left;
   letter-spacing: -0.08px;
@@ -369,6 +367,8 @@
 
 .loSessiontime {
   color: var(--prime-color-neutral-1);
+  padding-top: 3px;
+  line-height: 15px;
 }
 
 .loLink {

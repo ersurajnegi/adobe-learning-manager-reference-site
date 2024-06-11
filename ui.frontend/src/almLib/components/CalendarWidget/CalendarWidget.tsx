@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from "../../utils/translationService";
 import { FILTER_ICON, EMPTY_STATE_CARD } from "../../utils/inline_svg";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCalendar } from "../../hooks/widgets/calendar/useCalendar";
 import { getALMUser, getWidgetConfig } from "../../utils/global";
 import { ONE_DAY, add, diffBetweenDates, isAfter } from "../../utils/widgets/dates";
@@ -34,6 +34,7 @@ import {
   WIDGET_HEIGHT,
 } from "../../utils/widgets/common";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
+import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -60,6 +61,7 @@ const CalendarWidget = (props: any) => {
     month: "",
     year: 1999,
   });
+  const enrolledSessionsRef = useRef<HTMLInputElement>(null);
   const [cpCalendarData, setCpCalendarData] = useState<null | {
     [id: number]: PrimeUserCalendar[][][];
   }>(null);
@@ -119,19 +121,6 @@ const CalendarWidget = (props: any) => {
   }, [doRefresh]);
 
   useEffect(() => {
-    const lastSelectedDateBlockScoped = new Date(lastSelectedDate);
-    if (
-      lastSelectedDateBlockScoped.getFullYear() === year &&
-      lastSelectedDateBlockScoped.getMonth() === month
-    ) {
-      addSelectedClass(lastSelectedDate);
-    } else {
-      removeSelectedClass();
-    }
-    setLastFocusedDayElement(null);
-  }, [daysTemplate, lastSelectedDate]);
-
-  useEffect(() => {
     // connected callback
     document.addEventListener("keydown", keydown);
 
@@ -140,6 +129,11 @@ const CalendarWidget = (props: any) => {
       document.removeEventListener("keydown", keydown);
     };
   }, []);
+  useEffect(() => {
+    if (enrolledSessionsRef.current) {
+      enrolledSessionsRef.current.focus();
+    }
+  }, [singleCalendarView, doubleCalendarView]);
 
   const getActiveElement = () => {
     return document.activeElement;
@@ -196,7 +190,7 @@ const CalendarWidget = (props: any) => {
 
   function getFormatedSession(sessions: any[]) {
     const data: { [id: number]: Array<PrimeUserCalendar[]>[] } = {};
-    if (!sessions) {
+    if (!sessions?.length) {
       return data;
     }
 
@@ -548,7 +542,7 @@ const CalendarWidget = (props: any) => {
     setLastSelectedDate(currentTarget?.getAttribute("data-of-day"));
     currentTarget?.setAttribute("tabindex", "0");
     currentTarget?.setAttribute("aria-pressed", "true");
-    addSelectedClass(lastSelectedDate);
+    addSelectedClass(currentTarget?.getAttribute("data-of-day"));
 
     const day: number = new Date(currentTarget?.getAttribute("data-of-day")).getDate();
     const entries: Array<Record<string, unknown>> = sessionsForTheCurrentMonth[day]
@@ -624,9 +618,7 @@ const CalendarWidget = (props: any) => {
 
   const DetailView = (props: { entry: any; handleClickOnSessions: (entry: any) => void }) => {
     const { entry } = props;
-    const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } = useCardIcon(
-      entry.course
-    );
+    const { listThumbnailBgStyle } = useCardIcon(entry.course, INSTANCE_CARD_BACKGROUND_SIZE);
     let imageUrl = entry.course.imageUrl;
     let previewImageClass = styles.loImage;
     let previewImageContainerClass = "";
@@ -669,7 +661,7 @@ const CalendarWidget = (props: any) => {
             {entry.location ? (
               <>
                 <div className={styles.separatorDot}></div>
-                <div className={styles.subText} title={entry.location}>
+                <div className={styles.loSessiontime} title={entry.location}>
                   {entry.location}
                 </div>
               </>
@@ -786,7 +778,7 @@ const CalendarWidget = (props: any) => {
     if (calendarViewEvent) {
       showDetailView(calendarViewEvent);
     }
-  }, [calendarViewEvent, sessionsForTheCurrentMonth]);
+  }, [calendarViewEvent]);
   async function generateNextMonth(focusDates = false): Promise<void> {
     let yearCopy = year;
     let monthCopy = month;
@@ -839,11 +831,10 @@ const CalendarWidget = (props: any) => {
     if (singleCalendarView) {
       generateMonthFor(year, month);
     }
+    const todaysDate = new Date().getDate();
     generateDetailView(
-      sessionsForTheCurrentMonthLoc[detailViewTitle.day]
-        ? sessionsForTheCurrentMonthLoc[detailViewTitle.day]
-        : [],
-      detailViewTitle.day
+      sessionsForTheCurrentMonth[todaysDate] ? sessionsForTheCurrentMonth[todaysDate] : [],
+      todaysDate
     );
   }, [cpCalendarData]);
 
@@ -1073,6 +1064,7 @@ const CalendarWidget = (props: any) => {
               onClick={() => viewEnrolledSessionChange()}
               checked={viewEnrolledSessionsOnly}
               className={styles.filterCheckbox}
+              ref={enrolledSessionsRef}
             />
             <label htmlFor="view-enrolled-only">
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
@@ -1108,7 +1100,6 @@ const CalendarWidget = (props: any) => {
         <div className={styles.sessionFilter}>
           <button
             className={styles.applyFilter}
-            tabIndex={0}
             aria-label={GetTranslation("cw.filter.apply")}
             onClick={() => handleApplyFilterClick()}
             id="calendar-apply-filter"
@@ -1193,6 +1184,7 @@ const CalendarWidget = (props: any) => {
           aria-labelledby={calendarStr}
           className={styles.header}
           data-skip-link-target={widget.layoutAttributes?.id}
+          tabIndex={0}
         >
           {calendarStr}
         </h2>

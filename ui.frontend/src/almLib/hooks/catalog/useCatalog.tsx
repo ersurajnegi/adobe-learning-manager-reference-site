@@ -43,7 +43,7 @@ export const useCatalog = () => {
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
-  }>({ isLoading: false, errorCode: "" });
+  }>({ isLoading: true, errorCode: "" });
   const { isLoading, errorCode } = state;
   const { sort, next } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
@@ -60,14 +60,14 @@ export const useCatalog = () => {
     clearSkillNameSearch,
   } = useFilter();
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    const queryParams = getQueryParamsFromUrl();
-    if (queryParams.snippetType) {
-      const updatedSnippetType = queryParams.snippetType;
-      dispatch(updateSnippetOnLoad(updatedSnippetType));
-    }
-  }, [dispatch]);
+  //Not there in ember app anymore
+  // useEffect(() => {
+  //   const queryParams = getQueryParamsFromUrl();
+  //   if (queryParams.snippetType) {
+  //     const updatedSnippetType = queryParams.snippetType;
+  //     dispatch(updateSnippetOnLoad(updatedSnippetType));
+  //   }
+  // }, [dispatch]);
 
   const updateSnippet = (checked: boolean, data: any) => {
     let payload = "";

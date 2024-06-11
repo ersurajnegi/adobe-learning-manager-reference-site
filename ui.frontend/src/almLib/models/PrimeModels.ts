@@ -64,6 +64,7 @@ export interface PrimeAccount {
   prlCriteria: PRLCriteria;
   learnerCustomInjections: string;
   multiItemCartEnabled: boolean;
+  viewType: string;
 }
 
 export interface CssInjection {
@@ -71,6 +72,8 @@ export interface CssInjection {
   homePageBackgroundImage: string;
   homePageBackgroundColor: string;
   fonts: FontInjection;
+  cursor: string;
+  loaderImage: string;
 }
 
 export interface FontInjection {
@@ -401,6 +404,7 @@ export interface PrimeLearningObject {
   duration: number;
   effectiveModifiedDate: string;
   effectivenessIndex: number;
+  effectivenessData: string;
   enrollmentType: string;
   externalSkillNames: string[];
   completionDateSameAsApprovalDate: boolean;
@@ -446,6 +450,8 @@ export interface PrimeLearningObject {
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
   snippets: PrimeSearchSnippet[];
+  gracePeriod: number;
+  modulesMandatory: boolean;
   // price?: {
   //   currency: string;
   //   value: number;
@@ -503,6 +509,7 @@ export interface PrimeLearningObjectInstanceEnrollment {
   learningObject: PrimeLearningObject;
   loInstance: PrimeLearningObjectInstance;
   loResourceGrades: PrimeLearningObjectResourceGrade[];
+  previousExpiryDate: string;
 }
 
 export interface MultipleAttempt {
@@ -547,6 +554,7 @@ export interface PrimeLearningObjectResource {
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
+  vcHostingSystem: string;
 }
 
 export interface PrimeSessionRecordingInfo {
@@ -1265,6 +1273,7 @@ export interface JsonApiResponse {
   leaderBoardUserList: PrimeUser[];
   leaderBoardUser: PrimeUser;
   gamificationSettingsList: PrimeGamificationSettings[];
+  loInterest: PrimeUserRegisterInterest;
 }
 
 export interface JsonApiResponseLinks {
@@ -1336,4 +1345,15 @@ export interface PrimeGamificationSettings {
   name: string;
   points: number;
   type: string;
+}
+
+export interface PrimeUserRegisterInterest {
+  interested: boolean;
+  learningObject: PrimeLearningObject;
+  userId: string;
+}
+
+export interface PrimeJobAidTrainingMap {
+  resource: PrimeResource;
+  item: PrimeLearningObject;
 }

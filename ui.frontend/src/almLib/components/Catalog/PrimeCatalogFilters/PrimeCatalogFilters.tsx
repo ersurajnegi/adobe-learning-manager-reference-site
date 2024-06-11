@@ -19,7 +19,7 @@ import {
   searchSkills,
 } from "../../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
-import { canShowPrice } from "../../../utils/price";
+import { canShowPriceFilter } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import { ALMLoader } from "../../Common/ALMLoader";
 import styles from "./PrimeCatalogFilters.module.css";
@@ -182,9 +182,14 @@ const PrimeCatalogFilters = (props: any) => {
     }
 
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type} className={containerClasses}>
+      <div
+        key={filter.type}
+        className={containerClasses}
+        role="group"
+        aria-labelledby="filterText filterHeading"
+      >
         <div className={classes}>
-          <h3 className={styles.typeLabel} data-automationid="filtersText">
+          <h3 className={styles.typeLabel} data-automationid="filtersText" id="filterHeading">
             {GetTranslation(filter?.label, true)}
           </h3>
           {filter.canSearch && (
@@ -280,7 +285,9 @@ const PrimeCatalogFilters = (props: any) => {
     <>
       <div className={styles.primeFilterContainer}>
         <div className={styles.filterHeader}>
-          <h3 className={styles.filtersLabel}>{GetTranslation("alm.catalog.filters")}</h3>
+          <h3 className={styles.filtersLabel} id="filterText">
+            {GetTranslation("alm.catalog.filters")}
+          </h3>
           {showClearFiltersButton()}
         </div>
         {/* Group filter start */}
@@ -336,10 +343,10 @@ const PrimeCatalogFilters = (props: any) => {
         {renderFilterList(cities)}
         {/* cities Filter ends */}
 
-        {canShowPrice(account) && renderFilterList(price)}
+        {canShowPriceFilter(account) && renderFilterList(price)}
 
         {/* Price Filter start */}
-        {canShowPrice(account) &&
+        {canShowPriceFilter(account) &&
         catalogAttributes[PRICE_RANGE] === "true" &&
         priceRange &&
         priceRange.maxPrice ? (

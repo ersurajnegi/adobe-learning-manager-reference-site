@@ -14,9 +14,10 @@ import {
   PrimeCatalog,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeUser,
 } from "../models/PrimeModels";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { ENGLISH_LOCALE } from "./constants";
+import { ACTIVE, ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -24,6 +25,7 @@ import {
   getQueryParamsFromUrl,
   setItemToStorage,
 } from "./global";
+import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { RestAdapter } from "./restAdapter";
 
@@ -44,7 +46,12 @@ export function getJobaidUrl(training: PrimeLearningObject): string {
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
-  return training.instances?.filter(i => i && i.state === "Active");
+  // Instances which are active and have not passed the completion deadline
+  return training.instances?.filter(
+    instance =>
+      (instance.state === ACTIVE && checkIfCompletionDeadlineNotPassed(instance)) ||
+      instance.enrollment
+  );
 }
 
 export function getDefaultIntsance(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
@@ -87,7 +94,7 @@ const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<strin
   return splitStringIntoArray(returnValue);
 };
 
-const isAttributeEnabled = (attribute: string) => {
+export const isAttributeEnabled = (attribute: string) => {
   return attribute === "true";
 };
 
@@ -126,7 +133,7 @@ export async function getParamsForCatalogApi(
     }
 
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
-      params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || '');
+      params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
     }
     if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
       params["filter.tagName"] = splitStringIntoArray(tagName);
@@ -299,17 +306,16 @@ export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
 };
 //[MONIKA]:CHANGE Method name
 export const getObjectWithTrueProperties = (obj: { [key: string]: boolean }) => {
-
   return Object.entries(obj)
     .filter(([key, value]) => value)
     .reduce((acc: any, [key]) => {
       acc[key] = true;
       return acc;
     }, {});
-}
+};
 //[MONIKA]:CHANGE Method name
 export const convertStringToObject = (str: string, value = true) => {
-  return str.split(',').reduce((obj: any, key) => {
+  return str.split(",").reduce((obj: any, key) => {
     obj[key] = true;
     return obj;
   }, {});
@@ -318,3 +324,13 @@ export const convertStringToObject = (str: string, value = true) => {
 export const hasKeys = (obj: {}) => {
   return Object.keys(obj).length > 0;
 };
+export function getLocalesForSearch(user: PrimeUser): Array<string> {
+  const localesForSearch: Set<string> = new Set([ENGLISH_LOCALE]);
+  const locales = [user.contentLocale, user.uiLocale, user.account?.locale];
+
+  locales.forEach(locale => {
+    locale && localesForSearch.add(locale);
+  });
+
+  return Array.from(localesForSearch);
+}

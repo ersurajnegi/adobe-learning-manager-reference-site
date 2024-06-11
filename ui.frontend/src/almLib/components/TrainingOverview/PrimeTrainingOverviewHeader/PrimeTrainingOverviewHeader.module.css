@@ -124,7 +124,6 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   margin-top: 4px;
-  margin-bottom: 12px;
 }
 
 .title {
@@ -191,6 +190,11 @@ governing permissions and limitations under the License.
   margin-bottom: 1rem;
 }
 
+.ratingAndEnrollmentText {
+  display: flex;
+  align-items: center;
+}
+
 .headingContainer {
   margin: 0 auto;
   display: flex;
@@ -226,6 +230,9 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0px;
 }
 .breadcrumbLink:hover {
   text-decoration: underline;

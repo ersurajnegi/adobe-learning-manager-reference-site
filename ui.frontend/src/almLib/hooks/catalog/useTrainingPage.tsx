@@ -24,18 +24,20 @@ import {
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
-import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
+import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
 import {
+  ADMIN_ENROLL,
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  GET_REQUEST,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
+  RETIRED,
   SKILLS_INCLUDE,
   WAITING,
 } from "../../utils/constants";
 import {
-  getAccessToken,
   getALMAccount,
   getALMConfig,
   getALMObject,
@@ -43,9 +45,11 @@ import {
   getPageAttributes,
 } from "../../utils/global";
 import {
+  clearBreadcrumbPathDetails,
   filterTrainingInstance,
   getLocale,
-  popFromParentPathStack,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -53,9 +57,11 @@ import {
 } from "../../utils/hooks";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
+import { useUserContext } from "../../contextProviders/userContextProvider";
+import { getTraining } from "../../utils/lo-utils";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -74,7 +80,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
-  const csrfToken = getALMConfig().csrfToken;
+  const user = useUserContext() || {};
 
   const [currentState, setCurrentState] = useState({
     trainingInstance: {} as PrimeLearningObjectInstance,
@@ -90,9 +96,12 @@ export const useTrainingPage = (
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
+  const [lastPlayingCourseId, setLastPlayingCourseId] = useState("");
+  const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
+  const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -160,6 +169,10 @@ export const useTrainingPage = (
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
+          if (response.enrollmentType === ADMIN_ENROLL) {
+            navigateToHomePageHandler();
+            return;
+          }
           const trainingInstance = filterTrainingInstance(response, instanceId);
           setCurrentState({
             trainingInstance,
@@ -178,6 +191,7 @@ export const useTrainingPage = (
           isLoading: false,
           errorCode: error.status,
         });
+        navigateToHomePageHandler();
       }
     };
     if (!shouldSkipLOCalls) {
@@ -221,6 +235,11 @@ export const useTrainingPage = (
     }
   };
 
+  const navigateToHomePageHandler = () => {
+    almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
+    getALMObject().navigateToHomePage(3000);
+  };
+
   const enrollmentHandler = useCallback(
     async ({
       id,
@@ -246,9 +265,9 @@ export const useTrainingPage = (
           return response.learningObjectInstanceEnrollment;
         }
         return emptyResponse;
-      } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        return emptyResponse;
+      } catch (error: any) {
+        const errorId = JSON.parse(error.responseText).errorId;
+        throw new Error(errorId);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -311,7 +330,7 @@ export const useTrainingPage = (
           return true;
         }
       } catch (error) {
-        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+        throw new Error();
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -398,8 +417,7 @@ export const useTrainingPage = (
     loType: string;
   }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const userId = user.id;
       const response = await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userId}/playerLOState?loId=${loId}&loInstanceId=${loInstanceId}`,
         method: "GET",
@@ -411,8 +429,10 @@ export const useTrainingPage = (
           setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);
         } else if (parsedResponse.lastPlayingCourse) {
           const lastPlayingCourseId = `course:${parsedResponse.lastPlayingCourse}`;
+          setLastPlayingCourseId(lastPlayingCourseId);
           const loInstanceId = findPrimaryEnrolledInstance(training, lastPlayingCourseId);
           if (loInstanceId) {
+            setLastPlayingCourseInstanceId(loInstanceId);
             getPlayerLoState({
               loId: lastPlayingCourseId,
               loInstanceId: loInstanceId,
@@ -428,8 +448,7 @@ export const useTrainingPage = (
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user?.id;
+      const userId = user.id;
       const loId = trainingId;
       const loInstanceId =
         instanceId || trainingInstance.id || training?.enrollment?.loInstance?.id;
@@ -511,11 +530,11 @@ export const useTrainingPage = (
     const userResponse = await getALMUser();
     const userContentLocale = userResponse?.user.contentLocale;
     const currentLocale = userContentLocale || locale;
-    getLocale(trainingInstance, alternateLanguages, currentLocale);
+    getLocale(trainingInstance, alternateLanguages, "");
     if (training && training.subLOs) {
       training.subLOs.forEach(subLo => {
         subLo.instances?.forEach(instance => {
-          getLocale(instance, alternateLanguages, currentLocale);
+          getLocale(instance, alternateLanguages, "");
         });
       });
     }
@@ -523,15 +542,21 @@ export const useTrainingPage = (
       training.subLOs.forEach(subLo =>
         subLo.subLOs?.forEach(subLo => {
           subLo.instances?.forEach(instances => {
-            getLocale(instances, alternateLanguages, currentLocale);
+            getLocale(instances, alternateLanguages, "");
           });
         })
       );
     }
+
     let alternateLocales: string[] = [];
     var contentLocale = await getContentLocales();
-
-    if (alternateLanguages && alternateLanguages.size) {
+    // If there's only on language we don't show anything
+    if (alternateLanguages.size == 1) {
+      return alternateLocales;
+    }
+    if (alternateLanguages && alternateLanguages.size && alternateLanguages.size > 1) {
+      // Remove the current locale from the alternate languages
+      alternateLanguages.delete(currentLocale);
       contentLocale?.forEach(contentLocale => {
         if (alternateLanguages.has(contentLocale.locale)) {
           alternateLocales.push(contentLocale.name);
@@ -597,6 +622,32 @@ export const useTrainingPage = (
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch]
+  );
+  useEffect(() => {
+    if (trainingInstance.state === RETIRED) {
+      registerInterestHandler(GET_REQUEST);
+    }
+  }, [trainingInstance.state]);
+  const registerInterestHandler = useCallback(
+    async (methodReq: IRestAdapterAjaxOptions["method"]) => {
+      try {
+        const response = await RestAdapter.ajax({
+          url: `${baseApiUrl}/learningObjects/${trainingId}/interest`,
+          method: methodReq,
+          headers,
+          params: params,
+        });
+        if (methodReq == GET_REQUEST) {
+          const parsedResponse = JsonApiParse(response);
+          setIsRegisterInterestEnabled(parsedResponse.loInterest.interested);
+        } else {
+          setIsRegisterInterestEnabled(prevState => !prevState);
+        }
+      } catch (e) {
+        throw new Error();
+      }
+    },
     [dispatch]
   );
 
@@ -785,27 +836,30 @@ export const useTrainingPage = (
     try {
     } catch (error) {}
   };
-  const getRelatedLoList = useCallback(async (type: string, limit = 3) => {
-    try {
-      let url = "";
-      const params: QueryParams = {};
-      params["limit"] = limit;
-      params["type"] = type;
-      params["include"] = SKILLS_INCLUDE;
-      url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
-      let response = await RestAdapter.ajax({
-        url: url,
-        method: "GET",
-        headers: headers,
-        params: params,
-      });
-      const parsedResponse = JsonApiParse(response);
-      return parsedResponse.learningObjectList;
-    } catch (e) {
-      console.log(e);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const getRelatedLoList = useCallback(
+    async (type: string, limit = 3) => {
+      try {
+        let url = "";
+        const params: QueryParams = {};
+        params["limit"] = limit;
+        params["type"] = type;
+        params["include"] = SKILLS_INCLUDE;
+        url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
+        let response = await RestAdapter.ajax({
+          url: url,
+          method: "GET",
+          headers,
+          params: params,
+        });
+        const parsedResponse = JsonApiParse(response);
+        return parsedResponse.learningObjectList;
+      } catch (e) {
+        console.log(e);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [trainingId]
+  );
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = "") => {
       const userResponse = await getALMUser();
@@ -866,11 +920,28 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateLearningObject = useCallback(async (loId: string) => {
+    try {
+      const response = await getTraining(loId);
+      return response!;
+    } catch (e) {
+      throw new Error();
+    }
+  }, []);
+
   // Removing current LO data from parent path stack
   useEffect(() => {
     if (trainingInstance?.id) {
       const id = training?.id || trainingId;
-      popFromParentPathStack(id);
+      popFromBreadcrumbPath(id);
+
+      // Clearing the breadcrumb path details if the current path is not the same as the training id
+      // Case - when other course url is copied and pasted
+      const { currentPath } = getBreadcrumbPath();
+      const currentPathId = splitStringIntoArray(currentPath, "::")[0];
+      if (currentPathId && currentPathId !== trainingId) {
+        clearBreadcrumbPathDetails();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
@@ -915,6 +986,8 @@ export const useTrainingPage = (
     downloadNotes,
     sendNotesOnMail,
     lastPlayingLoResourceId,
+    lastPlayingCourseId,
+    lastPlayingCourseInstanceId,
     waitlistPosition,
     setSelectedInstanceInfo,
     courseInstanceMapping,
@@ -925,6 +998,10 @@ export const useTrainingPage = (
     updatePlayerLoState,
     enrollViaModuleClick,
     setEnrollViaModuleClick,
+    getPlayerLoState,
+    registerInterestHandler,
+    isRegisterInterestEnabled,
+    updateLearningObject,
   };
   //date create, published, duration
 };

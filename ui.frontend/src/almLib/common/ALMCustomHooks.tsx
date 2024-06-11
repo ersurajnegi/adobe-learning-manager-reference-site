@@ -9,15 +9,16 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { get } from "http";
 import { MaxPrice, PrimeLearningObject, PrimeUser, PrimeUserBadge, PrimeUserGroup } from "..";
 import store from "../../store/APIStore";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import {
   fetchRecommendationData,
   getFilterNames,
+  getLocalesForSearch,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
+  isAttributeEnabled,
 } from "../utils/catalog";
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
@@ -30,6 +31,7 @@ import {
   PRODUCT,
   ROLE,
   COURSE,
+  API_REQUEST_CANCEL_TOKEN,
 } from "../utils/constants";
 import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
 import {
@@ -42,20 +44,21 @@ import {
   updateURLParams,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
-import { canShowPrice } from "../utils/price";
+import { canShowPriceFilter } from "../utils/price";
 import { QueryParams, RestAdapter } from "../utils/restAdapter";
 import APIServiceInstance from "./APIService";
 import ICustomHooks from "./ICustomHooks";
 import { defaultCartValues } from "../utils/lo-utils";
+import { GetTranslation } from "../utils/translationService";
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
-  "instances.loResources.resources,instances.badge,supplementaryResources,enrollment.loResourceGrades,skills.skillLevel.skill,instances.loResources.resources.room";
+  "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill";
 const DEFAULT_SEARCH_SNIPPETTYPE =
-  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+  "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =
   "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
-const includeParams = "products,roles,extensionOverrides";
+const includeParams = "products,roles,extensionOverrides,effectivenessData";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
   async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
@@ -84,7 +87,8 @@ class ALMCustomHooks implements ICustomHooks {
         filterState,
         params,
         requestBody,
-        user
+        user,
+        sort
       );
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
@@ -147,31 +151,37 @@ class ALMCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     params: QueryParams,
     requestBody: any,
-    user: PrimeUser
+    user: PrimeUser,
+    sort: string
   ) {
-    updateURLParams({ snippetType: snippetType });
-    params["includeContentMarketplaceCount"] = true;
-
-    const url = `${this.primeApiURL}search`;
-    params["sort"] = "relevance";
-    params["query"] = searchText;
-    params["matchType"] = "phrase_and_match";
-    params = {
-      ...params,
-      ...(await getParamsForCatalogApi(filterState, user.account)),
-    };
-
-    const currentLink = new URL(window.location.href);
-    params["snippetType"] = currentLink.searchParams?.get("snippetType") || snippetType;
+    const url = `${this.primeApiURL}search/query`;
+    const queryParams = getQueryParamsFromUrl();
     params["include"] = DEFAULT_SEARCH_INCLUDE;
-    const configLocale = getALMConfig().locale;
-    requestBody["language"] = getALMConfig().useConfigLocale
-      ? configLocale
-      : user.contentLocale || configLocale || ENGLISH_LOCALE;
-    const contentMarketPlaceUrl = `${url}/marketplace/count?query=course`;
+    params["sort"] = sort;
+
+    const snippetsFromUrl = queryParams["filter.snippetTypes"];
+    requestBody["language"] = getLocalesForSearch(user);
+    requestBody["matchType"] = "phrase_and_match";
+    requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
+    requestBody["query"] = searchText;
+
+    const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
-      RestAdapter.get({ url: contentMarketPlaceUrl, params: {} }),
-      RestAdapter.get({ url, params }),
+      RestAdapter.get({
+        url: contentMarketPlaceUrl,
+        params: {},
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
+      }),
+      RestAdapter.post({
+        url,
+        params,
+        body: JSON.stringify(requestBody),
+        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        },
+      }),
     ]);
     return { contentMarketPlaceResponse, response };
   }
@@ -186,6 +196,7 @@ class ALMCustomHooks implements ICustomHooks {
       headers: {
         "Content-Type": "application/vnd.api+json;charset=UTF-8",
       },
+      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
     });
   }
 
@@ -198,20 +209,31 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     const userResponse = await getALMUser();
     const requestBody = await getParamsForCatalogApi(filterState, userResponse?.user?.account!);
+    const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
+    const headers = {
+      "Content-Type": "application/vnd.api+json;charset=UTF-8",
+    };
     if (searchText) {
-      response = await RestAdapter.get({
-        url,
-      });
-    } else {
-      response = await RestAdapter.post({
-        url,
-        method: "POST",
-        body: JSON.stringify(requestBody),
-        headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
-        },
-      });
+      const queryParams = getQueryParamsFromUrl();
+      const snippetsFromUrl = queryParams["filter.snippetTypes"];
+      const storeState = store.getState();
+      const catalogState = storeState.catalog;
+      const snippetType = catalogState.snippetType
+        ? catalogState.snippetType
+        : DEFAULT_SEARCH_SNIPPETTYPE;
+
+      requestBody["language"] = getLocalesForSearch(userResponse?.user!);
+      requestBody["matchType"] = "phrase_and_match";
+      requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
+      requestBody["query"] = searchText;
     }
+    response = await RestAdapter.post({
+      url,
+      cancelToken,
+      method: "POST",
+      body: JSON.stringify(requestBody),
+      headers,
+    });
     const parsedResponse = JsonApiParse(response);
 
     return {
@@ -239,6 +261,10 @@ class ALMCustomHooks implements ICustomHooks {
       params["enforcedFields[learningObject]"] = includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       params["enforcedFields[resource]"] = "isExternalUrl";
+      if (id.includes(CERTIFICATION)) {
+        params["enforcedFields[learningObjectInstanceEnrollment]"] =
+          "previousState,previousExpiryDate";
+      }
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
         params: params,
@@ -293,7 +319,8 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};
     const promises = [];
-    if (catalogAttributes?.skillName === "true") {
+    //we show user skills as skill filter options on my learning page, thus no need of this API call in that case
+    if (catalogAttributes?.skillName === "true" && !isMyLearning) {
       promises.push(
         RestAdapter.get({
           url: `${dataEndpoint}?filter.skillName=true`,
@@ -344,20 +371,31 @@ class ALMCustomHooks implements ICustomHooks {
       promises.push(null);
     }
 
-    if (catalogAttributes?.announcedGroups) {
+    if (isAttributeEnabled(catalogAttributes?.announcedGroups)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}users/${userId}/userGroups?filter.announcedGroupsOnly=true`,
+          headers: { "x-acap-future-response-version": "true" },
         })
       );
     } else {
       promises.push(null);
     }
 
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       promises.push(
         await RestAdapter.get({
           url: `${config.primeApiURL}ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification`,
+        })
+      );
+    } else {
+      promises.push(null);
+    }
+
+    if (catalogAttributes?.skillName === "true" && isMyLearning) {
+      promises.push(
+        RestAdapter.get({
+          url: `${dataEndpoint}?filter.enrolled.skillName=true`,
         })
       );
     } else {
@@ -374,6 +412,7 @@ class ALMCustomHooks implements ICustomHooks {
       levelsPromise,
       announcedGroupsPromise,
       pricePromise,
+      userSkillsPromise,
     ] = await Promise.all(promises);
 
     const roles = getFilterNames(rolesPromise);
@@ -385,15 +424,18 @@ class ALMCustomHooks implements ICustomHooks {
     const catalog = (catalogPromise as any).map((item: any) => {
       return { id: item.id, name: item.name };
     });
+    let userSkills = getFilterNames(userSkillsPromise);
+    userSkills = [...new Set(userSkills)];
 
-    let announcedGroups: any = announcedGroupsPromise
-      ? JsonApiParse(announcedGroupsPromise)?.userGroupList
+    const announcedGroups = announcedGroupsPromise
+      ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({
+          id: group.id,
+          name: group.name,
+        }))
       : null;
-    announcedGroups = announcedGroups?.map((group: PrimeUserGroup) => {
-      return { id: group.id, name: group.name };
-    });
+
     let maxPrice = 0;
-    if (canShowPrice(account)) {
+    if (canShowPriceFilter(account)) {
       const parsedResponse: MaxPrice = JSON.parse(pricePromise as string);
       maxPrice = Math.ceil(Math.max(...Object.values(parsedResponse)));
     }
@@ -406,21 +448,42 @@ class ALMCustomHooks implements ICustomHooks {
       }));
       return updateFilterList(list, queryParams, filterType);
     }
+    const skillFilterOptions = isMyLearning ? userSkills : skills;
     const rolesList = createAndUpdateFilterList(roles, FILTER.ROLES);
     const levelsList = createAndUpdateFilterList(levels, FILTER.LEVELS);
     const productsList = createAndUpdateFilterList(products, FILTER.PRODUCTS);
     const announcedGroupsList = createAndUpdateFilterList(announcedGroups, FILTER.ANNOUNCED_GROUPS);
-
-    const skillsList = createAndUpdateFilterList(skills, FILTER.SKILL_NAME);
+    const skillsList = createAndUpdateFilterList(skillFilterOptions, FILTER.SKILL_NAME);
     const tagsList = createAndUpdateFilterList(tags, FILTER.TAG_NAME);
     const citiesList = createAndUpdateFilterList(cities, FILTER.CITIES);
     const catalogList = createAndUpdateFilterList(catalog, FILTER.CATALOGS);
 
     const defaultFiltersState = getDefaultFiltersState();
+    const learnerStateList = defaultFiltersState.learnerState.list || [];
+
     if (isMyLearning) {
-      defaultFiltersState.learnerState.list = defaultFiltersState.learnerState.list?.filter(
+      defaultFiltersState.learnerState.list = learnerStateList.filter(
         item => item.value !== NOT_ENROLLED
       );
+    } else {
+      const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);
+
+      if (!notEnrolledFilterExists) {
+        learnerStateList.push({
+          value: "notenrolled",
+          label: "alm.catalog.filter.notenrolled",
+          checked: false,
+        });
+      }
+
+      defaultFiltersState.learnerState.list = learnerStateList;
+
+      //on catalog page show mySkill filter option
+      skillsList.unshift({
+        value: "",
+        label: GetTranslation("alm.text.mySkills", true),
+        checked: false,
+      });
     }
     return {
       ...defaultFiltersState,

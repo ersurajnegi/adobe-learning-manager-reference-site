@@ -41,6 +41,7 @@ import {
   CLEAR_LEVELS,
   CLEAR_ALL,
   UPDATE_TRAININGS,
+  LOAD_USER_SKILLS,
 } from "../actions/catalog/actionTypes";
 
 export const DEFUALT_FILTERS_VALUE = {
@@ -48,11 +49,11 @@ export const DEFUALT_FILTERS_VALUE = {
 };
 
 const COURSE_METADATA_SNIPPET =
-  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview,embedLpName,embedLpDesc,embedLpOverview";
+  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview";
 const NOTES_SNIPPET = "note";
 const SKILL_SNIPPET = "skillName,skillDescription";
 const BADGES_SNIPPET = "badgeName";
-const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag";
+const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag";
 const DISCUSSION_SNIPPET = "discussion";
 
 const lo_types = "loTypes";
@@ -118,6 +119,7 @@ export interface CatalogState {
   query: string;
   snippetType: string;
   openSearchInDialog: boolean;
+  userSkills: string;
   // paginating: boolean;
 }
 
@@ -174,6 +176,15 @@ const skillName: Reducer<{ [key: string]: boolean }, AnyAction> = (
       return {};
     default:
       return state || {};
+  }
+};
+
+const userSkills: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
+  switch (action.type) {
+    case LOAD_USER_SKILLS:
+      return action.payload;
+    default:
+      return state || "";
   }
 };
 
@@ -452,6 +463,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   next,
   query,
   snippetType,
+  userSkills,
   openSearchInDialog,
 });
 

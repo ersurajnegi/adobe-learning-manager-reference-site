@@ -18,7 +18,7 @@ import {
 import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
 import { filterLoReourcesBasedOnResourceType, getEnrollment } from "../../../utils/hooks";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
   isNonBlockingChecklistModule,
 } from "../../../utils/overview";
@@ -33,6 +33,7 @@ const PrimeModuleList: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   isParentFlexLP?: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -47,6 +48,7 @@ const PrimeModuleList: React.FC<{
   childLpId: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     loResources,
@@ -56,6 +58,7 @@ const PrimeModuleList: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
     parentHasSubLoOrderEnforced = false,
@@ -70,9 +73,11 @@ const PrimeModuleList: React.FC<{
     childLpId,
     isRootLoCompleted,
     setEnrollViaModuleClick,
+    isPartOfFirstChildTraining,
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const hasSubLoOrderEnforced = training.isSubLoOrderEnforced || parentHasSubLoOrderEnforced;
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
@@ -81,26 +86,43 @@ const PrimeModuleList: React.FC<{
     if (isLocked) {
       return true;
     }
-    if (!training.isSubLoOrderEnforced) {
-      return false;
-    }
-
-    // If the module is a prework or testout, it should be unlocked
-    if (loResource.loResourceType !== CONTENT) {
+    if (!hasSubLoOrderEnforced) {
       return false;
     }
 
     const coreContentResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
     const isFirstModuleOfCoreContent = coreContentResources[0].id === loResource.id;
+    const loResourceType = loResource.loResourceType;
+
+    if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
+      // if parent has subLOs enforced and not enrolled, lock all modules except first course's modules
+
+      if (!isPartOfFirstChildTraining) {
+        return true;
+      }
+
+      // First course of training
+      if (training.isSubLoOrderEnforced) {
+        // If subLO order is enforced, lock all modules except first one
+        // Not locking PREWORK and TESTOUT modules of first course
+        return loResourceType === CONTENT && !isFirstModuleOfCoreContent;
+      }
+      return false;
+    }
+
+    // If the module is a prework or testout, it should be unlocked
+    if (loResourceType !== CONTENT) {
+      return false;
+    }
+
     if (isFirstModuleOfCoreContent) {
       return false;
     }
 
-    const checklistResources = filterLoReourcesBasedOnResourceType(trainingInstance, CHECKLIST);
-
-    const enrollment = getEnrollment(training, trainingInstance);
+    // Flex lp check to handle the case if course is enrolled but not instance is selected
+    const enrollment = isParentFlexLP ? training.enrollment : trainingInstance.enrollment;
     if (!enrollment || !isParentLOEnrolled) {
-      if (loResourceIndex == 0) {
+      if (loResourceIndex === 0) {
         return false;
       }
       return true;
@@ -113,6 +135,7 @@ const PrimeModuleList: React.FC<{
     // ----> 4. if previous resource has blocking checklist module (mandatory) and not passed -> Lock the (current) module
     // B. if previousResourceGrade is not there (no enrollment) -> Lock the (current) module
 
+    const checklistResources = filterLoReourcesBasedOnResourceType(trainingInstance, CHECKLIST);
     const loResourceGrades = enrollment.loResourceGrades;
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const previousResource = coreContentResources[loResourceIndex - 1];
@@ -140,7 +163,7 @@ const PrimeModuleList: React.FC<{
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    if (!arePrerequisiteEnforcedAndCompleted(training)) {
+    if (!arePrerequisitesEnforcedAndCompleted(training)) {
       // prerequisite enforced and not completed
       return true;
     }
@@ -172,6 +195,7 @@ const PrimeModuleList: React.FC<{
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}
+            isRootLOEnrolled={isRootLOEnrolled}
             isParentFlexLP={isParentFlexLP}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}

@@ -61,7 +61,7 @@ import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from "../../../utils/constants
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 import {
   handleLinkCLick,
-  isLoPriceEnabled,
+  canShowPrice,
   launchPlayerHandler,
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
@@ -776,11 +776,11 @@ const ALMPrimeStrip: React.FC<{
     return (
       <div className={styles.emptyCard}>
         <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
-        <div>
-          <h2 className={styles.emptyCardHeading}>{actionLinkHeading}</h2>
-          <p className={styles.emptyCardHelper}>{actionHelpText}</p>
+        <div className={styles.emptyCardMessageContainer}>
+          <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
+          <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
           <a
-            className={styles.emptyCardLink}
+            className={`${styles.emptyCardLink} ${styles.ellipsis}`}
             data-automationid="primelxp-lo-link"
             href="javascript:void(0)"
             onClick={event => handleLinkClick(event, actionLink)}
@@ -820,7 +820,7 @@ const ALMPrimeStrip: React.FC<{
         showEffectivenessIndex={showEffectivenessIndex(item, account)}
         showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
-        showPrice={isLoPriceEnabled(item, account)}
+        showPrice={canShowPrice(item, account)}
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
         recoReason={arrayItem?.reason}
         recoReasonModel={arrayItem?.reasonModel}

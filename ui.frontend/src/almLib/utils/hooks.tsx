@@ -16,8 +16,8 @@ import Star from "@spectrum-icons/workflow/Star";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
-  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
+  PrimeLearningObjectSkill,
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
@@ -29,6 +29,7 @@ import { getPreferredLocalizedMetadata } from "./translationService";
 import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { getActiveInstances } from "./catalog";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -39,6 +40,7 @@ interface CardIconDetials {
 }
 
 const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
+  const { account } = useAccount();
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -49,10 +51,10 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-    const cardIconUrl = GetTileImageFromId(training.id);
+    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : "";
     const color = GetTileColor(training.id);
     return {
-      cardIconUrl: cardIconUrl,
+      cardIconUrl,
       color: color,
       bannerUrl: training?.bannerUrl,
       cardBgStyle: getCardBackgroundStyle(training, cardIconUrl, color, false),
@@ -64,7 +66,7 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         backgroundSize
       ),
     };
-  }, [training?.id]);
+  }, [training?.id, account]);
 
   return {
     ...cardIconDetials,
@@ -81,6 +83,7 @@ const getCardBackgroundStyle = (
   if (!training) {
     return {};
   }
+  const url = cardIconUrl || "";
   return training.imageUrl
     ? {
         backgroundImage: `url("${training.imageUrl}")`,
@@ -89,30 +92,46 @@ const getCardBackgroundStyle = (
         backgroundPosition: "center",
       }
     : {
-        background: `${color} url(
-                  ${cardIconUrl}
-              ) center center no-repeat`,
-        backgroundSize: isListView ? backgroundSize || "80px" : "120px",
+        backgroundColor: `${color}`,
+        backgroundImage: `url(${url})`,
+        backgroundPosition: "center center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
       };
 };
-
+const formattedSkill = (skill: PrimeLearningObjectSkill) => {
+  const skillLevel = skill.skillLevel;
+  const badge = skillLevel.badge;
+  return {
+    name: skillLevel.skill.name,
+    levelName: skillLevel.name,
+    level: skillLevel.level,
+    credits: skill.credits,
+    maxCredits: skillLevel.maxCredits,
+    type: skill.type,
+    badgeName: badge?.name,
+    badgeUrl: badge?.imageUrl,
+    badgeState: badge?.state,
+  };
+};
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
   return useMemo(() => {
-    const trainingSkills = training?.skills?.map(skill => {
-      const skillLevel = skill.skillLevel;
-      const badge = skillLevel.badge;
-      return {
-        name: skillLevel.skill.name,
-        levelName: skillLevel.name,
-        level: skillLevel.level,
-        credits: skill.credits,
-        maxCredits: skillLevel.maxCredits,
-        type: skill.type,
-        badgeName: badge?.name,
-        badgeUrl: badge?.imageUrl,
-        badgeState: badge?.state,
-      };
-    });
+    const trainingSkills =
+      training?.skills
+        ?.filter(skill => skill.learningObjectId === training.id)
+        ?.map(formattedSkill) || [];
+
+    // If LP has no skills, then show the first skill
+    if (trainingSkills.length === 0 && training?.subLOs?.length > 0) {
+      training.subLOs.forEach(subLO => {
+        subLO.skills?.forEach(skill => {
+          if (skill.learningObjectId === subLO.id) {
+            trainingSkills.push(formattedSkill(skill));
+          }
+        });
+      });
+    }
+
     return trainingSkills;
   }, [training]);
 };
@@ -144,7 +163,7 @@ const getLocale = (
   if (trainingInstance && trainingInstance.loResources) {
     trainingInstance.loResources.forEach(loResource => {
       loResource.resources?.forEach(resource => {
-        if (resource?.locale !== currentLocale) {
+        if (resource?.locale != currentLocale) {
           locale.add(resource?.locale);
         }
       });
@@ -162,10 +181,16 @@ const getEnrollment = (
 };
 
 const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = "") => {
+  // If there is only one active instance, navigate to that instance only
+  const activeInstances = getActiveInstances(training);
+  if (activeInstances.length === 1) {
+    return activeInstances[0];
+  }
+
   const primaryEnrollment = training.enrollment;
 
   let instances = training.instances;
-  const isValidEnrollment = checkEnrollmentValidity(primaryEnrollment);
+  const isValidEnrollment = checkIfEntityIsValid(primaryEnrollment);
   if (primaryEnrollment && isValidEnrollment) {
     instances = [...instances, primaryEnrollment.loInstance];
   }
@@ -189,8 +214,10 @@ const filterLoReourcesBasedOnResourceType = (
   trainingInstance: PrimeLearningObjectInstance,
   loResourceType: string
 ): PrimeLearningObjectResource[] => {
-  return trainingInstance?.loResources?.filter(
-    (loResource: PrimeLearningObjectResource) => loResource.loResourceType === loResourceType
+  return (
+    trainingInstance?.loResources?.filter(
+      (loResource: PrimeLearningObjectResource) => loResource.loResourceType === loResourceType
+    ) || []
   );
 };
 
@@ -244,6 +271,9 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
 };
 
 const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
+  if (training.loType !== COURSE) {
+    return training.enrollment ? 1 : 0;
+  }
   const instances = training.instances;
   let count = 0;
   for (let i = 0; i < instances.length; i++) {
@@ -264,34 +294,37 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   );
 };
 
-const getParentPathStack = () => {
-  let parentPathString = getALMObject().storage.getItem("parentPath") || "";
-  if (!parentPathString) {
-    return [];
-  }
-  return JSON.parse(parentPathString);
+const getBreadcrumbPath = () => {
+  let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
+
+  return breadcrumbPathString
+    ? JSON.parse(breadcrumbPathString)
+    : { parentPath: [], currentPath: "" };
 };
 
-const pushToParentPathStack = (path: string) => {
-  let parentPathStack = getParentPathStack();
-  parentPathStack.push(path);
-  getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+const pushToBreadcrumbPath = (path: string, currentTraining: string) => {
+  let breadcrumbPath = getBreadcrumbPath();
+  breadcrumbPath.parentPath.push(path);
+  breadcrumbPath.currentPath = currentTraining;
+
+  getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
 };
 
-const popFromParentPathStack = (loId: string) => {
-  let parentPathStack = getParentPathStack();
+const popFromBreadcrumbPath = (loId: string) => {
+  const breadcrumbPath = getBreadcrumbPath();
 
-  while (parentPathStack.length > 0) {
-    let item = parentPathStack.pop();
+  while (breadcrumbPath.parentPath.length > 0) {
+    let item = breadcrumbPath.parentPath.pop();
+    breadcrumbPath.currentPath = item;
     if (item.startsWith(loId)) {
-      getALMObject().storage.setItem("parentPath", JSON.stringify(parentPathStack));
+      getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
       return;
     }
   }
 };
 
-const clearParentLoDetails = () => {
-  getALMObject().storage.removeItem("parentPath");
+const clearBreadcrumbPathDetails = () => {
+  getALMObject().storage.removeItem("breadcrumbPath");
 };
 
 const getTrainingUrl = (url: string) => {
@@ -377,9 +410,14 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
   return Object.keys(courseInstanceMapping).length > 0 && courseInstanceMapping[loId];
 };
 
-const checkEnrollmentValidity = (enrollment: PrimeLearningObjectInstanceEnrollment) => {
-  // when there is no enrolled instance
-  return enrollment && !enrollment.id.includes("-1");
+const checkIfEntityIsValid = (item: any) => {
+  return item && !item.id.includes("-1");
+};
+const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
+  const enrollment = subLo.enrollment;
+  return (
+    enrollment && checkIfEntityIsValid(enrollment) && checkIfEntityIsValid(enrollment.loInstance)
+  );
 };
 
 const getConflictingSessions = async (trainingId: string, instanceId: string) => {
@@ -437,17 +475,18 @@ export {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
-  getParentPathStack,
-  pushToParentPathStack,
-  popFromParentPathStack,
-  clearParentLoDetails,
+  getBreadcrumbPath,
+  pushToBreadcrumbPath,
+  popFromBreadcrumbPath,
+  clearBreadcrumbPathDetails,
   getTrainingUrl,
   getLocalizedData,
   getDuration,
   getCoursesInsideFlexLP,
   hasFlexibleChildLP,
   getCourseInstanceMapping,
-  checkEnrollmentValidity,
   getConflictingSessions,
   useRatingsTemplate,
+  isValidSubLoForFlexLpToLaunch,
+  checkIfEntityIsValid,
 };

@@ -40,6 +40,7 @@ import {
   UPDATE_SORT,
   CLEAR_ALL,
   UPDATE_TRAININGS,
+  LOAD_USER_SKILLS,
 } from "./actionTypes";
 
 export const loadTrainings = (payload: any): AnyAction => ({
@@ -48,6 +49,10 @@ export const loadTrainings = (payload: any): AnyAction => ({
 });
 export const updateTrainings = (payload: any): AnyAction => ({
   type: UPDATE_TRAININGS,
+  payload,
+});
+export const loadUserSkills = (payload: any): AnyAction => ({
+  type: LOAD_USER_SKILLS,
   payload,
 });
 export const updateLoTypesFilter = (payload: string): AnyAction => ({

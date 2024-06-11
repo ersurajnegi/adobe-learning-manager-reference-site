@@ -79,10 +79,28 @@ const PrimeCatalogContainer = (props: any) => {
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
 
-  const getInitialView = () => {
-    return getALMObject().storage.getItem(CARD_VIEW) || TILE_VIEW;
+  const getInitialView = (viewType: string) => {
+    const viewFromStorage = getALMObject().storage.getItem(CARD_VIEW);
+    if (viewFromStorage) {
+      return viewFromStorage;
+    }
+
+    let defaultView;
+
+    switch (viewType) {
+      case "GRID":
+        defaultView = TILE_VIEW;
+        break;
+      case "LIST":
+        defaultView = LIST_VIEW;
+        break;
+      default:
+        defaultView = TILE_VIEW;
+    }
+
+    return defaultView;
   };
-  const [view, setView] = useState(getInitialView());
+  const [view, setView] = useState(TILE_VIEW);
 
   const defaultCatalogHeading = useMemo(() => {
     const catalogHeader = GetTranslation("alm.catalog.header", true);
@@ -107,8 +125,14 @@ const PrimeCatalogContainer = (props: any) => {
     (async () => {
       const response = await getALMUser();
       const user = response?.user;
+      const account = user?.account;
+
       setUser(user || ({} as PrimeUser));
-      setAccount(user?.account || ({} as PrimeAccount));
+      setAccount(account || ({} as PrimeAccount));
+
+      const viewType = account?.viewType;
+      const defaultView = getInitialView(viewType!);
+      setView(defaultView);
     })();
   }, []);
 
@@ -352,6 +376,7 @@ const PrimeCatalogContainer = (props: any) => {
                     data-automationid="trainingsTileView"
                     title={gridButtonTitle}
                     aria-label={gridButtonTitle}
+                    aria-pressed={view === TILE_VIEW}
                   >
                     <ClassicGridView />
                   </button>
@@ -363,6 +388,7 @@ const PrimeCatalogContainer = (props: any) => {
                     data-automationid="trainingsListView"
                     title={listButtonTitle}
                     aria-label={listButtonTitle}
+                    aria-pressed={view === LIST_VIEW}
                   >
                     <ViewList />
                   </button>

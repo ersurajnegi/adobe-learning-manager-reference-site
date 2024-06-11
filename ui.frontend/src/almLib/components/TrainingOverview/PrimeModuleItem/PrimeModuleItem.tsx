@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { useProfile } from "../../../hooks";
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -31,27 +30,27 @@ import {
 import {
   ACTIVITY,
   APPROVED,
-  CERTIFICATION,
   CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
-  COURSE,
+  CONNECTOR,
   ELEARNING,
   FAILED,
-  LEARNING_PROGRAM,
   MOBILE_SCREEN_WIDTH,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
   PENDING_SUBMISSION,
+  PLAYER_CLOSE,
   PREVIEW,
   PREWORK,
   REJECTED,
+  RETIRED,
   VIRTUAL_CLASSROOM,
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMObject, getALMUser } from "../../../utils/global";
+import { getALMObject } from "../../../utils/global";
 import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
 import {
   checkIfLinkedInLearningCourse,
@@ -85,7 +84,7 @@ import {
   ERROR_ICON_SVG,
 } from "../../../utils/inline_svg";
 import {
-  arePrerequisiteEnforcedAndCompleted,
+  arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
@@ -122,6 +121,8 @@ const moduleIconMap = {
   HTML: HTML_SVG(),
 };
 
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
@@ -134,6 +135,7 @@ const PrimeModuleItem: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
+  isRootLOEnrolled?: boolean;
   isParentFlexLP: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -156,6 +158,7 @@ const PrimeModuleItem: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -168,7 +171,6 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
-  const { profileAttributes } = useProfile();
 
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -178,14 +180,12 @@ const PrimeModuleItem: React.FC<{
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
-  const isPreworkModule = loResource.loResourceType === PREWORK;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisiteEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
-  const { updateProfileSettings } = useProfile();
 
-  const isModuleLocked = !canPlay && !isPreworkModule;
+  const isModuleLocked = !canPlay;
 
   useEffect(() => {
     if (!showDialog) {
@@ -196,6 +196,7 @@ const PrimeModuleItem: React.FC<{
       parentHasEnforcedPrerequisites,
       parentHasSubLoOrderEnforced,
       isPartOfLP,
+      isPartOfCertification,
       almAlert
     );
   }, [almAlert, showDialog]);
@@ -227,13 +228,12 @@ const PrimeModuleItem: React.FC<{
   const attemptDuration = multipleAttempt?.attemptDuration || 0;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const learnerAttemptInfo = loResource?.learnerAttemptInfo;
-  const completionCriteria = multipleAttempt?.attemptEndCriteria;
 
   // Reattempt By default is true
   let isResetRequired = true;
 
   const isRootLoUnenrolled =
-    (isPartOfParentLO && !isParentLOEnrolled) || (!isPartOfParentLO && !training.enrollment);
+    (isPartOfParentLO && !isRootLOEnrolled) || (!isPartOfParentLO && !training.enrollment);
 
   const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
@@ -344,7 +344,8 @@ const PrimeModuleItem: React.FC<{
     name,
     enrollment,
     isEnforcedPrerequisiteIncomplete,
-    isModuleLocked
+    isModuleLocked,
+    almConfirmationAlert
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -379,50 +380,16 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = async () => {
-    const { user } = profileAttributes;
-    const enrollOnClick = user.enrollOnClick;
+  const enrollOnModuleClick = () => {
+    const isMultienrolled = getEnrolledInstancesCount(training) > 1;
 
-    const setModuleData = () => {
-      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-
-      setEnrollViaModuleClick({
-        id: training.id,
-        moduleId: loResource.id,
-        instanceId: trainingInstance.id,
-        isMultienrolled: isMultienrolled,
-      });
-
-      updatePlayerState();
-      return;
-    };
-
-    if (enrollOnClick) {
-      setModuleData();
-      return;
-    }
-
-    almConfirmationAlert(
-      formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
-      }),
-      GetTranslation("alm.module.click.description", true),
-      formatMessage({
-        id: "alm.overview.confirm",
-      }),
-      formatMessage({
-        id: "alm.overview.cancel",
-      }),
-      async () => {
-        try {
-          setModuleData();
-          await updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
-        } catch (e) {
-          almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        }
-      }
-    );
+    setEnrollViaModuleClick({
+      id: training.id,
+      moduleId: loResource.id,
+      instanceId: trainingInstance.id,
+      isMultienrolled: isMultienrolled,
+    });
+    updatePlayerState();
   };
 
   const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
@@ -443,9 +410,10 @@ const PrimeModuleItem: React.FC<{
     }
 
     // Case when no attempt is left
-    if (multipleAttempt && attemptsLeft <= 0 && !infiniteAttempts) {
-      return;
-    }
+    // if (multipleAttempt && attemptsLeft <= 0 && !infiniteAttempts) {
+    //   return;
+    // }
+    //Commenting above code as we are not exactly sure of what needs to be done
 
     // Case when module is completed
     if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {
@@ -597,7 +565,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showChecklistFailInfo = () => {
-    return loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
+    return isRootLOEnrolled && loResource.isChecklistMandatory && checklistStatusCheck(FAILED);
   };
 
   const showChecklistStatus = () => {
@@ -635,6 +603,7 @@ const PrimeModuleItem: React.FC<{
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
         <>
+          {getSeparatorDot()}
           <span data-automationid={`${name}-submission-notAccessible`}>
             {formatMessage({
               id: "alm.overview.document.not.accessible.note",
@@ -812,42 +781,33 @@ const PrimeModuleItem: React.FC<{
     ((!isPartOfParentLO && enrollment.state !== COMPLETED) ||
       (isPartOfParentLO && !isRootLoCompleted));
 
-  // For attemptEndCriteria === "NONE" || attemptEndCriteria === "PLAYER_CLOSE"
-  let attemptsLeft =
-    (maxAttemptCount || 0) -
-    (learnerAttemptInfo?.currentAttemptNumber || learnerAttemptInfo?.attemptsFinishedCount || 0);
-
-  if (infiniteAttempts) {
-    attemptsLeft = 0;
-  }
-
-  if (!infiniteAttempts && multipleAttempt?.attemptEndCriteria === "COMPLETION") {
-    if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
-      if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
-      } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
-      }
-    } else if (loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
-      attemptsLeft =
-        (maxAttemptCount || 0) -
-        (learnerAttemptInfo?.currentAttemptNumber ||
-          learnerAttemptInfo?.attemptsFinishedCount ||
-          0);
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent !== 100) {
-      if (loResourceGrade?.duration === 0) {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.attemptsFinishedCount || 0);
-      } else {
-        attemptsLeft = (maxAttemptCount || 0) - (learnerAttemptInfo?.currentAttemptNumber || 0);
-      }
-    } else if (!loResourceGrade?.hasPassed && loResourceGrade?.progressPercent === 100) {
-      attemptsLeft =
-        (maxAttemptCount || 0) -
-        (learnerAttemptInfo?.currentAttemptNumber ||
-          learnerAttemptInfo?.attemptsFinishedCount ||
-          0);
+  function calculateAttemptsLeft() {
+    if (infiniteAttempts) {
+      return 0;
     }
+    const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
+    const maxAttempts = maxAttemptCount || 0;
+    const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
+    const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
+    const remainingCount = maxAttempts - (currentAttemptNum || attemptsFinished);
+
+    if (remainingCount >= 0) {
+      return remainingCount;
+    }
+    if (attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) {
+      return 1;
+    }
+    if (
+      learnerAttemptInfo &&
+      !learnerAttemptInfo.currentAttemptStartTime &&
+      !learnerAttemptInfo.currentAttemptEndTime
+    ) {
+      return 1;
+    }
+    return 0;
   }
+
+  const attemptsLeft = calculateAttemptsLeft();
 
   // Reset Modules
   if (
@@ -855,7 +815,6 @@ const PrimeModuleItem: React.FC<{
     !learnerAttemptInfo?.currentAttemptStartTime &&
     !learnerAttemptInfo?.currentAttemptEndTime
   ) {
-    attemptsLeft = 1;
     isResetRequired = false;
   }
 
@@ -868,14 +827,17 @@ const PrimeModuleItem: React.FC<{
 
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
-    const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isParentLOEnrolled;
-    if (isNotEnrolled) {
+    const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
+    if (isNotEnrolled && !isModuleLocked) {
       if (training.hasPreview && !isModulePreviewAble) {
         almAlert(
           true,
           GetTranslation("alm.overview.error.module.no.preview", true),
           AlertType.error
         );
+        return;
+      }
+      if (trainingInstance.state === RETIRED) {
         return;
       }
       if (!training.hasPreview) {
@@ -992,7 +954,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
     if (infiniteAttempts) {
-      if (!loResource.learnerAttemptInfo) {
+      if (!loResource.learnerAttemptInfo || !loResourceGrade.dateStarted) {
         return (
           <>
             {getSeparatorDot()}
@@ -1152,58 +1114,59 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
-                {formatLabel}
-                {isUploading && (
-                  <div className={styles.progressArea}>
-                    <ProgressBar
-                      label={formatMessage({
-                        id: "alm.uploading.label",
-                        defaultMessage: "Uploading...",
-                      })}
-                      value={fileUploadProgress}
-                    />
-                    <button
-                      className={styles.primeStatusSvg}
-                      title={formatMessage({
-                        id: "alm.removeUpload.label",
-                        defaultMessage: "Remove upload",
-                      })}
-                      onClick={cancelClickHandler}
+              <div>
+                <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
+                  {formatLabel}
+                  {isUploading && (
+                    <div className={styles.progressArea}>
+                      <ProgressBar
+                        label={formatMessage({
+                          id: "alm.uploading.label",
+                          defaultMessage: "Uploading...",
+                        })}
+                        value={fileUploadProgress}
+                      />
+                      <button
+                        className={styles.primeStatusSvg}
+                        title={formatMessage({
+                          id: "alm.removeUpload.label",
+                          defaultMessage: "Remove upload",
+                        })}
+                        onClick={cancelClickHandler}
+                      >
+                        {SOCIAL_CANCEL_SVG()}
+                      </button>
+                    </div>
+                  )}
+                  {isParentEnrollmentValid && (
+                    <>
+                      {!isUploading && showFileSubmission() && (
+                        <>
+                          {getSeparatorDot()}
+                          {getFileUploadSection(isClassroomOrVC, submissionState)}
+                        </>
+                      )}
+                      {attemptDescription()}
+                    </>
+                  )}
+                  {canPlay && isRootLOEnrolled && (
+                    <span
+                      className={styles.checklistStatus}
+                      data-automationid={`${name}-checklist-status`}
                     >
-                      {SOCIAL_CANCEL_SVG()}
-                    </button>
-                  </div>
-                )}
-                {isParentEnrollmentValid && (
-                  <>
-                    {!isUploading && showFileSubmission() && (
-                      <>
-                        {getSeparatorDot()}
-                        {getFileUploadSection(isClassroomOrVC, submissionState)}
-                      </>
-                    )}
-                    {attemptDescription()}
-                  </>
-                )}
-                {canPlay && (
-                  <span
-                    className={styles.checklistStatus}
-                    data-automationid={`${name}-checklist-status`}
-                  >
-                    {showChecklistStatus()}
-                  </span>
-                )}
+                      {showChecklistStatus()}
+                    </span>
+                  )}
+                </span>
                 {showChecklistFailInfo() && (
                   <span
                     className={styles.checklistFailInfo}
                     data-automationid={`${name}-checklist-fail-info`}
                   >
-                    {getSeparatorDot()}
                     {GetTranslation("alm.overview.checklistFailInfo", true)}
                   </span>
                 )}
-              </span>
+              </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
           </div>
@@ -1280,7 +1243,8 @@ const getSessionsTemplate = (
   moduleName: string,
   enrollment: PrimeLearningObjectInstanceEnrollment,
   isEnforcedPrerequisiteIncomplete: boolean,
-  isModuleLocked: boolean
+  isModuleLocked: boolean,
+  almConfirmationAlert: Function
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return "";
@@ -1305,10 +1269,43 @@ const getSessionsTemplate = (
     return enrollment ? true : false;
   };
 
+  const canStartVcModule = () => {
+    const start = new Date(resource.dateStart!);
+    const now = new Date();
+    const diff = (start as never) - (now as never);
+    if (diff > FIFTEEN_MINUTES) {
+      return false;
+    }
+    return true;
+  };
+
+  const handleVcUrlClick = () => {
+    const isSessionPassed = new Date() > new Date(resource.completionDeadline);
+    if (isConnectorTypeModule && isSessionPassed) {
+      almConfirmationAlert(
+        formatMessage({ id: "text.information", defaultMessage: "Information" }),
+        GetTranslation("alm.vc.url.sessionCompleted", true),
+        formatMessage({
+          id: "alm.community.ok.label",
+          defaultMessage: "Ok",
+        })
+      );
+      return;
+    }
+
+    if (!resource.location) {
+      return;
+    }
+
+    window.open(resource.location, "_blank", "noreferrer");
+  };
+
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale);
   const showSeatLimit = Boolean(resource.seatLimit);
+  const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
+  const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
     <div className={styles.metaDataContainer}>
       <div className={metadataClass} data-automationid={`${moduleName}-date`}>
@@ -1471,15 +1468,15 @@ const getSessionsTemplate = (
                 {isEnforcedPrerequisiteIncomplete ? (
                   GetTranslation("alm.overview.vc.prereq.url.disabled", true)
                 ) : (
-                  <a
-                    className={styles.link}
-                    href={resource.location}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    className={`${styles.vcUrlButton} ${linkDisabled ? styles.linkDisabled : styles.link}`}
+                    onClick={handleVcUrlClick}
                     data-automationid={`${moduleName}-url`}
                   >
-                    {GetTranslation("alm.overview.vc.url", true)}
-                  </a>
+                    {linkDisabled
+                      ? GetTranslation("alm.adobeConnect.url.disabled", true)
+                      : GetTranslation("alm.overview.vc.url", true)}
+                  </button>
                 )}
               </div>
             </div>

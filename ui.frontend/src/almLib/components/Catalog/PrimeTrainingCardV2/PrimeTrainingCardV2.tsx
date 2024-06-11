@@ -15,8 +15,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import Star from "@spectrum-icons/workflow/Star";
-import Asterisk from "@spectrum-icons/workflow/Asterisk";
+
 import Cancel from "@spectrum-icons/workflow/Cancel";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import {
@@ -55,6 +54,7 @@ import {
   LEARNING_PROGRAM,
   OTHER,
   VIEW,
+  HUNDERED_PERCENT,
 } from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
@@ -68,7 +68,7 @@ import {
   hasSingleActiveInstance,
   isExtensionAllowed,
   isLinkedinLO,
-  isLoPriceEnabled,
+  canShowPrice,
   openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
@@ -78,7 +78,7 @@ import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
 import {
-  clearParentLoDetails,
+  clearBreadcrumbPathDetails,
   getConflictingSessions,
   getEnrolledInstancesCount,
   isEnrolledInAutoInstance,
@@ -171,7 +171,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
 }) => {
-  const { format, skillNames, name, description, cardBgStyle, enrollment, overview } =
+  const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
     training,
@@ -195,9 +195,10 @@ const PrimeTrainingCardV2: React.FC<{
   const { formatMessage, locale } = useIntl();
   const downloadLabel = GetTranslation("alm.text.download");
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
-  const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
+  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";
   }, [format]);
@@ -574,7 +575,7 @@ const PrimeTrainingCardV2: React.FC<{
     if (
       !hasSingleInstance ||
       (hasSingleInstance && getActiveInstance(training)?.isFlexible) ||
-      isLoPriceEnabled(training, account)
+      canShowPrice(training, account)
     ) {
       return false;
     }
@@ -721,7 +722,7 @@ const PrimeTrainingCardV2: React.FC<{
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      clearParentLoDetails();
+      clearBreadcrumbPathDetails();
       handleRedirectionForLoggedIn(training, activeInstances);
     }
   };
@@ -731,9 +732,10 @@ const PrimeTrainingCardV2: React.FC<{
     if (!trainingId || trainingId !== training.id) {
       return;
     }
-    updateLearningObject && updateLearningObject(trainingId);
     const response = updateLearningObject && (await updateLearningObject(trainingId));
-    if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
+    const actionButton = document.getElementById(actionButtonId);
+    actionButton?.focus();
+    if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {
       return;
     } else {
       handleL1FeedbackLaunch(
@@ -752,7 +754,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
 
     const alm = getALMObject();
-    clearParentLoDetails();
+    clearBreadcrumbPathDetails();
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {
       handleRedirectionForNonLoggedIn(training, activeInstances);
@@ -800,6 +802,9 @@ const PrimeTrainingCardV2: React.FC<{
 
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);
   const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const trainingTypeLabel = useMemo(() => {
+    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+  }, [type]);
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
   return (
     <>
@@ -882,6 +887,7 @@ const PrimeTrainingCardV2: React.FC<{
               className={styles.title}
               data-automationid={`${name}-title`}
               onClick={cardClickHandler}
+              aria-label={`${trainingTypeLabel}, ${name}`}
             >
               {name}
             </a>
@@ -951,6 +957,8 @@ const PrimeTrainingCardV2: React.FC<{
                     ? `${name}-${CONTINUE}`
                     : `${name}-${VIEW}`
                 }
+                id={actionButtonId}
+                aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
               >
                 {actionText}
               </button>
@@ -960,6 +968,7 @@ const PrimeTrainingCardV2: React.FC<{
                 className={styles.actionButton}
                 onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
                 data-automationid={`jobAid- ${name}`}
+                id={actionButtonId}
               >
                 {GetTranslation("alm.jobAid.view.button")}
               </button>

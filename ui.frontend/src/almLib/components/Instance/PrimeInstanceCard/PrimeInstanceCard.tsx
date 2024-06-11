@@ -25,6 +25,7 @@ import {
 } from "../../../utils/translationService";
 import styles from "./PrimeInstanceCard.module.css";
 import { THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
+import { getFormattedPrice } from "../../../utils/price";
 
 const PrimeInstanceCard = (props: any) => {
   const {
@@ -43,6 +44,9 @@ const PrimeInstanceCard = (props: any) => {
     extension,
     extensionClickHandler,
     instanceId,
+    price,
+    hasCrVcModule,
+    waitlistPosition,
   } = props;
 
   const { formatMessage } = useIntl();
@@ -90,17 +94,24 @@ const PrimeInstanceCard = (props: any) => {
       ) : enrollment && enrollment.state === WAITING ? (
         <span>
           {formatMessage({
-            id: `alm.overview.waitlist`,
+            id: `alm.overview.waitlist.position`,
           })}
+          {waitlistPosition}
         </span>
       ) : (
-        <span className={styles.seatNotAvailable}>
+        <span className={styles.seatAvailable}>
           {formatMessage({
             id: `alm.overview.no.seats.available`,
           })}
         </span>
       )}
     </>
+  ) : hasCrVcModule ? (
+    <span className={styles.seatAvailable}>
+      {formatMessage({
+        id: `alm.overviewseatsAvailableMsg`,
+      })}
+    </span>
   ) : (
     ""
   );
@@ -134,6 +145,7 @@ const PrimeInstanceCard = (props: any) => {
         <div className={styles.thumbnail} style={{ ...cardBgStyle }}>
           <div className={styles.bottomBar} tabIndex={-1}>
             <div className={!isHovered ? styles.loInfo : ""}>
+              {price && <div className={styles.loPrice}> {getFormattedPrice(price)}</div>}
               <div className={styles.title}>{name}</div>
               <div className={!isHovered ? styles.format : styles.formatHover}>
                 <span>{trainingTypeLabel} </span>
@@ -169,11 +181,23 @@ const PrimeInstanceCard = (props: any) => {
                         </p>
                       </>
                     ) : (
-                      <ProgressBar
-                        showValueLabel={false}
-                        value={enrollment.progressPercent}
-                        UNSAFE_className={styles.progressBar}
-                      />
+                      <>
+                        <ProgressBar
+                          showValueLabel={false}
+                          value={enrollment.progressPercent}
+                          UNSAFE_className={styles.progressBar}
+                        />
+                        <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
+                          {formatMessage(
+                            {
+                              id: "alm.catalog.card.progress.percent",
+                              defaultMessage: `${enrollment?.progressPercent}% complete`,
+                            },
+                            { "0": enrollment?.progressPercent }
+                          )}
+                        </span>
+                        {extraIconHtml}
+                      </>
                     )}
                   </div>
                 ) : (
@@ -219,7 +243,7 @@ const PrimeInstanceCard = (props: any) => {
                           }}
                           tabIndex={0}
                         >
-                          {GetTranslation("alm.instance.view", false)}
+                          {GetTranslation("alm.instance.select", false)}
                         </span>
                       </div>
                     </div>
@@ -236,7 +260,7 @@ const PrimeInstanceCard = (props: any) => {
                       }}
                       tabIndex={0}
                     >
-                      {GetTranslation("alm.instance.view", true)}
+                      {GetTranslation("alm.instance.select", true)}
                     </span>
                   </div>
                 )}

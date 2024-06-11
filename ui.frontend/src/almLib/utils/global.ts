@@ -124,6 +124,7 @@ export interface PrimeConfig {
   customInjections: PrimeInjection;
   defaultCatalogSort?: string;
   learnerDesktopApp?: boolean;
+  customLoaderImage?: string;
 }
 
 export interface HomePageLayoutConfig {
@@ -169,11 +170,14 @@ export interface ALM {
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
   navigateFromComplianceWidget: Function;
+  navigateToHomePage: Function;
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
   navigateToContentMarketplace: Function;
+  handleLpLeaderBoardSeeAllModal: Function;
+  handleInstanceNavigationAfterEnroll: Function;
   getTrainingUrl: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
@@ -338,6 +342,7 @@ export function updateURLParams(params: any) {
     window.location.protocol +
     "//" +
     window.location.host +
+    (containsSubstr(window.location.pathname, ".html") ? window.location.pathname : "") +
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
@@ -638,12 +643,6 @@ export function getSkuId(trainingId: string) {
   return trainingId.replace("_", ":");
 }
 
-export function getQpFromHash() {
-  return containsSubstr(window.location.hash, "?")
-    ? window.location.hash.split("?")[1].split("&")
-    : [];
-}
-
 export function isNotEmptyStr(val: string) {
   return val !== "";
 }
@@ -663,8 +662,4 @@ export const isStringAnArray = (str: string) => {
 
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
-};
-
-export const isMyLearningPage = () => {
-  return containsSubstr(window.location.href, "myLearning=true");
 };

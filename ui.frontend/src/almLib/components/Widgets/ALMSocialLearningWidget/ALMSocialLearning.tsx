@@ -109,6 +109,7 @@ const ALMSocialLearning: React.FC<{
         className={`${styles.header} ${emptyView ? styles.headerCenter : ""}`}
         style={{ width: `${headerWidth}px` }}
         data-skip-link-target={widget.layoutAttributes?.id}
+        tabIndex={0}
       >
         {GetTranslation("socialFeed", true)}
       </h2>

@@ -29,12 +29,14 @@ import { PrimeNoteList } from "../PrimeNoteList";
 import styles from "./PrimeCourseOverview.module.css";
 import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
+import { Content, InlineAlert } from "@adobe/react-spectrum";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentFlexLP?: boolean;
@@ -67,6 +69,7 @@ const PrimeCourseOverview: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
+  isPartOfFirstChildTraining?: boolean;
 }> = (props: any) => {
   const {
     training,
@@ -77,6 +80,7 @@ const PrimeCourseOverview: React.FC<{
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     isPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
@@ -95,6 +99,7 @@ const PrimeCourseOverview: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
+    isPartOfFirstChildTraining = false,
   } = props;
 
   const { locale } = useIntl();
@@ -114,6 +119,7 @@ const PrimeCourseOverview: React.FC<{
 
   const contentModuleDuration = getDuration(moduleResources, locale);
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const isTrainingDisabled = isTrainingLocked && !isParentFlexLP;
 
   if (isPartOfParentLO) {
     moduleResources = [...preWorkResources, ...moduleResources];
@@ -231,7 +237,7 @@ const PrimeCourseOverview: React.FC<{
       aria-label={GetTranslation("alm.text.moduleList", true)}
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
-          ${isTrainingLocked && styles.tabsDisabled}`}
+          ${isTrainingDisabled && styles.tabsDisabled}`}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -265,6 +271,7 @@ const PrimeCourseOverview: React.FC<{
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
+                isRootLOEnrolled={isRootLOEnrolled}
                 isParentFlexLP={isParentFlexLP}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -276,46 +283,60 @@ const PrimeCourseOverview: React.FC<{
                 childLpId={childLpId}
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
               ></PrimeModuleList>
             </>
           )}
 
-          {showDuration && (
+          {moduleResources.length > 0 ? (
             <>
-              <div className={styles.overviewcontainer} data-automationid="coreContent">
-                <header role="heading" className={styles.header} aria-level={2}>
-                  <div className={styles.loResourceType}>
-                    {GetTranslation("alm.text.coreContent", true)}
+              {showDuration && (
+                <>
+                  <div className={styles.overviewcontainer} data-automationid="coreContent">
+                    <header role="heading" className={styles.header} aria-level={2}>
+                      <div className={styles.loResourceType}>
+                        {GetTranslation("alm.text.coreContent", true)}
+                      </div>
+                      {getTotalDuration(contentModuleDuration)}
+                    </header>
                   </div>
-                  {getTotalDuration(contentModuleDuration)}
-                </header>
-              </div>
-              <hr className={styles.panelSeperator} />
+                  <hr className={styles.panelSeperator} />
+                </>
+              )}
+              <PrimeModuleList
+                launchPlayerHandler={launchPlayerHandler}
+                loResources={moduleResources}
+                training={training}
+                isPartOfLP={isPartOfLP}
+                isPartOfCertification={isPartOfCertification}
+                trainingInstance={trainingInstance}
+                isContent={true}
+                isPreviewEnabled={isPreviewEnabled}
+                updateFileSubmissionUrl={updateFileSubmissionUrl}
+                isParentLOEnrolled={isParentLOEnrolled}
+                isRootLOEnrolled={isRootLOEnrolled}
+                isParentFlexLP={isParentFlexLP}
+                parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
+                parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+                lastPlayingLoResourceId={lastPlayingLoResourceId}
+                setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+                timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
+                isLocked={isTrainingLocked}
+                updatePlayerLoState={updatePlayerLoState}
+                childLpId={childLpId}
+                isRootLoCompleted={isRootLoCompleted}
+                setEnrollViaModuleClick={setEnrollViaModuleClick}
+                isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              ></PrimeModuleList>
             </>
+          ) : (
+            <InlineAlert variant="neutral" UNSAFE_className={styles.noModulesContainer}>
+              <Content UNSAFE_className={styles.noModulesContainerHeader}>
+                {GetTranslation("alm.overview.no.modules.header", true)}
+              </Content>
+              <Content>{GetTranslation("alm.overview.no.modules", true)}</Content>
+            </InlineAlert>
           )}
-          <PrimeModuleList
-            launchPlayerHandler={launchPlayerHandler}
-            loResources={moduleResources}
-            training={training}
-            isPartOfLP={isPartOfLP}
-            isPartOfCertification={isPartOfCertification}
-            trainingInstance={trainingInstance}
-            isContent={true}
-            isPreviewEnabled={isPreviewEnabled}
-            updateFileSubmissionUrl={updateFileSubmissionUrl}
-            isParentLOEnrolled={isParentLOEnrolled}
-            isParentFlexLP={isParentFlexLP}
-            parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
-            parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-            lastPlayingLoResourceId={lastPlayingLoResourceId}
-            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
-            timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
-            isLocked={isTrainingLocked}
-            updatePlayerLoState={updatePlayerLoState}
-            childLpId={childLpId}
-            isRootLoCompleted={isRootLoCompleted}
-            setEnrollViaModuleClick={setEnrollViaModuleClick}
-          ></PrimeModuleList>
         </Item>
         {showTestout && (
           <Item key="Testout">
@@ -326,7 +347,10 @@ const PrimeCourseOverview: React.FC<{
               trainingInstance={trainingInstance}
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
+              isPartOfLP={isPartOfLP}
+              isPartOfCertification={isPartOfCertification}
               isParentLOEnrolled={isParentLOEnrolled}
+              isRootLOEnrolled={isRootLOEnrolled}
               isParentFlexLP={isParentFlexLP}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
@@ -338,6 +362,7 @@ const PrimeCourseOverview: React.FC<{
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             ></PrimeModuleList>
           </Item>
         )}

@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import { loadUserSkills, updateFiltersOnLoad } from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -23,16 +23,15 @@ import {
   UpdateFiltersEvent,
   getMySkills,
   searchSkills,
+  userSkillsList,
 } from "../../utils/filters";
 import {
   getALMConfig,
   getALMObject,
-  getQpFromHash,
-  getALMUser,
   getQueryParamsFromUrl,
-  isNotEmptyStr,
   needsLearnerDesktopUrlChange,
   updateURLParams,
+  getALMAttribute,
 } from "../../utils/global";
 import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
 import {
@@ -45,13 +44,15 @@ import {
 } from "../../utils/catalog";
 import { RestAdapter } from "../../utils/restAdapter";
 import store from "../../../store/APIStore";
+import { GetTranslation } from "../../utils/translationService";
 
-export const useFilter = () => {
+export const useFilter = (props?: any) => {
   const emptyFilterState = {} as FilterState;
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
   const filtersFromState = useSelector((state: State) => state.catalog.filterState);
   let selectedSkills = useSelector((state: State) => state.catalog.filterState.skillName);
+  const isLearnerDesktopApp = getALMConfig().learnerDesktopApp;
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
@@ -89,6 +90,29 @@ export const useFilter = () => {
 
   //   // const skill = userSkillListRes?.userSkillList[0].skill;
   // };
+  const selectUserSkills = async (
+    data: UpdateFiltersEvent,
+    payload: string,
+    isMySkillChecked: boolean
+  ) => {
+    const {
+      catalog: { userSkills },
+    } = store.getState();
+    const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
+    const updatedSkillList = (filterState.skillName.list || []).map((item: any) => {
+      const shouldItemBeChecked = item.label === mySkillsLabel || userSkills?.includes(item.value);
+      const shouldIncludeInPayload = isMySkillChecked && shouldItemBeChecked;
+      if (shouldIncludeInPayload) {
+        payload = payload ? `${payload},${item.value}` : `${item.value}`;
+      }
+      return {
+        ...item,
+        checked: shouldIncludeInPayload,
+      };
+    });
+    filterState.skillName.list = updatedSkillList;
+    setFiltersAndDispatch(data, filterState.skillName, payload);
+  };
 
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
     const filters = setToFalse
@@ -97,6 +121,10 @@ export const useFilter = () => {
     let payload: string | { [key: string]: boolean };
     let payloadForSearchableFilters: { [key: string]: boolean } = {};
     payload = "";
+    if (data.label === GetTranslation("alm.text.mySkills", true)) {
+      selectUserSkills(data, payload, data.checked!);
+      return;
+    }
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
@@ -108,9 +136,6 @@ export const useFilter = () => {
         payloadForSearchableFilters[item.value] = false;
       }
     });
-    //payload: a,b,c
-    //select ; {d:true}
-    //newpayload = {a:true, b:true,c:true,d:true}
     if (data.filterType === "skillName") {
       const selectedSkills = store.getState().catalog.filterState?.skillName;
       payloadForSearchableFilters = { ...selectedSkills, ...payloadForSearchableFilters };
@@ -132,26 +157,41 @@ export const useFilter = () => {
     setFiltersAndDispatch(data, filters, payload);
   };
 
-  useEffect(() => {
-    const getFilters = async () => {
-      try {
-        const filters = await APIServiceInstance.getFilters();
-        setFilterState(filters);
-        setAreFiltersLoading(false);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    getFilters();
-    queryParams = getQueryParamsFromUrl(); // get updated query params
-    const updatedFilters = { ...filtersFromState, ...queryParams };
-    //[MONIKA]:need to change here for skills and tags format
-    if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
-      updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
+  const getUserSkills = async (isMyLearning: boolean) => {
+    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    let userSkills: string[] | null = [];
+    if (catalogAttributes?.skillName && !isMyLearning) {
+      userSkills = await userSkillsList();
     }
-    dispatch(updateFiltersOnLoad(updatedFilters));
+    return userSkills;
+  };
 
+  useEffect(() => {
+    //props is only sent when useFilter hook is used to resetFilters
+    if (!props || !props.isResetFilters) {
+      const getFilters = async () => {
+        try {
+          const filters = await APIServiceInstance.getFilters();
+          setFilterState(filters);
+          setAreFiltersLoading(false);
+          const isMyLearning = queryParams.myLearning === "true";
+          const userSkills = await getUserSkills(isMyLearning);
+          if (userSkills) {
+            dispatch(loadUserSkills(userSkills));
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      };
+      getFilters();
+      queryParams = getQueryParamsFromUrl(); // get updated query params
+      const updatedFilters = { ...filtersFromState, ...queryParams };
+      //[MONIKA]:need to change here for skills and tags format
+      if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
+        updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
+      }
+      dispatch(updateFiltersOnLoad(updatedFilters));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -166,7 +206,6 @@ export const useFilter = () => {
     queryParams = convertToReactParams(queryParams);
     const url = new URL(window.location.href);
     if (needsLearnerDesktopUrlChange(url.hash)) {
-      window.history.replaceState(null, "null", convertJsonToUri(queryParams));
       updateURLParams(queryParams);
       setLearnerDesktopParamsConverted(true);
     }
@@ -175,16 +214,7 @@ export const useFilter = () => {
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    if (!learnerDesktopParamsConverted && queryParams.isEmber === "true") {
-      let hashQueryParams = getQpFromHash();
-      if (hashQueryParams.length > 0) {
-        hashQueryParams.forEach(param => {
-          let [key, value] = param.split("=");
-          if (isNotEmptyStr(value)) {
-            queryParams[key] = value;
-          }
-        });
-      }
+    if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {
       queryParams = getReactQueryParams(queryParams);
     }
     //[MONIKA]:need to change here for skills and tags format
@@ -193,7 +223,6 @@ export const useFilter = () => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
-  console.log("selectedSkills", selectedSkills);
 
   // const searchSkillName = debounce(async (query: string, skillName: any) => {
   //   if (query.length < 3) return;

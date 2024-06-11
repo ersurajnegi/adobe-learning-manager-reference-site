@@ -20,9 +20,9 @@ import {
   filterTrainingInstance,
   getCourseInstanceMapping,
   getDuration,
-  checkEnrollmentValidity,
+  checkIfEntityIsValid,
 } from "../../../utils/hooks";
-import { arePrerequisiteEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
+import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -47,7 +47,7 @@ import {
   checkIfUnenrollmentDeadlinePassed,
 } from "../../../utils/instance";
 import { ERROR_ICON_SVG } from "../../../utils/inline_svg";
-import { getInstanceSummary } from "../../../utils/lo-utils";
+import { getInstanceSummary, isTrainingCompleted } from "../../../utils/lo-utils";
 
 const PrimeCourseItemContainer: React.FC<{
   training: PrimeLearningObject;
@@ -55,6 +55,7 @@ const PrimeCourseItemContainer: React.FC<{
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
+  isRootLOEnrolled?: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled: boolean;
@@ -64,6 +65,7 @@ const PrimeCourseItemContainer: React.FC<{
   timeBetweenAttemptEnabled: boolean;
   setSelectedInstanceInfo: Function;
   isParentFlexLP: boolean;
+  flexLPTraining: boolean;
   notes: PrimeNote[];
   updateNote: (
     note: PrimeNote,
@@ -89,6 +91,7 @@ const PrimeCourseItemContainer: React.FC<{
   childLpId?: string;
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
+  isPartOfFirstChildTraining: boolean;
 }> = props => {
   const {
     training,
@@ -100,11 +103,13 @@ const PrimeCourseItemContainer: React.FC<{
     isFlexLPValidationEnabled = false,
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
+    isRootLOEnrolled = false,
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     setSelectedInstanceInfo,
     isParentFlexLP,
+    flexLPTraining,
     notes,
     updateNote,
     deleteNote,
@@ -120,13 +125,14 @@ const PrimeCourseItemContainer: React.FC<{
     childLpId = "",
     isRootLoCompleted,
     setEnrollViaModuleClick,
+    isPartOfFirstChildTraining,
   } = props;
   const { locale, formatMessage } = useIntl();
   const trainingId = training.id;
   const trainingInstance = filterTrainingInstance(training);
   const primaryEnrollment = training.enrollment;
   const enrolledTrainingInstance =
-    checkEnrollmentValidity(primaryEnrollment) && primaryEnrollment.loInstance;
+    checkIfEntityIsValid(primaryEnrollment) && primaryEnrollment.loInstance;
   const isEnrolled = checkIsEnrolled(primaryEnrollment);
   const state = primaryEnrollment?.state;
   const isCompleted = state === COMPLETED;
@@ -467,9 +473,36 @@ const PrimeCourseItemContainer: React.FC<{
     );
   };
 
+  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
+  const hasEnforcedPrerequisites =
+    parentHasEnforcedPrerequisites ||
+    (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+
+  const isLocked = () => {
+    // Checking parent LO enrollment state
+    const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+
+    // Training should not be locked if its completed
+    const isTrainingIncomplete =
+      !trainingInstance.enrollment ||
+      (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment));
+
+    return (
+      (isTrainingLocked && isTrainingIncomplete) ||
+      (hasEnforcedPrerequisites && parentEnrollmentStatus)
+    );
+  };
+
+  // Course is locked but not disabled if its part of a Flex LP
+  // Navigation are prohibited for locked trainings
+  const isTrainingDisabled = isLocked() && !isParentFlexLP;
+
   const getInstancesDropdownContainer = () => {
     return (
-      <div className={`${styles.instanceSelectContainer} ${isTrainingLocked ? styles.locked : ``}`}>
+      <div
+        className={`${styles.instanceSelectContainer} ${isTrainingDisabled ? styles.trainingDisabled : ``}`}
+      >
         <div className={styles.instanceSelectDropdown}>
           <span className={styles.instanceLabel} data-automationid={`${name}-instance-label`}>
             {GetTranslation("alm.overview.flexlp.dialog.instance", true)}
@@ -494,16 +527,6 @@ const PrimeCourseItemContainer: React.FC<{
     return {};
   };
 
-  // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
-  const hasEnforcedPrerequisites =
-    parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 && !arePrerequisiteEnforcedAndCompleted(training));
-
-  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
-  const isTrainingDisabled =
-    isTrainingLocked || (hasEnforcedPrerequisites && parentEnrollmentStatus);
-
   return (
     <>
       {(Object.keys(getSelectedCourses()).indexOf(trainingId) === -1 || !isParentFlexLP) && (
@@ -516,15 +539,18 @@ const PrimeCourseItemContainer: React.FC<{
             training={training}
             trainingInstance={trainingInstance}
             launchPlayerHandler={launchPlayerHandler}
+            isParentFlexLP={isParentFlexLP}
+            flexLPTraining={flexLPTraining}
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
+            isRootLOEnrolled={isRootLOEnrolled}
             showMandatoryLabel={showMandatoryLabel}
             isPreviewEnabled={isPreviewEnabled}
             isParentLOEnrolled={isParentLOEnrolled}
             parentLoName={parentLoName}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-            isTrainingLocked={isTrainingLocked}
+            isTrainingLocked={isLocked()}
           />
           {isParentFlexLP && (
             <>
@@ -540,14 +566,15 @@ const PrimeCourseItemContainer: React.FC<{
               <Button
                 variant="overBackground"
                 onPress={() => setIsCollapsed(prevState => !prevState)}
+                data-automationid={`${name}-collapse`}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>
-              {numModules > 0 && isCollapsed && (
+              {isCollapsed && (
                 <span className={styles.count} data-automationid={`${name}-modules-count`}>
                   {numModules}{" "}
                   {GetTranslation(
-                    numModules == 1 ? "alm.training.module" : "alm.training.modules",
+                    numModules === 1 ? "alm.training.module" : "alm.training.modules",
                     true
                   )}
                 </span>
@@ -568,6 +595,7 @@ const PrimeCourseItemContainer: React.FC<{
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
+              isRootLOEnrolled={isRootLOEnrolled}
               isParentFlexLP={isParentFlexLP}
               notes={notes}
               updateNote={updateNote}
@@ -579,11 +607,12 @@ const PrimeCourseItemContainer: React.FC<{
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
               parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
-              isTrainingLocked={isTrainingDisabled}
+              isTrainingLocked={isLocked()}
               updatePlayerLoState={updatePlayerLoState}
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
+              isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             />
           ) : null}
         </li>

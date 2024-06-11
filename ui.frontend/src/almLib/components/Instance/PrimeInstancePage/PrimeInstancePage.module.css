@@ -85,9 +85,15 @@ governing permissions and limitations under the License.
   margin: 0;
   text-transform: capitalize;
 }
-
+.overview {
+  overflow: hidden;
+  display: inline-block;
+  width: 100%;
+  white-space: normal !important;
+  height: auto !important;
+  font-family: var(--prime-font-family);
+}
 .instancesContainer {
-  border: 2px solid #dbdbdb;
   opacity: 1;
   margin-top: 50px;
 }
@@ -96,6 +102,8 @@ governing permissions and limitations under the License.
   padding: 10px 20px;
   height: 60px;
   align-items: center;
+  width: 100%;
+  border: 2px solid var(--prime-color-neutral-3);
   /* border-bottom: 2px solid rgba(0, 0, 0, 0.1); */
 }
 .commonHeader {
@@ -107,7 +115,7 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 .instanceNameWrapper {
-  width: 100%;
+  width: 25%;
 }
 .dateWrapper {
   width: 100%;
@@ -116,26 +124,28 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .priceWrapper {
-  width: 15%;
+  width: 100%;
 }
 .locationWrapper {
   width: 100%;
 }
 .actionWrapper {
-  width: 100%;
+  width: 20%;
   align-items: flex-start;
   justify-content: flex-end;
   display: flex;
+}
+.middleSection {
+  display: flex;
+  width: 55%;
 }
 
 .instanceList {
   list-style-type: none;
   margin: 0;
   padding: 0;
-  border-left: 2px solid #dbdbdb;
-  border-right: 2px solid #dbdbdb;
+  border: 2px solid var(--prime-color-neutral-3);
   border-top: none;
-  border-bottom: 1px solid #dbdbdb;
   background-color: var(--prime-color-white);
 }
 
@@ -159,6 +169,17 @@ governing permissions and limitations under the License.
   width: 950px;
   margin: 0 auto;
   min-height: 750px;
+}
+.loDetails {
+  max-width: 85%;
+}
+.breadcrumbMobile {
+  background: var(--prime-color-sidebarColor);
+  position: absolute;
+  width: 100%;
+  left: 0;
+  justify-content: center;
+  display: flex;
 }
 
 @media screen and (max-width: 1024px) {
@@ -269,21 +290,28 @@ governing permissions and limitations under the License.
 .breadcrumbParent {
   display: flex;
   padding-top: 25px;
+  max-width: var(--prime-container-max-width-desktop);
+  width: 950px;
+  justify-content: flex-start;
+  color: var(--prime-color-neutral-3);
 }
 .breadcrumbLink {
-  color: var(--prime-color-black);
+  color: var(--prime-color-neutral-3);
   cursor: pointer;
   max-width: 165px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
 }
 .breadcrumbLink:hover {
   text-decoration: underline;
 }
 .breadcrumbArrow {
-  color: var(--prime-color-black);
+  color: var(--prime-color-neutral-3);
   cursor: pointer;
 }
 .breadcrumbDesktop {

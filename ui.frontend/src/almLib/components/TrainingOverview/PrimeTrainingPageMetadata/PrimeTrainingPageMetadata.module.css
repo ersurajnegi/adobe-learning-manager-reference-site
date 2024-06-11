@@ -181,6 +181,15 @@ governing permissions and limitations under the License.
   padding-left: 8px;
   cursor: pointer;
   text-transform: capitalize;
+  text-decoration: none;
+}
+.externalAuthor {
+  font-weight: var(--prime-font-weight-400);
+  font-size: var(--prime-font-size-14);
+  padding-left: 8px;
+  cursor: pointer;
+  text-transform: capitalize;
+  text-decoration: none;
 }
 .authorHeader {
   display: flex;
@@ -240,6 +249,7 @@ governing permissions and limitations under the License.
   flex-direction: column;
   color: var(--prime-color-body);
   word-break: break-all;
+  max-width: 170px;
 }
 .paddingSeperator {
   padding-bottom: 24px;

@@ -78,7 +78,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0px 15px 20px;
+  padding: 0px 24px 20px 24px;
 }
 .primeMastheadContinue {
   min-width: 100px;
@@ -142,6 +142,7 @@
 .primeMastheadIconsContainer {
   float: right;
   display: inline-flex;
+  margin-right: -24px;
 }
 .primeMastheadNavIcons {
   width: 25%;
@@ -209,11 +210,11 @@
 
 .primeDots {
   z-index: 60000;
-  padding: 1% 0 !important;
-  width: 200px;
+  width: auto;
+  margin-left: -36px;
 }
 
 .primeLearnMore {
   width: 25%;
-  margin-left: 100px;
+  margin-left: 14%;
 }

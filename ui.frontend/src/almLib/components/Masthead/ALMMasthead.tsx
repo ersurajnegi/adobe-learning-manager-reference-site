@@ -701,6 +701,7 @@ const ALMMasthead = (props: any) => {
                       className={styles.primeMastheadContinue}
                       id="continue"
                       onClick={continueButtonClickHandler}
+                      style={{ visibility: "hidden" }}
                     >
                       {formatMessage({
                         id: "alm.text.learnMore",

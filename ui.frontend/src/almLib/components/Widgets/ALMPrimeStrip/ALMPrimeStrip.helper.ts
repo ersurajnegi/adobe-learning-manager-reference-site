@@ -139,7 +139,7 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
     WidgetTypeNew.ADMIN_RECO,
     WidgetTypeNew.BOOKMARKS,
     WidgetTypeNew.CATALOG_BROWSER,
-    WidgetTypeNew.AOI_RECO
+    WidgetTypeNew.AOI_RECO,
   ];
   if (
     widget.attributes?.disableLinks ||
@@ -219,19 +219,18 @@ export const sendSkipLinksEvent = (widgets: Widget[]) => {
     if (item.widgets && item.widgets.length > 0) {
       item.widgets.forEach((widget: Widget) => {
         const { attributes, layoutAttributes } = widget;
-        if (
-          attributes?.heading &&
-          attributes?.isStripHidden !== true &&
-          layoutAttributes?.id
-        ) {
+        if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {
           skipLinks.push({
             elementId: layoutAttributes.id,
             label: attributes.heading,
-            widgetRef: widget.widgetRef
+            widgetRef: widget.widgetRef,
           });
         }
       });
     }
   });
-  SendMessageToParent({ type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks }, GetPrimeEmitEventLinks());
-}
+  SendMessageToParent(
+    { type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks },
+    GetPrimeEmitEventLinks()
+  );
+};

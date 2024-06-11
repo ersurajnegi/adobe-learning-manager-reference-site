@@ -21,6 +21,8 @@ import APIServiceInstance from "../common/APIService";
 import { GetTranslation } from "../utils/translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { LaunchPlayer } from "../utils/playback-utils";
+import { getWidgetConfig } from "../utils/global";
+import { CalculateIfTablet } from "../utils/widgets/utils";
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -54,13 +56,32 @@ export const useJobAids = (
     if (isJobaidContentTypeUrl(training)) {
       window.open(getJobaidUrl(training), "_blank");
     } else {
-      LaunchPlayer({ trainingId: training.id });
+      const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? "100%" : "70%";
+      LaunchPlayer({ trainingId: training.id, playerDimension });
     }
   }, []);
   const unenroll = () => {
     handleUnenrollment(training?.enrollment?.id);
   };
 
+  const handleJobAidEnrollment = (isEnrolling: boolean) => {
+    if (isEnrolling) {
+      handleLoEnrollment?.({
+        id: training.id,
+        instanceId: training.instances[0].id,
+        isSupplementaryLO: false,
+      });
+    } else if (training?.enrollment?.id) {
+      unEnrollmentHandler?.({
+        enrollmentId: training.enrollment.id,
+        isSupplementaryLO: true,
+      });
+    }
+    setIsEnrolled(isEnrolling);
+  };
+
+  const enrollJobAid = () => handleJobAidEnrollment(true);
+  const unenrollJobAid = () => handleJobAidEnrollment(false);
   const enroll = async () => {
     if (!handleLoEnrollment) {
       return;
@@ -106,6 +127,8 @@ export const useJobAids = (
     jobAidAddToListMsg,
     jobAidRemoveToListMsg,
     nameClickHandler,
+    enrollJobAid,
+    unenrollJobAid,
     isEnrolled,
     showAlert,
     handleJobAidClick,

@@ -62,9 +62,9 @@ const SessionConflictDialog = async (props: sessionData) => {
   );
 
   confirmationDialog(
-    GetTranslation("alm.community.board.confirmationRequired"),
+    GetTranslation("text.warning"),
     sessionInfo,
-    GetTranslation("alm.overview.confirm"),
+    GetTranslation("alm.overview.button.enroll"),
     GetTranslation("alm.overview.cancel"),
     () => setTimeout(handleEnrollment, delay)
   );

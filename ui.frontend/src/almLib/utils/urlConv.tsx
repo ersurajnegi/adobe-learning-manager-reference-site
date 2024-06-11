@@ -1,5 +1,5 @@
-import { CATALOG_DEFAULT_SORT, SELECTED_SORT_OPTION, SORT } from "./constants";
-import { containsElement, containsSubstr, getQpFromHash, isNotEmptyStr } from "./global";
+import { LEARNER_DESKTOP_MANDATORY_PARAMS, SELECTED_SORT_OPTION, SORT } from "./constants";
+import { containsElement, containsSubstr, getALMConfig } from "./global";
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
   skillLevel: {
@@ -45,6 +45,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     free: "freeSelected=true",
     paid: "paidSelected=true",
   },
+  "filter.snippetTypes": "snippetType",
 } as any;
 
 const REACT_PARAMS_MAP = {
@@ -91,16 +92,15 @@ const REACT_PARAMS_MAP = {
     paid: "paidSelected",
   },
   searchString: "searchText",
+  snippetType: "filter.snippetTypes",
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
-  "snippetType",
   "allGroupsSelected",
   "mode",
   "myLearning",
   "authorName",
   "isLegacyAuthor",
-  "selectedSortOption",
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
@@ -136,6 +136,7 @@ const REACT_DYNAMIC_FILTERS = [
   "announcedGroups",
   "sort",
   "searchText",
+  "filter.snippetTypes",
 ];
 
 const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
@@ -149,6 +150,7 @@ const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
   "selectedGroups",
   "selectedSortOption",
   "searchString",
+  "snippetType",
 ];
 const EMPTY_STR = "";
 
@@ -168,17 +170,6 @@ function getFormattedQp(key: string, value: string) {
 export function convertToLearnerDesktopParams() {
   const url = new URL(window.location.href);
   const paramsList = url.search.substring(1).split("&");
-  const hashParams = getQpFromHash();
-  if (hashParams.length > 0) {
-    hashParams.forEach(param => {
-      if (!containsElement(paramsList, param)) {
-        const value = param.split("=")[1];
-        if (isNotEmptyStr(value)) {
-          paramsList.push(param);
-        }
-      }
-    });
-  }
   const dataMap = {} as any;
   if (paramsList.length === 0) {
     return EMPTY_STR;
@@ -239,15 +230,29 @@ export function convertToReactParams(params: any) {
   const dataMap = {} as any;
   for (const key of keys) {
     if (containsElement(LEARNER_DESKTOP_DYNAMIC_FITLERS, key)) {
-      const sortOption = params[key] || CATALOG_DEFAULT_SORT;
-      dataMap[REACT_PARAMS_MAP[key]] = formatString(
-        key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
-      );
+      // Dynamic Param
+      // Needs formatting
+      const sortOption = params[key] || getALMConfig().defaultCatalogSort;
+      dataMap[REACT_PARAMS_MAP[key]] = new URLSearchParams(
+        `param=${formatString(
+          key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
+        )}`
+      ).get("param");
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
+      //Already converted, retain the param
+      //Needs formatting
       dataMap[key] = formatString(params[key]);
-    } else if (containsElement(LEARNER_DESKTOP_PARAMS, key)) {
+    } else if (key in REACT_PARAMS_MAP) {
+      // Already converted, retain the param
+      dataMap[key] = params[key].toString();
+    } else if (
+      containsElement(LEARNER_DESKTOP_PARAMS, key) ||
+      containsElement(LEARNER_DESKTOP_MANDATORY_PARAMS, key)
+    ) {
+      // Only in learner desktop app, retain the param
       dataMap[key] = params[key].toString();
     } else {
+      //Static Param, search in Map
       const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];
       if (reactQueryParam !== undefined) {
         const [param, value] = reactQueryParam.split(".");

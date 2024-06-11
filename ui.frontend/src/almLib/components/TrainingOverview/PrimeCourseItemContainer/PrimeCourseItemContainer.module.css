@@ -97,10 +97,9 @@ governing permissions and limitations under the License.
 .picker > div > button > span {
   color: var(--prime-color-neutral-1) !important;
   font-style: normal !important;
-  border-right: 1px solid var(--prime-color-neutral-3);
 }
 
-.locked {
+.trainingDisabled {
   opacity: 0.5;
 }
 
@@ -161,6 +160,10 @@ governing permissions and limitations under the License.
   fill: var(--prime-color-body);
   width: 18px;
   height: 18px;
+}
+
+.collapsibleContainer [class$="focus-ring"] {
+  outline: 2px solid var(--prime-color-link);
 }
 
 .dropdownError > div > button {

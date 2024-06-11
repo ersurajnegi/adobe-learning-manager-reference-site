@@ -27,6 +27,9 @@ import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from "../../utils/widgets/common";
 import { splitStringIntoArray } from "../../utils/catalog";
+import { GetTranslation } from "../../utils/translationService";
+import { AlertType } from "../../common/Alert/AlertDialog";
+import { useAlert } from "../../common/Alert/useAlert";
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: "COMPLIANCE",
@@ -86,13 +89,20 @@ const initializeComplianceData = (): Record<string, PrimeComplianceEnrollmentDat
 const thirtyDaysInMillis = 30 * 24 * 60 * 60 * 1000;
 const defaultCardsToShow = 2;
 
+const isLoading: Record<string, boolean> = {
+  ALL_DEADLINES: false,
+  OVERDUE: false,
+  UPCOMING: false,
+  ONTRACK: false,
+};
+
 export const useCompliance = (
   widget: Widget,
   doRefresh: boolean,
   isComplianceLabelEnabled: boolean,
   complianceLabelDefaultValueId = ""
 ) => {
-  const isLoading = useRef(false);
+  const [almAlert] = useAlert();
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
   const [isEnrollmentsOverLimit, setIsEnrollmentsOverLimit] = useState("");
@@ -143,29 +153,53 @@ export const useCompliance = (
     fetchData();
   }, []);
 
-  const fetchBatchEnrollmentsHelper = async (data: PrimeComplianceData, type: string) => {
-    const enrollmentIds = data.enrollmentIds;
-    const count = data.count;
-    const enrollmentList = data.enrollmentList.learningObjectInstanceEnrollmentList;
+  const fetchBatchEnrollmentsHelper = (data: PrimeComplianceData, type: string) => {
+    const { enrollmentIds, count, enrollmentList } = data;
+    const { learningObjectInstanceEnrollmentList } = enrollmentList;
+
     if (
-      enrollmentList.length === 0 &&
-      !isLoading.current &&
-      enrollmentIds.length !== 0 &&
-      enrollmentIds.length === count
+      learningObjectInstanceEnrollmentList.length === 0 &&
+      !isLoading[type] &&
+      count &&
+      count === enrollmentIds.length
     ) {
-      await fetchBatchEnrollments(type);
+      try {
+        fetchBatchEnrollments(type);
+      } catch (error) {
+        console.error(error);
+      }
     }
   };
 
-  async function loadComplianceLoDetails() {
-    await fetchBatchEnrollmentsHelper(complianceData.OVERDUE, OVERDUE);
-    await fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING);
-    await fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK);
-    await fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES);
-  }
-
   // Getting first 10 enrollments for each category
-  loadComplianceLoDetails();
+  useEffect(() => {
+    const loadComplianceLoDetails = async () => {
+      try {
+        await Promise.all([
+          fetchBatchEnrollmentsHelper(complianceData.OVERDUE, OVERDUE),
+          fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING),
+          fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK),
+        ]);
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    };
+
+    loadComplianceLoDetails();
+  }, [complianceData]);
+
+  // Getting first 10 enrollments for all deadlines
+  useEffect(() => {
+    const loadAllEnrollments = async () => {
+      try {
+        await fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES);
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
+    };
+
+    loadAllEnrollments();
+  }, [allEnrollmentsData]);
 
   // Accumulate enrollments from all three categories to allEnrollmentsData
   useEffect(() => {
@@ -311,7 +345,6 @@ export const useCompliance = (
     selectedComplianceValueId.current = key;
     setCPrimeComplianceDataBySelectedLabel();
     reloadDonutForNewCategory.current = true;
-    await loadComplianceLoDetails();
   }
 
   function setCPrimeComplianceDataBySelectedLabel() {
@@ -434,12 +467,12 @@ export const useCompliance = (
   // Fetching batch(10) enrollments of selected category and further adding list to compliance data
   async function fetchBatchEnrollments(category = "") {
     const tempCategory = category || cpCatagorySelected.current;
-    isLoading.current = true;
+    isLoading[tempCategory] = true;
 
     const [enrollmentIds, idxToSet] = fetchEnrollmentIds(tempCategory);
 
     if (enrollmentIds.length === 0) {
-      isLoading.current = false;
+      isLoading[tempCategory] = false;
       return;
     }
 
@@ -447,7 +480,7 @@ export const useCompliance = (
     const { learningObjectInstanceEnrollmentList } = complianceResponse;
 
     updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList, idxToSet);
-    isLoading.current = false;
+    isLoading[tempCategory] = false;
   }
 
   // Fetching 10 enrollment ids for selected category and further making get enrollments call
@@ -533,7 +566,7 @@ export const useCompliance = (
     if (
       scrollContainer.scrollHeight - scrollContainer.scrollTop <=
         scrollContainer.clientHeight + scrollThreshold &&
-      !isLoading.current
+      !isLoading[cpCatagorySelected.current]
     ) {
       // Load next batch on scroll
       fetchBatchEnrollments();

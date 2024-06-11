@@ -10,9 +10,11 @@
 }
 
 .authorBox {
-  width: 200px;
+  width: 270px;
   margin-top: 10px;
-  position: fixed;
+  position: sticky;
+  top: 57px;
+  height: 100vh;
 }
 
 .profile {
@@ -38,22 +40,29 @@
   flex-direction: column;
   color: var(---prime-color-black);
   width: 197px;
-  height: 51px;
 }
 
 .authorName {
   font-weight: var(--prime-font-weight-700);
   font-size: var(--prime-font-size-24);
   text-transform: capitalize;
+  color: var(--prime-color-black);
 }
 
 .allLearningsHeader {
   font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-black);
 }
-
+.authorDescription {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  margin-top: 12px;
+  color: var(--prime-color-body);
+  width: 270px;
+}
 .authorLoContainer {
-  width: calc(100% - 200px);
-  margin-left: 250px;
+  width: 100%;
+  margin-left: 15px;
 }
 .loCard {
   width: var(--prime-card-width);
@@ -164,7 +173,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 930px;
+  min-width: 420px;
 }
 .picker {
   position: relative;

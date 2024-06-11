@@ -29,8 +29,9 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
-import { CPENEW, NOT_ENROLLED, PRICE_RANGE } from "./constants";
-import { getALMConfig, getQueryParamsFromUrl, updateURLParams } from "./global";
+import { getFilterNames } from "./catalog";
+import { PRICE_RANGE } from "./constants";
+import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
@@ -455,11 +456,16 @@ export const searchSkills = async (query: string) => {
   return parsedResponse;
 };
 
-export const getMySkills = async (user: PrimeUser) => {
+export const getMySkills = async () => {
   const baseApiUrl = getALMConfig().primeApiURL;
-  let response: any = await RestAdapter.get({
-    url: `${baseApiUrl}users/${user.id}/userSkills?include=skill`,
+  const response: any = await RestAdapter.get({
+    url: `${baseApiUrl}data?filter.enrolled.skillName=true`,
   });
-  const parsedResponse = JsonApiParse(response);
-  return parsedResponse;
+
+  return response;
+};
+export const userSkillsList = async () => {
+  const userSkillsResponse = await getMySkills();
+  const userSkills = getFilterNames(userSkillsResponse);
+  return userSkills;
 };

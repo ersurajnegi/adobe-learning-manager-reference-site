@@ -1,20 +1,39 @@
-import { JsonApiResponse, PrimeLearningObject, PrimeLearningObjectInstance } from "../models";
+import {
+  JsonApiResponse,
+  PrimeJobAidTrainingMap,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResource,
+  PrimeLearningObjectResourceGrade,
+} from "../models";
 import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
+  ACTIVE,
   CERTIFICATION,
+  COMPLETED,
+  CONTENT,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  ENROLLED,
+  EXTERNAL_AUTHOR,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
   OTHER,
+  PENDING_APPROVAL,
+  PLAYER_CLOSE,
+  REJECTED,
   SNIPPET_TYPES,
 } from "./constants";
 import { getALMConfig } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { GetTranslation } from "./translationService";
+import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
+import { arePrerequisitesEnforcedAndCompleted } from "./overview";
+import { GetFormattedDate } from "./dateTime";
+import { filterLoReourcesBasedOnResourceType, isValidSubLoForFlexLpToLaunch } from "./hooks";
 
 export const enrollTraining = async (
   loId: string,
@@ -102,6 +121,7 @@ export const displayPendingRequirements = (
   parentHasEnforcedPrerequisites: boolean,
   parentHasSubLoOrderEnforced: boolean,
   isPartOfLP: boolean,
+  isPartOfCertification: boolean,
   almAlert: Function
 ) => {
   // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
@@ -120,7 +140,11 @@ export const displayPendingRequirements = (
       true
     );
   } else if (parentHasSubLoOrderEnforced) {
-    const parentLoType = isPartOfLP ? LEARNING_PROGRAM : CERTIFICATION;
+    const parentLoType = isPartOfLP
+      ? LEARNING_PROGRAM
+      : isPartOfCertification
+        ? CERTIFICATION
+        : COURSE;
     messages = GetTranslation(`alm.overview.cannot.skip.ordered.${parentLoType}`, true);
   }
   almAlert(true, messages, AlertType.error);
@@ -141,4 +165,313 @@ export const getSectionLOsOrder = (training: PrimeLearningObject) => {
 
     return subLOsInsideLP;
   });
+};
+
+export const doesLPHaveActiveInstance = (training: PrimeLearningObject) => {
+  if (training.enrollment) {
+    return true;
+  }
+  return training.instances?.some((instance: PrimeLearningObjectInstance) => {
+    const { completionDeadline, state } = instance;
+    return (
+      state === ACTIVE && (completionDeadline ? new Date(completionDeadline) >= new Date() : true)
+    );
+  });
+};
+
+export const shouldResetAttempt = (
+  training: PrimeLearningObject,
+  loResource: PrimeLearningObjectResource,
+  enrollment: PrimeLearningObjectInstanceEnrollment
+) => {
+  // If MQA is not enabled, return null
+  if (!training.isMqaEnabled) {
+    return null;
+  }
+
+  const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
+    loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
+  );
+
+  const loResourceGrade = filteredResourceGrades?.length
+    ? filteredResourceGrades[0]
+    : ({} as PrimeLearningObjectResourceGrade);
+
+  if (isRevisitAllowed(loResource, loResourceGrade)) {
+    const attemptDuration = loResource?.multipleAttempt?.attemptDuration || 0;
+    // If attempt duration is set, return true, else return false
+    return attemptDuration > 0;
+  }
+
+  return !isAdminReset(loResource);
+};
+
+export const isRevisitAllowed = (
+  loResource: PrimeLearningObjectResource,
+  loResourceGrade: PrimeLearningObjectResourceGrade
+) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptEndCriteria = multipleAttempt?.attemptEndCriteria;
+
+  if (!loResourceGrade || !loResourceGrade.dateStarted) {
+    return true;
+  }
+
+  return attemptEndCriteria !== PLAYER_CLOSE;
+};
+
+export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
+  const multipleAttempt = loResource?.multipleAttempt;
+  const attemptInfo = loResource?.learnerAttemptInfo;
+
+  const maxAttemptCount = multipleAttempt?.maxAttemptCount;
+  const currentAttemptNum = attemptInfo?.currentAttemptNumber;
+  const hasInfiniteAttempts = multipleAttempt?.infiniteAttempts;
+
+  return currentAttemptNum && !hasInfiniteAttempts && currentAttemptNum > maxAttemptCount;
+};
+
+export const doesFirstTrainingHavePrerequisites = (
+  training: PrimeLearningObject
+): { hasPrerequisites: boolean; trainingType: string } => {
+  if (!arePrerequisitesEnforcedAndCompleted(training)) {
+    return { hasPrerequisites: true, trainingType: training.loType };
+  }
+
+  if (!training.subLOs) {
+    return { hasPrerequisites: false, trainingType: "" };
+  }
+
+  if (training.loType === CERTIFICATION) {
+    const firstCourse = training.subLOs[0];
+    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+  }
+
+  if (training.loType === LEARNING_PROGRAM) {
+    const firstTrainingId = training.sections[0].loIds[0];
+    const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
+    if (!firstTraining) {
+      return { hasPrerequisites: false, trainingType: "" };
+    }
+
+    if (firstTraining.loType === LEARNING_PROGRAM) {
+      return doesFirstTrainingHavePrerequisites(firstTraining);
+    }
+
+    // For course inside LP
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
+      return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
+    }
+  }
+
+  return { hasPrerequisites: false, trainingType: "" };
+};
+export function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
+  // For Lp and cert get all the courses inside them
+  let allCourses: PrimeLearningObject[] = [];
+  training.subLOs?.forEach(subLO => {
+    if (subLO.loType === COURSE) {
+      allCourses.push(subLO);
+    } else {
+      allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));
+    }
+  });
+  return allCourses;
+}
+function isAnyModuleOfCourseLaunched(course: PrimeLearningObject) {
+  // check if any module in the course is started
+  return (
+    course?.enrollment?.loResourceGrades?.some(resourceGrade => resourceGrade.dateStarted) || false
+  );
+}
+
+export function shouldShowContinueButton(
+  isEnrolled: boolean,
+  isCourse: boolean,
+  training: PrimeLearningObject,
+  isFlexLPOrContainsFlexLP: boolean
+) {
+  //If not enrolled, don't show continue button
+  if (!isEnrolled) {
+    return false;
+  } else if (isCourse) {
+    return isAnyModuleOfCourseLaunched(training);
+  } else if (
+    isFlexLPOrContainsFlexLP &&
+    training?.isSubLoOrderEnforced &&
+    training?.enrollment?.progressPercent === 0
+  ) {
+    const sectionSubLOs = getSectionLOsOrder(training);
+    // Launch the first course if subLoOrder is enforced after enrollment, if instance not selected throw error
+    const firstSubLO = sectionSubLOs[0][0];
+    const firstCourse = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0];
+    //If any module is started in first course we show completed
+    return firstCourse && isAnyModuleOfCourseLaunched(firstCourse);
+  } else {
+    const allCourses = getAllCoursesOfTraining(training);
+    // For all the courses call getCourseHasStartedResource to check if any module is launched
+    return (
+      allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&
+      training?.enrollment.state !== COMPLETED
+    );
+  }
+}
+
+export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+  if (!training.modulesMandatory || !training.subLOs) {
+    return true;
+  }
+
+  const completedCourses = training.subLOs.filter(
+    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+  );
+
+  return completedCourses?.length >= training.loResourceCompletionCount;
+}
+
+export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
+  return training.modulesMandatory
+    ? GetTranslation("msg.mandatory.completionProof.pending", true)
+    : GetTranslation("alm.proof.completion.pending");
+}
+export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
+  const resources: PrimeJobAidTrainingMap[] = [];
+  data.supplementaryLOs?.forEach(item => {
+    item.instances[0].loResources.forEach(loResource => {
+      loResource.resources.forEach(resource => {
+        resources.push({ resource, item });
+      });
+    });
+  });
+  const uniqueJobAids = Array.from(
+    new Map(resources.map(resource => [resource.resource.id, resource])).values()
+  );
+  return uniqueJobAids;
+};
+export const getCertificationStatusMessage = (
+  isExpiring: boolean,
+  training: PrimeLearningObject,
+  previousExpiryDate: string,
+  isExternalCertification: boolean,
+  locale: string
+) => {
+  const state = training?.enrollment?.state;
+  const mandatoryCompletionMessage = getCertificationProofPendingMessage(training);
+
+  if (!isExternalCertification) return "";
+
+  const validityMessage =
+    isExpiring && previousExpiryDate
+      ? GetTranslationReplaced(
+          "msg.validityExpiration.short",
+          GetFormattedDate(previousExpiryDate, locale),
+          true
+        )
+      : GetTranslation("msg.validity.expired.external");
+
+  switch (state) {
+    case ENROLLED:
+      return `${validityMessage} | ${mandatoryCompletionMessage}`;
+    case REJECTED:
+      return GetTranslation("msg.proof.rejected");
+    case PENDING_APPROVAL:
+      return `${validityMessage} | ${GetTranslation("msg.managerApprovalPending")}`;
+    case COMPLETED:
+      return GetTranslation("alm.certification.completed", true);
+    default:
+      return "";
+  }
+};
+
+export function getCourseToLaunchForFlexLP(
+  LO: PrimeLearningObject
+): PrimeLearningObject | undefined {
+  for (const course of getAllCoursesOfTraining(LO)) {
+    if (isValidSubLoForFlexLpToLaunch(course)) {
+      return course;
+    }
+  }
+}
+
+export function findSubLoToLaunchForFlexLp(LOSection: PrimeLearningObject[]) {
+  let subLoToLaunch: PrimeLearningObject | undefined = {} as PrimeLearningObject;
+  for (const subLO of LOSection) {
+    if (subLO.loType === LEARNING_PROGRAM) {
+      subLoToLaunch = getCourseToLaunchForFlexLP(subLO);
+      if (subLoToLaunch) {
+        break;
+      }
+    } else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {
+      subLoToLaunch = subLO;
+      break;
+    }
+  }
+  return subLoToLaunch;
+}
+
+export function getSubLoDetails(
+  subLO: PrimeLearningObject[],
+  trainingId: string
+): PrimeLearningObject {
+  return subLO.find(subLo => subLo.id === trainingId) || ({} as PrimeLearningObject);
+}
+
+export function getInstanceIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
+  if (trainingInstanceId.includes(course.id)) {
+    return trainingInstanceId;
+  } else {
+    return course?.instances?.[0].id;
+  }
+}
+
+export function getInstanceDetails(course: PrimeLearningObject, trainingInstanceId: string) {
+  return course?.instances.find(lo => lo.id === trainingInstanceId);
+}
+
+export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
+  return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
+}
+
+export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
+  const instanceDetails =
+    course && trainingInstanceId && getInstanceDetails(course, trainingInstanceId);
+  const coreContentModules =
+    instanceDetails && filterLoReourcesBasedOnResourceType(instanceDetails, CONTENT);
+  return coreContentModules && coreContentModules[0]?.id;
+}
+
+export function getAllPreviewableModules(coreContentModules: PrimeLearningObjectResource[]) {
+  return coreContentModules?.filter(
+    coreContentModule => coreContentModule?.previewEnabled && coreContentModule?.resources?.length
+  );
+}
+
+export function getAllCoreContentModulesOfTraining(
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+) {
+  let coreContentModules: PrimeLearningObjectResource[] = [];
+  const getContentModules = (instance: PrimeLearningObjectInstance) =>
+    filterLoReourcesBasedOnResourceType(instance, CONTENT);
+  if (training.loType === COURSE) {
+    coreContentModules = getContentModules(trainingInstance);
+    return coreContentModules;
+  }
+  const allCourses = getAllCoursesOfTraining(training);
+  allCourses.forEach(course => {
+    const contentModules = getContentModules(course?.instances[0]);
+    if (contentModules) {
+      coreContentModules = coreContentModules.concat(contentModules);
+    }
+  });
+  return coreContentModules;
+}
+
+//If authorDetails has ExternalAuthor as name then course is not external
+export const shouldShowOnlyExternalAuthor = (training: PrimeLearningObject) => {
+  const isAuthorNamesIncludeExternalAuthor = training.authorNames?.includes(EXTERNAL_AUTHOR);
+  const isCourseHasExternalAuthorName = training.authorDetails?.some(
+    author => author.authorName === EXTERNAL_AUTHOR
+  );
+  return isAuthorNamesIncludeExternalAuthor && !isCourseHasExternalAuthorName;
 };

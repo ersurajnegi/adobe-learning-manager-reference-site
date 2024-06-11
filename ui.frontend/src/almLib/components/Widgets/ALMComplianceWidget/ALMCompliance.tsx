@@ -197,28 +197,28 @@ const ALMCompliance: React.FC<{
     return document.activeElement;
   }
 
+  function focusOnLastElement() {
+    setTimeout(() => {
+      if (lastFocusedElement.current) {
+        const lastFocusedDiv = querySelector(
+          `.${lastFocusedElement.current.classList[0]}`
+        ) as HTMLElement;
+        if (lastFocusedDiv) {
+          lastFocusedDiv.focus();
+          lastFocusedDiv.setAttribute("aria-pressed", "false");
+        }
+      }
+    });
+  }
+
   function keydown(event: any) {
     const allCourseLinks = getAllNavigationLinksElement();
 
     // When pressed back button in concise view
     if (event.key === "Enter" && getActiveElement()?.classList[0] === "loLink") {
-      const interval = setInterval(() => {
-        if (lastFocusedElement.current) {
-          const lastFocusedDiv = querySelector(
-            `.${lastFocusedElement.current.classList[0]}`
-          ) as HTMLElement;
-          if (lastFocusedDiv) {
-            lastFocusedDiv.focus();
-            clearInterval(interval);
-          }
-        }
-      }, 200);
+      focusOnLastElement();
     } else if (event.key === "Escape") {
-      if (lastFocusedElement.current) {
-        lastFocusedElement.current.focus();
-        const element = lastFocusedElement.current;
-        element.setAttribute("aria-pressed", "false");
-      }
+      focusOnLastElement();
       if (noOfCards === 1) {
         handleSessionsListBack();
       }
@@ -370,7 +370,7 @@ const ALMCompliance: React.FC<{
           </span>
           <span className={styles.loDescriptionContainer}>
             <span className={styles.courseDetails}>
-              <h3
+              <button
                 className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
                 data-automationid={enrollment.learningObject.localizedMetadata[0].name}
                 onClick={() => handleClickOnSessions(enrollment)}
@@ -380,10 +380,10 @@ const ALMCompliance: React.FC<{
                   }
                 }}
                 title={enrollment.learningObject.localizedMetadata[0].name}
-                role="button"
+                tabIndex={0}
               >
                 {enrollment.learningObject.localizedMetadata[0].name}
-              </h3>
+              </button>
             </span>
 
             <span
@@ -454,7 +454,7 @@ const ALMCompliance: React.FC<{
 
   function showDetailView(event: any, filter: string, donutClicked: boolean) {
     // for scroll handling call
-    isLoading.current = false;
+    isLoading[filter] = false;
 
     setSingleComplianceView(
       noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS
@@ -487,7 +487,7 @@ const ALMCompliance: React.FC<{
       }
     }
 
-    scrollToTopOfDetailView(".detailBody");
+    scrollToTopOfDetailView(".trainingListContainer");
 
     generateDetailView();
 
@@ -508,6 +508,7 @@ const ALMCompliance: React.FC<{
   }
 
   function handleSessionsListBack() {
+    focusOnLastElement();
     setSingleComplianceView(COMPLIANCE_VIEWS.COMPLIANCE);
   }
 
@@ -870,6 +871,7 @@ const ALMCompliance: React.FC<{
               <button
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
                 data-automationid={`${ALL_DEADLINES}-button`}
+                className={`${ALL_DEADLINES}-button`}
               >
                 <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced(
@@ -889,6 +891,7 @@ const ALMCompliance: React.FC<{
                 onClick={(e: any) => showDetailView(e, OVERDUE, false)}
                 title={GetTranslation("cpw.overdue.legend.tooltip", true)}
                 data-automationid={`${OVERDUE}-button`}
+                className={`${OVERDUE}-button`}
               >
                 <span
                   className={styles.categoryIcon}
@@ -907,6 +910,7 @@ const ALMCompliance: React.FC<{
                 onClick={(e: any) => showDetailView(e, UPCOMING, false)}
                 title={GetTranslation("cpw.upcoming.legend.tooltip", true)}
                 data-automationid={`${UPCOMING}-button`}
+                className={`${UPCOMING}-button`}
               >
                 <span
                   className={styles.categoryIcon}
@@ -929,6 +933,7 @@ const ALMCompliance: React.FC<{
                 onClick={(e: any) => showDetailView(e, ONTRACK, false)}
                 title={GetTranslation("cpw.ontrack.legend.tooltip", true)}
                 data-automationid={`${ONTRACK}-button`}
+                className={`${ONTRACK}-button`}
               >
                 <span
                   className={styles.categoryIcon}
@@ -997,7 +1002,7 @@ const ALMCompliance: React.FC<{
           </div>
         </div>
         <ul
-          className={styles.detailBody}
+          className={`${styles.detailBody} trainingListContainer`}
           style={{ width: `${contentWidth}px` }}
           onScroll={handleScroll}
           data-automationid="enrollment-list"
@@ -1074,6 +1079,7 @@ const ALMCompliance: React.FC<{
           aria-labelledby={widgetTitle}
           title={widgetTitle}
           data-skip-link-target={widget.layoutAttributes?.id}
+          tabIndex={0}
         >
           {widgetTitle}
         </h2>

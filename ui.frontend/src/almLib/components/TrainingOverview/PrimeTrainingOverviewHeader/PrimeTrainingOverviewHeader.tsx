@@ -22,6 +22,7 @@ import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   formatMap,
+  GetTranslationReplaced,
 } from "../../../utils/translationService";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -36,29 +37,31 @@ import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
 import { getALMConfig, getALMObject } from "../../../utils/global";
 import {
-  BLENDED,
   CERTIFICATION,
   COMPLETED,
   COURSE,
-  ELEARNING,
   ENROLLED,
   EXTERNAL_STR,
   INTERNAL_STR,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
   REJECTED,
-  SELF_PACED,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
 import {
   getLoId,
   getLoName,
-  getParentPathStack,
+  getBreadcrumbPath,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
 import { useAccount } from "../../../hooks/account/useAccount";
+import { GetFormattedDate } from "../../../utils/dateTime";
+import {
+  getCertificationProofPendingMessage,
+  getCertificationStatusMessage,
+} from "../../../utils/lo-utils";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -87,6 +90,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   } = props;
   const { account } = useAccount();
   const { formatMessage } = useIntl();
+  const { locale } = useIntl();
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -94,41 +98,127 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   let menuRef = useRef<HTMLInputElement>(null);
   const showRating = useCanShowRating(training);
   const enrollmentCount = instanceSummary?.enrollmentCount;
+  const progressPercent = enrollment?.progressPercent;
   //show only if not enrolled
   const showEnrollmentCount = !enrollment && enrollmentCount !== undefined ? true : false;
   const isExternalCertification = training.loType === CERTIFICATION && training.isExternal;
+  const previousExpiryDate = enrollment?.previousExpiryDate;
+  const gracePeriod = training?.gracePeriod;
   const displayProgressBar =
     !isExternalCertification && showProgressBar && enrollment && checkIsEnrolled(enrollment);
+  const isCertificationExpired = useMemo(() => {
+    if (!previousExpiryDate) return false;
+    return new Date() > new Date(previousExpiryDate);
+  }, [previousExpiryDate]);
+  const starRatingCount = training?.rating?.ratingsCount;
 
-  const certificationStatus = useMemo(() => {
+  const shouldDisplayExpiredMessage = useMemo(() => {
+    const isCertificationCompleted = enrollment?.state === COMPLETED;
+    return !isCertificationCompleted && isCertificationExpired && enrollment;
+  }, [enrollment?.state, isCertificationExpired]);
+  const isCertificationInNotificationPeriod = useMemo(() => {
+    if (!previousExpiryDate) return false;
+
+    const previousVersionExpiryDate = new Date(previousExpiryDate);
+    const notificationPeriodStartDate = new Date();
+    notificationPeriodStartDate.setDate(notificationPeriodStartDate.getDate() - gracePeriod);
+    const currentDate = new Date();
+    return currentDate > notificationPeriodStartDate && currentDate < previousVersionExpiryDate;
+  }, [previousExpiryDate, gracePeriod]);
+
+  const shouldDisplayExpiringMessage = useMemo(() => {
+    return (
+      isCertificationInNotificationPeriod &&
+      enrollment &&
+      enrollment?.state != COMPLETED &&
+      !(enrollment?.progressPercent === 100)
+    );
+  }, [enrollment?.state, isCertificationInNotificationPeriod]);
+
+  const certificationStatusForExternalCertIfExpired = useMemo(
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        false,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
+    [enrollment]
+  );
+
+  const certificationStatusForExternalCertIfExpiring = useMemo(
+    () =>
+      previousExpiryDate &&
+      getCertificationStatusMessage(
+        true,
+        training,
+        previousExpiryDate,
+        isExternalCertification,
+        locale
+      ),
+    [enrollment]
+  );
+
+  const externalCertificationStatus = useMemo(() => {
     const state = enrollment?.state;
-    if (isExternalCertification) {
-      switch (state) {
-        case ENROLLED:
-        case REJECTED:
-          return GetTranslation("alm.proof.completion.pending");
-        case PENDING_APPROVAL:
-          return GetTranslation("alm.overview.awaitingApproval.label");
-        case COMPLETED:
-          return GetTranslation("alm.certification.completed", true);
-        default:
-          return "";
-      }
+    if (!isExternalCertification) return "";
+
+    switch (state) {
+      case ENROLLED:
+        return getCertificationProofPendingMessage(training);
+      case REJECTED:
+        return GetTranslation("msg.proof.rejected");
+      case PENDING_APPROVAL:
+        return GetTranslation("msg.approvalPending");
+      case COMPLETED:
+        return GetTranslation("alm.certification.completed", true);
+      default:
+        return "";
     }
   }, [enrollment]);
+
+  const certificationStatusMessage = useMemo(() => {
+    if (isExternalCertification) {
+      if (shouldDisplayExpiredMessage) {
+        return certificationStatusForExternalCertIfExpired;
+      } else if (shouldDisplayExpiringMessage) {
+        return certificationStatusForExternalCertIfExpiring;
+      }
+      return externalCertificationStatus;
+    }
+    return "";
+  }, [shouldDisplayExpiredMessage, shouldDisplayExpiringMessage, externalCertificationStatus]);
+
+  const internalCertificationStatusMessage = useMemo(() => {
+    if (!isExternalCertification && shouldDisplayExpiredMessage) {
+      return GetTranslation("msg.validityExpired.internal", true);
+    }
+    if (shouldDisplayExpiringMessage && previousExpiryDate && !isExternalCertification) {
+      return GetTranslationReplaced(
+        "msg.validityExpiration",
+        GetFormattedDate(previousExpiryDate, locale),
+        true
+      );
+    }
+    return "";
+  }, [isExternalCertification, previousExpiryDate, shouldDisplayExpiredMessage]);
+
   function getSentenceCaseOfString(str: string) {
     //Doing this for the overview page loName text
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
+
   const getCourseFormat = () => {
     const loModules = trainingInstance?.loResources;
     const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance?.loResources) {
       if (module.resourceType !== firstModuleType) {
-        return BLENDED;
+        return GetTranslation("alm.catalog.card.blended", true);
       }
     }
-    return firstModuleType === ELEARNING ? SELF_PACED : firstModuleType;
+    return GetTranslation(formatMap[firstModuleType], true);
   };
 
   const formatLabel = useMemo(() => {
@@ -220,8 +310,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     setShowShareMenu(false);
   }
 
-  const { locale } = useIntl();
-
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
     return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
   }, [training.localizedMetadata, locale]);
@@ -246,13 +334,20 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     setShowShareMenu(prevState => !prevState);
   };
 
+  const getFormattedRating = useMemo(() => {
+    if (starRatingCount >= 1000) {
+      return (starRatingCount / 1000).toFixed(2) + "k";
+    }
+    return starRatingCount?.toString();
+  }, [starRatingCount]);
+
   const displayAvgStarRating = () => {
     if (showRating && isAvgRatingAvailable) {
       return (
         <div className={styles.averageRatingCount}>
-          <ALMStarRating avgRating={avgRating} ratingsCount={training?.rating?.ratingsCount} />
+          <ALMStarRating avgRating={avgRating} ratingsCount={starRatingCount} />
           <div className={styles.ratingContainer}>
-            ({training?.rating?.ratingsCount}
+            ({getFormattedRating}
             <div className={styles.ratingsText}>{GetTranslation("alm.text.ratings")}</div>)
           </div>
         </div>
@@ -272,9 +367,31 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       )
     );
   };
+  const formatRatingsAndEnrollments = (id: string, values: any) => formatMessage({ id }, values);
+
+  const getAriaLabelForRatingsAndEnrollments = useMemo(() => {
+    if (isAvgRatingAvailable && avgRating) {
+      if (showEnrollmentCount) {
+        return formatRatingsAndEnrollments("alm.label.ratingsAndEnrollments", {
+          x: avgRating,
+          y: 5,
+          ratingsCount: training?.rating?.ratingsCount,
+          count: enrollmentCount,
+        });
+      }
+      return formatRatingsAndEnrollments("alm.label.ratings", {
+        x: avgRating,
+        y: 5,
+        ratingsCount: training?.rating?.ratingsCount,
+      });
+    } else if (showEnrollmentCount) {
+      return formatRatingsAndEnrollments("alm.label.enrollments", { count: enrollmentCount });
+    }
+  }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
+  const ratingAndEnrollmentLabel = getAriaLabelForRatingsAndEnrollments;
 
   const shareButtonDisplay = () => {
     return (
@@ -343,13 +460,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    const loDetailsArray = getParentPathStack();
-    if (loDetailsArray.length === 0) {
+    const { parentPath, currentPath } = getBreadcrumbPath();
+    if (parentPath.length === 0) {
       return;
     }
     return (
       <div className={styles.breadcrumbParent}>
-        {loDetailsArray.map((loDetails: string, index: number) => {
+        {parentPath.map((loDetails: string, index: number) => {
           const loName = decodeURI(getLoName(loDetails));
           let loId = getLoId(loDetails);
           let loInstanceId = "";
@@ -361,14 +478,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           }
           return (
             <React.Fragment key={`breadcrumb-${index}`}>
-              <a
+              <button
                 className={styles.breadcrumbLink}
                 onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={getSentenceCaseOfString(loName)}
               >
                 {loName}
-              </a>
-              {index <= loDetailsArray.length - 1 && (
+              </button>
+              {index <= parentPath.length - 1 && (
                 <b className={styles.breadcrumbArrow}>&nbsp; &gt; &nbsp;</b>
               )}
             </React.Fragment>
@@ -377,14 +494,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         {(primaryEnrollment && primaryEnrollment.loInstance) || !hasMultipleInstances ? (
           ""
         ) : (
-          <a
+          <button
             className={styles.breadcrumbLink}
             onClick={() => {
               getALMObject().navigateToInstancePage(training.id);
             }}
           >
             {GetTranslation("alm.breadcrumb.all.instances", true)}
-          </a>
+          </button>
         )}
       </div>
     );
@@ -414,7 +531,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               <h1
                 className={styles.title}
                 id={title}
-                aria-label={title}
+                aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${title}`}
                 title={title}
                 data-automationid={title}
                 data-skip="skip-target"
@@ -422,9 +539,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               >
                 {getSentenceCaseOfString(title)}
               </h1>
-              {isExternalCertification && (
-                <div className={styles.certificationStatus}>{certificationStatus}</div>
-              )}
+              <div className={styles.certificationStatus}>{certificationStatusMessage}</div>
+              <div className={styles.certificationStatus}>{internalCertificationStatusMessage}</div>
               <div className={styles.format}>{formatLabel}</div>
             </div>
             {displayProgressBar && (
@@ -438,22 +554,29 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
                 <ProgressBar
                   showValueLabel={false}
-                  value={enrollment.progressPercent}
+                  value={progressPercent}
                   UNSAFE_className={styles.progressBar}
                 />
-                <span className={styles.percent}>{enrollment.progressPercent}%</span>
+                <span
+                  className={styles.percent}
+                  data-automationid={`progress-value-${progressPercent}`}
+                >
+                  {progressPercent}%
+                </span>
               </div>
             )}
           </div>
           <div className={styles.right}>
             {(avgRatingDisplay || enrollmentDisplay) && (
-              <div className={styles.ratingAndEnrollment}>
-                {showRating && avgRating !== 0 && (
-                  <div data-automationid="avgRating">{avgRatingDisplay}</div>
-                )}
-                {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
-                <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
-                  {enrollmentDisplay}
+              <div className={styles.ratingAndEnrollment} aria-label={ratingAndEnrollmentLabel}>
+                <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
+                  {showRating && avgRating !== 0 && (
+                    <div data-automationid="avgRating">{avgRatingDisplay}</div>
+                  )}
+                  {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+                  <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+                    {enrollmentDisplay}
+                  </div>
                 </div>
               </div>
             )}

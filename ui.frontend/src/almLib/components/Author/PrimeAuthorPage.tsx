@@ -25,9 +25,7 @@ import {
   getALMConfig,
   getALMObject,
   getPathParams,
-  getQpFromHash,
   getQueryParamsFromUrl,
-  isNotEmptyStr,
   navigateToLo,
   setTrainingsLayout,
 } from "../../utils/global";
@@ -37,7 +35,7 @@ import { PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
 import {
-  isLoPriceEnabled,
+  canShowPrice,
   launchPlayerHandler,
 } from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
@@ -53,15 +51,6 @@ const PrimeAuthorPage = (props: any) => {
 
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
-  const hashParams = getQpFromHash();
-  if (hashParams.length > 0) {
-    hashParams.forEach(param => {
-      const [key, value] = param.split("=");
-      if (!queryParam[key] && isNotEmptyStr(value)) {
-        queryParam[key] = decodeURI(value);
-      }
-    });
-  }
   const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], "?")
     ? pathParams[AUTHOR_ID_STR].split("?")[0]
     : pathParams[AUTHOR_ID_STR];
@@ -114,7 +103,10 @@ const PrimeAuthorPage = (props: any) => {
     { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
     { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
   ];
+  const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+
   const handleOptionSelected = (selectedOption: string) => {
+    setSelectedOptionId(selectedOption);
     fetchTrainings(selectedOption);
   };
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
@@ -139,7 +131,7 @@ const PrimeAuthorPage = (props: any) => {
                 user={authorDetails}
                 showProgressBar={!!training?.enrollment}
                 showSkills={true}
-                showPrice={isLoPriceEnabled(training, account)}
+                showPrice={canShowPrice(training, account)}
                 showRating={showRating(training, account!)}
                 showEffectivenessIndex={showEffectivenessIndex(training, account)}
                 showActionButton={true}
@@ -172,7 +164,7 @@ const PrimeAuthorPage = (props: any) => {
       <img
         className={styles.avatar}
         src={authorDetails.avatarUrl}
-        alt={GetTranslation("author.Avatar.text")}
+        alt={GetTranslation("author.avatar.text")}
       />
     );
   };
@@ -215,57 +207,72 @@ const PrimeAuthorPage = (props: any) => {
             <span className={styles.allLearningsHeader}>
               {GetTranslation("alm.author.trainings.note", true)}
             </span>
-            <span className={styles.authorName} data-automationid={getAuthorName()}>
+            <span
+              className={styles.authorName}
+              data-automationid={getAuthorName()}
+              aria-label={`${formatMessage({
+                id: "alm.label.authorName",
+                defaultMessage: "Author name",
+              })} ${getAuthorName()}`}
+              tabIndex={0}
+              data-skip="skip-target"
+            >
               {getAuthorName()}
             </span>
           </div>
+          <div className={styles.authorDescription} data-automationId="author-description">
+            {authorDetails.bio}
+          </div>
         </div>
         <div className={styles.authorLoContainer}>
-          {!isLoading && (
-            <div className={styles.actionsContainer}>
-              <div
-                className={styles.totalTrainingsDetails}
-                data-automationid="total-trainings-by-author"
-              >
-                {formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
+          <div className={styles.actionsContainer}>
+            <div
+              className={styles.totalTrainingsDetails}
+              data-automationid="total-trainings-by-author"
+            >
+              {isLoading
+                ? ""
+                : formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
+            </div>
+            <div className={styles.right}>
+              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
+              <div className={styles.picker}>
+                <ALMCustomPicker
+                  options={sortByDropdown}
+                  onOptionSelected={handleOptionSelected}
+                  defaultSelectedOptionId={selectedOptionId}
+                />
               </div>
-              <div className={styles.right}>
-                <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
-                <div className={styles.picker}>
-                  <ALMCustomPicker
-                    options={sortByDropdown}
-                    onOptionSelected={handleOptionSelected}
-                    defaultSelectedOptionId={sortByDropdown[0].id}
-                  />
-                </div>
-                <div className={styles.toggle}>
-                  <button
-                    className={`${styles.viewButton} ${
-                      view === TILE_VIEW ? styles.selectedView : ""
-                    }`}
-                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-                    title={gridButtonTitle}
-                    aria-label={gridButtonTitle}
-                    data-automationid="trainingsTileView"
-                  >
-                    <ClassicGridView />
-                  </button>
+              <div className={styles.toggle}>
+                <button
+                  className={`${styles.viewButton} ${
+                    view === TILE_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                  title={gridButtonTitle}
+                  aria-label={gridButtonTitle}
+                  data-automationid="trainingsTileView"
+                  aria-pressed={view === TILE_VIEW}
+                >
+                  <ClassicGridView />
+                </button>
 
-                  <button
-                    className={`${styles.viewButton} ${
-                      view === LIST_VIEW ? styles.selectedView : ""
-                    }`}
-                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-                    title={listButtonTitle}
-                    aria-label={listButtonTitle}
-                    data-automationid="trainingsListView"
-                  >
-                    <ViewList />
-                  </button>
-                </div>
+                <button
+                  className={`${styles.viewButton} ${
+                    view === LIST_VIEW ? styles.selectedView : ""
+                  }`}
+                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                  title={listButtonTitle}
+                  aria-label={listButtonTitle}
+                  data-automationid="trainingsListView"
+                  aria-pressed={view === LIST_VIEW}
+                >
+                  <ViewList />
+                </button>
               </div>
             </div>
-          )}
+          </div>
+
           <div className={styles.top}>
             <div>
               {listHtml}

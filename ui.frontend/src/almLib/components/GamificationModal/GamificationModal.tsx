@@ -2,7 +2,7 @@ import styles from "./GamificationModal.module.css";
 import { CROSS_ICON } from "../../utils/inline_svg";
 import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
 import { getALMObject } from "../../utils/global";
-import gamification from "../../assets/images/gamificationModalPoints.svg";
+import GAMIFICATION_ICON from "../../assets/images/gamificationModalPoints.svg";
 const GamificationModal: React.FC<{
   awardedPoints: number;
   closeGamificationModal: () => void;
@@ -18,14 +18,21 @@ const GamificationModal: React.FC<{
         <div className={styles.modalDialogContent}>
           <div className={styles.modalDialogHeader}>
             <div className={styles.modalDialogCloseButton}>
-              <button className={styles.modalCloseButton} onClick={closeGamificationModal}>
+              <button
+                className={styles.modalCloseButton}
+                onClick={closeGamificationModal}
+                aria-label="CloseButton"
+              >
                 {CROSS_ICON()}
               </button>
             </div>
           </div>
           <div className={styles.gamificationModalBody}>
             <div className={styles.gamificationImgContainer}>
-              <img alt={GetTranslation("gamification.points.achieved.img")} src={gamification} />
+              <img
+                alt={GetTranslation("gamification.points.achieved.img")}
+                src={GAMIFICATION_ICON}
+              />
               <span className={styles.points}>{awardedPoints}</span>
             </div>
             <div
@@ -52,6 +59,7 @@ const GamificationModal: React.FC<{
               href="#"
               data-automationid="modalLeaderBoardLink"
               onClick={goToLeaderBoard}
+              aria-label="LeaderboardLink"
             >
               {GetTranslation("gamification.text.leaderboard", true)}
             </a>

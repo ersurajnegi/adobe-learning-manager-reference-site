@@ -672,7 +672,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
     return filteredSkills;
   }, [skills]);
-  const doesLoSkillsExist = filteredSkills?.length > 0;
+  const doLoSkillsExist = filteredSkills?.length > 0;
   function getUnenrollmentMessageKey(isSuccess: boolean) {
     let type;
     if (isCertification) {
@@ -2114,7 +2114,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     //Adding true/false because it was rendering the number on UI
     return showMandatoryModulesCount || showCoreContent ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doesLoSkillsExist;
+  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
@@ -2252,7 +2252,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const showLOSkills = () => {
     return (
-      doesLoSkillsExist && (
+      doLoSkillsExist && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{LO_SKILLS_ICON()}</div>

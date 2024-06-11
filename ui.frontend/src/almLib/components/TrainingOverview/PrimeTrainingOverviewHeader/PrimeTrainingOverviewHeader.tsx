@@ -62,6 +62,7 @@ import {
   getCertificationProofPendingMessage,
   getCertificationStatusMessage,
 } from "../../../utils/lo-utils";
+import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -334,22 +335,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     setShowShareMenu(prevState => !prevState);
   };
 
-  const getFormattedRating = useMemo(() => {
-    if (starRatingCount >= 1000) {
-      return (starRatingCount / 1000).toFixed(0) + "k";
-    }
-    return starRatingCount?.toString();
-  }, [starRatingCount]);
-
+  const ratingCountLabel = ratingFormatter(starRatingCount);
   const displayAvgStarRating = () => {
     if (showRating && isAvgRatingAvailable) {
       return (
         <div className={styles.averageRatingCount}>
           <ALMStarRating avgRating={avgRating} ratingsCount={starRatingCount} />
-          <div className={styles.ratingContainer}>
-            ({getFormattedRating}
-            <div className={styles.ratingsText}>{GetTranslation("alm.text.ratings")}</div>)
-          </div>
+          <div className={styles.ratingContainer}>({ratingCountLabel})</div>
         </div>
       );
     }

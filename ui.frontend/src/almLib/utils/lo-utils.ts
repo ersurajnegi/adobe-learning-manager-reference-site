@@ -465,3 +465,33 @@ export function getAllCoreContentModulesOfTraining(
   });
   return coreContentModules;
 }
+
+export function determineLoType(trainingId: string) {
+  switch (true) {
+    case checkIncludes(trainingId, COURSE):
+      return COURSE;
+    case checkIncludes(trainingId, LEARNING_PROGRAM):
+      return LEARNING_PROGRAM;
+    case checkIncludes(trainingId, CERTIFICATION):
+      return CERTIFICATION;
+    case checkIncludes(trainingId, JOBAID):
+      return JOBAID;
+  }
+}
+
+function checkIncludes(trainingId: string, type: string) {
+  return trainingId.includes(type);
+}
+
+export function getErrorMessage(loType: string) {
+  switch (loType) {
+    case COURSE:
+      return GetTranslation("alm.no.permission.error.text.course", true);
+    case LEARNING_PROGRAM:
+      return GetTranslation("alm.no.permission.error.text.lp", true);
+    case CERTIFICATION:
+      return GetTranslation("alm.no.permission.error.text.cert", true);
+    case JOBAID:
+      return GetTranslation("alm.no.permission.error.text.jobAid", true);
+  }
+}

@@ -61,6 +61,7 @@ import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
+import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -161,13 +162,13 @@ export const useTrainingPage = (
   useEffect(() => {
     if (!trainingId) return;
     const getTrainingInstance = async () => {
+      const loType = determineLoType(trainingId);
       try {
         let queryParam: QueryParams = {};
         queryParam["include"] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
         queryParam["useCache"] = true;
         queryParam["filter.ignoreEnhancedLP"] = false;
         const account = await getALMAccount();
-
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
@@ -189,7 +190,8 @@ export const useTrainingPage = (
           isLoading: false,
           errorCode: error.status,
         });
-        almAlert(true, GetTranslation("alm.no.permission.error.text", true), AlertType.error);
+        const errorMessage = loType && getErrorMessage(loType);
+        errorMessage && almAlert(true, errorMessage, AlertType.error);
         getALMObject().navigateToHomePage(3000);
       }
     };

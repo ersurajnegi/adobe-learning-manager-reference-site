@@ -953,11 +953,14 @@
   "effectiveness.details.learningProgram": "The ||LEARNING_PATH|| ||EFFECTIVENESS|| for this ||LEARNING_PATH|| was calculated after receiving feedback from {{l1CompletionPercent}}% of the users.",
   "alm.vc.url.sessionCompleted": "This ||VIRTUAL_CLASSROOM|| session cannot be joined as it has already passed the due date.",
   "enrollment.limit.reached.error": "Cannot enroll into the ||COURSE||, enrollment limit has been reached.",
-  "alm.no.permission.error.text": "You do not have the permission to perform this operation. The ||COURSE||/||LEARNING_PATH|| is not accessible.",
+  "alm.no.permission.error.text.course": "You do not have the permission to perform this operation. The ||COURSE|| is not accessible.",
+  "alm.no.permission.error.text.lp": "You do not have the permission to perform this operation. The ||LEARNING_PATH|| is not accessible.",
+  "alm.no.permission.error.text.cert": "You do not have the permission to perform this operation. The ||CERTIFICATION|| is not accessible.",
+  "alm.no.permission.error.text.jobAid": "You do not have the permission to perform this operation. The ||JOB_AID|| is not accessible.",
   "alm.text.externalAuthor": "External Author",
   "gamification.congrats.msg": "Congrats! You’ve earned {{points}} points.",
   "learning.improvement.msg": "Thank you for your feedback. It helps Administrators to improve the learning experience.",
   "text.gamification.awesome": "Awesome",
   "gamification.text.leaderboard": "||LEADERBOARD||",
-  "gamification.points.achieved.img": "Image of points achieved"
+  "gamification.points.achieved.img": "Points achieved"
 }

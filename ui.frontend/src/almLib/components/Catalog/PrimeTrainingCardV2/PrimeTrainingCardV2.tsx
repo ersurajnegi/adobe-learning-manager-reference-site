@@ -54,6 +54,7 @@ import {
   LEARNING_PROGRAM,
   OTHER,
   VIEW,
+  HUNDERED_PERCENT,
 } from "../../../utils/constants";
 import { InvocationType, getExtension } from "../../../utils/native-extensibility";
 import {
@@ -194,7 +195,6 @@ const PrimeTrainingCardV2: React.FC<{
   const { formatMessage, locale } = useIntl();
   const downloadLabel = GetTranslation("alm.text.download");
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
-  const hunderedPercentProgress = 100;
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
@@ -735,7 +735,7 @@ const PrimeTrainingCardV2: React.FC<{
     const response = updateLearningObject && (await updateLearningObject(trainingId));
     const actionButton = document.getElementById(actionButtonId);
     actionButton?.focus();
-    if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
+    if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {
       return;
     } else {
       handleL1FeedbackLaunch(

@@ -34,6 +34,7 @@ import {
   RETIRED,
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
+  HUNDERED_PERCENT,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -195,8 +196,6 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
 
-  const hunderedPercentProgress = 100;
-
   useEffect(() => {
     if (certProofFileName) {
       if (
@@ -316,7 +315,7 @@ const PrimeTrainingPage = (props: any) => {
         return;
       }
       const response = updateLearningObject && (await updateLearningObject(playerLaunchedId));
-      if (hunderedPercentProgress !== response?.enrollment?.progressPercent) {
+      if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {
         return;
       }
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, GetPrimeObj()._playerLaunchTimeStamp);

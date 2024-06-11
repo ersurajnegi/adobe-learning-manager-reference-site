@@ -2038,7 +2038,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isLP) {
       const Lo = getFirstSubLoOfParentLo(training);
       const coreContent =
-        Lo && filterLoReourcesBasedOnResourceType(Lo?.enrollment?.loInstance, CONTENT);
+        Lo &&
+        Lo?.enrollment &&
+        filterLoReourcesBasedOnResourceType(Lo?.enrollment?.loInstance, CONTENT);
       return coreContent && shouldDisableStart(coreContent, isModuleCrOrVc);
     }
     return shouldDisableStart(coreContentModules, isModuleCrOrVc);

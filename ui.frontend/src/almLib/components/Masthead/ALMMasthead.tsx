@@ -95,6 +95,7 @@ const ALMMasthead = (props: any) => {
 
   const isFirstRender = useRef(true);
   useEffect(() => {
+    widget.attributes!.heading = GetTranslation("text.skipToMastHead");
     getMastHeads();
   }, [mastHeadInitialized]);
 

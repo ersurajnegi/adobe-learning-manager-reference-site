@@ -431,6 +431,6 @@ export const getMySkills = async () => {
 };
 export const userSkillsList = async () => {
   const userSkillsResponse = await getMySkills();
-  let userSkills = getFilterNames(userSkillsResponse);
+  const userSkills = getFilterNames(userSkillsResponse);
   return userSkills;
 };

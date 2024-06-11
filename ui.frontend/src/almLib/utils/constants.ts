@@ -257,6 +257,7 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
+export const HUNDERED_PERCENT = 100;
 export const LINKED_IN_LEARNING = "LinkedIn Learning";
 export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;

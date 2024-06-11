@@ -61,6 +61,7 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useUserContext } from "../../contextProviders/userContextProvider";
+import { getTraining } from "../../utils/lo-utils";
 
 export const useTrainingPage = (
   trainingId: string,
@@ -919,6 +920,15 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateLearningObject = useCallback(async (loId: string) => {
+    try {
+      const response = await getTraining(loId);
+      return response!;
+    } catch (e) {
+      throw new Error();
+    }
+  }, []);
+
   // Removing current LO data from parent path stack
   useEffect(() => {
     if (trainingInstance?.id) {
@@ -991,6 +1001,7 @@ export const useTrainingPage = (
     getPlayerLoState,
     registerInterestHandler,
     isRegisterInterestEnabled,
+    updateLearningObject,
   };
   //date create, published, duration
 };

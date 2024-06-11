@@ -34,6 +34,7 @@ import {
   RETIRED,
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
+  HUNDERED_PERCENT,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -94,6 +95,10 @@ import Asterisk from "@spectrum-icons/workflow/Asterisk";
 import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from "../../../utils/lo-utils";
+import { PrimeEvent } from "../../../utils/widgets/common";
+import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
+import { useFeedback } from "../../../hooks/feedback/useFeedback";
+import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -158,7 +163,15 @@ const PrimeTrainingPage = (props: any) => {
     setEnrollViaModuleClick,
     isRegisterInterestEnabled,
     registerInterestHandler,
+    updateLearningObject,
   } = useTrainingPage(trainingId, trainingInstanceId);
+
+  const {
+    feedbackTrainingId,
+    playerLaunchTimeStamp,
+    shouldLaunchFeedback,
+    handleL1FeedbackLaunch,
+  } = useFeedback();
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
   const [almAlert] = useAlert();
@@ -287,6 +300,29 @@ const PrimeTrainingPage = (props: any) => {
       setIsInstancePageLoading(false);
     }
   }, [training?.id]);
+
+  useEffect(() => {
+    document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    return () => {
+      document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    };
+  }, []);
+
+  const handlePlayerClose = async (event: any) => {
+    try {
+      const playerLaunchedId = event?.detail?.loId;
+      if (!playerLaunchedId) {
+        return;
+      }
+      const response = updateLearningObject && (await updateLearningObject(playerLaunchedId));
+      if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {
+        return;
+      }
+      handleL1FeedbackLaunch(trainingId, trainingInstanceId, GetPrimeObj()._playerLaunchTimeStamp);
+    } catch (e) {
+      console.error("Error in handlePlayerClose", e);
+    }
+  };
 
   const courseIdList = Object.keys(courseInstanceMapping);
 
@@ -872,6 +908,13 @@ const PrimeTrainingPage = (props: any) => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
+        {shouldLaunchFeedback && (
+          <PrimeFeedbackWrapper
+            trainingId={trainingId}
+            trainingInstanceId={trainingInstanceId}
+            playerLaunchTimeStamp={playerLaunchTimeStamp}
+          />
+        )}
         <div className={styles.backgroundPage}>
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <PrimeTrainingOverviewHeader

@@ -47,7 +47,8 @@ const PrimeFeedbackWrapper: React.FC<{
     return subLOs.filter(subLo => {
       return (
         subLo.enrollment.progressPercent === 100 &&
-        new Date(subLo.enrollment.dateCompleted).getTime() > playerLaunchTimeStampValue &&
+        (!subLo.enrollment.dateCompleted ||
+          new Date(subLo.enrollment.dateCompleted).getTime() > playerLaunchTimeStampValue) &&
         subLo.enrollment.loInstance.l1FeedbackInfo &&
         subLo.enrollment.loInstance.l1FeedbackInfo.showAutomatically
       );

@@ -61,7 +61,7 @@
   width: 270px;
 }
 .authorLoContainer {
-  width: 100%;
+  width: calc(100% - 285px);
   margin-left: 15px;
 }
 .loCard {

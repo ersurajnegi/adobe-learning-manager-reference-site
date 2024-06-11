@@ -26,6 +26,7 @@ import {
 } from "../../models/PrimeModels";
 import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
 import {
+  ADMIN_ENROLL,
   CERTIFICATION,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -59,8 +60,9 @@ import { LaunchPlayer } from "../../utils/playback-utils";
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
-
 import { useUserContext } from "../../contextProviders/userContextProvider";
+import { getTraining } from "../../utils/lo-utils";
+
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
 interface RatingResponse {
   awardedPoints: number;
@@ -172,6 +174,10 @@ export const useTrainingPage = (
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
+          if (response.enrollmentType === ADMIN_ENROLL) {
+            navigateToHomePageHandler(GetTranslation("alm.no.permission.error.text", true));
+            return;
+          }
           const trainingInstance = filterTrainingInstance(response, instanceId);
           setCurrentState({
             trainingInstance,
@@ -191,8 +197,7 @@ export const useTrainingPage = (
           errorCode: error.status,
         });
         const errorMessage = loType && getErrorMessage(loType);
-        errorMessage && almAlert(true, errorMessage, AlertType.error);
-        getALMObject().navigateToHomePage(3000);
+        errorMessage && navigateToHomePageHandler(errorMessage);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -234,6 +239,11 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
+  };
+
+  const navigateToHomePageHandler = (errorMessage: string) => {
+    almAlert(true, errorMessage, AlertType.error);
+    getALMObject().navigateToHomePage(3000);
   };
 
   const enrollmentHandler = useCallback(
@@ -921,6 +931,15 @@ export const useTrainingPage = (
     [dispatch]
   );
 
+  const updateLearningObject = useCallback(async (loId: string) => {
+    try {
+      const response = await getTraining(loId);
+      return response!;
+    } catch (e) {
+      throw new Error();
+    }
+  }, []);
+
   // Removing current LO data from parent path stack
   useEffect(() => {
     if (trainingInstance?.id) {
@@ -994,6 +1013,7 @@ export const useTrainingPage = (
     registerInterestHandler,
     isRegisterInterestEnabled,
     awardedPoints,
+    updateLearningObject,
   };
   //date create, published, duration
 };

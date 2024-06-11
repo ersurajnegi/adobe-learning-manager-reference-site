@@ -189,6 +189,8 @@
   "alm.overview.section.xOutOfy": "{0} out of {1}",
   "alm.overview.section.required": "Required",
   "alm.overview.locationDetails": "Location Details",
+  "alm.overview.no.modules.header": "No |||MODULE||| available",
+  "alm.overview.no.modules": "This ||COURSE|| does not contain any |||MODULE|||.",
   "alm.enrollment.error": "An error occurred.",
   "alm.unenrollment.error": "An error occurred.",
   "alm.community.search.noResults": "No Results found",

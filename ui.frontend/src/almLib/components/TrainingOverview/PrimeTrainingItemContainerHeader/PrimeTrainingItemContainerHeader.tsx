@@ -35,7 +35,11 @@ import {
   storeActionInNonLoggedMode,
 } from "../../../utils/overview";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { displayPendingRequirements, isTrainingCompleted } from "../../../utils/lo-utils";
+import {
+  displayPendingRequirements,
+  isTrainingCompleted,
+  shouldShowOnlyExternalAuthor,
+} from "../../../utils/lo-utils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -259,7 +263,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             <>
               {getSeparatorDot()}
               <div className={styles.x} data-automationid={`${name}-author-names`}>
-                {authorNames}
+                {shouldShowOnlyExternalAuthor(training)
+                  ? GetTranslation("alm.text.externalAuthor")
+                  : authorNames}
               </div>
             </>
           ) : (

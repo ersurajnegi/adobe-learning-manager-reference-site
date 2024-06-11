@@ -116,3 +116,21 @@ governing permissions and limitations under the License.
 .tabsDisabled {
   opacity: 0.5;
 }
+
+.noModulesContainer {
+  width: 100%;
+  border-radius: 10px !important;
+  background-color: var(--prime-color-neutral-3) !important;
+  border: none !important;
+  margin-top: 12px;
+}
+
+.noModulesContainer [class$="spectrum-InLineAlert-grid"] {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.noModulesContainerHeader {
+  font-weight: var(--prime-font-weight-700);
+}

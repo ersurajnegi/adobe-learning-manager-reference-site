@@ -214,8 +214,10 @@ const filterLoReourcesBasedOnResourceType = (
   trainingInstance: PrimeLearningObjectInstance,
   loResourceType: string
 ): PrimeLearningObjectResource[] => {
-  return trainingInstance?.loResources?.filter(
-    (loResource: PrimeLearningObjectResource) => loResource.loResourceType === loResourceType
+  return (
+    trainingInstance?.loResources?.filter(
+      (loResource: PrimeLearningObjectResource) => loResource.loResourceType === loResourceType
+    ) || []
   );
 };
 

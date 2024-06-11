@@ -28,6 +28,7 @@ import {
   updateAnnouncedGroupsFilter,
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
+import { getFilterNames } from "./catalog";
 import { PRICE_RANGE } from "./constants";
 import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
@@ -420,17 +421,16 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
   );
 };
 
-export const getMySkills = async (user: PrimeUser) => {
+export const getMySkills = async () => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const response: any = await RestAdapter.get({
-    url: `${baseApiUrl}users/${user.id}/userSkills?include=skill`,
+    url: `${baseApiUrl}data?filter.enrolled.skillName=true`,
   });
-  const parsedResponse = JsonApiParse(response);
-  return parsedResponse;
+
+  return response;
 };
 export const userSkillsList = async () => {
-  const userResponse = await getALMUser();
-  const user = userResponse?.user;
-  const parsedSkillsResponse = await getMySkills(user!);
-  return parsedSkillsResponse;
+  const userSkillsResponse = await getMySkills();
+  const userSkills = getFilterNames(userSkillsResponse);
+  return userSkills;
 };

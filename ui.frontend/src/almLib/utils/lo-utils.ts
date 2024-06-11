@@ -17,6 +17,7 @@ import {
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENROLLED,
+  EXTERNAL_AUTHOR,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
@@ -495,3 +496,11 @@ export function getErrorMessage(loType: string) {
       return GetTranslation("alm.no.permission.error.text.jobAid", true);
   }
 }
+//If authorDetails has ExternalAuthor as name then course is not external
+export const shouldShowOnlyExternalAuthor = (training: PrimeLearningObject) => {
+  const isAuthorNamesIncludeExternalAuthor = training.authorNames?.includes(EXTERNAL_AUTHOR);
+  const isCourseHasExternalAuthorName = training.authorDetails?.some(
+    author => author.authorName === EXTERNAL_AUTHOR
+  );
+  return isAuthorNamesIncludeExternalAuthor && !isCourseHasExternalAuthorName;
+};

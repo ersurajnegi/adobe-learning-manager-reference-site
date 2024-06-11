@@ -120,13 +120,10 @@ export const useFilter = (props?: any) => {
 
   const getUserSkills = async (isMyLearning: boolean) => {
     const catalogAttributes = getALMAttribute("catalogAttributes") || {};
-
-    let userSkills = [];
+    let userSkills: string[] | null = [];
     if (catalogAttributes?.skillName && !isMyLearning) {
-      const userSkillListRes: any = await userSkillsList();
-      userSkills = userSkillListRes?.userSkillList?.map((item: any) => item.skill.name);
+      userSkills = await userSkillsList();
     }
-
     return userSkills;
   };
 
@@ -140,7 +137,7 @@ export const useFilter = (props?: any) => {
           setAreFiltersLoading(false);
           const isMyLearning = queryParams.myLearning === "true";
           const userSkills = await getUserSkills(isMyLearning);
-          if (userSkills.length > 0) {
+          if (userSkills) {
             dispatch(loadUserSkills(userSkills));
           }
         } catch (error) {

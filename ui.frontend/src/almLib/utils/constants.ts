@@ -14,6 +14,7 @@ export const REVISIT = "revisit";
 export const REGISTER_INTEREST = "registerInterest";
 export const UNREGISTER_INTEREST = "unregisterInterest";
 export const SELF_ENROLL = "Self Enroll";
+export const ADMIN_ENROLL = "Admin Enroll";
 export const GET_REQUEST = "GET";
 export const POST_REQUEST = "POST";
 export const DELETE_REQUEST = "DELETE";
@@ -256,6 +257,7 @@ export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
+export const HUNDERED_PERCENT = 100;
 export const LINKED_IN_LEARNING = "LinkedIn Learning";
 export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;

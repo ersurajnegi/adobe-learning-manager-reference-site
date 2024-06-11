@@ -67,7 +67,6 @@ const PrimeCatalogFilters = (props: any) => {
     clearSkillNameSearch,
   } = props;
 
-  const [skillList, setSkillList] = useState(skillName);
   useEffect(() => {
     const { levels } = filterState;
     const { prlCriteria } = account;
@@ -80,10 +79,6 @@ const PrimeCatalogFilters = (props: any) => {
       dispatch(clearLevelsFilter());
     }
   }, [filterState.products, filterState.roles]);
-
-  useEffect(() => {
-    setSkillList(skillName);
-  }, [filterState, skillName]);
 
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
@@ -324,7 +319,7 @@ const PrimeCatalogFilters = (props: any) => {
 
         {/* skillName Filter start */}
 
-        {renderFilterList(skillList)}
+        {renderFilterList(skillName)}
         {/* skillName Filter ends */}
 
         {/* skillLevel Filter start */}
@@ -332,7 +327,7 @@ const PrimeCatalogFilters = (props: any) => {
         {/* skillLevel Filter ends */}
 
         {/* tagName Filter start */}
-        {/* {renderFilterList(tagName, 1)} */}
+        {renderFilterList(tagName, 1)}
         {/* tagName Filter ends */}
 
         {/* learnerState Filter start */}

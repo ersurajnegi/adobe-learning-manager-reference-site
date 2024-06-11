@@ -219,6 +219,7 @@ export const useFilter = () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     let updatedskillFilterState = { ...filterState.skillName, isLoading: true };
     setFilterState({ ...filterState, skillName: { ...updatedskillFilterState } });
+    //save in window object else call API
     const allSkillsResponse = await RestAdapter.get({
       url: `${baseApiUrl}data?filter.skillName=true`,
     });

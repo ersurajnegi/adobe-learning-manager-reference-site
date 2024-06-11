@@ -161,8 +161,8 @@ const getLocale = (
   currentLocale: string
 ) => {
   if (trainingInstance && trainingInstance.loResources) {
-    trainingInstance.loResources.forEach(loResource => {
-      loResource.resources?.forEach(resource => {
+    trainingInstance.loResources?.forEach(loResource => {
+      loResource?.resources?.forEach(resource => {
         if (resource?.locale !== currentLocale) {
           locale.add(resource?.locale);
         }
@@ -240,7 +240,7 @@ const useResource = (
   locale: string = ENGLISH_LOCALE
 ): PrimeResource => {
   return useMemo(() => {
-    return filteredResource(loResource.resources, locale);
+    return filteredResource(loResource?.resources, locale);
   }, [loResource, locale]);
 };
 
@@ -371,7 +371,7 @@ export function setHttp(link: string): string {
 const getDuration = (learningObjectResources: PrimeLearningObjectResource[], locale: string) => {
   let duration = 0;
   learningObjectResources?.forEach(learningObjectResource => {
-    const resource = filteredResource(learningObjectResource.resources, locale);
+    const resource = filteredResource(learningObjectResource?.resources, locale);
     const resDuration = resource?.authorDesiredDuration || resource?.desiredDuration || 0;
     duration += resDuration;
   });

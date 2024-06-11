@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { VariantType, useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { InstanceBadge, Skill } from "../../../models/custom";
 import {
   MODULE_COMPLETION_STATUS_ICON,
@@ -137,7 +137,6 @@ import {
 } from "../../../utils/translationService";
 import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
 import { ALMTooltip } from "../../Common/ALMTooltip";
-import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
 import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
 import { PrimeLoLeaderBoard } from "../../ALMLpLeaderBoard";
@@ -260,7 +259,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
 
-  const { profileAttributes, updateProfileSettings } = useProfile();
+  const { updateProfileSettings } = useProfile();
   const [flexLPCoursesList, setFlexLPCoursesList] = useState({
     enrolledCourses: [],
     unenrolledCourses: [],
@@ -918,6 +917,29 @@ const PrimeTrainingPageMetaData: React.FC<{
 
     updateCourseInstanceMapping(flexLpCourseListUpdated);
   };
+  const showFlexLpEnrollmentAlert = () => {
+    const title = getFlexLpEnrollmentFailedTitle();
+    const message = getFlexLpEnrollmentFailedMessage();
+    const variant =
+      flexLPCoursesList.enrolledCourses.length > 0 ? VariantType.WARNING : VariantType.ERROR;
+
+    almConfirmationAlert(
+      title,
+      message,
+      formatMessage({ id: "alm.community.ok.label" }),
+      "",
+      () => setFlexLPCoursesList({ enrolledCourses: [], unenrolledCourses: [] }),
+      undefined,
+      variant
+    );
+  };
+
+  useEffect(() => {
+    /* Flex LP Validations */
+    if (flexLPCoursesList.unenrolledCourses.length > 0) {
+      showFlexLpEnrollmentAlert();
+    }
+  }, [flexLPCoursesList]);
 
   const updateOrEnrollFlexLP = async (
     training: PrimeLearningObject,
@@ -2946,21 +2968,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       {/* Related Courses */}
       {getRelatedLos(relatedCoursesList, GetTranslation("alm.related.Los", true))}
-      {/* Flex LP Validations */}
-      {flexLPCoursesList.unenrolledCourses.length > 0 && (
-        <AlmModalDialog
-          title={getFlexLpEnrollmentFailedTitle()}
-          showCrossButton={true}
-          showCloseButton={true}
-          body={getFlexLpEnrollmentFailedMessage()}
-          closeDialog={() =>
-            setFlexLPCoursesList({
-              enrolledCourses: [],
-              unenrolledCourses: [],
-            })
-          } // Close the dialog
-        />
-      )}
     </section>
   );
 };

@@ -26,8 +26,9 @@ import { getPreferredLocalizedMetadata } from "../../../utils/translationService
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
 import styles from "./PrimeLPItemContainer.module.css";
-import { COURSE } from "../../../utils/constants";
+import { COURSE, ENGLISH_LOCALE } from "../../../utils/constants";
 import { checkIsTrainingLocked } from "../../../utils/overview";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 const PrimeLPItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -105,12 +106,14 @@ const PrimeLPItemContainer: React.FC<{
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { formatMessage, locale } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const trainingInstance = filterTrainingInstance(training);
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    }, [training.localizedMetadata, locale]);
+      return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+    }, [training.localizedMetadata, contentLocale]);
 
   const clickHandler = () => {
     setIsCollapsed(prevState => !prevState);
@@ -138,7 +141,7 @@ const PrimeLPItemContainer: React.FC<{
   };
 
   const getSectionHeader = (section: PrimeSections) => {
-    const { name } = getPreferredLocalizedMetadata(section.localizedMetadata, locale);
+    const { name } = getPreferredLocalizedMetadata(section.localizedMetadata, contentLocale);
 
     const hasContent =
       name || !section.mandatory || section.mandatoryLOCount !== section.loIds?.length;

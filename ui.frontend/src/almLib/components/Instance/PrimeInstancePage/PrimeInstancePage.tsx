@@ -69,6 +69,7 @@ import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -99,6 +100,8 @@ const PrimeInstancePage = () => {
   }
 
   const { formatMessage } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
@@ -163,7 +166,10 @@ const PrimeInstancePage = () => {
         activeInstances.map(async instance => {
           let item: any = {};
           item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(instance.localizedMetadata, locale)?.name;
+          item.name = getPreferredLocalizedMetadata(
+            instance.localizedMetadata,
+            contentLocale
+          )?.name;
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;

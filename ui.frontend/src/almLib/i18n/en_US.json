@@ -229,7 +229,7 @@
   "alm.catalog.no.result": "No results found",
   "alm.community.board.markAsRightAnswer": "Mark as Right answer",
   "alm.community.comment.rightAnswer": "RIGHT ANSWER",
-  "alm.error.message": "Error Loading the Component : ",
+  "alm.error.message": "We encountered an error while trying to load the page. Please try reloading it by clicking the button below.",
   "alm.overview.job.aid.not.in.list": "||JOB_AID|| is unattached. Click “+” to attach and then access the ||JOB_AID||.",
   "alm.overview.job.aid.remove.from.list": "Remove from My List",
   "alm.overview.job.aid.add.from.list": "Add to My List",
@@ -966,5 +966,6 @@
   "text.gamification.awesome": "Awesome",
   "gamification.text.leaderboard": "||LEADERBOARD||",
   "gamification.points.achieved.img": "Points achieved",
-  "gamification.leaderBoard.link": "||LEADERBOARD|| link"
+  "gamification.leaderBoard.link": "||LEADERBOARD|| link",
+  "alm.retry": "Retry"
 }

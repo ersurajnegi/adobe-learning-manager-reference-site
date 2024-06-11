@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
 import { loadUserSkills, updateFiltersOnLoad } from "../../store/actions/catalog/action";
@@ -21,9 +21,8 @@ import {
   FilterState,
   FilterType,
   UpdateFiltersEvent,
-  getMySkills,
-  searchSkills,
   userSkillsList,
+  searchFilterValue,
 } from "../../utils/filters";
 import {
   getALMConfig,
@@ -33,7 +32,7 @@ import {
   updateURLParams,
   getALMAttribute,
 } from "../../utils/global";
-import { convertJsonToUri, convertToReactParams } from "../../utils/urlConv";
+import { convertToReactParams } from "../../utils/urlConv";
 import {
   convertStringToObject,
   debounce,
@@ -45,6 +44,7 @@ import {
 import { RestAdapter } from "../../utils/restAdapter";
 import store from "../../../store/APIStore";
 import { GetTranslation } from "../../utils/translationService";
+import { FILTER } from "../../utils/constants";
 
 export const useFilter = (props?: any) => {
   const emptyFilterState = {} as FilterState;
@@ -69,7 +69,8 @@ export const useFilter = (props?: any) => {
     payload: any,
     urlParams?: string
   ) => {
-    updateURLParams({ [data.filterType as string]: urlParams || payload });
+    const queryParams = urlParams || (hasKeys(payload) ? payload : "");
+    updateURLParams({ [data.filterType as string]: queryParams });
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
     const action = ACTION_MAP[data.filterType as keyof ActionMap];
 
@@ -136,9 +137,17 @@ export const useFilter = (props?: any) => {
         payloadForSearchableFilters[item.value] = false;
       }
     });
-    if (data.filterType === "skillName") {
+    if (data.filterType === FILTER.SKILL_NAME) {
       const selectedSkills = store.getState().catalog.filterState?.skillName;
       payloadForSearchableFilters = { ...selectedSkills, ...payloadForSearchableFilters };
+      payloadForSearchableFilters = getObjectWithTrueProperties(payloadForSearchableFilters);
+      payload = getTruePropertiesAsString(payloadForSearchableFilters);
+      setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
+      return;
+    }
+    if (data.filterType === FILTER.TAG_NAME) {
+      const selectedTags = store.getState().catalog.filterState?.tagName;
+      payloadForSearchableFilters = { ...selectedTags, ...payloadForSearchableFilters };
       payloadForSearchableFilters = getObjectWithTrueProperties(payloadForSearchableFilters);
       payload = getTruePropertiesAsString(payloadForSearchableFilters);
       setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
@@ -190,6 +199,9 @@ export const useFilter = (props?: any) => {
       if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
         updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
       }
+      if (updatedFilters.tagName && hasKeys(updatedFilters.tagName)) {
+        updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
+      }
       dispatch(updateFiltersOnLoad(updatedFilters));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -221,29 +233,12 @@ export const useFilter = (props?: any) => {
     if (queryParams.skillName && hasKeys(queryParams.skillName)) {
       queryParams.skillName = convertStringToObject(queryParams.skillName as any);
     }
+    if (queryParams.tagName && hasKeys(queryParams.tagName)) {
+      queryParams.tagName = convertStringToObject(queryParams.tagName as any);
+    }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
 
-  // const searchSkillName = debounce(async (query: string, skillName: any) => {
-  //   if (query.length < 3) return;
-  //   const response = await searchSkills(query);
-  //   // if (response) {
-  //   //   setLoadingOptions(false);
-  //   // }
-  //   const skillNamesList = response?.skillList?.map((skill: any) => {
-  //     // const matchingSkill = skillName?.list.find((item: any) => item.label === skill.name);
-  //     // if (matchingSkill) {
-  //     //   return matchingSkill;
-  //     // }
-  //     const matchingSkill = selectedSkills.includes(skill.name);
-  //     if (matchingSkill) {
-  //       return { label: skill.name, value: skill.name, checked: true };
-  //     }
-  //     return { label: skill.name, value: skill.name, checked: false };
-  //   });
-  //   const updatedskillName = { ...skillName, list: skillNamesList };
-  //   setFilterState({ ...filterState, skillName: { ...updatedskillName } });
-  // });
   const clearSkillNameSearch = async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     let updatedskillFilterState = { ...filterState.skillName, isLoading: true };
@@ -275,7 +270,7 @@ export const useFilter = (props?: any) => {
     //display loader
     let updatedskillName = { ...skillName, isLoading: true };
     setFilterState({ ...filterState, skillName: { ...updatedskillName } });
-    const response = await searchSkills(query);
+    const response = await searchFilterValue(query, "skill");
     const skillNamesList = response?.skillList?.map((skill: any) => {
       return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
     });
@@ -284,7 +279,47 @@ export const useFilter = (props?: any) => {
     setFilterState({ ...filterState, skillName: { ...updatedskillName } });
   });
 
-  // const debouncedSearchSkillName = debounce(searchSkillName, 300);
+  const searchTagName = debounce(async (query: string, tagName: any) => {
+    if (query.length < 3) {
+      return;
+    }
+    //display loader
+    let updatedTagName = { ...tagName, isLoading: true };
+    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
+    const response = await searchFilterValue(query, "tag");
+    const tagNamesList = response?.tagList?.map((skill: any) => {
+      return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
+    });
+    //remove loader
+    updatedTagName = { ...tagName, list: tagNamesList, isLoading: false };
+    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
+  });
+
+  const clearTagNameSearch = async () => {
+    const baseApiUrl = getALMConfig().primeApiURL;
+    let updatedTagFilterState = { ...filterState.tagName, isLoading: true };
+    setFilterState({ ...filterState, tagName: { ...updatedTagFilterState } });
+    //save in window object else call API
+    const tagsResponse = await RestAdapter.get({
+      url: `${baseApiUrl}data?filter.tagName=true&page[limit]=100`,
+    });
+    const allTagsNames: any = getFilterNames(tagsResponse) || [];
+    const currTagObj = filterState.tagName;
+
+    const tagNameFromStore = store.getState().catalog.filterState.tagName;
+    const list = allTagsNames?.map((tagName: any) => {
+      const isSelectedTag = tagNameFromStore[tagName] || false;
+
+      return {
+        value: tagName,
+        label: tagName,
+        checked: isSelectedTag || false,
+      };
+    });
+    const updatedTagName = { ...currTagObj, list: list, isLoading: false };
+    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
+  };
+
   return {
     filterState,
     updateFilters,
@@ -295,5 +330,7 @@ export const useFilter = (props?: any) => {
     resetFilterList,
     searchSkillName,
     clearSkillNameSearch,
+    searchTagName,
+    clearTagNameSearch,
   };
 };

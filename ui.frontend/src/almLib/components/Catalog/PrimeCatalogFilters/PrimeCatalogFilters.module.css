@@ -115,6 +115,12 @@ governing permissions and limitations under the License.
 .levelsFilter label[class*="primeCheckbox"] {
   margin-left: 16px;
 }
+.loader {
+  padding: 30px;
+  img {
+    height: 20px;
+  }
+}
 
 @media screen and (max-width: 1180px) {
   .priceFilterContainer {

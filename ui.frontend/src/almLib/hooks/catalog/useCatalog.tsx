@@ -56,6 +56,8 @@ export const useCatalog = () => {
     updatePriceRangeFilter,
     resetFilterList,
     areFiltersLoading,
+    searchSkillName,
+    clearSkillNameSearch,
   } = useFilter();
   const dispatch = useDispatch();
   //Not there in ember app anymore
@@ -251,5 +253,7 @@ export const useCatalog = () => {
     resetFilterList,
     metaData,
     areFiltersLoading,
+    searchSkillName,
+    clearSkillNameSearch,
   };
 };

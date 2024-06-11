@@ -323,6 +323,7 @@ const ALMMasthead = (props: any) => {
 
     player.controls(false);
     player.muted(true);
+
     player.ready(() => {
       if (shouldResetInterval && typeof resetInterval === "function") {
         resetInterval();

@@ -17,6 +17,7 @@ import { CLOSE_SVG } from "../../../utils/inline_svg";
 import { getFilterLabel } from "../../../utils/filters";
 import { GetTranslation } from "../../../utils/translationService";
 import { splitStringIntoArray } from "../../../utils/catalog";
+import store from "../../../../store/APIStore";
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
@@ -43,8 +44,28 @@ const PrimeSelectedFiltersList = (props: any) => {
         if (filterType) {
           const filters = queryParams[qp];
           const filtersArr = splitStringIntoArray(filters);
-
-          if (filtersArr?.length) {
+          if (filterType.canSearch) {
+            const selectedSkills = store.getState().catalog.filterState.skillName;
+            // const selectedTags = store.getState().catalog.filterState.tagName;
+            // const selectedFilterFromState = store.getState().catalog.filterState[filterType as keyof CatalogFilterState]
+            let selectedFilterFromState = {};
+            if (filterType.type === "skillName") {
+              selectedFilterFromState = { ...selectedSkills };
+            }
+            // if (filterType === "tagName" && selectedTags) {
+            //   selectedFilterFromState = selectedTags;
+            // }
+            Object.entries(selectedFilterFromState).forEach(([key, value]) => {
+              if (value) {
+                selectedFilters.push({
+                  labelToShow: key,
+                  label: key,
+                  filterType: qp,
+                  checked: value,
+                });
+              }
+            });
+          } else if (filtersArr?.length) {
             for (let filter of filtersArr) {
               const labelObj = getFilterLabel(filter, filterType);
               selectedFilters.push({

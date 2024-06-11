@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { AnyAction } from "redux";
 import { PRLCriteria, PrimeAccount, PrimeUser } from "../models";
 import {
   updateCatalogsFilter,
@@ -32,7 +33,7 @@ import { getFilterNames } from "./catalog";
 import { PRICE_RANGE } from "./constants";
 import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
-import { RestAdapter } from "./restAdapter";
+import { QueryParams, RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
 export const filtersDefaultState: FilterState = {
   loTypes: {
@@ -120,6 +121,9 @@ export const filtersDefaultState: FilterState = {
     label: "alm.catalog.filter.skills.label",
     list: [],
     isListDynamic: true,
+    canSearch: true,
+    searchText: "",
+    isLoading: false,
   },
   products: {
     type: "products",
@@ -244,6 +248,9 @@ export interface FilterType {
   list?: Array<FilterListObject>;
   isListDynamic?: boolean;
   maxPrice?: number;
+  canSearch?: boolean;
+  searchText?: string;
+  isLoading?: boolean;
 }
 
 // export interface PriceFilterType {
@@ -255,6 +262,13 @@ export interface FilterType {
 
 export interface ActionMap {
   loTypes: Function;
+  skillName: (
+    payload:
+      | string
+      | {
+          [key: string]: string;
+        }
+  ) => AnyAction;
 }
 export const ACTION_MAP = {
   loTypes: updateLoTypesFilter,
@@ -419,6 +433,27 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
     (prlCriteria.products?.levelsEnabled && !isAnyProductSelected) ||
     (prlCriteria.roles?.levelsEnabled && !isAnyRoleSelected)
   );
+};
+
+const SKILL_SEARCH_PAGE_LIMIT = 10;
+export const searchSkills = async (query: string) => {
+  const baseApiUrl = getALMConfig().primeApiURL;
+  const params: QueryParams = {
+    "page[limit]": SKILL_SEARCH_PAGE_LIMIT,
+    autoCompleteMode: true,
+    sort: "relevance",
+    "filter.loTypes": "skill",
+    matchType: "phrase",
+    persistSearchHistory: true,
+    highlightResults: false,
+  };
+  params.query = query;
+  let response: any = await RestAdapter.get({
+    url: `${baseApiUrl}/search`,
+    params: params,
+  });
+  const parsedResponse = JsonApiParse(response);
+  return parsedResponse;
 };
 
 export const getMySkills = async () => {

@@ -490,6 +490,7 @@ class ALMCustomHooks implements ICustomHooks {
       skillName: {
         ...defaultFiltersState.skillName,
         list: skillsList,
+        canSearch: !isMyLearning,
       },
       tagName: {
         ...defaultFiltersState.tagName,

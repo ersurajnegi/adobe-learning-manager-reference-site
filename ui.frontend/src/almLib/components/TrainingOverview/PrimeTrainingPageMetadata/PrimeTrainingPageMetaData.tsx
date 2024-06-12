@@ -159,6 +159,7 @@ import {
   getAllCoursesOfTraining,
   getAllJobAidsInTraining,
   getAllPreviewableModules,
+  getCourseIdAndInstanceIdFromResourceId,
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
@@ -1289,10 +1290,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!lastPlayingLoResourceId) {
       launchPlayerForNewEnrollmentOrRevisit();
     } else {
+      // If lastPlayingCourseId or lastPlayingCourseInstanceId is not present then extract from resourceId
+      const courseAndInstanceId = getCourseIdAndInstanceIdFromResourceId(lastPlayingLoResourceId);
       launchPlayerHandler({
-        id: lastPlayingCourseId,
+        id: lastPlayingCourseId || courseAndInstanceId.courseId,
         moduleId: lastPlayingLoResourceId,
-        trainingId: lastPlayingCourseInstanceId,
+        trainingInstanceId: lastPlayingCourseInstanceId || courseAndInstanceId.courseInstanceId,
         isResetRequired: resetAttemptForFirstModule,
       });
     }
@@ -2493,6 +2496,24 @@ const PrimeTrainingPageMetaData: React.FC<{
       )
     );
   };
+  const avgRating = useMemo(() => {
+    return primaryEnrollment?.rating || training?.rating?.averageRating;
+  }, [primaryEnrollment?.rating, training?.rating?.averageRating]);
+  const showRatingDialog = () => {
+    return (
+      <div className={`${styles.submitRatingBox} ${styles.borderContainer}`}>
+        <StarRatingSubmitDialog
+          key={avgRating}
+          ratingGiven={avgRating}
+          updateRating={updateRating}
+          training={training}
+          trainingInstance={trainingInstance}
+          loType={loType}
+        />
+      </div>
+    );
+  };
+  const ratingDialogDisplay = showRatingDialog();
   const showLOResources = () => {
     return (
       showResource && (
@@ -2846,17 +2867,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
-      {useCanShowRating(training) && isEnrolled && (
-        <div className={`${styles.submitRatingBox} ${styles.borderContainer}`}>
-          <StarRatingSubmitDialog
-            ratingGiven={primaryEnrollment.rating ? primaryEnrollment.rating : 0}
-            updateRating={updateRating}
-            training={training}
-            trainingInstance={trainingInstance}
-            loType={loType}
-          />
-        </div>
-      )}
+      {useCanShowRating(training) && isEnrolled && ratingDialogDisplay}
       {showMetaDataContainer && (
         <section className={` ${styles.borderContainer} ${styles.container}`}>
           {/* purchase details for LO container*/}

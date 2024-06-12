@@ -504,3 +504,11 @@ export const shouldShowOnlyExternalAuthor = (training: PrimeLearningObject) => {
   );
   return isAuthorNamesIncludeExternalAuthor && !isCourseHasExternalAuthorName;
 };
+
+export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
+  const [courseId, instanceId] = resourceId.split("_");
+  return {
+    courseId,
+    courseInstanceId: `${courseId}_${instanceId}`,
+  };
+}

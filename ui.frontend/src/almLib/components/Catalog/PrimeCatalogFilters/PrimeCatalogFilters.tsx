@@ -10,13 +10,12 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { RangeSlider, NumberField, SearchField } from "@adobe/react-spectrum";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   UpdateFiltersEvent,
   canResetLevelsFilter,
   canShowLevelsForProducts,
   canShowLevelsForRoles,
-  searchSkills,
 } from "../../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
 import { canShowPriceFilter } from "../../../utils/price";
@@ -28,7 +27,6 @@ import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
 import { FILTER, LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
-import { debounce } from "../../../utils/catalog";
 import store from "../../../../store/APIStore";
 
 const START = "start";
@@ -60,11 +58,12 @@ const PrimeCatalogFilters = (props: any) => {
     catalogAttributes,
     updatePriceRangeFilter,
     account,
-    user,
     resetFilterList,
     areFiltersLoading,
     searchSkillName,
+    searchTagName,
     clearSkillNameSearch,
+    clearTagNameSearch,
   } = props;
 
   useEffect(() => {
@@ -124,7 +123,10 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterListItems = (filter: any, showNoResultsText: boolean) => {
-    if (filter.isLoading && filter.type === FILTER.SKILL_NAME) {
+    if (
+      filter.isLoading &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
+    ) {
       return <ALMLoader classes={styles.loader} />;
     }
 
@@ -134,13 +136,18 @@ const PrimeCatalogFilters = (props: any) => {
 
     return filter.list?.map((item: any) => {
       let isItemChecked = item.checked;
+      const filterStateFromStore = store.getState().catalog.filterState || {};
       if (filter.type === FILTER.SKILL_NAME) {
         if (item.label === GetTranslation("alm.text.mySkills", true) && item.checked) {
           isItemChecked = true;
         } else {
-          const selectedSkills = store.getState().catalog.filterState?.skillName;
+          const selectedSkills = filterStateFromStore.skillName;
           isItemChecked = selectedSkills[item.value] || false;
         }
+      }
+      if (filter.type === FILTER.TAG_NAME) {
+        const selectedTags = filterStateFromStore.tagName;
+        isItemChecked = selectedTags[item.value] || false;
       }
       return (
         <li key={item.value} className={styles.item}>
@@ -161,13 +168,14 @@ const PrimeCatalogFilters = (props: any) => {
     //add comments
     const showNoSkillFound =
       filter &&
-      filter.type === FILTER.SKILL_NAME &&
-      skillName.list?.length !== 0 &&
+      ((filter.type === FILTER.SKILL_NAME && skillName.list?.length !== 0) ||
+        (filter.type === FILTER.TAG_NAME && tagName.list?.length !== 0)) &&
       (!filter?.list || filter.list?.length === 0);
 
     //if no skill found on search - still show the skill filter and display no results found
 
-    const isFilterInvalid = !filter || !filter.list || (filter.list && filter.list.length < 1);
+    const isFilterInvalid =
+      !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
     const showFilters: boolean = showNoSkillFound ? true : !isFilterInvalid;
     if (!showFilters) {
       return "";
@@ -199,10 +207,18 @@ const PrimeCatalogFilters = (props: any) => {
                   if (filter.type === FILTER.SKILL_NAME) {
                     searchSkillName(query, filter);
                   }
+                  if (filter.type === FILTER.TAG_NAME) {
+                    searchTagName(query, filter);
+                  }
                 }}
                 data-automationid={`filterSearchField${filter.type}`}
                 onClear={() => {
-                  clearSkillNameSearch();
+                  if (filter.type === FILTER.SKILL_NAME) {
+                    clearSkillNameSearch();
+                  }
+                  if (filter.type === FILTER.TAG_NAME) {
+                    clearTagNameSearch();
+                  }
                 }}
                 width="240px"
                 height="30px"

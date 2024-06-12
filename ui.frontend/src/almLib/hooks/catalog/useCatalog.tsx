@@ -57,7 +57,9 @@ export const useCatalog = () => {
     resetFilterList,
     areFiltersLoading,
     searchSkillName,
+    searchTagName,
     clearSkillNameSearch,
+    clearTagNameSearch,
   } = useFilter();
   const dispatch = useDispatch();
   //Not there in ember app anymore
@@ -255,5 +257,7 @@ export const useCatalog = () => {
     areFiltersLoading,
     searchSkillName,
     clearSkillNameSearch,
+    clearTagNameSearch,
+    searchTagName,
   };
 };

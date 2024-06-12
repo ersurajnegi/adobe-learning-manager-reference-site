@@ -69,7 +69,9 @@ const PrimeCatalogContainer = (props: any) => {
     metaData,
     areFiltersLoading,
     searchSkillName,
+    searchTagName,
     clearSkillNameSearch,
+    clearTagNameSearch,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -203,7 +205,9 @@ const PrimeCatalogContainer = (props: any) => {
           areFiltersLoading={areFiltersLoading}
           user={user}
           searchSkillName={searchSkillName}
+          searchTagName={searchTagName}
           clearSkillNameSearch={clearSkillNameSearch}
+          clearTagNameSearch={clearTagNameSearch}
         ></PrimeCatalogFilters>
       </div>
     ) : (

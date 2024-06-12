@@ -94,7 +94,7 @@ export const defaultSearchInDropdownList = [
 
 export interface CatalogFilterState {
   skillName: { [key: string]: boolean };
-  tagName: string;
+  tagName: { [key: string]: boolean };
   loTypes: string;
   learnerState: string;
   loFormat: string;
@@ -108,7 +108,6 @@ export interface CatalogFilterState {
   roles: string;
   levels: string;
   announcedGroups: string;
-  // selectedSkills: { [key: string]: boolean };
 }
 
 export interface CatalogState {
@@ -191,16 +190,19 @@ const userSkills: Reducer<{ [key: string]: boolean }, AnyAction> = (
   }
 };
 
-const tagName: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
+const tagName: Reducer<{ [key: string]: boolean }, AnyAction> = (
+  state: { [key: string]: boolean } | undefined,
+  action: AnyAction
+) => {
   switch (action.type) {
     case UPDATE_TAGS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.tagName;
     case CLEAR_ALL:
-      return "";
+      return {};
     default:
-      return state || "";
+      return state || {};
   }
 };
 

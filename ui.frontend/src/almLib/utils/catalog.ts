@@ -135,8 +135,8 @@ export async function getParamsForCatalogApi(
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
       params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
     }
-    if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
-      params["filter.tagName"] = splitStringIntoArray(tagName);
+    if (tagName && hasKeys(tagName) && isAttributeEnabled(catalogAttributes?.tagName)) {
+      params["filter.tagName"] = splitStringIntoArray(getTruePropertiesAsString(tagName) || "");
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
       params["filter.learnerState"] = splitStringIntoArray(learnerState);
@@ -209,9 +209,8 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
       loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
       deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      // loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
-      //change to object and read from it
-      tags: tagName ? splitStringIntoArray(filterState.tagName) : null,
+      loSkillNames: skillName ? splitStringIntoArray(getTruePropertiesAsString(skillName)) : null,
+      tags: tagName ? splitStringIntoArray(getTruePropertiesAsString(tagName)) : null,
       catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
       cities: cities ? splitStringIntoArray(cities) : null,
     },

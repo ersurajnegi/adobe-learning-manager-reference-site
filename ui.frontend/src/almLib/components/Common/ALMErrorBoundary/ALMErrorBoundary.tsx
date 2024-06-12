@@ -48,10 +48,7 @@ export default class ALMErrorBoundary extends React.Component<
       return (
         <Provider theme={lightTheme} colorScheme={"light"}>
           <div className={styles.errorMessageContainer}>
-            <h2 className={styles.errorMessage}>
-              {GetTranslation("alm.error.message")}
-              {this.state.error && this.state.error?.toString()}
-            </h2>
+            <h2 className={styles.errorMessage}>{GetTranslation("alm.error.message")}</h2>
             <Button
               variant="primary"
               onPress={() => {

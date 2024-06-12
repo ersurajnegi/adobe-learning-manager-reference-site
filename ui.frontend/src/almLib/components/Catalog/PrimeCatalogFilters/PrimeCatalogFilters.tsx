@@ -135,18 +135,19 @@ const PrimeCatalogFilters = (props: any) => {
     return filter.list?.map((item: any) => {
       let isItemChecked = item.checked;
       const filterStateFromStore = store.getState().catalog.filterState || {};
-      if (filter.type === FILTER.SKILL_NAME) {
-        if (item.label === GetTranslation("alm.text.mySkills", true) && item.checked) {
-          isItemChecked = true;
-        } else {
-          const selectedSkills = filterStateFromStore.skillName;
-          isItemChecked = selectedSkills[item.value] || false;
+
+      if (filter.canSearch) {
+        const filterType = filter.type;
+        const selectedItems: { [key: string]: boolean } = filterStateFromStore[filterType as never];
+        isItemChecked = selectedItems[item.value] || false;
+        if (
+          filterType === FILTER.SKILL_NAME &&
+          item.label === GetTranslation("alm.text.mySkills", true)
+        ) {
+          isItemChecked = item.checked;
         }
       }
-      if (filter.type === FILTER.TAG_NAME) {
-        const selectedTags = filterStateFromStore.tagName;
-        isItemChecked = selectedTags[item.value] || false;
-      }
+
       return (
         <li key={item.value} className={styles.item}>
           <PrimeCheckbox

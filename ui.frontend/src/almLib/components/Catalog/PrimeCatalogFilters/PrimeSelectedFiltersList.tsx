@@ -46,16 +46,10 @@ const PrimeSelectedFiltersList = (props: any) => {
           const filters = queryParams[qp];
           const filtersArr = splitStringIntoArray(filters);
           if (filterType.canSearch) {
-            const filterStateFromStore = store.getState().catalog.filterState;
-            let selectedFilterFromState = {};
-            if (filterType.type === FILTER.SKILL_NAME) {
-              const { skillName } = filterStateFromStore;
-              selectedFilterFromState = { ...skillName };
-            }
-            if (filterType.type === FILTER.TAG_NAME) {
-              const { tagName } = filterStateFromStore;
-              selectedFilterFromState = { ...tagName };
-            }
+            const filterStateFromStore: { [key: string]: boolean } =
+              store.getState().catalog.filterState[filterType.type as never];
+            let selectedFilterFromState = { ...filterStateFromStore };
+
             Object.entries(selectedFilterFromState).forEach(([key, value]) => {
               if (value) {
                 selectedFilters.push({

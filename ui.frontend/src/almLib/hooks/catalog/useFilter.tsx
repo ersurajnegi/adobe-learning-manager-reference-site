@@ -122,41 +122,36 @@ export const useFilter = (props?: any) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
-    let payload: string | { [key: string]: boolean };
+    let payload = "";
     let payloadForSearchableFilters: { [key: string]: boolean } = {};
-    payload = "";
+
     if (data.label === GetTranslation("alm.text.mySkills", true)) {
       selectUserSkills(data, payload, data.checked!);
       return;
     }
+
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
         payload = payload ? `${payload},${item.value}` : `${item.value}`;
-
         payloadForSearchableFilters[item.value] = true;
       } else if (filters.canSearch && item.value) {
         payloadForSearchableFilters[item.value] = false;
       }
     });
-    if (data.filterType === FILTER.SKILL_NAME) {
-      const selectedSkills = store.getState().catalog.filterState?.skillName;
-      payloadForSearchableFilters = { ...selectedSkills, ...payloadForSearchableFilters };
+
+    if (filters.canSearch) {
+      const selectedItems: { [key: string]: boolean } =
+        store.getState().catalog.filterState?.[data.filterType as never];
+      payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };
       payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
       payload = getTruePropertiesAsString(payloadForSearchableFilters);
       setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
       return;
     }
-    if (data.filterType === FILTER.TAG_NAME) {
-      const selectedTags = store.getState().catalog.filterState?.tagName;
-      payloadForSearchableFilters = { ...selectedTags, ...payloadForSearchableFilters };
-      payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
-      payload = getTruePropertiesAsString(payloadForSearchableFilters);
-      setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
-      return;
-    }
+
     setFiltersAndDispatch(data, filters, payload);
   };
 

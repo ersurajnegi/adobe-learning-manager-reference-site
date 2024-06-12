@@ -160,6 +160,7 @@ import {
   getAllCoursesOfTraining,
   getAllJobAidsInTraining,
   getAllPreviewableModules,
+  getCourseIdAndInstanceIdFromResourceId,
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
@@ -1291,10 +1292,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!lastPlayingLoResourceId) {
       launchPlayerForNewEnrollmentOrRevisit();
     } else {
+      // If lastPlayingCourseId or lastPlayingCourseInstanceId is not present then extract from resourceId
+      const courseAndInstanceId = getCourseIdAndInstanceIdFromResourceId(lastPlayingLoResourceId);
       launchPlayerHandler({
-        id: lastPlayingCourseId,
+        id: lastPlayingCourseId || courseAndInstanceId.courseId,
         moduleId: lastPlayingLoResourceId,
-        trainingId: lastPlayingCourseInstanceId,
+        trainingInstanceId: lastPlayingCourseInstanceId || courseAndInstanceId.courseInstanceId,
         isResetRequired: resetAttemptForFirstModule,
       });
     }

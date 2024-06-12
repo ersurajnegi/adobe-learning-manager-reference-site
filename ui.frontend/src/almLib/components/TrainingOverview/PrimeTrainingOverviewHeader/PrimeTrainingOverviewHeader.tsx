@@ -563,7 +563,11 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           </div>
           <div className={styles.right}>
             {(avgRatingDisplay || enrollmentDisplay) && (
-              <div className={styles.ratingAndEnrollment} aria-label={ratingAndEnrollmentLabel}>
+              <div
+                className={styles.ratingAndEnrollment}
+                aria-label={ratingAndEnrollmentLabel}
+                title={ratingAndEnrollmentLabel}
+              >
                 <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
                   {showRating && avgRating !== 0 && (
                     <div data-automationid="avgRating">{avgRatingDisplay}</div>

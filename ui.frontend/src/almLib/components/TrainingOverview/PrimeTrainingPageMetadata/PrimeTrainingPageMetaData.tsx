@@ -2513,7 +2513,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
-  const ratingDialogDisplay = showRatingDialog();
+  const displayratingDialog = showRatingDialog();
   const showLOResources = () => {
     return (
       showResource && (
@@ -2867,7 +2867,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
-      {useCanShowRating(training) && isEnrolled && ratingDialogDisplay}
+      {useCanShowRating(training) && isEnrolled && displayratingDialog}
       {showMetaDataContainer && (
         <section className={` ${styles.borderContainer} ${styles.container}`}>
           {/* purchase details for LO container*/}

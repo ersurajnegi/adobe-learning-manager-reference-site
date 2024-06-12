@@ -939,7 +939,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 

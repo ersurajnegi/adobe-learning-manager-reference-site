@@ -83,10 +83,6 @@ const PrimeCatalogFilters = (props: any) => {
     updateFilters(data);
   };
 
-  // const searchAndFilterMap: { [key: string]: Function } = {
-  //   skillName: searchSkillName,
-  // };
-
   const dispatch = useDispatch();
 
   const priceChangeHandler = (data: any) => {
@@ -170,7 +166,7 @@ const PrimeCatalogFilters = (props: any) => {
 
     const showNoResultsFound =
       filter && (isSkillNameFilter || isTagNameFilter) && isFilterListEmpty;
-    //if no skill/tage found on search - still show the skill filter and display no results found
+    //if no skill/tags found on search - still show the skill filter and display no results found
 
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
@@ -200,7 +196,7 @@ const PrimeCatalogFilters = (props: any) => {
           {filter.canSearch && (
             <div style={{ marginBottom: "10px" }}>
               <SearchField
-                placeholder={GetTranslation("alm.catalog.filter.search.placeholder")}
+                placeholder={GetTranslation(`alm.catalog.${filter.type}.search.placeholder`, true)}
                 onChange={query => {
                   searchFilters(query, filter.type);
                 }}

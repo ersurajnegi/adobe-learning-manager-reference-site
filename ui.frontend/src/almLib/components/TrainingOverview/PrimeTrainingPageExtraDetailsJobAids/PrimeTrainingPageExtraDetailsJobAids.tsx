@@ -12,15 +12,10 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import RemoveCircle from "@spectrum-icons/workflow/RemoveCircle";
-import AddCircle from "@spectrum-icons/workflow/AddCircle";
 import styles from "./PrimeTrainingPageExtraDetailsJobAids.module.css";
 import { PrimeLearningObject, PrimeResource } from "../../../models/PrimeModels";
-import { useState } from "react";
-import { isJobaidContentTypeUrl } from "../../../utils/catalog";
-import { PrimeAlertDialog } from "../../Community/PrimeAlertDialog";
+import { useEffect } from "react";
 import { GetTranslation } from "../../../utils/translationService";
-import { useIntl } from "react-intl";
 import { useJobAids } from "../../../hooks/useJobAids";
 import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from "../../../utils/inline_svg";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -43,6 +38,11 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
     showAlert,
   } = useJobAids(training, enrollmentHandler, () => {}, unEnrollmentHandler);
   const [almAlert] = useAlert();
+  useEffect(() => {
+    if (showAlert) {
+      almAlert(true, GetTranslation("alm.overview.job.aid.not.in.list", true), AlertType.error);
+    }
+  }, [showAlert]);
   return (
     <div className={styles.jobAid}>
       <a
@@ -65,9 +65,6 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
           </span>
         )}
       </span>
-
-      {showAlert &&
-        almAlert(true, GetTranslation("alm.overview.job.aid.not.in.list", true), AlertType.error)}
     </div>
   );
 };

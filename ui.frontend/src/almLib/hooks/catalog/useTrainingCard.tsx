@@ -44,7 +44,8 @@ import { useUserContext } from "../../contextProviders/userContextProvider";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const { contentLocale } = useUserContext();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   let {
     loFormat: format,
     loType: type,
@@ -60,10 +61,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   } = training;
   const { name, description, overview, richTextOverview } =
     useMemo((): PrimeLocalizationMetadata => {
-      return getPreferredLocalizedMetadata(
-        training.localizedMetadata,
-        contentLocale || ENGLISH_LOCALE
-      );
+      return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
     }, [training.localizedMetadata, contentLocale]);
 
   const { cardIconUrl, color, bannerUrl, cardBgStyle, listThumbnailBgStyle } =

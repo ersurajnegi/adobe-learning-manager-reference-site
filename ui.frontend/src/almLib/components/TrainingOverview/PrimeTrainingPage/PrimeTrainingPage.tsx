@@ -989,7 +989,7 @@ const PrimeTrainingPage = (props: any) => {
                     <div className={styles.externalCertUploadInfo}>
                       <span
                         className={styles.externalCertUploadMessage}
-                        data-automationId={`${name}-external-certificate-message`}
+                        data-automationid={`${name}-external-certificate-message`}
                       >
                         {certificateApprovedByManager
                           ? formatMessage({ id: "alm.overview.manager.approved.externalCert" })

@@ -30,7 +30,7 @@ import {
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getFilterNames } from "./catalog";
-import { FILTER, PRICE_RANGE } from "./constants";
+import { API_REQUEST_CANCEL_TOKEN, FILTER, PRICE_RANGE } from "./constants";
 import { getALMConfig, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "./restAdapter";
@@ -451,9 +451,14 @@ export const searchFilterValue = async (query: string, type: string) => {
     highlightResults: false,
   };
   params.query = query;
+  const cancelToken =
+    type === FILTER.SKILL_NAME
+      ? API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH
+      : API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,
     params: params,
+    cancelToken,
   });
   const parsedResponse = JsonApiParse(response);
   return parsedResponse;

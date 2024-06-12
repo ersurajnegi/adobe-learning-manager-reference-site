@@ -967,5 +967,6 @@
   "gamification.text.leaderboard": "||LEADERBOARD||",
   "gamification.points.achieved.img": "Points achieved",
   "gamification.leaderBoard.link": "||LEADERBOARD|| link",
-  "alm.retry": "Retry"
+  "alm.retry": "Retry",
+  "alm.catalog.filter.search.placeholder": "Search"
 }

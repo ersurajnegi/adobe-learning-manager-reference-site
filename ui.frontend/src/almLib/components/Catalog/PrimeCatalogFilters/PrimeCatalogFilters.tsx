@@ -60,10 +60,8 @@ const PrimeCatalogFilters = (props: any) => {
     account,
     resetFilterList,
     areFiltersLoading,
-    searchSkillName,
-    searchTagName,
-    clearSkillNameSearch,
-    clearTagNameSearch,
+    searchFilters,
+    clearFilterSearch,
   } = props;
 
   useEffect(() => {
@@ -204,21 +202,11 @@ const PrimeCatalogFilters = (props: any) => {
               <SearchField
                 placeholder={GetTranslation("alm.catalog.filter.search.placeholder")}
                 onChange={query => {
-                  if (filter.type === FILTER.SKILL_NAME) {
-                    searchSkillName(query, filter);
-                  }
-                  if (filter.type === FILTER.TAG_NAME) {
-                    searchTagName(query, filter);
-                  }
+                  searchFilters(query, filter.type);
                 }}
                 data-automationid={`filterSearchField${filter.type}`}
                 onClear={() => {
-                  if (filter.type === FILTER.SKILL_NAME) {
-                    clearSkillNameSearch();
-                  }
-                  if (filter.type === FILTER.TAG_NAME) {
-                    clearTagNameSearch();
-                  }
+                  clearFilterSearch(filter.type);
                 }}
                 width="240px"
                 height="30px"

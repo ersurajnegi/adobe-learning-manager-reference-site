@@ -46,6 +46,11 @@ import store from "../../../store/APIStore";
 import { GetTranslation } from "../../utils/translationService";
 import { FILTER } from "../../utils/constants";
 
+const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
+  skillName: "skill",
+  tagName: "tag",
+};
+
 export const useFilter = (props?: any) => {
   const emptyFilterState = {} as FilterState;
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
@@ -242,98 +247,96 @@ export const useFilter = (props?: any) => {
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
 
-  const clearSkillNameSearch = async () => {
-    const baseApiUrl = getALMConfig().primeApiURL;
-    let updatedskillFilterState = { ...filterState.skillName, isLoading: true };
-    setFilterState({ ...filterState, skillName: { ...updatedskillFilterState } });
-    //save in window object else call API
-    let allSkillNames: any = [];
-    if ((window as any).skillFilterOptions) {
-      allSkillNames = (window as any).skillFilterOptions;
-    } else {
-      const allSkillsResponse = await RestAdapter.get({
-        url: `${baseApiUrl}data?filter.skillName=true`,
-      });
-      allSkillNames = getFilterNames(allSkillsResponse) || [];
+  const searchFilters = debounce(async (query: string, type: string) => {
+    if (query.length === 0) {
+      //[Monika] make clear also generic
+      clearFilterSearch(type);
+      return;
     }
-    const currSkillNameObj = filterState.skillName;
-    const qp = getQueryParamsFromUrl();
-
-    const selectedSkills = qp.skillName;
-    const skillList = [
-      {
-        value: "",
-        label: GetTranslation("alm.text.mySkills", true),
-        checked: false,
-      },
-    ];
-    let list = allSkillNames?.map((skillName: any) => {
-      const isSelectedSkill = selectedSkills?.includes(skillName);
-
-      return {
-        value: skillName,
-        label: skillName,
-        checked: isSelectedSkill || false,
-      };
-    });
-    list = [...skillList, ...list];
-    const updatedskillName = { ...currSkillNameObj, list: list, isLoading: false };
-    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
-  };
-
-  const searchSkillName = debounce(async (query: string, skillName: any) => {
-    if (query.length < 3) return;
-    //display loader
-    let updatedskillName = { ...skillName, isLoading: true };
-    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
-    const response = await searchFilterValue(query, "skill");
-    const searchedSkillNamesList = response?.skillList?.map((skill: any) => {
-      return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
-    });
-    //remove loader
-    updatedskillName = { ...skillName, list: skillNamesList, isLoading: false };
-    setFilterState({ ...filterState, skillName: { ...updatedskillName } });
-  });
-
-  const searchTagName = debounce(async (query: string, tagName: any) => {
     if (query.length < 3) {
       return;
     }
-    //display loader
-    let updatedTagName = { ...tagName, isLoading: true };
-    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
-    const response = await searchFilterValue(query, "tag");
-    const tagNamesList = response?.tagList?.map((skill: any) => {
-      return { label: skill.name, value: skill.name, checked: selectedSkills[skill.name] || false };
+    setFilterState({
+      ...filterState,
+      [type as keyof typeof filterState]: {
+        ...filterState[type as keyof typeof filterState],
+        isLoading: true,
+      },
     });
-    //remove loader
-    updatedTagName = { ...tagName, list: tagNamesList, isLoading: false };
-    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
+    const selectedItemsFromStore: { [key: string]: boolean } =
+      store.getState().catalog.filterState[type as never];
+    const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
+    const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
+    const list = response
+      ? response[listType]?.map((item: any) => {
+          return {
+            label: item.name,
+            value: item.name,
+            checked: selectedItemsFromStore[item.name] || false,
+          };
+        })
+      : [];
+    setFilterState({
+      ...filterState,
+      [type as keyof typeof filterState]: {
+        ...filterState[type as keyof typeof filterState],
+        isLoading: false,
+        list,
+      },
+    });
   });
-
-  const clearTagNameSearch = async () => {
+  const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;
-    let updatedTagFilterState = { ...filterState.tagName, isLoading: true };
-    setFilterState({ ...filterState, tagName: { ...updatedTagFilterState } });
-    //save in window object else call API
-    const tagsResponse = await RestAdapter.get({
-      url: `${baseApiUrl}data?filter.tagName=true&page[limit]=100`,
+    setFilterState({
+      ...filterState,
+      [filterType as keyof typeof filterState]: {
+        ...filterState[filterType as keyof typeof filterState],
+        isLoading: true,
+        filterType,
+      },
     });
-    const allTagsNames: any = getFilterNames(tagsResponse) || [];
-    const currTagObj = filterState.tagName;
+    //save in window object else call API
+    let allFilterOptions: any = [];
+    const optionsFromWindow = getALMAttribute(filterType);
+    if (optionsFromWindow) {
+      allFilterOptions = optionsFromWindow;
+    } else {
+      const allOptionsResponse = await RestAdapter.get({
+        url: `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`,
+      });
+      allFilterOptions = getFilterNames(allOptionsResponse) || [];
+    }
 
-    const tagNameFromStore = store.getState().catalog.filterState.tagName;
-    const list = allTagsNames?.map((tagName: any) => {
-      const isSelectedTag = tagNameFromStore[tagName] || false;
+    let optionsList: any[] = [];
+    const selectedOptions: { [key: string]: boolean } =
+      store.getState().catalog.filterState[filterType as never];
+    if (filterType === FILTER.SKILL_NAME) {
+      optionsList = [
+        {
+          value: "",
+          label: GetTranslation("alm.text.mySkills", true),
+          checked: false,
+        },
+      ];
+    }
+    let list = allFilterOptions?.map((item: any) => {
+      const isOptionSelected = selectedOptions[item] || false;
 
       return {
-        value: tagName,
-        label: tagName,
-        checked: isSelectedTag || false,
+        value: item,
+        label: item,
+        checked: isOptionSelected || false,
       };
     });
-    const updatedTagName = { ...currTagObj, list: list, isLoading: false };
-    setFilterState({ ...filterState, tagName: { ...updatedTagName } });
+    list = [...optionsList, ...list];
+    setFilterState({
+      ...filterState,
+      [filterType as keyof typeof filterState]: {
+        ...filterState[filterType as keyof typeof filterState],
+        isLoading: false,
+        list,
+      },
+    });
   };
 
   return {
@@ -344,9 +347,7 @@ export const useFilter = (props?: any) => {
     updatePriceRangeFilter,
     setFilterState,
     resetFilterList,
-    searchSkillName,
-    clearSkillNameSearch,
-    searchTagName,
-    clearTagNameSearch,
+    searchFilters,
+    clearFilterSearch,
   };
 };

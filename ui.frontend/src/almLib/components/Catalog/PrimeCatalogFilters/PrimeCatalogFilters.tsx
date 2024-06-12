@@ -164,18 +164,17 @@ const PrimeCatalogFilters = (props: any) => {
   };
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
-    //add comments
-    const showNoSkillFound =
-      filter &&
-      ((filter.type === FILTER.SKILL_NAME && skillName.list?.length !== 0) ||
-        (filter.type === FILTER.TAG_NAME && tagName.list?.length !== 0)) &&
-      (!filter?.list || filter.list?.length === 0);
+    const isSkillNameFilter = filter?.type === FILTER.SKILL_NAME && skillName.list?.length !== 0;
+    const isTagNameFilter = filter?.type === FILTER.TAG_NAME && tagName.list?.length !== 0;
+    const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
 
-    //if no skill found on search - still show the skill filter and display no results found
+    const showNoResultsFound =
+      filter && (isSkillNameFilter || isTagNameFilter) && isFilterListEmpty;
+    //if no skill/tage found on search - still show the skill filter and display no results found
 
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-    const showFilters: boolean = showNoSkillFound ? true : !isFilterInvalid;
+    const showFilters: boolean = showNoResultsFound ? true : !isFilterInvalid;
     if (!showFilters) {
       return "";
     }
@@ -215,7 +214,7 @@ const PrimeCatalogFilters = (props: any) => {
             </div>
           )}
           <ul className={styles.listContainer}>
-            {renderFilterListItems(filter, showNoSkillFound)}
+            {renderFilterListItems(filter, showNoResultsFound)}
           </ul>
         </div>
       </div>

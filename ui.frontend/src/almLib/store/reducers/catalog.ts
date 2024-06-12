@@ -119,7 +119,7 @@ export interface CatalogState {
   query: string;
   snippetType: string;
   openSearchInDialog: boolean;
-  userSkills: string;
+  userSkills: { [key: string]: boolean };
   // paginating: boolean;
 }
 
@@ -179,12 +179,15 @@ const skillName: Reducer<{ [key: string]: boolean }, AnyAction> = (
   }
 };
 
-const userSkills: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
+const userSkills: Reducer<{ [key: string]: boolean }, AnyAction> = (
+  state: { [key: string]: boolean } | undefined,
+  action: AnyAction
+) => {
   switch (action.type) {
     case LOAD_USER_SKILLS:
       return action.payload;
     default:
-      return state || "";
+      return state || {};
   }
 };
 

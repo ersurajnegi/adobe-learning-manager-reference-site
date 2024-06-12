@@ -26,7 +26,7 @@ import styles from "./PrimeCatalogFilters.module.css";
 import PrimeCheckbox from "./PrimeCheckBox";
 import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
-import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
+import { FILTER, LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
 import { debounce } from "../../../utils/catalog";
 import store from "../../../../store/APIStore";
@@ -124,7 +124,7 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterListItems = (filter: any, showNoResultsText: boolean) => {
-    if (filter.isLoading && filter.type === "skillName") {
+    if (filter.isLoading && filter.type === FILTER.SKILL_NAME) {
       return <ALMLoader classes={styles.loader} />;
     }
 
@@ -134,9 +134,13 @@ const PrimeCatalogFilters = (props: any) => {
 
     return filter.list?.map((item: any) => {
       let isItemChecked = item.checked;
-      if (filter.type === "skillName") {
-        const selectedSkills = store.getState().catalog.filterState?.skillName;
-        isItemChecked = selectedSkills[item.value] || false;
+      if (filter.type === FILTER.SKILL_NAME) {
+        if (item.label === GetTranslation("alm.text.mySkills", true) && item.checked) {
+          isItemChecked = true;
+        } else {
+          const selectedSkills = store.getState().catalog.filterState?.skillName;
+          isItemChecked = selectedSkills[item.value] || false;
+        }
       }
       return (
         <li key={item.value} className={styles.item}>
@@ -157,7 +161,7 @@ const PrimeCatalogFilters = (props: any) => {
     //add comments
     const showNoSkillFound =
       filter &&
-      filter.type === "skillName" &&
+      filter.type === FILTER.SKILL_NAME &&
       skillName.list?.length !== 0 &&
       (!filter?.list || filter.list?.length === 0);
 
@@ -192,9 +196,7 @@ const PrimeCatalogFilters = (props: any) => {
               <SearchField
                 placeholder={GetTranslation("alm.catalog.filter.search.placeholder")}
                 onChange={query => {
-                  // const searchText = event;
-                  // setFilterSearchText(searchText);
-                  if (filter.type === "skillName") {
+                  if (filter.type === FILTER.SKILL_NAME) {
                     searchSkillName(query, filter);
                   }
                 }}

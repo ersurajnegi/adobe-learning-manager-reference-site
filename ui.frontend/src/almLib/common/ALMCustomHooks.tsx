@@ -427,6 +427,9 @@ class ALMCustomHooks implements ICustomHooks {
     let userSkills = getFilterNames(userSkillsPromise);
     userSkills = [...new Set(userSkills)];
 
+    //store skills to render when we clear skill search and avoid API call
+    (window as any).skillFilterOptions = skills;
+
     const announcedGroups = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({
           id: group.id,

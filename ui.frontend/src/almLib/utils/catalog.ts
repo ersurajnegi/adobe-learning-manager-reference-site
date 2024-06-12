@@ -304,8 +304,8 @@ export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
     .map(([key]) => key)
     .join(",");
 };
-//[MONIKA]:CHANGE Method name
-export const getObjectWithTrueProperties = (obj: { [key: string]: boolean }) => {
+
+export const filterObjectByTruthyValues = (obj: { [key: string]: boolean }) => {
   return Object.entries(obj)
     .filter(([key, value]) => value)
     .reduce((acc: any, [key]) => {
@@ -313,7 +313,7 @@ export const getObjectWithTrueProperties = (obj: { [key: string]: boolean }) => 
       return acc;
     }, {});
 };
-//[MONIKA]:CHANGE Method name
+
 export const convertStringToObject = (str: string, value = true) => {
   return str.split(",").reduce((obj: any, key) => {
     obj[key] = true;

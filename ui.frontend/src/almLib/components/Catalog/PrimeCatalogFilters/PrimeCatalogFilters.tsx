@@ -10,13 +10,12 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { RangeSlider, NumberField, SearchField } from "@adobe/react-spectrum";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   UpdateFiltersEvent,
   canResetLevelsFilter,
   canShowLevelsForProducts,
   canShowLevelsForRoles,
-  searchSkills,
 } from "../../../utils/filters";
 import { getALMObject, getQueryParamsFromUrl } from "../../../utils/global";
 import { canShowPriceFilter } from "../../../utils/price";
@@ -26,9 +25,8 @@ import styles from "./PrimeCatalogFilters.module.css";
 import PrimeCheckbox from "./PrimeCheckBox";
 import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
-import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
+import { FILTER, LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
-import { debounce } from "../../../utils/catalog";
 import store from "../../../../store/APIStore";
 
 const START = "start";
@@ -60,11 +58,10 @@ const PrimeCatalogFilters = (props: any) => {
     catalogAttributes,
     updatePriceRangeFilter,
     account,
-    user,
     resetFilterList,
     areFiltersLoading,
-    searchSkillName,
-    clearSkillNameSearch,
+    searchFilters,
+    clearFilterSearch,
   } = props;
 
   useEffect(() => {
@@ -124,7 +121,10 @@ const PrimeCatalogFilters = (props: any) => {
   }
 
   const renderFilterListItems = (filter: any, showNoResultsText: boolean) => {
-    if (filter.isLoading && filter.type === "skillName") {
+    if (
+      filter.isLoading &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
+    ) {
       return <ALMLoader classes={styles.loader} />;
     }
 
@@ -134,10 +134,20 @@ const PrimeCatalogFilters = (props: any) => {
 
     return filter.list?.map((item: any) => {
       let isItemChecked = item.checked;
-      if (filter.type === "skillName") {
-        const selectedSkills = store.getState().catalog.filterState?.skillName;
-        isItemChecked = selectedSkills[item.value] || false;
+      const filterStateFromStore = store.getState().catalog.filterState || {};
+
+      if (filter.canSearch) {
+        const filterType = filter.type;
+        const selectedItems: { [key: string]: boolean } = filterStateFromStore[filterType as never];
+        isItemChecked = selectedItems[item.value] || false;
+        if (
+          filterType === FILTER.SKILL_NAME &&
+          item.label === GetTranslation("alm.text.mySkills", true)
+        ) {
+          isItemChecked = item.checked;
+        }
       }
+
       return (
         <li key={item.value} className={styles.item}>
           <PrimeCheckbox
@@ -154,17 +164,17 @@ const PrimeCatalogFilters = (props: any) => {
   };
 
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
-    //add comments
-    const showNoSkillFound =
-      filter &&
-      filter.type === "skillName" &&
-      skillName.list?.length !== 0 &&
-      (!filter?.list || filter.list?.length === 0);
+    const isSkillNameFilter = filter?.type === FILTER.SKILL_NAME && skillName.list?.length !== 0;
+    const isTagNameFilter = filter?.type === FILTER.TAG_NAME && tagName.list?.length !== 0;
+    const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
 
-    //if no skill found on search - still show the skill filter and display no results found
+    const showNoResultsFound =
+      filter && (isSkillNameFilter || isTagNameFilter) && isFilterListEmpty;
+    //if no skill/tage found on search - still show the skill filter and display no results found
 
-    const isFilterInvalid = !filter || !filter.list || (filter.list && filter.list.length < 1);
-    const showFilters: boolean = showNoSkillFound ? true : !isFilterInvalid;
+    const isFilterInvalid =
+      !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
+    const showFilters: boolean = showNoResultsFound ? true : !isFilterInvalid;
     if (!showFilters) {
       return "";
     }
@@ -192,15 +202,11 @@ const PrimeCatalogFilters = (props: any) => {
               <SearchField
                 placeholder={GetTranslation("alm.catalog.filter.search.placeholder")}
                 onChange={query => {
-                  // const searchText = event;
-                  // setFilterSearchText(searchText);
-                  if (filter.type === "skillName") {
-                    searchSkillName(query, filter);
-                  }
+                  searchFilters(query, filter.type);
                 }}
                 data-automationid={`filterSearchField${filter.type}`}
                 onClear={() => {
-                  clearSkillNameSearch();
+                  clearFilterSearch(filter.type);
                 }}
                 width="240px"
                 height="30px"
@@ -208,7 +214,7 @@ const PrimeCatalogFilters = (props: any) => {
             </div>
           )}
           <ul className={styles.listContainer}>
-            {renderFilterListItems(filter, showNoSkillFound)}
+            {renderFilterListItems(filter, showNoResultsFound)}
           </ul>
         </div>
       </div>

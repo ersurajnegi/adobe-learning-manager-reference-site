@@ -18,6 +18,7 @@ import { getFilterLabel } from "../../../utils/filters";
 import { GetTranslation } from "../../../utils/translationService";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import store from "../../../../store/APIStore";
+import { FILTER } from "../../../utils/constants";
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
@@ -45,16 +46,10 @@ const PrimeSelectedFiltersList = (props: any) => {
           const filters = queryParams[qp];
           const filtersArr = splitStringIntoArray(filters);
           if (filterType.canSearch) {
-            const selectedSkills = store.getState().catalog.filterState.skillName;
-            // const selectedTags = store.getState().catalog.filterState.tagName;
-            // const selectedFilterFromState = store.getState().catalog.filterState[filterType as keyof CatalogFilterState]
-            let selectedFilterFromState = {};
-            if (filterType.type === "skillName") {
-              selectedFilterFromState = { ...selectedSkills };
-            }
-            // if (filterType === "tagName" && selectedTags) {
-            //   selectedFilterFromState = selectedTags;
-            // }
+            const filterStateFromStore: { [key: string]: boolean } =
+              store.getState().catalog.filterState[filterType.type as never];
+            let selectedFilterFromState = { ...filterStateFromStore };
+
             Object.entries(selectedFilterFromState).forEach(([key, value]) => {
               if (value) {
                 selectedFilters.push({

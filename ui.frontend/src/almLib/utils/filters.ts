@@ -30,8 +30,8 @@ import {
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getFilterNames } from "./catalog";
-import { PRICE_RANGE } from "./constants";
-import { getALMConfig, getALMUser, getQueryParamsFromUrl } from "./global";
+import { API_REQUEST_CANCEL_TOKEN, FILTER, PRICE_RANGE } from "./constants";
+import { getALMConfig, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import { GetTranslation } from "./translationService";
@@ -117,7 +117,7 @@ export const filtersDefaultState: FilterState = {
   },
   //TO-DO : Add pagination for filters
   skillName: {
-    type: "skillName",
+    type: FILTER.SKILL_NAME,
     label: "alm.catalog.filter.skills.label",
     list: [],
     isListDynamic: true,
@@ -150,10 +150,13 @@ export const filtersDefaultState: FilterState = {
     isListDynamic: true,
   },
   tagName: {
-    type: "tagName",
+    type: FILTER.TAG_NAME,
     label: "alm.catalog.filter.tags.label",
     list: [],
     isListDynamic: true,
+    canSearch: true,
+    searchText: "",
+    isLoading: false,
   },
   cities: {
     type: "cities",
@@ -435,22 +438,27 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
   );
 };
 
-const SKILL_SEARCH_PAGE_LIMIT = 10;
-export const searchSkills = async (query: string) => {
+const FILTER_SEARCH_PAGE_LIMIT = 10;
+export const searchFilterValue = async (query: string, type: string) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const params: QueryParams = {
-    "page[limit]": SKILL_SEARCH_PAGE_LIMIT,
+    "page[limit]": FILTER_SEARCH_PAGE_LIMIT,
     autoCompleteMode: true,
     sort: "relevance",
-    "filter.loTypes": "skill",
+    "filter.loTypes": type,
     matchType: "phrase",
     persistSearchHistory: true,
     highlightResults: false,
   };
   params.query = query;
+  const cancelToken =
+    type === FILTER.SKILL_NAME
+      ? API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH
+      : API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,
     params: params,
+    cancelToken,
   });
   const parsedResponse = JsonApiParse(response);
   return parsedResponse;

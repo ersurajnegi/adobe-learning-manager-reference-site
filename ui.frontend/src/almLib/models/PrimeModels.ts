@@ -1274,6 +1274,7 @@ export interface JsonApiResponse {
   leaderBoardUser: PrimeUser;
   gamificationSettingsList: PrimeGamificationSettings[];
   loInterest: PrimeUserRegisterInterest;
+  tagList: any;
 }
 
 export interface JsonApiResponseLinks {

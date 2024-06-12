@@ -41,7 +41,7 @@ import {
   getQueryParamsFromUrl,
   sendEvent,
   getSkuId,
-  updateURLParams,
+  setALMAttribute,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
 import { canShowPriceFilter } from "../utils/price";
@@ -426,6 +426,10 @@ class ALMCustomHooks implements ICustomHooks {
     });
     let userSkills = getFilterNames(userSkillsPromise);
     userSkills = [...new Set(userSkills)];
+
+    //store skills to render when we clear skill search and avoid API call
+    setALMAttribute(FILTER.SKILL_NAME, skills);
+    setALMAttribute(FILTER.TAG_NAME, tags);
 
     const announcedGroups = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({

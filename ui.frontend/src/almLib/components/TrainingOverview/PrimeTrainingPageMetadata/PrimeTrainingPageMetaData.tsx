@@ -1595,10 +1595,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
     : false;
-
+  const showUnenrollForPendingApproval = isCertification
+    ? isPendingApproval && training.unenrollmentAllowed
+    : isPendingApproval;
   const canUnenroll =
     (enrollment && training.unenrollmentAllowed && !(enrollment?.state === COMPLETED)) ||
-    (isPendingApproval && training.unenrollmentAllowed);
+    showUnenrollForPendingApproval;
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
   const showUnenrollmentDeadlineData =

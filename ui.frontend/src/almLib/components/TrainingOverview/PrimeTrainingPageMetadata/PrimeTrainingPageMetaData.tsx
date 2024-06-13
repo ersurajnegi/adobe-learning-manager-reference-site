@@ -2136,7 +2136,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     //Adding true/false because it was rendering the number on UI
     return showMandatoryModulesCount || showCoreContent ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist;
+  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (

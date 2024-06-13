@@ -229,7 +229,7 @@
   "alm.catalog.no.result": "No results found",
   "alm.community.board.markAsRightAnswer": "Mark as Right answer",
   "alm.community.comment.rightAnswer": "RIGHT ANSWER",
-  "alm.error.message": "We encountered an error while trying to load the page. Please try reloading it by clicking the button below.",
+  "alm.error.message": "Sorry, we are unable to load the page right now.",
   "alm.overview.job.aid.not.in.list": "||JOB_AID|| is unattached. Click “+” to attach and then access the ||JOB_AID||.",
   "alm.overview.job.aid.remove.from.list": "Remove from My List",
   "alm.overview.job.aid.add.from.list": "Add to My List",

@@ -216,9 +216,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }
 
   const getCourseFormat = () => {
-    const loModules = trainingInstance?.loResources;
+    if (!trainingInstance?.loResources?.length) {
+      return "";
+    }
+    const loModules = trainingInstance.loResources;
     const firstModuleType = loModules[0]?.resourceType;
-    for (const module of trainingInstance?.loResources) {
+    for (const module of trainingInstance.loResources) {
       if (module.resourceType !== firstModuleType) {
         return GetTranslation("alm.catalog.card.blended", true);
       }

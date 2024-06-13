@@ -453,6 +453,11 @@ governing permissions and limitations under the License.
   padding-top: 15px;
 }
 
+.instanceUnenrollmentConfirmation {
+  text-decoration: underline;
+  display: inline;
+}
+
 .lightThemeLinkColor a {
   color: var(--prime-color-link);
 }

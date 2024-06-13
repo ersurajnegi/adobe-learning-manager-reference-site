@@ -106,6 +106,7 @@ import {
   getALMObject,
   getQueryParamsFromUrl,
   getWindowObject,
+  isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
   sendEvent,
@@ -1169,6 +1170,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getInstanceUnenrollmentConfirmationString = () => {
     return (
       <p
+        className={isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}
         dangerouslySetInnerHTML={{
           __html: GetTranslationsReplaced(
             "alm.overview.instance.switch.unenroll.confirmation",

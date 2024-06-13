@@ -520,10 +520,16 @@ export function getModalBackgroundColor(theme: string) {
   return "#292929";
 }
 
+export const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME];
+
 export function getModalTheme(theme: string) {
-  const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME];
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
 }
+
+export const isDarkThemeApplied = () => {
+  const themeName = getALMConfig().themeData?.name;
+  return darkThemes.indexOf(themeName) > -1;
+};
 
 export function getModalColorScheme(theme: string) {
   const darkColorSchemes = [DEFAULT_THEME, VIVID_THEME];

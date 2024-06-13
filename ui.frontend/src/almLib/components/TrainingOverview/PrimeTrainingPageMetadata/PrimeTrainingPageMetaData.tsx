@@ -167,6 +167,7 @@ import {
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
+  shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -1469,21 +1470,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const externalAuthorString = useMemo(() => {
     return GetTranslation("alm.text.externalAuthor");
   }, []);
-  const checkIfAuthorNamesIncludeExternalAuthor = useMemo(
-    () => training?.authorNames?.includes(EXTERNAL_AUTHOR),
-    [training?.authorNames]
-  );
-  //If authorDetails has ExternalAuthor as name then course is not external
-  const checkIfCourseHasExternalAuthorName = useMemo(
-    () => training?.authorDetails?.some(author => author.authorName === EXTERNAL_AUTHOR),
-    [training?.authorDetails]
-  );
-  const shouldShowOnlyExternalAuthor = useMemo(
-    () => checkIfAuthorNamesIncludeExternalAuthor && !checkIfCourseHasExternalAuthorName,
-    [checkIfAuthorNamesIncludeExternalAuthor, checkIfCourseHasExternalAuthorName]
-  );
+
   const renderAuthorDetails = () => {
-    if (shouldShowOnlyExternalAuthor) {
+    if (shouldShowOnlyExternalAuthor(training)) {
       return externalAuthorDetails;
     }
     return (

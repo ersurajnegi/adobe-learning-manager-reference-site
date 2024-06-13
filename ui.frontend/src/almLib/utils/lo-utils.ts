@@ -69,7 +69,7 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource = parsedResponse?.learningObject?.instances[0]?.loResources[0]?.resources[0];
+    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources[0];
     if (resource.contentType === OTHER) {
       return resource.location;
     }
@@ -337,8 +337,8 @@ export function getCertificationProofPendingMessage(training: PrimeLearningObjec
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
   data.supplementaryLOs?.forEach(item => {
-    item.instances[0].loResources.forEach(loResource => {
-      loResource.resources.forEach(resource => {
+    item.instances[0].loResources?.forEach(loResource => {
+      loResource.resources?.forEach(resource => {
         resources.push({ resource, item });
       });
     });

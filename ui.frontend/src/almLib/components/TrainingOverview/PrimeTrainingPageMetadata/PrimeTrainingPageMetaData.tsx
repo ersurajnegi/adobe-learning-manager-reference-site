@@ -96,6 +96,7 @@ import {
   DELETE_REQUEST,
   PAPI_ERROR_CODES,
   EXTERNAL_AUTHOR,
+  ENGLISH_LOCALE,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -105,6 +106,7 @@ import {
   getALMObject,
   getQueryParamsFromUrl,
   getWindowObject,
+  isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
   sendEvent,
@@ -256,6 +258,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   registerInterestHandler,
 }) => {
   const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -1167,6 +1170,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getInstanceUnenrollmentConfirmationString = () => {
     return (
       <p
+        className={`${styles.instanceUnenrollmentConfirmation} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
         dangerouslySetInnerHTML={{
           __html: GetTranslationsReplaced(
             "alm.overview.instance.switch.unenroll.confirmation",
@@ -2063,8 +2067,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!overviewExtension) {
       return {} as any;
     }
-    return getPreferredLocalizedMetadata(overviewExtension.localizedMetadata, locale);
-  }, [overviewExtension, locale]);
+    return getPreferredLocalizedMetadata(overviewExtension.localizedMetadata, contentLocale);
+  }, [overviewExtension, contentLocale]);
 
   const handleExtensionClick = (extension: PrimeExtension) => {
     extension && isExtensionAllowed(extension) && setActiveExtension(extension);

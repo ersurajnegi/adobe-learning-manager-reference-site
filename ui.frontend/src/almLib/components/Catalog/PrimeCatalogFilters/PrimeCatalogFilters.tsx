@@ -25,8 +25,9 @@ import styles from "./PrimeCatalogFilters.module.css";
 import PrimeCheckbox from "./PrimeCheckBox";
 import { clearAllFilters, clearLevelsFilter } from "../../../store";
 import { useDispatch } from "react-redux";
-import { LEVELS, PRICE_RANGE } from "../../../utils/constants";
+import { FILTER, LEVELS, PRICE_RANGE } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
+import store from "../../../../store/APIStore";
 
 const START = "start";
 const END = "end";
@@ -50,6 +51,7 @@ const PrimeCatalogFilters = (props: any) => {
     levels,
     announcedGroups,
   } = props.filterState;
+
   const {
     filterState,
     updateFilters,
@@ -58,6 +60,8 @@ const PrimeCatalogFilters = (props: any) => {
     account,
     resetFilterList,
     areFiltersLoading,
+    searchFilters,
+    clearFilterSearch,
   } = props;
 
   useEffect(() => {
@@ -72,6 +76,7 @@ const PrimeCatalogFilters = (props: any) => {
       dispatch(clearLevelsFilter());
     }
   }, [filterState.products, filterState.roles]);
+
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   const onChangeHandler = (data: UpdateFiltersEvent) => {
@@ -111,16 +116,72 @@ const PrimeCatalogFilters = (props: any) => {
     return <ALMLoader />;
   }
 
+  const renderFilterListItems = (filter: any, showNoResultsText: boolean) => {
+    if (
+      filter.isLoading &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
+    ) {
+      return <ALMLoader classes={styles.loader} />;
+    }
+
+    if (showNoResultsText) {
+      return <li>{GetTranslation("alm.text.noResultsFound")}</li>;
+    }
+
+    return filter.list?.map((item: any) => {
+      let isItemChecked = item.checked;
+      const filterStateFromStore = store.getState().catalog.filterState || {};
+
+      if (filter.canSearch) {
+        const filterType = filter.type;
+        const selectedItems: { [key: string]: boolean } = filterStateFromStore[filterType as never];
+        isItemChecked = selectedItems[item.value] || false;
+        if (
+          filterType === FILTER.SKILL_NAME &&
+          item.label === GetTranslation("alm.text.mySkills", true)
+        ) {
+          isItemChecked = item.checked;
+        }
+      }
+
+      return (
+        <li key={item.value} className={styles.item}>
+          <PrimeCheckbox
+            filterType={filter.type!}
+            label={item.label}
+            checked={isItemChecked}
+            changeHandler={onChangeHandler}
+            isListDynamic={filter.isListDynamic}
+            automationId={`input-${item.label}:::selected:::${isItemChecked}`}
+          />
+        </li>
+      );
+    });
+  };
+
   const renderFilterList = (filter: any, minimumValuesToDisplayFilter = 1) => {
-    if (!filter || !filter.list || filter.list?.length < minimumValuesToDisplayFilter) {
+    const isSkillNameFilter = filter?.type === FILTER.SKILL_NAME && skillName.list?.length !== 0;
+    const isTagNameFilter = filter?.type === FILTER.TAG_NAME && tagName.list?.length !== 0;
+    const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+
+    const showNoResultsFound =
+      filter && (isSkillNameFilter || isTagNameFilter) && isFilterListEmpty;
+    //if no skill/tags found on search - still show the skill filter and display no results found
+
+    const isFilterInvalid =
+      !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
+    const showFilters: boolean = showNoResultsFound ? true : !isFilterInvalid;
+    if (!showFilters) {
       return "";
     }
+
     let classes = "";
     let containerClasses = `${styles.container}`;
     if (filter.type === "levels") {
       classes += ` ${styles.levelsFilter}`;
       containerClasses += ` ${styles.levelsFilterContainer}`;
     }
+
     return catalogAttributes[filter.type] === "true" ? (
       <div
         key={filter.type}
@@ -132,21 +193,24 @@ const PrimeCatalogFilters = (props: any) => {
           <h3 className={styles.typeLabel} data-automationid="filtersText" id="filterHeading">
             {GetTranslation(filter?.label, true)}
           </h3>
-
+          {filter.canSearch && (
+            <div style={{ marginBottom: "10px" }}>
+              <SearchField
+                placeholder={GetTranslation(`alm.catalog.${filter.type}.search.placeholder`, true)}
+                onChange={query => {
+                  searchFilters(query, filter.type);
+                }}
+                data-automationid={`filterSearchField${filter.type}`}
+                onClear={() => {
+                  clearFilterSearch(filter.type);
+                }}
+                width="240px"
+                height="30px"
+              />
+            </div>
+          )}
           <ul className={styles.listContainer}>
-            {filter.list?.map((item: any) => (
-              <li key={item.value} className={styles.item}>
-                <PrimeCheckbox
-                  filterType={filter.type!}
-                  label={item.label}
-                  checked={item.checked} // need to edit to handle search and non search scenarios
-                  changeHandler={onChangeHandler}
-                  isListDynamic={filter.isListDynamic}
-                  automationId={`input-${item.label}:::selected:::${item.checked}`}
-                />
-              </li>
-            ))}
-            {/* {renderOptions(filter)} */}
+            {renderFilterListItems(filter, showNoResultsFound)}
           </ul>
         </div>
       </div>
@@ -256,6 +320,7 @@ const PrimeCatalogFilters = (props: any) => {
         {/* duration Filter ends */}
 
         {/* skillName Filter start */}
+
         {renderFilterList(skillName)}
         {/* skillName Filter ends */}
 

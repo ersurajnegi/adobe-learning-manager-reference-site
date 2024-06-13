@@ -37,12 +37,12 @@ export function isJobaid(training: PrimeLearningObject): boolean {
 
 export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   const trainingInstance = training.instances[0];
-  const contentType = trainingInstance.loResources[0]?.resources[0]?.contentType;
+  const contentType = trainingInstance.loResources?.[0]?.resources[0]?.contentType;
   return contentType === "OTHER" ? true : false;
 }
 
 export function getJobaidUrl(training: PrimeLearningObject): string {
-  return training.instances[0]?.loResources[0]?.resources[0]?.location;
+  return training.instances[0]?.loResources?.[0]?.resources[0]?.location;
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
@@ -132,11 +132,11 @@ export async function getParamsForCatalogApi(
       params["filter.loTypes"] = splitStringIntoArray(loTypes);
     }
 
-    if (skillName && isAttributeEnabled(catalogAttributes?.skillName)) {
-      params["filter.skillName"] = splitStringIntoArray(skillName);
+    if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
+      params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
     }
-    if (tagName && isAttributeEnabled(catalogAttributes?.tagName)) {
-      params["filter.tagName"] = splitStringIntoArray(tagName);
+    if (tagName && hasKeys(tagName) && isAttributeEnabled(catalogAttributes?.tagName)) {
+      params["filter.tagName"] = splitStringIntoArray(getTruePropertiesAsString(tagName) || "");
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
       params["filter.learnerState"] = splitStringIntoArray(learnerState);
@@ -209,8 +209,8 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
       loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
       deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      loSkillNames: skillName ? splitStringIntoArray(filterState.skillName) : null,
-      tags: tagName ? splitStringIntoArray(filterState.tagName) : null,
+      loSkillNames: skillName ? splitStringIntoArray(getTruePropertiesAsString(skillName)) : null,
+      tags: tagName ? splitStringIntoArray(getTruePropertiesAsString(tagName)) : null,
       catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
       cities: cities ? splitStringIntoArray(cities) : null,
     },
@@ -260,8 +260,8 @@ export function getIndividualFiltersForCommerce(
       optionsMap[element.label] = element.value;
     }
   });
-
-  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState]);
+  //  add if condition for skill and tags
+  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState] as string);
   let value: any[] = [];
   loTypes.forEach(element => {
     if (optionsMap[element]) {
@@ -296,6 +296,33 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }
 
+//[MONIKA]:CHANGE Method name
+export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
+  return Object.entries(obj)
+    .filter(([key, value]) => value)
+    .map(([key]) => key)
+    .join(",");
+};
+
+export const filterObjectByTruthyValues = (obj: { [key: string]: boolean }) => {
+  return Object.entries(obj)
+    .filter(([key, value]) => value)
+    .reduce((acc: any, [key]) => {
+      acc[key] = true;
+      return acc;
+    }, {});
+};
+
+export const convertStringToObject = (str: string, value = true) => {
+  return str.split(",").reduce((obj: any, key) => {
+    obj[key] = true;
+    return obj;
+  }, {});
+};
+
+export const hasKeys = (obj: {}) => {
+  return Object.keys(obj).length > 0;
+};
 export function getLocalesForSearch(user: PrimeUser): Array<string> {
   const localesForSearch: Set<string> = new Set([ENGLISH_LOCALE]);
   const locales = [user.contentLocale, user.uiLocale, user.account?.locale];

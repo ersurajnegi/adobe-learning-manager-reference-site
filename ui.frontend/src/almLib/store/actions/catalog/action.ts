@@ -65,7 +65,7 @@ export const updateLearnerStateFilter = (payload: string): AnyAction => ({
   payload,
 });
 
-export const updateSkillNameFilter = (payload: string): AnyAction => ({
+export const updateSkillNameFilter = (payload: { [key: string]: string }): AnyAction => ({
   type: UPDATE_SKILLNAME_FILTERS,
   payload,
 });

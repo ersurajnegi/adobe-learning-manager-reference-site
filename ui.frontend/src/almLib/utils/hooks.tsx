@@ -161,9 +161,9 @@ const getLocale = (
   currentLocale: string
 ) => {
   if (trainingInstance && trainingInstance.loResources) {
-    trainingInstance.loResources.forEach(loResource => {
-      loResource.resources?.forEach(resource => {
-        if (resource?.locale != currentLocale) {
+    trainingInstance.loResources?.forEach(loResource => {
+      loResource?.resources?.forEach(resource => {
+        if (resource?.locale !== currentLocale) {
           locale.add(resource?.locale);
         }
       });
@@ -228,16 +228,19 @@ const useCanShowRating = (training: PrimeLearningObject) => {
   );
 };
 
-const filteredResource = (loResource: PrimeLearningObjectResource, locale: string) => {
-  return loResource.resources.filter(item => item.locale === locale)[0] || loResource.resources[0];
+const filteredResource = (resources: PrimeResource[], locale: string) => {
+  if (!resources || resources.length === 0) {
+    return {} as PrimeResource;
+  }
+  return resources.filter(item => item.locale === locale)[0] || resources[0];
 };
 
 const useResource = (
   loResource: PrimeLearningObjectResource,
-  locale: string = "en-US"
+  locale: string = ENGLISH_LOCALE
 ): PrimeResource => {
   return useMemo(() => {
-    return filteredResource(loResource, locale);
+    return filteredResource(loResource?.resources, locale);
   }, [loResource, locale]);
 };
 
@@ -368,8 +371,8 @@ export function setHttp(link: string): string {
 const getDuration = (learningObjectResources: PrimeLearningObjectResource[], locale: string) => {
   let duration = 0;
   learningObjectResources?.forEach(learningObjectResource => {
-    const resource = filteredResource(learningObjectResource, locale);
-    const resDuration = resource.authorDesiredDuration || resource.desiredDuration || 0;
+    const resource = filteredResource(learningObjectResource?.resources, locale);
+    const resDuration = resource?.authorDesiredDuration || resource?.desiredDuration || 0;
     duration += resDuration;
   });
   return duration;

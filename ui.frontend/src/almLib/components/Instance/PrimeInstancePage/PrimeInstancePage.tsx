@@ -25,6 +25,7 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
+  isDarkThemeApplied,
   isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
@@ -69,6 +70,7 @@ import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -99,6 +101,8 @@ const PrimeInstancePage = () => {
   }
 
   const { formatMessage } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
@@ -147,14 +151,14 @@ const PrimeInstancePage = () => {
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
       training.loFormat === VIRTUAL_CLASSROOM ||
-      (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
+      (activeInstances?.[0]?.loResources && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
       training.loFormat === BLENDED);
 
   const isCrVcCourse =
     training.loFormat === CLASSROOM ||
     training.loFormat === VIRTUAL_CLASSROOM ||
     (training.loType === COURSE &&
-      activeInstances[0] &&
+      activeInstances?.[0]?.loResources &&
       areCrVcrModulesOnly(activeInstances[0].loResources));
 
   useEffect(() => {
@@ -163,7 +167,10 @@ const PrimeInstancePage = () => {
         activeInstances.map(async instance => {
           let item: any = {};
           item.id = instance.id;
-          item.name = getPreferredLocalizedMetadata(instance.localizedMetadata, locale)?.name;
+          item.name = getPreferredLocalizedMetadata(
+            instance.localizedMetadata,
+            contentLocale
+          )?.name;
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
@@ -682,7 +689,7 @@ const PrimeInstancePage = () => {
             showCloseButton={true}
             body={
               <div
-                className={styles.noInstanceAvailable}
+                className={`${styles.noInstanceAvailable} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
                 dangerouslySetInnerHTML={{
                   __html: GetTranslationsReplaced(
                     "alm.msg.lp.no.active.instances",

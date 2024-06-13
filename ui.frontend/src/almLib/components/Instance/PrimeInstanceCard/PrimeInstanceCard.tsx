@@ -15,7 +15,7 @@ import { ProgressBar } from "@adobe/react-spectrum";
 import Calendar from "@spectrum-icons/workflow/Calendar";
 import { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
-import { COMPLETED, WAITING } from "../../../utils/constants";
+import { COMPLETED, ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import { checkIsEnrolled } from "../../../utils/overview";
 import {
@@ -26,6 +26,7 @@ import {
 import styles from "./PrimeInstanceCard.module.css";
 import { THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
 import { getFormattedPrice } from "../../../utils/price";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeInstanceCard = (props: any) => {
   const {
@@ -50,6 +51,8 @@ const PrimeInstanceCard = (props: any) => {
   } = props;
 
   const { formatMessage } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const selectHandler = () => {
     selectInstanceHandler(id);
@@ -130,9 +133,9 @@ const PrimeInstanceCard = (props: any) => {
 
   const extensionLocalizedMetadata = useMemo(() => {
     return extension
-      ? getPreferredLocalizedMetadata(extension.localizedMetadata, locale)
+      ? getPreferredLocalizedMetadata(extension.localizedMetadata, contentLocale)
       : ({} as any);
-  }, [extension, locale]);
+  }, [extension, contentLocale]);
 
   return (
     <div className={cardClass} tabIndex={-1} aria-label={name}>

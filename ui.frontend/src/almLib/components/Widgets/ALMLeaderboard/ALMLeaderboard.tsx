@@ -247,7 +247,6 @@ const ALMLeaderboard = (props: any) => {
           className={`${styles.allLevelsAchievedSvgGroup} ${styles.levelImgContainer}`}
           data-automationid="ALMAllLevelsAchievedSvgGroup"
         >
-          {/* to be provided by the design team */}
           <div>
             {BRONZE_LEVEL_SVG()}
             {SILVER_LEVEL_SVG()}
@@ -271,6 +270,7 @@ const ALMLeaderboard = (props: any) => {
           <div
             className={styles.text}
             aria-label={allLevelsAchievedStr}
+            title={allLevelsAchievedStr}
             data-automationid="ALMAllLevelsAchievedText"
           >
             {allLevelsAchievedStr}

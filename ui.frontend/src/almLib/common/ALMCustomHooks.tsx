@@ -41,7 +41,7 @@ import {
   getQueryParamsFromUrl,
   sendEvent,
   getSkuId,
-  updateURLParams,
+  setALMAttribute,
 } from "../utils/global";
 import { JsonApiParse } from "../utils/jsonAPIAdapter";
 import { canShowPriceFilter } from "../utils/price";
@@ -158,7 +158,7 @@ class ALMCustomHooks implements ICustomHooks {
     const queryParams = getQueryParamsFromUrl();
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     params["sort"] = sort;
-
+    params["stemmed"] = true;
     const snippetsFromUrl = queryParams["filter.snippetTypes"];
     requestBody["language"] = getLocalesForSearch(user);
     requestBody["matchType"] = "phrase_and_match";
@@ -332,7 +332,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (catalogAttributes?.tagName === "true") {
       promises.push(
         RestAdapter.get({
-          url: `${dataEndpoint}?filter.tagName=true`,
+          url: `${dataEndpoint}?filter.tagName=true&page[limit]=100`,
         })
       );
     } else {
@@ -427,6 +427,10 @@ class ALMCustomHooks implements ICustomHooks {
     let userSkills = getFilterNames(userSkillsPromise);
     userSkills = [...new Set(userSkills)];
 
+    //store skills to render when we clear skill search and avoid API call
+    setALMAttribute(FILTER.SKILL_NAME, skills);
+    setALMAttribute(FILTER.TAG_NAME, tags);
+
     const announcedGroups = announcedGroupsPromise
       ? JsonApiParse(announcedGroupsPromise)?.userGroupList?.map((group: PrimeUserGroup) => ({
           id: group.id,
@@ -490,6 +494,7 @@ class ALMCustomHooks implements ICustomHooks {
       skillName: {
         ...defaultFiltersState.skillName,
         list: skillsList,
+        canSearch: !isMyLearning,
       },
       tagName: {
         ...defaultFiltersState.tagName,

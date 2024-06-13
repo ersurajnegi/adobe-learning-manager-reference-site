@@ -444,7 +444,7 @@ const PrimeTrainingCardV2: React.FC<{
         } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
           skill = widget.attributes.recommendationConfig.skills[0].name;
           //if skill name present in the skills, then show else show from the skills
-          if (skillNames?.search(skill) === -1) {
+          if (skillNames?.includes(skill)) {
             skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
           }
         }

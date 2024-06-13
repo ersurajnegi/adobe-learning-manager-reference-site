@@ -182,6 +182,14 @@ governing permissions and limitations under the License.
   display: flex;
 }
 
+.lightThemeLinkColor a {
+  color: var(--prime-color-link);
+}
+
+.darkThemeLinkColor a {
+  color: var(--prime-color-link-dark);
+}
+
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);

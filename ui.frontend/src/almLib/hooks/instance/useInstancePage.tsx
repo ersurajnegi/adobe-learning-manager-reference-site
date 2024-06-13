@@ -22,13 +22,16 @@ import { useCardIcon } from "../../utils/hooks";
 import { checkIfCompletionDeadlineNotPassed } from "../../utils/instance";
 import { QueryParams } from "../../utils/restAdapter";
 import { getPreferredLocalizedMetadata } from "../../utils/translationService";
-import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
+import { ENGLISH_LOCALE, INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
   "enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance";
 
 export const useInstancePage = (trainingId: string, params: QueryParams = {}) => {
   const { locale } = useIntl();
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [currentState, setCurrentState] = useState({
     training: {} as PrimeLearningObject,
     isLoading: true,
@@ -70,8 +73,8 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
     if (!training) {
       return {} as PrimeLocalizationMetadata;
     }
-    return getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-  }, [training, locale]);
+    return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+  }, [training, contentLocale]);
 
   const activeInstances: PrimeLearningObjectInstance[] = useMemo(() => {
     const instances = training.instances;

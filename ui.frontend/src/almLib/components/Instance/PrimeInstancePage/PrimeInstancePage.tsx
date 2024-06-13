@@ -25,6 +25,7 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
+  isDarkThemeApplied,
   isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
@@ -688,7 +689,7 @@ const PrimeInstancePage = () => {
             showCloseButton={true}
             body={
               <div
-                className={styles.noInstanceAvailable}
+                className={`${styles.noInstanceAvailable} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
                 dangerouslySetInnerHTML={{
                   __html: GetTranslationsReplaced(
                     "alm.msg.lp.no.active.instances",

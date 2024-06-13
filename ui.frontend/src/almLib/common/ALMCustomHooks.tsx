@@ -158,7 +158,7 @@ class ALMCustomHooks implements ICustomHooks {
     const queryParams = getQueryParamsFromUrl();
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     params["sort"] = sort;
-
+    params["stemmed"] = true;
     const snippetsFromUrl = queryParams["filter.snippetTypes"];
     requestBody["language"] = getLocalesForSearch(user);
     requestBody["matchType"] = "phrase_and_match";

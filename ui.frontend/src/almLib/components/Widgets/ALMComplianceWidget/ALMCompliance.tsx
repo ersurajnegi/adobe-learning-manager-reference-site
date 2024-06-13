@@ -35,16 +35,10 @@ import {
 } from "../../../utils/translationService";
 import React from "react";
 import { useCompliance } from "../../../hooks/compliance";
-import {
-  EMPTY_STATE_CARD,
-  COMPLIANCE_MORE_ENROLLMENTS,
-  COMPLIANCE_ONTRACK_ICON,
-  COMPLIANCE_OVERDUE_ICON,
-  COMPLIANCE_UPCOMING_ICON,
-} from "../../../utils/inline_svg";
+import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from "../../../utils/inline_svg";
 import { getDonutDimensions, GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
 import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
-import { Divider, Item, Picker } from "@adobe/react-spectrum";
+import { Divider, Item, Picker, StatusLight } from "@adobe/react-spectrum";
 import { getALMObject } from "../../../utils/global";
 
 export const COMPLIANCE_WIDGET_NAME = "compliance-widget";
@@ -330,12 +324,15 @@ const ALMCompliance: React.FC<{
       )} : ${GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}`;
 
       const deadlineCategory = getDeadlineCategory(enrollment.completionDeadline);
-      const iconSvg =
-        deadlineCategory == OVERDUE
-          ? COMPLIANCE_OVERDUE_ICON()
-          : deadlineCategory == UPCOMING
-            ? COMPLIANCE_UPCOMING_ICON()
-            : COMPLIANCE_ONTRACK_ICON();
+      const iconSvg = (
+        <StatusLight
+          UNSAFE_className={`${styles.statusIcon} ${styles[`${deadlineCategory.toLowerCase()}StatusIcon`]}`}
+          variant="positive"
+          data-automationid={`${deadlineCategory}-status-icon`}
+        >
+          {GetTranslation(`cpw.donut.${deadlineCategory.toLowerCase()}`, true)}
+        </StatusLight>
+      );
 
       if (!imageUrl) {
         imageUrl = GetTileImageFromId(enrollment.learningObject.id);
@@ -345,7 +342,6 @@ const ALMCompliance: React.FC<{
       detailViewTemplate.push(
         <li
           className={styles.loDetail}
-          role="listitem"
           key={`enrollment-${index}`}
           data-automationid={`enrollment-${index}`}
         >
@@ -413,7 +409,7 @@ const ALMCompliance: React.FC<{
                   false
                 )}
               </span>
-              <span className={styles.deadlineIcon}>{iconSvg}</span>
+              {iconSvg}
             </span>
 
             <span

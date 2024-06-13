@@ -113,6 +113,9 @@ governing permissions and limitations under the License.
   letter-spacing: 0px;
   opacity: 1;
   font-size: var(--prime-font-size-14);
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .loType,

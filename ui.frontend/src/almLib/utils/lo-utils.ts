@@ -326,7 +326,10 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
     subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
   );
 
-  return completedCourses?.length >= training.loResourceCompletionCount;
+  // If loResourceCompletionCount is not present, it means all courses are mandatory
+  const totalMandatoryCoursesCount = training.loResourceCompletionCount || training.subLOs.length;
+
+  return completedCourses?.length >= totalMandatoryCoursesCount;
 }
 
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {

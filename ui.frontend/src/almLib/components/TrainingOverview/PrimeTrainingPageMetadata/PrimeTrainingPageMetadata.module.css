@@ -453,7 +453,7 @@ governing permissions and limitations under the License.
   padding-top: 15px;
 }
 
-.instanceUnenrollmentConfirmation {
+.instanceUnenrollmentConfirmation a {
   text-decoration: underline;
   display: inline;
 }

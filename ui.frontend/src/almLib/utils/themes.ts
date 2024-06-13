@@ -249,7 +249,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   if (background) {
     setCssVariable("--prime-background", background);
   }
-  if (fonts) {
+  if (fonts && fonts.fontFace) {
     AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);
   }
   setCssVariable("--prime-font-family", fonts ? fonts.fontName : theme.themeOverrides.fontNames);

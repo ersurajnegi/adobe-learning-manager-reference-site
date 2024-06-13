@@ -145,7 +145,7 @@ const PrimeCourseOverview: React.FC<{
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
-      moduleResources.forEach(element => {
+      moduleResources?.forEach(element => {
         moduleIds.push(element.id);
       });
       return moduleIds;

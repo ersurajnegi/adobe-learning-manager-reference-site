@@ -263,9 +263,10 @@ const PrimeModuleItem: React.FC<{
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 
-  const loResourceGrade = filteredResourceGrades?.length
-    ? filteredResourceGrades[0]
-    : ({} as PrimeLearningObjectResourceGrade);
+  const loResourceGrade =
+    filteredResourceGrades?.length > 0
+      ? filteredResourceGrades[0]
+      : ({} as PrimeLearningObjectResourceGrade);
 
   useEffect(() => {
     if (attemptsDone === undefined) {

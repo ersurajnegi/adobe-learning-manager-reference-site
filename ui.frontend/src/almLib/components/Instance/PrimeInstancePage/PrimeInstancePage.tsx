@@ -150,14 +150,14 @@ const PrimeInstancePage = () => {
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
       training.loFormat === VIRTUAL_CLASSROOM ||
-      (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
+      (activeInstances?.[0]?.loResources && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
       training.loFormat === BLENDED);
 
   const isCrVcCourse =
     training.loFormat === CLASSROOM ||
     training.loFormat === VIRTUAL_CLASSROOM ||
     (training.loType === COURSE &&
-      activeInstances[0] &&
+      activeInstances?.[0]?.loResources &&
       areCrVcrModulesOnly(activeInstances[0].loResources));
 
   useEffect(() => {

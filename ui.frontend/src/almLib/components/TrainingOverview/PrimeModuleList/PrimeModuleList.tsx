@@ -91,7 +91,7 @@ const PrimeModuleList: React.FC<{
     }
 
     const coreContentResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
-    const isFirstModuleOfCoreContent = coreContentResources[0].id === loResource.id;
+    const isFirstModuleOfCoreContent = coreContentResources[0]?.id === loResource.id;
     const loResourceType = loResource.loResourceType;
 
     if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {

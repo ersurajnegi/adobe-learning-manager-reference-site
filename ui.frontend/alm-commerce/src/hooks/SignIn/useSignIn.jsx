@@ -19,6 +19,7 @@ import {
   REQUEST_PASSWORD_RESET_EMAIL,
   SIGN_IN,
 } from "./signIn.gql";
+import { ADD_TO_CART, ENROLL, PREVIEW } from "../../utils/constants";
 
 export const useAlmSignIn = (props) => {
   let navigate = useNavigate();
@@ -57,14 +58,23 @@ export const useAlmSignIn = (props) => {
 
       let urlSearchParams = new URLSearchParams(window.location.search);
       const redirectPath = urlSearchParams.get("redirectPath");
+
       if (redirectPath) {
-        urlSearchParams.delete("redirectPath");
-        window.history.replaceState(
-          null,
-          "",
-          "?" + urlSearchParams + window.location.hash
-        );
-        window.location.href = decodeURIComponent(redirectPath);
+        const redirectPathURL = new URL(redirectPath);
+        const actionInURL = redirectPathURL.searchParams.get("action");
+        if (
+          redirectPathURL?.origin === window.location.origin &&
+          [PREVIEW, ENROLL, ADD_TO_CART].includes(actionInURL)
+        ) {
+          urlSearchParams.delete("redirectPath");
+          window.history.replaceState(
+            null,
+            "",
+            "?" + urlSearchParams + window.location.hash
+          );
+          window.location.href = decodeURIComponent(redirectPath);
+          return;
+        }
       } else if (process.env.NODE_ENV === "production") {
         getALMObject().navigateToExplorePage();
       } else {

@@ -201,6 +201,7 @@ export const useNotifications = () => {
     alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
     return;
   }, []);
+
   const fetchAnnouncements = async (id: string) => {
     const userId = await getUserId();
     if (!userId) {
@@ -216,6 +217,7 @@ export const useNotifications = () => {
     dispatch(loadAnnouncements(parsedResponse));
     setIsLoading(false);
   };
+
   const GetNotificationsForUser = async (params: QueryParams) => {
     const userId = await getUserId();
     if (!userId) {
@@ -226,6 +228,7 @@ export const useNotifications = () => {
       params: params,
     });
   };
+
   const updateNotification = async (
     userId: string,
     userNotificationId: string,
@@ -246,6 +249,22 @@ export const useNotifications = () => {
     }
   };
 
+  const getUserNotification = async (userNotificationId: string) => {
+    try {
+      const userId = await getUserId();
+      if (!userId) {
+        return;
+      }
+      const notificationResponse = await RestAdapter.get({
+        url: `${config.primeApiURL}/users/userNotifications/${userNotificationId}`,
+      });
+      const parsedNotification = JsonApiParse(notificationResponse);
+      return parsedNotification?.userNotification;
+    } catch (e) {
+      console.log("Error while fetching notification " + e);
+    }
+  };
+
   return {
     notifications,
     announcements,
@@ -259,5 +278,6 @@ export const useNotifications = () => {
     fetchAnnouncements,
     updateNotification,
     GetNotificationsForUser,
+    getUserNotification,
   };
 };

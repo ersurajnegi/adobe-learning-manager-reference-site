@@ -16,12 +16,14 @@ import { QueryParams } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
 import { ALMLoader } from "../Common/ALMLoader";
+import { useNotifications } from "../../hooks/notifications/useNotifications";
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
   trainingInstanceId: string;
   playerLaunchTimeStamp: number;
-}> = ({ trainingId, trainingInstanceId, playerLaunchTimeStamp }) => {
+  emailNotificationId?: string;
+}> = ({ trainingId, trainingInstanceId, playerLaunchTimeStamp, emailNotificationId }) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
   const [notificationIds, setNotificationIds] = useState([] as string[]);
@@ -37,6 +39,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const [isFeedbackTakingLonger, setIsFeedbackTakingLonger] = useState(false);
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
   const { fetchCurrentLo, getFilteredNotificationForFeedback } = useFeedback();
+  const { getUserNotification } = useNotifications();
   const feedbackTitle = GetTranslation("text.feedbackRequest");
   const getFeedbackEnabledSubLOs_lxpv = (
     playerLaunchTimeStamp: number,
@@ -110,6 +113,10 @@ const PrimeFeedbackWrapper: React.FC<{
       : learningObject.enrollment;
     setEnrollment(enrollment);
     setProgressPercent(enrollment.progressPercent);
+    if (emailNotificationId) {
+      await processL1FeedbackEmailNotification(learningObject);
+      return;
+    }
     if (
       learningObject.loType === LEARNING_PROGRAM &&
       enrollment.progressPercent != 100 &&
@@ -235,6 +242,22 @@ const PrimeFeedbackWrapper: React.FC<{
     });
     return allNotificationsReceived;
   };
+
+  const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
+    if (emailNotificationId) {
+      const emailNotification = await getUserNotification(emailNotificationId);
+      if (emailNotification && !emailNotification.actionTaken) {
+        SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+        loNotificationMap.current = loNotificationMap.current.set(trainingId, emailNotification);
+        notificationsReceived.current = true;
+        setOrderedFeedbackLO([learningObject]);
+        setGeneratingFeedback(false);
+        setLaunchFeedbackDialog(true);
+        return;
+      }
+    }
+  };
+
   const launchL1Feedback = () => {
     const learningObjectForFeedback = orderedFeedbackLO.shift();
     if (!learningObjectForFeedback) {

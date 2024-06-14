@@ -793,7 +793,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
-        almAlert(true, GetTranslation("enrollment.limit.reached.error"), AlertType.error);
+        almAlert(true, GetTranslation("enrollment.limit.reached.error", true), AlertType.error);
         return;
       }
 

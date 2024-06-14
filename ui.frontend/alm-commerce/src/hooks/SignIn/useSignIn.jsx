@@ -12,7 +12,12 @@ governing permissions and limitations under the License.
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getALMObject, getCommerceToken, setCartId, handlePageLoad } from "../../utils/global";
+import {
+  getALMObject,
+  getCommerceToken,
+  setCartId,
+  handlePageLoad,
+} from "../../utils/global";
 import {
   CREATE_ACCOUNT,
   CREATE_CART,
@@ -74,6 +79,8 @@ export const useAlmSignIn = (props) => {
           );
           window.location.href = decodeURIComponent(redirectPath);
           return;
+        } else {
+          console.info("Stopping Redirection");
         }
       } else if (process.env.NODE_ENV === "production") {
         getALMObject().navigateToExplorePage();

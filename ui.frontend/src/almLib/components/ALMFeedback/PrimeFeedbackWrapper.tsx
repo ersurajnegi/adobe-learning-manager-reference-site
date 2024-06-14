@@ -119,6 +119,8 @@ const PrimeFeedbackWrapper: React.FC<{
         playerLaunchTimeStamp,
         learningObject.subLOs
       );
+      notificationParams["userSelectedChannels"] =
+        `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
       await getNotificationsForLOs(feedbackEnabledSubLOs, notificationParams);
       return;
     }
@@ -133,7 +135,7 @@ const PrimeFeedbackWrapper: React.FC<{
       const subLOs = learningObject.subLOs;
       feedbackEnabledSubLos = getFeedbackEnabledSubLOs_lxpv(playerLaunchTimeStamp, subLOs);
     }
-    if (l1FeedbackInfo && l1FeedbackInfo.showAutomatically) {
+    if (l1FeedbackInfo && l1FeedbackInfo.showAutomatically && enrollment.progressPercent === 100) {
       feedbackEnabledSubLos = [learningObject, ...feedbackEnabledSubLos];
     }
     if (getWidgetConfig().emitL1FeedbackLaunchEvent) {

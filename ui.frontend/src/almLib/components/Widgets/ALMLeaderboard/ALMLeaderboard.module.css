@@ -118,12 +118,16 @@
 
 .allLevelsAchievedSvgGroup {
   display: flex;
-  align-items: flex-start;
   flex-direction: column;
-  svg {
-    height: 45px;
-    width: 45px;
-  }
+}
+
+.allLevelsAchievedSvgGroup > * {
+  align-self: flex-start;
+}
+
+.allLevelsAchievedSvgGroup svg {
+  height: 45px;
+  width: 45px;
 }
 
 .levelBadgeSvg {

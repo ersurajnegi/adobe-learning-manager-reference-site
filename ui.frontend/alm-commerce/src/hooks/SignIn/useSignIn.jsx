@@ -67,9 +67,10 @@ export const useAlmSignIn = (props) => {
       if (redirectPath) {
         const redirectPathURL = new URL(redirectPath);
         const actionInURL = redirectPathURL.searchParams.get("action");
+        const validActions = [PREVIEW, ENROLL, ADD_TO_CART];
         if (
           redirectPathURL?.origin === window.location.origin &&
-          [PREVIEW, ENROLL, ADD_TO_CART].includes(actionInURL)
+          (!actionInURL || validActions.includes(actionInURL))
         ) {
           urlSearchParams.delete("redirectPath");
           window.history.replaceState(
@@ -79,9 +80,8 @@ export const useAlmSignIn = (props) => {
           );
           window.location.href = decodeURIComponent(redirectPath);
           return;
-        } else {
-          console.info("Stopping Redirection");
         }
+        console.info("Stopping Redirection");
       } else if (process.env.NODE_ENV === "production") {
         getALMObject().navigateToExplorePage();
       } else {

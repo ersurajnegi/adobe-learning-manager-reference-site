@@ -175,6 +175,7 @@ const PrimeTrainingPage = (props: any) => {
     playerLaunchTimeStamp,
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
+    notificationId,
   } = useFeedback();
 
   const user = useUserContext() || {};
@@ -327,8 +328,10 @@ const PrimeTrainingPage = (props: any) => {
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+    document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     return () => {
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
+      document.removeEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     };
   }, []);
 
@@ -345,6 +348,15 @@ const PrimeTrainingPage = (props: any) => {
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, GetPrimeObj()._playerLaunchTimeStamp);
     } catch (e) {
       console.error("Error in handlePlayerClose", e);
+    }
+  };
+
+  const handleEmailFeedbackLaunch = (event: any) => {
+    try {
+      const notificationId = event?.detail?.notificationId;
+      handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
+    } catch (e) {
+      console.error("Error in handleEmailFeedbackLaunch", e);
     }
   };
 
@@ -938,6 +950,7 @@ const PrimeTrainingPage = (props: any) => {
             trainingId={trainingId}
             trainingInstanceId={trainingInstanceId}
             playerLaunchTimeStamp={playerLaunchTimeStamp}
+            emailNotificationId={notificationId}
           />
         )}
         <div className={styles.backgroundPage}>

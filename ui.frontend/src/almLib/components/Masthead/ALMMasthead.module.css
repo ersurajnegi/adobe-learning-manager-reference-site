@@ -59,6 +59,7 @@
   border: 1px solid var(--prime-color-white);
   background-color: var(--prime-color-link) !important;
   padding: 4px;
+  box-sizing: border-box;
 }
 
 .primeMastheadDots li b {
@@ -116,14 +117,16 @@
 
 @media screen and (min-width: 768px) and (max-width: 979px) {
   .primeMastheadMedia > div,
+  .primeSlides,
   .primeMastheadMedia img {
-    height: 216px;
+    height: 216px !important;
   }
 }
 @media screen and (max-width: 767px) {
   .primeMastheadMedia > div,
+  .primeSlides,
   .primeMastheadMedia img {
-    height: 216px;
+    height: 216px !important;
   }
   .primeMastheadNavIcons {
     display: none !important;
@@ -147,7 +150,6 @@
 .primeMastheadNavIcons {
   width: 25%;
   bottom: 0;
-  padding-bottom: 10px;
   pointer-events: none;
   z-index: 6;
 }
@@ -157,10 +159,10 @@
   height: 24px;
   background: none;
   border: none;
+  display: inline-block;
 }
 .primeMastheadIcon svg {
   display: block;
-  margin: 8px;
   fill: var(--prime-color-neutral-3);
   cursor: pointer;
   width: 20px;
@@ -217,4 +219,13 @@
 .primeLearnMore {
   width: 25%;
   margin-left: 14%;
+}
+
+/* safari only */
+@supports (-webkit-appearance: none) {
+  .primeMastheadSelectedDot {
+    padding: 0px; /* Adjust this value as needed */
+    width: 10px !important;
+    height: 10px !important;
+  }
 }

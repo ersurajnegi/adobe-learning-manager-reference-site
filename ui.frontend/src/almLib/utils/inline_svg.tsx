@@ -895,25 +895,6 @@ export function RESET_ICON_SVG() {
   </svg>`;
 }
 
-export function COMPLIANCE_OVERDUE_ICON() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="12"
-      height="12"
-      viewBox="0 0 18 18"
-      aria-label="This training is overdue"
-    >
-      <rect id="Canvas" width="18" height="18" fill="#e6625f" opacity="0" />
-      <path
-        id="Path_20"
-        data-name="Path 20"
-        d="M9,1a8,8,0,1,0,8,8A8,8,0,0,0,9,1ZM7.7,3.388a.356.356,0,0,1,.169-.338,3.123,3.123,0,0,1,1.112-.229,3.431,3.431,0,0,1,1.116.172.388.388,0,0,1,.2.343V4.562c0,1.443-.288,5.445-.342,5.973a.264.264,0,0,1-.265.262l-.028,0H8.3a.284.284,0,0,1-.289-.236c-.05-.682-.311-4.55-.311-5.945ZM9,14.425a1.287,1.287,0,0,1-1.4-1.316,1.33,1.33,0,0,1,1.308-1.352q.046,0,.092,0a1.316,1.316,0,0,1,1.4,1.229q0,.061,0,.121A1.287,1.287,0,0,1,9,14.425Z"
-        fill="#e6625f"
-      />
-    </svg>
-  );
-}
 export function MODULE_COMPLETION_STATUS_ICON() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none">
@@ -922,80 +903,6 @@ export function MODULE_COMPLETION_STATUS_ICON() {
         d="M11.492 2.65A7.5 7.5 0 0 0 3.78 5.809 7.5 7.5 0 0 0 2.5 9.971.75.75 0 1 1 1 9.965a9 9 0 0 1 5.588-8.293 9 9 0 0 1 9.381 1.592l-.059-1.126a.75.75 0 1 1 1.498-.079l.159 3.037a.75.75 0 0 1-.71.788l-3.037.159a.75.75 0 0 1-.079-1.498l1.332-.07a7.5 7.5 0 0 0-3.582-1.827zm2.216 5.143a.75.75 0 0 1 0 1.061L9.03 13.53a.75.75 0 0 1-1.078-.017L5.776 11.19a.75.75 0 0 1 1.094-1.026l1.647 1.758 4.129-4.129a.75.75 0 0 1 1.061 0zM18.25 9.25A.75.75 0 0 1 19 10a9 9 0 0 1-5.556 8.315 9 9 0 0 1-9.387-1.556l.063 1.125a.75.75 0 1 1-1.498.084l-.171-3.037a.75.75 0 0 1 .707-.791l3.037-.171a.75.75 0 0 1 .084 1.498l-1.332.075a7.5 7.5 0 0 0 7.922 1.386A7.5 7.5 0 0 0 17.5 10a.75.75 0 0 1 .75-.75z"
         fill="var(--prime-icon-color)"
       />
-    </svg>
-  );
-}
-
-export function COMPLIANCE_UPCOMING_ICON() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="12"
-      height="12"
-      viewBox="0 0 18 18"
-      aria-label="This training is upcoming within next 7 days"
-    >
-      <rect id="Canvas" width="18" height="18" fill="#fc5" opacity="0" />
-      <path
-        id="Path_5"
-        data-name="Path 5"
-        d="M8.564,1.289.2,16.256A.5.5,0,0,0,.636,17H17.364a.5.5,0,0,0,.436-.744L9.436,1.289a.5.5,0,0,0-.873,0ZM10,14.75a.25.25,0,0,1-.25.25H8.25A.25.25,0,0,1,8,14.75v-1.5A.25.25,0,0,1,8.25,13h1.5a.25.25,0,0,1,.25.25Zm0-3a.25.25,0,0,1-.25.25H8.25A.25.25,0,0,1,8,11.75v-6a.25.25,0,0,1,.25-.25h1.5a.25.25,0,0,1,.25.25Z"
-        fill="#fc5"
-      />
-    </svg>
-  );
-}
-
-export function COMPLIANCE_ONTRACK_ICON() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="12"
-      height="12"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-label="This training is on track"
-    >
-      <g id="Frame 1" clipPath="url(#clip0_6_2)">
-        <rect width="18" height="18" fill="white" />
-        <circle id="Ellipse 5" cx="9" cy="9" r="9" fill="white" />
-        <g id="Ellipse 1">
-          <mask id="path-2-inside-1_6_2" fill="white">
-            <path d="M9 -3.93402e-07C10.8146 -4.72721e-07 12.5868 0.548522 14.0842 1.5736C15.5815 2.59868 16.734 4.05244 17.3904 5.74414C18.0469 7.43584 18.1766 9.28646 17.7627 11.0532C17.3487 12.82 16.4103 14.4203 15.0707 15.6443C13.731 16.8683 12.0527 17.6587 10.2559 17.9119C8.459 18.1652 6.62758 17.8693 5.00186 17.0632C3.37614 16.2571 2.03207 14.9784 1.14597 13.3948C0.259883 11.8113 -0.126834 9.99684 0.0365591 8.18961L9 9L9 -3.93402e-07Z" />
-          </mask>
-          <path
-            d="M9 -3.93402e-07C10.8146 -4.72721e-07 12.5868 0.548522 14.0842 1.5736C15.5815 2.59868 16.734 4.05244 17.3904 5.74414C18.0469 7.43584 18.1766 9.28646 17.7627 11.0532C17.3487 12.82 16.4103 14.4203 15.0707 15.6443C13.731 16.8683 12.0527 17.6587 10.2559 17.9119C8.459 18.1652 6.62758 17.8693 5.00186 17.0632C3.37614 16.2571 2.03207 14.9784 1.14597 13.3948C0.259883 11.8113 -0.126834 9.99684 0.0365591 8.18961L9 9L9 -3.93402e-07Z"
-            stroke="url(#paint0_linear_6_2)"
-            strokeWidth="4"
-            mask="url(#path-2-inside-1_6_2)"
-          />
-        </g>
-        <circle id="Ellipse 2" cx="9" cy="9" r="7" fill="white" />
-        <circle id="Ellipse 3" cx="2" cy="5" r="1" fill="#6AB9F6" />
-        <circle id="Ellipse 4" cx="5" cy="2" r="1" fill="#6AB9F6" />
-        <path
-          id="Vector 1"
-          d="M5 9L7.5 11C7.83333 11.1667 8.1 11.4 8.5 11C8.9 10.6 11.3267 7.78706 12.3267 6.62039"
-          stroke="#1176E6"
-          strokeWidth="2"
-        />
-      </g>
-      <defs>
-        <linearGradient
-          id="paint0_linear_6_2"
-          x1="-3.93402e-07"
-          y1="9"
-          x2="18"
-          y2="9"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#1176E6" />
-          <stop offset="0.75" stopColor="#7BC6F9" />
-        </linearGradient>
-        <clipPath id="clip0_6_2">
-          <rect width="18" height="18" fill="white" />
-        </clipPath>
-      </defs>
     </svg>
   );
 }

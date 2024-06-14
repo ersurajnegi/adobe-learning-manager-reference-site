@@ -69,7 +69,7 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource = parsedResponse?.learningObject?.instances[0]?.loResources[0]?.resources[0];
+    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources[0];
     if (resource.contentType === OTHER) {
       return resource.location;
     }
@@ -326,7 +326,10 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
     subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
   );
 
-  return completedCourses?.length >= training.loResourceCompletionCount;
+  // If loResourceCompletionCount is not present, it means all courses are mandatory
+  const totalMandatoryCoursesCount = training.loResourceCompletionCount || training.subLOs.length;
+
+  return completedCourses?.length >= totalMandatoryCoursesCount;
 }
 
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
@@ -504,3 +507,11 @@ export const shouldShowOnlyExternalAuthor = (training: PrimeLearningObject) => {
   );
   return isAuthorNamesIncludeExternalAuthor && !isCourseHasExternalAuthorName;
 };
+
+export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
+  const [courseId, instanceId] = resourceId.split("_");
+  return {
+    courseId,
+    courseInstanceId: `${courseId}_${instanceId}`,
+  };
+}

@@ -96,6 +96,7 @@ import {
   DELETE_REQUEST,
   PAPI_ERROR_CODES,
   EXTERNAL_AUTHOR,
+  ENGLISH_LOCALE,
 } from "../../../utils/constants";
 import { modifyTime } from "../../../utils/dateTime";
 import {
@@ -105,6 +106,7 @@ import {
   getALMObject,
   getQueryParamsFromUrl,
   getWindowObject,
+  isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
   sendEvent,
@@ -159,11 +161,13 @@ import {
   getAllCoursesOfTraining,
   getAllJobAidsInTraining,
   getAllPreviewableModules,
+  getCourseIdAndInstanceIdFromResourceId,
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
   shouldResetAttempt,
   shouldShowContinueButton,
+  shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -255,6 +259,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   registerInterestHandler,
 }) => {
   const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -788,7 +793,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
-        almAlert(true, GetTranslation("enrollment.limit.reached.error"), AlertType.error);
+        almAlert(true, GetTranslation("enrollment.limit.reached.error", true), AlertType.error);
         return;
       }
 
@@ -1166,6 +1171,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getInstanceUnenrollmentConfirmationString = () => {
     return (
       <p
+        className={`${styles.instanceUnenrollmentConfirmation} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
         dangerouslySetInnerHTML={{
           __html: GetTranslationsReplaced(
             "alm.overview.instance.switch.unenroll.confirmation",
@@ -1289,10 +1295,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!lastPlayingLoResourceId) {
       launchPlayerForNewEnrollmentOrRevisit();
     } else {
+      // If lastPlayingCourseId or lastPlayingCourseInstanceId is not present then extract from resourceId
+      const courseAndInstanceId = getCourseIdAndInstanceIdFromResourceId(lastPlayingLoResourceId);
       launchPlayerHandler({
-        id: lastPlayingCourseId,
+        id: lastPlayingCourseId || courseAndInstanceId.courseId,
         moduleId: lastPlayingLoResourceId,
-        trainingId: lastPlayingCourseInstanceId,
+        trainingInstanceId: lastPlayingCourseInstanceId || courseAndInstanceId.courseInstanceId,
         isResetRequired: resetAttemptForFirstModule,
       });
     }
@@ -1462,21 +1470,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const externalAuthorString = useMemo(() => {
     return GetTranslation("alm.text.externalAuthor");
   }, []);
-  const checkIfAuthorNamesIncludeExternalAuthor = useMemo(
-    () => training?.authorNames?.includes(EXTERNAL_AUTHOR),
-    [training?.authorNames]
-  );
-  //If authorDetails has ExternalAuthor as name then course is not external
-  const checkIfCourseHasExternalAuthorName = useMemo(
-    () => training?.authorDetails?.some(author => author.authorName === EXTERNAL_AUTHOR),
-    [training?.authorDetails]
-  );
-  const shouldShowOnlyExternalAuthor = useMemo(
-    () => checkIfAuthorNamesIncludeExternalAuthor && !checkIfCourseHasExternalAuthorName,
-    [checkIfAuthorNamesIncludeExternalAuthor, checkIfCourseHasExternalAuthorName]
-  );
+
   const renderAuthorDetails = () => {
-    if (shouldShowOnlyExternalAuthor) {
+    if (shouldShowOnlyExternalAuthor(training)) {
       return externalAuthorDetails;
     }
     return (
@@ -1599,10 +1595,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
     : false;
-
+  const showUnenrollForPendingApproval = isCertification
+    ? isPendingApproval && training?.unenrollmentAllowed
+    : isPendingApproval;
   const canUnenroll =
     (enrollment && training.unenrollmentAllowed && !(enrollment?.state === COMPLETED)) ||
-    (isPendingApproval && training.unenrollmentAllowed);
+    showUnenrollForPendingApproval;
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;
   const showUnenrollmentDeadlineData =
@@ -2060,8 +2058,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!overviewExtension) {
       return {} as any;
     }
-    return getPreferredLocalizedMetadata(overviewExtension.localizedMetadata, locale);
-  }, [overviewExtension, locale]);
+    return getPreferredLocalizedMetadata(overviewExtension.localizedMetadata, contentLocale);
+  }, [overviewExtension, contentLocale]);
 
   const handleExtensionClick = (extension: PrimeExtension) => {
     extension && isExtensionAllowed(extension) && setActiveExtension(extension);
@@ -2138,7 +2136,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     //Adding true/false because it was rendering the number on UI
     return showMandatoryModulesCount || showCoreContent ? true : false;
   }, [mandatoryModulesCount, coreContentCompleted]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist;
+  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
@@ -2493,6 +2491,24 @@ const PrimeTrainingPageMetaData: React.FC<{
       )
     );
   };
+  const avgRating = useMemo(() => {
+    return primaryEnrollment?.rating || training?.rating?.averageRating;
+  }, [primaryEnrollment?.rating, training?.rating?.averageRating]);
+  const showRatingDialog = () => {
+    return (
+      <div className={`${styles.submitRatingBox} ${styles.borderContainer}`}>
+        <StarRatingSubmitDialog
+          key={avgRating}
+          ratingGiven={avgRating}
+          updateRating={updateRating}
+          training={training}
+          trainingInstance={trainingInstance}
+          loType={loType}
+        />
+      </div>
+    );
+  };
+  const displayratingDialog = showRatingDialog();
   const showLOResources = () => {
     return (
       showResource && (
@@ -2846,17 +2862,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
-      {useCanShowRating(training) && isEnrolled && (
-        <div className={`${styles.submitRatingBox} ${styles.borderContainer}`}>
-          <StarRatingSubmitDialog
-            ratingGiven={primaryEnrollment.rating ? primaryEnrollment.rating : 0}
-            updateRating={updateRating}
-            training={training}
-            trainingInstance={trainingInstance}
-            loType={loType}
-          />
-        </div>
-      )}
+      {useCanShowRating(training) && isEnrolled && displayratingDialog}
       {showMetaDataContainer && (
         <section className={` ${styles.borderContainer} ${styles.container}`}>
           {/* purchase details for LO container*/}

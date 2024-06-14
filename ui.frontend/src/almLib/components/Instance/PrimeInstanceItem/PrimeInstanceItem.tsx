@@ -18,9 +18,8 @@ import Money from "@spectrum-icons/workflow/Money";
 import User from "@spectrum-icons/workflow/User";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
-import { COMPLETED, WAITING } from "../../../utils/constants";
+import { COMPLETED, ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
 import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMConfig } from "../../../utils/global";
 import { checkIsEnrolled } from "../../../utils/overview";
 import { getFormattedPrice } from "../../../utils/price";
 import {
@@ -30,6 +29,7 @@ import {
 } from "../../../utils/translationService";
 import styles from "./PrimeInstanceItem.module.css";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const PrimeInstanceItem = (props: any) => {
   const {
@@ -59,6 +59,9 @@ const PrimeInstanceItem = (props: any) => {
   } = props;
   const { formatMessage } = useIntl();
 
+  const user = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+
   const selectHandler = () => {
     selectInstanceHandler(id);
   };
@@ -84,8 +87,8 @@ const PrimeInstanceItem = (props: any) => {
     if (!extension) {
       return {} as any;
     }
-    return getPreferredLocalizedMetadata(extension.localizedMetadata, locale);
-  }, [extension, locale]);
+    return getPreferredLocalizedMetadata(extension.localizedMetadata, contentLocale);
+  }, [extension, contentLocale]);
 
   const seatsAvailableText = seatLimit ? (
     <>

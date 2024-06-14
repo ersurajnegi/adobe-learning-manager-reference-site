@@ -25,6 +25,7 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
+  isDarkThemeApplied,
   isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
@@ -150,14 +151,14 @@ const PrimeInstancePage = () => {
     training.loType === COURSE &&
     (training.loFormat === CLASSROOM ||
       training.loFormat === VIRTUAL_CLASSROOM ||
-      (activeInstances[0] && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
+      (activeInstances?.[0]?.loResources && areCrVcrModulesOnly(activeInstances[0].loResources)) ||
       training.loFormat === BLENDED);
 
   const isCrVcCourse =
     training.loFormat === CLASSROOM ||
     training.loFormat === VIRTUAL_CLASSROOM ||
     (training.loType === COURSE &&
-      activeInstances[0] &&
+      activeInstances?.[0]?.loResources &&
       areCrVcrModulesOnly(activeInstances[0].loResources));
 
   useEffect(() => {
@@ -688,7 +689,7 @@ const PrimeInstancePage = () => {
             showCloseButton={true}
             body={
               <div
-                className={styles.noInstanceAvailable}
+                className={`${styles.noInstanceAvailable} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
                 dangerouslySetInnerHTML={{
                   __html: GetTranslationsReplaced(
                     "alm.msg.lp.no.active.instances",

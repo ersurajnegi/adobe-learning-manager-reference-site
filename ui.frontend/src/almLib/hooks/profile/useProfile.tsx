@@ -25,6 +25,8 @@ import {
 import { RestAdapter } from "../../utils/restAdapter";
 import { GetTranslation } from "../../utils/translationService";
 import { getUploadInfo, uploadFile } from "../../utils/uploadUtils";
+import { PrimeDispatchEvent } from "../../utils/widgets/base/EventHandlingBase";
+import { PrimeEvent } from "../../utils/widgets/common";
 
 interface ProfileAttributes {
   user: PrimeUser;
@@ -137,7 +139,7 @@ export const useProfile = () => {
         },
       };
       await updateUserProfile(user.id, patchData);
-      await updateALMUser();
+      PrimeDispatchEvent(document, PrimeEvent.ALM_USER_PROFILE_UPDATED);
     },
     [profileAttributes]
   );

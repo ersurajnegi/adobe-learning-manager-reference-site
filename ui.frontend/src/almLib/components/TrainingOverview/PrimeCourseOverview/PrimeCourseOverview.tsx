@@ -145,7 +145,7 @@ const PrimeCourseOverview: React.FC<{
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
-      moduleResources.forEach(element => {
+      moduleResources?.forEach(element => {
         moduleIds.push(element.id);
       });
       return moduleIds;
@@ -158,7 +158,10 @@ const PrimeCourseOverview: React.FC<{
         accumulator: INotesByNamesAndId,
         note: PrimeNote
       ) {
-        const metaData = getPreferredLocalizedMetadata(note?.loResource?.localizedMetadata, locale);
+        const metaData = getPreferredLocalizedMetadata(
+          note?.loResource?.localizedMetadata,
+          contentLocale
+        );
         const moduleId = note?.loResource?.id;
         if (!accumulator[moduleId]) {
           accumulator[moduleId] = {

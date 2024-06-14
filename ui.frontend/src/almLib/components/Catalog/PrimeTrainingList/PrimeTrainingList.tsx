@@ -309,7 +309,7 @@ const PrimeTrainingList: React.FC<{
   const showDownloadButtonForJobAid = useMemo(() => {
     const isJobAid = type === JOBAID;
     if (isJobAid) {
-      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
+      const trainingJobAidResource = training.instances[0]?.loResources?.[0]?.resources?.[0];
       if (trainingJobAidResource) {
         const downloadUrl = trainingJobAidResource.downloadUrl;
         const jobAidContentType = trainingJobAidResource.contentType;

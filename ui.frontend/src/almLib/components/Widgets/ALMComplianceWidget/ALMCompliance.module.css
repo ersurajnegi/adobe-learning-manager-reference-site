@@ -307,9 +307,31 @@ governing permissions and limitations under the License.
   padding-right: 5px;
 }
 
-.deadlineIcon {
-  align-items: center;
-  display: flex;
+.statusIcon {
+  font-size: var(--prime-font-size-12) !important;
+  padding: 0px !important;
+  min-block-size: fit-content !important;
+  color: var(--prime-color-neutral-1) !important;
+  align-items: center !important;
+  line-height: 16px !important;
+}
+
+.statusIcon::before {
+  margin: 0px 4px 0px 3px !important;
+  border: 0.25px solid #909090 !important;
+  box-sizing: border-box !important;
+}
+
+.overdueStatusIcon::before {
+  background-color: #f75c46 !important;
+}
+
+.upcomingStatusIcon::before {
+  background-color: #ffa037 !important;
+}
+
+.ontrackStatusIcon::before {
+  background-color: #f8d904 !important;
 }
 
 .loContainer {

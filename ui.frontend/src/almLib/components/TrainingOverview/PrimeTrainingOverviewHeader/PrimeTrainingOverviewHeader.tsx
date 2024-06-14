@@ -216,9 +216,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }
 
   const getCourseFormat = () => {
-    const loModules = trainingInstance?.loResources;
+    if (!trainingInstance?.loResources?.length) {
+      return "";
+    }
+    const loModules = trainingInstance.loResources;
     const firstModuleType = loModules[0]?.resourceType;
-    for (const module of trainingInstance?.loResources) {
+    for (const module of trainingInstance.loResources) {
       if (module.resourceType !== firstModuleType) {
         return GetTranslation("alm.catalog.card.blended", true);
       }
@@ -563,7 +566,11 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           </div>
           <div className={styles.right}>
             {(avgRatingDisplay || enrollmentDisplay) && (
-              <div className={styles.ratingAndEnrollment} aria-label={ratingAndEnrollmentLabel}>
+              <div
+                className={styles.ratingAndEnrollment}
+                aria-label={ratingAndEnrollmentLabel}
+                title={ratingAndEnrollmentLabel}
+              >
                 <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
                   {showRating && avgRating !== 0 && (
                     <div data-automationid="avgRating">{avgRatingDisplay}</div>

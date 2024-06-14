@@ -453,6 +453,19 @@ governing permissions and limitations under the License.
   padding-top: 15px;
 }
 
+.instanceUnenrollmentConfirmation a {
+  text-decoration: underline;
+  display: inline;
+}
+
+.lightThemeLinkColor a {
+  color: var(--prime-color-link);
+}
+
+.darkThemeLinkColor a {
+  color: var(--prime-color-link-dark);
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

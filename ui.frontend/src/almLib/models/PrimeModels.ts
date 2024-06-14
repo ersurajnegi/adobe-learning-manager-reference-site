@@ -72,7 +72,7 @@ export interface CssInjection {
   homePageBackgroundImage: string;
   homePageBackgroundColor: string;
   fonts: FontInjection;
-  cursor: string;
+  cursorImage: string;
   loaderImage: string;
 }
 

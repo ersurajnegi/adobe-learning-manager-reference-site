@@ -100,7 +100,11 @@ import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
 import { useAccount } from "../../../hooks";
-import { displayPendingRequirements, extractTrainingIdNum } from "../../../utils/lo-utils";
+import {
+  displayPendingRequirements,
+  extractTrainingIdNum,
+  shouldResetAttempt,
+} from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 interface ActionMap {
@@ -263,9 +267,10 @@ const PrimeModuleItem: React.FC<{
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 
-  const loResourceGrade = filteredResourceGrades?.length
-    ? filteredResourceGrades[0]
-    : ({} as PrimeLearningObjectResourceGrade);
+  const loResourceGrade =
+    filteredResourceGrades?.length > 0
+      ? filteredResourceGrades[0]
+      : ({} as PrimeLearningObjectResourceGrade);
 
   useEffect(() => {
     if (attemptsDone === undefined) {
@@ -436,7 +441,7 @@ const PrimeModuleItem: React.FC<{
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       const isResetReattemptRequired = reattemptButtonClicked
         ? isResetRequired
-        : !loResource.learnerAttemptInfo && !infiniteAttempts;
+        : shouldResetAttempt(training, loResource, enrollment);
 
       updatePlayerState();
 
@@ -809,21 +814,13 @@ const PrimeModuleItem: React.FC<{
       !learnerAttemptInfo.currentAttemptStartTime &&
       !learnerAttemptInfo.currentAttemptEndTime
     ) {
+      isResetRequired = false;
       return 1;
     }
     return 0;
   }
 
   const attemptsLeft = calculateAttemptsLeft();
-
-  // Reset Modules
-  if (
-    attemptsLeft < 0 &&
-    !learnerAttemptInfo?.currentAttemptStartTime &&
-    !learnerAttemptInfo?.currentAttemptEndTime
-  ) {
-    isResetRequired = false;
-  }
 
   const moduleStopOnSuccessfulComplete = () => {
     if (stopAttemptOnCompletion && loResourceGrade?.hasPassed) {
@@ -939,7 +936,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 

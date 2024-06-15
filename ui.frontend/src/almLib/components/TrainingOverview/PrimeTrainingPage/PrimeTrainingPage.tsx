@@ -36,7 +36,6 @@ import {
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
   HUNDERED_PERCENT,
-  ALM_LISTENERS_LOADED,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -331,7 +330,7 @@ const PrimeTrainingPage = (props: any) => {
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
-    sendEvent(ALM_LISTENERS_LOADED);
+    sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     return () => {
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
       document.removeEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);

@@ -51,7 +51,7 @@ const PrimeSelectedFiltersList = (props: any) => {
             let selectedFilterFromState = { ...filterStateFromStore };
 
             Object.entries(selectedFilterFromState).forEach(([key, value]) => {
-              if (value) {
+              if (value && key) {
                 selectedFilters.push({
                   labelToShow: key,
                   label: key,
@@ -63,12 +63,14 @@ const PrimeSelectedFiltersList = (props: any) => {
           } else if (filtersArr?.length) {
             for (let filter of filtersArr) {
               const labelObj = getFilterLabel(filter, filterType);
-              selectedFilters.push({
-                checked: true,
-                filterType: qp,
-                labelToShow: filterType.isListDynamic ? labelObj.label : labelObj.labelToShow,
-                label: labelObj.label,
-              });
+              if (labelObj.label || labelObj.labelToShow) {
+                selectedFilters.push({
+                  checked: true,
+                  filterType: qp,
+                  labelToShow: filterType.isListDynamic ? labelObj.label : labelObj.labelToShow,
+                  label: labelObj.label,
+                });
+              }
             }
           }
         }

@@ -175,7 +175,7 @@ const getEnrollment = (
   training: PrimeLearningObject,
   trainingInstance: PrimeLearningObjectInstance
 ) => {
-  return training.loType === COURSE && trainingInstance
+  return training.loType === COURSE && trainingInstance && trainingInstance.enrollment
     ? trainingInstance.enrollment
     : training.enrollment;
 };

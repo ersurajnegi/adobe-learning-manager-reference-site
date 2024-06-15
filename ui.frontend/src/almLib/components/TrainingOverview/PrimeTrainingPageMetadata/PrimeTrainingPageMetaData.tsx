@@ -1297,10 +1297,13 @@ const PrimeTrainingPageMetaData: React.FC<{
     } else {
       // If lastPlayingCourseId or lastPlayingCourseInstanceId is not present then extract from resourceId
       const courseAndInstanceId = getCourseIdAndInstanceIdFromResourceId(lastPlayingLoResourceId);
+      const instanceIdToLaunch = trainingInstance?.id.includes(courseAndInstanceId.courseId)
+        ? trainingInstance?.id
+        : courseAndInstanceId.courseInstanceId;
       launchPlayerHandler({
         id: lastPlayingCourseId || courseAndInstanceId.courseId,
         moduleId: lastPlayingLoResourceId,
-        trainingInstanceId: lastPlayingCourseInstanceId || courseAndInstanceId.courseInstanceId,
+        trainingInstanceId: lastPlayingCourseInstanceId || instanceIdToLaunch,
         isResetRequired: resetAttemptForFirstModule,
       });
     }

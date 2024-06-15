@@ -172,6 +172,24 @@ function getFormattedQp(key: string, value: string) {
   return `${key}=${value}&`;
 }
 
+function encodeSearchParam(params: string) {
+  // Search Param can contain reserved symbols like "+"
+  // which are not encoded by encodeURI
+  // hence need to decode it and reencode using encodeURIComponent
+  let paramsArr = params.split("&");
+  for (let i = 0; i < paramsArr.length; i++) {
+    let [key, value] = paramsArr[i].split("=");
+    if (isSearchParam(key)) {
+      paramsArr[i] = `${key}=${encodeURIComponent(decodeURIComponent(value))}`;
+      return paramsArr.join("&");
+    }
+  }
+}
+
+function isSearchParam(param: string) {
+  return param === LEARNER_SEARCH_PARAM;
+}
+
 export function convertToLearnerDesktopParams() {
   const url = new URL(window.location.href);
   const paramsList = url.search.substring(1).split("&");
@@ -198,7 +216,11 @@ export function convertToLearnerDesktopParams() {
           LEARNER_DESKTOP_SORT_PARAMS_MAP[dataMap[key]]
         );
       } else {
-        for (const value of dataMap[key]) {
+        for (let value of dataMap[key]) {
+          if (key === REACT_SEARCH_PARAM) {
+            const searchValue = formatSearchString(url.searchParams.get(REACT_SEARCH_PARAM) || "");
+            value = decodeURIComponent(searchValue);
+          }
           paramValue.push('"' + value.toString() + '"');
         }
         learnerDesktopQueryParams += getFormattedQp(
@@ -221,7 +243,11 @@ export function convertToLearnerDesktopParams() {
       }
     }
   }
-  return encodeURI(learnerDesktopQueryParams.slice(0, -1));
+  let encodedParams = encodeURI(learnerDesktopQueryParams.slice(0, -1));
+  if (containsSubstr(encodedParams, LEARNER_SEARCH_PARAM)) {
+    return encodeSearchParam(encodedParams);
+  }
+  return encodedParams;
 }
 export function convertJsonToUri(obj: any) {
   let str = "";
@@ -238,17 +264,13 @@ export function convertToReactParams(params: any) {
       // Dynamic Param
       // Needs formatting
       const sortOption = params[key] || getALMConfig().defaultCatalogSort;
-      dataMap[REACT_PARAMS_MAP[key]] = new URLSearchParams(
-        `param=${
-          key === LEARNER_SEARCH_PARAM
-            ? formatSearchString(params[key])
-            : formatString(
-                key === SELECTED_SORT_OPTION
-                  ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption]
-                  : params[key]
-              )
-        }`
-      ).get("param");
+      dataMap[REACT_PARAMS_MAP[key]] = isSearchParam(key)
+        ? formatSearchString(params[key])
+        : new URLSearchParams(
+            `param=${formatString(
+              key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
+            )}`
+          ).get("param");
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       //Already converted, retain the param
       //Needs formatting

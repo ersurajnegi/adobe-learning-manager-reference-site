@@ -21,7 +21,13 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from "../models/PrimeModels";
-import { COURSE, ENGLISH_LOCALE, LEARNING_PROGRAM, TRAINING_INSTANCE_ID_STR } from "./constants";
+import {
+  COURSE,
+  ELEARNING,
+  ENGLISH_LOCALE,
+  LEARNING_PROGRAM,
+  TRAINING_INSTANCE_ID_STR,
+} from "./constants";
 import { getALMConfig, getALMObject } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { GetTileColor, GetTileImageFromId } from "./themes";
@@ -162,11 +168,13 @@ const getLocale = (
 ) => {
   if (trainingInstance && trainingInstance.loResources) {
     trainingInstance.loResources?.forEach(loResource => {
-      loResource?.resources?.forEach(resource => {
-        if (resource?.locale !== currentLocale) {
-          locale.add(resource?.locale);
-        }
-      });
+      //Get locale for only self paced resources
+      loResource?.resourceType === ELEARNING &&
+        loResource?.resources?.forEach(resource => {
+          if (resource?.locale !== currentLocale) {
+            locale.add(resource?.locale);
+          }
+        });
     });
   }
 };

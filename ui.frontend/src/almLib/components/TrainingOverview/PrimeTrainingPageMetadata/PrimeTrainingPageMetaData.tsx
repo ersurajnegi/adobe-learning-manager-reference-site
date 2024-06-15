@@ -1766,7 +1766,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let completionCount = 0;
     if (isCourse) {
       enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.progressPercent === 100 && item.loResource.loResourceType === CONTENT) {
+        if (item.completed && item.loResource.loResourceType === CONTENT) {
           completionCount += 1;
         }
       });

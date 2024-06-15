@@ -571,6 +571,7 @@ export interface PrimeLearningObjectResourceGrade {
   id: string;
   _transient: any;
   dateCompleted: string;
+  completed: boolean;
   dateStarted: string;
   dateSuccess: string;
   duration: number;

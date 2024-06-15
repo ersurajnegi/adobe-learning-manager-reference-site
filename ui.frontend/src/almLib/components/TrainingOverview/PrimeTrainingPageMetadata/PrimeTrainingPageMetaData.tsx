@@ -456,7 +456,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       } else if (
         (enrollment.state === STARTED ||
           shouldShowContinueButton(isEnrolled, isCourse, training, isFlexLPOrContainsFlexLP)) &&
-        trainingProgressPercent != 100
+        trainingProgressPercent != 100 &&
+        enrollment.state !== COMPLETED
       ) {
         return CONTINUE;
       } else if (trainingProgressPercent === 0) {

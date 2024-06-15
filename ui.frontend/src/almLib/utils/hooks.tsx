@@ -167,12 +167,13 @@ const getLocale = (
   currentLocale: string
 ) => {
   if (trainingInstance && trainingInstance.loResources) {
-    trainingInstance.loResources?.forEach(loResource => {
+    trainingInstance.loResources.forEach(loResource => {
       //Get locale for only self paced resources
       loResource?.resourceType === ELEARNING &&
-        loResource?.resources?.forEach(resource => {
-          if (resource?.locale !== currentLocale) {
-            locale.add(resource?.locale);
+        loResource.resources?.forEach(resource => {
+          const resourceLocale = resource?.locale;
+          if (resourceLocale !== currentLocale) {
+            locale.add(resourceLocale);
           }
         });
     });

@@ -379,10 +379,8 @@ const CalendarWidget = (props: any) => {
     if (lastFocusedElement) {
       lastFocusedElement.setAttribute("tabindex", "-1");
     }
-    setSessionsForTheCurrentMonth({});
-    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(year, month);
-
-    setSessionsForTheCurrentMonth(sessionsForTheCurrentMonthLoc);
+    const currentMonthSessions: any = getCPrimeCalendarDataForMonth(year, month);
+    setSessionsForTheCurrentMonth(currentMonthSessions);
 
     const givenDate = new Date(year, month);
     const todaysDate = new Date();
@@ -426,12 +424,12 @@ const CalendarWidget = (props: any) => {
             month: "short",
             year: "numeric",
           });
-          const ariaLabel = sessionsForTheCurrentMonthLoc[day]
+          const ariaLabel = currentMonthSessions[day]
             ? GetTranslationReplaced("text.calendar.session.planned", dateText)
             : dateText;
           const calendarDayClass = `${styles.day} ${
             isDayCurrentDate ? styles.today : ""
-          }${sessionsForTheCurrentMonthLoc[day] ? styles.hasSession : ""}`;
+          } ${currentMonthSessions[day] ? styles.hasSession : ""}`;
           if (noOfCards === 2) {
             rowsTemplate.push(
               <>
@@ -441,7 +439,7 @@ const CalendarWidget = (props: any) => {
                     data-automationid={`primelxp-calendar-date-${formattedDate}`}
                     className={styles.dayButton}
                     tabIndex={
-                      sessionsForTheCurrentMonthLoc[day]
+                      currentMonthSessions[day]
                         ? 0
                         : setTodayInCalendar
                           ? isDayCurrentDate
@@ -452,7 +450,7 @@ const CalendarWidget = (props: any) => {
                             : -1
                     }
                     aria-current={isDayCurrentDate ? "date" : "false"}
-                    onClick={e => showDetailView(e)}
+                    onClick={e => showDetailView(e, currentMonthSessions)}
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
@@ -481,7 +479,7 @@ const CalendarWidget = (props: any) => {
                   aria-label={ariaLabel}
                   aria-pressed="false"
                   tabIndex={
-                    sessionsForTheCurrentMonthLoc[day]
+                    currentMonthSessions[day]
                       ? 0
                       : setTodayInCalendar
                         ? isDayCurrentDate
@@ -521,10 +519,7 @@ const CalendarWidget = (props: any) => {
     setSelectedCities(updatedCities);
   };
 
-  async function showDetailView(event: any) {
-    // event!.preventDefault();
-    // event!.stopPropagation();
-
+  async function showDetailView(event: any, sessionsForTheCurrentMonth: any) {
     removeSelectedClass();
 
     const currentTarget = event.currentTarget;
@@ -776,7 +771,7 @@ const CalendarWidget = (props: any) => {
   }
   useEffect(() => {
     if (calendarViewEvent) {
-      showDetailView(calendarViewEvent);
+      showDetailView(calendarViewEvent, sessionsForTheCurrentMonth);
     }
   }, [calendarViewEvent]);
   async function generateNextMonth(focusDates = false): Promise<void> {
@@ -827,13 +822,13 @@ const CalendarWidget = (props: any) => {
   }, [allCalenderSession?.length]);
 
   useEffect(() => {
-    const sessionsForTheCurrentMonthLoc: any = getCPrimeCalendarDataForMonth(year, month);
+    const currentMonthSessions: any = getCPrimeCalendarDataForMonth(year, month);
     if (singleCalendarView) {
       generateMonthFor(year, month);
     }
     const todaysDate = new Date().getDate();
     generateDetailView(
-      sessionsForTheCurrentMonth[todaysDate] ? sessionsForTheCurrentMonth[todaysDate] : [],
+      currentMonthSessions[todaysDate] ? currentMonthSessions[todaysDate] : [],
       todaysDate
     );
   }, [cpCalendarData]);

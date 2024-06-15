@@ -44,6 +44,7 @@ import {
   getPathParams,
   getQueryParamsFromUrl,
   getTokenForNativeExtensions,
+  sendEvent,
 } from "../../../utils/global";
 import {
   getCoursesInsideFlexLP,
@@ -329,6 +330,7 @@ const PrimeTrainingPage = (props: any) => {
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
+    sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     return () => {
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
       document.removeEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);

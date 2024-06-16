@@ -712,7 +712,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const unEnrollmentClickHandler = async () => {
     try {
       const response = await unEnrollmentHandler({
-        enrollmentId: enrollment.id,
+        enrollmentId: enrollment?.id || training?.enrollment?.id,
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
       showUnenrollmentSuccessMessage();

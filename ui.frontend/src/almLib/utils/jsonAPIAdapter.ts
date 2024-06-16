@@ -110,6 +110,23 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
         jsonApiResponse.included &&
         jsonApiResponse.included.filter((item: { type: any }) => item.type === "learningObject");
     }
+
+    if (data["type"] === "learningObject" && data.relationships?.enrollment) {
+      const instanceId = data.relationships.enrollment.data.id;
+      const instance = jsonApiResponse.included?.find((item: any) => item.id === instanceId)
+        ?.relationships?.loInstance;
+
+      const instancesData = data.relationships?.instances?.data;
+
+      if (instance && instancesData) {
+        const instanceExistsInData = instancesData.some(
+          (item: any) => item.id === instance.data.id
+        );
+
+        !instanceExistsInData && instancesData.push(instance.data);
+      }
+    }
+
     dataType = data["type"];
     storeToUse.put(data);
     result = ObjectWrapper.GetWrapper(data["type"], data["id"], storeToUse);

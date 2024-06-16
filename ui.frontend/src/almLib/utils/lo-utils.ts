@@ -27,13 +27,17 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from "./constants";
-import { getALMConfig } from "./global";
+import { getALMConfig, getALMObject } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
 import { arePrerequisitesEnforcedAndCompleted } from "./overview";
 import { GetFormattedDate } from "./dateTime";
-import { filterLoReourcesBasedOnResourceType, isValidSubLoForFlexLpToLaunch } from "./hooks";
+import {
+  filterLoReourcesBasedOnResourceType,
+  getTrainingUrl,
+  isValidSubLoForFlexLpToLaunch,
+} from "./hooks";
 
 export const enrollTraining = async (
   loId: string,
@@ -514,4 +518,11 @@ export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
     courseId,
     courseInstanceId: `${courseId}_${instanceId}`,
   };
+}
+
+export function getTrainingLink(trainingId: string, accountId: string) {
+  return (
+    (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(accountId, trainingId)) ||
+    getTrainingUrl(window.location.href)
+  );
 }

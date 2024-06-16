@@ -62,6 +62,7 @@ import { GetFormattedDate } from "../../../utils/dateTime";
 import {
   getCertificationProofPendingMessage,
   getCertificationStatusMessage,
+  getTrainingLink,
 } from "../../../utils/lo-utils";
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
@@ -279,9 +280,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   }, []);
 
   function copyURL() {
-    const url =
-      (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(account.id, training.id)) ||
-      getTrainingUrl(window.location.href);
+    const url = getTrainingLink(training.id, account.id);
     navigator.clipboard.writeText(url);
     setShowCopiedUrlMsg(true);
     setShowShareMenu(false);
@@ -292,7 +291,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   function sendEmail() {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
-    let shareUrlLink = getTrainingUrl(window.location.href);
+    const shareUrlLink = getTrainingLink(training.id, account.id);
 
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
     const subject = title;

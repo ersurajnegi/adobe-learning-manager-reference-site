@@ -607,7 +607,8 @@ export const useTrainingPage = (
           headers: headers,
         });
         const params: QueryParams = {};
-        params["include"] = "instances.loResources.resources";
+        params["include"] =
+          "instances.loResources.resources,enrollment.loInstance.loResources.resources";
 
         let response = await RestAdapter.ajax({
           url: `${baseApiUrl}/learningObjects/${loId}`,

@@ -174,7 +174,7 @@ governing permissions and limitations under the License.
   max-width: 85%;
 }
 .breadcrumbMobile {
-  background: var(--prime-color-sidebarColor);
+  background: var(--prime-color-neutral-1);
   position: absolute;
   width: 100%;
   left: 0;
@@ -297,7 +297,7 @@ governing permissions and limitations under the License.
 
 .breadcrumbParent {
   display: flex;
-  padding-top: 25px;
+  padding: 12px 0;
   max-width: var(--prime-container-max-width-desktop);
   width: 950px;
   justify-content: flex-start;

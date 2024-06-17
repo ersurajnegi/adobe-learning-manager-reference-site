@@ -2022,7 +2022,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     isModuleCrOrVc: boolean
   ) {
     const crOrVcTime =
-      coreContentModules && new Date(coreContentModules[0].resources[0].dateStart).getTime();
+      coreContentModules?.length &&
+      new Date(coreContentModules[0]?.resources[0]?.dateStart).getTime();
     if (!crOrVcTime && isModuleCrOrVc) {
       return true;
     }

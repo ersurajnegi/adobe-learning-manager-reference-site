@@ -2216,46 +2216,65 @@ const PrimeTrainingPageMetaData: React.FC<{
       })
     );
   };
-  const showInstanceConfiguration = () => {
-    return (
-      (hasMultipleInstances || isAutoInstanceEnrolled) &&
-      isCourse && (
-        <div className={styles.paddingSeperator}>
-          <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}> {INSTANCES_ICON()}</div>
-            <div
-              className={styles.headerText}
-              data-automationid={GetTranslation("alm.instance.details")}
-            >
-              {GetTranslation(`alm.instance.details`, true)}
-            </div>
-          </div>
-          <div className={styles.bodyText} data-automationid="instance-name">
-            {isAutoInstanceEnrolled ? (
-              GetTranslation(`alm.text.autoInstance`, true)
-            ) : (
-              <>
-                {trainingInstance.localizedMetadata[0].name}
-                <a
-                  className={styles.allInstances}
-                  onClick={e => {
-                    e.preventDefault();
-                    viewAllInstanceHandler();
-                  }}
-                  href="#"
-                  tabIndex={0}
-                  aria-label={GetTranslation(`alm.instances`, true)}
-                >
-                  {GetTranslation(`alm.instances`, true)}
-                </a>
-              </>
-            )}
-          </div>
-          {!isPrimaryEnrollmentWaitlisted && showInstanceContainerDetail()}
+
+  const getInstanceDetailsHeader = useCallback(
+    () => (
+      <div className={styles.headerContainer}>
+        <div className={styles.metadataIcons}>{INSTANCES_ICON()}</div>
+        <div
+          className={styles.headerText}
+          data-automationid={GetTranslation("alm.instance.details")}
+        >
+          {GetTranslation(`alm.instance.details`, true)}
         </div>
-      )
-    );
-  };
+      </div>
+    ),
+    []
+  );
+
+  const getAutoInstanceDetails = useCallback(
+    () =>
+      isAutoInstanceEnrolled && training?.instances.length > 2 ? (
+        <div className={styles.paddingSeperator}>
+          {getInstanceDetailsHeader()}
+          <div className={styles.bodyText} data-automationid="instance-name">
+            {GetTranslation(`alm.text.autoInstance`, true)}
+          </div>
+        </div>
+      ) : null,
+    [isAutoInstanceEnrolled, training?.instances.length, getInstanceDetailsHeader]
+  );
+  const showInstanceConfiguration = () =>
+    isAutoInstanceEnrolled
+      ? getAutoInstanceDetails()
+      : hasMultipleInstances &&
+        isCourse && (
+          <div className={styles.paddingSeperator}>
+            {getInstanceDetailsHeader()}
+            <div className={styles.bodyText} data-automationid="instance-name">
+              {isAutoInstanceEnrolled ? (
+                GetTranslation(`alm.text.autoInstance`, true)
+              ) : (
+                <>
+                  {trainingInstance.localizedMetadata[0].name}
+                  <a
+                    className={styles.allInstances}
+                    onClick={e => {
+                      e.preventDefault();
+                      viewAllInstanceHandler();
+                    }}
+                    href="#"
+                    tabIndex={0}
+                    aria-label={GetTranslation(`alm.instances`, true)}
+                  >
+                    {GetTranslation(`alm.instances`, true)}
+                  </a>
+                </>
+              )}
+            </div>
+            {!isPrimaryEnrollmentWaitlisted && showInstanceContainerDetail()}
+          </div>
+        );
 
   const showBadgeContainer = () => {
     return (

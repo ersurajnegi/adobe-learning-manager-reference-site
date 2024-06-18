@@ -58,6 +58,10 @@ const sortConfigs: SortConfig = {
 export const allSortOptions = (GetTranslation: Function) => {
   return [
     {
+      id: SORT_MOST_RECOMMENDED_PARAM,
+      name: GetTranslation("alm.picker.sort.mostRecommended"),
+    },
+    {
       id: SORT_RECENTLY_PUBLISHED_PARAM,
       name: GetTranslation("alm.picker.sort.recentlyPublished"),
     },
@@ -66,10 +70,6 @@ export const allSortOptions = (GetTranslation: Function) => {
     {
       id: SORT_DUE_DATE_PARAM,
       name: GetTranslation("alm.picker.sort.dueDate"),
-    },
-    {
-      id: SORT_MOST_RECOMMENDED_PARAM,
-      name: GetTranslation("alm.picker.sort.mostRecommended"),
     },
     {
       id: SORT_EFFECTIVENESS_PARAM,

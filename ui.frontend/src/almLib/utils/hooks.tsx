@@ -22,6 +22,7 @@ import {
   PrimeResource,
 } from "../models/PrimeModels";
 import {
+  AUTO_ENROLL,
   COURSE,
   ELEARNING,
   ENGLISH_LOCALE,
@@ -298,12 +299,7 @@ const getEnrolledInstancesCount = (training: PrimeLearningObject) => {
 };
 
 const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
-  return (
-    training.enrollment?.enrollmentSource === "AUTO_ENROLL" &&
-    (training.instances!.findIndex(item => item.id === training.enrollment.loInstance.id) === -1
-      ? true
-      : false)
-  );
+  return training.enrollment?.enrollmentSource === AUTO_ENROLL;
 };
 
 const getBreadcrumbPath = () => {

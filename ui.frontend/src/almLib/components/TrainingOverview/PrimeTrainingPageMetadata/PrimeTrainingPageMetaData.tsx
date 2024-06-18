@@ -1274,7 +1274,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     const trainingId = subLoToLaunch && subLoToLaunch.id;
     const trainingInstanceId =
       subLoToLaunch &&
-      (subLoToLaunch.enrollment
+      (subLoToLaunch.enrollment && checkIfEntityIsValid(subLoToLaunch.enrollment)
         ? subLoToLaunch?.enrollment?.loInstance.id
         : getInstanceIdToLaunch(subLoToLaunch, trainingInstance.id));
     const loResourceId =

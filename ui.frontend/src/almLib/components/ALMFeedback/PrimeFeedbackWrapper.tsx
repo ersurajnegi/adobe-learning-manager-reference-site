@@ -9,7 +9,6 @@ import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
 import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig } from "../../utils/global";
-import { useFeedback } from "../../hooks/feedback/useFeedback";
 import { LEARNING_PROGRAM } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
 import { QueryParams } from "../../utils/restAdapter";
@@ -22,8 +21,27 @@ const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
   trainingInstanceId: string;
   playerLaunchTimeStamp: number;
+  fetchCurrentLo: (
+    trainingId: string,
+    closeFeedbackPopUp: Function
+  ) => Promise<PrimeLearningObject>;
+  getFilteredNotificationForFeedback: (
+    notificationParams: QueryParams
+  ) => Promise<PrimeUserNotification[]>;
+  submitL1Feedback: (
+    enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
+    feedbackBody: any
+  ) => Promise<unknown>;
   emailNotificationId?: string;
-}> = ({ trainingId, trainingInstanceId, playerLaunchTimeStamp, emailNotificationId }) => {
+}> = ({
+  trainingId,
+  trainingInstanceId,
+  playerLaunchTimeStamp,
+  fetchCurrentLo,
+  getFilteredNotificationForFeedback,
+  submitL1Feedback,
+  emailNotificationId,
+}) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
   const [notificationIds, setNotificationIds] = useState([] as string[]);
@@ -38,7 +56,6 @@ const PrimeFeedbackWrapper: React.FC<{
   const [generatingFeedback, setGeneratingFeedback] = useState(false);
   const [isFeedbackTakingLonger, setIsFeedbackTakingLonger] = useState(false);
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
-  const { fetchCurrentLo, getFilteredNotificationForFeedback } = useFeedback();
   const { getUserNotification } = useNotifications();
   const feedbackTitle = GetTranslation("text.feedbackRequest");
   const getFeedbackEnabledSubLOs_lxpv = (
@@ -272,6 +289,7 @@ const PrimeFeedbackWrapper: React.FC<{
         userNotification={userNotification}
         closeFeedbackPopUp={closeFeedbackPopUp}
         key={learningObjectForFeedback.id}
+        submitL1Feedback={submitL1Feedback}
       ></PrimeFeedbackDialog>
     );
   };

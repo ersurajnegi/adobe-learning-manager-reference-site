@@ -73,6 +73,9 @@ const PrimeAuthorPage = (props: any) => {
     playerLaunchTimeStamp,
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
+    fetchCurrentLo,
+    getFilteredNotificationForFeedback,
+    submitL1Feedback,
   } = useFeedback();
   const elementRef = useRef(null);
   useLoadMore({
@@ -181,6 +184,9 @@ const PrimeAuthorPage = (props: any) => {
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
           playerLaunchTimeStamp={playerLaunchTimeStamp}
+          fetchCurrentLo={fetchCurrentLo}
+          getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
+          submitL1Feedback={submitL1Feedback}
         />
       )}
       <div className={styles.pageContainer}>

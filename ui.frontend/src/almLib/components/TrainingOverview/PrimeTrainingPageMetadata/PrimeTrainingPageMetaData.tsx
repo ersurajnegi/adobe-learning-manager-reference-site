@@ -2217,7 +2217,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const getInstanceDetailsHeader = useCallback(
+  const getInstanceDetailsHeader = useMemo(
     () => (
       <div className={styles.headerContainer}>
         <div className={styles.metadataIcons}>{INSTANCES_ICON()}</div>
@@ -2232,11 +2232,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     []
   );
 
-  const getAutoInstanceDetails = useCallback(
+  const getAutoInstanceDetails = useMemo(
     () =>
       isAutoInstanceEnrolled && training?.instances.length > 2 ? (
         <div className={styles.paddingSeperator}>
-          {getInstanceDetailsHeader()}
+          {getInstanceDetailsHeader}
           <div className={styles.bodyText} data-automationid="instance-name">
             {GetTranslation(`alm.text.autoInstance`, true)}
           </div>
@@ -2246,11 +2246,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   );
   const showInstanceConfiguration = () =>
     isAutoInstanceEnrolled
-      ? getAutoInstanceDetails()
+      ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (
           <div className={styles.paddingSeperator}>
-            {getInstanceDetailsHeader()}
+            {getInstanceDetailsHeader}
             <div className={styles.bodyText} data-automationid="instance-name">
               {isAutoInstanceEnrolled ? (
                 GetTranslation(`alm.text.autoInstance`, true)
@@ -2263,7 +2263,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                       e.preventDefault();
                       viewAllInstanceHandler();
                     }}
-                    href="#"
+                    href="javascript:void(0)"
                     tabIndex={0}
                     aria-label={GetTranslation(`alm.instances`, true)}
                   >

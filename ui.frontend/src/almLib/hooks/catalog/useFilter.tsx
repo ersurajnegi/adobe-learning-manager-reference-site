@@ -72,10 +72,13 @@ export const useFilter = (props?: any) => {
     data: UpdateFiltersEvent,
     filters: FilterType,
     payload: any,
-    urlParams?: string
+    urlParams?: string,
+    isResetFilter?: boolean
   ) => {
     const queryParams = urlParams || (hasKeys(payload) ? payload : "");
-    updateURLParams({ [data.filterType as string]: queryParams });
+    if (!isResetFilter) {
+      updateURLParams({ [data.filterType as string]: queryParams });
+    }
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
     const action = ACTION_MAP[data.filterType as keyof ActionMap];
 
@@ -118,7 +121,7 @@ export const useFilter = (props?: any) => {
     setFiltersAndDispatch(data, filterState.skillName, payloadForSearchableFilters, payload);
   };
 
-  const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean) => {
+  const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean, isResetFilter = false) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
@@ -152,7 +155,7 @@ export const useFilter = (props?: any) => {
       return;
     }
 
-    setFiltersAndDispatch(data, filters, payload);
+    setFiltersAndDispatch(data, filters, payload, undefined, isResetFilter);
   };
 
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {

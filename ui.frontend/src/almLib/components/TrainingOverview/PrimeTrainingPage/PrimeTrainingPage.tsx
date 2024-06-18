@@ -177,6 +177,9 @@ const PrimeTrainingPage = (props: any) => {
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
     notificationId,
+    fetchCurrentLo,
+    getFilteredNotificationForFeedback,
+    submitL1Feedback,
   } = useFeedback();
 
   const user = useUserContext() || {};
@@ -952,6 +955,9 @@ const PrimeTrainingPage = (props: any) => {
             trainingId={trainingId}
             trainingInstanceId={trainingInstanceId}
             playerLaunchTimeStamp={playerLaunchTimeStamp}
+            fetchCurrentLo={fetchCurrentLo}
+            getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
+            submitL1Feedback={submitL1Feedback}
             emailNotificationId={notificationId}
           />
         )}

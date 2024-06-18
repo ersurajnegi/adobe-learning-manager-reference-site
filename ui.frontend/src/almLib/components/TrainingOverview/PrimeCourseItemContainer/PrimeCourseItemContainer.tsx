@@ -138,7 +138,9 @@ const PrimeCourseItemContainer: React.FC<{
     checkIfEntityIsValid(primaryEnrollment) && primaryEnrollment.loInstance;
   const isEnrolled = checkIsEnrolled(primaryEnrollment);
   const state = primaryEnrollment?.state;
-  const isCompleted = state === COMPLETED;
+
+  //For ongoing session, once you complete the training, enrollment state takes some time to update to COMPLETED. For that case, we will be checking progress percent.
+  const isCompleted = state === COMPLETED || primaryEnrollment?.progressPercent === 100;
 
   const [instanceList, setInstanceList] = useState([] as any[]);
   const [isCollapsed, setIsCollapsed] = useState(true);

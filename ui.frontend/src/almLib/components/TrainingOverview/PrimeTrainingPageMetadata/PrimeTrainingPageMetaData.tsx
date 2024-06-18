@@ -1159,7 +1159,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      isInstanceSwitchEnabled ? instanceUpdateClickHandler : updateEnrollmentClickHandler
+      instanceUpdateClickHandler
     );
   };
 

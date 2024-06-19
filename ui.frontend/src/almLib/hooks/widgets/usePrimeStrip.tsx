@@ -468,7 +468,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           const training = (list[index] as PrimeRecommendation).learningObject;
           JsonApiRelationshipUpdate(
             new JsonApiDataRef("learningObject", training.id),
-            new JsonApiDataRef("learningObjectInstanceEnrollment", response?.enrollment.id!),
+            new JsonApiDataRef("learningObjectInstanceEnrollment", response?.enrollment?.id!),
             "enrollment"
           );
         }

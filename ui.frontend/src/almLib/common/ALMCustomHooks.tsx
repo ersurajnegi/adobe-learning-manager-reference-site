@@ -158,12 +158,12 @@ class ALMCustomHooks implements ICustomHooks {
     const queryParams = getQueryParamsFromUrl();
     params["include"] = DEFAULT_SEARCH_INCLUDE;
     params["sort"] = sort;
-    params["stemmed"] = true;
     const snippetsFromUrl = queryParams["filter.snippetTypes"];
     requestBody["language"] = getLocalesForSearch(user);
     requestBody["matchType"] = "phrase_and_match";
     requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
     requestBody["query"] = searchText;
+    requestBody["stemmed"] = true;
 
     const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
@@ -261,6 +261,7 @@ class ALMCustomHooks implements ICustomHooks {
       params["enforcedFields[learningObject]"] = includeParams;
       params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
       params["enforcedFields[resource]"] = "isExternalUrl";
+      params["is_staged"] = true;
       if (id.includes(CERTIFICATION)) {
         params["enforcedFields[learningObjectInstanceEnrollment]"] =
           "previousState,previousExpiryDate";

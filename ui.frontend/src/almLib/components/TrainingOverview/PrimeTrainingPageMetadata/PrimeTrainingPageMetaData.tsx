@@ -185,6 +185,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler: Function;
   flexLpEnrollHandler: Function;
   updateRating: (rating: number, loInstanceId: any) => Promise<void | undefined>;
+  updateLearningObject: (loId: string) => Promise<PrimeLearningObject>;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: Function;
@@ -242,6 +243,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   courseInstanceMapping,
   isFlexLPOrContainsFlexLP,
   updateRating,
+  updateLearningObject,
   updateBookMark,
   waitlistPosition,
   setActiveExtension,
@@ -782,6 +784,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         ) {
           return launchContentUrlInNewWindow(training, coreContentModules[0]);
         }
+        await updateLearningObject(training?.id);
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
@@ -1159,7 +1162,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       formatMessage({
         id: "alm.overview.cancel",
       }),
-      isInstanceSwitchEnabled ? instanceUpdateClickHandler : updateEnrollmentClickHandler
+      instanceUpdateClickHandler
     );
   };
 
@@ -1603,7 +1606,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? isPendingApproval && training?.unenrollmentAllowed
     : isPendingApproval;
   const canUnenroll =
-    (enrollment && training.unenrollmentAllowed && !(enrollment?.state === COMPLETED)) ||
+    (enrollment &&
+      training.unenrollmentAllowed &&
+      !(enrollment?.state === COMPLETED || enrollment?.progressPercent === 100)) ||
     showUnenrollForPendingApproval;
   const showCompletionDeadline = primaryEnrollment && primaryEnrollment.completionDeadline;
   const showEnrollmentDeadlineData = enrollmentDeadline && showEnrollmentDeadline;

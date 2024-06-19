@@ -244,7 +244,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
 
   setCssVariable("--prime-font-family", theme.themeOverrides.fontNames);
   const background = homePageBackgroundImage
-    ? `url(${homePageBackgroundImage})`
+    ? `url('${homePageBackgroundImage}')`
     : homePageBackgroundColor;
   if (background) {
     setCssVariable("--prime-background", background);

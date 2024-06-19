@@ -177,6 +177,9 @@ const PrimeTrainingPage = (props: any) => {
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
     notificationId,
+    fetchCurrentLo,
+    getFilteredNotificationForFeedback,
+    submitL1Feedback,
   } = useFeedback();
 
   const user = useUserContext() || {};
@@ -952,6 +955,9 @@ const PrimeTrainingPage = (props: any) => {
             trainingId={trainingId}
             trainingInstanceId={trainingInstanceId}
             playerLaunchTimeStamp={playerLaunchTimeStamp}
+            fetchCurrentLo={fetchCurrentLo}
+            getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
+            submitL1Feedback={submitL1Feedback}
             emailNotificationId={notificationId}
           />
         )}
@@ -1127,8 +1133,8 @@ const PrimeTrainingPage = (props: any) => {
                   launchPlayerHandler={launchPlayerHandler}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
-                  isParentLOEnrolled={isEnrolled}
-                  isRootLOEnrolled={isEnrolled}
+                  isParentLOEnrolled={Boolean(enrollment)}
+                  isRootLOEnrolled={Boolean(enrollment)}
                   parentLoName={loName}
                   parentLO={training}
                   isPartOfCertification={true}
@@ -1245,6 +1251,7 @@ const PrimeTrainingPage = (props: any) => {
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}
                 updateRating={updateRating}
+                updateLearningObject={updateLearningObject}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
                 setActiveExtension={setActiveExtension}

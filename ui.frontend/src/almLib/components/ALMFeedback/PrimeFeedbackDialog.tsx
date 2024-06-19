@@ -20,7 +20,6 @@ import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase"
 import { GetTranslation, getPreferredLocalizedMetadata } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
 import { L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
-import { useFeedback } from "../../hooks/feedback/useFeedback";
 import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from "../../utils/global";
 import PrimeFeedbackForm from "./PrimeFeedbackForm";
 import CrossIcon from "../../assets/images/close_gray_normal.png";
@@ -32,8 +31,11 @@ const PrimeFeedbackDialog: React.FC<{
   parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
   closeFeedbackPopUp: (parentLoId: string, userNotificationId: string) => void;
-}> = ({ training, parentLo, userNotification, closeFeedbackPopUp }) => {
-  const { submitL1Feedback } = useFeedback();
+  submitL1Feedback: (
+    enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
+    feedbackBody: any
+  ) => Promise<unknown>;
+}> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
   const { updateNotification } = useNotifications();
   const showErrorRef = useRef(false);
   const [showError, setShowError] = useState(false);

@@ -144,6 +144,9 @@ const ALMPrimeStrip: React.FC<{
     playerLaunchTimeStamp,
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
+    fetchCurrentLo,
+    getFilteredNotificationForFeedback,
+    submitL1Feedback,
   } = useFeedback();
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -858,6 +861,9 @@ const ALMPrimeStrip: React.FC<{
           trainingId={feedbackTrainingId}
           trainingInstanceId={trainingInstanceId}
           playerLaunchTimeStamp={playerLaunchTimeStamp}
+          fetchCurrentLo={fetchCurrentLo}
+          getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
+          submitL1Feedback={submitL1Feedback}
         />
       )}
       <section

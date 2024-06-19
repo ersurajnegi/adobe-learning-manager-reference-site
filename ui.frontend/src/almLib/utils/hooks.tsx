@@ -303,7 +303,7 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
 };
 
 const isEnrolledInstanceAutoInstance = (training: PrimeLearningObject) => {
-  return training?.enrollment?.loInstance.isAET;
+  return training?.enrollment?.loInstance?.isAET;
 };
 
 const getBreadcrumbPath = () => {

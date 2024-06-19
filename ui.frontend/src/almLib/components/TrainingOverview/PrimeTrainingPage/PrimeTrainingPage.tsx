@@ -1133,8 +1133,8 @@ const PrimeTrainingPage = (props: any) => {
                   launchPlayerHandler={launchPlayerHandler}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
-                  isParentLOEnrolled={isEnrolled}
-                  isRootLOEnrolled={isEnrolled}
+                  isParentLOEnrolled={Boolean(enrollment)}
+                  isRootLOEnrolled={Boolean(enrollment)}
                   parentLoName={loName}
                   parentLO={training}
                   isPartOfCertification={true}

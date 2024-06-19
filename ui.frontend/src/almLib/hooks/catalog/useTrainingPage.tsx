@@ -880,7 +880,7 @@ export const useTrainingPage = (
       const userId = userResponse?.user?.id;
 
       const fileAttributes = {
-        url: fileUrl,
+        url: encodeURIComponent(fileUrl),
         ...(dateCompleted && { dateCompleted: dateCompleted }),
       };
 

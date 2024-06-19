@@ -47,6 +47,7 @@ import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTraining
 import {
   getEmptyActionCardDetails,
   isAnnouncementRecoUGWLinkEnable,
+  showActionElement,
   showAuthorInfo,
   showBookmark,
   showDontRecommend,
@@ -277,7 +278,8 @@ const ALMPrimeStrip: React.FC<{
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            height: containerHeight,
+            // height: containerHeight,
+            height: "304px",
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}
@@ -323,6 +325,12 @@ const ALMPrimeStrip: React.FC<{
       const rowArrsByPageArr: any[][][] = [];
       const itemsPerRow = itemsPerPage / numRows;
       const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(items, itemsPerPage);
+      if (numRows === 2 && showActionElement(widget, account) && pageSlicedElementsArr.length) {
+        debugger;
+        if (!pageSlicedElementsArr[1]) {
+          pageSlicedElementsArr[1] = [{ actionElement: true } as never];
+        }
+      }
       for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
         const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
           pageSlicedElementsArr[ii],
@@ -878,7 +886,7 @@ const ALMPrimeStrip: React.FC<{
         <div
           id={cardContainerId}
           data-automationid={cardContainerId}
-          className={styles.stripCardContainer}
+          className={`${styles.stripCardContainer} ${numRows > 1 ? styles.stripCardContainerExtraClass : ""}`}
           ref={rollContainer}
           onScroll={onScroll}
           style={{

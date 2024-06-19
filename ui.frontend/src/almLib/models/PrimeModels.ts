@@ -469,6 +469,7 @@ export interface PrimeLearningObjectInstance {
   gamificationEnabled: boolean;
   isDefault: boolean;
   isFlexible: boolean;
+  isAET: boolean;
   seatLimit: number;
   state: string;
   type: string;

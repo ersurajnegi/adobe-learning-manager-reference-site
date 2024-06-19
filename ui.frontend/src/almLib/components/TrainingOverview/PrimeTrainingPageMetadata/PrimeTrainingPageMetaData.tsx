@@ -1602,7 +1602,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showUnenrollForPendingApproval = isCertification
     ? isPendingApproval && training?.unenrollmentAllowed
     : isPendingApproval;
-  debugger;
   const canUnenroll =
     (enrollment &&
       training.unenrollmentAllowed &&

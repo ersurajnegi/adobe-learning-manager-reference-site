@@ -124,6 +124,7 @@ import {
   checkIfEntityIsValid,
   getConflictingSessions,
   isValidSubLoForFlexLpToLaunch,
+  isEnrolledInstanceAutoInstance,
 } from "../../../utils/hooks";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -289,6 +290,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+  const isCourseEnrolledInstanceAutoInstance = isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -2239,7 +2241,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getAutoInstanceDetails = useMemo(
     () =>
-      isAutoInstanceEnrolled && training?.instances.length > 2 ? (
+      training?.instances.length > 2 ? (
         <div className={styles.paddingSeperator}>
           {getInstanceDetailsHeader}
           <div className={styles.bodyText} data-automationid="instance-name">
@@ -2247,19 +2249,17 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       ) : null,
-    [isAutoInstanceEnrolled, training?.instances.length, getInstanceDetailsHeader]
+    [training?.instances.length, getInstanceDetailsHeader]
   );
   const showInstanceConfiguration = () =>
-    isAutoInstanceEnrolled
+    isAutoInstanceEnrolled && isCourseEnrolledInstanceAutoInstance
       ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (
           <div className={styles.paddingSeperator}>
             {getInstanceDetailsHeader}
             <div className={styles.bodyText} data-automationid="instance-name">
-              {isAutoInstanceEnrolled ? (
-                GetTranslation(`alm.text.autoInstance`, true)
-              ) : (
+              {
                 <>
                   {trainingInstance.localizedMetadata[0].name}
                   <a
@@ -2275,7 +2275,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                     {GetTranslation(`alm.instances`, true)}
                   </a>
                 </>
-              )}
+              }
             </div>
             {!isPrimaryEnrollmentWaitlisted && showInstanceContainerDetail()}
           </div>

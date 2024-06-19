@@ -302,6 +302,10 @@ const isEnrolledInAutoInstance = (training: PrimeLearningObject) => {
   return training.enrollment?.enrollmentSource === AUTO_ENROLL;
 };
 
+const isEnrolledInstanceAutoInstance = (training: PrimeLearningObject) => {
+  return training?.enrollment?.loInstance.isAET;
+};
+
 const getBreadcrumbPath = () => {
   let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
 
@@ -483,6 +487,7 @@ export {
   getEnrolledInstancesCount,
   getEnrollment,
   isEnrolledInAutoInstance,
+  isEnrolledInstanceAutoInstance,
   getBreadcrumbPath,
   pushToBreadcrumbPath,
   popFromBreadcrumbPath,

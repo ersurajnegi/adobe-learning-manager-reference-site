@@ -1251,6 +1251,7 @@ const PrimeTrainingPage = (props: any) => {
                 isPreviewEnabled={isPreviewEnabled}
                 alternateLanguages={alternateLanguages}
                 updateRating={updateRating}
+                updateLearningObject={updateLearningObject}
                 updateBookMark={updateBookMark}
                 waitlistPosition={waitlistPosition}
                 setActiveExtension={setActiveExtension}

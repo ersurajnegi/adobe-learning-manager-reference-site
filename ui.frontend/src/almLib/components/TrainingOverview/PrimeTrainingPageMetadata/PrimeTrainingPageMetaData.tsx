@@ -185,6 +185,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   enrollmentHandler: Function;
   flexLpEnrollHandler: Function;
   updateRating: (rating: number, loInstanceId: any) => Promise<void | undefined>;
+  updateLearningObject: (loId: string) => Promise<PrimeLearningObject>;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
   alternateLanguages: Promise<string[]>;
   launchPlayerHandler: Function;
@@ -242,6 +243,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   courseInstanceMapping,
   isFlexLPOrContainsFlexLP,
   updateRating,
+  updateLearningObject,
   updateBookMark,
   waitlistPosition,
   setActiveExtension,
@@ -782,6 +784,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         ) {
           return launchContentUrlInNewWindow(training, coreContentModules[0]);
         }
+        await updateLearningObject(training?.id);
         playerHandler(newEnrollment);
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done

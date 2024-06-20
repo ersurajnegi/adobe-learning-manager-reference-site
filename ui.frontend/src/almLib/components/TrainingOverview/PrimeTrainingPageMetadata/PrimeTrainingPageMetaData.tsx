@@ -2030,7 +2030,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   ) {
     const crOrVcTime =
       coreContentModules?.length &&
-      new Date(coreContentModules[0]?.resources[0]?.dateStart).getTime();
+      new Date(coreContentModules[0]?.resources?.[0]?.dateStart).getTime();
     if (!crOrVcTime && isModuleCrOrVc) {
       return true;
     }

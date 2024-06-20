@@ -557,7 +557,7 @@ export const launchContentUrlInNewWindow = async (
   const res: any = await RestAdapter.ajax({
     url:
       getALMConfig().almBaseURL +
-      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
+      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources?.[0]?.id}`,
     method: "GET",
   });
   const linkedInUrl = res && JSON.parse(res).location;

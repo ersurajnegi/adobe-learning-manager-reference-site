@@ -184,7 +184,7 @@ const PrimeNoteItem: React.FC<{
 
   const formattedNoteMarker = (note: PrimeNote) => {
     const moduleType = noteLoResource?.resourceType;
-    const contentType = noteLoResource?.resources[0].contentType;
+    const contentType = noteLoResource?.resources?.[0]?.contentType;
     const note_marker = parseInt(note.marker);
 
     if (moduleType !== ELEARNING) {

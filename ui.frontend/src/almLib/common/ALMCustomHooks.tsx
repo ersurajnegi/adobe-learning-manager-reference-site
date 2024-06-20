@@ -226,6 +226,7 @@ class ALMCustomHooks implements ICustomHooks {
       requestBody["matchType"] = "phrase_and_match";
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
       requestBody["query"] = searchText;
+      requestBody["stemmed"] = true;
     }
     response = await RestAdapter.post({
       url,

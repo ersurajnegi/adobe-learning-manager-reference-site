@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   PrimeGamificationSettings,
   PrimeLearningObject,
@@ -12,6 +12,7 @@ import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
 import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import { useCallback, useEffect, useState } from "react";
 import ALMLeaderBoardItem from "./ALMLpLeaderBoardItem";
+import LEADERBOARD_DOTS_ICON from "../../assets/images/lo_leaderboard_dots.svg";
 import {
   NONE,
   ALL_LEARNERS,
@@ -38,6 +39,7 @@ const PrimeLoLeaderBoard: React.FC<{
   const [learnersDisplay, setLearnersDisplay] = useState(NONE);
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
+  const topThreeLearners = leaderBoardList.slice(0, 3);
   const toggle = () => {
     setIsCollapsed(prevState => !prevState);
   };
@@ -49,9 +51,9 @@ const PrimeLoLeaderBoard: React.FC<{
     const isUserInExistingList = leaderBoardList.find(user => user.id === currentUser.id);
     return isUserInExistingList;
   };
-  const getTopThreeLearners = (leaderBoardList: PrimeUser[]) => {
-    return [...leaderBoardList.slice(0, 3), currentUser];
-  };
+  const getTopThreeLearners = useMemo(() => {
+    return [...topThreeLearners, currentUser];
+  }, [leaderBoardList, currentUser]);
   useEffect(() => {
     const getLeaderBoardData = () => {
       const isLeaderboardEmpty = leaderBoardList.length === 0 || leaderBoardList[0]?.points === 0;
@@ -61,9 +63,7 @@ const PrimeLoLeaderBoard: React.FC<{
         : isCurrentUserInList
           ? ALL_LEARNERS
           : TOP_LEARNERS;
-      const updatedLeaderBoardList = isCurrentUserInList
-        ? leaderBoardList
-        : getTopThreeLearners(leaderBoardList);
+      const updatedLeaderBoardList = isCurrentUserInList ? leaderBoardList : getTopThreeLearners;
 
       setLearnersDisplay(learnersDisplayType);
       setLeaderBoardUserList(updatedLeaderBoardList);
@@ -104,14 +104,35 @@ const PrimeLoLeaderBoard: React.FC<{
     });
   };
 
+  const topLearnersWithCurrentUserData = useMemo(() => {
+    const { points, rank, avatarUrl } = currentUser;
+    return (
+      <div>
+        {leaderBoardUserData(topThreeLearners)}
+        <img
+          className={styles.dotsImage}
+          alt={GetTranslation("gamification.points.achieved.img")}
+          src={LEADERBOARD_DOTS_ICON}
+        />
+        <ALMLeaderBoardItem
+          learnerName={GetTranslation("alm.leaderboard.text.you")}
+          learnerPoints={points}
+          learnerRank={rank}
+          learnerImageUrl={avatarUrl}
+        />
+      </div>
+    );
+  }, [learnersDisplay, leaderBoardUserList, currentUser]);
+
   const leaderBoardData = useCallback(() => {
     const showNoActivity = GetTranslation("alm.lo.leaderboard.noActivity", true);
     switch (learnersDisplay) {
       case NONE:
         return <div>{showNoActivity}</div>;
       case ALL_LEARNERS:
-      case TOP_LEARNERS:
         return leaderBoardUserData(leaderBoardList.slice(0, MAX_LEARNERS_COUNT));
+      case TOP_LEARNERS:
+        return topLearnersWithCurrentUserData;
     }
   }, [learnersDisplay, leaderBoardUserList, currentUser]);
 

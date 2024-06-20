@@ -24,7 +24,7 @@ export const useLeaderBoard = (
   const leaderBoardEndPoint = `${instanceEndPoint}/leaderboard`;
   const myRankEndPoint = `${leaderBoardEndPoint}/myRank`;
   const gamificationRulesEndPoint = `${instanceEndPoint}/gamificationSettings`;
-
+  const LEARNER_LIMIT = 5;
   useEffect(() => {
     if (isGamificationEnabled) {
       fetchLeaderBoardResults();
@@ -41,10 +41,12 @@ export const useLeaderBoard = (
     setGamificationEnabled();
   }, []);
 
-  const getResponse = async (url: string) => {
+  const getResponse = async (url: string, queryParams?: QueryParams) => {
+    const params: QueryParams = queryParams || {};
     const response = await RestAdapter.get({
       url: url,
       headers: headers,
+      params: params,
     });
     return JsonApiParse(response);
   };
@@ -55,7 +57,9 @@ export const useLeaderBoard = (
   };
 
   const fetchLeaderBoardResults = async () => {
-    const parsedResponse = await getResponse(leaderBoardEndPoint);
+    const params: QueryParams = {};
+    params["page[limit]"] = LEARNER_LIMIT;
+    const parsedResponse = await getResponse(leaderBoardEndPoint, params);
     setLeaderBoardList(parsedResponse.leaderBoardUserList);
   };
 

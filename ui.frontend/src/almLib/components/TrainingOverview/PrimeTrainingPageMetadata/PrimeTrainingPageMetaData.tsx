@@ -2801,7 +2801,6 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {actionText}
               </button>
               {trainingNotAvailableForPurchaseText}
-              {enrollmentDeadlinePassedText}
             </>
           )}
           {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (

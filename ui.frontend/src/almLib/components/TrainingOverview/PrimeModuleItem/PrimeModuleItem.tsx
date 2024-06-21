@@ -263,7 +263,7 @@ const PrimeModuleItem: React.FC<{
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
 
-  const filteredResourceGrades = enrollment?.loResourceGrades.filter(
+  const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 

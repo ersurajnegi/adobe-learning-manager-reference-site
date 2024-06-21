@@ -85,7 +85,7 @@ export const checkLoResourceForModuleLocking = (
     }
 
     if (index > 0 && prevResource && loResourceType === CONTENT) {
-      const prevResGrade = training.enrollment.loResourceGrades.filter(
+      const prevResGrade = training.enrollment?.loResourceGrades?.filter(
         loResourceGrade => loResourceGrade.id.search(prevResId) > -1
       );
       if (

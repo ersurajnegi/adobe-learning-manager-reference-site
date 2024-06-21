@@ -109,7 +109,7 @@ const PrimeNoteItem: React.FC<{
   const multipleAttempt = noteLoResource?.multipleAttempt;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
   const stopAttemptOnCompletion = multipleAttempt?.stopAttemptOnSuccessfulComplete;
-  const filteredResourceGrades = trainingInstance.enrollment?.loResourceGrades.filter(
+  const filteredResourceGrades = trainingInstance.enrollment?.loResourceGrades?.filter(
     loResourceGrade => loResourceGrade.id.search(noteLoResource?.id) !== -1
   );
   const learnerAttemptInfo = noteLoResource?.learnerAttemptInfo;

@@ -223,6 +223,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick: Function;
   isRegisterInterestEnabled: boolean;
   registerInterestHandler: Function;
+  isCourseEnrollable: boolean;
 }> = ({
   trainingInstance,
   skills,
@@ -260,6 +261,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick,
   isRegisterInterestEnabled,
   registerInterestHandler,
+  isCourseEnrollable,
 }) => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -484,6 +486,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
+    } else if (isCourse && !isCourseEnrollable) {
+      return "";
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
@@ -663,6 +667,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         },
         { x: getFormattedPrice(loPrice) }
       );
+    } else if (action === "") {
+      return "";
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,

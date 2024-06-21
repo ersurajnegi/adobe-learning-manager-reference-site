@@ -964,15 +964,15 @@ export const useTrainingPage = (
 
   useEffect(() => {
     isCourse && getIfCourseIsEnrollable();
-  }, [trainingId]);
+  }, [trainingId, isCourse]);
   const getIfCourseIsEnrollable = useCallback(async () => {
     try {
       const url = `${baseApiUrl}learningObjects/${trainingId}/enrollmentMeta`;
-      let response = await RestAdapter.get({
+      const response = await RestAdapter.get({
         url: url,
       });
       const parsedResponse = JsonApiParse(response);
-      const loEnrollmentMeta = parsedResponse.loEnrollmentMeta;
+      const loEnrollmentMeta = parsedResponse?.loEnrollmentMeta;
       setIsCourseEnrollable(loEnrollmentMeta?.enrollable);
     } catch (e) {
       console.log(e);

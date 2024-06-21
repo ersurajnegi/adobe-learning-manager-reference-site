@@ -486,6 +486,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
+    } else if (isCourse && !isCourseEnrollable) {
+      return "";
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
@@ -665,6 +667,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         },
         { x: getFormattedPrice(loPrice) }
       );
+    } else if (action === "") {
+      return "";
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
@@ -2755,10 +2759,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {actionText}
             </button>
           )}
-          {/* For course if action is enroll check if course is enrollable */}
-          {((action === ENROLL_ACTION &&
-            ((isCourse && isCourseEnrollable) || isLP || isCertification)) ||
-            action === UPDATE_ENROLLMENT_ACTION) && (
+          {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
             <button
               className={`almButton primary ${styles.commonButton}`}
               onClick={checkConflictingSessions}

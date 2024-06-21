@@ -140,7 +140,7 @@ const PrimeModuleList: React.FC<{
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const previousResource = coreContentResources[loResourceIndex - 1];
       const previousResourceId = previousResource?.id;
-      const filteredPreviousResourceGrade = loResourceGrades.filter(
+      const filteredPreviousResourceGrade = loResourceGrades?.filter(
         loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
       );
       if (!filteredPreviousResourceGrade.length) {

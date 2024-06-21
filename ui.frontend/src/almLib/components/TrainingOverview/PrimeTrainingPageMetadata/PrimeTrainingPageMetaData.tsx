@@ -224,6 +224,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isRegisterInterestEnabled: boolean;
   registerInterestHandler: Function;
   isCourseEnrollable: boolean;
+  isCourseEnrolled: boolean;
 }> = ({
   trainingInstance,
   skills,
@@ -262,6 +263,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isRegisterInterestEnabled,
   registerInterestHandler,
   isCourseEnrollable,
+  isCourseEnrolled,
 }) => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -486,7 +488,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
-    } else if (isCourse && !isCourseEnrollable) {
+    } else if (isCourse && !isCourseEnrollable && !isCourseEnrolled) {
       return "";
     }
     return ENROLL_ACTION;

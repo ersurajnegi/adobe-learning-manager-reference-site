@@ -223,6 +223,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick: Function;
   isRegisterInterestEnabled: boolean;
   registerInterestHandler: Function;
+  isCourseEnrollable: boolean;
 }> = ({
   trainingInstance,
   skills,
@@ -260,6 +261,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick,
   isRegisterInterestEnabled,
   registerInterestHandler,
+  isCourseEnrollable,
 }) => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -2753,7 +2755,10 @@ const PrimeTrainingPageMetaData: React.FC<{
               {actionText}
             </button>
           )}
-          {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
+          {/* For course if action is enroll check if course is enrollable */}
+          {((action === ENROLL_ACTION &&
+            ((isCourse && isCourseEnrollable) || isLP || isCertification)) ||
+            action === UPDATE_ENROLLMENT_ACTION) && (
             <button
               className={`almButton primary ${styles.commonButton}`}
               onClick={checkConflictingSessions}

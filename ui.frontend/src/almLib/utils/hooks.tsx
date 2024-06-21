@@ -124,20 +124,22 @@ const formattedSkill = (skill: PrimeLearningObjectSkill) => {
 };
 const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
   return useMemo(() => {
-    const getTrainingSkills = (lo: PrimeLearningObject): Skill[] => {
+    const collectSkills = (lo: PrimeLearningObject): Skill[] => {
+      // Collect skills from the current learning object
       let skills =
-        lo?.skills?.filter(skill => skill.learningObjectId === lo.id)?.map(formattedSkill) || [];
+        lo?.skills?.filter(skill => skill.learningObjectId === lo.id).map(formattedSkill) || [];
 
+      // If no skills are found, recursively collect skills from subLOs
       if (skills.length === 0 && lo?.subLOs?.length > 0) {
         lo.subLOs.forEach(subLO => {
-          skills = skills.concat(getTrainingSkills(subLO));
+          skills = skills.concat(collectSkills(subLO));
         });
       }
 
       return skills;
     };
 
-    return getTrainingSkills(training);
+    return collectSkills(training);
   }, [training]);
 };
 

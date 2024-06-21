@@ -1,4 +1,4 @@
-import { GetTranslation } from "../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
 import styles from "./ALMLpLeaderBoard.module.css";
 import { DEFAULT_USER_AVATAR_SVG } from "../../utils/inline_svg";
 const ALMLeaderBoardItem: React.FC<{
@@ -24,7 +24,11 @@ const ALMLeaderBoardItem: React.FC<{
   const learnerAvatar = (learnerImageUrl: string) => {
     return (
       (learnerImageUrl && (
-        <img className={avatarClass} src={learnerImageUrl} alt={`Avatar of ${learnerName}`} />
+        <img
+          className={avatarClass}
+          src={learnerImageUrl}
+          alt={GetTranslationReplaced("alm.lp.leaderboard.avatar", learnerName)}
+        />
       )) || <div className={avatarClass}>{DEFAULT_USER_AVATAR_SVG()}</div>
     );
   };

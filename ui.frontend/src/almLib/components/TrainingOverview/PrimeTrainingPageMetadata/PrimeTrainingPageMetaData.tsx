@@ -2323,7 +2323,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {skill.name} -{" "}
                 <span className={styles.skillLevel}>
                   {skill.levelName}{" "}
-                  {isCourse &&
+                  {!isLP &&
                     formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
                 </span>
               </div>

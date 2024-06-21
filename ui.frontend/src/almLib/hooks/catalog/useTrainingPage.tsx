@@ -110,6 +110,7 @@ export const useTrainingPage = (
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
   const [awardedPoints, setAwardedPoints] = useState<number>(0);
   const [isCourseEnrollable, setIsCourseEnrollable] = useState(false);
+  const [isCourseEnrolled, setIsCourseEnrolled] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -974,6 +975,7 @@ export const useTrainingPage = (
       const parsedResponse = JsonApiParse(response);
       const loEnrollmentMeta = parsedResponse?.loEnrollmentMeta;
       setIsCourseEnrollable(loEnrollmentMeta?.enrollable);
+      setIsCourseEnrolled(loEnrollmentMeta?.enrolled);
     } catch (e) {
       console.log(e);
     }
@@ -1038,6 +1040,7 @@ export const useTrainingPage = (
     awardedPoints,
     updateLearningObject,
     isCourseEnrollable,
+    isCourseEnrolled,
   };
   //date create, published, duration
 };

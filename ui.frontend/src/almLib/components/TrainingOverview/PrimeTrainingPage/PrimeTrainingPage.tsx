@@ -170,6 +170,7 @@ const PrimeTrainingPage = (props: any) => {
     awardedPoints,
     updateLearningObject,
     isCourseEnrollable,
+    isCourseEnrolled,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -1272,6 +1273,7 @@ const PrimeTrainingPage = (props: any) => {
                 isRegisterInterestEnabled={isRegisterInterestEnabled}
                 registerInterestHandler={registerInterestHandler}
                 isCourseEnrollable={isCourseEnrollable}
+                isCourseEnrolled={isCourseEnrolled}
               />
             </div>
           </div>

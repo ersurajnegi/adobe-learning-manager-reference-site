@@ -119,6 +119,7 @@ const PrimeLoLeaderBoard: React.FC<{
           learnerPoints={points}
           learnerRank={rank}
           learnerImageUrl={avatarUrl}
+          isCurrentUser={true}
         />
       </div>
     );

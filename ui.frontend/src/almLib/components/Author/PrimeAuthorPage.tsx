@@ -121,7 +121,7 @@ const PrimeAuthorPage = (props: any) => {
         isListView() ? (
           <PrimeTrainingList
             training={training}
-            key={training.id}
+            key={`${training.id}-${view}`}
             account={account}
           ></PrimeTrainingList>
         ) : (
@@ -129,7 +129,7 @@ const PrimeAuthorPage = (props: any) => {
             <div className={styles.loCard}>
               <PrimeTrainingCardV2
                 training={training}
-                key={training.id}
+                key={`${training.id}-${view}`}
                 account={account}
                 user={authorDetails}
                 showProgressBar={!!training?.enrollment}

@@ -88,22 +88,25 @@ export const useAuthor = (authorId: string, authorType: string) => {
     }
     fetchTrainings(SORT_RECENTLY_PUBLISHED_PARAM);
   }, [fetchTrainings]);
-  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
-    try {
-      const response = await getTraining(loId);
+  const updateLearningObject = useCallback(
+    async (loId: string): Promise<PrimeLearningObject | Error> => {
+      try {
+        const response = await getTraining(loId);
 
-      const list = [...trainings!];
-      const index = list.findIndex(item => item.id === loId);
-      list[index] = response!;
+        const list = [...trainings!];
+        const index = list.findIndex(item => item.id === loId);
+        list[index] = response!;
 
-      const updatedTrainingsList = [...list];
-      dispatch(updateTrainingsAuthor({ trainings: updatedTrainingsList }));
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainingsAuthor({ trainings: updatedTrainingList }));
 
-      return response!;
-    } catch (error) {
-      throw new Error();
-    }
-  };
+        return response!;
+      } catch (error) {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
   const enrollmentHandler = useCallback(
     async (loId, loInstanceId, headers = {}): Promise<PrimeLearningObject | Error> => {
       try {
@@ -113,7 +116,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
         throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
-    []
+    [updateLearningObject]
   );
   const loadMoreTraining = useCallback(
     async (selectedKey = SORT_RECENTLY_PUBLISHED_PARAM) => {

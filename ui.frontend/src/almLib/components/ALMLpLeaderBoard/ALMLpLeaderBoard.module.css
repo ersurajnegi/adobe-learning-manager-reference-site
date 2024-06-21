@@ -76,3 +76,6 @@
   margin-left: 2rem;
   transform: scale(0.55);
 }
+.highlightForCurrentUser {
+  border: 0.1rem solid;
+}

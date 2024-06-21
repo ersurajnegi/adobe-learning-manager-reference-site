@@ -164,6 +164,7 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
     requestBody["query"] = searchText;
     requestBody["stemmed"] = true;
+    requestBody["mode"] = "advanceSearch";
 
     const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([

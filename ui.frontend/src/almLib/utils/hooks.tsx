@@ -97,6 +97,7 @@ const getCardBackgroundStyle = (
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
+        backgroundColor: `${color}`,
       }
     : {
         backgroundColor: `${color}`,

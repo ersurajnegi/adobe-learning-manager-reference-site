@@ -27,12 +27,15 @@
 }
 
 .helpButton,
-.contactAdminButton {
+.helpButtonDisabled {
   border: none;
   background: transparent;
   color: var(--prime-color-link);
-  cursor: pointer;
   font-family: inherit;
+}
+
+.helpButton {
+  cursor: pointer;
 }
 
 .marginOnly {

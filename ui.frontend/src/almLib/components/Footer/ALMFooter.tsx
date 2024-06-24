@@ -85,6 +85,10 @@ const ALMFooter = (props: any) => {
     return (getPreferredLocalizedMetadata(footerData, locale) as any).name;
   };
 
+  const getButtonStyle = () => {
+    return props.disableLinks ? styles.helpButtonDisabled : styles.helpButton;
+  };
+
   return (
     <div className={styles.header}>
       <div className={styles.footer}>
@@ -92,10 +96,11 @@ const ALMFooter = (props: any) => {
           {footerDataRows?.map(footerData => (
             <>
               <button
-                className={styles.helpButton}
+                className={getButtonStyle()}
                 onClick={() => {
                   linkClickHandler(footerData);
                 }}
+                disabled={props.disableLinks}
               >
                 {getFooterLabel(footerData)}
               </button>
@@ -104,10 +109,11 @@ const ALMFooter = (props: any) => {
           ))}
           {activeExtension && (
             <button
-              className={styles.helpButton}
+              className={getButtonStyle()}
               onClick={() => {
                 extensionClickHandler(activeExtension);
               }}
+              disabled={props.disableLinks}
             >
               {getFooterLabel(activeExtension.localizedMetadata)}
             </button>

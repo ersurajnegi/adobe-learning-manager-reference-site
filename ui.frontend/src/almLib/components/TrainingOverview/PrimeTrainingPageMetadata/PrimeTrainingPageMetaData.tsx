@@ -311,8 +311,15 @@ const PrimeTrainingPageMetaData: React.FC<{
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
 
+  const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
+
   useEffect(() => {
-    if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
+    if (
+      enrollViaModuleClick.id &&
+      !isEnrollButtonDisabled &&
+      !isPricingEnabled &&
+      !isCourseNotEnrollable
+    ) {
       const enrollOnClick = user.enrollOnClick;
 
       const makeEnrollmentCall = () => {
@@ -488,7 +495,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
-    } else if (isCourse && !isCourseEnrollable && !isCourseEnrolled) {
+    } else if (isCourseNotEnrollable) {
       return "";
     }
     return ENROLL_ACTION;

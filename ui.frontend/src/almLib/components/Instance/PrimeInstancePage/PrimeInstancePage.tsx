@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { lightTheme, Provider } from "@adobe/react-spectrum";
+import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
@@ -25,7 +26,6 @@ import {
   getALMUser,
   getPathParams,
   getTokenForNativeExtensions,
-  isDarkThemeApplied,
   isEnrolled,
   isExtensionAllowed,
 } from "../../../utils/global";
@@ -65,7 +65,6 @@ import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog"
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { AlmModalDialog } from "../../Common/AlmModalDialog";
 import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
@@ -114,7 +113,6 @@ const PrimeInstancePage = () => {
   const learnerHelpLinks = account.learnerHelpLinks;
   const adminLink = learnerHelpLinks && learnerHelpLinks[1]?.localizedHelpLink;
   const adminEmail = adminLink && (getPreferredLocalizedMetadata(adminLink, locale) as any).link;
-  const [isModalOpen, setIsModalOpen] = useState(true);
   const {
     isLoading,
     training,
@@ -129,7 +127,7 @@ const PrimeInstancePage = () => {
   } = useInstancePage(trainingId);
   const { waitlistPosition } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
-  const showNoActiveInstanceDialog =
+  const showNoActiveInstanceMessage =
     training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
@@ -347,6 +345,20 @@ const PrimeInstancePage = () => {
     return canShowPrice(training, account) ? training.price : undefined;
   };
 
+  const handleNoInstanceAlertClick = (event: any) => {
+    const elementId = event.target.id;
+    if (!elementId) {
+      return;
+    }
+
+    if (elementId === "mailLink") {
+      window.location.href = `mailto:${adminEmail}`;
+    } else if (elementId === "catalogLink") {
+      almObject.navigateToCatalogPage();
+    }
+    return;
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -357,61 +369,85 @@ const PrimeInstancePage = () => {
               <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
 
               {/* Hidden in mobile */}
-              {!showNoActiveInstanceDialog && (
-                <div className={styles.courseDetailsContainer}>
-                  <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
-                    <div className={styles.band}></div>
-                  </div>
-                  <div className={styles.loDetails}>
-                    <h3
-                      className={styles.title}
-                      aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
-                      tabIndex={0}
-                      data-skip="skip-target"
-                    >
-                      {name}
-                    </h3>
-                    <p className={styles.type}>
-                      {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
-                    </p>
-                    {(richTextOverview || overview) && (
-                      <div
-                        dangerouslySetInnerHTML={{
-                          __html: richTextOverview || overview,
-                        }}
-                        className={`${styles.overview}`}
-                      ></div>
-                    )}
-                    {training.skills?.length && (
-                      <>
-                        <p
-                          className={styles.skills}
-                        >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
-                        <p className={styles.type}></p>
-                      </>
-                    )}
-                  </div>
+
+              <div className={styles.courseDetailsContainer}>
+                <div className={styles.card} style={{ ...listThumbnailBgStyle }}>
+                  <div className={styles.band}></div>
                 </div>
-              )}
+                <div className={styles.loDetails}>
+                  <h3
+                    className={styles.title}
+                    aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${name}`}
+                    tabIndex={0}
+                    data-skip="skip-target"
+                  >
+                    {name}
+                  </h3>
+                  <p className={styles.type}>
+                    {GetTranslation(`alm.catalog.card.${training.loType}`, true)}
+                  </p>
+                  {(richTextOverview || overview) && (
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: richTextOverview || overview,
+                      }}
+                      className={`${styles.overview}`}
+                    ></div>
+                  )}
+                  {training.skills?.length && (
+                    <>
+                      <p
+                        className={styles.skills}
+                      >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
+                      <p className={styles.type}></p>
+                    </>
+                  )}
+                </div>
+              </div>
 
               {/* Shown only in Mobile */}
 
               <h2 className={styles.instancePageHeading}>{training.localizedMetadata[0].name}</h2>
 
-              <h2
-                className={`${styles.courseInfoHeader} ${showNoActiveInstanceDialog ? styles.topPaddingLarge : ""}`}
-              >
-                <div className={styles.courseInfoHeaderBlock}>
-                  {GetTranslationsReplaced(
-                    headerLabelId(),
-                    {
-                      x: name,
-                    },
-                    true
-                  )}
-                </div>
-              </h2>
-              {!showNoActiveInstanceDialog && (
+              {showNoActiveInstanceMessage ? (
+                <section
+                  className={styles.noInstanceAvailableContainer}
+                  data-automationid={`${name}-no-active-instance`}
+                >
+                  <Alert
+                    UNSAFE_className={styles.alertIcon}
+                    aria-label={GetTranslation("text.alert")}
+                  />
+                  <div
+                    className={styles.noInstanceAvailable}
+                    dangerouslySetInnerHTML={{
+                      __html: GetTranslationsReplaced(
+                        "alm.msg.lp.no.active.instances",
+                        {
+                          email: adminEmail,
+                          emailList: adminEmail,
+                        },
+                        true
+                      ),
+                    }}
+                    onClick={handleNoInstanceAlertClick}
+                  />
+                </section>
+              ) : (
+                <h2 className={styles.courseInfoHeader}>
+                  <div className={styles.courseInfoHeaderBlock}>
+                    {GetTranslationsReplaced(
+                      headerLabelId(),
+                      {
+                        x: name,
+                      },
+                      true
+                    )}
+                  </div>
+                </h2>
+              )}
+
+              {!showNoActiveInstanceMessage && (
                 <div className={styles.viewButtonBox}>
                   <button
                     className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
@@ -681,29 +717,6 @@ const PrimeInstancePage = () => {
           ></ALMExtensionIframeDialog>
         ) : (
           ""
-        )}
-        {showNoActiveInstanceDialog && isModalOpen && (
-          <AlmModalDialog
-            title={GetTranslation("alm.no.active.instance", true)}
-            showCrossButton={true}
-            showCloseButton={true}
-            body={
-              <div
-                className={`${styles.noInstanceAvailable} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
-                dangerouslySetInnerHTML={{
-                  __html: GetTranslationsReplaced(
-                    "alm.msg.lp.no.active.instances",
-                    {
-                      email: adminEmail,
-                      emailList: adminEmail,
-                    },
-                    true
-                  ),
-                }}
-              />
-            }
-            closeDialog={() => setIsModalOpen(false)} // Close the dialog
-          />
         )}
       </Provider>
     </ALMErrorBoundary>

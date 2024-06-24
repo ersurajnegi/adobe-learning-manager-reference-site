@@ -1120,7 +1120,9 @@ const PrimeModuleItem: React.FC<{
             <div className={styles.resourceAndDuration}>
               <div>
                 <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
-                  {formatLabel}
+                  <span className={styles.moduleFormat} title={formatLabel}>
+                    {formatLabel}
+                  </span>
                   {isUploading && (
                     <div className={styles.progressArea}>
                       <ProgressBar

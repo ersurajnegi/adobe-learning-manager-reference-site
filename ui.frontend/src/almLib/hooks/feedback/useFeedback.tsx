@@ -2,14 +2,13 @@ import { PrimeLearningObjectInstanceEnrollment } from "../../models";
 import { getALMConfig } from "../../utils/global";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { Widget } from "../../utils/widgets/common";
-import { useNotifications } from "../notifications/useNotifications";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { useState } from "react";
+import { getUserId } from "../../utils/widgets/utils";
 
 export const useFeedback = (widget?: Widget) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const baseApiUrl = getALMConfig().primeApiURL;
-  const { GetNotificationsForUser } = useNotifications();
 
   const [feedbackTrainingId, setFeedbackTrainingId] = useState("");
   const [trainingInstanceId, setTrainingInstanceId] = useState("");
@@ -30,8 +29,21 @@ export const useFeedback = (widget?: Widget) => {
     setShouldLaunchFeedback(true);
   };
 
+  const getNotificationsForUser = async (params: QueryParams) => {
+    const config = getALMConfig();
+    const userId = await getUserId();
+    if (!userId) {
+      return;
+    }
+    return await RestAdapter.get({
+      url: `${config.primeApiURL}/users/${userId}/userNotifications`,
+      params: params,
+    });
+  };
+
+
   const getFilteredNotificationForFeedback = async (notificationParams: QueryParams) => {
-    const notificationResponse = await GetNotificationsForUser(notificationParams);
+    const notificationResponse = await getNotificationsForUser(notificationParams);
     const parsedNotificationResponse = JsonApiParse(notificationResponse);
     return parsedNotificationResponse.userNotificationList;
   };

@@ -201,7 +201,6 @@ export const useFilter = (props?: any) => {
       getFilters();
       queryParams = getQueryParamsFromUrl(); // get updated query params
       const updatedFilters = { ...filtersFromState, ...queryParams };
-      //[MONIKA]:need to change here for skills and tags format
       if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
         updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
       }
@@ -235,7 +234,6 @@ export const useFilter = (props?: any) => {
     if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {
       queryParams = getReactQueryParams(queryParams);
     }
-    //[MONIKA]:need to change here for skills and tags format
     if (queryParams.skillName && hasKeys(queryParams.skillName)) {
       queryParams.skillName = convertStringToObject(queryParams.skillName as any);
     }
@@ -247,7 +245,6 @@ export const useFilter = (props?: any) => {
 
   const searchFilters = debounce(async (query: string, type: string) => {
     if (query.length === 0) {
-      //[Monika] make clear also generic
       clearFilterSearch(type);
       return;
     }

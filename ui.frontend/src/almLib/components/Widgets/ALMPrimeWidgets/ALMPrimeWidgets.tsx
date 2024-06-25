@@ -254,13 +254,10 @@ const ALMPrimeWidgets: React.FC<{
     }
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
-    //NEGI: TODO
-    // const diemnsions = this.layoutEngine_lxpv.doLayout(this, force || false, addLeftPadding);
 
     if (force) {
       window.scrollTo(scrollX, scrollY);
     }
-    // return diemnsions;
     return;
   };
 

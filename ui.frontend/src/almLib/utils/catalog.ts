@@ -296,7 +296,6 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }
 
-//[MONIKA]:CHANGE Method name
 export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
   return Object.entries(obj)
     .filter(([key, value]) => value)

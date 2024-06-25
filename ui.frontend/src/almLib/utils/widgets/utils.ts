@@ -583,7 +583,6 @@ export function getHeading(
   let showAOIExploreLinks: boolean = false;
   switch (widget.widgetRef) {
     case WidgetType.ADMIN_RECO:
-      //Negi
       name = GetTranslationReplaced("adminReco", orgName);
       automationid = "primelxp-adminreco";
       link = GetAllCatalogGroupFilterLink();
@@ -601,7 +600,6 @@ export function getHeading(
       link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
       automationid = "primelxp-myBookmarks";
       break;
-    //Negi
     // case WidgetType.SEARCH:
     //   name = query
     //     ? this.numberOfResults
@@ -636,7 +634,6 @@ export function getHeading(
       link = `${GetSkillsPageLink()}?${MODE}=${VIEW}`;
       needPaddedHeading = true;
       const forceHideExploreSkills = widget.attributes!.hideExploreSkills === true;
-      // NEGI
       showAOIExploreLinks = account.exploreSkills && !forceHideExploreSkills;
       if (widget.attributes!.disableLinks) {
         showAOIExploreLinks = false;

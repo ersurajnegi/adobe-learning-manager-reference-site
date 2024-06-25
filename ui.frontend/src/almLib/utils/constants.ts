@@ -263,7 +263,13 @@ export const LINKED_IN_LEARNING = "LinkedIn Learning";
 export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;
 export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
-export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
+export const LEARNER_DESKTOP_MANDATORY_PARAMS = [
+  "csrfToken",
+  "hostName",
+  "displayType",
+  "userId",
+  "nativeExtensionToken",
+];
 
 export const CONNECTOR = "CONNECTOR";
 export const COMPLETION = "COMPLETION";

@@ -142,6 +142,7 @@ const PrimeModuleItem: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
   isRootLOEnrolled?: boolean;
+  isRootLoPreviewEnabled: boolean;
   isParentFlexLP: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -165,6 +166,7 @@ const PrimeModuleItem: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isRootLOEnrolled = false,
+    isRootLoPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -832,8 +834,9 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
-    if (isNotEnrolled && !isModuleLocked) {
-      if (training.hasPreview && !isModulePreviewAble) {
+
+    if (isNotEnrolled) {
+      if (isRootLoPreviewEnabled && !isModulePreviewAble) {
         almAlert(
           true,
           GetTranslation("alm.overview.error.module.no.preview", true),
@@ -841,12 +844,16 @@ const PrimeModuleItem: React.FC<{
         );
         return;
       }
-      if (trainingInstance.state === RETIRED) {
-        return;
-      }
-      if (!training.hasPreview) {
-        enrollOnModuleClick();
-        return;
+
+      // if training is not enrolled and module is locked, it means subLOs order is enforced
+      if (!isModuleLocked) {
+        if (trainingInstance.state === RETIRED) {
+          return;
+        }
+        if (!training.hasPreview) {
+          enrollOnModuleClick();
+          return;
+        }
       }
     }
     if (

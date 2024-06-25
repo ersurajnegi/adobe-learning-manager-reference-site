@@ -67,7 +67,6 @@ const PrlPreference = (props: any) => {
       console.error("NO data in custom event : ", JSON.stringify(event.detail));
       return;
     }
-    //[NEGI] check for if role enabled for Products from API response if enabled,
     const index = updatedSelectedCriteria.findIndex((criteria: any) => criteria.id === item.id);
     if (index > -1) {
       updatedSelectedCriteria[index] = item;

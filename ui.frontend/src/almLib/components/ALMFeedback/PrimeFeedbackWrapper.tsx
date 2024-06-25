@@ -33,6 +33,7 @@ const PrimeFeedbackWrapper: React.FC<{
     feedbackBody: any
   ) => Promise<unknown>;
   emailNotificationId?: string;
+  closeFeedbackWrapper: Function;
 }> = ({
   trainingId,
   trainingInstanceId,
@@ -41,6 +42,7 @@ const PrimeFeedbackWrapper: React.FC<{
   getFilteredNotificationForFeedback,
   submitL1Feedback,
   emailNotificationId,
+  closeFeedbackWrapper,
 }) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
@@ -119,6 +121,8 @@ const PrimeFeedbackWrapper: React.FC<{
     setLaunchFeedbackDialog(false);
     if (parentLoId && userNotificationId) {
       onL1FeedbackClose(parentLoId, userNotificationId);
+    } else {
+      closeFeedbackWrapper();
     }
   };
   const openAlmModalDialog = (showCrossButton: boolean, showCloseButton: boolean, body: any) => {
@@ -255,6 +259,9 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const notifications = await getFilteredNotificationForFeedback(notificationParams);
+    if (notifications.length === 0) {
+      return false;
+    }
     let allNotificationsReceived = true;
     setOrderedFeedbackLO([]);
 

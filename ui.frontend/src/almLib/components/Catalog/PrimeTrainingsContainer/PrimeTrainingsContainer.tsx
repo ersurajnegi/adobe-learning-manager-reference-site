@@ -85,6 +85,7 @@ const PrimeTrainingsContainer: React.FC<{
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
@@ -183,6 +184,7 @@ const PrimeTrainingsContainer: React.FC<{
           fetchCurrentLo={fetchCurrentLo}
           getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
           submitL1Feedback={submitL1Feedback}
+          closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
       <div className={styles.primeTrainingsContainer} data-automationid="trainingsContainer">

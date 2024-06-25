@@ -88,6 +88,15 @@ export const useFeedback = (widget?: Widget) => {
       throw error;
     }
   };
+
+  const closeFeedbackWrapper = () => {
+    setShouldLaunchFeedback(false);
+    setFeedbackTrainingId("");
+    setTrainingInstanceId("");
+    setPlayerLaunchTimeStamp(0);
+    setNotificationId("");
+  };
+
   return {
     fetchCurrentLo,
     submitL1Feedback,
@@ -98,5 +107,6 @@ export const useFeedback = (widget?: Widget) => {
     shouldLaunchFeedback,
     handleL1FeedbackLaunch,
     notificationId,
+    closeFeedbackWrapper,
   };
 };

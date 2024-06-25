@@ -182,6 +182,7 @@ const PrimeTrainingPage = (props: any) => {
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
 
   const user = useUserContext() || {};
@@ -961,6 +962,7 @@ const PrimeTrainingPage = (props: any) => {
             getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
             submitL1Feedback={submitL1Feedback}
             emailNotificationId={notificationId}
+            closeFeedbackWrapper={closeFeedbackWrapper}
           />
         )}
         <div className={styles.backgroundPage}>

@@ -428,7 +428,7 @@ export const init = async () => {
     InitThemeData(account.themeData, themeOverrides);
   }
 };
-// @Ashwin @ Suraj, Wrapper app does not need init. 
+// @Ashwin @ Suraj, Wrapper app does not need init.
 // Solution needs to rechecked
 !getWindowObject().initNotNeeded && init();
 

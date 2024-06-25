@@ -41,7 +41,6 @@ export const useFeedback = (widget?: Widget) => {
     });
   };
 
-
   const getFilteredNotificationForFeedback = async (notificationParams: QueryParams) => {
     const notificationResponse = await getNotificationsForUser(notificationParams);
     const parsedNotificationResponse = JsonApiParse(notificationResponse);

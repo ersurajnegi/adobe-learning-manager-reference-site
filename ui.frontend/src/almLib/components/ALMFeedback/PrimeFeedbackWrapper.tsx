@@ -259,7 +259,7 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const notifications = await getFilteredNotificationForFeedback(notificationParams);
-    if (notifications.length === 0) {
+    if (!notifications?.length) {
       return false;
     }
     let allNotificationsReceived = true;

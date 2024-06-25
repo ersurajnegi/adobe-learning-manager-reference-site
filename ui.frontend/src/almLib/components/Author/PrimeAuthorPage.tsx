@@ -76,6 +76,7 @@ const PrimeAuthorPage = (props: any) => {
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
   const elementRef = useRef(null);
   useLoadMore({
@@ -187,6 +188,7 @@ const PrimeAuthorPage = (props: any) => {
           fetchCurrentLo={fetchCurrentLo}
           getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
           submitL1Feedback={submitL1Feedback}
+          closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
       <div className={styles.pageContainer}>

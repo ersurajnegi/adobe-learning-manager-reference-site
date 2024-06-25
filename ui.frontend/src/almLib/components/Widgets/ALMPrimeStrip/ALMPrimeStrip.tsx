@@ -147,6 +147,7 @@ const ALMPrimeStrip: React.FC<{
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -864,6 +865,7 @@ const ALMPrimeStrip: React.FC<{
           fetchCurrentLo={fetchCurrentLo}
           getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
           submitL1Feedback={submitL1Feedback}
+          closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
       <section

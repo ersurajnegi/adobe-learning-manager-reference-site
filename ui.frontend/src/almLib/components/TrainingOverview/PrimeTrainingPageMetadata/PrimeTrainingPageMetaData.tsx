@@ -2073,11 +2073,13 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isButtonDisabled = () => {
     return (
-      (action === START && (!arePrerequisitesEnforcedAndCompleted(training) || hasPrerequisites)) ||
+      (action === START &&
+        (!arePrerequisitesEnforcedAndCompleted(training) ||
+          hasPrerequisites ||
+          disableStartForCrOrVc)) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
-      timeBetweenAttemptEnabled ||
-      disableStartForCrOrVc
+      timeBetweenAttemptEnabled
     );
   };
 

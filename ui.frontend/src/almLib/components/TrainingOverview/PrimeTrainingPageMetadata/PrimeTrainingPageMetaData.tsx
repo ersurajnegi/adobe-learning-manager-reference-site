@@ -2908,98 +2908,98 @@ const PrimeTrainingPageMetaData: React.FC<{
       {showLeaderBoard()}
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && displayratingDialog}
-      {showMetaDataContainer && (
-        <section className={` ${styles.borderContainer} ${styles.container}`}>
-          {/* purchase details for LO container*/}
-          {showPriceDetails && (
+
+      <section className={` ${styles.borderContainer} ${styles.container}`}>
+        {/* purchase details for LO container*/}
+        {showPriceDetails && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.purchase.details")}
+              >
+                {GetTranslation("alm.purchase.details")}
+              </div>
+            </div>
+            {getPriceDetails}
+          </div>
+        )}
+
+        {/* Instances configurations */}
+        {showInstanceConfiguration()}
+        {/* Alternate Languages */}
+        {showAlternateLanguages()}
+        {/* minimum criteria completion container */}
+        {isCompletionStatusAvailable() && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.module.completion.status")}
+              >
+                {GetTranslation("alm.module.completion.status", true)}
+              </div>
+            </div>
+
+            {showCompletionStatus()}
+          </div>
+        )}
+        {/* Certificate Type container */}
+        {isCertification && (
+          <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
+        )}
+        {/* Certificate Validity container */}
+        {isCertification && (
+          <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
+        )}
+        {/* Who should Attend */}
+        {showWhoShouldAttend()}
+        {/* Skills Container */}
+        {showLOSkills()}
+        {/*Deadline container */}
+        {!isInstanceRetired &&
+          (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
             <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
-                <div
-                  className={styles.headerText}
-                  data-automationid={GetTranslation("alm.purchase.details")}
-                >
-                  {GetTranslation("alm.purchase.details")}
+              <div className={styles.headerContainer} data-automationid="deadlines">
+                {CALENDAR_ICON()}
+                <div className={styles.headerText}>
+                  {GetTranslation("alm.overview.deadline", true)}
                 </div>
               </div>
-              {getPriceDetails}
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
             </div>
           )}
 
-          {/* Instances configurations */}
-          {showInstanceConfiguration()}
-          {/* Alternate Languages */}
-          {showAlternateLanguages()}
-          {/* minimum criteria completion container */}
-          {isCompletionStatusAvailable() && (
-            <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
-                <div
-                  className={styles.headerText}
-                  data-automationid={GetTranslation("alm.module.completion.status")}
-                >
-                  {GetTranslation("alm.module.completion.status", true)}
-                </div>
-              </div>
+        {/* Badge Container */}
+        {showBadgeContainer()}
 
-              {showCompletionStatus()}
+        {/* Recommendation container */}
+        {isRecommendationAvailable && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              {LO_RECOMMENDATIONS_ICON()}
+              <div className={styles.headerText} data-automationid={recommendationText}>
+                {recommendationText}
+              </div>
             </div>
-          )}
-          {/* Certificate Type container */}
-          {isCertification && (
-            <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
-          )}
-          {/* Certificate Validity container */}
-          {isCertification && (
-            <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
-          )}
-          {/* Who should Attend */}
-          {showWhoShouldAttend()}
-          {/* Skills Container */}
-          {showLOSkills()}
-          {/*Deadline container */}
-          {!isInstanceRetired &&
-            (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-              <div className={styles.paddingSeperator}>
-                <div className={styles.headerContainer} data-automationid="deadlines">
-                  {CALENDAR_ICON()}
-                  <div className={styles.headerText}>
-                    {GetTranslation("alm.overview.deadline", true)}
-                  </div>
-                </div>
-                {enrollmentDeadlineContainer}
-                {unenrollmentDeadlineContainer}
-                {completionDeadlineContainer}
-              </div>
-            )}
 
-          {/* Badge Container */}
-          {showBadgeContainer()}
+            {showRecomendations()}
+          </div>
+        )}
+        {/* Extension Details */}
+        {showNativeExtensions()}
+        {/* JOB Aid container */}
+        {showJobAidsForLO()}
+        {/* Resources container */}
+        {showLOResources()}
+        {/* Author */}
+        {showAuthorDetails()}
+      </section>
 
-          {/* Recommendation container */}
-          {isRecommendationAvailable && (
-            <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                {LO_RECOMMENDATIONS_ICON()}
-                <div className={styles.headerText} data-automationid={recommendationText}>
-                  {recommendationText}
-                </div>
-              </div>
-
-              {showRecomendations()}
-            </div>
-          )}
-          {/* Extension Details */}
-          {showNativeExtensions()}
-          {/* JOB Aid container */}
-          {showJobAidsForLO()}
-          {/* Resources container */}
-          {showLOResources()}
-          {/* Author */}
-          {showAuthorDetails()}
-        </section>
-      )}
       {/* UnEnroll button container */}
       {canUnenroll && !isUnenrollmentDeadlinePassed && (
         <div className={styles.commonContainer}>

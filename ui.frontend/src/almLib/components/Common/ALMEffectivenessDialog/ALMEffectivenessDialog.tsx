@@ -19,6 +19,8 @@ import {
   getPreferredLocalizedMetadata,
 } from "../../../utils/translationService";
 import effectivenessImage from "../../../assets/images/effectiveness.png";
+import { sendEvent } from "../../../utils/global";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const ALMEffectivenessDialog: React.FC<{
   onClose: Function;
@@ -33,6 +35,7 @@ const ALMEffectivenessDialog: React.FC<{
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
+      sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     }
   }, [showDialog]);
 
@@ -65,6 +68,7 @@ const ALMEffectivenessDialog: React.FC<{
 
   const hideDialog = () => {
     showDialog.current = false;
+    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setTimeout(() => {
       typeof onClose === "function" && onClose();
     }, 0);

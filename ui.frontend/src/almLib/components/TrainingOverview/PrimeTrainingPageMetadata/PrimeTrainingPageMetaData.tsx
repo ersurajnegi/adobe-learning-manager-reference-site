@@ -166,6 +166,7 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
+  shouldDisableStart,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -2039,44 +2040,43 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
-  function shouldDisableStart(
-    coreContentModules: PrimeLearningObjectResource[],
-    isModuleCrOrVc: boolean
-  ) {
-    const crOrVcTime =
-      coreContentModules?.length &&
-      new Date(coreContentModules[0]?.resources?.[0]?.dateStart).getTime();
-    if (!crOrVcTime && isModuleCrOrVc) {
-      return true;
-    }
-    const currentTime = Date.now();
-    const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-    return isModuleCrOrVc && differenceInMinutes >= 15;
-  }
-
-  const disableStartForCrOrVc = useMemo(() => {
+  function disableStartForCourse(course: PrimeLearningObject): boolean {
     const isModuleCrOrVc = isFirstModuleCrOrVc();
-    if (coreContentModules?.length > 1 || isCertification || !isModuleCrOrVc) {
+    const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(course?.enrollment?.loInstance, CONTENT);
+   // If the course has more than one core content modules
+    if (coreContentOfTheCourse?.length > 1 || !isModuleCrOrVc) {
       return false;
     }
-    // Disable start if there's only one module and the module is CR or VC
-    if (isLP) {
-      const Lo = getFirstSubLoOfParentLo(training);
-      const coreContent =
-        Lo &&
-        Lo?.enrollment &&
-        filterLoReourcesBasedOnResourceType(Lo?.enrollment?.loInstance, CONTENT);
-      return coreContent && shouldDisableStart(coreContent, isModuleCrOrVc);
+     //If the course has only one module and its cr/vc then disable it
+    return shouldDisableStart(coreContentOfTheCourse, isModuleCrOrVc);
+  }
+  
+  function disableStartForLPOrCert(training: PrimeLearningObject): boolean {
+    // If LP/Cert has more than one subLo then don't disable start button
+    if (training?.subLOs?.length > 1) {
+      return false;
     }
-    return shouldDisableStart(coreContentModules, isModuleCrOrVc);
-  }, [coreContentModules, isFirstModuleCrOrVc]);
-
+    //recursively check if childLo is LP/ course then check the condition for course
+    const childLo = training?.subLOs?.[0];
+    if (childLo.loType === COURSE) {
+      return disableStartForCourse(childLo);
+    }
+    return disableStartForLPOrCert(childLo);
+  }
+  
+  function disableStartForCrOrVc(): boolean {
+    if (isCourse) {
+      return disableStartForCourse(training);
+    }
+    return disableStartForLPOrCert(training);
+  }
+  
   const isButtonDisabled = () => {
     return (
       (action === START &&
         (!arePrerequisitesEnforcedAndCompleted(training) ||
           hasPrerequisites ||
-          disableStartForCrOrVc)) ||
+          disableStartForCrOrVc())) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled

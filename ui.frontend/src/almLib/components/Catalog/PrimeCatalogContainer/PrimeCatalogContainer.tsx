@@ -38,7 +38,7 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
-import { CARD_VIEW, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -80,7 +80,7 @@ const PrimeCatalogContainer = (props: any) => {
   const hideSearchInput = almConfig.hideSearchInput;
 
   const getInitialView = (viewType: string) => {
-    const viewFromStorage = getALMObject().storage.getItem(CARD_VIEW);
+    const viewFromStorage = getALMObject().storage.getItem(TILE_VIEW);
     if (viewFromStorage) {
       return viewFromStorage;
     }

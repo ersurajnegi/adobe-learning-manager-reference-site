@@ -28,6 +28,7 @@ import {
   getTokenForNativeExtensions,
   isEnrolled,
   isExtensionAllowed,
+  setTrainingsLayout,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
 import { getResourceBasedOnLocale } from "../../../utils/instance";
@@ -85,19 +86,13 @@ const PrimeInstancePage = () => {
     return pathParams[TRAINING_ID_STR];
   });
 
-  const [viewType, setviewType] = useState(LIST_VIEW);
+  const [viewType, setviewType] = useState(() => {
+    return getALMObject().storage.getItem(TILE_VIEW) || LIST_VIEW;
+  });
 
   const isListView = () => {
     return viewType === LIST_VIEW;
   };
-
-  function viewListHandler() {
-    setviewType(LIST_VIEW);
-  }
-  function viewTileHandler() {
-    sortingInstanceList(list);
-    setviewType(TILE_VIEW);
-  }
 
   const { formatMessage } = useIntl();
   const user = useUserContext() || {};
@@ -451,16 +446,15 @@ const PrimeInstancePage = () => {
                 <div className={styles.viewButtonBox}>
                   <button
                     className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={viewListHandler}
+                    onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.listView", true)}
-                    aria-pressed={viewType === LIST_VIEW}
                   >
                     <ViewList />
                   </button>
                   <button
                     className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={viewTileHandler}
+                    onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
                     tabIndex={0}
                     aria-label={GetTranslation("alm.instance.gridView", true)}
                     aria-pressed={viewType === TILE_VIEW}

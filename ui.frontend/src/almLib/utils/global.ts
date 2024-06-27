@@ -25,19 +25,18 @@ import {
   ALM_LEARNER_UPDATE_URL,
   AUTHOR_ID_STR,
   AUTUMN_THEME,
-  CARD_VIEW,
   CARNIVAL_THEME,
   CART_DATA,
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
+  TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
 } from "./constants";
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
-import { getActiveInstances } from "./catalog";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
@@ -602,7 +601,7 @@ export function isEmptyJson(json: any) {
 
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(CARD_VIEW, view);
+  getALMObject().storage.setItem(TILE_VIEW, view);
 };
 
 export function getTrimmedText(text: string, lengthToShow: number) {

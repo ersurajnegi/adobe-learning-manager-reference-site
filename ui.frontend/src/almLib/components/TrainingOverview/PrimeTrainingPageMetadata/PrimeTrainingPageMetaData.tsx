@@ -2057,7 +2057,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return false;
     }
     //recursively check if childLo is LP/ course then check the condition for course
-    const childLo = training?.subLOs[0];
+    const childLo = training?.subLOs?.[0];
     if (childLo.loType === COURSE) {
       return disableStartForCourse(childLo);
     }

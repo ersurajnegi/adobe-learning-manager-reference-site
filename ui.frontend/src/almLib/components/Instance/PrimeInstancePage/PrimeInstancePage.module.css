@@ -22,10 +22,6 @@ governing permissions and limitations under the License.
   margin: 20px 0;
   font-weight: normal;
 }
-
-.topPaddingLarge {
-  padding-top: 40px;
-}
 .courseInfoHeader span {
   font-weight: bold;
 }
@@ -395,8 +391,32 @@ governing permissions and limitations under the License.
 .instancePageHeading {
   display: none;
 }
+
+.noInstanceAvailableContainer {
+  display: flex;
+  align-items: flex-start;
+  font-size: var(--prime-font-size-16);
+  line-height: 26px;
+  letter-spacing: 0px;
+  color: var(--prime-color-nc1);
+  margin: 20px 0;
+  font-weight: normal;
+}
+
+.noInstanceAvailable {
+  width: 90%;
+}
+
 .noInstanceAvailable a {
   color: var(--prime-color-link);
-  text-decoration: none;
+  text-decoration: underline;
   cursor: pointer;
+}
+
+.alertIcon {
+  margin-right: 8px;
+  margin-top: 4px;
+  height: 18px;
+  width: 18px;
+  fill: var(--prime-error-color);
 }

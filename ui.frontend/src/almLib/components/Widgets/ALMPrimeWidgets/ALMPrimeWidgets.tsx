@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { SetStateAction, useCallback, useEffect, useState } from "react";
 import styles from "./ALMPrimeWidgets.module.css";
-import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
+import { ToastContainer, ToastQueue } from "@react-spectrum/toast";
 import {
   Widget,
   Dimensions,
@@ -26,6 +26,7 @@ import {
   generateWidgetsForLayout,
   ApplyWidgetOverrides,
   fixWidgetAttributes,
+  configureWidgetsForLayout,
 } from "../../../utils/widgets/utils";
 import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
 import { debounce } from "../../../utils/catalog";
@@ -33,13 +34,15 @@ import {
   getALMConfig,
   getALMUser,
   getWidgetConfig,
+  getWindowObject,
   setHomePageLayoutConfig,
 } from "../../../utils/global";
 import { PrimeAccount, PrimeUser } from "../../../models";
+import { Provider, lightTheme } from "@adobe/react-spectrum";
+import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 
 export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
-const MYINTEREST_RECO_WIDGET_REF =
-  "com.adobe.captivateprime.lostrip.myinterest";
+const MYINTEREST_RECO_WIDGET_REF = "com.adobe.captivateprime.lostrip.myinterest";
 const AOI_VIEW_TYPE_INDIVIDUAL = "individual";
 export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
@@ -59,9 +62,7 @@ const ALMPrimeWidgets: React.FC<{
   const [account, setAccount] = useState(null as PrimeAccount | null);
   const [doRefresh, setDoRefresh] = useState(false);
 
-  const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>(
-    []
-  );
+  const [extraStripList_lxpv, setExtraStripList_lxpv] = useState<Array<number>>([]);
   const [initDone_lxpv, setInitDone_lxpv] = useState(false);
 
   useEffect(() => {
@@ -71,14 +72,14 @@ const ALMPrimeWidgets: React.FC<{
       const response = await getALMUser();
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
-      configureWidgets_lxpv();
-      GetPrimeWindow().addEventListener(
+      configureWidgets_lxpv(response?.user?.account);
+      getWindowObject().addEventListener(
         "resize",
         debounce(() => {
           console.log("resize called");
           setTimeout(() => {
             updateLayoutConfig();
-            setDoRefresh((value) => !value);
+            setDoRefresh(value => !value);
           }, 100);
         }, 100)
       );
@@ -87,38 +88,30 @@ const ALMPrimeWidgets: React.FC<{
   }, []);
 
   useEffect(() => {
-    document.addEventListener(
-      PrimeEvent.LOAD_EXTRA_STRIPS,
-      loadMoreStrips_lxpv
-    );
-    document.addEventListener(
-      PrimeEvent.HIDE_EXTRA_STRIPS,
-      hideExtraStrips_lxpv
-    );
+    document.addEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);
+    document.addEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);
     document.addEventListener(PrimeEvent.FORCE_RELAYOUT, doForceLayout);
     return () => {
-      document.removeEventListener(
-        PrimeEvent.LOAD_EXTRA_STRIPS,
-        loadMoreStrips_lxpv
-      );
-      document.removeEventListener(
-        PrimeEvent.HIDE_EXTRA_STRIPS,
-        hideExtraStrips_lxpv
-      );
+      document.removeEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);
+      document.removeEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);
     };
   }, [extraStripList_lxpv.length]);
 
   const doForceLayout = () => {
-    setDoRefresh((value) => !value);
+    setDoRefresh(value => !value);
   };
-  const configureWidgets_lxpv = async () => {
+  const configureWidgets_lxpv = async (account: PrimeAccount | undefined) => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
     let pageSetting = dummyWidget?.attributes!.layoutConfig;
 
     const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
 
     let layoutWidgetConfig = layoutConfigObj["widgets"];
+    layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, account!);
+    layoutConfigObj["widgets"] = layoutWidgetConfig;
+
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
+
     if (config && config.length > 0) {
       layoutWidgetConfig = config;
     }
@@ -223,30 +216,23 @@ const ALMPrimeWidgets: React.FC<{
               widgets: [strip] as never[],
               id: randomIdGenerator(),
             };
-            homePageLayoutConfig.widgets.splice(
-              index + 1 + innerIndex,
-              0,
-              widget as never
-            );
+            homePageLayoutConfig.widgets.splice(index + 1 + innerIndex, 0, widget as never);
             extraStripListIndex.push(index + 1 + innerIndex);
           });
           return true;
         }
       });
     }
-    setDoRefresh((value) => !value);
+    setDoRefresh(value => !value);
     setExtraStripList_lxpv(extraStripListIndex);
     updateDimensionsAndScroll_lxpv();
   };
 
   const hideExtraStrips_lxpv = useCallback(() => {
     const { homePageLayoutConfig } = getALMConfig();
-    homePageLayoutConfig?.widgets.splice(
-      extraStripList_lxpv[0],
-      extraStripList_lxpv.length
-    );
+    homePageLayoutConfig?.widgets.splice(extraStripList_lxpv[0], extraStripList_lxpv.length);
     setExtraStripList_lxpv([]);
-    setDoRefresh((value) => !value);
+    setDoRefresh(value => !value);
     // this.updateDimensionsAndScroll_lxpv();
     updateDimensionsAndScroll_lxpv();
   }, [extraStripList_lxpv]);
@@ -263,20 +249,15 @@ const ALMPrimeWidgets: React.FC<{
 
   const onResize = (force?: boolean): Dimensions | undefined => {
     let addLeftPadding = true;
-    if (
-      widget?.widgetRef == "com.adobe.captivateprime.lostrip.myinterestLayout"
-    ) {
+    if (widget?.widgetRef == "com.adobe.captivateprime.lostrip.myinterestLayout") {
       addLeftPadding = false;
     }
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
-    //NEGI: TODO
-    // const diemnsions = this.layoutEngine_lxpv.doLayout(this, force || false, addLeftPadding);
 
     if (force) {
       window.scrollTo(scrollX, scrollY);
     }
-    // return diemnsions;
     return;
   };
 
@@ -292,30 +273,24 @@ const ALMPrimeWidgets: React.FC<{
     }
   };
 
-  const addBookmarkswidget_lxpv = (
-    widgets: Array<Array<{ widgetRef: string }>>
-  ) => {
-    const bookmarkWidgetIndex = widgets.findIndex((wl) =>
-      wl.find(
-        (w) => w.widgetRef === "com.adobe.captivateprime.lostrip.mybookmarks"
-      )
+  const addBookmarkswidget_lxpv = (widgets: Array<Array<{ widgetRef: string }>>) => {
+    const bookmarkWidgetIndex = widgets.findIndex(wl =>
+      wl.find(w => w.widgetRef === "com.adobe.captivateprime.lostrip.mybookmarks")
     );
     if (bookmarkWidgetIndex >= 0) {
       return;
     }
     // find mylearning widget
-    const myLearningWidetIndex = widgets.findIndex((wl) =>
-      wl.find(
-        (w) => w.widgetRef === "com.adobe.captivateprime.lostrip.mylearning"
-      )
+    const myLearningWidetIndex = widgets.findIndex(wl =>
+      wl.find(w => w.widgetRef === "com.adobe.captivateprime.lostrip.mylearning")
     );
     if (myLearningWidetIndex < 0) {
       return;
     }
     // find Social, calendar or gamification
-    const rowWidgetsIndex = widgets.findIndex((wl) =>
+    const rowWidgetsIndex = widgets.findIndex(wl =>
       wl.find(
-        (w) =>
+        w =>
           w.widgetRef === "com.adobe.captivateprime.calendar" ||
           w.widgetRef === "com.adobe.captivateprime.leaderboard" ||
           w.widgetRef === "com.adobe.captivateprime.social" ||
@@ -336,20 +311,24 @@ const ALMPrimeWidgets: React.FC<{
   const { homePageLayoutConfig } = getALMConfig();
   return (
     <>
-      {initDone_lxpv && (
-        <div className={styles.container}>
-          <ALMSimpleRowLayoutEngine
-            config={homePageLayoutConfig}
-            doRefresh={doRefresh}
-            aoiStripCount={extraStripList_lxpv.length}
-            account={account!}
-            user={user!}
-          />
-        </div>
-      )}
+      <ALMErrorBoundary>
+        <Provider theme={lightTheme} colorScheme={"light"}>
+          {initDone_lxpv && (
+            <div className={styles.container}>
+              <ALMSimpleRowLayoutEngine
+                config={homePageLayoutConfig}
+                doRefresh={doRefresh}
+                aoiStripCount={extraStripList_lxpv.length}
+                account={account!}
+                user={user!}
+              />
+            </div>
+          )}
+          <ToastContainer />
+        </Provider>
+      </ALMErrorBoundary>
     </>
   );
 };
 
 export default ALMPrimeWidgets;
-

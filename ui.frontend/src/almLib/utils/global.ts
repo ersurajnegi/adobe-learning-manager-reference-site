@@ -23,19 +23,22 @@ import { SetupAccountTerminologies } from "./translationService";
 import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   ALM_LEARNER_UPDATE_URL,
+  AUTHOR_ID_STR,
   AUTUMN_THEME,
-  CARD_VIEW,
   CARNIVAL_THEME,
+  CART_DATA,
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
+  TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
 } from "./constants";
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
-import { getActiveInstances } from "./catalog";
+import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -83,6 +86,7 @@ export interface PrimeConfig {
   esBaseUrl: string;
   accessToken: string;
   csrfToken: string;
+  nativeExtensionToken?: string;
   baseUrl: string;
   instancePath: string;
   homePath: string;
@@ -108,6 +112,7 @@ export interface PrimeConfig {
   themeData: PrimeTheme;
   hideBackButton: boolean;
   hideSearchInput: boolean;
+  hideSearchClearButton: boolean;
   handleShareExternally: boolean;
   handleLinkedInContentExternally: boolean;
   useConfigLocale: boolean;
@@ -116,6 +121,9 @@ export interface PrimeConfig {
   _cardProperties: CardProperties;
   homePageLayoutConfig?: HomePageLayoutConfig;
   customInjections: PrimeInjection;
+  defaultCatalogSort?: string;
+  learnerDesktopApp?: boolean;
+  customLoaderImage?: string;
 }
 
 export interface HomePageLayoutConfig {
@@ -161,14 +169,20 @@ export interface ALM {
   navigateToAuthorPage: Function;
   navigateToCatalogPage: Function;
   navigateFromComplianceWidget: Function;
+  navigateToHomePage: Function;
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
+  navigateToContentMarketplace: Function;
+  handleLpLeaderBoardSeeAllModal: Function;
+  handleInstanceNavigationAfterEnroll: Function;
+  getTrainingUrl: Function;
   isPrimeUserLoggedIn: Function;
   getALMUser: Function;
   getAccessToken: Function;
   getCsrfToken: Function;
+  getNativeExtensionToken: Function;
   getCommerceToken: Function;
   setALMAttribute: Function;
   getALMAttribute: Function;
@@ -215,6 +229,24 @@ export function getCsrfToken(): string {
   return getALMObject().getCsrfToken();
 }
 
+export function getNativeExtensionToken(): string {
+  return getALMObject().getNativeExtensionToken();
+}
+
+export const getTokenForNativeExtensions = () => {
+  if (getALMConfig().accessToken) {
+    return getALMObject().getAccessToken();
+  }
+  return getALMObject().getNativeExtensionToken();
+};
+
+export const getAuthKey = () => {
+  if (getALMConfig().csrfToken) {
+    return `csrf_token=${getCsrfToken()}`;
+  }
+  return `access_token=${getAccessToken()}`;
+};
+
 export function getCommerceToken(): string {
   return getALMObject().getCommerceToken();
 }
@@ -233,13 +265,11 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
   const currentUrl = getWindowObject().location;
   const pathname =
-    currentUrl.pathname.indexOf(pagePath) > -1
-      ? currentUrl.pathname
-      : currentUrl.hash;
+    currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
   let params: string[] = pathname.split(pagePath)[1].split("/");
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
-    const paramIdx = params.findIndex((element) => element === pathParam);
+    const paramIdx = params.findIndex(element => element === pathParam);
     if (paramIdx !== -1) {
       const paramValueIdx = paramIdx + 1;
       paramsMap[pathParam] = params[paramValueIdx];
@@ -250,9 +280,7 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
 
 export function getQueryParamsFromUrl() {
   const location = getWindowObject().location;
-  const params: URLSearchParams = new URLSearchParams(
-    decodeURI(location.search)
-  );
+  const params: URLSearchParams = new URLSearchParams(decodeURI(location.search));
   return Object.fromEntries(params.entries());
 }
 
@@ -272,10 +300,7 @@ export const updateAccountActiveFieldsDetails = async (
   accountActiveFields: any,
   userId: string
 ) => {
-  return await getALMObject().updateAccountActiveFieldsDetails(
-    accountActiveFields,
-    userId
-  );
+  return await getALMObject().updateAccountActiveFieldsDetails(accountActiveFields, userId);
 };
 
 export const updateALMUser = async () => {
@@ -316,6 +341,7 @@ export function updateURLParams(params: any) {
     window.location.protocol +
     "//" +
     window.location.host +
+    (containsSubstr(window.location.pathname, ".html") ? window.location.pathname : "") +
     (existingQueryParams.toString().length !== 0
       ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
       : "");
@@ -401,7 +427,8 @@ export const init = async () => {
     InitThemeData(account.themeData, themeOverrides);
   }
 };
-init();
+// Wrapper app does not need init, Solution needs to rechecked
+!getWindowObject().initNotNeeded && init();
 
 export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
@@ -459,10 +486,7 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
   (window as any).location.href = url + "&returnPath=" + returnPathUrl;
 };
 
-export function getPageAttributes(
-  container: string,
-  pageAttributeName: string
-) {
+export function getPageAttributes(container: string, pageAttributeName: string) {
   const config = getALMConfig();
   if (config) {
     let cssSelector = config.mountingPoints[container];
@@ -496,9 +520,20 @@ export function getModalBackgroundColor(theme: string) {
   return "#292929";
 }
 
+export const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME];
+
 export function getModalTheme(theme: string) {
-  const darkThemes = [DEFAULT_THEME, PEBBLES_THEME, AUTUMN_THEME, VIVID_THEME];
   return darkThemes.indexOf(theme) > -1 ? darkTheme : lightTheme;
+}
+
+export const isDarkThemeApplied = () => {
+  const themeName = getALMConfig().themeData?.name;
+  return darkThemes.indexOf(themeName) > -1;
+};
+
+export function getModalColorScheme(theme: string) {
+  const darkColorSchemes = [DEFAULT_THEME, VIVID_THEME];
+  return darkColorSchemes.indexOf(theme) > -1 ? "dark" : "light";
 }
 
 export function addHttpsToHref(htmlString: string): string {
@@ -522,7 +557,7 @@ export const launchContentUrlInNewWindow = async (
   const res: any = await RestAdapter.ajax({
     url:
       getALMConfig().almBaseURL +
-      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
+      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources?.[0]?.id}`,
     method: "GET",
   });
   const linkedInUrl = res && JSON.parse(res).location;
@@ -531,9 +566,7 @@ export const launchContentUrlInNewWindow = async (
   }
 };
 
-export const checkIfLinkedInLearningCourse = (
-  training: PrimeLearningObject
-) => {
+export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some(
     (author: string) => author.toLowerCase() === "linkedin learning"
   );
@@ -566,13 +599,11 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
-export const setTrainingsLayout = (
-  view: string,
-  setView: (view: string) => void
-) => {
+export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(CARD_VIEW, view);
+  getALMObject().storage.setItem(TILE_VIEW, view);
 };
+
 export function getTrimmedText(text: string, lengthToShow: number) {
   if (text !== undefined && text.length > lengthToShow) {
     return text.substring(0, lengthToShow) + "...";
@@ -581,12 +612,8 @@ export function getTrimmedText(text: string, lengthToShow: number) {
 }
 
 export function navigateToLo(training: PrimeLearningObject) {
-  const activeInstances = getActiveInstances(training);
-  if (!activeInstances || activeInstances?.length === 1) {
-    getALMObject().navigateToTrainingOverviewPage(training.id);
-  } else {
-    getALMObject().navigateToInstancePage(training.id);
-  }
+  const loViewRefLink = getLoViewRefLink(training);
+  SendLinkEvent(loViewRefLink);
 }
 
 function isPresent(value: any) {
@@ -600,3 +627,45 @@ export function containsElement(arr: string[], element: string) {
 export function containsSubstr(str: string, subStr: string) {
   return isPresent(str.indexOf(subStr));
 }
+
+export const needsLearnerDesktopUrlChange = (hash: string) => {
+  const staticRoutes = [AUTHOR_ID_STR];
+  for (let i = 0; i < staticRoutes.length; i++) {
+    if (containsSubstr(hash, `#/${staticRoutes[i]}`)) {
+      return false;
+    }
+  }
+  return true;
+};
+
+export function setCartData(data: any) {
+  const cartData = data.body;
+  if (cartData) {
+    setItemToStorage(CART_DATA, cartData);
+  }
+}
+
+export function getSkuId(trainingId: string) {
+  return trainingId.replace("_", ":");
+}
+
+export function isNotEmptyStr(val: string) {
+  return val !== "";
+}
+
+export function isEnrolled(training: PrimeLearningObject, loType: string) {
+  return training.loType === loType && training.enrollment;
+}
+
+export const isStringAnArray = (str: string) => {
+  try {
+    var obj = JSON.parse(str);
+    return Array.isArray(obj);
+  } catch (e) {
+    return false;
+  }
+};
+
+export const isEmptyArrString = (val: string) => {
+  return val === "[]";
+};

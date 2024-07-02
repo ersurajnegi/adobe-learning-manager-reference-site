@@ -19,9 +19,11 @@ governing permissions and limitations under the License.
   --prime-progress-color: #ffb900;
   --prime-color-primary: #0265dc;
   --prime-color-link: #0052cc;
+  --prime-color-link-dark: #59a7f6;
 
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
 
+  --prime-font-size-8: 8px;
   --prime-font-size-10: 10px;
   --prime-font-size-12: 12px;
   --prime-font-size-14: 14px;
@@ -42,6 +44,7 @@ governing permissions and limitations under the License.
   --prime-container-max-width-tablet: 930px;
   --prime-container-max-width-desktop: 990px;
   --prime-container-max-width-above-desktop: 1084px;
+  --prime-catalog-container-max-width-desktop: 1212px;
   --prime-container-width: 90%;
 
   --prime-background: var(--prime-color-white);
@@ -49,5 +52,9 @@ governing permissions and limitations under the License.
 
 body {
   margin: 0;
+  font-family: var(--prime-font-family) !important;
+}
+
+body * {
   font-family: var(--prime-font-family) !important;
 }

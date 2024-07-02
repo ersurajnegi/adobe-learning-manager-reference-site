@@ -7,25 +7,13 @@ import {
   PrimeNote,
 } from "../../../models/PrimeModels";
 import styles from "./PrimeNoteItem.module.css";
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-} from "../../../utils/translationService";
+import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
 import { getEnrolledInstancesCount } from "../../../utils/hooks";
-import {
-  AUDIO,
-  CP,
-  DOC,
-  ELEARNING,
-  PDF,
-  PPT,
-  PR,
-  VIDEO,
-  XLS,
-} from "../../../utils/constants";
+import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../utils/constants";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { NOTE_ICON } from "../../../utils/inline_svg";
+import { extractTrainingIdNum } from "../../../utils/lo-utils";
 
 const DEFAULT_TIME = 0;
 const MINUTES_TO_MILLISECONDS = 60 * 1000;
@@ -40,13 +28,13 @@ const PrimeNoteItem: React.FC<{
     loId: string,
     loResourceId: PrimeLearningObjectResource
   ) => Promise<void | undefined>;
-  deleteNote: (
-    noteId: string,
-    loId: string,
-    loResourceId: string
-  ) => Promise<void | undefined>;
+  deleteNote: (noteId: string, loId: string, loResourceId: string) => Promise<void | undefined>;
   launchPlayerHandler: Function;
-}> = (props) => {
+  isPartOfLP?: boolean;
+  isPartOfCertification?: boolean;
+  updatePlayerLoState: Function;
+  childLpId: string;
+}> = props => {
   const [almAlert] = useAlert();
   const {
     training,
@@ -55,6 +43,10 @@ const PrimeNoteItem: React.FC<{
     updateNote,
     deleteNote,
     launchPlayerHandler,
+    isPartOfLP,
+    isPartOfCertification,
+    updatePlayerLoState,
+    childLpId,
   } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMarkerIndexPresent = note.marker ? true : false;
@@ -85,32 +77,26 @@ const PrimeNoteItem: React.FC<{
   };
   const editView = () => {
     return (
-      <div
-        className={noteWithoutMarker}
-        data-automationid={`${markerText}-content`}
-      >
+      <div className={noteWithoutMarker} data-automationid={`${valueOfNotes}-content`}>
         <textarea
           id="noteEditor"
           className={editContent}
           value={valueOfNotes}
-          onChange={(e) => setValueOfNotes(e.target.value)}
-          //navya - check number of rows to show below
+          onChange={e => setValueOfNotes(e.target.value)}
           rows={5}
         ></textarea>
         <div className={controlActions}>
           <button
             className={styles.actionButton}
             onClick={deleteNoteHandler}
-            data-automationid={`${markerText}-delete-button`}
+            data-automationid={`${valueOfNotes}-delete-button`}
           >
             {GetTranslation("alm.text.delete")}
           </button>
           <button
             className={styles.actionButton}
-            onClick={
-              valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler
-            }
-            data-automationid={`${markerText}-update-button`}
+            onClick={valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler}
+            data-automationid={`${valueOfNotes}-update-button`}
           >
             {GetTranslation("alm.text.done")}
           </button>
@@ -122,14 +108,12 @@ const PrimeNoteItem: React.FC<{
   const noteLoResource = note.loResource;
   const multipleAttempt = noteLoResource?.multipleAttempt;
   const timeBetweenAttempts = multipleAttempt?.timeBetweenAttempts || 0;
-  const stopAttemptOnCompletion =
-    multipleAttempt?.stopAttemptOnSuccessfulComplete;
-  const filteredResourceGrades =
-    trainingInstance.enrollment?.loResourceGrades.filter(
-      (loResourceGrade) => loResourceGrade.id.search(noteLoResource.id) !== -1
-    );
-  const learnerAttemptInfo = noteLoResource.learnerAttemptInfo;
-  const multipleAttemptEnabled = noteLoResource.multipleAttemptEnabled;
+  const stopAttemptOnCompletion = multipleAttempt?.stopAttemptOnSuccessfulComplete;
+  const filteredResourceGrades = trainingInstance.enrollment?.loResourceGrades?.filter(
+    loResourceGrade => loResourceGrade.id.search(noteLoResource?.id) !== -1
+  );
+  const learnerAttemptInfo = noteLoResource?.learnerAttemptInfo;
+  const multipleAttemptEnabled = noteLoResource?.multipleAttemptEnabled;
 
   const loResourceGrade = filteredResourceGrades?.length
     ? filteredResourceGrades[0]
@@ -138,36 +122,37 @@ const PrimeNoteItem: React.FC<{
   const moduleLockedBetweenAttempt = () => {
     const lastAttemptEndTime =
       new Date(
-        learnerAttemptInfo?.currentAttemptEndTime ||
-          learnerAttemptInfo?.lastAttemptEndTime ||
-          0
+        learnerAttemptInfo?.currentAttemptEndTime || learnerAttemptInfo?.lastAttemptEndTime || 0
       ).getTime() || DEFAULT_TIME;
 
-    const attemptStartTime =
-      lastAttemptEndTime + timeBetweenAttempts * MINUTES_TO_MILLISECONDS;
+    const attemptStartTime = lastAttemptEndTime + timeBetweenAttempts * MINUTES_TO_MILLISECONDS;
     const now = new Date().getTime();
     return now < attemptStartTime;
   };
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
   const noteClickHandler = (event: any) => {
     const isModuleLocked =
-      multipleAttemptEnabled &&
-      learnerAttemptInfo &&
-      moduleLockedBetweenAttempt();
-    const isModuleCompleted =
-      stopAttemptOnCompletion && loResourceGrade?.hasPassed;
+      multipleAttemptEnabled && learnerAttemptInfo && moduleLockedBetweenAttempt();
+    const isModuleCompleted = stopAttemptOnCompletion && loResourceGrade?.hasPassed;
 
     if (isModuleLocked) {
-      almAlert(
-        true,
-        GetTranslation("alm.mqa.module.locked.message"),
-        AlertType.error
-      );
+      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
       return;
     }
 
     if (isModuleCompleted) {
       return;
+    }
+
+    if (isPartOfParentLO) {
+      // Update root training player state -> sending last playing child lp and course
+      updatePlayerLoState({
+        body: {
+          lastPlayingChildLp: extractTrainingIdNum(childLpId),
+          lastPlayingCourse: extractTrainingIdNum(training.id),
+        },
+      });
     }
 
     launchPlayerHandler({
@@ -186,7 +171,7 @@ const PrimeNoteItem: React.FC<{
         title={GetTranslation("alm.text.clickToEdit")}
         className={noteTextClass}
         onClick={editNotesHandler}
-        data-automationid={`${markerText}-content`}
+        data-automationid={`${valueOfNotes}-content`}
       >
         {valueOfNotes}
       </div>
@@ -198,8 +183,8 @@ const PrimeNoteItem: React.FC<{
   };
 
   const formattedNoteMarker = (note: PrimeNote) => {
-    const moduleType = noteLoResource.resourceType;
-    const contentType = noteLoResource.resources[0].contentType;
+    const moduleType = noteLoResource?.resourceType;
+    const contentType = noteLoResource?.resources?.[0]?.contentType;
     const note_marker = parseInt(note.marker);
 
     if (moduleType !== ELEARNING) {
@@ -226,8 +211,8 @@ const PrimeNoteItem: React.FC<{
         hours !== 0
           ? GetTranslationReplaced("alm.text.hrs", noteMarker)
           : str_minutes === "00"
-          ? GetTranslationReplaced("alm.text.secs", noteMarker)
-          : GetTranslationReplaced("alm.text.mins", noteMarker);
+            ? GetTranslationReplaced("alm.text.secs", noteMarker)
+            : GetTranslationReplaced("alm.text.mins", noteMarker);
 
       return noteMarker;
     } else if (

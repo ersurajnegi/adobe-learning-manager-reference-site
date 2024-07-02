@@ -25,9 +25,12 @@
 }
 
 .primary:disabled {
-  cursor: default;
-  opacity: 0.5;
-  pointer-events: none;
+  cursor: not-allowed;
+  font-family: var(--prime-font-family);
+  border-radius: 26px;
+  border: 2px solid var(--prime-color-neutral-3);
+  color: var(--prime-color-neutral-2);
+  background-color: var(--prime-color-neutral-3);
 }
 
 .secondary {

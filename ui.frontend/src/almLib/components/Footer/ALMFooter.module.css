@@ -7,7 +7,6 @@
   z-index: 10;
   background: var(--prime-color-nc1);
   height: 70px;
-  margin-top: 20px;
 }
 
 .footer {
@@ -23,17 +22,20 @@
 .footerMenu {
   list-style-type: none;
   display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
+  margin-top: 18px;
+  margin-bottom: 50px;
 }
 
 .helpButton,
-.contactAdminButton {
+.helpButtonDisabled {
   border: none;
   background: transparent;
-  color: var(--prime-color-primary);
-  cursor: pointer;
+  color: var(--prime-color-link);
   font-family: inherit;
+}
+
+.helpButton {
+  cursor: pointer;
 }
 
 .marginOnly {
@@ -46,7 +48,7 @@
 }
 
 .footerSeparator:after {
-  content: "|"
+  content: "|";
 }
 
 @media (max-width: 820px) {

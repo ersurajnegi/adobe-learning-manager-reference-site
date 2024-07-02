@@ -6,18 +6,17 @@ const PrimeTrainingRelatedLoList: React.FC<{
   relatedLOs: PrimeLearningObject[];
   skills: Skill[];
   relatedLoText: string;
-  updateBookMark: (
-    isBookmarked: boolean,
-    loId: string
-  ) => Promise<void | undefined>;
-}> = (props) => {
-  const { relatedLOs, skills, relatedLoText, updateBookMark } = props;
+  showDescription?: string;
+  updateBookMark: (isBookmarked: boolean, loId: string) => Promise<void | undefined>;
+}> = props => {
+  const { relatedLOs, skills, relatedLoText, showDescription, updateBookMark } = props;
 
   return (
     <>
       <div className={styles.headerText} data-automationid={relatedLoText}>
         {relatedLoText}
       </div>
+      {showDescription}
       {relatedLOs.map((relatedLO, id) => (
         <>
           <PrimeTrainingRelatedLO
@@ -26,9 +25,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
             updateBookMark={updateBookMark}
             key={relatedLO.id}
           ></PrimeTrainingRelatedLO>
-          {id !== relatedLOs.length - 1 && (
-            <div className={styles.seperator}></div>
-          )}
+          {id !== relatedLOs.length - 1 && <div className={styles.seperator}></div>}
         </>
       ))}
     </>

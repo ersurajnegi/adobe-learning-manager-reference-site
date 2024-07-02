@@ -16,6 +16,8 @@ governing permissions and limitations under the License.
   flex-direction: column;
   position: relative;
   height: var(--prime-card-height);
+  border-radius: 10px 10px 20px 20px;
+  background: var(--prime-color-white);
 }
 .upper {
   /* display: flex; */
@@ -25,12 +27,13 @@ governing permissions and limitations under the License.
 }
 .imageContainer {
   height: 100%;
-  border: 1px solid var(--prime-color-neutral-3);
+  border: 1px solid var(--prime-color-white);
   border-radius: 10px;
   position: relative;
   transition: all 0.1s ease-in-out;
 }
 .loFormat {
+  max-width: 70%;
   position: absolute;
   transition: all 0.5s ease-in-out;
   top: 8px;
@@ -45,6 +48,12 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   background: var(--prime-color-black);
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.price {
+  top: 40px;
 }
 .actionIcon {
   position: absolute;
@@ -93,17 +102,18 @@ governing permissions and limitations under the License.
 .progressBar {
   width: 100%;
   height: 8px;
-  border-radius: 0px 0px 10px 10px;
+  border-radius: 0px 0px 8px 8px;
   position: absolute;
   bottom: 0;
   left: 0;
-  background: var(--prime-color-white);
+  background: var(--prime-color-neutral-3);
   transition: all 0.5s ease-in-out;
   padding: 1px 2px;
 }
 .progressBar div[class$="spectrum-BarLoader-track"] {
   height: 100%;
   border-radius: 0px 0px 10px 10px;
+  background: var(--prime-color-neutral-3);
 }
 .progressBar div[class$="spectrum-BarLoader-fill"] {
   background: var(--prime-color-primary);
@@ -115,7 +125,7 @@ governing permissions and limitations under the License.
   visibility: hidden;
   height: 155px;
   width: 100%;
-  border: 1px solid transparent;
+  border: 1px solid var(--prime-color-white);
   border-radius: 10px;
   position: relative;
   transition: all 0.5s ease-in-out;
@@ -128,6 +138,7 @@ governing permissions and limitations under the License.
   white-space: break-spaces;
   position: absolute;
   top: 0;
+  backdrop-filter: blur(20px);
 }
 
 .description {
@@ -186,7 +197,7 @@ governing permissions and limitations under the License.
 .lower {
   width: 100%;
   height: 150px;
-  padding-top: 6px;
+  padding: 6px;
 }
 .skillsContainer {
   display: flex;
@@ -196,7 +207,7 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .skills {
-  width: 209px;
+  width: 50%;
   height: 22px;
   display: flex;
   align-items: center;
@@ -220,7 +231,7 @@ governing permissions and limitations under the License.
   padding-left: 5px;
 }
 .ratingsContainer {
-  width: 30%;
+  width: 50%;
   font-size: var(--prime-font-size-12);
   font-weight: var(--prime-font-weight-400);
   line-height: 15.02px;
@@ -229,6 +240,7 @@ governing permissions and limitations under the License.
   justify-content: end;
   align-items: center;
   color: var(--prime-color-neutral-1);
+  cursor: pointer;
 }
 .ratingsContainer svg {
   fill: var(--prime-progress-color);
@@ -241,25 +253,17 @@ governing permissions and limitations under the License.
   padding-left: 2px;
   padding-right: 2px;
 }
-.notRatedContainer {
-  width: 44px;
-  height: 18px;
-  gap: 0px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 10px;
-  padding: 0 7px;
-  background: var(--prime-color-neutral-3);
+.effectiveness {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--prime-color-link);
+  padding-left: 0;
+  padding-right: 0;
   font-size: var(--prime-font-size-12);
-  font-weight: 500;
-  line-height: 15.02px;
-  color: var(--prime-color-black);
+  font-weight: var(--prime-font-weight-400);
 }
-.notRatedContainer svg {
-  width: 12px;
-  height: 12px;
-}
+
 .titleContainer {
   display: flex;
   justify-content: space-between;
@@ -331,7 +335,7 @@ governing permissions and limitations under the License.
   width: 100%;
 }
 .recoReasonGroupLink {
-  display: inline-block;
+  text-decoration: none;
   color: var(--prime-color-primary);
 }
 .actionContainer {
@@ -339,8 +343,7 @@ governing permissions and limitations under the License.
   align-items: center;
   position: absolute;
   bottom: 6px;
-  width: 100%;
-  cursor: pointer;
+  width: calc(100% - 12px);
 }
 
 .actionButton {
@@ -369,7 +372,12 @@ governing permissions and limitations under the License.
   align-items: center;
   cursor: pointer;
 }
-
+.downloadJobAid {
+  cursor: pointer;
+  min-width: 32px;
+  height: 32px;
+  margin-left: 5px;
+}
 .undoContainer {
   display: flex;
   flex-direction: column;
@@ -462,6 +470,7 @@ governing permissions and limitations under the License.
 .card:hover .imageFlipContainer {
   opacity: 1;
   visibility: visible;
+  cursor: pointer;
 }
 
 .card:hover .duration {
@@ -512,12 +521,16 @@ governing permissions and limitations under the License.
   right: 0;
 }
 .errorIcon {
-  background: transparent;
+  background: var(--prime-color-white);
+  border: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: transparent;
 }
 .errorIcon svg {
   fill: var(--prime-error-color);
-  transform: scale(1.4);
+  transform: scale(1.2);
 }
 @-webkit-keyframes lo-card-spin {
   0% {

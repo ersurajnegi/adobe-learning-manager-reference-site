@@ -131,7 +131,7 @@ governing permissions and limitations under the License.
 
 .skillDataTooltip {
   display: none;
-  background-color: var(--prime-color-neutral-1);;
+  background-color: var(--prime-color-neutral-1);
   color: var(--prime-color-white);
   z-index: 1;
   padding: 10px;

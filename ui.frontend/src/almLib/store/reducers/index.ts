@@ -20,4 +20,5 @@ export { default as userSkillInterest } from "./userSkillInterest";
 export { default as userRecommendationPreference } from "./userRecommendationPreference";
 export { default as skill } from "./skill";
 export { default as search } from "./search";
-export * from "./badge"
+export * from "./badge";
+export { default as authorTrainings } from "./author";

@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeLearningObjectInstanceEnrollment } from "./PrimeModels";
+import { PrimeLearningObjectInstanceEnrollment, PrimeLocalizationMetadata } from "./PrimeModels";
 
 export interface Skill {
   name: string;
@@ -36,6 +36,7 @@ export interface CardBgStyle {
   backgroundRepeat?: string;
   backgroundPosition?: string;
   background?: string;
+  backgroundColor?: string;
 }
 
 export interface AccountActiveFields {
@@ -189,6 +190,45 @@ export interface PrimeComplianceDonutStyles {
 
 export interface PrimeComplianceEnrollmentData extends PrimeComplianceData {
   donutStyles: PrimeComplianceDonutStyles;
+}
+
+export interface CatalogLabelValueId {
+  id: string;
+  name: string;
+}
+
+export interface CatalogLabel {
+  name: string;
+  type: string;
+  catalogLabelValueIds: CatalogLabelValueId[];
+  values: string[];
+}
+
+export interface LearningObjectItem {
+  id: string;
+  type: string;
+  attributes: {
+    localizedMetadata: PrimeLocalizationMetadata[];
+    catalogLabels: CatalogLabel[];
+  };
+}
+
+export interface ComplianceLabelResponse {
+  data: LearningObjectItem[];
+  links: string;
+}
+
+export interface ComplianceLabelDetails {
+  name: string;
+  type: string;
+  values: LabelValueDetails[];
+}
+
+export interface LabelValueDetails {
+  _transient: any;
+  id: string;
+  name: string;
+  loIds: string[];
 }
 
 // export interface CatalogLearningObject {

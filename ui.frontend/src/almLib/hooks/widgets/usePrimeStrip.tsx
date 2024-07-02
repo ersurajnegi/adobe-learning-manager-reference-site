@@ -28,21 +28,10 @@ import {
   PrimeRecommendations,
 } from "../../models";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
-import {
-  JsonApiParse,
-  JsonApiRelationshipUpdate,
-} from "../../utils/jsonAPIAdapter";
+import { JsonApiParse, JsonApiRelationshipUpdate } from "../../utils/jsonAPIAdapter";
 
-import {
-  getALMAccount,
-  getALMConfig,
-  getWidgetConfig,
-} from "../../utils/global";
-import {
-  IRestAdapterAjaxOptions,
-  QueryParams,
-  RestAdapter,
-} from "../../utils/restAdapter";
+import { getALMAccount, getALMConfig, getWidgetConfig } from "../../utils/global";
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { CPENEW } from "../../utils/constants";
 import { enrollTraining, getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
@@ -50,7 +39,9 @@ import {
   getItemIndexFromList,
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
+  shouldShuffleResults,
   showActionElement,
+  shuffleResults,
   updateLOBookmark,
 } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
@@ -62,14 +53,9 @@ const getApiOptions = async (query: string, widget: Widget) => {
   let params: QueryParams = {};
   let body: QueryParams = {};
   let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
-  params["filter.loTypes"] = [
-    "course",
-    "learningProgram",
-    "certification",
-    "jobAid",
-  ];
+  params["filter.loTypes"] = ["course", "learningProgram", "certification", "jobAid"];
   params["include"] = [
-    "learningObject.instances",
+    "learningObject.instances.loResources.resources",
     "learningObject.skills.skillLevel.skill",
   ];
   params["useCache"] = true;
@@ -81,13 +67,14 @@ const getApiOptions = async (query: string, widget: Widget) => {
   let endpoint = "/recommendations";
   let maxItemToFetch = undefined;
   let pageLimit = 10;
-  params["enforcedFields[learningObject]"] = "extensionOverrides";
+  params["enforcedFields[learningObject]"] = "extensionOverrides,effectivenessData";
   switch (widget.widgetRef) {
     case WidgetType.BOOKMARKS:
       params["include"] = [
         "enrollment",
         "skills.skillLevel.skill",
         "instances.enrollment",
+        "instances.loResources.resources",
       ];
       // params["filter.learnerState"] = "enrolled,started";
       params["sort"] = "name";
@@ -98,6 +85,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "enrollment.loInstance",
         "skills.skillLevel.skill",
         "instances.enrollment",
+        "instances.loResources.resources",
       ];
       params["filter.learnerState"] = ["enrolled", "started"];
       params["sort"] = "-dateEnrolled";
@@ -136,6 +124,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         "enrollment",
         "instances.enrollment",
         "skills.skillLevel.skill",
+        "instances.loResources.resources",
       ];
       params["filter.ignoreHigherOrderLOEnrollment"] =
         getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
@@ -175,7 +164,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       if (query) {
         endpoint = "/search";
         params["include"] = [
-          "model.instances",
+          "model.instances.loResources.resources",
           "model.enrollment",
           "model.skills.skillLevel.skill",
         ];
@@ -183,7 +172,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       } else {
         params["include"] = [
           "enrollment",
-          "instances",
+          "instances.loResources.resources",
           "skills.skillLevel.skill",
         ];
         params["sort"] = "-date";
@@ -204,24 +193,20 @@ const getApiOptions = async (query: string, widget: Widget) => {
       const roles = widget.attributes?.recommendationConfig?.roles;
       const skills = widget.attributes?.recommendationConfig?.skills;
       if (products) {
-        body["filter.recommendationProducts"] = products.map(
-          (product: PrimeRecommendations) => {
-            return {
-              name: product.name,
-              levels: product.levels,
-            };
-          }
-        );
+        body["filter.recommendationProducts"] = products.map((product: PrimeRecommendations) => {
+          return {
+            name: product.name,
+            levels: product.levels,
+          };
+        });
       }
       if (roles) {
-        body["filter.recommendationRoles"] = roles.map(
-          (role: PrimeRecommendations) => {
-            return {
-              name: role.name,
-              levels: role.levels,
-            };
-          }
-        );
+        body["filter.recommendationRoles"] = roles.map((role: PrimeRecommendations) => {
+          return {
+            name: role.name,
+            levels: role.levels,
+          };
+        });
       }
       if (skills) {
         body["filter.skillName"] = skills.map((skill: PrimeRecommendations) => {
@@ -234,18 +219,15 @@ const getApiOptions = async (query: string, widget: Widget) => {
       body["filter.learnerState"] = ["notenrolled"];
       body["filter.externalCertifications"] = false;
       body["filter.enrollmentType"] = ["SELF_ENROLL", "AUTO_ENROLL"];
-      params["include"] = "instances";
+      params["include"] = "instances.loResources.resources";
       const account = await getALMAccount();
-      if (
-        account.recommendationAccountType != CPENEW ||
-        account.prlCriteria.enabled
-      ) {
+      if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
         params["enforcedFields[learningObject]"] =
-          "products,roles,extensionOverrides";
+          "products,roles,extensionOverrides,effectivenessData";
         body["filter.excludeIgnoredRecommendations"] = true;
       } else {
         body["filter.loTypes"] = ["course", "learningProgram", "certification"];
-        params["include"] = "instances,skills.skillLevel.skill";
+        params["include"] = "instances.loResources.resources,skills.skillLevel.skill";
       }
       method = "POST";
       break;
@@ -314,7 +296,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     tempOptions.params["page[limit]"] = tempOptions.pageLimit;
 
     let runningPromise;
-    setState((prevState) => ({ ...prevState, fetchingData: true }));
+    setState(prevState => ({ ...prevState, fetchingData: true }));
     if (tempOptions.method == "POST") {
       runningPromise = RestAdapter.ajax({
         ...tempOptions,
@@ -325,12 +307,12 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     }
 
     runningPromise
-      .then((response) => {
+      .then(response => {
         parseResponse(response, tempOptions);
       })
-      .catch((reason) => {
+      .catch(reason => {
         console.log("Result fetching failed", reason);
-        setState((prevState) => ({ ...prevState, callFailed: true })); //failure case, end further fetching
+        setState(prevState => ({ ...prevState, callFailed: true })); //failure case, end further fetching
         const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions);
       });
@@ -365,16 +347,20 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
     const skillName = meta.skillName || "";
-    const items =
+    let items =
       parsedResponse.learningObjectList ||
       parsedResponse.recommendationList ||
-      parsedResponse.catalogList?.filter((item) => !item.isDefault) ||
+      parsedResponse.catalogList?.filter(item => !item.isDefault) ||
       [];
+
+    if (shouldShuffleResults(widget, account)) {
+      items = [...shuffleResults(items)];
+    }
     //Need extra item to show the emtry card with action at the end of the strip
     if (tempFetchedAll && showActionElement(widget, account)) {
       items.push({ actionElement: true } as never);
     }
-    setState((prevState) => ({
+    setState(prevState => ({
       ...prevState,
       fetchingData: false,
       options: { ...options },
@@ -383,9 +369,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      items: [...prevState.items, ...items] as
-        | PrimeLearningObject[]
-        | PrimeRecommendation[],
+      items: [...prevState.items, ...items] as PrimeLearningObject[] | PrimeRecommendation[],
       maxStripCount: tempMaxStripCount,
       skillName: skillName,
       firstFetchDone: !firstFetchDone || true,
@@ -403,14 +387,9 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "POST",
         });
-        const list = updateLOBookmark(
-          [...items],
-          loId,
-          true,
-          isPrimeLearningObjectList
-        );
+        const list = updateLOBookmark([...items], loId, true, isPrimeLearningObjectList);
 
-        setState((prevState) => {
+        setState(prevState => {
           return { ...prevState, items: list };
         });
       } catch {
@@ -427,14 +406,9 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: "DELETE",
         });
-        const list = updateLOBookmark(
-          [...items],
-          loId,
-          false,
-          isPrimeLearningObjectList
-        );
+        const list = updateLOBookmark([...items], loId, false, isPrimeLearningObjectList);
 
-        setState((prevState) => {
+        setState(prevState => {
           return { ...prevState, items: list };
         });
       } catch {
@@ -449,9 +423,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
       setState((prevState: any) => {
         return {
           ...prevState,
-          items: prevState.items.filter(
-            (item: PrimeLearningObject) => item.id !== id
-          ),
+          items: prevState.items.filter((item: PrimeLearningObject) => item.id !== id),
         };
       });
     },
@@ -483,20 +455,12 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     }
   };
 
-  const updateLearningObject = async (
-    loId: string
-  ): Promise<PrimeLearningObject | Error> => {
+  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
       const response = await getTraining(loId);
-      setState((prevState) => {
-        const list = [...prevState.items] as
-          | PrimeLearningObject[]
-          | PrimeRecommendation[];
-        const index = getItemIndexFromList(
-          list,
-          loId,
-          isPrimeLearningObjectList
-        );
+      setState(prevState => {
+        const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
+        const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
         if (isPrimeLearningObjectList) {
           (list[index] as PrimeLearningObject) = response!;
         } else {
@@ -504,10 +468,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           const training = (list[index] as PrimeRecommendation).learningObject;
           JsonApiRelationshipUpdate(
             new JsonApiDataRef("learningObject", training.id),
-            new JsonApiDataRef(
-              "learningObjectInstanceEnrollment",
-              response?.enrollment.id!
-            ),
+            new JsonApiDataRef("learningObjectInstanceEnrollment", response?.enrollment?.id!),
             "enrollment"
           );
         }
@@ -523,20 +484,12 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
   };
 
   const enrollmentHandler = useCallback(
-    async (
-      loId,
-      loInstanceId,
-      headers = {}
-    ): Promise<PrimeLearningObject | Error> => {
+    async (loId, loInstanceId, headers = {}): Promise<PrimeLearningObject | Error> => {
       try {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(
-          error.responseText
-            ? JSON.parse(error.responseText)
-            : GetTranslation("alm.enrollment.error")
-        );
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -555,4 +508,3 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     updateLearningObject,
   };
 };
-

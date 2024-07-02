@@ -23,6 +23,23 @@ governing permissions and limitations under the License.
 .moduleDescription {
   font-size: var(--prime-font-size-14);
   text-align: justify;
+  display: flex;
+  align-items: center;
+}
+
+.noSessionDetails {
+  margin-left: -10px;
+  margin-top: -5px;
+}
+
+.noSessionDetails svg {
+  height: 24px !important;
+}
+
+.moduleDescription svg {
+  width: 30px;
+  height: 32px;
+  fill: var(--prime-progress-color);
 }
 
 .headerContainer {
@@ -83,7 +100,6 @@ a.details {
   height: 40px;
 }
 
-/* navya - need to do - icon sizes and check mark position */
 .icon svg {
   fill: var(--prime-icon-color);
   width: 40px;
@@ -118,6 +134,16 @@ a.details {
   padding-right: 20px;
 }
 
+.sessionDate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.metadataLineSeparator {
+  border-bottom: 0.5px solid var(--prime-color-neutral-3);
+  padding-bottom: 8px;
+}
 .resourceAndDuration {
   display: flex;
   justify-content: space-between;
@@ -159,7 +185,18 @@ a.details {
 .link {
   color: var(--prime-color-link);
   cursor: pointer;
-  text-decoration: none;
+}
+
+.linkDisabled {
+  pointer-events: none;
+  color: var(--prime-color-neutral-2);
+}
+
+.vcUrlButton {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
 }
 
 .previewable svg {
@@ -274,6 +311,7 @@ a.details {
 
 .fileSubmissionContainer {
   text-transform: none;
+  display: flex;
 }
 
 .fileSubmissionContainer:hover {
@@ -414,6 +452,7 @@ a.details {
   display: flex;
   align-items: center;
   padding: 0;
+  cursor: pointer;
 }
 
 .reattemptButtonDisabled {
@@ -421,6 +460,8 @@ a.details {
   border-color: transparent;
   position: relative;
   opacity: 50%;
+  display: flex;
+  align-items: center;
 }
 
 .attemptDescriptionContainer {
@@ -443,15 +484,22 @@ a.details {
 .passStatus,
 .failStatus {
   display: flex;
-  margin-left: 5px;
   font-weight: 600;
   font-size: var(--prime-font-size-12);
 }
 
 .checklistFailInfo {
+  display: flex;
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
 }
 .fileNotAccessibleIcon {
   margin-right: 25px;
+}
+
+.moduleFormat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 250px;
 }

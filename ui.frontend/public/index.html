@@ -1,14 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
+    <meta name="description" content="Web site created using create-react-app" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <!--
       manifest.json provides metadata used when your web app is installed on a
@@ -51,10 +48,7 @@
         constructor() {
           this.key = "ALM_BROWSER_PERSISTENCE";
           if ("sessionStorage" in window) {
-            this.storage = new NamespacedSessionStorage(
-              sessionStorage,
-              this.key
-            );
+            this.storage = new NamespacedSessionStorage(sessionStorage, this.key);
           }
         }
         _getKey(key) {
@@ -257,10 +251,7 @@
         return window.ALM.ALMConfig;
       };
 
-      const navigateToTrainingOverviewPage = (
-        trainingId,
-        trainingInstanceId = ""
-      ) => {
+      const navigateToTrainingOverviewPage = (trainingId, trainingInstanceId = "") => {
         let { trainingOverviewPath } = getALMConfig();
         trainingOverviewPath = getUrl(trainingOverviewPath, {
           trainingId: trainingId,
@@ -273,13 +264,13 @@
         window.location = trainingOverviewPath;
       };
 
-      const navigateToInstancePage = (trainingId) => {
+      const navigateToInstancePage = trainingId => {
         const { instancePath } = getALMConfig();
         const url = getUrl(instancePath, { trainingId: trainingId });
         window.location = url;
       };
 
-      const navigateToBoardDetailsPage = (boardId) => {
+      const navigateToBoardDetailsPage = boardId => {
         const { communityBoardDetailsPath } = getALMConfig();
         window.location = getUrl(communityBoardDetailsPath, {
           boardId: boardId,
@@ -292,9 +283,13 @@
         window.location = url;
       };
 
-      const navigateToAuthorPage = (authorId) => {
+      const navigateToAuthorPage = (authorId, isLegacyAuthor, authorName) => {
         const { authorPath } = getALMConfig();
-        const url = getUrl(authorPath, { author: authorId });
+        const queryParams = { author: authorId };
+        let url = getUrl(authorPath, queryParams);
+        if (isLegacyAuthor !== undefined && authorName !== undefined) {
+          url += "?authorName=" + authorName + "&isLegacyAuthor=" + isLegacyAuthor;
+        }
         window.location = url;
       };
       const navigateToCatalogPage = () => {
@@ -401,8 +396,7 @@
           },
         };
 
-        const updateAccountActiveFieldsUrl =
-          baseApiUrl + "users/" + `${userId}`;
+        const updateAccountActiveFieldsUrl = baseApiUrl + "users/" + `${userId}`;
         const headers = { "content-type": "application/json" };
         try {
           const response = await fetch(updateAccountActiveFieldsUrl, {
@@ -429,9 +423,7 @@
       const navigateToCommerceSignInPage = () => {
         const { commerceSignInPath } = getALMConfig();
         window.location =
-          commerceSignInPath +
-          "?redirectPath=" +
-          encodeURIComponent(window.location.pathname);
+          commerceSignInPath + "?redirectPath=" + encodeURIComponent(window.location.pathname);
       };
 
       function handlePrimeLogIn() {
@@ -465,12 +457,10 @@
         const COMMERCE_TOKEN_COOKIE_NAME = "alm_commerce_token";
         const ACCESS_TOKEN_COOKIE_NAME = "alm_cp_token";
         document.cookie =
-          ACCESS_TOKEN_COOKIE_NAME +
-          "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+          ACCESS_TOKEN_COOKIE_NAME + "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
 
         document.cookie =
-          COMMERCE_TOKEN_COOKIE_NAME +
-          "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+          COMMERCE_TOKEN_COOKIE_NAME + "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
         window.ALM.storage.removeItem("user");
         window.ALM.storage.removeItem("CART_ID");
         window.ALM.storage.removeItem("PRIME_CATALOG_FILTER");
@@ -486,8 +476,7 @@
       window.ALM.ALMConfig = ALMConfig; //window.ALM.ALMConfig || primeConfig;
       window.ALM.getALMConfig = getALMConfig;
       window.ALM.handleLogIn = handleLogIn;
-      window.ALM.navigateToTrainingOverviewPage =
-        navigateToTrainingOverviewPage;
+      window.ALM.navigateToTrainingOverviewPage = navigateToTrainingOverviewPage;
       window.ALM.navigateToInstancePage = navigateToInstancePage;
       window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
       window.ALM.navigateToCommerceSignInPage = navigateToCommerceSignInPage;
@@ -499,8 +488,7 @@
       window.ALM.getCommerceToken = getCommerceToken;
       window.ALM.getALMUser = getALMUser;
       window.ALM.getAccountActiveFields = getAccountActiveFields;
-      window.ALM.updateAccountActiveFieldsDetails =
-        updateAccountActiveFieldsDetails;
+      window.ALM.updateAccountActiveFieldsDetails = updateAccountActiveFieldsDetails;
       window.ALM.updateALMUser = updateALMUser;
       window.ALM.storage = window.ALM.storage || new BrowserPersistence();
       window.ALM.updateCart = function (value) {
@@ -518,23 +506,28 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
     <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
-    <!-- <div
-    class="catalog__container"
-    data-show-filters="true"
-    data-test="1"
-    data-show-search="true"
-    data-catalogs="true"
-    data-lo-types="true"
-    data-skill-name="true"
-    data-lo-format="true"
-    data-duration="true"
-    data-price="true"
-    data-skills-level="true"
-    data-learner-state="true"
-    data-tag-name="true"
-    data-skill-level="true"
-    data-cities="true"
-  ></div> -->
+    <div
+      class="catalog__container"
+      data-show-filters="true"
+      data-test="1"
+      data-show-search="true"
+      data-catalogs="true"
+      data-lo-types="true"
+      data-skill-name="true"
+      data-lo-format="true"
+      data-duration="true"
+      data-price="true"
+      data-skills-level="true"
+      data-learner-state="true"
+      data-tag-name="true"
+      data-skill-level="true"
+      data-cities="true"
+      data-products="true"
+      data-roles="true"
+      data-levels="true"
+      data-price-range="true"
+      data-announced-groups="true"
+    ></div>
 
     <!-- <div class="badges__container"></div>
     <div class="author__container"></div> -->
@@ -553,7 +546,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <div class="prime-widgets__container"></div>
+    <!-- <div class="prime-widgets__container"></div> -->
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->

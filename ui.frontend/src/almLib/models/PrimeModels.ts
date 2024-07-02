@@ -13,6 +13,7 @@ export interface PrimeAccount {
   id: string;
   _transient: any;
   catalogsVisible: boolean;
+  complianceLabelDefaultValueId: string;
   customDomain: string;
   dateCreated: string;
   disabledApps: Set<string>;
@@ -26,6 +27,7 @@ export interface PrimeAccount {
   enableSocialLearning: boolean;
   enableModulePreview: boolean;
   exploreSkills: boolean;
+  flexLPValidationsEnabled: boolean;
   gamificationEnabled: boolean;
   hideRetiredTrainings: boolean;
   instanceSwitchEnabled: boolean;
@@ -41,6 +43,7 @@ export interface PrimeAccount {
   name: string;
   pageSetting: string;
   recommendationAccountType: string;
+  showComplianceLabel: boolean;
   showEffectiveness: boolean;
   showRating: boolean;
   socialPostApprovalType: string;
@@ -59,18 +62,23 @@ export interface PrimeAccount {
   extensions: PrimeExtension[];
   expireSubmissionDuration?: number;
   prlCriteria: PRLCriteria;
-  learnerCustomInjections: CustomInjection;
-}
-
-export interface CustomInjection {
-  learnerJs: string;
-  learnerCss: CssInjection;
+  learnerCustomInjections: string;
+  multiItemCartEnabled: boolean;
+  viewType: string;
 }
 
 export interface CssInjection {
   tileColors: string[];
-  homePageBackground: string;
-  fonts: string;
+  homePageBackgroundImage: string;
+  homePageBackgroundColor: string;
+  fonts: FontInjection;
+  cursorImage: string;
+  loaderImage: string;
+}
+
+export interface FontInjection {
+  fontName: string;
+  fontFace: string;
 }
 
 export interface PrimeAccountFilterPanelSetting {
@@ -85,6 +93,9 @@ export interface PrimeAccountFilterPanelSetting {
   tag: boolean;
   type: boolean;
   groups: boolean;
+  recommendationLevel: boolean;
+  recommendationProduct: boolean;
+  recommendationRole: boolean;
 }
 
 export interface PRLCriteria {
@@ -319,6 +330,7 @@ export interface PrimeFeedbackQuestion {
   questionId: string;
   questionType: string;
   localizedMetadata: PrimeLocalizationMetadata[];
+  userResponseLocale: string;
 }
 
 export interface PrimeFilterPanelSetting {
@@ -392,6 +404,7 @@ export interface PrimeLearningObject {
   duration: number;
   effectiveModifiedDate: string;
   effectivenessIndex: number;
+  effectivenessData: string;
   enrollmentType: string;
   externalSkillNames: string[];
   completionDateSameAsApprovalDate: boolean;
@@ -412,6 +425,7 @@ export interface PrimeLearningObject {
   tags: string[];
   type: string;
   unenrollmentAllowed: boolean;
+  authorDetails?: authorDetailsForLo[];
   whoShouldTake?: string[];
   uniqueId: string;
   catalogLabels: PrimeCatalogLables[];
@@ -435,6 +449,9 @@ export interface PrimeLearningObject {
   extensionOverrides?: PrimeExtensionOverride[];
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
+  snippets: PrimeSearchSnippet[];
+  gracePeriod: number;
+  modulesMandatory: boolean;
   // price?: {
   //   currency: string;
   //   value: number;
@@ -449,8 +466,10 @@ export interface PrimeLearningObjectInstance {
   enabledL1FeedbackForEachCourse: boolean;
   enrollmentDeadline: string;
   unenrollmentDeadline: string;
+  gamificationEnabled: boolean;
   isDefault: boolean;
   isFlexible: boolean;
+  isAET: boolean;
   seatLimit: number;
   state: string;
   type: string;
@@ -462,6 +481,12 @@ export interface PrimeLearningObjectInstance {
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
   enrollment: PrimeLearningObjectInstanceEnrollment;
+}
+
+export interface authorDetailsForLo {
+  authorId: string;
+  authorName: string;
+  authorType: string;
 }
 
 export interface PrimeLearningObjectInstanceEnrollment {
@@ -485,6 +510,7 @@ export interface PrimeLearningObjectInstanceEnrollment {
   learningObject: PrimeLearningObject;
   loInstance: PrimeLearningObjectInstance;
   loResourceGrades: PrimeLearningObjectResourceGrade[];
+  previousExpiryDate: string;
 }
 
 export interface MultipleAttempt {
@@ -529,6 +555,7 @@ export interface PrimeLearningObjectResource {
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
+  vcHostingSystem: string;
 }
 
 export interface PrimeSessionRecordingInfo {
@@ -545,6 +572,7 @@ export interface PrimeLearningObjectResourceGrade {
   id: string;
   _transient: any;
   dateCompleted: string;
+  completed: boolean;
   dateStarted: string;
   dateSuccess: string;
   duration: number;
@@ -766,14 +794,7 @@ export interface PrimeReplyMetaData {
 
 export interface PrimeReplyCreationAttributes {
   resource?: {
-    contentType:
-      | "VIDEO"
-      | "URL"
-      | "IMAGE"
-      | "TEXT"
-      | "FILE"
-      | "AUDIO"
-      | "OTHER";
+    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "AUDIO" | "OTHER";
     data: string;
   };
   state: "ACTIVE";
@@ -804,6 +825,7 @@ export interface PrimeResource {
   hasQuiz: boolean;
   hasToc: boolean;
   instructorNames: string[];
+  isExternalUrl: boolean;
   isDefault: boolean;
   locale: string;
   location: string;
@@ -973,6 +995,8 @@ export interface PrimeUser {
   userUniqueId: string;
   account: PrimeAccount;
   manager: PrimeUser;
+  points: number;
+  rank: number;
 }
 
 export interface PrimeUserBadge {
@@ -1178,6 +1202,7 @@ export interface JsonApiResponse {
   minimalAccountList: PrimeMinimalAccount[];
   multipleAttempt: PrimeMultipleAttempt;
   multipleAttemptList: PrimeMultipleAttempt[];
+  meta: object;
   note: PrimeNote;
   noteList: PrimeNote[];
   poll: PrimePoll;
@@ -1206,6 +1231,7 @@ export interface JsonApiResponse {
   searchSnippetList: PrimeSearchSnippet[];
   sections: PrimeSections;
   sectionsList: PrimeSections[];
+  sessionConflictList: any;
   skill: PrimeSkill;
   skillList: PrimeSkill[];
   skillInterestSearchResult: PrimeSkillInterestSearchResult;
@@ -1246,6 +1272,12 @@ export interface JsonApiResponse {
   resourceIdentifier: PrimeResourceIdentifier;
   resourceIdentifierList: PrimeResourceIdentifier[];
   links?: JsonApiResponseLinks;
+  leaderBoardUserList: PrimeUser[];
+  leaderBoardUser: PrimeUser;
+  gamificationSettingsList: PrimeGamificationSettings[];
+  loInterest: PrimeUserRegisterInterest;
+  tagList: any;
+  loEnrollmentMeta: loEnrollmentMeta;
 }
 
 export interface JsonApiResponseLinks {
@@ -1306,7 +1338,31 @@ export interface PrimeUserRecommendationPreferences {
   skills?: Array<PrimeRecommendations>;
 }
 
-export interface PrimeRecommendationCriteriaStrip
-  extends PrimeUserRecommendationPreferences {
+export interface PrimeRecommendationCriteriaStrip extends PrimeUserRecommendationPreferences {
   stripType: string;
+}
+
+export interface PrimeGamificationSettings {
+  count: number;
+  description: string;
+  enabled: boolean;
+  name: string;
+  points: number;
+  type: string;
+}
+
+export interface PrimeUserRegisterInterest {
+  interested: boolean;
+  learningObject: PrimeLearningObject;
+  userId: string;
+}
+
+export interface PrimeJobAidTrainingMap {
+  resource: PrimeResource;
+  item: PrimeLearningObject;
+}
+
+export interface loEnrollmentMeta {
+  enrollable: boolean;
+  enrolled: boolean;
 }

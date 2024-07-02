@@ -1,14 +1,15 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CARD_HEIGHT_UPDATED,
-  CARD_WIDTH_UPDATED,
+  CARD_HEIGHT,
+  CARD_WIDTH,
   CATALOG_CARD_HEIGHT,
+  DEFAULT_MAX_CARDS,
   PrimeEvent,
   Widget,
   WidgetType,
   WidgetTypeNew,
 } from "../../../utils/widgets/common";
-import { GetPrimeWindow } from "../../../utils/widgets/windowWrapper";
 import {
   BASE_AOI_STRIP_COUNT,
   IPrimeStripHeading,
@@ -20,7 +21,7 @@ import {
   isSkillInterestViewUpdate,
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
-import { DEFAULT_MAX_CARDS } from "../../../utils/widgets/base/PrimeComponentBase";
+
 import { usePrimeStrip } from "../../../hooks";
 import {
   DOWN_ARROW_FILLED,
@@ -38,6 +39,7 @@ import {
   getALMConfig,
   getALMObject,
   getWidgetConfig,
+  getWindowObject,
 } from "../../../utils/global";
 import styles from "./ALMPrimeStrip.module.css";
 import { GetTranslation } from "../../../utils/translationService";
@@ -55,16 +57,17 @@ import {
   showRecommendedReason,
   showSkills,
 } from "./ALMPrimeStrip.helper";
-import { EDIT, INDIVIDUAL, JOBAID, VIEW } from "../../../utils/constants";
+import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from "../../../utils/constants";
 import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
 import {
   handleLinkCLick,
+  canShowPrice,
   launchPlayerHandler,
   openJobAid,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { PrimeFeedbackWrapper } from "../../ALMFeedback";
+import { useFeedback } from "../../../hooks/feedback";
 
-export const CARD_HEIGHT =
-  getALMConfig()?._cardProperties?.height || CARD_HEIGHT_UPDATED;
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
 
@@ -135,6 +138,17 @@ const ALMPrimeStrip: React.FC<{
     disableRightNavIcon,
     disableLeftNavIcon,
   } = state;
+  const {
+    feedbackTrainingId,
+    trainingInstanceId,
+    playerLaunchTimeStamp,
+    shouldLaunchFeedback,
+    handleL1FeedbackLaunch,
+    fetchCurrentLo,
+    getFilteredNotificationForFeedback,
+    submitL1Feedback,
+    closeFeedbackWrapper,
+  } = useFeedback();
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
@@ -150,28 +164,32 @@ const ALMPrimeStrip: React.FC<{
         widget.type == WidgetTypeNew.AOI_RECO ||
         widget.type === WidgetTypeNew.CATALOG_BROWSER)
     ) {
-      setState((prevState) => {
+      setState(prevState => {
         return { ...prevState, hideList: true };
       });
+      widget.attributes!.isStripHidden = true;
     }
   }, [firstFetchDone, items.length]);
 
   useEffect(() => {
-    if (!account) return;
-    let headingForStrip: any;
+    if (!account) {
+      return;
+    }
+    let stripMetaInfo: any;
     if (!heading || skillName) {
-      headingForStrip = getHeading(widget, account, searchString, {
+      stripMetaInfo = getHeading(widget, account, searchString, {
         skillName: skillName,
       });
-      if (headingForStrip && widget.attributes!.disableLinks) {
-        headingForStrip.link = undefined;
-        headingForStrip.seeAllLink = undefined;
+      if (stripMetaInfo && widget.attributes!.disableLinks) {
+        stripMetaInfo.link = undefined;
+        stripMetaInfo.seeAllLink = undefined;
       }
     }
     const lastUpdated = new Date();
-    setState((prevState) => ({
+    widget.attributes!.heading = stripMetaInfo.name;
+    setState(prevState => ({
       ...prevState,
-      heading: headingForStrip,
+      heading: stripMetaInfo,
       lastUpdated: lastUpdated,
     }));
   }, [widget, skillName, account]);
@@ -180,8 +198,7 @@ const ALMPrimeStrip: React.FC<{
     const stripMetaInfo = getStripMetaInfo(widget);
     const numRows = stripMetaInfo.numRows || 1;
 
-    let numCardsToConsider =
-      (widget?.layoutAttributes as any)?.cardsToShow || DEFAULT_MAX_CARDS;
+    let numCardsToConsider = (widget?.layoutAttributes as any)?.cardsToShow || DEFAULT_MAX_CARDS;
 
     if (IsFlexibleWidth()) {
       const isMobile = getWidgetConfig()?.isMobile;
@@ -192,16 +209,12 @@ const ALMPrimeStrip: React.FC<{
     const itemsPerPage = numCardsToConsider * numRows;
 
     const containerWidth =
-      Math.min(
-        GetPrimeWindow().innerWidth,
-        numCardsToConsider * CARD_WIDTH_UPDATED
-      ) + "px";
-    const cardContainerWidth = numCardsToConsider * CARD_WIDTH_UPDATED + "px";
+      Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + "px";
+    const cardContainerWidth = numCardsToConsider * CARD_WIDTH + "px";
     const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx =
-      containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
+    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
 
-    setState((prevState) => ({
+    setState(prevState => ({
       ...prevState,
       numRows,
       itemsPerPage,
@@ -211,22 +224,13 @@ const ALMPrimeStrip: React.FC<{
       enableArrows,
     }));
     // updateTotalItems();
-  }, [
-    numRows,
-    itemsPerPage,
-    containerWidth,
-    cardContainerWidth,
-    containerHeight,
-    enableArrows,
-  ]);
+  }, [numRows, itemsPerPage, containerWidth, cardContainerWidth, containerHeight, enableArrows]);
   useEffect(() => {
     onResizeInternal();
   }, [doRefresh]);
 
   const getLoadingCards = useCallback(() => {
-    const arr = getRowArrsByPageArr(
-      Array.from({ length: itemsPerPage * numRows })
-    );
+    const arr = getRowArrsByPageArr(Array.from({ length: itemsPerPage * numRows }));
 
     return arr.map((rowArrs, _pageIdx) => {
       return (
@@ -268,8 +272,7 @@ const ALMPrimeStrip: React.FC<{
   }, [itemsPerPage, numRows]);
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
-      const isBrowseCatalogWidget =
-        widget.type === WidgetTypeNew.CATALOG_BROWSER;
+      const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
       return (
         <div
           className={styles.stripCardContainerPage}
@@ -317,13 +320,10 @@ const ALMPrimeStrip: React.FC<{
     [items.length, cardContainerWidth, containerHeight]
   );
   const getRowArrsByPageArr = useCallback(
-    (items) => {
+    items => {
       const rowArrsByPageArr: any[][][] = [];
       const itemsPerRow = itemsPerPage / numRows;
-      const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(
-        items,
-        itemsPerPage
-      );
+      const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(items, itemsPerPage);
       for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
         const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
           pageSlicedElementsArr[ii],
@@ -352,9 +352,7 @@ const ALMPrimeStrip: React.FC<{
     const retval: IPrimeStripElementMeta = {
       numRows: numRows,
       itemsPerRow:
-        widget.attributes?.numCards ||
-        widget.layoutAttributes?.cardsToShow ||
-        DEFAULT_MAX_CARDS,
+        widget.attributes?.numCards || widget.layoutAttributes?.cardsToShow || DEFAULT_MAX_CARDS,
       heightPerRow:
         WidgetTypeNew.CATALOG_BROWSER === widget.type
           ? CATALOG_CARD_HEIGHT
@@ -380,7 +378,6 @@ const ALMPrimeStrip: React.FC<{
     fetchIfNeeded(firstVisibleItemPosition);
   }, [items.length, firstVisibleItemPosition]);
   const resetSearch = () => {
-    //Negi
     // (this.shadowRoot?.getElementById('search-input') as HTMLInputElement).value = '';
     // this.onInit();
   };
@@ -389,7 +386,7 @@ const ALMPrimeStrip: React.FC<{
     (offsetLeftToUse: number): number => {
       //get the page which contains it
       const itemsPerRow = itemsPerPage / numRows;
-      const oneItemWidth = CARD_WIDTH_UPDATED;
+      const oneItemWidth = CARD_WIDTH;
       const numItems = Math.round(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
@@ -407,29 +404,28 @@ const ALMPrimeStrip: React.FC<{
       } else {
         firstVisibleItemPosition_local -= itemsPerPage;
       }
-      if (firstVisibleItemPosition < 0) firstVisibleItemPosition_local = 0;
-      //NEGi: not sure about this
-      // if (firstVisibleItemPosition >= items.length - 1) {
-      //   firstVisibleItemPosition_local = items.length - 1;
-      // }
-      doScroll(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
+      if (firstVisibleItemPosition < 0) {
+        firstVisibleItemPosition_local = 0;
+      }
+      scrollTo(firstVisibleItemPosition_local, false, ROLL_SCROLL_TIME);
     },
     [firstVisibleItemPosition, itemsPerPage, items.length, fetchIfNeeded]
   );
-  const doScroll = useCallback(
-    (
-      firstVisibleItemPosition: number,
-      smoothScrolling: boolean,
-      scrollTime: number
-    ) => {
+  const scrollTo = useCallback(
+    (firstVisibleItemPosition: number, smoothScrolling: boolean, scrollTime: number) => {
       const positionToUse = getItemOffsetLeft(
         firstVisibleItemPosition,
         smoothScrolling,
         itemsPerPage,
         numRows
       );
-      scrollContainer(positionToUse, scrollTime);
-      setState((prevState) => ({
+      if (positionToUse != rollContainer.current?.scrollLeft) {
+        rollContainer.current?.scrollTo({
+          left: positionToUse,
+          behavior: "smooth",
+        });
+      }
+      setState(prevState => ({
         ...prevState,
         firstVisibleItemPosition,
       }));
@@ -453,30 +449,15 @@ const ALMPrimeStrip: React.FC<{
         smoothScrollingPartialCards = firstVisibleItemPosition % itemsPerRow;
         //console.log("smoothScrollingPartialCards", smoothScrollingPartialCards);
       }
-      return (
-        (pageIdx * itemsPerRow + smoothScrollingPartialCards) *
-        CARD_WIDTH_UPDATED
-      );
+      return (pageIdx * itemsPerRow + smoothScrollingPartialCards) * CARD_WIDTH;
     },
     [itemsPerPage, numRows]
   );
-  const scrollContainer = (positionToUse: number, scrollTime: number) => {
-    if (positionToUse != rollContainer.current?.scrollLeft) {
-      rollContainer.current?.scrollTo({
-        left: positionToUse,
-        behavior: "smooth",
-      });
-    }
-  };
-
   const onScroll = useCallback(
     (event: any) => {
       if (fetchingData) return;
       const { target } = event;
-      if (
-        (items.length - (itemsPerPage + 5)) * CARD_WIDTH_UPDATED <
-        target.scrollLeft
-      ) {
+      if ((items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft) {
         fetchMore();
       }
       if (scrollTimeout.current) {
@@ -484,13 +465,18 @@ const ALMPrimeStrip: React.FC<{
       }
       //this will be exexuted once the scrolls stops
       scrollTimeout.current = setTimeout(() => {
-        setState((prevState) => {
+        setState(prevState => {
           const { scrollLeft, offsetWidth, scrollWidth } = target;
           const disableLeftNavIcon = scrollLeft === 0;
           const disableRightNavIcon = scrollLeft + offsetWidth === scrollWidth;
           const firstVisibleItemPosition = disableLeftNavIcon
             ? 0
             : getFirstVisibleItemAfterSwipe(scrollLeft);
+          //NOTE: THis is to handle HAlf visible cards
+          if (scrollLeft !== firstVisibleItemPosition * CARD_WIDTH) {
+            const positionToScroll = getFirstVisibleItemAfterSwipe(target.scrollLeft);
+            scrollTo(positionToScroll, true, ROLL_SCROLL_TIME);
+          }
           return {
             ...prevState,
             disableRightNavIcon,
@@ -544,8 +530,8 @@ const ALMPrimeStrip: React.FC<{
         id={id}
         data-automationdid={automationdid}
         aria-label={GetTranslation(labelKey)}
-        onClick={(event) => handleLinkClick(event, link)}
-        onKeyDown={(event) => handleKeyDownEvent(event, link)}
+        onClick={event => handleLinkClick(event, link)}
+        onKeyDown={event => handleKeyDownEvent(event, link)}
       >
         {GetTranslation(labelKey)}
       </a>
@@ -556,7 +542,7 @@ const ALMPrimeStrip: React.FC<{
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
     return (
       <>
-        {/* NEGI: This is for Search */}
+        {/* This is for Search */}
         {heading?.automationid === "primelxp-search" ? (
           <div className={styles.searchField}>
             {SEARCH_ICON_SVG()}
@@ -566,10 +552,7 @@ const ALMPrimeStrip: React.FC<{
               data-automationid="search-input"
               placeholder={GetTranslation("catalog.search", true)}
             />
-            <button className={styles.searchClear} onClick={resetSearch}>
-              {/* Negi */}
-              {/* {CLOSE_ICON_SVG()} */}
-            </button>
+            <button className={styles.searchClear} onClick={resetSearch}></button>
           </div>
         ) : null}
         {heading?.name ? (
@@ -577,7 +560,7 @@ const ALMPrimeStrip: React.FC<{
             <div className={styles.stripHeaderLeft}>
               <h2>
                 <a
-                  href="javascript:void(0)"
+                  href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
                   id={nameId}
@@ -587,22 +570,22 @@ const ALMPrimeStrip: React.FC<{
                     cursor: heading?.link ? "pointer" : "",
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
-                  onClick={(event) => handleLinkClick(event, heading?.link)}
+                  onClick={event => handleLinkClick(event, heading?.link)}
+                  data-skip-link-target={widget.layoutAttributes?.id}
                 />
               </h2>
             </div>
             <div className={styles.stripHeaderRight}>
               {heading?.showAOIExploreLinks &&
                 isSkillInterestViewUpdate() &&
-                (!widget.attributes?.view ||
-                  widget.attributes?.view !== INDIVIDUAL) && (
+                (!widget.attributes?.view || widget.attributes?.view !== INDIVIDUAL) && (
                   <>
                     {getStripLink(
                       "primelxp-view-skills",
                       "primelxp-view-skills",
                       `${styles.seeAll} ${styles.view}`,
                       "lo.strip.view",
-                      `${GetSkillsPageLink()}?mode=view`
+                      `${GetSkillsPageLink()}?${MODE}=${VIEW}`
                     )}
                     <span className={`${styles.seeAll} ${styles.view}`}>/</span>
                     {getStripLink(
@@ -610,7 +593,7 @@ const ALMPrimeStrip: React.FC<{
                       "primelxp-update-skills",
                       styles.seeAll,
                       "lo.strip.update",
-                      `${GetSkillsPageLink()}?mode=${EDIT}`
+                      `${GetSkillsPageLink()}?${MODE}=${update}`
                     )}
                   </>
                 )}
@@ -619,7 +602,7 @@ const ALMPrimeStrip: React.FC<{
                   `${nameId}-see-all`,
                   `${nameId}-see-all`,
                   styles.seeAll,
-                  "text.seeAll",
+                  "text.viewAll",
                   heading?.seeAllLink
                 )}
               {getNavIcons()}
@@ -631,35 +614,34 @@ const ALMPrimeStrip: React.FC<{
   };
 
   const getNavIcons = () => {
-    const canScrollRight = isRightNavIconDisabled();
-    const canScrollLeft = isLeftNavIconDisabled();
+    const rightNavIconDisabled = isRightNavIconDisabled();
+    const leftNavIconDisabled = isLeftNavIconDisabled();
+    if (rightNavIconDisabled && leftNavIconDisabled) return null;
     return (
-      <>
-        <div>
-          <button
-            id={leftArrowId}
-            data-automationid={leftArrowId}
-            disabled={canScrollLeft}
-            aria-label={GetTranslation("text.leftNavigation")}
-            aria-disabled={canScrollLeft}
-            onClick={() => rollAPage(false)}
-            className={`${styles.navIcon} ${styles.left}`}
-          >
-            {LEFT_ARROW_SVG()}
-          </button>
-          <button
-            id={rightArrowId}
-            data-automationid={rightArrowId}
-            disabled={canScrollRight}
-            aria-label={GetTranslation("text.rightNavigation")}
-            aria-disabled={canScrollRight}
-            onClick={() => rollAPage(true)}
-            className={`${styles.navIcon}`}
-          >
-            {LEFT_ARROW_SVG()}
-          </button>
-        </div>
-      </>
+      <div>
+        <button
+          id={leftArrowId}
+          data-automationid={leftArrowId}
+          disabled={leftNavIconDisabled}
+          aria-label={GetTranslation("text.leftNavigation")}
+          aria-disabled={leftNavIconDisabled}
+          onClick={() => rollAPage(false)}
+          className={`${styles.navIcon} ${styles.left}`}
+        >
+          {LEFT_ARROW_SVG()}
+        </button>
+        <button
+          id={rightArrowId}
+          data-automationid={rightArrowId}
+          disabled={rightNavIconDisabled}
+          aria-label={GetTranslation("text.rightNavigation")}
+          aria-disabled={rightNavIconDisabled}
+          onClick={() => rollAPage(true)}
+          className={`${styles.navIcon}`}
+        >
+          {LEFT_ARROW_SVG()}
+        </button>
+      </div>
     );
   };
 
@@ -673,16 +655,15 @@ const ALMPrimeStrip: React.FC<{
       aoiStripCount === 0
     ) {
       return (
-        <div
-          id="primelxp-container-footer-strip2"
-          className={styles.extraActionContainer}
-        >
+        <div id="primelxp-container-footer-strip2" className={styles.extraActionContainer}>
           {heading?.showAOIExploreLinks && isSkillInterestViewUpdate() ? (
             <span>
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => {
+                  config.navigateToSkillsPage(VIEW);
+                }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.view")}
@@ -691,7 +672,9 @@ const ALMPrimeStrip: React.FC<{
               <a
                 href="javascript:void(0)"
                 data-automationid="primelxp-update-skills"
-                onClick={config.navigateToSkillsPage(EDIT)}
+                onClick={() => {
+                  config.navigateToSkillsPage(update);
+                }}
                 className={styles.skillLinkReco}
               >
                 {GetTranslation("lo.strip.update")}
@@ -733,7 +716,9 @@ const ALMPrimeStrip: React.FC<{
                 href="javascript:void(0)"
                 data-automationid="primelxp-view-skills"
                 className={styles.skillLinkReco}
-                onClick={config.navigateToSkillsPage(VIEW)}
+                onClick={() => {
+                  config.navigateToSkillsPage(VIEW);
+                }}
               >
                 {GetTranslation("lo.strip.view")}
               </a>
@@ -743,7 +728,9 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-update-skills"
                 // data-reflink={`${GetSkillsPageLink()}?mode=update`}
                 className={styles.skillLinkReco}
-                onClick={config.navigateToSkillsPage(EDIT)}
+                onClick={() => {
+                  config.navigateToSkillsPage(update);
+                }}
               >
                 {GetTranslation("lo.strip.update")}
               </a>
@@ -761,12 +748,7 @@ const ALMPrimeStrip: React.FC<{
     const eventDetail = {
       maxStripCount: stripCount,
     };
-    PrimeDispatchEvent(
-      document,
-      PrimeEvent.LOAD_EXTRA_STRIPS,
-      false,
-      eventDetail
-    );
+    PrimeDispatchEvent(document, PrimeEvent.LOAD_EXTRA_STRIPS, false, eventDetail);
   }, [maxStripCount]);
 
   const handleAddBookmark = async (loId: string) => {
@@ -777,34 +759,31 @@ const ALMPrimeStrip: React.FC<{
   };
 
   const handleBlockLORecommendation = async (loId: string) => {
-    return (
-      blockLORecommendationHandler && (await blockLORecommendationHandler(loId))
-    );
+    return blockLORecommendationHandler && (await blockLORecommendationHandler(loId));
   };
   const handleUnblockLORecommendation = async (loId: string) => {
-    return (
-      unblockLORecommendationHandler &&
-      (await unblockLORecommendationHandler(loId))
-    );
+    return unblockLORecommendationHandler && (await unblockLORecommendationHandler(loId));
   };
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
 
   const getEmptyCardTemplate = useCallback(() => {
-    const { actionLink, actionHelpText, actionText, actionLinkHeading } =
-      getEmptyActionCardDetails(widget, items);
+    const { actionLink, actionHelpText, actionText, actionLinkHeading } = getEmptyActionCardDetails(
+      widget,
+      items
+    );
     return (
       <div className={styles.emptyCard}>
         <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
-        <div>
-          <h2 className={styles.emptyCardHeading}>{actionLinkHeading}</h2>
-          <p className={styles.emptyCardHelper}>{actionHelpText}</p>
+        <div className={styles.emptyCardMessageContainer}>
+          <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
+          <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
           <a
-            className={styles.emptyCardLink}
+            className={`${styles.emptyCardLink} ${styles.ellipsis}`}
             data-automationid="primelxp-lo-link"
             href="javascript:void(0)"
-            onClick={(event) => handleLinkClick(event, actionLink)}
+            onClick={event => handleLinkClick(event, actionLink)}
           >
             {actionText}
           </a>
@@ -812,12 +791,7 @@ const ALMPrimeStrip: React.FC<{
       </div>
     );
   }, [items.length, widget, account]);
-  const getItemTemplate = (
-    widget: Widget,
-    item: any,
-    index: number,
-    arrayItem: any
-  ) => {
+  const getItemTemplate = (widget: Widget, item: any, index: number, arrayItem: any) => {
     const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
     if (isBrowseCatalogWidget) {
       return (
@@ -846,10 +820,8 @@ const ALMPrimeStrip: React.FC<{
         showEffectivenessIndex={showEffectivenessIndex(item, account)}
         showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
-        enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(
-          widget,
-          account
-        )}
+        showPrice={canShowPrice(item, account)}
+        enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
         recoReason={arrayItem?.reason}
         recoReasonModel={arrayItem?.reasonModel}
         account={account}
@@ -864,14 +836,12 @@ const ALMPrimeStrip: React.FC<{
         handleLoNameClick={handleLoNameClick}
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
+        handleL1FeedbackLaunch={handleL1FeedbackLaunch}
       ></PrimeTrainingCardV2>
     );
   };
 
-  const handleLoNameClick = (
-    training: PrimeLearningObject,
-    resourceLocation?: string
-  ) => {
+  const handleLoNameClick = (training: PrimeLearningObject, resourceLocation?: string) => {
     if (training.loType === JOBAID) {
       openJobAid(training, resourceLocation);
       return;
@@ -881,9 +851,19 @@ const ALMPrimeStrip: React.FC<{
   const handleActionClick = (training: PrimeLearningObject) => {
     handleLinkCLick(training, widget);
   };
-
   return (
     <>
+      {shouldLaunchFeedback && (
+        <PrimeFeedbackWrapper
+          trainingId={feedbackTrainingId}
+          trainingInstanceId={trainingInstanceId}
+          playerLaunchTimeStamp={playerLaunchTimeStamp}
+          fetchCurrentLo={fetchCurrentLo}
+          getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
+          submitL1Feedback={submitL1Feedback}
+          closeFeedbackWrapper={closeFeedbackWrapper}
+        />
+      )}
       <section
         style={{
           display: hideList ? "none" : "",

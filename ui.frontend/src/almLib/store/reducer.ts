@@ -23,6 +23,7 @@ import {
   skill,
   search,
   badge,
+  authorTrainings,
 } from "./reducers";
 
 const reducer = combineReducers({
@@ -38,5 +39,6 @@ const reducer = combineReducers({
   skill,
   search,
   badge,
+  authorTrainings,
 });
 export default reducer;

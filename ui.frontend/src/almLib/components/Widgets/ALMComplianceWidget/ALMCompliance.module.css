@@ -12,24 +12,27 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .widget * {
-  box-sizing: border-box; 
+  box-sizing: border-box;
 }
-.parentContainer{
-  gap:16px;
+.parentContainer {
+  gap: 16px;
   display: grid;
   font-family: var(--prime-font-family);
 }
-.containerHeader{
+.containerHeader {
   margin: 0;
   font-size: var(--prime-font-size-22);
   line-height: 29px;
-  color:var(--prime-color-body);
+  color: var(--prime-color-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.emptyDonut{
-  fill:var(--prime-color-neutral-3);
-  stroke: var(--prime-color-neutral-1);
-  stroke-width: 0.6;
+.emptyDonut {
+  fill: var(--prime-color-neutral-3);
+  stroke: #909090;
+  stroke-width: 0.25;
 }
 .emptyBody {
   display: flex;
@@ -109,9 +112,10 @@ governing permissions and limitations under the License.
   align-items: center;
   border-radius: 8px;
   border: 1px solid var(--prime-color-neutral-3);
+  background-color: var(--prime-color-white);
 }
 
-.donutCardContainer{
+.donutCardContainer {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -126,18 +130,18 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   position: relative;
   padding: 16px 6px 16px 16px;
-  gap:8px;
+  gap: 8px;
 }
 
 .cardsDivider {
   height: calc(100% - 30px);
-  background-color:  var(--prime-color-neutral-3);
+  background-color: var(--prime-color-neutral-3);
   width: 1px !important;
   align-self: center;
 }
 
-.categoriesDivider{
-  background-color:  var(--prime-color-neutral-3);
+.categoriesDivider {
+  background-color: var(--prime-color-neutral-3);
   height: 1px !important;
 }
 
@@ -199,7 +203,7 @@ governing permissions and limitations under the License.
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  border: 0.6px solid var(--prime-color-neutral-1);
+  border: 0.25px solid #909090;
 }
 
 .donut {
@@ -211,8 +215,8 @@ governing permissions and limitations under the License.
 
 .donutSlice {
   cursor: pointer;
-  stroke:var(--prime-color-neutral-1);
-  stroke-width:0.6;
+  stroke: #909090;
+  stroke-width: 0.25;
 }
 
 .donutText {
@@ -223,7 +227,7 @@ governing permissions and limitations under the License.
   font-weight: bold;
 }
 
-.donutLegends{
+.donutLegends {
   stroke: var(--prime-color-neutral-2);
   stroke-width: 0.5;
 }
@@ -231,7 +235,7 @@ governing permissions and limitations under the License.
 .detailBody {
   overflow-y: scroll;
   overflow-x: hidden;
-  gap:14px;
+  gap: 14px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -240,17 +244,30 @@ governing permissions and limitations under the License.
   margin: 0;
 }
 
+/* For Firefox */
+@-moz-document url-prefix() {
+  .detailBody {
+    scrollbar-width: thin;
+    scrollbar-color: var(--prime-color-neutral-3) transparent;
+  }
+}
+
+.detailBody::-webkit-scrollbar,
+.detailBody:hover::-webkit-scrollbar {
+  width: 5px;
+}
+
+.detailBody::-webkit-scrollbar-track,
+.detailBody::-webkit-scrollbar-thumb:hover {
+  background: none;
+}
+
 .detailBody:hover::-webkit-scrollbar-thumb {
   display: flex;
   background: var(--prime-color-neutral-3);
   border-radius: 5px;
   border: 1px solid var(--prime-color-neutral-3);
 }
-
-.detailBody::-webkit-scrollbar-thumb {
-  display: hidden;
-}
-
 .loDetail {
   display: flex;
   flex-wrap: nowrap;
@@ -264,7 +281,7 @@ governing permissions and limitations under the License.
   border-radius: 4px;
 }
 
-.loDefaultImgContainer{
+.loDefaultImgContainer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,9 +307,31 @@ governing permissions and limitations under the License.
   padding-right: 5px;
 }
 
-.deadlineIcon {
-  align-items: center;
-  display: flex;
+.statusIcon {
+  font-size: var(--prime-font-size-12) !important;
+  padding: 0px !important;
+  min-block-size: fit-content !important;
+  color: var(--prime-color-neutral-1) !important;
+  align-items: center !important;
+  line-height: 16px !important;
+}
+
+.statusIcon::before {
+  margin: 0px 4px 0px 3px !important;
+  border: 0.25px solid #909090 !important;
+  box-sizing: border-box !important;
+}
+
+.overdueStatusIcon::before {
+  background-color: #f75c46 !important;
+}
+
+.upcomingStatusIcon::before {
+  background-color: #ffa037 !important;
+}
+
+.ontrackStatusIcon::before {
+  background-color: #f8d904 !important;
 }
 
 .loContainer {
@@ -322,13 +361,13 @@ governing permissions and limitations under the License.
   border-radius: 8px;
 }
 
-.progressBarContainer{
-  padding-top:4px;
+.progressBarContainer {
+  padding-top: 4px;
 }
 
 .progressPercent {
   height: 100%;
-  background-color: var(--prime-color-primary);
+  background-color: var(--prime-color-link);
   border-radius: 8px;
 }
 
@@ -341,7 +380,7 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color:var(--prime-color-neutral-1);
+  color: var(--prime-color-neutral-1);
 }
 
 .loName {
@@ -353,6 +392,7 @@ governing permissions and limitations under the License.
   padding: 0;
   margin: 0;
   font-family: var(--prime-font-family);
+  font-weight: var(--prime-font-weight-700);
 }
 
 .leftArrow {
@@ -365,7 +405,7 @@ governing permissions and limitations under the License.
   transform: rotate(-45deg);
 }
 
-.rightArrow{
+.rightArrow {
   border-right: 2px solid;
   border-right-color: var(--prime-color-link);
   border-top: 2px solid;
@@ -395,13 +435,36 @@ governing permissions and limitations under the License.
   transition: transform 0.5s ease;
 }
 
+.complianceDropdown {
+  padding-top: 16px;
+  align-self: center;
+  width: fit-content;
+  height: fit-content;
+}
+
+.complianceDropdown button[class*="spectrum-Dropdown-trigger"] {
+  width: 256px;
+  height: 24px;
+  background-color: var(--prime-color-neutral-3);
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.complianceDropdown button[class*="spectrum-Dropdown-trigger"]:hover {
+  background-color: var(--prime-color-neutral-3);
+}
+
+.complianceDropdown span[class*="spectrum-Dropdown-label"] {
+  font-size: var(--prime-font-size-12);
+}
 
 @media screen and (max-width: 450px) {
-  .detailBody{
+  .detailBody {
     overflow-y: scroll;
   }
 
-  .detailBody::-webkit-scrollbar-thumb{
+  .detailBody::-webkit-scrollbar-thumb {
     background: var(--prime-color-neutral-3);
     border-radius: 5px;
     border: 1px solid var(--prime-color-neutral-3);

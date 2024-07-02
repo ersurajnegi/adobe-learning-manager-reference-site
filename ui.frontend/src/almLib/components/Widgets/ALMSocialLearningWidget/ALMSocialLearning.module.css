@@ -43,6 +43,9 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-22);
   line-height: 29px;
   color: var(--prime-color-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .headerCenter {
   display: block;
@@ -50,8 +53,8 @@ governing permissions and limitations under the License.
 .actionText {
   font-family: var(--prime-font-family);
   position: absolute;
-  top: 3px;
-  left: 238px;
+  top: 5px;
+  right: 0px;
   padding: 0px;
   cursor: pointer;
   background: none;
@@ -84,6 +87,7 @@ governing permissions and limitations under the License.
   flex-grow: 1;
   flex-direction: column;
   justify-content: center;
+  background-color: var(--prime-color-white);
 }
 
 .exploreBoxConnectPeers {
@@ -170,9 +174,12 @@ governing permissions and limitations under the License.
   align-items: center;
   flex-direction: column;
   margin: 0;
-  background-color: var(--prime-color-neutral-4);
+  border: 1px solid var(--prime-color-neutral-3);
   border-radius: 8px;
+  border-style: dashed;
   height: inherit;
+  padding-top: 26px;
+  background-color: var(--prime-color-white);
 }
 
 .emptyContent {

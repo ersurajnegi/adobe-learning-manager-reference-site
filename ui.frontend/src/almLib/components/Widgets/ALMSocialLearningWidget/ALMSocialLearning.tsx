@@ -14,7 +14,7 @@ import styles from "./ALMSocialLearning.module.css";
 import { DEFAULT_USER_AVATAR_SVG } from "../../../utils/inline_svg";
 import SOCIAL_EMPTY_STATE from "../../../assets/images/social_empty_state.svg";
 import {
-  CARD_HEIGHT_UPDATED,
+  CARD_HEIGHT,
   CARD_WIDTH_EXCLUDING_PADDING,
   WIDGET_HEIGHT,
   Widget,
@@ -24,24 +24,30 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from "../../../utils/translationService";
-import {
-  GetFormattedDate,
-} from "../../../utils/widgets/utils";
+import { GetFormattedDate } from "../../../utils/widgets/utils";
 
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { DELETED } from "../../../utils/constants";
+import { useEffect } from "react";
 
 const secondsInSevenDays = 604800;
+const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
 
 const ALMSocialLearning: React.FC<{
   widget: Widget;
 }> = ({ widget }) => {
   const { posts, showExploreBox, emptyView } = useSocialLearning();
+  useEffect(() => {
+    widget.attributes!.heading = GetTranslation("text.skipToSocial", true);
+  }, []);
 
   const { locale } = useIntl();
   const hideExploreButton = emptyView || showExploreBox;
+  const headerWidth = hideExploreButton
+    ? CARD_WIDTH_EXCLUDING_PADDING
+    : HEADER_WIDTH_WITHOUT_EXPLORE_BTN;
 
   function isSocialLinkDisabled() {
     const config = getWidgetConfig();
@@ -55,8 +61,7 @@ const ALMSocialLearning: React.FC<{
   }
 
   function getTimeAgoString(_postUpdatedDate: string) {
-    const seconds =
-      (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
+    const seconds = (new Date().getTime() - new Date(_postUpdatedDate).getTime()) / 1000;
     if (seconds > secondsInSevenDays) {
       return GetTranslation("social.week.ago");
     } else {
@@ -102,23 +107,22 @@ const ALMSocialLearning: React.FC<{
         data-automationid="social-header"
         title={GetTranslation("socialFeed", true)}
         className={`${styles.header} ${emptyView ? styles.headerCenter : ""}`}
-        role="heading"
+        style={{ width: `${headerWidth}px` }}
+        data-skip-link-target={widget.layoutAttributes?.id}
+        tabIndex={0}
       >
         {GetTranslation("socialFeed", true)}
       </h2>
       <section
         id="socialContainer"
-        style={{ height: `${CARD_HEIGHT_UPDATED}px` }}
+        style={{ height: `${CARD_HEIGHT}px` }}
         role="complementary"
         aria-labelledby="header"
         data-automationid="social-card"
       >
         {!emptyView ? (
           <section className={styles.posts} data-automationid="posts-section">
-            <div
-              className={styles.postsList}
-              data-automationid="social-posts-list"
-            >
+            <div className={styles.postsList} data-automationid="social-posts-list">
               {posts.map((post, index) => {
                 let postText = post.text;
                 if (!postText) {
@@ -126,10 +130,7 @@ const ALMSocialLearning: React.FC<{
                 }
                 const avatarUrl = post.createdBy.avatarUrl;
                 let showDefaultImg = false;
-                if (
-                  !avatarUrl ||
-                  avatarUrl.includes("default_user_avatar.svg")
-                ) {
+                if (!avatarUrl || avatarUrl.includes("default_user_avatar.svg")) {
                   showDefaultImg = true;
                 }
                 const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
@@ -161,9 +162,7 @@ const ALMSocialLearning: React.FC<{
                           data-automationid={`user-profile-${index.toString()}`}
                         >
                           {showDefaultImg || isPostDeleted ? (
-                            DEFAULT_USER_AVATAR_SVG(
-                              GetTranslation("profilePic")
-                            )
+                            DEFAULT_USER_AVATAR_SVG(GetTranslation("profilePic"))
                           ) : (
                             <img
                               className={styles.profileImage}
@@ -182,15 +181,10 @@ const ALMSocialLearning: React.FC<{
                             data-automationid={`userName-${index.toString()}`}
                             className={styles.userName}
                           >
-                            {createdBy
-                              ? createdBy
-                              : GetTranslation("user.name.anonymous")}
+                            {createdBy ? createdBy : GetTranslation("user.name.anonymous")}
                           </div>
                           <div className={styles.srOnly}>
-                            {GetTranslationReplaced(
-                              "text.posted",
-                              dateUpdatedStr
-                            )}
+                            {GetTranslationReplaced("text.posted", dateUpdatedStr)}
                           </div>
                           <div
                             aria-hidden="true"
@@ -216,10 +210,7 @@ const ALMSocialLearning: React.FC<{
                 );
               })}
               {showExploreBox && (
-                <div
-                  className={styles.explore}
-                  data-automationid={`social-explore`}
-                >
+                <div className={styles.explore} data-automationid={`social-explore`}>
                   <p
                     className={styles.exploreBoxConnectPeers}
                     data-automationid="social-explore-message"

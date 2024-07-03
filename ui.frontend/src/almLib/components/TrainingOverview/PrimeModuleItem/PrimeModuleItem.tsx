@@ -1415,16 +1415,18 @@ const getSessionsTemplate = (
                           </a>
                         </span>
 
-                        <span
-                          className={styles.sessionPasscode}
-                          data-automationid={`${moduleName}-recording-passcode`}
-                        >
-                          {formatMessage({
-                            id: "alm.overview.vc.sessionRecordingPasscode",
-                            defaultMessage: "Passcode",
-                          })}
-                          : {sessionRecordingInfo.passcode}
-                        </span>
+                        {sessionRecordingInfo.passcode && (
+                          <span
+                            className={styles.sessionPasscode}
+                            data-automationid={`${moduleName}-recording-passcode`}
+                          >
+                            {formatMessage({
+                              id: "alm.overview.vc.sessionRecordingPasscode",
+                              defaultMessage: "Passcode",
+                            })}
+                            : {sessionRecordingInfo.passcode}
+                          </span>
+                        )}
                       </React.Fragment>
                     );
                   })}

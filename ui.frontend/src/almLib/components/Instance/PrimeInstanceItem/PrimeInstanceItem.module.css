@@ -41,8 +41,13 @@ governing permissions and limitations under the License.
 .instanceListItem {
   padding: 20px 20px 12px 20px;
   display: flex;
-  border-bottom: 1px solid var(--prime-color-nc2);
+  border-bottom: 2px solid var(--prime-color-neutral-3);
 }
+
+.instanceListItem:hover {
+  background-color: var(--prime-color-neutral-4);
+}
+
 .instanceName {
   font-size: var(--prime-font-size-14);
   line-height: 18px;
@@ -150,7 +155,7 @@ governing permissions and limitations under the License.
 
 @media screen and (max-width: 450px) {
   .instanceListItem {
-    background: var(--prime-color-nc4);
+    background: var(--prime-color-neutral-3);
     border: none;
     padding: 18px 20px;
     flex-direction: column;

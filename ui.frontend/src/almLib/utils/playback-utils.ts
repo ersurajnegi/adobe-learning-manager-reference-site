@@ -23,7 +23,7 @@ import { getLocale } from "./translationService";
 import { PrimeDispatchEvent, SendMessageToParent } from "./widgets/base/EventHandlingBase";
 import { PrimeEvent } from "./widgets/common";
 // let currenttrainingId = "";
-
+let playerIframe: HTMLIFrameElement | null = null;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
   PrimeDispatchEvent(document, event, false, eventDetail);
 };
@@ -33,17 +33,34 @@ export function LaunchPlayer(props: any) {
   if (redirectToLoginAndAbort()) {
     return;
   }
-  const ClosePlayer = (event: MessageEvent) => {
+  const playerEventsHandler = (event: MessageEvent) => {
     if (event.data === "status:close" || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
-      getWindowObject().removeEventListener("message", ClosePlayer);
+      getWindowObject().removeEventListener("message", playerEventsHandler);
       handlePlayerClose(props.trainingId);
       props.callBackFn && typeof props.callBackFn === "function" && props.callBackFn();
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }
+    //check with Akash on this event
+    else if (event.data === "status:requiredAuth") {
+      const playerAuth: any = {
+        type: "acapSendPlayerAuth",
+      }
+      const almObject = getALMObject();
+      if (almObject.isPrimeUserLoggedIn()) {
+        const almConfig = getALMConfig();
+        const accessToken = almObject.getAccessToken();
+        if (almConfig.csrfToken) {
+          playerAuth.csrfToken = almConfig.csrfToken
+        } else if (accessToken) {
+          playerAuth.accessToken = accessToken;
+        }
+        playerIframe?.contentWindow?.postMessage(playerAuth, "*");
+      }
+    }
   };
 
-  getWindowObject().addEventListener("message", ClosePlayer, false);
+  getWindowObject().addEventListener("message", playerEventsHandler, false);
 
   const playeURL: string = GetPlayerURl(
     props.trainingId,
@@ -70,21 +87,21 @@ export function LaunchPlayer(props: any) {
   overlay.style.zIndex = "100";
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";
-  const iframe = document.createElement("iframe");
-  iframe.style.display = "flex";
-  iframe.src = playeURL;
-  iframe.id = "pplayer_iframe";
-  iframe.name = "pfplayer_frame";
-  iframe.setAttribute("allowtransparency", "true");
-  iframe.setAttribute("webkitallowfullscreen", "true");
-  iframe.setAttribute("mozallowfullscreen", "true");
-  iframe.setAttribute("msallowfullscreen", "true");
-  iframe.setAttribute("allowfullscreen", "true");
-  iframe.width = iframeDimension;
-  iframe.height = iframeDimension;
-  iframe.style.margin = "auto";
-  iframe.style.border = "none";
-  overlay.appendChild(iframe);
+  playerIframe = document.createElement("iframe");
+  playerIframe.style.display = "flex";
+  playerIframe.src = playeURL;
+  playerIframe.id = "pplayer_iframe";
+  playerIframe.name = "pfplayer_frame";
+  playerIframe.setAttribute("allowtransparency", "true");
+  playerIframe.setAttribute("webkitallowfullscreen", "true");
+  playerIframe.setAttribute("mozallowfullscreen", "true");
+  playerIframe.setAttribute("msallowfullscreen", "true");
+  playerIframe.setAttribute("allowfullscreen", "true");
+  playerIframe.width = iframeDimension;
+  playerIframe.height = iframeDimension;
+  playerIframe.style.margin = "auto";
+  playerIframe.style.border = "none";
+  overlay.appendChild(playerIframe);
 
   SendMessageToParent(
     { type: PrimeEvent.PLAYER_LAUNCH, loId: props.trainingId },
@@ -95,10 +112,10 @@ export function LaunchPlayer(props: any) {
 
 function cleanUp() {
   const overlay = document.getElementById("primePlayerOverlay") as HTMLElement;
-  const iframe = document.getElementById("pplayer_iframe") as HTMLIFrameElement;
-  if (iframe) {
-    iframe.src = "about:blank";
-    iframe.remove();
+  if (playerIframe) {
+    playerIframe.src = "about:blank";
+    playerIframe.remove();
+    playerIframe = null;
   }
   if (overlay) {
     overlay.style.display = "none";
@@ -127,9 +144,8 @@ export function GetPlayerURl(
   const hostName = primeConfig.almBaseURL;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
-  const authKey = getAuthKey();
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&${authKey}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
+  let url = `${hostName}${playerEndPoint}${key}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }
@@ -146,5 +162,12 @@ export function GetPlayerURl(
   if (note_id && note_position) {
     url = `${url}&note_position=${note_position}&note_id=${note_id}`;
   }
+  if (getWindowObject().useHeadersForApiAuth) {
+
+  } else {
+    const authKey = getAuthKey();
+    url = `${url}&${authKey}`;
+  }
+
   return url;
 }

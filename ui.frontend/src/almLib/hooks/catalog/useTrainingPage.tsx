@@ -592,12 +592,16 @@ export const useTrainingPage = (
 
   const updateFileSubmissionUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string, loResourceId: string) => {
+      const baseUrl = fileUrl.substring(0, fileUrl.lastIndexOf("/") + 1);
+      const fileName = fileUrl.split("/").pop()!;
+      const encodedFileName = encodeURIComponent(fileName);
+      const newUrl = baseUrl + encodedFileName;
       const body = {
         data: {
           id: loResourceId,
           type: "learningObjectResource",
           attributes: {
-            submissionUrl: fileUrl,
+            submissionUrl: newUrl,
           },
         },
       };

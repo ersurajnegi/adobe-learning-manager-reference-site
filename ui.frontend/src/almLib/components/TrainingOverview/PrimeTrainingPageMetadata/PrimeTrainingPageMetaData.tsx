@@ -816,16 +816,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
-        let msgKey = "enrollment.limit.reached.course.error";
-        switch (training.loType) {
-          case LEARNING_PROGRAM:
-            msgKey = "enrollment.limit.reached.lp.error";
-            break;
-          case CERTIFICATION:
-            msgKey = "enrollment.limit.reached.certification.error";
-            break;
-        }
-        almAlert(true, GetTranslation(msgKey, true), AlertType.error);
+        almAlert(
+          true,
+          GetTranslation(`enrollment.limit.reached.error.${training.loType}`, true),
+          AlertType.error
+        );
         return;
       }
 

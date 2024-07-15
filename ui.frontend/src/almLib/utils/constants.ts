@@ -145,7 +145,6 @@ export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades";
 export const SKILLS_INCLUDE = "skills.skillLevel.skill";
-export const CARD_VIEW = "CARD_VIEW";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
 export const LIKEABILITY = "likeability";
@@ -263,7 +262,13 @@ export const LINKED_IN_LEARNING = "LinkedIn Learning";
 export const GET_ABSTRACT_COM = "getabstract.com";
 export const MOBILE_SCREEN_WIDTH = 414;
 export const INSTANCE_CARD_BACKGROUND_SIZE = "70%";
-export const LEARNER_DESKTOP_MANDATORY_PARAMS = ["csrfToken", "hostName", "nativeExtensionToken"];
+export const LEARNER_DESKTOP_MANDATORY_PARAMS = [
+  "csrfToken",
+  "hostName",
+  "displayType",
+  "userId",
+  "nativeExtensionToken",
+];
 
 export const CONNECTOR = "CONNECTOR";
 export const COMPLETION = "COMPLETION";

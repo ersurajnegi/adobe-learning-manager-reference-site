@@ -29,6 +29,7 @@ const PrimeTrainingOverview: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   isRootLOEnrolled?: boolean;
+  isRootLoPreviewEnabled: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled?: boolean;
@@ -77,6 +78,7 @@ const PrimeTrainingOverview: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled = false,
     isRootLOEnrolled = false,
+    isRootLoPreviewEnabled = false,
     parentLO,
     parentLoName,
     setTimeBetweenAttemptEnabled,
@@ -139,6 +141,7 @@ const PrimeTrainingOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isRootLOEnrolled={isRootLOEnrolled}
+                isRootLoPreviewEnabled={isRootLoPreviewEnabled}
                 parentLoName={parentLoName}
                 setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                 timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}
@@ -181,6 +184,7 @@ const PrimeTrainingOverview: React.FC<{
               updateFileSubmissionUrl={updateFileSubmissionUrl}
               isParentLOEnrolled={isParentLOEnrolled}
               isRootLOEnrolled={isRootLOEnrolled}
+              isRootLoPreviewEnabled={isRootLoPreviewEnabled}
               parentLoName={parentLoName}
               setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
               timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}

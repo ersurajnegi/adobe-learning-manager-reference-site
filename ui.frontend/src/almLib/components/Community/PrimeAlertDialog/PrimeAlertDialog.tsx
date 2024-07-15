@@ -12,7 +12,8 @@ governing permissions and limitations under the License.
 import { ActionButton, DialogTrigger, Provider, AlertDialog } from "@adobe/react-spectrum";
 import { useEffect, useRef } from "react";
 import styles from "./PrimeAlertDialog.module.css";
-import { getALMConfig, getModalColorScheme, getModalTheme } from "../../../utils/global";
+import { getALMConfig, getModalColorScheme, getModalTheme, sendEvent } from "../../../utils/global";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
@@ -27,10 +28,12 @@ const PrimeAlertDialog = (props: any) => {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
+      sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     }
   }, [showDialog, props]);
 
   const hideDialog = () => {
+    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     showDialog.current = false;
   };
   const onPrimaryActionHandler = () => {

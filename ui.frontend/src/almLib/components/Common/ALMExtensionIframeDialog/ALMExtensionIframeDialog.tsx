@@ -40,7 +40,9 @@ import {
   getModalBackgroundColor,
   getModalTheme,
   isScreenBelowDesktop,
+  sendEvent,
 } from "../../../utils/global";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const ALMExtensionIframeDialog: React.FC<{
   onClose: Function;
@@ -61,6 +63,7 @@ const ALMExtensionIframeDialog: React.FC<{
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
+      sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
       const dialog = document.getElementsByClassName("extensionDialog")[0];
       const parentElement = (dialog as HTMLElement).parentElement as HTMLElement;
       const isMobileOrTableView = isScreenBelowDesktop();
@@ -105,6 +108,7 @@ const ALMExtensionIframeDialog: React.FC<{
 
   const hideDialog = (message: string | null = "") => {
     showDialog.current = false;
+    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setTimeout(() => {
       typeof onClose === "function" && onClose(message);
     }, 0);

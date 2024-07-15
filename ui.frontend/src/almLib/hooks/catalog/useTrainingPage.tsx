@@ -109,6 +109,8 @@ export const useTrainingPage = (
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
   const [awardedPoints, setAwardedPoints] = useState<number>(0);
+  const [isCourseEnrollable, setIsCourseEnrollable] = useState(false);
+  const [isCourseEnrolled, setIsCourseEnrolled] = useState(false);
 
   const training = trainingInstance.learningObject;
   const [waitlistPosition, setWaitlistPosition] = useState("");
@@ -119,6 +121,7 @@ export const useTrainingPage = (
   const dispatch = useDispatch();
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes("certification");
+  const isCourse = training?.loType === COURSE;
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -176,8 +179,9 @@ export const useTrainingPage = (
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
-          if (response.enrollmentType === ADMIN_ENROLL) {
-            navigateToHomePageHandler(GetTranslation("alm.no.permission.error.text", true));
+          if (response.enrollmentType === ADMIN_ENROLL && !response.enrollment) {
+            const errorMessage = loType && getErrorMessage(loType);
+            errorMessage && navigateToHomePageHandler(errorMessage);
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
@@ -959,6 +963,25 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
+
+  useEffect(() => {
+    isCourse && getIfCourseIsEnrollable();
+  }, [trainingId, isCourse]);
+  const getIfCourseIsEnrollable = useCallback(async () => {
+    try {
+      const url = `${baseApiUrl}learningObjects/${trainingId}/enrollmentMeta`;
+      const response = await RestAdapter.get({
+        url: url,
+      });
+      const parsedResponse = JsonApiParse(response);
+      const loEnrollmentMeta = parsedResponse?.loEnrollmentMeta;
+      setIsCourseEnrollable(loEnrollmentMeta?.enrollable);
+      setIsCourseEnrolled(loEnrollmentMeta?.enrolled);
+    } catch (e) {
+      console.log(e);
+    }
+  }, [trainingId]);
+
   return {
     name,
     description,
@@ -1017,6 +1040,8 @@ export const useTrainingPage = (
     isRegisterInterestEnabled,
     awardedPoints,
     updateLearningObject,
+    isCourseEnrollable,
+    isCourseEnrolled,
   };
   //date create, published, duration
 };

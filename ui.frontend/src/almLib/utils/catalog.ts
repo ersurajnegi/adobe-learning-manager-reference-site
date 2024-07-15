@@ -37,12 +37,12 @@ export function isJobaid(training: PrimeLearningObject): boolean {
 
 export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   const trainingInstance = training.instances[0];
-  const contentType = trainingInstance.loResources?.[0]?.resources[0]?.contentType;
+  const contentType = trainingInstance.loResources?.[0]?.resources?.[0]?.contentType;
   return contentType === "OTHER" ? true : false;
 }
 
 export function getJobaidUrl(training: PrimeLearningObject): string {
-  return training.instances[0]?.loResources?.[0]?.resources[0]?.location;
+  return training.instances[0]?.loResources?.[0]?.resources?.[0]?.location;
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
@@ -296,7 +296,6 @@ export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, le
   return splitStringIntoArray(filterValues).map(item => ({ name: item, levels: levelsArray }));
 }
 
-//[MONIKA]:CHANGE Method name
 export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
   return Object.entries(obj)
     .filter(([key, value]) => value)

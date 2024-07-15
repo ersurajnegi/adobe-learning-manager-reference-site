@@ -25,19 +25,18 @@ import {
   ALM_LEARNER_UPDATE_URL,
   AUTHOR_ID_STR,
   AUTUMN_THEME,
-  CARD_VIEW,
   CARNIVAL_THEME,
   CART_DATA,
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
+  TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
 } from "./constants";
 import { CardProperties, IThemeData, Widget } from "./widgets/common";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
-import { getActiveInstances } from "./catalog";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 const _fontLoading = require("./fontLoading");
@@ -428,7 +427,8 @@ export const init = async () => {
     InitThemeData(account.themeData, themeOverrides);
   }
 };
-init();
+// Wrapper app does not need init, Solution needs to rechecked
+!getWindowObject().initNotNeeded && init();
 
 export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
@@ -557,7 +557,7 @@ export const launchContentUrlInNewWindow = async (
   const res: any = await RestAdapter.ajax({
     url:
       getALMConfig().almBaseURL +
-      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources[0].id}`,
+      `/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources?.[0]?.id}`,
     method: "GET",
   });
   const linkedInUrl = res && JSON.parse(res).location;
@@ -601,7 +601,7 @@ export function isEmptyJson(json: any) {
 
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(CARD_VIEW, view);
+  getALMObject().storage.setItem(TILE_VIEW, view);
 };
 
 export function getTrimmedText(text: string, lengthToShow: number) {

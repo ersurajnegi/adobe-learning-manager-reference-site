@@ -33,6 +33,7 @@ const PrimeFeedbackWrapper: React.FC<{
     feedbackBody: any
   ) => Promise<unknown>;
   emailNotificationId?: string;
+  closeFeedbackWrapper: Function;
 }> = ({
   trainingId,
   trainingInstanceId,
@@ -41,6 +42,7 @@ const PrimeFeedbackWrapper: React.FC<{
   getFilteredNotificationForFeedback,
   submitL1Feedback,
   emailNotificationId,
+  closeFeedbackWrapper,
 }) => {
   const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
   const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
@@ -58,13 +60,14 @@ const PrimeFeedbackWrapper: React.FC<{
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
   const { getUserNotification } = useNotifications();
   const feedbackTitle = GetTranslation("text.feedbackRequest");
-  const getFeedbackEnabledSubLOs_lxpv = (
+
+  const getFeedbackEnabledSubLOs_lxpv = async (
     playerLaunchTimeStamp: number,
     subLOs: PrimeLearningObject[]
   ) => {
     const playerLaunchTimeStampValue =
       playerLaunchTimeStamp || getALMObject().playerLaunchTimeStamp || 0;
-    return subLOs.filter(subLo => {
+    const shouldShowFeedbackPopup = (subLo: PrimeLearningObject) => {
       return (
         subLo.enrollment.progressPercent === 100 &&
         (!subLo.enrollment.dateCompleted ||
@@ -72,7 +75,23 @@ const PrimeFeedbackWrapper: React.FC<{
         subLo.enrollment.loInstance.l1FeedbackInfo &&
         subLo.enrollment.loInstance.l1FeedbackInfo.showAutomatically
       );
-    });
+    };
+    const feedbackEnabledSubLOs = [];
+    for (const subLo of subLOs) {
+      if (shouldShowFeedbackPopup(subLo)) {
+        feedbackEnabledSubLOs.push(subLo);
+      }
+      if (subLo.loType === LEARNING_PROGRAM) {
+        const lo = await fetchCurrentLo(subLo.id, closeFeedbackPopUp);
+        const fetchedSubLOs = lo.subLOs || [];
+        fetchedSubLOs.forEach(fetchedSubLo => {
+          if (shouldShowFeedbackPopup(fetchedSubLo)) {
+            feedbackEnabledSubLOs.push(fetchedSubLo);
+          }
+        });
+      }
+    }
+    return feedbackEnabledSubLOs;
   };
 
   useEffect(() => {
@@ -102,6 +121,8 @@ const PrimeFeedbackWrapper: React.FC<{
     setLaunchFeedbackDialog(false);
     if (parentLoId && userNotificationId) {
       onL1FeedbackClose(parentLoId, userNotificationId);
+    } else {
+      closeFeedbackWrapper();
     }
   };
   const openAlmModalDialog = (showCrossButton: boolean, showCloseButton: boolean, body: any) => {
@@ -139,7 +160,7 @@ const PrimeFeedbackWrapper: React.FC<{
       enrollment.progressPercent != 100 &&
       enrolledInstance?.enabledL1FeedbackForEachCourse
     ) {
-      const feedbackEnabledSubLOs = getFeedbackEnabledSubLOs_lxpv(
+      const feedbackEnabledSubLOs = await getFeedbackEnabledSubLOs_lxpv(
         playerLaunchTimeStamp,
         learningObject.subLOs
       );
@@ -157,7 +178,7 @@ const PrimeFeedbackWrapper: React.FC<{
       notificationParams["userSelectedChannels"] =
         `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
       const subLOs = learningObject.subLOs;
-      feedbackEnabledSubLos = getFeedbackEnabledSubLOs_lxpv(playerLaunchTimeStamp, subLOs);
+      feedbackEnabledSubLos = await getFeedbackEnabledSubLOs_lxpv(playerLaunchTimeStamp, subLOs);
     }
     if (l1FeedbackInfo && l1FeedbackInfo.showAutomatically && enrollment.progressPercent === 100) {
       feedbackEnabledSubLos = [learningObject, ...feedbackEnabledSubLos];
@@ -238,6 +259,9 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const notifications = await getFilteredNotificationForFeedback(notificationParams);
+    if (!notifications?.length) {
+      return false;
+    }
     let allNotificationsReceived = true;
     setOrderedFeedbackLO([]);
 

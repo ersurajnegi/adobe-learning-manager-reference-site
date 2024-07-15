@@ -124,6 +124,7 @@ import {
   checkIfEntityIsValid,
   getConflictingSessions,
   isValidSubLoForFlexLpToLaunch,
+  isEnrolledInstanceAutoInstance,
 } from "../../../utils/hooks";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -165,6 +166,7 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
+  shouldDisableStart,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -222,6 +224,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick: Function;
   isRegisterInterestEnabled: boolean;
   registerInterestHandler: Function;
+  isCourseEnrollable: boolean;
+  isCourseEnrolled: boolean;
 }> = ({
   trainingInstance,
   skills,
@@ -259,6 +263,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   setEnrollViaModuleClick,
   isRegisterInterestEnabled,
   registerInterestHandler,
+  isCourseEnrollable,
+  isCourseEnrolled,
 }) => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -289,6 +295,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+  const isCourseEnrolledInstanceAutoInstance = isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -305,8 +312,15 @@ const PrimeTrainingPageMetaData: React.FC<{
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
 
+  const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
+
   useEffect(() => {
-    if (enrollViaModuleClick.id && !isEnrollButtonDisabled && !isPricingEnabled) {
+    if (
+      enrollViaModuleClick.id &&
+      !isEnrollButtonDisabled &&
+      !isPricingEnabled &&
+      !isCourseNotEnrollable
+    ) {
       const enrollOnClick = user.enrollOnClick;
 
       const makeEnrollmentCall = () => {
@@ -414,7 +428,8 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const courseIdList = Object.keys(courseInstanceMapping);
 
-  let showPreviewButton = isPreviewEnabled && training.hasPreview && !training.enrollment;
+  let showPreviewButton =
+    isPreviewEnabled && training.hasPreview && !checkIsEnrolled(training.enrollment);
 
   const flexLpUpdationChecker = () => {
     const entries = Object.entries(courseInstanceMapping);
@@ -482,6 +497,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       return ADD_TO_CART_ACTION;
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
+    } else if (isCourseNotEnrollable) {
+      return "";
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
@@ -661,6 +678,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         },
         { x: getFormattedPrice(loPrice) }
       );
+    } else if (action === "") {
+      return "";
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
@@ -797,7 +816,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
-        almAlert(true, GetTranslation("enrollment.limit.reached.error", true), AlertType.error);
+        almAlert(
+          true,
+          GetTranslation(`enrollment.limit.reached.error.${training.loType}`, true),
+          AlertType.error
+        );
         return;
       }
 
@@ -2022,45 +2045,49 @@ const PrimeTrainingPageMetaData: React.FC<{
     return isFirstResourceType(CLASSROOM) || isFirstResourceType(VIRTUAL_CLASSROOM);
   };
 
-  function shouldDisableStart(
-    coreContentModules: PrimeLearningObjectResource[],
-    isModuleCrOrVc: boolean
-  ) {
-    const crOrVcTime =
-      coreContentModules?.length &&
-      new Date(coreContentModules[0]?.resources[0]?.dateStart).getTime();
-    if (!crOrVcTime && isModuleCrOrVc) {
-      return true;
-    }
-    const currentTime = Date.now();
-    const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-    return isModuleCrOrVc && differenceInMinutes >= 15;
-  }
-
-  const disableStartForCrOrVc = useMemo(() => {
+  function disableStartForCourse(course: PrimeLearningObject): boolean {
     const isModuleCrOrVc = isFirstModuleCrOrVc();
-    if (coreContentModules?.length > 1 || isCertification || !isModuleCrOrVc) {
+    const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(
+      course?.enrollment?.loInstance,
+      CONTENT
+    );
+    // If the course has more than one core content modules
+    if (coreContentOfTheCourse?.length > 1 || !isModuleCrOrVc) {
       return false;
     }
-    // Disable start if there's only one module and the module is CR or VC
-    if (isLP) {
-      const Lo = getFirstSubLoOfParentLo(training);
-      const coreContent =
-        Lo &&
-        Lo?.enrollment &&
-        filterLoReourcesBasedOnResourceType(Lo?.enrollment?.loInstance, CONTENT);
-      return coreContent && shouldDisableStart(coreContent, isModuleCrOrVc);
+    //If the course has only one module and its cr/vc then disable it
+    return shouldDisableStart(coreContentOfTheCourse, isModuleCrOrVc);
+  }
+
+  function disableStartForLPOrCert(training: PrimeLearningObject): boolean {
+    // If LP/Cert has more than one subLo then don't disable start button
+    if (training?.subLOs?.length > 1) {
+      return false;
     }
-    return shouldDisableStart(coreContentModules, isModuleCrOrVc);
-  }, [coreContentModules, isFirstModuleCrOrVc]);
+    //recursively check if childLo is LP/ course then check the condition for course
+    const childLo = training?.subLOs?.[0];
+    if (childLo.loType === COURSE) {
+      return disableStartForCourse(childLo);
+    }
+    return disableStartForLPOrCert(childLo);
+  }
+
+  function disableStartForCrOrVc(): boolean {
+    if (isCourse) {
+      return disableStartForCourse(training);
+    }
+    return disableStartForLPOrCert(training);
+  }
 
   const isButtonDisabled = () => {
     return (
-      (action === START && (!arePrerequisitesEnforcedAndCompleted(training) || hasPrerequisites)) ||
+      (action === START &&
+        (!arePrerequisitesEnforcedAndCompleted(training) ||
+          hasPrerequisites ||
+          disableStartForCrOrVc())) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
-      timeBetweenAttemptEnabled ||
-      disableStartForCrOrVc
+      timeBetweenAttemptEnabled
     );
   };
 
@@ -2239,7 +2266,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getAutoInstanceDetails = useMemo(
     () =>
-      isAutoInstanceEnrolled && training?.instances.length > 2 ? (
+      training?.instances.length > 2 ? (
         <div className={styles.paddingSeperator}>
           {getInstanceDetailsHeader}
           <div className={styles.bodyText} data-automationid="instance-name">
@@ -2247,19 +2274,17 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       ) : null,
-    [isAutoInstanceEnrolled, training?.instances.length, getInstanceDetailsHeader]
+    [training?.instances.length, getInstanceDetailsHeader]
   );
   const showInstanceConfiguration = () =>
-    isAutoInstanceEnrolled
+    isAutoInstanceEnrolled && isCourseEnrolledInstanceAutoInstance
       ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (
           <div className={styles.paddingSeperator}>
             {getInstanceDetailsHeader}
             <div className={styles.bodyText} data-automationid="instance-name">
-              {isAutoInstanceEnrolled ? (
-                GetTranslation(`alm.text.autoInstance`, true)
-              ) : (
+              {
                 <>
                   {trainingInstance.localizedMetadata[0].name}
                   <a
@@ -2275,7 +2300,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                     {GetTranslation(`alm.instances`, true)}
                   </a>
                 </>
-              )}
+              }
             </div>
             {!isPrimaryEnrollmentWaitlisted && showInstanceContainerDetail()}
           </div>
@@ -2317,7 +2342,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {skill.name} -{" "}
                 <span className={styles.skillLevel}>
                   {skill.levelName}{" "}
-                  {isCourse &&
+                  {!isLP &&
                     formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
                 </span>
               </div>
@@ -2801,7 +2826,6 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {actionText}
               </button>
               {trainingNotAvailableForPurchaseText}
-              {enrollmentDeadlinePassedText}
             </>
           )}
           {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
@@ -2892,98 +2916,98 @@ const PrimeTrainingPageMetaData: React.FC<{
       {showLeaderBoard()}
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && displayratingDialog}
-      {showMetaDataContainer && (
-        <section className={` ${styles.borderContainer} ${styles.container}`}>
-          {/* purchase details for LO container*/}
-          {showPriceDetails && (
+
+      <section className={` ${styles.borderContainer} ${styles.container}`}>
+        {/* purchase details for LO container*/}
+        {showPriceDetails && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.purchase.details")}
+              >
+                {GetTranslation("alm.purchase.details")}
+              </div>
+            </div>
+            {getPriceDetails}
+          </div>
+        )}
+
+        {/* Instances configurations */}
+        {showInstanceConfiguration()}
+        {/* Alternate Languages */}
+        {showAlternateLanguages()}
+        {/* minimum criteria completion container */}
+        {isCompletionStatusAvailable() && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
+              <div
+                className={styles.headerText}
+                data-automationid={GetTranslation("alm.module.completion.status")}
+              >
+                {GetTranslation("alm.module.completion.status", true)}
+              </div>
+            </div>
+
+            {showCompletionStatus()}
+          </div>
+        )}
+        {/* Certificate Type container */}
+        {isCertification && (
+          <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
+        )}
+        {/* Certificate Validity container */}
+        {isCertification && (
+          <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
+        )}
+        {/* Who should Attend */}
+        {showWhoShouldAttend()}
+        {/* Skills Container */}
+        {showLOSkills()}
+        {/*Deadline container */}
+        {!isInstanceRetired &&
+          (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
             <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
-                <div
-                  className={styles.headerText}
-                  data-automationid={GetTranslation("alm.purchase.details")}
-                >
-                  {GetTranslation("alm.purchase.details")}
+              <div className={styles.headerContainer} data-automationid="deadlines">
+                {CALENDAR_ICON()}
+                <div className={styles.headerText}>
+                  {GetTranslation("alm.overview.deadline", true)}
                 </div>
               </div>
-              {getPriceDetails}
+              {enrollmentDeadlineContainer}
+              {unenrollmentDeadlineContainer}
+              {completionDeadlineContainer}
             </div>
           )}
 
-          {/* Instances configurations */}
-          {showInstanceConfiguration()}
-          {/* Alternate Languages */}
-          {showAlternateLanguages()}
-          {/* minimum criteria completion container */}
-          {isCompletionStatusAvailable() && (
-            <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
-                <div
-                  className={styles.headerText}
-                  data-automationid={GetTranslation("alm.module.completion.status")}
-                >
-                  {GetTranslation("alm.module.completion.status", true)}
-                </div>
-              </div>
+        {/* Badge Container */}
+        {showBadgeContainer()}
 
-              {showCompletionStatus()}
+        {/* Recommendation container */}
+        {isRecommendationAvailable && (
+          <div className={styles.paddingSeperator}>
+            <div className={styles.headerContainer}>
+              {LO_RECOMMENDATIONS_ICON()}
+              <div className={styles.headerText} data-automationid={recommendationText}>
+                {recommendationText}
+              </div>
             </div>
-          )}
-          {/* Certificate Type container */}
-          {isCertification && (
-            <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
-          )}
-          {/* Certificate Validity container */}
-          {isCertification && (
-            <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
-          )}
-          {/* Who should Attend */}
-          {showWhoShouldAttend()}
-          {/* Skills Container */}
-          {showLOSkills()}
-          {/*Deadline container */}
-          {!isInstanceRetired &&
-            (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-              <div className={styles.paddingSeperator}>
-                <div className={styles.headerContainer} data-automationid="deadlines">
-                  {CALENDAR_ICON()}
-                  <div className={styles.headerText}>
-                    {GetTranslation("alm.overview.deadline", true)}
-                  </div>
-                </div>
-                {enrollmentDeadlineContainer}
-                {unenrollmentDeadlineContainer}
-                {completionDeadlineContainer}
-              </div>
-            )}
 
-          {/* Badge Container */}
-          {showBadgeContainer()}
+            {showRecomendations()}
+          </div>
+        )}
+        {/* Extension Details */}
+        {showNativeExtensions()}
+        {/* JOB Aid container */}
+        {showJobAidsForLO()}
+        {/* Resources container */}
+        {showLOResources()}
+        {/* Author */}
+        {showAuthorDetails()}
+      </section>
 
-          {/* Recommendation container */}
-          {isRecommendationAvailable && (
-            <div className={styles.paddingSeperator}>
-              <div className={styles.headerContainer}>
-                {LO_RECOMMENDATIONS_ICON()}
-                <div className={styles.headerText} data-automationid={recommendationText}>
-                  {recommendationText}
-                </div>
-              </div>
-
-              {showRecomendations()}
-            </div>
-          )}
-          {/* Extension Details */}
-          {showNativeExtensions()}
-          {/* JOB Aid container */}
-          {showJobAidsForLO()}
-          {/* Resources container */}
-          {showLOResources()}
-          {/* Author */}
-          {showAuthorDetails()}
-        </section>
-      )}
       {/* UnEnroll button container */}
       {canUnenroll && !isUnenrollmentDeadlinePassed && (
         <div className={styles.commonContainer}>

@@ -73,8 +73,8 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources[0];
-    if (resource.contentType === OTHER) {
+    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources?.[0];
+    if (resource?.contentType === OTHER) {
       return resource.location;
     }
     return "";
@@ -525,4 +525,19 @@ export function getTrainingLink(trainingId: string, accountId: string) {
     (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(accountId, trainingId)) ||
     getTrainingUrl(window.location.href)
   );
+}
+
+export function shouldDisableStart(
+  coreContentModules: PrimeLearningObjectResource[],
+  isModuleCrOrVc: boolean
+): boolean {
+  const crOrVcTime =
+    coreContentModules?.length &&
+    new Date(coreContentModules[0]?.resources?.[0]?.dateStart).getTime();
+  if (!crOrVcTime && isModuleCrOrVc) {
+    return true;
+  }
+  const currentTime = Date.now();
+  const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
+  return isModuleCrOrVc && differenceInMinutes >= 15;
 }

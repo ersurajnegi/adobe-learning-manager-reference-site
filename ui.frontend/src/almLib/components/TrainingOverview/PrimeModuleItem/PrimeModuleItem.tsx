@@ -142,6 +142,7 @@ const PrimeModuleItem: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
   isRootLOEnrolled?: boolean;
+  isRootLoPreviewEnabled: boolean;
   isParentFlexLP: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -165,6 +166,7 @@ const PrimeModuleItem: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isRootLOEnrolled = false,
+    isRootLoPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -263,7 +265,7 @@ const PrimeModuleItem: React.FC<{
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
 
-  const filteredResourceGrades = enrollment?.loResourceGrades.filter(
+  const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
 
@@ -832,8 +834,9 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
-    if (isNotEnrolled && !isModuleLocked) {
-      if (training.hasPreview && !isModulePreviewAble) {
+
+    if (isNotEnrolled) {
+      if (isRootLoPreviewEnabled && !isModulePreviewAble) {
         almAlert(
           true,
           GetTranslation("alm.overview.error.module.no.preview", true),
@@ -841,12 +844,16 @@ const PrimeModuleItem: React.FC<{
         );
         return;
       }
-      if (trainingInstance.state === RETIRED) {
-        return;
-      }
-      if (!training.hasPreview) {
-        enrollOnModuleClick();
-        return;
+
+      // if training is not enrolled and module is locked, it means subLOs order is enforced
+      if (!isModuleLocked) {
+        if (trainingInstance.state === RETIRED) {
+          return;
+        }
+        if (!training.hasPreview) {
+          enrollOnModuleClick();
+          return;
+        }
       }
     }
     if (
@@ -1120,7 +1127,9 @@ const PrimeModuleItem: React.FC<{
             <div className={styles.resourceAndDuration}>
               <div>
                 <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
-                  {formatLabel}
+                  <span className={styles.moduleFormat} title={formatLabel}>
+                    {formatLabel}
+                  </span>
                   {isUploading && (
                     <div className={styles.progressArea}>
                       <ProgressBar
@@ -1406,16 +1415,18 @@ const getSessionsTemplate = (
                           </a>
                         </span>
 
-                        <span
-                          className={styles.sessionPasscode}
-                          data-automationid={`${moduleName}-recording-passcode`}
-                        >
-                          {formatMessage({
-                            id: "alm.overview.vc.sessionRecordingPasscode",
-                            defaultMessage: "Passcode",
-                          })}
-                          : {sessionRecordingInfo.passcode}
-                        </span>
+                        {sessionRecordingInfo.passcode && (
+                          <span
+                            className={styles.sessionPasscode}
+                            data-automationid={`${moduleName}-recording-passcode`}
+                          >
+                            {formatMessage({
+                              id: "alm.overview.vc.sessionRecordingPasscode",
+                              defaultMessage: "Passcode",
+                            })}
+                            : {sessionRecordingInfo.passcode}
+                          </span>
+                        )}
                       </React.Fragment>
                     );
                   })}

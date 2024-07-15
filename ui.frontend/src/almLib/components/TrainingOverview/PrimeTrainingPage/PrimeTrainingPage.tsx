@@ -169,6 +169,8 @@ const PrimeTrainingPage = (props: any) => {
     registerInterestHandler,
     awardedPoints,
     updateLearningObject,
+    isCourseEnrollable,
+    isCourseEnrolled,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -180,6 +182,7 @@ const PrimeTrainingPage = (props: any) => {
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
 
   const user = useUserContext() || {};
@@ -447,6 +450,7 @@ const PrimeTrainingPage = (props: any) => {
   const isEnrolled = checkIsEnrolled(enrollment);
   const isFlexible = trainingInstance.isFlexible;
   const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment?.state === COMPLETED; //For ongoing session, once you complete the training, enrollment state takes around 10 mins to update to COMPLETED. For that case, we will be checking progress percent.
+  const hasPreview = training.hasPreview;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 
@@ -959,6 +963,7 @@ const PrimeTrainingPage = (props: any) => {
             getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
             submitL1Feedback={submitL1Feedback}
             emailNotificationId={notificationId}
+            closeFeedbackWrapper={closeFeedbackWrapper}
           />
         )}
         <div className={styles.backgroundPage}>
@@ -1110,6 +1115,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={isEnrolled}
                   isRootLOEnrolled={isEnrolled}
+                  isRootLoPreviewEnabled={hasPreview}
                   showNotes={isEnrolled}
                   notes={notes}
                   updateNote={updateNote}
@@ -1135,6 +1141,7 @@ const PrimeTrainingPage = (props: any) => {
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={Boolean(enrollment)}
                   isRootLOEnrolled={Boolean(enrollment)}
+                  isRootLoPreviewEnabled={hasPreview}
                   parentLoName={loName}
                   parentLO={training}
                   isPartOfCertification={true}
@@ -1202,6 +1209,7 @@ const PrimeTrainingPage = (props: any) => {
                           updateFileSubmissionUrl={updateFileSubmissionUrl}
                           isParentLOEnrolled={isEnrolled}
                           isRootLOEnrolled={isEnrolled}
+                          isRootLoPreviewEnabled={hasPreview}
                           parentLO={training}
                           parentLoName={loName}
                           setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
@@ -1270,6 +1278,8 @@ const PrimeTrainingPage = (props: any) => {
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isRegisterInterestEnabled={isRegisterInterestEnabled}
                 registerInterestHandler={registerInterestHandler}
+                isCourseEnrollable={isCourseEnrollable}
+                isCourseEnrolled={isCourseEnrolled}
               />
             </div>
           </div>

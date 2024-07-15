@@ -469,6 +469,7 @@ export interface PrimeLearningObjectInstance {
   gamificationEnabled: boolean;
   isDefault: boolean;
   isFlexible: boolean;
+  isAET: boolean;
   seatLimit: number;
   state: string;
   type: string;
@@ -1276,6 +1277,7 @@ export interface JsonApiResponse {
   gamificationSettingsList: PrimeGamificationSettings[];
   loInterest: PrimeUserRegisterInterest;
   tagList: any;
+  loEnrollmentMeta: loEnrollmentMeta;
 }
 
 export interface JsonApiResponseLinks {
@@ -1358,4 +1360,9 @@ export interface PrimeUserRegisterInterest {
 export interface PrimeJobAidTrainingMap {
   resource: PrimeResource;
   item: PrimeLearningObject;
+}
+
+export interface loEnrollmentMeta {
+  enrollable: boolean;
+  enrolled: boolean;
 }

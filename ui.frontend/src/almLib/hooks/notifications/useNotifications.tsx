@@ -218,17 +218,6 @@ export const useNotifications = () => {
     setIsLoading(false);
   };
 
-  const GetNotificationsForUser = async (params: QueryParams) => {
-    const userId = await getUserId();
-    if (!userId) {
-      return;
-    }
-    return await RestAdapter.get({
-      url: `${config.primeApiURL}/users/${userId}/userNotifications`,
-      params: params,
-    });
-  };
-
   const updateNotification = async (
     userId: string,
     userNotificationId: string,
@@ -277,7 +266,6 @@ export const useNotifications = () => {
     pollUnreadNotificationCount,
     fetchAnnouncements,
     updateNotification,
-    GetNotificationsForUser,
     getUserNotification,
   };
 };

@@ -64,6 +64,7 @@ const ALMMasthead = (props: any) => {
   const [rightArrowDisabled, setRightArrowDisabled] = useState(false);
   const [leftArrowDisabled, setLeftArrowDisabled] = useState(false);
   const [hideDots, setHideDots] = useState(false);
+  const [announcementsRes, setAnnouncementsRes] = useState<any>();
 
   const translateRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timer | undefined>();
@@ -96,7 +97,7 @@ const ALMMasthead = (props: any) => {
   const isFirstRender = useRef(true);
   useEffect(() => {
     widget.attributes!.heading = GetTranslation("text.skipToMastHead");
-    getMastHeads();
+    getMastHeads(announcementsRes);
   }, [mastHeadInitialized]);
 
   useEffect(() => {
@@ -107,6 +108,14 @@ const ALMMasthead = (props: any) => {
   }, [mastHeadsArray]);
 
   useEffect(() => {
+    const fetchAnnouncements = async () => {
+      const res = await getAnnouncements();
+      setAnnouncementsRes(res);
+      getMastHeads(res);
+    };
+
+    fetchAnnouncements();
+
     return () => {
       clear();
     };
@@ -119,8 +128,10 @@ const ALMMasthead = (props: any) => {
     );
   }, [mastHeadDimensions]);
 
-  const getMastHeadArray = async () => {
-    const announcementsRes = await getAnnouncements();
+  const getMastHeadArray = async (announcementsRes: any) => {
+    if (!announcementsRes) {
+      return [];
+    }
     const parsedResponse = JsonApiParse(announcementsRes);
     const announcements = parsedResponse.adminAnnouncementList || [];
     const mastHeads = [];
@@ -165,7 +176,7 @@ const ALMMasthead = (props: any) => {
     return mastHeads;
   };
 
-  const getMastHeads = async () => {
+  const getMastHeads = async (announcements: any) => {
     setMastHeadDimensions(getMastHeadDimensions(widget.attributes?.size));
     const mastHeadDataArray: MastHeadData[] = [];
     mastHeads?.forEach((mastHead: PrimeMastHeadData) => {
@@ -180,7 +191,7 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.contentType = IMAGE;
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
-    const mastHeadsRes = await getMastHeadArray();
+    const mastHeadsRes = await getMastHeadArray(announcements);
     const mastHeadsData = mastHeadDataArray.length ? mastHeadDataArray : mastHeadsRes;
     if (mastHeadsData.length) {
       setMastHeadsArray(mastHeadsData);

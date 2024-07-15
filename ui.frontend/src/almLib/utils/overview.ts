@@ -19,11 +19,12 @@ import { getALMObject, updateURLParams } from "./global";
 import { isTrainingCompleted } from "./lo-utils";
 
 export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
+  const state = enrollment?.state;
   return (
-    enrollment &&
-    enrollment?.state !== PENDING_APPROVAL &&
-    enrollment?.state !== PENDING_ACCEPTANCE &&
-    enrollment?.state !== WAITING
+    Boolean(state) &&
+    state !== PENDING_APPROVAL &&
+    state !== PENDING_ACCEPTANCE &&
+    state !== WAITING
   );
 }
 
@@ -85,7 +86,7 @@ export const checkLoResourceForModuleLocking = (
     }
 
     if (index > 0 && prevResource && loResourceType === CONTENT) {
-      const prevResGrade = training.enrollment.loResourceGrades.filter(
+      const prevResGrade = training.enrollment?.loResourceGrades?.filter(
         loResourceGrade => loResourceGrade.id.search(prevResId) > -1
       );
       if (

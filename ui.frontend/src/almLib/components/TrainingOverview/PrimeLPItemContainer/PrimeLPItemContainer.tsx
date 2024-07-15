@@ -35,6 +35,7 @@ const PrimeLPItemContainer: React.FC<{
   isPartOfLP: boolean;
   isParentLOEnrolled: boolean;
   isRootLOEnrolled: boolean;
+  isRootLoPreviewEnabled: boolean;
   showMandatoryLabel?: boolean;
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled: boolean;
@@ -82,6 +83,7 @@ const PrimeLPItemContainer: React.FC<{
     updateFileSubmissionUrl,
     isParentLOEnrolled,
     isRootLOEnrolled,
+    isRootLoPreviewEnabled = false,
     parentLoName,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
@@ -212,6 +214,7 @@ const PrimeLPItemContainer: React.FC<{
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
                   isParentLOEnrolled={training.enrollment ? true : false}
                   isRootLOEnrolled={isRootLOEnrolled}
+                  isRootLoPreviewEnabled={isRootLoPreviewEnabled}
                   parentLoName={parentLoName}
                   setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
                   timeBetweenAttemptEnabled={timeBetweenAttemptEnabled}

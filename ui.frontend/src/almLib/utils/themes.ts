@@ -247,7 +247,7 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
     ? `url('${homePageBackgroundImage}')`
     : homePageBackgroundColor;
   if (background) {
-    setCssVariable("--prime-background", background);
+    setCssVariable("--prime-background", "transparent");
   }
   if (fonts && fonts.fontFace) {
     AddStyleSheetToHead(fonts.fontFace, EXTERNAL_FONT_FACE);

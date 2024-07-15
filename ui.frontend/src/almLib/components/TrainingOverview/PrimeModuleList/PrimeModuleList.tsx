@@ -34,6 +34,7 @@ const PrimeModuleList: React.FC<{
   isPartOfCertification?: boolean;
   isParentLOEnrolled?: boolean;
   isRootLOEnrolled?: boolean;
+  isRootLoPreviewEnabled: boolean;
   isParentFlexLP?: boolean;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -59,6 +60,7 @@ const PrimeModuleList: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isRootLOEnrolled = false,
+    isRootLoPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
     parentHasSubLoOrderEnforced = false,
@@ -140,7 +142,7 @@ const PrimeModuleList: React.FC<{
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const previousResource = coreContentResources[loResourceIndex - 1];
       const previousResourceId = previousResource?.id;
-      const filteredPreviousResourceGrade = loResourceGrades.filter(
+      const filteredPreviousResourceGrade = loResourceGrades?.filter(
         loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
       );
       if (!filteredPreviousResourceGrade.length) {
@@ -196,6 +198,7 @@ const PrimeModuleList: React.FC<{
             isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}
             isRootLOEnrolled={isRootLOEnrolled}
+            isRootLoPreviewEnabled={isRootLoPreviewEnabled}
             isParentFlexLP={isParentFlexLP}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}

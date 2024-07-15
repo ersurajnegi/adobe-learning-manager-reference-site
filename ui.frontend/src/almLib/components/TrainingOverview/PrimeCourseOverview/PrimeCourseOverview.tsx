@@ -38,6 +38,7 @@ const PrimeCourseOverview: React.FC<{
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
   isRootLOEnrolled?: boolean;
+  isRootLoPreviewEnabled: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentFlexLP?: boolean;
@@ -82,6 +83,7 @@ const PrimeCourseOverview: React.FC<{
     isPartOfCertification = false,
     isParentLOEnrolled = false,
     isRootLOEnrolled = false,
+    isRootLoPreviewEnabled = false,
     isPreviewEnabled = false,
     isParentFlexLP = false,
     parentHasEnforcedPrerequisites = false,
@@ -278,6 +280,7 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isRootLOEnrolled={isRootLOEnrolled}
+                isRootLoPreviewEnabled={isRootLoPreviewEnabled}
                 isParentFlexLP={isParentFlexLP}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -321,6 +324,7 @@ const PrimeCourseOverview: React.FC<{
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isRootLOEnrolled={isRootLOEnrolled}
+                isRootLoPreviewEnabled={isRootLoPreviewEnabled}
                 isParentFlexLP={isParentFlexLP}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -357,6 +361,7 @@ const PrimeCourseOverview: React.FC<{
               isPartOfCertification={isPartOfCertification}
               isParentLOEnrolled={isParentLOEnrolled}
               isRootLOEnrolled={isRootLOEnrolled}
+              isRootLoPreviewEnabled={isRootLoPreviewEnabled}
               isParentFlexLP={isParentFlexLP}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}

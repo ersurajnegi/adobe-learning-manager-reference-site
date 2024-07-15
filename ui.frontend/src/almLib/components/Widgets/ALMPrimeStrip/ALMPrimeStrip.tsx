@@ -148,6 +148,7 @@ const ALMPrimeStrip: React.FC<{
     fetchCurrentLo,
     getFilteredNotificationForFeedback,
     submitL1Feedback,
+    closeFeedbackWrapper,
   } = useFeedback();
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -385,7 +386,6 @@ const ALMPrimeStrip: React.FC<{
     fetchIfNeeded(firstVisibleItemPosition);
   }, [items.length, firstVisibleItemPosition]);
   const resetSearch = () => {
-    //Negi
     // (this.shadowRoot?.getElementById('search-input') as HTMLInputElement).value = '';
     // this.onInit();
   };
@@ -550,7 +550,7 @@ const ALMPrimeStrip: React.FC<{
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
     return (
       <>
-        {/* NEGI: This is for Search */}
+        {/* This is for Search */}
         {heading?.automationid === "primelxp-search" ? (
           <div className={styles.searchField}>
             {SEARCH_ICON_SVG()}
@@ -560,10 +560,7 @@ const ALMPrimeStrip: React.FC<{
               data-automationid="search-input"
               placeholder={GetTranslation("catalog.search", true)}
             />
-            <button className={styles.searchClear} onClick={resetSearch}>
-              {/* Negi */}
-              {/* {CLOSE_ICON_SVG()} */}
-            </button>
+            <button className={styles.searchClear} onClick={resetSearch}></button>
           </div>
         ) : null}
         {heading?.name ? (
@@ -872,6 +869,7 @@ const ALMPrimeStrip: React.FC<{
           fetchCurrentLo={fetchCurrentLo}
           getFilteredNotificationForFeedback={getFilteredNotificationForFeedback}
           submitL1Feedback={submitL1Feedback}
+          closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
       <section

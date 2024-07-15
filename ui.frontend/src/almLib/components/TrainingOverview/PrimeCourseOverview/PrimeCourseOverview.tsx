@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
+import { Item, TabList, TabPanels, Tabs} from "@react-spectrum/tabs";
 import React from "react";
 import { useEffect, useState, useMemo } from "react";
 import { useIntl } from "react-intl";
@@ -19,9 +19,11 @@ import {
   PrimeLearningObjectResource,
   PrimeNote,
   PrimeLocalizationMetadata,
+  PrimeAccount,
+  PrimeDiscussionPost,
 } from "../../../models/PrimeModels";
 import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
+import { convertSecondsToHourAndMinsText, modifyTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
@@ -31,10 +33,19 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { TextArea } from "@adobe/react-spectrum";
+import { Form, ButtonGroup, Button } from "@adobe/react-spectrum";
+import { relative } from "path";
+import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
+import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
+import { Picker, Section } from "@adobe/react-spectrum";
+import { sort } from "semver";
+// import {DEFAULT_USER_SVG} from "../../../utils/inline_svg";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
+  // account: PrimeAccount;
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
   isRootLOEnrolled?: boolean;
@@ -72,6 +83,9 @@ const PrimeCourseOverview: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining?: boolean;
+  discussions: PrimeDiscussionPost[];
+  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     training,
@@ -103,6 +117,9 @@ const PrimeCourseOverview: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
+    discussions,
+    deleteDiscussion,
+    postDiscussion,
   } = props;
 
   const { locale } = useIntl();
@@ -115,6 +132,15 @@ const PrimeCourseOverview: React.FC<{
   }
   interface INotesByNamesAndId {
     [key: string]: INotesbyModuleName;
+  }
+
+  interface IDiscussionByNameAndID {
+    id: string;
+    learnerName: string;
+    comment: string;
+    date: string;
+    learnerId: string;
+    learnerAvatar: string;
   }
 
   let moduleResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
@@ -130,6 +156,10 @@ const PrimeCourseOverview: React.FC<{
     moduleResources = [...preWorkResources, ...moduleResources];
     preWorkResources = [] as PrimeLearningObjectResource[];
   }
+
+  let [commentText, setCommentText] = useState("");
+  let [isCommentEmpty, setIsCommentEmpty] = useState(false);
+  let [discussionList, setDiscussionList] = useState([] as IDiscussionByNameAndID[]);
 
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   useEffect(() => {
@@ -179,6 +209,39 @@ const PrimeCourseOverview: React.FC<{
     };
     return filterNotesByModuleName(notes);
   }, [notes]);
+
+  const discussionsByModuleName = useMemo(() => {
+    const filterDiscussionsByModuleName = (discussions: PrimeDiscussionPost[]) => {
+      return discussions.map(discussion => {
+        return {
+          id: discussion.id,
+          learnerName: discussion.learner.name,
+          comment: discussion.comment,
+          date: discussion.dateCreated,
+          learnerId: discussion.learner.id,
+          learnerAvatar: discussion.learner.avatarUrl,
+        };
+      });
+    };
+    setDiscussionList(filterDiscussionsByModuleName(discussions));
+  }, [discussions]);
+
+  const postDiscussionHandler = () => {
+
+      const body = {"data": 
+        {
+           
+            "type": "discussionPost",
+            "attributes": {
+                "comment": commentText
+            
+            
+            }
+        }
+    }
+      postDiscussion(training.id,body);
+      setCommentText(""); 
+  }
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -240,6 +303,23 @@ const PrimeCourseOverview: React.FC<{
     return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
   };
 
+  const discussPostDate = (discussion: IDiscussionByNameAndID, contentLocale: string) => {
+    return modifyTime(discussion.date, contentLocale);
+  };
+
+  const deleteHandler = (discussionId: string) => {
+     return deleteDiscussion(training.id, discussionId);
+  };
+
+  // const sortHandler = (key : string) => {
+
+  //   {  key == 'dsc' ? 
+       
+
+  //   }
+
+  // }
+
   return (
     <Tabs
       aria-label={GetTranslation("alm.text.moduleList", true)}
@@ -255,6 +335,7 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
+        {true && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
@@ -436,6 +517,90 @@ const PrimeCourseOverview: React.FC<{
             )}
           </Item>
         )}
+        <Item key="Discussion">
+          {
+            <>
+              <div className={styles.discussionContainer}>
+                <Form>
+                  <TextArea
+                    onChange={setCommentText}
+                    label="Provide comments for this Course"
+                    width="660px"
+                    minLength={10}
+                  />
+                  <Button
+                    onPress={postDiscussionHandler}
+                    type="reset"
+                    variant="accent"
+                    position="relative"
+                    width="10px"
+                    left="590px"
+                    // {commentText.length>10 && isDisabled}
+                  >
+                    Post
+                  </Button>
+                </Form>
+              </div>
+              <div className={styles.metaCommentContainer}>
+                <span>{1000 - commentText.length} remaining characters</span>
+                <span className={styles.minTextField}>(Minimum 10 characters)</span>
+              </div>
+            </>
+          }
+          {isCommentEmpty ? (
+            <div className={styles.noDiscussionContainer}>
+              <div className={styles.infoDiscussContainer}>
+                <InfoOutline />
+              </div>
+              <span>There are no discussions yet</span>
+            </div>
+          ) : (
+            <>
+              <div className={styles.discussCommentFilter}>
+                {/* {console.log(discussionsByModuleName())} */}
+                <span>Sort by: </span>
+                <Picker
+                //  onSelectionChange={(key : any) => {sortHandler(key)}}
+                 defaultSelectedKey="asc" width="120px">
+                  <Item key="asc">Newest First</Item>
+                  <Item key="dsc">Oldest First</Item>
+                </Picker>
+              </div>
+
+              <div className="discussList">
+
+                {discussionList.map((item: IDiscussionByNameAndID, index: number) => (
+                  <div className={styles.discussCommentContainer}>
+                    <div className={styles.discussCommentHeader}>
+                      <img
+                        className={styles.discussProfileImage}
+                        src={item.learnerAvatar}
+                        alt="profile"
+                      />
+                      <span className={styles.discussLearnerName}>{item.learnerName}</span>
+                      <span className={styles.deleteDiscussContainer}>
+                        <Button
+                          variant="overBackground"
+                          type="button"
+                          onPress={() => deleteHandler(item.id)}
+                          UNSAFE_className={styles.removeItem}
+                        >
+                          <DeleteOutline></DeleteOutline>
+                        </Button> 
+                      </span>
+                    </div>
+                    <div className={styles.discussionsCommentBody}>
+                      <span>{item.comment}</span>
+                    </div>
+                    <div className={styles.discussionsCommentTime}>
+                      <span>{discussPostDate(item, contentLocale)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </Item>
       </TabPanels>
     </Tabs>
   );

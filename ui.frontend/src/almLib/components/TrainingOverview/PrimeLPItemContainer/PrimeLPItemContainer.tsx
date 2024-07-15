@@ -15,6 +15,7 @@ import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
@@ -71,6 +72,9 @@ const PrimeLPItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussions: PrimeDiscussionPost[];
+  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
 }> = props => {
   const {
     training,
@@ -104,6 +108,9 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussions,
+    deleteDiscussion,
+    postDiscussion
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -242,6 +249,9 @@ const PrimeLPItemContainer: React.FC<{
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                  discussions={discussions}
+                  deleteDiscussion={deleteDiscussion}
+                  postDiscussion={postDiscussion}
                 />
               </div>
             );

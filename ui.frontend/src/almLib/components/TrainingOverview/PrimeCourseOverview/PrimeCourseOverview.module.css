@@ -134,3 +134,112 @@ governing permissions and limitations under the License.
 .noModulesContainerHeader {
   font-weight: var(--prime-font-weight-700);
 }
+
+.discussionContainer{
+
+  padding-bottom: 12px;
+  color: var(--prime-color-black);
+  display: inline-flex;
+  width: 100%;
+
+}
+
+.noDiscussionContainer{
+  width: 660px;
+  height: 200px;
+  background-color: #e0e0e0; /* Adjust this color as needed */
+  border: 1px solid #ccc;
+  display: flex;
+  margin-top: 60px;
+  justify-content: center;
+  align-items: center;
+}
+
+.minTextField{
+  margin-left: 30px;
+}
+
+.metaCommentContainer{
+  position: relative;
+  width:fit-content;
+  bottom: 54px;
+}
+
+.infoDiscussContainer{
+  position: relative;
+  bottom: 20px;
+  left: 90px;
+}
+
+.discussCommentFilter{
+  position: relative;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+  /* border: solid; */
+}
+
+.discussList{
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.discussCommentContainer{
+  position: relative;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+  align-items: left;
+  
+}
+
+.discussCommentHeader{
+  position: relative;
+  padding-bottom: 5px;
+  padding-top: 10px;
+  padding-left: 60px;
+}
+
+.discussionsCommentBody{
+  position: relative;
+  padding-bottom: 5px;
+  padding-top: 5px;
+  padding-left: 60px;
+}
+
+.discussionsCommentTime{
+  position: relative;
+  padding-bottom: 10px;
+  padding-top: 8px;
+  padding-left: 60px;
+}
+
+.deleteDiscussContainer{
+  position: relative;
+  margin-left: 500px;
+  size: 5px;
+  bottom: 30px;
+}
+
+.discussProfileImage{
+  position: relative;
+  width: 22px;
+  right: 40px;
+  top: 6px;
+}
+
+.discussLearnerName{
+  position: relative;
+  right: 20px;
+  font-weight: bold;
+}
+
+.removeItem {
+  display: flex;
+  justify-content: flex-end;
+  float: right;
+}
+
+.removeItem svg {
+  fill: var(--prime-color-nc3);
+}
+
+

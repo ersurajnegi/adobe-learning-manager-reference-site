@@ -34,6 +34,7 @@ import styles from "./PrimeCourseItemContainer.module.css";
 import { COMPLETED, CONTENT, ENGLISH_LOCALE, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -94,6 +95,9 @@ const PrimeCourseItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussions: PrimeDiscussionPost[];
+  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
 }> = props => {
   const {
     training,
@@ -129,6 +133,9 @@ const PrimeCourseItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussions,
+    deleteDiscussion,
+    postDiscussion
   } = props;
   const { locale, formatMessage } = useIntl();
   const user = useUserContext() || {};
@@ -624,6 +631,9 @@ const PrimeCourseItemContainer: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussions={discussions}
+              deleteDiscussion={deleteDiscussion}
+              postDiscussion={postDiscussion}
             />
           ) : null}
         </li>

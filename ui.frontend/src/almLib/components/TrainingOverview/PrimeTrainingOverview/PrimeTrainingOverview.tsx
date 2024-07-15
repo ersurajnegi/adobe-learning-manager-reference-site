@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -66,6 +67,9 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
+  discussions: PrimeDiscussionPost[];
+  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
 }> = props => {
   const {
     trainings,
@@ -101,6 +105,9 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
+    discussions,
+    deleteDiscussion,
+    postDiscussion
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -163,6 +170,9 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                discussions={discussions}
+                deleteDiscussion={deleteDiscussion}
+                postDiscussion={postDiscussion}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -205,6 +215,9 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussions={discussions}
+              deleteDiscussion={deleteDiscussion}
+              postDiscussion={postDiscussion}
             ></PrimeLPItemContainer>
           );
         }

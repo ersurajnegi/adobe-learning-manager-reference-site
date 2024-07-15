@@ -43,20 +43,17 @@ export function LaunchPlayer(props: any) {
     }
     //check with Akash on this event
     else if (event.data === "status:requiredAuth") {
-      const playerAuth: any = {
-        type: "acapSendPlayerAuth",
-      }
       const almObject = getALMObject();
-      if (almObject.isPrimeUserLoggedIn()) {
-        const almConfig = getALMConfig();
-        const accessToken = almObject.getAccessToken();
-        if (almConfig.csrfToken) {
-          playerAuth.csrfToken = almConfig.csrfToken
-        } else if (accessToken) {
-          playerAuth.accessToken = accessToken;
-        }
-        playerIframe?.contentWindow?.postMessage(playerAuth, "*");
+      if (!almObject.isPrimeUserLoggedIn()) {
+        return;
       }
+
+      const almConfig = getALMConfig();
+      const accessToken = almObject.getAccessToken();
+      const playerAuth: { value?: string; type?: string } = {};
+      playerAuth.value = almConfig.csrfToken || accessToken;
+      playerAuth.type = almConfig.csrfToken ? "authType:csrfToken" : "authType:accessToken";
+      playerIframe?.contentWindow?.postMessage(playerAuth, "*");
     }
   };
 
@@ -162,8 +159,8 @@ export function GetPlayerURl(
   if (note_id && note_position) {
     url = `${url}&note_position=${note_position}&note_id=${note_id}`;
   }
-  if (getWindowObject().useHeadersForApiAuth) {
-
+  if (getWindowObject().sendAuthInHeaders) {
+    url = `${url}&send_auth_in_headers=true`;
   } else {
     const authKey = getAuthKey();
     url = `${url}&${authKey}`;

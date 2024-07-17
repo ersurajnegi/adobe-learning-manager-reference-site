@@ -77,6 +77,8 @@ interface trainingOverviewProps {
   trainingInstance: PrimeLearningObjectInstance;
   instanceSummary: PrimeLoInstanceSummary;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
+  isCourseEnrollable: boolean;
+  isCourseEnrolled: boolean;
 }
 
 const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
@@ -91,6 +93,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     trainingInstance,
     updateBookMark,
     instanceSummary,
+    isCourseEnrollable,
+    isCourseEnrolled,
   } = props;
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -504,6 +508,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const isCourseNotEnrollable =
+    training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
+
   return (
     <>
       <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
@@ -581,9 +588,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
               </div>
             )}
-            <button className={styles.bookMark} onClick={toggle}>
-              {getBookMarkIcon}
-            </button>
+            {!isCourseNotEnrollable && (
+              <button className={styles.bookMark} onClick={toggle}>
+                {getBookMarkIcon}
+              </button>
+            )}
+
             <div ref={menuRef} className={`${styles.xshare}`}>
               {shareButtonDisplay()}
             </div>

@@ -979,6 +979,8 @@ const PrimeTrainingPage = (props: any) => {
             trainingInstance={trainingInstance}
             updateBookMark={updateBookMark}
             instanceSummary={instanceSummary}
+            isCourseEnrollable={isCourseEnrollable}
+            isCourseEnrolled={isCourseEnrolled}
           />
 
           <div className={styles.pageContainer}>

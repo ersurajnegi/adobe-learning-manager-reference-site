@@ -274,13 +274,13 @@ const ALMPrimeStrip: React.FC<{
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
       const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
+      const stripMetaInfo = getStripMetaInfo(widget);
       return (
         <div
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            // height: containerHeight,
-            height: "304px",
+            height: numRows > 1 ? stripMetaInfo.heightPerRow : containerHeight,
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}

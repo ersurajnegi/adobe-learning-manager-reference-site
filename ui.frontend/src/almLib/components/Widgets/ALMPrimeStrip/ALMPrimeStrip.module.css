@@ -292,8 +292,3 @@ governing permissions and limitations under the License.
   color: var(--prime-color-link);
   text-decoration: none;
 }
-
-
-.stripCardContainerExtraClass {
-  flex-wrap: wrap;
-}

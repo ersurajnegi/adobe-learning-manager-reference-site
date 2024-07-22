@@ -326,17 +326,21 @@ const ALMPrimeStrip: React.FC<{
       const rowArrsByPageArr: any[][][] = [];
       const itemsPerRow = itemsPerPage / numRows;
       const pageSlicedElementsArr: any[][] = sliceArrayIntoChunks(items, itemsPerPage);
-      if (numRows === 2 && showActionElement(widget, account) && pageSlicedElementsArr.length) {
-        debugger;
-        if (!pageSlicedElementsArr[1]) {
-          pageSlicedElementsArr[1] = [{ actionElement: true } as never];
-        }
-      }
       for (let ii = 0; ii < pageSlicedElementsArr.length; ii++) {
         const rowSlicedElementsArrPerPage: any[] = sliceArrayIntoChunks(
           pageSlicedElementsArr[ii],
           itemsPerRow
         );
+        //this is to show empty card on the second row
+        if (
+          numRows === 2 &&
+          showActionElement(widget, account) &&
+          rowSlicedElementsArrPerPage.length > 0 &&
+          fetchedAll &&
+          (!rowSlicedElementsArrPerPage[1] || rowSlicedElementsArrPerPage[1].length < itemsPerRow)
+        ) {
+          rowSlicedElementsArrPerPage[1] = [{ actionElement: true } as never];
+        }
         rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
       }
       return rowArrsByPageArr;
@@ -884,7 +888,7 @@ const ALMPrimeStrip: React.FC<{
         <div
           id={cardContainerId}
           data-automationid={cardContainerId}
-          className={`${styles.stripCardContainer} ${numRows > 1 ? styles.stripCardContainerExtraClass : ""}`}
+          className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
           style={{

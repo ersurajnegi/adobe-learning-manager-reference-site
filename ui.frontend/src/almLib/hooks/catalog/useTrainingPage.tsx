@@ -882,7 +882,6 @@ export const useTrainingPage = (
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = "") => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
-
       const fileAttributes = {
         url: fileUrl,
         ...(dateCompleted && { dateCompleted: dateCompleted }),

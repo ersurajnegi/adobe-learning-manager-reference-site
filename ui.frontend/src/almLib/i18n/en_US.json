@@ -973,5 +973,5 @@
   "alm.catalog.skillName.search.placeholder": "Search in |||SKILL|||",
   "alm.catalog.tagName.search.placeholder": "Search in Tags",
   "alm.lp.leaderboard.avatar": "Avatar of {{learnerName}}",
-  "alm.please.try.again": "Failed please try again"
+  "alm.please.try.again": "Failed. Please try again."
 }

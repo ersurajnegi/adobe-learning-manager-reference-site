@@ -41,7 +41,6 @@ export function LaunchPlayer(props: any) {
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
     }
-    //check with Akash on this event
     else if (event.data === "status:requiredAuth") {
       const almObject = getALMObject();
       if (!almObject.isPrimeUserLoggedIn()) {

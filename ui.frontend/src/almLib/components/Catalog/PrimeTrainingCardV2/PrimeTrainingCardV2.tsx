@@ -417,11 +417,21 @@ const PrimeTrainingCardV2: React.FC<{
     return recoReason ? getRecoReasonTemplate() : "";
   };
 
-  const getSkillsOrPRLElement = (icon: JSX.Element, id: string, value: string) => {
+  const getSkillsOrPRLElement = (
+    icon: JSX.Element,
+    id: string,
+    value: string,
+    ariaLabel?: string
+  ) => {
     return (
       <>
         {icon}
-        <span className={styles.skillName} id={id} data-automationid={id}>
+        <span
+          className={styles.skillName}
+          id={id}
+          data-automationid={id}
+          {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+        >
           {value}
         </span>
       </>
@@ -430,8 +440,9 @@ const PrimeTrainingCardV2: React.FC<{
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
       const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+      const skillLabel = `${GetTranslation("alm.catalog.filter.skills.label", true)}: ${skill}`;
       if (skill) {
-        return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
+        return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill, skillLabel);
       }
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
@@ -806,6 +817,7 @@ const PrimeTrainingCardV2: React.FC<{
     return type ? GetTranslation(`alm.training.${type}`, true) : "";
   }, [type]);
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
+  const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
     <>
       <div className={styles.card}>
@@ -820,12 +832,13 @@ const PrimeTrainingCardV2: React.FC<{
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {training.duration ? (
+            {duration ? (
               <div
                 className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
+                aria-label={`${GetTranslation("alm.catalog.filter.duration.label")}: ${duration}`}
               >
-                {convertSecondsToHourAndMinsText(training.duration)}
+                {duration}
               </div>
             ) : null}
 

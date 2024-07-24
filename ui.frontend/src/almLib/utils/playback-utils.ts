@@ -40,8 +40,7 @@ export function LaunchPlayer(props: any) {
       props.callBackFn && typeof props.callBackFn === "function" && props.callBackFn();
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
-    }
-    else if (event.data === "status:requiredAuth") {
+    } else if (event.data === "status:requiredAuth") {
       const almObject = getALMObject();
       if (!almObject.isPrimeUserLoggedIn()) {
         return;

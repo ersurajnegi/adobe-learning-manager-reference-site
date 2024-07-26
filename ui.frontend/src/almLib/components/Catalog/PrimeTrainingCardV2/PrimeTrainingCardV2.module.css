@@ -586,6 +586,10 @@ governing permissions and limitations under the License.
   cursor: pointer;
   margin-bottom: 1px;
   gap: 8px;
+  border-radius: 6px;
+}
+.extraActions svg {
+  fill: var(--prime-color-link);
 }
 .extraActionsText {
   max-width: 200px;

@@ -36,7 +36,7 @@ import {
   SKILL_SVG,
   JOBAID_CARD_REMOVE,
   JOBAID_ICON_REMOVE,
-  DOWNLOAD_ICON_WITHOUT_CIRCLE,
+  DOWNLOAD_ICON_ROUNDED,
 } from "../../../utils/inline_svg";
 import {
   formatMap,
@@ -1041,7 +1041,7 @@ const PrimeTrainingCardV2: React.FC<{
                     onClick={handleClickForJobAidDownload}
                     className={styles.extraActions}
                   >
-                    {DOWNLOAD_ICON_WITHOUT_CIRCLE()}
+                    {DOWNLOAD_ICON_ROUNDED()}
                     <span className={styles.extraActionsText}>
                       {GetTranslation("alm.text.download")}
                     </span>

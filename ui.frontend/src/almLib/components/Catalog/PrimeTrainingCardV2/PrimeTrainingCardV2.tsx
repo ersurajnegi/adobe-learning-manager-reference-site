@@ -1029,7 +1029,7 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-dontRecommend`}
                     className={styles.extraActions}
                   >
-                    {JOBAID_ICON_REMOVE()}
+                    {JOBAID_ICON_REMOVE("--prime-color-link")}
                     <span className={styles.extraActionsText}>
                       {GetTranslation("text.dontRecommendThis")}
                     </span>

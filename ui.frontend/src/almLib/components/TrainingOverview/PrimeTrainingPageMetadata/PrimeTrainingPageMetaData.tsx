@@ -313,7 +313,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [trainingInstance.state]);
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
-
   useEffect(() => {
     if (
       enrollViaModuleClick.id &&
@@ -816,16 +815,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
-        let msgKey = "enrollment.limit.reached.course.error";
-        switch (training.loType) {
-          case LEARNING_PROGRAM:
-            msgKey = "enrollment.limit.reached.lp.error";
-            break;
-          case CERTIFICATION:
-            msgKey = "enrollment.limit.reached.certification.error";
-            break;
-        }
-        almAlert(true, GetTranslation(msgKey, true), AlertType.error);
+        almAlert(
+          true,
+          GetTranslation(`enrollment.limit.reached.error.${training.loType}`, true),
+          AlertType.error
+        );
         return;
       }
 
@@ -2879,17 +2873,23 @@ const PrimeTrainingPageMetaData: React.FC<{
       {!isCertification && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
-          <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
-            <button
-              className={`${styles.previewButton} almButton secondary`}
-              onClick={toggle}
-              data-automationid="bookmark"
-            >
-              {getBookMarkStatus()}
-            </button>
-          </div>
-          <div className={styles.preBmSeperator}></div>
-          <div className={styles.backgroundButton}>
+          {!isCourseNotEnrollable ? (
+            <>
+              <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
+                <button
+                  className={`${styles.previewButton} almButton secondary`}
+                  onClick={toggle}
+                  data-automationid="bookmark"
+                >
+                  {getBookMarkStatus()}
+                </button>
+              </div>
+              <div className={styles.preBmSeperator}></div>
+            </>
+          ) : null}
+          <div
+            className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ""}`}
+          >
             <button
               className={`${styles.previewButton} almButton secondary`}
               disabled={!areAllInstancesSelected()}

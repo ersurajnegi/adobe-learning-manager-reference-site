@@ -47,6 +47,7 @@ import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTraining
 import {
   getEmptyActionCardDetails,
   isAnnouncementRecoUGWLinkEnable,
+  showActionElement,
   showAuthorInfo,
   showBookmark,
   showDontRecommend,
@@ -273,12 +274,13 @@ const ALMPrimeStrip: React.FC<{
   const pageTemplate = useCallback(
     (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
       const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
+      const stripMetaInfo = getStripMetaInfo(widget);
       return (
         <div
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            height: containerHeight,
+            height: numRows > 1 ? stripMetaInfo.heightPerRow : containerHeight,
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}
@@ -329,6 +331,16 @@ const ALMPrimeStrip: React.FC<{
           pageSlicedElementsArr[ii],
           itemsPerRow
         );
+        //this is to show empty card on the second row
+        if (
+          numRows === 2 &&
+          showActionElement(widget, account) &&
+          rowSlicedElementsArrPerPage.length > 0 &&
+          fetchedAll &&
+          (!rowSlicedElementsArrPerPage[1] || rowSlicedElementsArrPerPage[1].length < itemsPerRow)
+        ) {
+          rowSlicedElementsArrPerPage[1] = [{ actionElement: true } as never];
+        }
         rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
       }
       return rowArrsByPageArr;

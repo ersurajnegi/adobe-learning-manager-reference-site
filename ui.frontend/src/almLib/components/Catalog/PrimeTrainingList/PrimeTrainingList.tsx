@@ -455,9 +455,16 @@ const PrimeTrainingList: React.FC<{
     <>
       <li className={styles.listItem}>
         <div className={styles.detailsContainer}>
-          <div className={styles.imageContainer} style={{ ...listThumbnailBgStyle }}>
+          <a
+            className={styles.imageContainer}
+            style={{ ...listThumbnailBgStyle }}
+            href="javascript:void(0)"
+            onClick={type === JOBAID ? exploreClickHandler : handleNavigation}
+            tabIndex={0}
+            aria-label={name}
+          >
             {priceHtml}
-          </div>
+          </a>
           <div className={styles.loDetailsContainer}>
             {getNameHtml}
             <div className={styles.extraDetails}>

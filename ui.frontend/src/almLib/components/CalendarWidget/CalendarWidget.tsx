@@ -1043,7 +1043,10 @@ const CalendarWidget = (props: any) => {
           aria-label={GetTranslation("cw.aria.label.instruction.to.enter.tooltip.detail.body")}
         ></div>
         <div className={styles.calendarDetailHeader}>
-          <div className={styles.calendarDetailHeaderTitle}>
+          <div
+            className={styles.calendarDetailHeaderTitle}
+            data-automationid="calendar-filter-session"
+          >
             {GetTranslation("cw.filter.session")}
           </div>
         </div>
@@ -1056,19 +1059,26 @@ const CalendarWidget = (props: any) => {
             <input
               type="checkbox"
               id="view-enrolled-only"
+              data-automationid="calendar-view-enrolled-only"
               onClick={() => viewEnrolledSessionChange()}
               checked={viewEnrolledSessionsOnly}
               className={styles.filterCheckbox}
               ref={enrolledSessionsRef}
             />
-            <label htmlFor="view-enrolled-only">
+            <label
+              htmlFor="view-enrolled-only"
+              data-automationid="calendar-view-enrolled-only-label"
+            >
               {GetTranslation("cw.filter.viewEnrolledSessionOnly")}
             </label>
           </div>
           <div className={styles.horizontalSeparator}></div>
           {locations.length > 0 ? (
             <div>
-              <div className={styles.filterLocationList}>
+              <div
+                className={styles.filterLocationList}
+                data-automationid="calendar-filter-session-locations"
+              >
                 {GetTranslation("cw.filter.trainingLocations")}
               </div>
               <div>
@@ -1080,8 +1090,14 @@ const CalendarWidget = (props: any) => {
                       checked={selectedCities?.has(location)}
                       onClick={() => toggleCitySelection(location)}
                       className={styles.filterCheckbox}
+                      data-automationid={`calendar-${location}`}
                     />
-                    <label className={styles.overflowEllipsis} title={location} htmlFor={location}>
+                    <label
+                      className={styles.overflowEllipsis}
+                      title={location}
+                      htmlFor={location}
+                      data-automationid={`calendar-${location}-label`}
+                    >
                       {location}
                     </label>
                   </div>

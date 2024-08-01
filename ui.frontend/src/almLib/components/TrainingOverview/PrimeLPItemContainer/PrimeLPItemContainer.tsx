@@ -75,6 +75,7 @@ const PrimeLPItemContainer: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  getDiscussion: (sort: string) => Promise<void | undefined>;
 }> = props => {
   const {
     training,
@@ -110,7 +111,8 @@ const PrimeLPItemContainer: React.FC<{
     isPartOfFirstChildTraining,
     discussions,
     deleteDiscussion,
-    postDiscussion
+    postDiscussion,
+    getDiscussion
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -252,6 +254,7 @@ const PrimeLPItemContainer: React.FC<{
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
+                  getDiscussion={getDiscussion}
                 />
               </div>
             );

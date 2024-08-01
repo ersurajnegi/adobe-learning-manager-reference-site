@@ -973,7 +973,14 @@
   "alm.catalog.skillName.search.placeholder": "Search in |||SKILL|||",
   "alm.catalog.tagName.search.placeholder": "Search in Tags",
   "alm.lp.leaderboard.avatar": "Avatar of {{learnerName}}",
-  "alm.text.discussion":"Discussion",
   "alm.text.comments":"Provide comments for this Course",
-  "alm.please.try.again": "Failed. Please try again."
+  "alm.please.try.again": "Failed. Please try again.",
+  "alm.text.noDiscussion": "There are no discussions yet",
+  "alm.text.dicussion.sortBy": "Sort by: ",
+  "alm.text.discussion.minLength": "Minimum 10 characters",
+  "alm.text.discussion.sortBy.new": "Newest First",
+  "alm.text.discussion.sortBy.old": "Oldest First",
+  "alm.text.discussion.textBox.label": "Provide comments for this Course",
+  "alm.text.discussion.post": "Post",
+  "alm.text.discussion.remainingChars": "${x} characters remaining"
 }

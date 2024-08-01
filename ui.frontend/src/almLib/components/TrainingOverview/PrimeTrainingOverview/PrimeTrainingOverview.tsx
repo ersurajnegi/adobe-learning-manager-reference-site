@@ -70,6 +70,7 @@ const PrimeTrainingOverview: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  getDiscussion: (sort: string) => Promise<void | undefined>;
 }> = props => {
   const {
     trainings,
@@ -107,7 +108,8 @@ const PrimeTrainingOverview: React.FC<{
     firstChildId,
     discussions,
     deleteDiscussion,
-    postDiscussion
+    postDiscussion,
+    getDiscussion
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -173,6 +175,7 @@ const PrimeTrainingOverview: React.FC<{
                 discussions={discussions}
                 deleteDiscussion={deleteDiscussion}
                 postDiscussion={postDiscussion}
+                getDiscussion={getDiscussion}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -218,6 +221,7 @@ const PrimeTrainingOverview: React.FC<{
               discussions={discussions}
               deleteDiscussion={deleteDiscussion}
               postDiscussion={postDiscussion}
+              getDiscussion={getDiscussion}
             ></PrimeLPItemContainer>
           );
         }

@@ -98,6 +98,7 @@ const PrimeCourseItemContainer: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  getDiscussion: (sort: string) => Promise<void | undefined>;
 }> = props => {
   const {
     training,
@@ -135,7 +136,8 @@ const PrimeCourseItemContainer: React.FC<{
     isPartOfFirstChildTraining,
     discussions,
     deleteDiscussion,
-    postDiscussion
+    postDiscussion,
+    getDiscussion
   } = props;
   const { locale, formatMessage } = useIntl();
   const user = useUserContext() || {};
@@ -634,6 +636,7 @@ const PrimeCourseItemContainer: React.FC<{
               discussions={discussions}
               deleteDiscussion={deleteDiscussion}
               postDiscussion={postDiscussion}
+              getDiscussion={getDiscussion}
             />
           ) : null}
         </li>

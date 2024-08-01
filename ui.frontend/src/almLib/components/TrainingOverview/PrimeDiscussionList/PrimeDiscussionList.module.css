@@ -1,0 +1,33 @@
+    .noDiscussionContainer{
+    width: 660px;
+    height: 200px;
+    background-color: #e0e0e0; /* Adjust this color as needed */
+    border: 1px solid #ccc;
+    display: flex;
+    margin-top: 60px;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .infoDiscussContainer{
+    position: relative;
+    bottom: 20px;
+    left: 90px;
+  }
+  
+  .discussCommentFilter{
+    position: relative;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--prime-color-neutral-1);
+  }
+  
+  .discussList{
+    position: relative;
+    padding-bottom: 10px;
+  }
+  
+
+  
+  
+  
+  

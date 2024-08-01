@@ -183,20 +183,9 @@ governing permissions and limitations under the License.
   padding-bottom: 10px;
 }
 
-.discussCommentContainer{
-  position: relative;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--prime-color-neutral-1);
-  align-items: left;
-  
-}
 
-.discussCommentHeader{
-  position: relative;
-  padding-bottom: 5px;
-  padding-top: 10px;
-  padding-left: 60px;
-}
+
+
 
 .discussionsCommentBody{
   position: relative;
@@ -219,27 +208,31 @@ governing permissions and limitations under the License.
   bottom: 30px;
 }
 
-.discussProfileImage{
-  position: relative;
-  width: 22px;
-  right: 40px;
-  top: 6px;
+
+
+.postButton{
+  position: "relative";
+  width: "10px";
+  left: "590px";
 }
 
-.discussLearnerName{
-  position: relative;
-  right: 20px;
-  font-weight: bold;
+.commentTextArea {
+  /* border: 1px solid var(--prime-color-neutral-1); */
+  /* border-radius: 5px; */
+  width: "660px";
+  resize: horizontal;
 }
 
-.removeItem {
-  display: flex;
-  justify-content: flex-end;
-  float: right;
+@media (min-width: 600px) {
+  .commentTextArea {
+    width: 400px; /* Limit width on larger screens */
+  }
 }
 
-.removeItem svg {
-  fill: var(--prime-color-nc3);
+@media (min-width: 900px) {
+  .commentTextArea {
+    width: 200px; /* Limit width on even larger screens */
+  }
 }
 
 

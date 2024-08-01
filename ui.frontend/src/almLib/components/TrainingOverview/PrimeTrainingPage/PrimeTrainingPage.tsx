@@ -174,7 +174,7 @@ const PrimeTrainingPage = (props: any) => {
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getAllDiscussion
+    getDiscussion
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -1140,6 +1140,7 @@ const PrimeTrainingPage = (props: any) => {
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
+                  getDiscussion={getDiscussion}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1177,6 +1178,7 @@ const PrimeTrainingPage = (props: any) => {
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
+                  getDiscussion={getDiscussion}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1247,6 +1249,7 @@ const PrimeTrainingPage = (props: any) => {
                           discussions={discussions}
                           deleteDiscussion={deleteDiscussion}
                           postDiscussion={postDiscussion}
+                          getDiscussion={getDiscussion}
                         />
                       </section>
                     );

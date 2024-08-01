@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item, TabList, TabPanels, Tabs} from "@react-spectrum/tabs";
+import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
 import React from "react";
 import { useEffect, useState, useMemo } from "react";
 import { useIntl } from "react-intl";
@@ -40,6 +40,8 @@ import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import { Picker, Section } from "@adobe/react-spectrum";
 import { sort } from "semver";
+import { GetTranslationsReplaced } from "../../../utils/translationService";
+import { PrimeDiscussionList } from "../PrimeDiscussionList";
 // import {DEFAULT_USER_SVG} from "../../../utils/inline_svg";
 
 const PrimeCourseOverview: React.FC<{
@@ -86,6 +88,7 @@ const PrimeCourseOverview: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  getDiscussion: (sort: string) => Promise<void | undefined>;
 }> = (props: any) => {
   const {
     training,
@@ -120,6 +123,7 @@ const PrimeCourseOverview: React.FC<{
     discussions,
     deleteDiscussion,
     postDiscussion,
+    getDiscussion,
   } = props;
 
   const { locale } = useIntl();
@@ -158,10 +162,11 @@ const PrimeCourseOverview: React.FC<{
   }
 
   let [commentText, setCommentText] = useState("");
-  let [isCommentEmpty, setIsCommentEmpty] = useState(false);
+  let [isDeleteLoading, setIsDeleteLoading] = useState(false);
   let [discussionList, setDiscussionList] = useState([] as IDiscussionByNameAndID[]);
-
   let [preWorkDuration, setPreWorkDuration] = useState(0);
+  const remainingChar = 1000 - commentText.length;
+
   useEffect(() => {
     if (preWorkResources?.length) {
       setPreWorkDuration(getDuration(preWorkResources, locale));
@@ -227,21 +232,17 @@ const PrimeCourseOverview: React.FC<{
   }, [discussions]);
 
   const postDiscussionHandler = () => {
-
-      const body = {"data": 
-        {
-           
-            "type": "discussionPost",
-            "attributes": {
-                "comment": commentText
-            
-            
-            }
-        }
-    }
-      postDiscussion(training.id,body);
-      setCommentText(""); 
-  }
+    const body = {
+      data: {
+        type: "discussionPost",
+        attributes: {
+          comment: commentText,
+        },
+      },
+    };
+    postDiscussion(training.id, body);
+    setCommentText("");
+  };
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -308,17 +309,21 @@ const PrimeCourseOverview: React.FC<{
   };
 
   const deleteHandler = (discussionId: string) => {
-     return deleteDiscussion(training.id, discussionId);
+    setIsDeleteLoading(true);
+    try {
+      deleteDiscussion(training.id, discussionId);
+    } catch (error) {
+      console.error("Error deleting discussion", error);
+    } finally {
+      setIsDeleteLoading(false);
+    }
   };
 
-  // const sortHandler = (key : string) => {
-
-  //   {  key == 'dsc' ? 
-       
-
-  //   }
-
-  // }
+  const sortHandler = (event: any) => {
+    {
+      event == "dsc" ? getDiscussion("-dateCreated") : getDiscussion("dateCreated");
+    }
+  };
 
   return (
     <Tabs
@@ -517,6 +522,7 @@ const PrimeCourseOverview: React.FC<{
             )}
           </Item>
         )}
+        
         <Item key="Discussion">
           {
             <>
@@ -524,9 +530,11 @@ const PrimeCourseOverview: React.FC<{
                 <Form>
                   <TextArea
                     onChange={setCommentText}
-                    label="Provide comments for this Course"
+                    label={GetTranslation("alm.text.discussion.textBox.label", true)}
                     width="660px"
                     minLength={10}
+                    value={commentText}
+                    UNSAFE_className={styles.commentTextArea}
                   />
                   <Button
                     onPress={postDiscussionHandler}
@@ -535,40 +543,53 @@ const PrimeCourseOverview: React.FC<{
                     position="relative"
                     width="10px"
                     left="590px"
-                    // {commentText.length>10 && isDisabled}
+                    isDisabled={commentText.length < 10}
+                    UNSAFE_className={styles.postButton}
                   >
-                    Post
+                    {GetTranslation("alm.text.discussion.post", true)}
                   </Button>
                 </Form>
               </div>
               <div className={styles.metaCommentContainer}>
-                <span>{1000 - commentText.length} remaining characters</span>
-                <span className={styles.minTextField}>(Minimum 10 characters)</span>
+                <span>
+                  {GetTranslationsReplaced(
+                    "alm.text.discussion.remainingChars",
+                    {
+                      x: remainingChar,
+                    },
+                    true
+                  )}
+                </span>
+                <span className={styles.minTextField}>
+                  {GetTranslation("alm.text.discussion.minLength", true)}
+                </span>
               </div>
             </>
           }
-          {isCommentEmpty ? (
+          {/* {discussions.length === 0 ? (
             <div className={styles.noDiscussionContainer}>
               <div className={styles.infoDiscussContainer}>
                 <InfoOutline />
               </div>
-              <span>There are no discussions yet</span>
+              <span>{GetTranslation("alm.text.noDiscussion", true)}</span>
             </div>
           ) : (
             <>
               <div className={styles.discussCommentFilter}>
-                {/* {console.log(discussionsByModuleName())} */}
-                <span>Sort by: </span>
+                <span>{GetTranslation("alm.text.dicussion.sortBy", true)}</span>
                 <Picker
-                //  onSelectionChange={(key : any) => {sortHandler(key)}}
-                 defaultSelectedKey="asc" width="120px">
-                  <Item key="asc">Newest First</Item>
-                  <Item key="dsc">Oldest First</Item>
+                  onSelectionChange={(event: any) => {
+                    sortHandler(event);
+                  }}
+                  defaultSelectedKey="asc"
+                  width="120px"
+                >
+                  <Item key="asc">{GetTranslation("alm.text.discussion.sortBy.new", true)}</Item>
+                  <Item key="dsc">{GetTranslation("alm.text.discussion.sortBy.old", true)}</Item>
                 </Picker>
               </div>
 
-              <div className="discussList">
-
+              <div className={styles.discussionList}>
                 {discussionList.map((item: IDiscussionByNameAndID, index: number) => (
                   <div className={styles.discussCommentContainer}>
                     <div className={styles.discussCommentHeader}>
@@ -584,9 +605,10 @@ const PrimeCourseOverview: React.FC<{
                           type="button"
                           onPress={() => deleteHandler(item.id)}
                           UNSAFE_className={styles.removeItem}
+                          isDisabled={isDeleteLoading}
                         >
                           <DeleteOutline></DeleteOutline>
-                        </Button> 
+                        </Button>
                       </span>
                     </div>
                     <div className={styles.discussionsCommentBody}>
@@ -599,7 +621,13 @@ const PrimeCourseOverview: React.FC<{
                 ))}
               </div>
             </>
-          )}
+          )} */}
+          <PrimeDiscussionList
+              training={training}
+              discussions={discussions}
+              deleteDiscussion={deleteDiscussion}
+              getDiscussion={getDiscussion}
+          />
         </Item>
       </TabPanels>
     </Tabs>

@@ -888,8 +888,8 @@ export const useTrainingPage = (
     }
   }, [dispatch, instanceId, training]);
 
-  const getDiscussion = async () => {
-    const response = await getAllDiscussion();
+  const getDiscussion = async (sort = "dateCreated") => {
+    const response = await getAllDiscussion(sort);
     if (response) {
       setDiscussions(response);
     } else {
@@ -899,15 +899,17 @@ export const useTrainingPage = (
     } catch (error) {}
   };
 
-  const getAllDiscussion = useCallback(async (sort = "dataCreated") => {
+  const getAllDiscussion = useCallback(async (sortBy : string) => {
     try {
       let url = `${baseApiUrl}learningObjects/${trainingId}/discussionPosts`;
 
-      const params: QueryParams = {};
-      params["info[sort]"] = sort;
-      params["page[offset]"] = 0;
-      params["page[limit]"] = 10;
-      params["include"] = "learner";
+      const params = {
+        sort: sortBy,
+        'page[offset]': 0,
+        'page[limit]': 10,
+        include: 'learner'
+      } as QueryParams;
+
       let response = await RestAdapter.ajax({
         url: url,
         method: "GET",
@@ -1125,7 +1127,7 @@ export const useTrainingPage = (
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getAllDiscussion
+    getDiscussion
   };
   //date create, published, duration
 };

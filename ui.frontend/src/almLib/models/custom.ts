@@ -164,6 +164,7 @@ export interface PrimeMastHeadContentData {
   contentUrl: string;
   sourceUrl: string;
   locale: string;
+  mastheadDescription: string;
 }
 
 export interface PrimeComplianceData {

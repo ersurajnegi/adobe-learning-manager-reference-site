@@ -325,6 +325,7 @@
   "alm.text.masthead.sr.description": "The announcement carousel is a set of rotating images and videos. You can pause the rotation by using keyboard tab controls, or when you hover over images/videos. Use left and right arrow keys, or the previous and next slide buttons, to change the slide.",
   "alm.text.learnMore": "Learn More",
   "alm.text.mastHeadDot": "Announcement slide {0}",
+  "alm.text.mastHeadImageAltText": "Let's learn something new today.",
   "alm.text.previousSlide": "Previous slide",
   "alm.text.nextSlide": "Next slide",
   "alm.text.explore": "Explore",

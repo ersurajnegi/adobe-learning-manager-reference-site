@@ -612,6 +612,7 @@ export interface PrimeLocalizationContentdata {
   contentUrl: string;
   locale: string;
   thumbnailUrl: string;
+  mastheadDescription?: string;
 }
 
 export interface PrimeLocalizationMetadata {

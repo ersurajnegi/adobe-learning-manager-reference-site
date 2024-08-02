@@ -48,7 +48,7 @@ export function LaunchPlayer(props: any) {
       }
 
       const almConfig = getALMConfig();
-      const accessToken = almObject.getAccessToken();
+      const accessToken = almObject.getAccessToken ? almObject.getAccessToken() : '';
       const playerAuth: { value?: string; type?: string } = {};
       playerAuth.value = almConfig.csrfToken || accessToken;
       playerAuth.type = almConfig.csrfToken ? "authType:csrfToken" : "authType:accessToken";

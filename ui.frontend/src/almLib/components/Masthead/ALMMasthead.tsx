@@ -589,7 +589,7 @@ const ALMMasthead = (props: any) => {
   ) => {
     return (
       <li aria-roledescription="slide" key={id}>
-        <div className={styles.primeMastheadMedia} aria-hidden="true">
+        <div className={styles.primeMastheadMedia}>
           <img
             alt={imageAltDescription}
             style={{

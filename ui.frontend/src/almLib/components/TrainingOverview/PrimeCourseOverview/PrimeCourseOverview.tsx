@@ -18,8 +18,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
-  PrimeLocalizationMetadata,
   PrimeAccount,
+  PrimeLocalizationMetadata,
   PrimeDiscussionPost,
 } from "../../../models/PrimeModels";
 import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
@@ -34,15 +34,12 @@ import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { TextArea } from "@adobe/react-spectrum";
-import { Form, ButtonGroup, Button } from "@adobe/react-spectrum";
-import { relative } from "path";
-import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
-import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
-import { Picker, Section } from "@adobe/react-spectrum";
-import { sort } from "semver";
+import { Form, Button, Flex } from "@adobe/react-spectrum";
 import { GetTranslationsReplaced } from "../../../utils/translationService";
 import { PrimeDiscussionList } from "../PrimeDiscussionList";
-// import {DEFAULT_USER_SVG} from "../../../utils/inline_svg";
+import {
+  getALMAccount,
+} from "../../../utils/global";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -162,8 +159,7 @@ const PrimeCourseOverview: React.FC<{
   }
 
   let [commentText, setCommentText] = useState("");
-  let [isDeleteLoading, setIsDeleteLoading] = useState(false);
-  let [discussionList, setDiscussionList] = useState([] as IDiscussionByNameAndID[]);
+  let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   const remainingChar = 1000 - commentText.length;
 
@@ -214,22 +210,6 @@ const PrimeCourseOverview: React.FC<{
     };
     return filterNotesByModuleName(notes);
   }, [notes]);
-
-  const discussionsByModuleName = useMemo(() => {
-    const filterDiscussionsByModuleName = (discussions: PrimeDiscussionPost[]) => {
-      return discussions.map(discussion => {
-        return {
-          id: discussion.id,
-          learnerName: discussion.learner.name,
-          comment: discussion.comment,
-          date: discussion.dateCreated,
-          learnerId: discussion.learner.id,
-          learnerAvatar: discussion.learner.avatarUrl,
-        };
-      });
-    };
-    setDiscussionList(filterDiscussionsByModuleName(discussions));
-  }, [discussions]);
 
   const postDiscussionHandler = () => {
     const body = {
@@ -304,26 +284,14 @@ const PrimeCourseOverview: React.FC<{
     return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
   };
 
-  const discussPostDate = (discussion: IDiscussionByNameAndID, contentLocale: string) => {
-    return modifyTime(discussion.date, contentLocale);
-  };
+  useEffect(() => {
+    const getAndSetOverviewExtension = async () => {
+      const account = await getALMAccount();
+      setAccount(account);
 
-  const deleteHandler = (discussionId: string) => {
-    setIsDeleteLoading(true);
-    try {
-      deleteDiscussion(training.id, discussionId);
-    } catch (error) {
-      console.error("Error deleting discussion", error);
-    } finally {
-      setIsDeleteLoading(false);
     }
-  };
-
-  const sortHandler = (event: any) => {
-    {
-      event == "dsc" ? getDiscussion("-dateCreated") : getDiscussion("dateCreated");
-    }
-  };
+    getAndSetOverviewExtension();
+  }, [training]);
 
   return (
     <Tabs
@@ -522,35 +490,20 @@ const PrimeCourseOverview: React.FC<{
             )}
           </Item>
         )}
-        
+        { account?.enableSocialLearning &&
         <Item key="Discussion">
           {
             <>
-              <div className={styles.discussionContainer}>
-                <Form>
+              {/* <div className={styles.discussionContainer}> */}
+              <div className={styles.commentTextArea}>
                   <TextArea
                     onChange={setCommentText}
                     label={GetTranslation("alm.text.discussion.textBox.label", true)}
-                    width="660px"
-                    minLength={10}
                     value={commentText}
-                    UNSAFE_className={styles.commentTextArea}
+                    width="100%"
                   />
-                  <Button
-                    onPress={postDiscussionHandler}
-                    type="reset"
-                    variant="accent"
-                    position="relative"
-                    width="10px"
-                    left="590px"
-                    isDisabled={commentText.length < 10}
-                    UNSAFE_className={styles.postButton}
-                  >
-                    {GetTranslation("alm.text.discussion.post", true)}
-                  </Button>
-                </Form>
-              </div>
-              <div className={styles.metaCommentContainer}>
+                </div>
+                <div className={styles.metaCommentContainer}>
                 <span>
                   {GetTranslationsReplaced(
                     "alm.text.discussion.remainingChars",
@@ -564,64 +517,19 @@ const PrimeCourseOverview: React.FC<{
                   {GetTranslation("alm.text.discussion.minLength", true)}
                 </span>
               </div>
+                  <div className={styles.postButton}>
+                  <Button
+                    onPress={postDiscussionHandler}
+                    type="reset"
+                    variant="accent"
+                    isDisabled={commentText.length < 10}
+                  >
+                    {GetTranslation("alm.text.discussion.post", true)}
+                  </Button>
+                  </div>
+              {/* </div> */}
             </>
           }
-          {/* {discussions.length === 0 ? (
-            <div className={styles.noDiscussionContainer}>
-              <div className={styles.infoDiscussContainer}>
-                <InfoOutline />
-              </div>
-              <span>{GetTranslation("alm.text.noDiscussion", true)}</span>
-            </div>
-          ) : (
-            <>
-              <div className={styles.discussCommentFilter}>
-                <span>{GetTranslation("alm.text.dicussion.sortBy", true)}</span>
-                <Picker
-                  onSelectionChange={(event: any) => {
-                    sortHandler(event);
-                  }}
-                  defaultSelectedKey="asc"
-                  width="120px"
-                >
-                  <Item key="asc">{GetTranslation("alm.text.discussion.sortBy.new", true)}</Item>
-                  <Item key="dsc">{GetTranslation("alm.text.discussion.sortBy.old", true)}</Item>
-                </Picker>
-              </div>
-
-              <div className={styles.discussionList}>
-                {discussionList.map((item: IDiscussionByNameAndID, index: number) => (
-                  <div className={styles.discussCommentContainer}>
-                    <div className={styles.discussCommentHeader}>
-                      <img
-                        className={styles.discussProfileImage}
-                        src={item.learnerAvatar}
-                        alt="profile"
-                      />
-                      <span className={styles.discussLearnerName}>{item.learnerName}</span>
-                      <span className={styles.deleteDiscussContainer}>
-                        <Button
-                          variant="overBackground"
-                          type="button"
-                          onPress={() => deleteHandler(item.id)}
-                          UNSAFE_className={styles.removeItem}
-                          isDisabled={isDeleteLoading}
-                        >
-                          <DeleteOutline></DeleteOutline>
-                        </Button>
-                      </span>
-                    </div>
-                    <div className={styles.discussionsCommentBody}>
-                      <span>{item.comment}</span>
-                    </div>
-                    <div className={styles.discussionsCommentTime}>
-                      <span>{discussPostDate(item, contentLocale)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )} */}
           <PrimeDiscussionList
               training={training}
               discussions={discussions}
@@ -629,6 +537,7 @@ const PrimeCourseOverview: React.FC<{
               getDiscussion={getDiscussion}
           />
         </Item>
+}
       </TabPanels>
     </Tabs>
   );

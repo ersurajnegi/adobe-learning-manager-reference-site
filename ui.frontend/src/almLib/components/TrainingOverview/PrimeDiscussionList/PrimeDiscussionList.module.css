@@ -7,13 +7,12 @@
     margin-top: 60px;
     justify-content: center;
     align-items: center;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 660px;
   }
-  
-  .infoDiscussContainer{
-    position: relative;
-    bottom: 20px;
-    left: 90px;
-  }
+
   
   .discussCommentFilter{
     position: relative;

@@ -9,10 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item} from "@react-spectrum/tabs";
 import React from "react";
 import { useState} from "react";
-import { useIntl } from "react-intl";
 import {
   PrimeLearningObject,
 } from "../../../models/PrimeModels";
@@ -46,16 +44,22 @@ const PrimeDiscussionList: React.FC<{
     learnerAvatar: string;
   }
 
-  let [isDeleteLoading, setIsDeleteLoading] = useState(false);
+  const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
   const discussPostDate = (discussion: IDiscussionByNameAndID, contentLocale: string) => {
     return modifyTime(discussion.date, contentLocale);
   };
 
-  const deleteHandler = (discussionId: string) => {
+  const deleteHandler = async (discussionId: string) => {
+    if (isDeleteLoading){
+      return;
+    }
     setIsDeleteLoading(true);
     try {
-      deleteDiscussion(training.id, discussionId);
+      const response = await deleteDiscussion(training.id, discussionId);
+      if (response) {
+        console.log("Discussion deleted successfully");
+      }
     } catch (error) {
       console.error("Error deleting discussion", error);
     } finally {
@@ -74,6 +78,7 @@ const PrimeDiscussionList: React.FC<{
                         alt="profile"
                       />
                       <span className={styles.discussLearnerName}>{discussion.learnerName}</span>
+                      {isDeleteLoading ? "deleting..." : ""}
                       <span className={styles.deleteDiscussContainer}>
                         <Button
                           variant="overBackground"

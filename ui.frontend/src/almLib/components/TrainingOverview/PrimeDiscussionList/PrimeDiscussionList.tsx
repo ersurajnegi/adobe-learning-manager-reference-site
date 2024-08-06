@@ -76,7 +76,9 @@ const PrimeDiscussionList: React.FC<{
         <>
           {discussions.length === 0 ? (
             <div className={styles.noDiscussionContainer}>
-              <div className={styles.infoDiscussContainer}>
+              <div 
+            //   className={styles.infoDiscussContainer}
+              >
                 <InfoOutline />
               </div>
               <span>{GetTranslation("alm.text.noDiscussion", true)}</span>

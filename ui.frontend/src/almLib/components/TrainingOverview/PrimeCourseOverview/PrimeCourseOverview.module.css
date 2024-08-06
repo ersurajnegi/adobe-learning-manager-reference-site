@@ -140,7 +140,7 @@ governing permissions and limitations under the License.
   padding-bottom: 12px;
   color: var(--prime-color-black);
   display: inline-flex;
-  width: 100%;
+  /* width: 100%; */
 
 }
 
@@ -157,12 +157,6 @@ governing permissions and limitations under the License.
 
 .minTextField{
   margin-left: 30px;
-}
-
-.metaCommentContainer{
-  position: relative;
-  width:fit-content;
-  bottom: 54px;
 }
 
 .infoDiscussContainer{
@@ -182,10 +176,6 @@ governing permissions and limitations under the License.
   position: relative;
   padding-bottom: 10px;
 }
-
-
-
-
 
 .discussionsCommentBody{
   position: relative;
@@ -208,31 +198,34 @@ governing permissions and limitations under the License.
   bottom: 30px;
 }
 
-
-
-.postButton{
-  position: "relative";
-  width: "10px";
-  left: "590px";
+.postButton {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  margin-bottom: 5px;
 }
 
 .commentTextArea {
-  /* border: 1px solid var(--prime-color-neutral-1); */
-  /* border-radius: 5px; */
-  width: "660px";
-  resize: horizontal;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 660px;
 }
 
-@media (min-width: 600px) {
+.metaCommentContainer{
+  display: flex;
+}
+
+@media (max-width: 680px) {
   .commentTextArea {
-    width: 400px; /* Limit width on larger screens */
+    width: 90%;
+    padding: 8px;
+  }
+  .postButton {
+    justify-content: center; 
+    margin-left: 0; 
   }
 }
 
-@media (min-width: 900px) {
-  .commentTextArea {
-    width: 200px; /* Limit width on even larger screens */
-  }
-}
 
 

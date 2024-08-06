@@ -34,58 +34,6 @@
   .removeItem svg {
     fill: var(--prime-color-nc3);
   }
-
-  .discussionContainer{
-
-    padding-bottom: 12px;
-    color: var(--prime-color-black);
-    display: inline-flex;
-    width: 100%;
-  
-  }
-  
-  .noDiscussionContainer{
-    width: 660px;
-    height: 200px;
-    background-color: #e0e0e0; /* Adjust this color as needed */
-    border: 1px solid #ccc;
-    display: flex;
-    margin-top: 60px;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  .minTextField{
-    margin-left: 30px;
-  }
-  
-  .metaCommentContainer{
-    position: relative;
-    width:fit-content;
-    bottom: 54px;
-  }
-  
-  .infoDiscussContainer{
-    position: relative;
-    bottom: 20px;
-    left: 90px;
-  }
-  
-  .discussCommentFilter{
-    position: relative;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--prime-color-neutral-1);
-    /* border: solid; */
-  }
-  
-  .discussList{
-    position: relative;
-    padding-bottom: 10px;
-  }
-  
-  
-  
-  
   
   .discussionsCommentBody{
     position: relative;
@@ -106,33 +54,6 @@
     margin-left: 500px;
     size: 5px;
     bottom: 30px;
-  }
-  
-  
-  
-  .postButton{
-    position: "relative";
-    width: "10px";
-    left: "590px";
-  }
-  
-  .commentTextArea {
-    /* border: 1px solid var(--prime-color-neutral-1); */
-    /* border-radius: 5px; */
-    width: "660px";
-    resize: horizontal;
-  }
-  
-  @media (min-width: 600px) {
-    .commentTextArea {
-      width: 400px; /* Limit width on larger screens */
-    }
-  }
-  
-  @media (min-width: 900px) {
-    .commentTextArea {
-      width: 200px; /* Limit width on even larger screens */
-    }
   }
   
   

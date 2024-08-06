@@ -533,7 +533,7 @@ export const useTrainingPage = (
         getDiscussion();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingInstance,refreshDiscuss]);
+  }, [trainingId,trainingInstance,refreshDiscuss]);
 
   const launchPlayerHandler = useCallback(
     async ({
@@ -790,6 +790,7 @@ export const useTrainingPage = (
           headers: headers,
         });
         setRefreshDiscuss(prevState => !prevState);
+        await getDiscussion();
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);

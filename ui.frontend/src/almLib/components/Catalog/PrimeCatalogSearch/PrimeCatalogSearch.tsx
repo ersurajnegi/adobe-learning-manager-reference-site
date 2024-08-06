@@ -33,10 +33,11 @@ import { defaultSearchInDropdownList } from "../../../store/reducers/catalog";
 
 const PrimeCatalogSearch: React.FC<{
   query: string;
-  handleSearch: (text: string) => void;
+  handleSearch: (text: string, autoCorrectMode?: boolean) => void;
   getSearchSuggestions: (searhTerm: string) => any;
   updateSnippet: (checked: boolean, data: any) => void;
-}> = ({ query, handleSearch, getSearchSuggestions, updateSnippet }) => {
+  autoCorrectMode: boolean;
+}> = ({ query, handleSearch, getSearchSuggestions, updateSnippet, autoCorrectMode }) => {
   const dispatch = useDispatch();
   const { formatMessage } = useIntl();
 
@@ -56,14 +57,14 @@ const PrimeCatalogSearch: React.FC<{
 
   const searchChangedHandler = (event: any) => {
     if (event.key === "Enter") {
-      handleSearch(state);
+      handleSearch(state, autoCorrectMode);
       handleClickOutside(event);
     }
   };
 
   const beginSearchHandler = () => {
     if (state) {
-      handleSearch(state);
+      handleSearch(state, autoCorrectMode);
     }
   };
 

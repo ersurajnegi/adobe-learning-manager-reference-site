@@ -179,9 +179,14 @@ class CommerceCustomHooks implements ICustomHooks {
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
 
-  async getTrainings(filterState: CatalogFilterState, sort: string, search: string = "") {
+  async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    search: string = "",
+    autoCorrectMode: boolean
+  ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getTrainings(filterState, sort, search);
+      return ALMCustomHooksInstance.getTrainings(filterState, sort, search, autoCorrectMode);
     }
     try {
       const filter = await getTransformedFilter(filterState);
@@ -213,10 +218,17 @@ class CommerceCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     search: string = "",
-    currentPage: string
+    currentPage: string,
+    autoCorrectMode: boolean
   ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.loadMoreTrainings(filterState, sort, search, currentPage);
+      return ALMCustomHooksInstance.loadMoreTrainings(
+        filterState,
+        sort,
+        search,
+        currentPage,
+        autoCorrectMode
+      );
     }
     try {
       const filter = await getTransformedFilter(filterState);

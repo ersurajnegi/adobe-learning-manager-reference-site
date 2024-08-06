@@ -358,7 +358,7 @@ const price: Reducer<string, AnyAction> = (state: string | undefined, action: An
 const query: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SEARCH_TEXT:
-      return action.payload;
+      return action.payload.query || "";
     case RESET_SEARCH_TEXT:
       return action.payload;
     default:

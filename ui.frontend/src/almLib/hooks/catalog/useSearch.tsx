@@ -30,7 +30,7 @@ import { MOBILE_SCREEN_WIDTH } from "../../utils/constants";
 const DEFAULT_MIN_LENGTH = 1;
 
 export const useSearch = () => {
-  const query = useSelector((state: State) => state.catalog);
+  const query = useSelector((state: State) => state.catalog.query);
   const dispatch = useDispatch();
   const primeApiURL = getALMConfig().primeApiURL;
   const { locale } = useIntl();

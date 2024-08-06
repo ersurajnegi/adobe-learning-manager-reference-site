@@ -30,16 +30,17 @@ class APIService {
     }
   }
 
-  public async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
-    return this.customHooks?.getTrainings(filterState, sort, searchText);
+  public async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string, autoCorrectMode: boolean) {
+    return this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode);
   }
   public async loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
-    return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url);
+    return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url, autoCorrectMode);
   }
   public async getTrainingsForAuthor(
     authorId: string,

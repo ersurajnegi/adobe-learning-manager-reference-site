@@ -211,7 +211,7 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
-
+  const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -642,6 +642,7 @@ const PrimeTrainingPage = (props: any) => {
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
           disabled={!areAllMandatoryCoursesCompleted(training)}
+          accept={supportedFileTypes}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
           <span>

@@ -364,9 +364,6 @@ const query: Reducer<string, AnyAction> = (state: string | undefined, action: An
       return state || "";
   }
 };
-<<<<<<< HEAD
-
-=======
 const autoCorrectMode: Reducer<boolean, AnyAction> = (
   state: boolean | undefined,
   action: AnyAction

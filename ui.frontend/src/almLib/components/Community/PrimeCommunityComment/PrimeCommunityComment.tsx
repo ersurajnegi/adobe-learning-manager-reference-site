@@ -19,6 +19,8 @@ import { useComment, useReplies } from "../../../hooks/community";
 import { useRef, useEffect, useState } from "react";
 import styles from "./PrimeCommunityComment.module.css";
 import { COMMENT, DOWN, DOWNVOTE, REPLY, UP, UPVOTE } from "../../../utils/constants";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 
 const PrimeCommunityComment = (props: any) => {
   const { formatMessage } = useIntl();
@@ -48,6 +50,8 @@ const PrimeCommunityComment = (props: any) => {
   const [replyCount, setReplyCount] = useState(comment.replyCount);
   const [showEditCommentView, setShowEditCommentView] = useState(false);
   const [commentText, setCommentText] = useState(comment.richText);
+  const [almConfirmationAlert] = useConfirmationAlert();
+  const EMPTY = "";
 
   const viewButtonClickHandler = () => {
     if (!showReplies) {
@@ -122,8 +126,17 @@ const PrimeCommunityComment = (props: any) => {
       setReplyCount(replyCount + 1);
       fetchReplies(comment.id);
       showReplySection();
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("not updating reply count");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 

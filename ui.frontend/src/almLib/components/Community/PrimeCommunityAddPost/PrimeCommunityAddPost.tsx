@@ -14,6 +14,7 @@ import { usePost } from "../../../hooks/community";
 import { PrimeCommunityAddPostButton } from "../PrimeCommunityAddPostButton";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import styles from "./PrimeCommunityAddPost.module.css";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 
 const PrimeCommunityAddPost = (props: any) => {
   const boardId = props.boardId;
@@ -34,8 +35,17 @@ const PrimeCommunityAddPost = (props: any) => {
       setTimeout(() => {
         showConfirmationDialog();
       }, 1000);
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("Error in creating Post");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 

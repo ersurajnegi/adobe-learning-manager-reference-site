@@ -364,7 +364,25 @@ const query: Reducer<string, AnyAction> = (state: string | undefined, action: An
       return state || "";
   }
 };
+<<<<<<< HEAD
 
+=======
+const autoCorrectMode: Reducer<boolean, AnyAction> = (
+  state: boolean | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.autoCorrectMode === "false" ? false : true;
+    case UPDATE_SEARCH_TEXT:
+      return action.payload.autoCorrectMode ?? true;
+    case RESET_SEARCH_TEXT:
+      return true;
+    default:
+      return state ?? true;
+  }
+};
+>>>>>>> 2beec5ab (JIRA:CPRIME-CPRIME-83169 adding warning dialog box)
 const snippetType: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SNIPPET_TYPE:
@@ -470,6 +488,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   snippetType,
   userSkills,
   openSearchInDialog,
+  autoCorrectMode,
 });
 
 export default catalog;

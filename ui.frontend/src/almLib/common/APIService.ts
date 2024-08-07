@@ -30,7 +30,12 @@ class APIService {
     }
   }
 
-  public async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string, autoCorrectMode: boolean) {
+  public async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string,
+    autoCorrectMode: boolean
+  ) {
     return this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode);
   }
   public async loadMoreTrainings(

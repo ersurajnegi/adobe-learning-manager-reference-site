@@ -13,11 +13,15 @@ import { useReplies } from "../../../hooks/community";
 import { PrimeCommunityReply } from "../PrimeCommunityReply";
 import styles from "./PrimeCommunityReplies.module.css";
 import { useIntl } from "react-intl";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 
 const PrimeCommunityReplies = (props: any) => {
   const { formatMessage } = useIntl();
   const commentId = props.object.id;
   const { items, patchReply, loadMoreReplies, hasMoreItems } = useReplies(commentId);
+  const [almConfirmationAlert] = useConfirmationAlert();
+  const EMPTY = "";
 
   const deleteReplyHandler = async () => {
     if (typeof props.deleteReplyHandler === "function") {
@@ -28,8 +32,17 @@ const PrimeCommunityReplies = (props: any) => {
   const updateReply = async (replyId: any, value: any) => {
     try {
       await patchReply(replyId, value);
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("error while updating reply");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 

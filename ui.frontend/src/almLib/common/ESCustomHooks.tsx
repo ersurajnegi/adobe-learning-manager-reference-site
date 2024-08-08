@@ -45,9 +45,14 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
-  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string = "") {
+  async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string = "",
+    autoCorrectMode: boolean
+  ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText);
+      return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
     const requestObject = getRequestObjectForESApi(
       filterState,
@@ -80,10 +85,17 @@ class ESCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     searchText: string = "",
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.loadMoreTrainings(filterState, sort, searchText, url);
+      return ALMCustomHooksInstance.loadMoreTrainings(
+        filterState,
+        sort,
+        searchText,
+        url,
+        autoCorrectMode
+      );
     }
     const requestObject = getRequestObjectForESApi(
       filterState,

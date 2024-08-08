@@ -70,6 +70,7 @@ const PrimeCatalogContainer = (props: any) => {
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
+    autoCorrectMode,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -234,6 +235,7 @@ const PrimeCatalogContainer = (props: any) => {
         handleSearch={handleSearch}
         getSearchSuggestions={getSearchSuggestions}
         updateSnippet={updateSnippet}
+        autoCorrectMode={autoCorrectMode}
       />
     ) : (
       ""

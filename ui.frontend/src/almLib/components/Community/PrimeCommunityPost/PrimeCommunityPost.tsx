@@ -18,6 +18,7 @@ import { useIntl } from "react-intl";
 import { useComments, usePost } from "../../../hooks/community";
 import { useRef, useEffect, useState } from "react";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 import { DOWN, DOWNVOTE, POST, UP, UPVOTE } from "../../../utils/constants";
 import styles from "./PrimeCommunityPost.module.css";
 
@@ -119,8 +120,17 @@ const PrimeCommunityPost = (props: any) => {
       setCommentCount(commentCount + 1);
       fetchComments(post.id);
       showCommentsSection();
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("not updating comment count");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 
@@ -138,8 +148,17 @@ const PrimeCommunityPost = (props: any) => {
     try {
       await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);
       showConfirmationDialog(input);
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("Error in creating Post");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 

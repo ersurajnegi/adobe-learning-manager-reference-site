@@ -61,7 +61,12 @@ const DEFAULT_SEARCH_INCLUDE =
 const includeParams = "products,roles,extensionOverrides,effectivenessData";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
-  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
+  async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string,
+    autoCorrectMode: boolean
+  ) {
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
     const storeState = store.getState();
@@ -88,7 +93,8 @@ class ALMCustomHooks implements ICustomHooks {
         params,
         requestBody,
         user,
-        sort
+        sort,
+        autoCorrectMode
       );
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
@@ -104,6 +110,7 @@ class ALMCustomHooks implements ICustomHooks {
     if (searchText && parsedResponse.learningObjectList?.length > 0) {
       sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
     }
+    //NEGI: need to send back the corrected Query from API
     return {
       trainings: parsedResponse.learningObjectList || [],
       next: parsedResponse.links?.next || "",
@@ -152,7 +159,8 @@ class ALMCustomHooks implements ICustomHooks {
     params: QueryParams,
     requestBody: any,
     user: PrimeUser,
-    sort: string
+    sort: string,
+    autoCorrectMode: boolean
   ) {
     const url = `${this.primeApiURL}search/query`;
     const queryParams = getQueryParamsFromUrl();
@@ -165,6 +173,7 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["query"] = searchText;
     requestBody["stemmed"] = true;
     requestBody["mode"] = "advanceSearch";
+    requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
 
     const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
@@ -205,7 +214,8 @@ class ALMCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
     let response;
     const userResponse = await getALMUser();
@@ -228,6 +238,7 @@ class ALMCustomHooks implements ICustomHooks {
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
       requestBody["query"] = searchText;
       requestBody["stemmed"] = true;
+      requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
     }
     response = await RestAdapter.post({
       url,

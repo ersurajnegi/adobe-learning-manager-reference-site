@@ -119,7 +119,7 @@ export interface CatalogState {
   snippetType: string;
   openSearchInDialog: boolean;
   userSkills: { [key: string]: boolean };
-  // paginating: boolean;
+  autoCorrectMode: boolean;
 }
 
 const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
@@ -354,17 +354,32 @@ const price: Reducer<string, AnyAction> = (state: string | undefined, action: An
   }
 };
 
+//NEGI: LOAD_TRAININGS -> listen and add the corrected Query(if any) to the state
 const query: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SEARCH_TEXT:
-      return action.payload;
+      return action.payload.query || "";
     case RESET_SEARCH_TEXT:
       return action.payload;
     default:
       return state || "";
   }
 };
-
+const autoCorrectMode: Reducer<boolean, AnyAction> = (
+  state: boolean | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_FILTERS_ON_LOAD:
+      return action.payload.autoCorrectMode === "false" ? false : true;
+    case UPDATE_SEARCH_TEXT:
+      return action.payload.autoCorrectMode ?? true;
+    case RESET_SEARCH_TEXT:
+      return true;
+    default:
+      return state ?? true;
+  }
+};
 const snippetType: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SNIPPET_TYPE:
@@ -470,6 +485,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   snippetType,
   userSkills,
   openSearchInDialog,
+  autoCorrectMode,
 });
 
 export default catalog;

@@ -33,8 +33,7 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { TextArea } from "@adobe/react-spectrum";
-import { Form, Button, Flex } from "@adobe/react-spectrum";
+import {  TextArea, Button} from "@adobe/react-spectrum";
 import { GetTranslationsReplaced } from "../../../utils/translationService";
 import { PrimeDiscussionList } from "../PrimeDiscussionList";
 import {
@@ -84,8 +83,10 @@ const PrimeCourseOverview: React.FC<{
   isPartOfFirstChildTraining?: boolean;
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
   getDiscussion: (sort: string) => Promise<void | undefined>;
+  loadMoreDiscussion : () => Promise<void>;
+  moreDiscussionLink: string
 }> = (props: any) => {
   const {
     training,
@@ -121,6 +122,8 @@ const PrimeCourseOverview: React.FC<{
     deleteDiscussion,
     postDiscussion,
     getDiscussion,
+    loadMoreDiscussion,
+    moreDiscussionLink
   } = props;
 
   const { locale } = useIntl();
@@ -162,6 +165,7 @@ const PrimeCourseOverview: React.FC<{
   let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   const remainingChar = 1000 - commentText.length;
+  
 
   useEffect(() => {
     if (preWorkResources?.length) {
@@ -211,7 +215,13 @@ const PrimeCourseOverview: React.FC<{
     return filterNotesByModuleName(notes);
   }, [notes]);
 
-  const postDiscussionHandler = () => {
+  let [discussionList, setDiscussionList] = useState([] as PrimeDiscussionPost[]);
+
+  useMemo(() => {
+    setDiscussionList(discussions);
+  }, [discussions]);
+
+  const postDiscussionHandler = async() => {
     const body = {
       data: {
         type: "discussionPost",
@@ -220,9 +230,14 @@ const PrimeCourseOverview: React.FC<{
         },
       },
     };
-    postDiscussion(training.id, body);
+    const data = await postDiscussion(training.id, body);
+    // setDiscussionList([data, ...discussionList]);
     setCommentText("");
   };
+
+  const updateDiscussionList = (deletedDiscussionId: string) => {
+    setDiscussionList(discussionList.filter((item : PrimeDiscussionPost) => item.id !== deletedDiscussionId));
+  }
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -292,6 +307,7 @@ const PrimeCourseOverview: React.FC<{
     }
     getAndSetOverviewExtension();
   }, [training]);
+
 
   return (
     <Tabs
@@ -492,19 +508,22 @@ const PrimeCourseOverview: React.FC<{
         )}
         { account?.enableSocialLearning &&
         <Item key="Discussion">
+          <div>
           {
             <>
-              {/* <div className={styles.discussionContainer}> */}
-              <div className={styles.commentTextArea}>
-                  <TextArea
-                    onChange={setCommentText}
-                    label={GetTranslation("alm.text.discussion.textBox.label", true)}
+              <div className={styles.commentAreaLabel}>{GetTranslation("alm.text.discussion.textBox.label", true)}</div>
+              <div 
+              className={styles.commentTextArea}
+              >
+                  <textarea
+                    onChange={(e) => setCommentText(e.target.value)}
                     value={commentText}
-                    width="100%"
+                    className={styles.italicplaceholder}
+                    placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
                   />
                 </div>
                 <div className={styles.metaCommentContainer}>
-                <span>
+                <span className={styles.charLeft}>
                   {GetTranslationsReplaced(
                     "alm.text.discussion.remainingChars",
                     {
@@ -516,26 +535,35 @@ const PrimeCourseOverview: React.FC<{
                 <span className={styles.minTextField}>
                   {GetTranslation("alm.text.discussion.minLength", true)}
                 </span>
-              </div>
-                  <div className={styles.postButton}>
-                  <Button
-                    onPress={postDiscussionHandler}
-                    type="reset"
-                    variant="accent"
-                    isDisabled={commentText.length < 10}
+                  <span className={styles.postButtonContainer}>
+                  <div >
+                  <button
+                    onClick={postDiscussionHandler}
+                    disabled={commentText.length < 10}
+                    className={styles.postButton}
                   >
                     {GetTranslation("alm.text.discussion.post", true)}
-                  </Button>
+                  </button>
                   </div>
-              {/* </div> */}
+                  </span>
+              </div>
+                  
+              
             </>
           }
           <PrimeDiscussionList
               training={training}
-              discussions={discussions}
+              discussionList={discussionList}
               deleteDiscussion={deleteDiscussion}
               getDiscussion={getDiscussion}
+              updateDiscussionList={updateDiscussionList}
           />
+          { moreDiscussionLink  &&
+          <div role="button" className={styles.moreList} onClick={loadMoreDiscussion}>
+            Show More
+          </div>
+          }
+        </div>
         </Item>
 }
       </TabPanels>

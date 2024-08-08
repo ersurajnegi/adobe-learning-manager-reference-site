@@ -135,96 +135,120 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-700);
 }
 
-.discussionContainer{
-
-  padding-bottom: 12px;
-  color: var(--prime-color-black);
-  display: inline-flex;
-  /* width: 100%; */
-
-}
-
-.noDiscussionContainer{
-  width: 660px;
-  height: 200px;
-  background-color: #e0e0e0; /* Adjust this color as needed */
-  border: 1px solid #ccc;
-  display: flex;
-  margin-top: 60px;
-  justify-content: center;
-  align-items: center;
-}
-
 .minTextField{
-  margin-left: 30px;
+  color: #565656;
+  padding-right: 50px;
+  width: 100%;
 }
 
-.infoDiscussContainer{
-  position: relative;
-  bottom: 20px;
-  left: 90px;
+.charLeft{
+  display: inline;
+  width: 70%;
 }
 
-.discussCommentFilter{
-  position: relative;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--prime-color-neutral-1);
-  /* border: solid; */
-}
-
-.discussList{
-  position: relative;
-  padding-bottom: 10px;
-}
-
-.discussionsCommentBody{
-  position: relative;
-  padding-bottom: 5px;
-  padding-top: 5px;
-  padding-left: 60px;
-}
-
-.discussionsCommentTime{
-  position: relative;
-  padding-bottom: 10px;
-  padding-top: 8px;
-  padding-left: 60px;
-}
-
-.deleteDiscussContainer{
-  position: relative;
-  margin-left: 500px;
-  size: 5px;
-  bottom: 30px;
-}
-
-.postButton {
+.postButtonContainer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 10px;
+  padding-top: 5px;
   margin-bottom: 5px;
+  align-self: right;
+  width: 100%;
+
+}
+
+.postButton{
+  cursor: pointer;
+  width: 90px;
+  color: var(--prime-color-white);
+  background-color: var(--prime-color-primary);
+  border-radius: 1.5rem;
+  border-color: transparent;
+  height: 30px;
+}
+
+.postButton:disabled{
+  background-color: var(--prime-color-primary);
+  cursor: default;
+  opacity: 0.5;
 }
 
 .commentTextArea {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 660px;
+  min-width: 10rem;
+  font-size: var(--prime-font-size-14);
+  background-color: #fff;
+  color: #777;
+  border-radius: 0.3rem;
+  border: 0.1rem solid #cdcdcd;
+  height: 60px;
+  box-shadow: inset 0 0 0.5rem rgba(0, 0, 0, 0.1);
 }
 
 .metaCommentContainer{
   display: flex;
+  font-size: var(--prime-font-size-14);
+  padding-top: 5px;
+  color: #999999;
+  text-align: left;
 }
 
-@media (max-width: 680px) {
-  .commentTextArea {
-    width: 90%;
-    padding: 8px;
+.commentAreaLabel{
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 5px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-popup-text-area-border)
+}
+
+.moreList{
+  display: block;
+  padding-top: 21px;
+  padding-bottom: 5px;
+  text-align: center;
+  color: var(--prime-color-link)
+}
+
+.italicplaceholder{
+  resize: none;
+  width: 100%;
+  height: 60px;
+  font-style: normal;
+  font-stretch: normal;
+  font-family: var(--prime-font-family);
+  border-color: var(--prime-color-neutral-2);
+}
+
+.italicplaceholder::placeholder {
+  font-style: italic;
+}
+
+@media (max-width: 830px) {
+
+  .metaCommentContainer{
+    font-size: var(--prime-font-size-14);
+    padding-top: 5px;
+    color: #999999;
+    text-align: left;
+    display: block;
   }
+
   .postButton {
-    justify-content: center; 
-    margin-left: 0; 
+    width: 70px;
+    height: 30px;
   }
+
+  .charLeft{
+    display: inline-block;
+    width: 100%;
+  }
+
+  .minTextField{
+    color: #565656;
+    width: 100%;
+  }
+
 }
 
 

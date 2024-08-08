@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 import React from "react";
 import { useState} from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
 } from "../../../models/PrimeModels";
 import { ENGLISH_LOCALE} from "../../../utils/constants";
@@ -23,31 +24,24 @@ import styles from "./PrimeDiscussionItem.module.css";
 
 const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
-  discussion: Object;
+  discussion: PrimeDiscussionPost;
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
+  updateDiscussionList: (discussionId: any) => void;
 }> = (props: any) => {
   const {
     training,
     discussion,
     deleteDiscussion,
+    updateDiscussionList
   } = props;
 
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
-  interface IDiscussionByNameAndID {
-    id: string;
-    learnerName: string;
-    comment: string;
-    date: string;
-    learnerId: string;
-    learnerAvatar: string;
-  }
-
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
-  const discussPostDate = (discussion: IDiscussionByNameAndID, contentLocale: string) => {
-    return modifyTime(discussion.date, contentLocale);
+  const discussPostDate = (discussion: PrimeDiscussionPost, contentLocale: string) => {
+    return modifyTime(discussion.dateCreated, contentLocale);
   };
 
   const deleteHandler = async (discussionId: string) => {
@@ -60,6 +54,7 @@ const PrimeDiscussionList: React.FC<{
       if (response) {
         console.log("Discussion deleted successfully");
       }
+      updateDiscussionList(discussionId);
     } catch (error) {
       console.error("Error deleting discussion", error);
     } finally {
@@ -72,23 +67,24 @@ const PrimeDiscussionList: React.FC<{
         <>
                   <div className={styles.discussCommentContainer}>
                     <div className={styles.discussCommentHeader}>
+                      <span className={styles.discussProfileImage}>
                       <img
-                        className={styles.discussProfileImage}
-                        src={discussion.learnerAvatar}
+                        src={discussion.learner.avatarUrl}
                         alt="profile"
                       />
-                      <span className={styles.discussLearnerName}>{discussion.learnerName}</span>
-                      {isDeleteLoading ? "deleting..." : ""}
+                      </span>
+                      <span className={styles.discussLearnerName}>{discussion.learner.name}</span>
                       <span className={styles.deleteDiscussContainer}>
-                        <Button
-                          variant="overBackground"
+                        <button
                           type="button"
-                          onPress={() => deleteHandler(discussion.id)}
-                          UNSAFE_className={styles.removeItem}
-                          isDisabled={isDeleteLoading}
+                          // type="button"
+                          aria-label="delete discussion"
+                          onClick={() => deleteHandler(discussion.id)}
+                          className={styles.removeItem}
+                          disabled={isDeleteLoading}
                         >
                           <DeleteOutline></DeleteOutline>
-                        </Button>
+                        </button>
                       </span>
                     </div>
                     <div className={styles.discussionsCommentBody}>

@@ -17,7 +17,6 @@ import {
   PrimeDiscussionPost,
 } from "../../../models/PrimeModels";
 import {GetTranslation } from "../../../utils/translationService";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
 import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
 import { Picker} from "@adobe/react-spectrum";
 import { PrimeDiscussionItem } from "../PrimeDiscussionItem";
@@ -25,56 +24,29 @@ import styles from "./PrimeDiscussionList.module.css";
 
 const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
-  discussions: PrimeDiscussionPost[];
+  discussionList: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   getDiscussion: (sort: string) => Promise<void | undefined>;
+  updateDiscussionList: (discussionId: any) => void;
 }> = (props: any) => {
   const {
     training,
-    discussions,
+    discussionList,
     deleteDiscussion,
     getDiscussion,
+    updateDiscussionList
   } = props;
-
-  const user = useUserContext() || {};
-
-  interface IDiscussionByNameAndID {
-    id: string;
-    learnerName: string;
-    comment: string;
-    date: string;
-    learnerId: string;
-    learnerAvatar: string;
-  }
-
-  let [discussionList, setDiscussionList] = useState([] as IDiscussionByNameAndID[]);
-
-  const discussionsByModuleName = useMemo(() => {
-    const filterDiscussionsByModuleName = (discussions: PrimeDiscussionPost[]) => {
-      return discussions.map(discussion => {
-        return {
-          id: discussion.id,
-          learnerName: discussion.learner.name,
-          comment: discussion.comment,
-          date: discussion.dateCreated,
-          learnerId: discussion.learner.id,
-          learnerAvatar: discussion.learner.avatarUrl,
-        };
-      });
-    };
-    setDiscussionList(filterDiscussionsByModuleName(discussions));
-  }, [discussions]);
 
   const sortHandler = (event: any) => {
     {
-      event == "dsc" ? getDiscussion("-dateCreated") : getDiscussion("dateCreated");
+      event === "dsc" ? getDiscussion("-dateCreated") : getDiscussion("dateCreated");
     }
   };
 
   return (
         
         <>
-          {discussions.length === 0 ? (
+          {discussionList.length === 0 ? (
             <div className={styles.noDiscussionContainer}>
               <div 
             //   className={styles.infoDiscussContainer}
@@ -86,25 +58,29 @@ const PrimeDiscussionList: React.FC<{
           ) : (
             <>
               <div className={styles.discussCommentFilter}>
-                <span>{GetTranslation("alm.text.dicussion.sortBy", true)}</span>
+                <span className={styles.filterTextContainer}>{GetTranslation("alm.text.dicussion.sortBy", true)}</span>
                 <Picker
                   onSelectionChange={(event: any) => {
                     sortHandler(event);
                   }}
-                  defaultSelectedKey="asc"
-                  width="120px"
+                  defaultSelectedKey="dsc"
+                  width="96px"
+                  isQuiet
                 >
-                  <Item key="asc">{GetTranslation("alm.text.discussion.sortBy.new", true)}</Item>
-                  <Item key="dsc">{GetTranslation("alm.text.discussion.sortBy.old", true)}</Item>
+                  <Item key="dsc">{GetTranslation("alm.text.discussion.sortBy.new", true)}</Item>
+                  <Item key="asc">{GetTranslation("alm.text.discussion.sortBy.old", true)}</Item>
                 </Picker>
               </div>
 
               <div className={styles.discussionList}>
-                {discussionList.map((item: IDiscussionByNameAndID, index: number) => (
+                {discussionList.map((item: PrimeDiscussionPost, index: number) => (
                   <PrimeDiscussionItem
+                    key={item.id}
                     training={training}
                     discussion={item}
-                    deleteDiscussion={deleteDiscussion}/>
+                    deleteDiscussion={deleteDiscussion}
+                    updateDiscussionList={updateDiscussionList}
+                    />
                 ))}
               </div>
             </>

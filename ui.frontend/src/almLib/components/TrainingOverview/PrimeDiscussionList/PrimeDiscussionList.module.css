@@ -16,13 +16,18 @@
   
   .discussCommentFilter{
     position: relative;
-    padding-bottom: 10px;
+    padding-bottom: 4px;
     border-bottom: 1px solid var(--prime-color-neutral-1);
+    padding-top: 45px;
   }
   
   .discussList{
     position: relative;
     padding-bottom: 10px;
+  }
+
+  .filterTextContainer{
+    padding-right: 5px;
   }
   
 

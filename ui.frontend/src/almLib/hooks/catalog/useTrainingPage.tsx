@@ -108,6 +108,7 @@ export const useTrainingPage = (
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
   const [refreshDiscuss, setRefreshDiscuss] = useState(false);
+  const [moreDiscussionLink, setMoreDiscussionLink] = useState("");
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
@@ -462,15 +463,10 @@ export const useTrainingPage = (
   };
 
   const postDiscussion = useCallback(
-    async (loId: string, body	: undefined) => {
+    async (loId: string, body: Object) => {
       try {
-        await RestAdapter.ajax({
-          url: `${baseApiUrl}learningObjects/${loId}/discussionPosts`,
-          method: "POST",
-          body: JSON.stringify(body),
-          headers: headers,
-        });
-        setRefreshDiscuss(prevState => !prevState);
+        const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
+        return parsedResponse?.discussionPostList;
       } catch (e) {
         almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
@@ -530,10 +526,10 @@ export const useTrainingPage = (
 
   useEffect(() => {
     if (training) {
-        getDiscussion();
+      getDiscussion();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId,trainingInstance,refreshDiscuss]);
+  }, [trainingId, trainingInstance]);
 
   const launchPlayerHandler = useCallback(
     async ({
@@ -782,22 +778,15 @@ export const useTrainingPage = (
   );
 
   const deleteDiscussion = useCallback(
-    async (loId: string, discussionPostId	: string) => {
+    async (loId: string, discussionPostId: string) => {
       try {
-        await RestAdapter.ajax({
-          url: `${baseApiUrl}learningObjects/${loId}/discussionPosts/${discussionPostId}`,
-          method: "DELETE",
-          headers: headers,
-        });
-        setRefreshDiscuss(prevState => !prevState);
-        await getDiscussion();
+        await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
       } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [dispatch]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch]
   );
 
   const downloadNotes = useCallback(
@@ -889,44 +878,56 @@ export const useTrainingPage = (
     }
   }, [dispatch, instanceId, training]);
 
-  const getDiscussion = async (sort = "dateCreated") => {
+  const getDiscussion = async (sort = "-dateCreated") => {
     const response = await getAllDiscussion(sort);
     if (response) {
-      setDiscussions(response);
+      setDiscussions(response?.discussionPostList);
+      setMoreDiscussionLink(response?.links?.next as string);
     } else {
       setDiscussions([]);
+      setMoreDiscussionLink("");
     }
     try {
     } catch (error) {}
   };
 
-  const getAllDiscussion = useCallback(async (sortBy : string) => {
-    try {
-      let url = `${baseApiUrl}learningObjects/${trainingId}/discussionPosts`;
+  const getAllDiscussion = useCallback(
+    async (sortBy: string) => {
+      try {
+        const params = {
+          sort: sortBy,
+          "page[offset]": 0,
+          "page[limit]": 10,
+          include: "learner",
+        } as QueryParams;
 
-      const params = {
-        sort: sortBy,
-        'page[offset]': 0,
-        'page[limit]': 10,
-        include: 'learner'
-      } as QueryParams;
-
-      let response = await RestAdapter.ajax({
-        url: url,
-        method: "GET",
-        headers: headers,
-        params: params
-      });
-      const parsedResponse = JsonApiParse(response);
-      return parsedResponse.discussionPostList;
-    } catch (e) {
-      console.log(e);
-    }
-  }, [dispatch, instanceId, training]);
+        const parsedResponse = await APIServiceInstance.getAllDiscussions(
+          sortBy,
+          params,
+          trainingId
+        );
+        return parsedResponse;
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [dispatch, instanceId, training]
+  );
 
   useEffect(() => {
     getRelatedLOs();
   }, [trainingId]);
+
+  const loadMoreDiscussion = async () => {
+    try {
+      if (!moreDiscussionLink) return;
+      const parsedResponse = await APIServiceInstance.loadMoreDiscussion(moreDiscussionLink);
+      setDiscussions([...discussions, ...(parsedResponse?.discussionPostList ?? [])]);
+      setMoreDiscussionLink(parsedResponse?.links?.next as string);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const getRelatedLOs = async () => {
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
@@ -1128,7 +1129,9 @@ export const useTrainingPage = (
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getDiscussion
+    getDiscussion,
+    loadMoreDiscussion,
+    moreDiscussionLink,
   };
   //date create, published, duration
 };

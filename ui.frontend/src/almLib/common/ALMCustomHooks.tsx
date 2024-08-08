@@ -615,6 +615,61 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
+  async getAllDiscussions(sortBy: string, params: QueryParams, trainingId: string) {
+    try {
+      let url = `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`;
+
+      let response = await RestAdapter.ajax({
+        url: url,
+        method: "GET",
+        headers: { "content-type": "application/json" },
+        params: params,
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async loadMoreDiscussion(url: string) {
+    try {
+      let response = await RestAdapter.ajax({
+        url: url,
+        method: "GET",
+        headers: { "content-type": "application/json" },
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async postDiscussion(trainingId: string, body: Object) {
+    try {
+      let response = await RestAdapter.ajax({
+        url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts?include=learner`,
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: {
+          "content-type": "application/json",
+        },
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async deleteDiscussion(loId: string, discussionPostId: string){
+    try {
+      await RestAdapter.ajax({
+        url: `${this.primeApiURL}learningObjects/${loId}/discussionPosts/${discussionPostId}`,
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+        },
+      });
+    } catch (e) {
+      console.log(e);
+    }
+  }
 }
 
 const ALMCustomHooksInstance = new ALMCustomHooks();

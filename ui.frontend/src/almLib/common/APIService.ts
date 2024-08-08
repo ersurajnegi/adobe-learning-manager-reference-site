@@ -122,6 +122,18 @@ class APIService {
   public async loadMoreBadges(url: string) {
     return this.customHooks?.loadMoreBadges(url);
   }
+  public async getAllDiscussions(sortBy: string, params: QueryParams, trainingId: string){
+    return this.customHooks?.getAllDiscussions(sortBy, params, trainingId);
+  }
+  public async loadMoreDiscussion(url: string){
+    return this.customHooks?.loadMoreDiscussion(url);
+  }
+  public async postDiscussion(trainingId: string, body: Object){
+    return this.customHooks?.postDiscussion(trainingId, body);
+  }
+  public async deleteDiscussion(loId: string, discussionPostId: string){
+    return this.customHooks?.deleteDiscussion(loId, discussionPostId);
+  }
 }
 
 const APIServiceInstance = new APIService();

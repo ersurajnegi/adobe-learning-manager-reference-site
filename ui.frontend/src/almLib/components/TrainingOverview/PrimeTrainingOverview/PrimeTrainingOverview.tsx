@@ -69,8 +69,10 @@ const PrimeTrainingOverview: React.FC<{
   firstChildId: string;
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  postDiscussion: (loID: string, body: any) => Promise<void | undefined>;
+  postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
   getDiscussion: (sort: string) => Promise<void | undefined>;
+  loadMoreDiscussion: () => Promise<void>;
+  moreDiscussionLink: string
 }> = props => {
   const {
     trainings,
@@ -109,7 +111,9 @@ const PrimeTrainingOverview: React.FC<{
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getDiscussion
+    getDiscussion,
+    loadMoreDiscussion,
+    moreDiscussionLink
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -176,6 +180,8 @@ const PrimeTrainingOverview: React.FC<{
                 deleteDiscussion={deleteDiscussion}
                 postDiscussion={postDiscussion}
                 getDiscussion={getDiscussion}
+                loadMoreDiscussion={loadMoreDiscussion}
+                moreDiscussionLink={moreDiscussionLink}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -222,6 +228,8 @@ const PrimeTrainingOverview: React.FC<{
               deleteDiscussion={deleteDiscussion}
               postDiscussion={postDiscussion}
               getDiscussion={getDiscussion}
+              loadMoreDiscussion={loadMoreDiscussion}
+              moreDiscussionLink={moreDiscussionLink}
             ></PrimeLPItemContainer>
           );
         }

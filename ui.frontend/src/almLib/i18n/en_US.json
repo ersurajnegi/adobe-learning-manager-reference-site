@@ -147,7 +147,7 @@
   "alm.overview.button.preview": "Preview",
   "alm.overview.unenroll.confirmationInfo": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any). <br><br> Are you sure you want to continue ?",
   "alm.overview.unenroll.confirmationWithRefundInfo": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any).<br><br>Are you sure you want to continue?<br><br>Please contact the Administrator to receive a refund.",
-  "alm.overview.instance.switch.unenroll.confirmation": "If you unenroll, any progress made on this ||INSTANCE|| will be lost. To retain your progress, <a href='${url}'>Switch</a>  to an alternate ||INSTANCE||.",
+  "alm.overview.instance.switch.unenroll.confirmation": "If you unenroll, any progress made on this ||INSTANCE|| will be lost. To retain your progress, <a data-automationid='Switch-instance' href='${url}'>Switch</a>  to an alternate ||INSTANCE||.",
   "alm.overview.instance.multi.unenroll.confirmation": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any) from this ||INSTANCE||. <br><br> Are you sure you want to continue ?",
   "alm.overview.instanceSwitch.tooltip": "Progress of completed module will be moved to the new ||INSTANCE||",
   "alm.overview.unenrollment.confirmationYes": "Yes",

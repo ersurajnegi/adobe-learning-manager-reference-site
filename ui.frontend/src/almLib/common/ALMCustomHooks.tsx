@@ -238,7 +238,6 @@ class ALMCustomHooks implements ICustomHooks {
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
       requestBody["query"] = searchText;
       requestBody["stemmed"] = true;
-      requestBody["mode"] = "advanceSearch";
       requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
     }
     response = await RestAdapter.post({

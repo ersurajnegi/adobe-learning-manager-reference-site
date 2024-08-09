@@ -34,7 +34,7 @@ type MastHeadData = {
   sourceUrl?: string;
   contentType?: string;
   contentSources?: string[];
-  mastheadDescription: string;
+  altText: string;
 };
 type Dimensions = {
   width?: string;
@@ -74,7 +74,7 @@ const ALMMasthead = (props: any) => {
     contentUrl: mastheadImageMap[locale as keyof typeof mastheadImageMap] || "",
     contentType: IMAGE,
     contentSources: [],
-    mastheadDescription: GetTranslation("alm.text.mastHeadImageAltText"),
+    altText: GetTranslation("alm.text.mastHeadImageAltText"),
   };
 
   const getMastHeadDimensions = (size: string | undefined) => {
@@ -152,8 +152,7 @@ const ALMMasthead = (props: any) => {
         contentUrl: contentMetaData.contentUrl,
         contentType: contentMetaData.contentType,
         contentSources: contentMetaData.contentSources,
-        mastheadDescription:
-          contentMetaData.mastheadDescription || GetTranslation("alm.text.mastHeadImageAltText"),
+        altText: contentMetaData.altText || GetTranslation("alm.text.mastHeadImageAltText"),
       };
       mastHeads.push(mastHead);
     }
@@ -193,8 +192,8 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
       mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
       mastHeadForCurrentLocale.contentType = IMAGE;
-      mastHeadForCurrentLocale.mastheadDescription =
-        mastHeadContent.mastheadDescription || GetTranslation("alm.text.mastHeadImageAltText");
+      mastHeadForCurrentLocale.altText =
+        mastHeadContent.altText || GetTranslation("alm.text.mastHeadImageAltText");
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
     const mastHeadsRes = await getMastHeadArray(announcements);
@@ -684,12 +683,7 @@ const ALMMasthead = (props: any) => {
                     if (contentUrlSplitted.length > 0) {
                       imageName = contentUrlSplitted[contentUrlSplitted.length - 1].split("?")[0];
                     }
-                    return getMastHeadImage(
-                      imageName,
-                      contentUrl,
-                      id,
-                      mastHead.mastheadDescription
-                    );
+                    return getMastHeadImage(imageName, contentUrl, id, mastHead.altText);
                   }
                   return getMastHeadVideo(mastHead, id);
                 })}

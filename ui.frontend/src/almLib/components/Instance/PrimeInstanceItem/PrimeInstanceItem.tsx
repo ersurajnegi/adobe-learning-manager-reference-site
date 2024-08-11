@@ -56,6 +56,7 @@ const PrimeInstanceItem = (props: any) => {
     instanceId,
     hasCrVcModule,
     waitlistPosition,
+    instanceLanguage,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -127,6 +128,18 @@ const PrimeInstanceItem = (props: any) => {
     ""
   );
 
+  const languageText = instanceLanguage ? (
+    <p className={styles.languageInfo}>
+      <span className={styles.label}>
+        {formatMessage({
+          id: `alm.text.language`,
+        })}{" "}
+        {": "}
+        <span className={styles.value}>{instanceLanguage}</span>
+      </span>
+    </p>
+  ) : null;
+
   const otherInstructorNames = () => {
     const names = instructorsName.slice(1).join(", ");
     return names;
@@ -145,7 +158,7 @@ const PrimeInstanceItem = (props: any) => {
         <p className={styles.seatsInfo}>
           {(!enrollment || enrollment?.state === WAITING) && seatsAvailableText}
         </p>
-
+        {languageText}
         {/* Instructors List */}
         {showStartDateAndInstructor && instructorsName.length > 0 && (
           <p className={styles.instructorsName} title={otherInstructorNames()}>

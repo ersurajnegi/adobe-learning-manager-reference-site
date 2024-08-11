@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { lightTheme, Provider } from "@adobe/react-spectrum";
+import { Item, Key, lightTheme, Picker, Provider } from "@adobe/react-spectrum";
 import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
@@ -98,6 +98,7 @@ const PrimeInstancePage = () => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
+  const [filteredList, setFilteredList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
 
@@ -128,6 +129,12 @@ const PrimeInstancePage = () => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
 
+  const [selectedLanguage, setSelectedLanguage] = useState<Key>("all");
+  const [languageDropdownObject, setLanguageDropdownObject] = useState<{ [key: string]: string }>(
+    {}
+  );
+  const [showLanguageDropdown, setShowLanguageDropdown] = useState<boolean>(false);
+
   const hasCrVcModule =
     activeInstances[0] &&
     training.loType === COURSE &&
@@ -156,6 +163,44 @@ const PrimeInstancePage = () => {
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
+      const loInstanceLocales: Set<string | undefined | null> = new Set();
+      activeInstances?.forEach(instance => {
+        loInstanceLocales.add(instance.locale);
+      });
+
+      if (loInstanceLocales.size === 1 && loInstanceLocales.has(undefined)) {
+        setShowLanguageDropdown(false);
+      } else {
+        setShowLanguageDropdown(true);
+      }
+
+      // Adding All By Default
+      const tempLanguageDropdownObject: { [key: string]: string } = {};
+      tempLanguageDropdownObject["all"] = GetTranslation("alm.instance.all");
+
+      account.contentLocales?.forEach((contentLocale: { locale: string; name: string }) => {
+        if (loInstanceLocales.has(contentLocale.locale)) {
+          tempLanguageDropdownObject[contentLocale.locale] = contentLocale.name;
+        }
+      });
+
+      if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {
+        tempLanguageDropdownObject["notAssigned"] = GetTranslation("alm.instance.notAssigned");
+      }
+
+      setLanguageDropdownObject(tempLanguageDropdownObject);
+    }
+  }, [activeInstances.length]);
+
+  useEffect(() => {
+    if (list && list.length) {
+      const tempList = filterInstanceList(list, selectedLanguage);
+      setFilteredList(tempList);
+    }
+  }, [selectedLanguage, list]);
+
+  useEffect(() => {
+    if (activeInstances && activeInstances.length) {
       Promise.all(
         activeInstances.map(async instance => {
           let item: any = {};
@@ -167,7 +212,7 @@ const PrimeInstancePage = () => {
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
-
+          item.locale = instance.locale;
           item.completionDate = instance.completionDeadline;
           if (showStartDateAndInstructor) {
             let [location, instructorsName] = getInstanceLocationAndInstructorsName(
@@ -195,6 +240,7 @@ const PrimeInstancePage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
+
   useEffect(() => {
     if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {
       return almObject.handleInstanceNavigationAfterEnroll();
@@ -230,6 +276,21 @@ const PrimeInstancePage = () => {
       }
     });
   };
+
+  const getInstancesByLocale = (arr: any, locale: string) => {
+    return arr.filter((item: any) => {
+      if (locale === "all") {
+        return item;
+      } else if (locale === "notAssigned") {
+        return !item.locale;
+      } else if (item.locale === locale) {
+        return item;
+      }
+    });
+  };
+
+  const filterInstanceList = (listArray: any[], selectedLanguage: Key): any[] =>
+    getInstancesByLocale(listArray, selectedLanguage.toString());
 
   const sortingInstanceList = (listArray: any[]) => {
     let instanceList = getInstances(listArray, true);
@@ -441,28 +502,51 @@ const PrimeInstancePage = () => {
                   </div>
                 </h2>
               )}
-
-              {!showNoActiveInstanceMessage && (
-                <div className={styles.viewButtonBox}>
-                  <button
-                    className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
-                    tabIndex={0}
-                    aria-label={GetTranslation("alm.instance.listView", true)}
+              <div className={styles.languageFilterWrapper}>
+                {showLanguageDropdown && (
+                  <Picker
+                    label={
+                      <span className={styles.languageFilter}>
+                        {GetTranslation("alm.text.language")}
+                      </span>
+                    }
+                    labelPosition="side"
+                    labelAlign="start"
+                    items={Object.entries(languageDropdownObject)}
+                    defaultSelectedKey="all"
+                    onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage)}
                   >
-                    <ViewList />
-                  </button>
-                  <button
-                    className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
-                    tabIndex={0}
-                    aria-label={GetTranslation("alm.instance.gridView", true)}
-                    aria-pressed={viewType === TILE_VIEW}
-                  >
-                    <ClassicGridView />
-                  </button>
-                </div>
-              )}
+                    {languageDropdownObj => (
+                      <Item key={languageDropdownObj[0]}>{languageDropdownObj[1]}</Item>
+                    )}
+                  </Picker>
+                )}
+                {!showNoActiveInstanceMessage && (
+                  <div className={styles.viewButtonBox}>
+                    <button
+                      className={
+                        viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton
+                      }
+                      onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
+                      tabIndex={0}
+                      aria-label={GetTranslation("alm.instance.listView", true)}
+                    >
+                      <ViewList />
+                    </button>
+                    <button
+                      className={
+                        viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton
+                      }
+                      onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
+                      tabIndex={0}
+                      aria-label={GetTranslation("alm.instance.gridView", true)}
+                      aria-pressed={viewType === TILE_VIEW}
+                    >
+                      <ClassicGridView />
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
@@ -473,7 +557,7 @@ const PrimeInstancePage = () => {
 
               {isListView() ? (
                 <>
-                  {list!?.length > 0 && (
+                  {filteredList!?.length > 0 && (
                     <>
                       <div role="table" className={styles.instancesContainer}>
                         <div role="row" className={styles.instancesHeaderSection}>
@@ -579,7 +663,7 @@ const PrimeInstancePage = () => {
                         {/* Instances list */}
                         {showStartDateAndInstructor ? (
                           <div className={styles.instanceList}>
-                            {list!.map((item: any) => (
+                            {filteredList!.map((item: any) => (
                               <PrimeInstanceItem
                                 key={item.id}
                                 showStartDateAndInstructor={true}
@@ -605,12 +689,13 @@ const PrimeInstancePage = () => {
                                 instanceId={item.id}
                                 hasCrVcModule={hasCrVcModule}
                                 waitlistPosition={waitlistPosition}
+                                instanceLanguage={languageDropdownObject[item.locale]}
                               />
                             ))}
                           </div>
                         ) : (
                           <div className={styles.instanceList}>
-                            {list!.map((item: any) => (
+                            {filteredList!.map((item: any) => (
                               <PrimeInstanceItem
                                 key={item.id}
                                 name={item.name}
@@ -629,6 +714,7 @@ const PrimeInstancePage = () => {
                                 extensionClickHandler={extensionClickHandler}
                                 extension={loInstanceExtension}
                                 instanceId={item.id}
+                                instanceLanguage={languageDropdownObject[item.locale]}
                               />
                             ))}
                           </div>
@@ -641,8 +727,8 @@ const PrimeInstancePage = () => {
                 <div>
                   {/* <section className={styles.pageContainer}> */}
                   <ul className={styles.primeTrainingsCards}>
-                    {list!.map((item: any) => (
-                      <li className={styles.listItem}>
+                    {filteredList!.map((item: any) => (
+                      <li key={item.id} className={styles.listItem}>
                         {showStartDateAndInstructor ? (
                           <PrimeInstanceCard
                             key={item.id}

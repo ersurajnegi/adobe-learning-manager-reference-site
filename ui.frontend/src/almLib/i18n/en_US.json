@@ -976,5 +976,9 @@
   "alm.catalog.skillName.search.placeholder": "Search in |||SKILL|||",
   "alm.catalog.tagName.search.placeholder": "Search in Tags",
   "alm.lp.leaderboard.avatar": "Avatar of {{learnerName}}",
-  "alm.please.try.again": "Failed. Please try again."
+  "alm.please.try.again": "Failed. Please try again.",
+  "alm.instance.all": "All",
+  "alm.instance.notAssigned": "Not Assigned",
+  "alm.text.name": "Name",
+  "alm.text.language": "Language"
 }

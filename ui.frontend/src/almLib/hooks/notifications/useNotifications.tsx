@@ -197,7 +197,7 @@ export const useNotifications = () => {
     }
     if (isJobAid) return;
 
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(trainingId);
     alm.navigateToTrainingOverviewPage(trainingId, trainingInstanceId);
     return;
   }, []);

@@ -81,7 +81,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
     let alm = getALMObject();
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(training.id);
     if (!alm.isPrimeUserLoggedIn()) {
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);

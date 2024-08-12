@@ -262,7 +262,7 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-    const { parentPath, currentPath } = getBreadcrumbPath();
+    const { parentPath } = getBreadcrumbPath();
 
     if (parentPath.length === 0) {
       return;

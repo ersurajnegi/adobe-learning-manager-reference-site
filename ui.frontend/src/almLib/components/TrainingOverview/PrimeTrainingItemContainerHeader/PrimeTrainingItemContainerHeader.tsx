@@ -166,9 +166,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
-      const currentLoDetails = training.id + "::" + name;
-
-      pushToBreadcrumbPath(parentDetails, currentLoDetails);
+      pushToBreadcrumbPath(parentDetails, training.id);
 
       if (
         (!primaryEnrollment ||

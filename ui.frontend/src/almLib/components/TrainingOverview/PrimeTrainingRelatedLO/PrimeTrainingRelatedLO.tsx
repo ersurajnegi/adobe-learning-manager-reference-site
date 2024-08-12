@@ -25,7 +25,7 @@ const PrimeTrainingRelatedLO: React.FC<{
     </span>
   );
   const navigateToLoOverview = () => {
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(relatedLO.id);
     const alm = getALMObject();
     alm.navigateToTrainingOverviewPage(relatedLO.id);
   };

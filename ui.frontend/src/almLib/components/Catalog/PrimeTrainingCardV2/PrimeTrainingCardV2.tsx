@@ -733,7 +733,7 @@ const PrimeTrainingCardV2: React.FC<{
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      clearBreadcrumbPathDetails();
+      clearBreadcrumbPathDetails(training.id);
       handleRedirectionForLoggedIn(training, activeInstances);
     }
   };
@@ -765,7 +765,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
 
     const alm = getALMObject();
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(training.id);
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {
       handleRedirectionForNonLoggedIn(training, activeInstances);

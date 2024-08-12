@@ -23,10 +23,12 @@ import {
 } from "../models/PrimeModels";
 import {
   AUTO_ENROLL,
+  CURRENT_BREADCRUMB_PATH,
   COURSE,
   ELEARNING,
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
+  PREVIOUS_BREADCRUMB_PATH,
   TRAINING_INSTANCE_ID_STR,
 } from "./constants";
 import { getALMConfig, getALMObject } from "./global";
@@ -36,7 +38,7 @@ import { getPreferredLocalizedMetadata } from "./translationService";
 import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { getActiveInstances } from "./catalog";
+import { getActiveInstances, splitStringIntoArray } from "./catalog";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -306,37 +308,62 @@ const isEnrolledInstanceAutoInstance = (training: PrimeLearningObject) => {
   return training?.enrollment?.loInstance?.isAET;
 };
 
-const getBreadcrumbPath = () => {
-  let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
+const getBreadcrumbPath = (breadcrumbPathQuery = CURRENT_BREADCRUMB_PATH) => {
+  const breadcrumbPathString = getALMObject().storage.getItem(breadcrumbPathQuery) || "";
 
   return breadcrumbPathString
     ? JSON.parse(breadcrumbPathString)
-    : { parentPath: [], currentPath: "" };
+    : { parentPath: [], currentTrainingId: "" };
 };
 
-const pushToBreadcrumbPath = (path: string, currentTraining: string) => {
-  let breadcrumbPath = getBreadcrumbPath();
-  breadcrumbPath.parentPath.push(path);
-  breadcrumbPath.currentPath = currentTraining;
+const setBreadcrumbPath = (breadcrumbPathQuery: string, breadcrumbPathObj: any) => {
+  getALMObject().storage.setItem(breadcrumbPathQuery, JSON.stringify(breadcrumbPathObj));
+};
 
-  getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
+const pushToBreadcrumbPath = (path: string, currentTrainingId: string) => {
+  const breadcrumbPathObj = getBreadcrumbPath();
+  breadcrumbPathObj.parentPath.push(path);
+  breadcrumbPathObj.currentTrainingId = currentTrainingId;
+  setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);
 };
 
 const popFromBreadcrumbPath = (loId: string) => {
-  const breadcrumbPath = getBreadcrumbPath();
+  // Handling back-button scenario
+  const breadcrumbPathObj = getBreadcrumbPath();
 
-  while (breadcrumbPath.parentPath.length > 0) {
-    let item = breadcrumbPath.parentPath.pop();
-    breadcrumbPath.currentPath = item;
+  while (breadcrumbPathObj.parentPath.length > 0) {
+    const item = breadcrumbPathObj.parentPath.pop();
+    breadcrumbPathObj.currentTrainingId = splitStringIntoArray(item, "::")[0];
     if (item.startsWith(loId)) {
-      getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
+      setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);
       return;
     }
   }
 };
 
-const clearBreadcrumbPathDetails = () => {
-  getALMObject().storage.removeItem("breadcrumbPath");
+const clearBreadcrumbPathDetails = (newTrainingId: string) => {
+  const breadcrumbPathObj = getBreadcrumbPath();
+  const currentTrainingId = breadcrumbPathObj.currentTrainingId;
+
+  if (currentTrainingId && currentTrainingId !== newTrainingId) {
+    // Saving the current breadcrumb path details to previous breadcrumb path for back button scenario
+    setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH, breadcrumbPathObj);
+
+    // Clearing the breadcrumb path details if the current path is not the same as the training id
+    // case - when copied url is used or navigating to related LOs
+    breadcrumbPathObj.parentPath = [];
+    breadcrumbPathObj.currentTrainingId = newTrainingId;
+    setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);
+  }
+};
+
+const restorePreviousBreadcrumbPath = () => {
+  const previousBreadcrumbPathObj = getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);
+
+  if (previousBreadcrumbPathObj) {
+    setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, previousBreadcrumbPathObj);
+    getALMObject().storage.removeItem(PREVIOUS_BREADCRUMB_PATH);
+  }
 };
 
 const getTrainingUrl = (url: string) => {
@@ -492,6 +519,7 @@ export {
   pushToBreadcrumbPath,
   popFromBreadcrumbPath,
   clearBreadcrumbPathDetails,
+  restorePreviousBreadcrumbPath,
   getTrainingUrl,
   getLocalizedData,
   getDuration,

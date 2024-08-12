@@ -31,7 +31,12 @@ import {
   setTrainingsLayout,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
-import { getResourceBasedOnLocale } from "../../../utils/instance";
+import {
+  filterInstanceList,
+  getLanguageDropdownObject,
+  getLoInstanceLocales,
+  getResourceBasedOnLocale,
+} from "../../../utils/instance";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -101,8 +106,13 @@ const PrimeInstancePage = () => {
   const [filteredList, setFilteredList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
-
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
+  const [selectedLanguage, setSelectedLanguage] = useState<Key>("all");
+  const [languageDropdownObject, setLanguageDropdownObject] = useState<{ [key: string]: string }>(
+    {}
+  );
+  const [showLanguageDropdown, setShowLanguageDropdown] = useState<boolean>(false);
+
   const almObject = getALMObject();
   const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
   const { account } = useAccount();
@@ -128,12 +138,6 @@ const PrimeInstancePage = () => {
   const areCrVcrModulesOnly = (loResources: PrimeLearningObjectResource[]): boolean => {
     return loResources?.every(loResource => isClassroomOrVC(loResource));
   };
-
-  const [selectedLanguage, setSelectedLanguage] = useState<Key>("all");
-  const [languageDropdownObject, setLanguageDropdownObject] = useState<{ [key: string]: string }>(
-    {}
-  );
-  const [showLanguageDropdown, setShowLanguageDropdown] = useState<boolean>(false);
 
   const hasCrVcModule =
     activeInstances[0] &&
@@ -163,10 +167,7 @@ const PrimeInstancePage = () => {
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
-      const loInstanceLocales: Set<string | undefined | null> = new Set();
-      activeInstances?.forEach(instance => {
-        loInstanceLocales.add(instance.locale);
-      });
+      const loInstanceLocales = getLoInstanceLocales(activeInstances);
 
       if (loInstanceLocales.size === 1 && loInstanceLocales.has(undefined)) {
         setShowLanguageDropdown(false);
@@ -174,23 +175,13 @@ const PrimeInstancePage = () => {
         setShowLanguageDropdown(true);
       }
 
-      // Adding All By Default
-      const tempLanguageDropdownObject: { [key: string]: string } = {};
-      tempLanguageDropdownObject["all"] = GetTranslation("alm.instance.all");
-
-      account.contentLocales?.forEach((contentLocale: { locale: string; name: string }) => {
-        if (loInstanceLocales.has(contentLocale.locale)) {
-          tempLanguageDropdownObject[contentLocale.locale] = contentLocale.name;
-        }
-      });
-
-      if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {
-        tempLanguageDropdownObject["notAssigned"] = GetTranslation("alm.instance.notAssigned");
-      }
-
-      setLanguageDropdownObject(tempLanguageDropdownObject);
+      const languageDropdownObject = getLanguageDropdownObject(
+        account.contentLocales,
+        loInstanceLocales
+      );
+      setLanguageDropdownObject(languageDropdownObject);
     }
-  }, [activeInstances.length]);
+  }, [activeInstances && activeInstances.length]);
 
   useEffect(() => {
     if (list && list.length) {
@@ -276,21 +267,6 @@ const PrimeInstancePage = () => {
       }
     });
   };
-
-  const getInstancesByLocale = (arr: any, locale: string) => {
-    return arr.filter((item: any) => {
-      if (locale === "all") {
-        return item;
-      } else if (locale === "notAssigned") {
-        return !item.locale;
-      } else if (item.locale === locale) {
-        return item;
-      }
-    });
-  };
-
-  const filterInstanceList = (listArray: any[], selectedLanguage: Key): any[] =>
-    getInstancesByLocale(listArray, selectedLanguage.toString());
 
   const sortingInstanceList = (listArray: any[]) => {
     let instanceList = getInstances(listArray, true);

@@ -133,7 +133,7 @@ const PrimeInstanceItem = (props: any) => {
       <span className={styles.label}>
         {formatMessage({
           id: `alm.text.language`,
-        })}{" "}
+        })}
         {": "}
         <span className={styles.value}>{instanceLanguage}</span>
       </span>

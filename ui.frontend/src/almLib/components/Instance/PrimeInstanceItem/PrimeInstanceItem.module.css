@@ -41,13 +41,8 @@ governing permissions and limitations under the License.
 .instanceListItem {
   padding: 20px 20px 12px 20px;
   display: flex;
-  border-bottom: 2px solid var(--prime-color-neutral-3);
+  border-bottom: 1px solid var(--prime-color-nc2);
 }
-
-.instanceListItem:hover {
-  background-color: var(--prime-color-neutral-4);
-}
-
 .instanceName {
   font-size: var(--prime-font-size-14);
   line-height: 18px;

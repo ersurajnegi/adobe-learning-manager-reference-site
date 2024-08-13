@@ -481,6 +481,7 @@ export interface PrimeLearningObjectInstance {
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
   enrollment: PrimeLearningObjectInstanceEnrollment;
+  locale: string;
 }
 
 export interface authorDetailsForLo {

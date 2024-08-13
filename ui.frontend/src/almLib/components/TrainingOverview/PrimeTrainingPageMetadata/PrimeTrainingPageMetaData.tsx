@@ -48,8 +48,8 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
-  PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
+  PrimeLocalizationMetadata,
   PrimeLoInstanceSummary,
   PrimeRecommendations,
   PrimeResource,
@@ -2275,6 +2275,19 @@ const PrimeTrainingPageMetaData: React.FC<{
       ) : null,
     [training?.instances.length, getInstanceDetailsHeader]
   );
+
+  const getInstanceLanguage = (locale: string): JSX.Element => {
+    const instanceLocale = account.contentLocales?.find(
+      (contentLocale: PrimeLocalizationMetadata) => {
+        if (contentLocale.locale === locale) {
+          return contentLocale;
+        }
+      }
+    );
+    console.log("instanceLocale", instanceLocale);
+    return <>{instanceLocale?.name || ""}</>;
+  };
+
   const showInstanceConfiguration = () =>
     isAutoInstanceEnrolled && isCourseEnrolledInstanceAutoInstance
       ? getAutoInstanceDetails
@@ -2285,7 +2298,18 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.bodyText} data-automationid="instance-name">
               {
                 <>
-                  {trainingInstance.localizedMetadata[0].name}
+                  <p className={`${styles.headerText} ${styles.noPadding}`}>
+                    {GetTranslation("alm.text.name", true)}
+                  </p>
+                  <p>{trainingInstance.localizedMetadata[0].name}</p>
+                  {trainingInstance.locale ? (
+                    <>
+                      <p className={`${styles.headerText} ${styles.noPadding}`}>
+                        {GetTranslation("alm.text.language", true)}
+                      </p>
+                      <p>{getInstanceLanguage(trainingInstance.locale)}</p>
+                    </>
+                  ) : null}
                   <a
                     className={styles.allInstances}
                     onClick={e => {

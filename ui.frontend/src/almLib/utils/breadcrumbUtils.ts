@@ -15,15 +15,13 @@ import { CURRENT_BREADCRUMB_PATH, PREVIOUS_BREADCRUMB_PATH } from "./constants";
 import { getALMObject } from "./global";
 
 export const getBreadcrumbPath = (breadcrumbPathQuery = CURRENT_BREADCRUMB_PATH) => {
-  const breadcrumbPathString = getALMObject().storage.getItem(breadcrumbPathQuery) || "";
+  const breadcrumbPathString = getALMObject().storage.getItem(breadcrumbPathQuery);
 
-  return breadcrumbPathString
-    ? JSON.parse(breadcrumbPathString)
-    : { parentPath: [], currentTrainingId: "" };
+  return breadcrumbPathString ? breadcrumbPathString : { parentPath: [], currentTrainingId: "" };
 };
 
 const setBreadcrumbPath = (breadcrumbPathQuery: string, breadcrumbPathObj: any) => {
-  getALMObject().storage.setItem(breadcrumbPathQuery, JSON.stringify(breadcrumbPathObj));
+  getALMObject().storage.setItem(breadcrumbPathQuery, breadcrumbPathObj);
 };
 
 export const pushToBreadcrumbPath = (path: string, currentTrainingId: string) => {

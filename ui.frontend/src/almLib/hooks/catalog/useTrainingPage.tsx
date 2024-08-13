@@ -49,14 +49,10 @@ import {
 import {
   filterTrainingInstance,
   getLocale,
-  getBreadcrumbPath,
-  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
   useTrainingSkills,
-  restorePreviousBreadcrumbPath,
-  clearBreadcrumbPathDetails,
 } from "../../utils/hooks";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { LaunchPlayer } from "../../utils/playback-utils";
@@ -67,6 +63,12 @@ import { useUserContext } from "../../contextProviders/userContextProvider";
 import { getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
+import {
+  clearBreadcrumbPathDetails,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
+  restorePreviousBreadcrumbPath,
+} from "../../utils/breadcrumbUtils";
 interface RatingResponse {
   awardedPoints: number;
 }

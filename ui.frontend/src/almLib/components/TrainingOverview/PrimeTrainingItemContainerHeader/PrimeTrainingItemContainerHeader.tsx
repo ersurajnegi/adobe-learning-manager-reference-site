@@ -19,7 +19,6 @@ import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
-  pushToBreadcrumbPath,
   useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
@@ -40,6 +39,7 @@ import {
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
+import { pushToBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 
 const DESCRIPTION_LENGTH = 180;
 

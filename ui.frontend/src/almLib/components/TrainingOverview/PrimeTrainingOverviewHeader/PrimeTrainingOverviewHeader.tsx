@@ -52,7 +52,6 @@ import {
 import {
   getLoId,
   getLoName,
-  getBreadcrumbPath,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
@@ -66,6 +65,7 @@ import {
 } from "../../../utils/lo-utils";
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 interface trainingOverviewProps {
   format: string;
   title: string;

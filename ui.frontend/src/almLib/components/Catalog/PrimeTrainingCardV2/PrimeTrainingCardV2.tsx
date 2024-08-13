@@ -78,7 +78,6 @@ import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
 import {
-  clearBreadcrumbPathDetails,
   getConflictingSessions,
   getEnrolledInstancesCount,
   isEnrolledInAutoInstance,
@@ -91,6 +90,7 @@ import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog
 import { useJobAids } from "../../../hooks/useJobAids";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { downloadFile } from "../../../utils/widgets/utils";
+import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",

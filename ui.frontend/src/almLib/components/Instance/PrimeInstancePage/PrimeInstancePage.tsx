@@ -53,7 +53,7 @@ import {
   TILE_VIEW,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
-import { getEnrollment, getLoId, getLoName, getBreadcrumbPath } from "../../../utils/hooks";
+import { getEnrollment, getLoId, getLoName } from "../../../utils/hooks";
 import React from "react";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -71,6 +71,7 @@ import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";

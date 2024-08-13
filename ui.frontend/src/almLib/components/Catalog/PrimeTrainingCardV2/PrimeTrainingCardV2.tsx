@@ -78,7 +78,6 @@ import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
 import {
-  clearBreadcrumbPathDetails,
   getConflictingSessions,
   getEnrolledInstancesCount,
   isEnrolledInAutoInstance,
@@ -91,6 +90,7 @@ import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog
 import { useJobAids } from "../../../hooks/useJobAids";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { downloadFile } from "../../../utils/widgets/utils";
+import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
 
 const UNDO_ACTIONS = {
   unSaved: "unSaved",
@@ -733,7 +733,7 @@ const PrimeTrainingCardV2: React.FC<{
         handlePlayerLaunch && handlePlayerLaunch(training);
       } catch (error) {}
     } else {
-      clearBreadcrumbPathDetails();
+      clearBreadcrumbPathDetails(training.id);
       handleRedirectionForLoggedIn(training, activeInstances);
     }
   };
@@ -765,7 +765,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
 
     const alm = getALMObject();
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(training.id);
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {
       handleRedirectionForNonLoggedIn(training, activeInstances);

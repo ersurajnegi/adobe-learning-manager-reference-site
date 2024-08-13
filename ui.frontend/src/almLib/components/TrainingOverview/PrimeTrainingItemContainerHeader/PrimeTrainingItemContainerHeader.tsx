@@ -19,7 +19,6 @@ import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
-  pushToBreadcrumbPath,
   useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
@@ -40,6 +39,7 @@ import {
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
+import { pushToBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -166,9 +166,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
-      const currentLoDetails = training.id + "::" + name;
-
-      pushToBreadcrumbPath(parentDetails, currentLoDetails);
+      pushToBreadcrumbPath(parentDetails, training.id);
 
       if (
         (!primaryEnrollment ||

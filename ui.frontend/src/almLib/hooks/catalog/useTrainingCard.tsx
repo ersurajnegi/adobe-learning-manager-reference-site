@@ -29,7 +29,6 @@ import {
 } from "../../utils/constants";
 import { getALMObject } from "../../utils/global";
 import {
-  clearBreadcrumbPathDetails,
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
@@ -41,6 +40,7 @@ import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/trans
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import { doesLPHaveActiveInstance } from "../../utils/lo-utils";
 import { useUserContext } from "../../contextProviders/userContextProvider";
+import { clearBreadcrumbPathDetails } from "../../utils/breadcrumbUtils";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
@@ -81,7 +81,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
     let alm = getALMObject();
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(training.id);
     if (!alm.isPrimeUserLoggedIn()) {
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);

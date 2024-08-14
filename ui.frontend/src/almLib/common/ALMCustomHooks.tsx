@@ -110,7 +110,6 @@ class ALMCustomHooks implements ICustomHooks {
     if (searchText && parsedResponse.learningObjectList?.length > 0) {
       sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);
     }
-    //NEGI: need to send back the corrected Query from API
     return {
       trainings: parsedResponse.learningObjectList || [],
       next: parsedResponse.links?.next || "",

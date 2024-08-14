@@ -6,7 +6,7 @@ import { BOOKMARK_ICON, BOOKMARKED_ICON } from "../../../utils/inline_svg";
 import { Skill } from "../../../models";
 import { getALMObject } from "../../../utils/global";
 import { GetTileImageFromId, GetTileColor } from "../../../utils/themes";
-import { clearBreadcrumbPathDetails } from "../../../utils/hooks";
+import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
 
 const PrimeTrainingRelatedLO: React.FC<{
   relatedLO: PrimeLearningObject;
@@ -25,7 +25,7 @@ const PrimeTrainingRelatedLO: React.FC<{
     </span>
   );
   const navigateToLoOverview = () => {
-    clearBreadcrumbPathDetails();
+    clearBreadcrumbPathDetails(relatedLO.id);
     const alm = getALMObject();
     alm.navigateToTrainingOverviewPage(relatedLO.id);
   };

@@ -12,6 +12,8 @@ governing permissions and limitations under the License.
 import { useComments } from "../../../hooks/community";
 import { PrimeCommunityComment } from "../PrimeCommunityComment";
 import styles from "./PrimeCommunityComments.module.css";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 
@@ -21,6 +23,8 @@ const PrimeCommunityComments = (props: any) => {
   const { items, loadMoreComments, hasMoreItems, patchComment, markCommentAsRightAnswer } =
     useComments();
   const [answerCommentId, setAnswerCommentId] = useState("");
+  const [almConfirmationAlert] = useConfirmationAlert();
+  const EMPTY = "";
 
   useEffect(() => {
     items
@@ -43,8 +47,17 @@ const PrimeCommunityComments = (props: any) => {
   const updateComment = async (commentId: any, value: any) => {
     try {
       await patchComment(commentId, value);
-    } catch (exception) {
+    } catch (exception: any) {
       console.log("error while updating comment");
+      const responseObject = JSON.parse(exception.responseText);
+      if (responseObject.title === "BAD_WORD_FOUND") {
+        const {
+          title,
+          body: message,
+          actionlabel,
+        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+        almConfirmationAlert(title, message, actionlabel, EMPTY);
+      }
     }
   };
 

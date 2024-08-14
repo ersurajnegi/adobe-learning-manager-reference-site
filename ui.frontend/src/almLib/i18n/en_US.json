@@ -97,8 +97,10 @@
   "alm.community.post.charactersLeft": "characters left",
   "alm.loading.label": "Loading",
   "alm.community.newPost.label": "New Post",
+  "alm.community.postNotPublished.label":"Your post was not published",
   "alm.community.postPublished.label": "Post Published",
   "alm.community.postPublished.successMessage": "Your post has been published. It may take some time to appear on the board.",
+  "alm.community.postNotPublished.badWordFound":"Your post was not published because it goes against our Community Guidelines. We understand you didn’t mean to offend, but our guidelines encourage everyone to convey opinions with respect for everyone in the community. <br><br> Please review your post for offensive content, make necessary changes, and try posting again.",
   "alm.community.post.showComments": "Show Comments",
   "alm.community.post.hideComments": "Hide Comments",
   "alm.community.ok.label": "Ok",
@@ -145,7 +147,7 @@
   "alm.overview.button.preview": "Preview",
   "alm.overview.unenroll.confirmationInfo": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any). <br><br> Are you sure you want to continue ?",
   "alm.overview.unenroll.confirmationWithRefundInfo": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any).<br><br>Are you sure you want to continue?<br><br>Please contact the Administrator to receive a refund.",
-  "alm.overview.instance.switch.unenroll.confirmation": "If you unenroll, any progress made on this ||INSTANCE|| will be lost. To retain your progress, <a href='${url}'>Switch</a>  to an alternate ||INSTANCE||.",
+  "alm.overview.instance.switch.unenroll.confirmation": "If you unenroll, any progress made on this ||INSTANCE|| will be lost. To retain your progress, <a data-automationid='Switch-instance' href='${url}'>Switch</a>  to an alternate ||INSTANCE||.",
   "alm.overview.instance.multi.unenroll.confirmation": "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any) from this ||INSTANCE||. <br><br> Are you sure you want to continue ?",
   "alm.overview.instanceSwitch.tooltip": "Progress of completed module will be moved to the new ||INSTANCE||",
   "alm.overview.unenrollment.confirmationYes": "Yes",
@@ -977,5 +979,9 @@
   "alm.please.try.again": "Failed. Please try again.",
   "alm.search.query.results.text": "{{x}} matches for ",
   "alm.and.text": "and",
-  "alm.search.instead.for.text": "Search instead for "
+  "alm.search.instead.for.text": "Search instead for ",
+  "alm.instance.all": "All",
+  "alm.instance.notAssigned": "Not Assigned",
+  "alm.text.name": "Name",
+  "alm.text.language": "Language"
 }

@@ -481,6 +481,7 @@ export interface PrimeLearningObjectInstance {
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
   enrollment: PrimeLearningObjectInstanceEnrollment;
+  locale: string;
 }
 
 export interface authorDetailsForLo {
@@ -612,7 +613,7 @@ export interface PrimeLocalizationContentdata {
   contentUrl: string;
   locale: string;
   thumbnailUrl: string;
-  mastheadDescription?: string;
+  altText?: string;
 }
 
 export interface PrimeLocalizationMetadata {

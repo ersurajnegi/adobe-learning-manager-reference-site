@@ -354,7 +354,6 @@ const price: Reducer<string, AnyAction> = (state: string | undefined, action: An
   }
 };
 
-//NEGI: LOAD_TRAININGS -> listen and add the corrected Query(if any) to the state
 const query: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SEARCH_TEXT:
@@ -365,7 +364,10 @@ const query: Reducer<string, AnyAction> = (state: string | undefined, action: An
       return state || "";
   }
 };
-const autoCorrectMode: Reducer<boolean, AnyAction> = (state: boolean | undefined, action: AnyAction) => {
+const autoCorrectMode: Reducer<boolean, AnyAction> = (
+  state: boolean | undefined,
+  action: AnyAction
+) => {
   switch (action.type) {
     case UPDATE_FILTERS_ON_LOAD:
       return action.payload.autoCorrectMode === "false" ? false : true;
@@ -455,7 +457,6 @@ const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action:
   }
 };
 
-
 const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   skillName,
   tagName,
@@ -483,7 +484,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   snippetType,
   userSkills,
   openSearchInDialog,
-  autoCorrectMode
+  autoCorrectMode,
 });
 
 export default catalog;

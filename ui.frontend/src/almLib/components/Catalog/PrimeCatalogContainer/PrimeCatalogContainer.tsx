@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -111,16 +112,20 @@ const PrimeCatalogContainer = (props: any) => {
   const [pageHeader, setPageHeader] = useState(defaultCatalogHeading);
 
   const socialLearningResultsCount = metaData?.informalCount;
-  const formalResultsCount = metaData?.formalCount || 0;
+  const formalResultsCount = metaData?.formalCount;
   const contentMarketPlaceResultsCount = metaData?.contentMarketPlaceCount;
 
   useEffect(() => {
     if (query) {
-      setPageHeader(GetTranslation("alm.search.results.text"));
+      let pageHeaderTitle = GetTranslation("alm.search.results.text");
+      if (formalResultsCount !== undefined) {
+        pageHeaderTitle += `: ${GetTranslationReplaced("alm.search.query.results.text", formalResultsCount || 0)}`;
+      }
+      setPageHeader(pageHeaderTitle);
     } else {
       setPageHeader(props.heading ? props.heading : defaultCatalogHeading);
     }
-  }, [query, props.heading]);
+  }, [query, props.heading, formalResultsCount]);
 
   useEffect(() => {
     (async () => {
@@ -141,35 +146,6 @@ const PrimeCatalogContainer = (props: any) => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);
     return isTranslated(catalogSummary) ? catalogSummary : "";
   }, []);
-
-  const showingSearchHtml = query && (
-    <div className={styles.searchAppliedContainer}>
-      <div className={styles.searchAppliedLabel} data-automationid="searchResultsText">
-        {GetTranslation("alm.text.searchResults")}
-        <div className={styles.searchTextContainer}>
-          <span className={styles.searchText} data-automationid="searchQuery">
-            {query}
-          </span>
-
-          <span
-            className={styles.searchReset}
-            onClick={resetSearch}
-            tabIndex={0}
-            role="button"
-            aria-label={formatMessage(
-              { id: "alm.search.results" },
-              {
-                searchText: query,
-              }
-            )}
-            data-automationid="closeSearch"
-          >
-            {CLOSE_SVG()}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
 
   const listContainerCss = `${styles.listContainer} ${
     catalogAttributes?.showFilters !== "true" && styles.full
@@ -267,38 +243,9 @@ const PrimeCatalogContainer = (props: any) => {
 
   const renderSearchResultsDescription = () => (
     <>
-      <span>
-        {formalResultsCount >= 0 && (
-          <span>
-            {GetTranslationsReplaced(
-              "alm.search.formal.results",
-              {
-                formalResultsCount: formalResultsCount,
-              },
-              true
-            )}
-            <span className={styles.searchQuery}>{query}</span>
-          </span>
-        )}
-        {socialLearningResultsCount > 0 && (
-          <>
-            {" & "}
-            <a
-              href="#"
-              onClick={() => getALMObject().navigateToSocial(`/search?searchString=${query}`)}
-            >
-              {GetTranslationReplaced(
-                "alm.search.social.results",
-                socialLearningResultsCount,
-                true
-              )}
-            </a>
-          </>
-        )}
-
+      <div>
         {contentMarketPlaceResultsCount > 0 && (
-          <>
-            {" & "}
+          <span className={styles.searchLink}>
             <a
               href="#"
               onClick={() =>
@@ -311,19 +258,48 @@ const PrimeCatalogContainer = (props: any) => {
                 true
               )}
             </a>
+          </span>
+        )}
+
+        {socialLearningResultsCount === 0 && (
+          <>
+            <span className={styles.andText}>{GetTranslation("alm.and.text")}</span>
+            <span className={styles.searchLink}>
+              <a
+                href="#"
+                onClick={() => getALMObject().navigateToSocial(`/search?searchString=${query}`)}
+              >
+                {GetTranslationReplaced(
+                  "alm.search.social.results",
+                  socialLearningResultsCount,
+                  true
+                )}
+              </a>
+            </span>
           </>
         )}
-      </span>
-      {!almConfig.hideSearchClearButton && (
-        <button
-          className={styles.clearSearch}
-          onClick={resetSearch}
-          data-automationid="closeSearch"
-          aria-label={clearButtonTitle}
-        >
-          {CLOSE_SVG()}
-        </button>
-      )}
+        {!almConfig.hideSearchClearButton && (
+          <button
+            className={styles.clearSearch}
+            onClick={resetSearch}
+            data-automationid="closeSearch"
+            aria-label={clearButtonTitle}
+          >
+            {CLOSE_SVG()}
+          </button>
+        )}
+      </div>
+      <div>
+        {autoCorrectMode && formalResultsCount && (
+          <span className={styles.searchLink}>
+            {GetTranslation("alm.search.instead.for.text")}"
+            <a href="javascript:void(0)" onClick={() => handleSearch(query, false)}>
+              {query}
+            </a>
+            "
+          </span>
+        )}
+      </div>
     </>
   );
   const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
@@ -332,6 +308,12 @@ const PrimeCatalogContainer = (props: any) => {
     () => GetTranslation("alm.community.search.clear.label", true),
     []
   );
+
+  const isQueryPresent = Boolean(query);
+  const description = isQueryPresent ? null : props.description ?? defaultCatalogDescription;
+  const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
+  const headerCssForSearch = isQueryPresent ? styles.searchHeader : "";
+  const searchQuery = metaData?.correctedQuery || query || "";
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -339,12 +321,16 @@ const PrimeCatalogContainer = (props: any) => {
           <div className={styles.headerContainer}>
             <div className={styles.header}>
               <h1
-                className={styles.label}
+                className={`${styles.label} ${headerCssForSearch}`}
                 tabIndex={0}
                 data-automationid="catalogHeading"
                 data-skip="skip-target"
               >
                 {pageHeader}
+
+                {formalResultsCount !== undefined && searchQuery && (
+                  <span className={styles.queryText}>"{searchQuery}"</span>
+                )}
               </h1>
 
               {filtersButtonForMobileHTML}
@@ -353,16 +339,9 @@ const PrimeCatalogContainer = (props: any) => {
             </div>
 
             <div className={styles.descriptionContainer}>
-              <div
-                className={styles.catalogDescription}
-                tabIndex={0}
-                data-automationid="catalogDescription"
-              >
-                {!query
-                  ? props.description != null
-                    ? props.description
-                    : defaultCatalogDescription
-                  : renderSearchResultsDescription()}
+              <div className={styles.catalogDescription} data-automationid="catalogDescription">
+                {description}
+                {searchDescription}
               </div>
               <div className={styles.sortAndChangeLayoutContainer}>
                 <div className={styles.sortText}>{GetTranslation("alm.picker.sortBy")}</div>

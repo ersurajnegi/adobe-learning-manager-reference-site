@@ -87,6 +87,7 @@ export const useCatalog = () => {
     debounce(async () => {
       try {
         setState({ isLoading: true, errorCode: "" });
+        setMetaData({});
         dispatch(loadTrainings([]));
         const response = await APIServiceInstance.getTrainings(
           filters,
@@ -123,7 +124,6 @@ export const useCatalog = () => {
       filters.roles,
       filters.levels,
       filters.announcedGroups,
-      //on checking with learner app this should be userGroupsByRecommendation
       query,
       sort,
       autoCorrectMode,

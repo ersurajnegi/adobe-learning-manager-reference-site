@@ -116,15 +116,16 @@ const PrimeCatalogContainer = (props: any) => {
   const contentMarketPlaceResultsCount = metaData?.contentMarketPlaceCount;
 
   useEffect(() => {
+    let pageHeaderTitle = "";
     if (query) {
-      let pageHeaderTitle = GetTranslation("alm.search.results.text");
+      pageHeaderTitle = GetTranslation("alm.search.results.text");
       if (formalResultsCount !== undefined) {
         pageHeaderTitle += `: ${GetTranslationReplaced("alm.search.query.results.text", formalResultsCount || 0)}`;
       }
-      setPageHeader(pageHeaderTitle);
     } else {
-      setPageHeader(props.heading ? props.heading : defaultCatalogHeading);
+      pageHeaderTitle = props.heading ? props.heading : defaultCatalogHeading;
     }
+    setPageHeader(pageHeaderTitle);
   }, [query, props.heading, formalResultsCount]);
 
   useEffect(() => {
@@ -251,6 +252,7 @@ const PrimeCatalogContainer = (props: any) => {
               onClick={() =>
                 getALMObject().navigateToContentMarketplace(`tab=SEARCH&keyword=${query}`)
               }
+              data-automationid="search-content-marketplace-link"
             >
               {GetTranslationReplaced(
                 "alm.search.contentMarketPlace.results",
@@ -268,6 +270,7 @@ const PrimeCatalogContainer = (props: any) => {
               <a
                 href="#"
                 onClick={() => getALMObject().navigateToSocial(`/search?searchString=${query}`)}
+                data-automationid="search-social-link"
               >
                 {GetTranslationReplaced(
                   "alm.search.social.results",

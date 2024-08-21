@@ -94,6 +94,7 @@ governing permissions and limitations under the License.
 }
 .instructorsName,
 .seatsInfo,
+.languageInfo,
 .label {
   font-size: var(--prime-font-size-12);
   line-height: 19px;

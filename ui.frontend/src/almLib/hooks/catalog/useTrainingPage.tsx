@@ -25,7 +25,7 @@ import {
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
-import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
+import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
@@ -34,6 +34,7 @@ import {
   ENGLISH_LOCALE,
   GET_REQUEST,
   LEARNING_PROGRAMS,
+  PREVIOUS_BREADCRUMB_PATH,
   RECOMMENDATIONS,
   RETIRED,
   SKILLS_INCLUDE,
@@ -47,11 +48,8 @@ import {
   getPageAttributes,
 } from "../../utils/global";
 import {
-  clearBreadcrumbPathDetails,
   filterTrainingInstance,
   getLocale,
-  getBreadcrumbPath,
-  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -66,6 +64,12 @@ import { useUserContext } from "../../contextProviders/userContextProvider";
 import { getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
+import {
+  clearBreadcrumbPathDetails,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
+  restorePreviousBreadcrumbPath,
+} from "../../utils/breadcrumbUtils";
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -1023,14 +1027,23 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.id) {
       const id = training?.id || trainingId;
+
+      const { currentTrainingId: prevTrainingId } = getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);
+      if (prevTrainingId && prevTrainingId === id) {
+        // Case - when user navigates back from related LO or from a copied (url) training
+        // previous trainings breadcrumb should restore
+        restorePreviousBreadcrumbPath();
+        return;
+      }
+
+      // Handle back-button case by popping the breadcrumb path
       popFromBreadcrumbPath(id);
 
       // Clearing the breadcrumb path details if the current path is not the same as the training id
-      // Case - when other course url is copied and pasted
-      const { currentPath } = getBreadcrumbPath();
-      const currentPathId = splitStringIntoArray(currentPath, "::")[0];
-      if (currentPathId && currentPathId !== trainingId) {
-        clearBreadcrumbPathDetails();
+      // Case - when other training is opened via url copy-paste
+      const { currentTrainingId } = getBreadcrumbPath();
+      if (currentTrainingId && currentTrainingId !== id) {
+        clearBreadcrumbPathDetails(id);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

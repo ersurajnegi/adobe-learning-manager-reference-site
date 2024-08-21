@@ -25,6 +25,19 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   margin: 0;
 }
+.searchHeader {
+  font-size: var(--prime-font-size-24);
+  font-weight: var(--prime-font-weight-400);
+  max-width: 70%;
+}
+.queryText {
+  font-weight: var(--prime-font-weight-700);
+  margin-bottom: 5px;
+}
+.andText {
+  color: var(--prime-color-black);
+  margin: 0 5px;
+}
 .searchContainer {
   width: 265px;
 }
@@ -225,6 +238,17 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
   width: 58%;
+}
+
+.searchLink {
+  font-size: var(--prime-font-size-16);
+  line-height: 20.8px;
+  margin-bottom: 5px;
+  display: inline-block;
+}
+.searchLink a,
+.searchLink a:visited {
+  color: var(--prime-color-link);
 }
 .picker {
   min-height: 1px;

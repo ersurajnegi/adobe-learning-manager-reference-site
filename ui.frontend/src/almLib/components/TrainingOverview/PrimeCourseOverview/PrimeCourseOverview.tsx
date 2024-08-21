@@ -78,12 +78,6 @@ const PrimeCourseOverview: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining?: boolean;
-  discussions: PrimeDiscussionPost[];
-  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
-  getAllDiscussion: (sort: string) => Promise<PrimeDiscussionPost[] | undefined>;
-  loadMoreDiscussion: () => Promise<void>;
-  showMoreDiscussionLink: string;
   discussionDataAndQueries: Object;
 }> = (props: any) => {
   const {

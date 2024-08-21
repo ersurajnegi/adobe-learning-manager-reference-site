@@ -171,12 +171,6 @@ const PrimeTrainingPage = (props: any) => {
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
-    discussions,
-    deleteDiscussion,
-    postDiscussion,
-    getAllDiscussion,
-    loadMoreDiscussion,
-    showMoreDiscussionLink,
     discussionDataAndQueries
   } = useTrainingPage(trainingId, trainingInstanceId);
 
@@ -1140,12 +1134,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
-                  discussions={discussions}
-                  deleteDiscussion={deleteDiscussion}
-                  postDiscussion={postDiscussion}
-                  getAllDiscussion={getAllDiscussion}
-                  loadMoreDiscussion={loadMoreDiscussion}
-                  showMoreDiscussionLink={showMoreDiscussionLink}
+
                   discussionDataAndQueries={discussionDataAndQueries}
                 />
               )}
@@ -1181,12 +1170,6 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   firstChildId={getFirstChildId()}
-                  discussions={discussions}
-                  deleteDiscussion={deleteDiscussion}
-                  postDiscussion={postDiscussion}
-                  getAllDiscussion={getAllDiscussion}
-                  loadMoreDiscussion={loadMoreDiscussion}
-                  showMoreDiscussionLink={showMoreDiscussionLink}
                   discussionDataAndQueries={discussionDataAndQueries}
                 />
               )}
@@ -1255,12 +1238,6 @@ const PrimeTrainingPage = (props: any) => {
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
                           firstChildId={getFirstChildId()}
-                          discussions={discussions}
-                          deleteDiscussion={deleteDiscussion}
-                          postDiscussion={postDiscussion}
-                          getAllDiscussion={getAllDiscussion}
-                          loadMoreDiscussion={loadMoreDiscussion}
-                          showMoreDiscussionLink={showMoreDiscussionLink}
                           discussionDataAndQueries={discussionDataAndQueries}
                         />
                       </section>

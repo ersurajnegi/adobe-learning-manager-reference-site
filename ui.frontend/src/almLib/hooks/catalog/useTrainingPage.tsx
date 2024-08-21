@@ -1136,12 +1136,6 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
-    discussions,
-    deleteDiscussion,
-    postDiscussion,
-    getAllDiscussion,
-    loadMoreDiscussion,
-    showMoreDiscussionLink,
     discussionDataAndQueries
   };
   //date create, published, duration

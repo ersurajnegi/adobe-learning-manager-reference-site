@@ -67,12 +67,6 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
-  discussions: PrimeDiscussionPost[];
-  deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
-  getAllDiscussion: (sort: string) => Promise<PrimeDiscussionPost[] | undefined>;
-  loadMoreDiscussion: () => Promise<void>;
-  showMoreDiscussionLink: string;
   discussionDataAndQueries: Object;
 }> = props => {
   const {
@@ -109,12 +103,6 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
-    discussions,
-    deleteDiscussion,
-    postDiscussion,
-    getAllDiscussion,
-    loadMoreDiscussion,
-    showMoreDiscussionLink,
     discussionDataAndQueries
   } = props;
 
@@ -178,12 +166,6 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
-                discussions={discussions}
-                deleteDiscussion={deleteDiscussion}
-                postDiscussion={postDiscussion}
-                getAllDiscussion={getAllDiscussion}
-                loadMoreDiscussion={loadMoreDiscussion}
-                showMoreDiscussionLink={showMoreDiscussionLink}
                 discussionDataAndQueries={discussionDataAndQueries}
               ></PrimeCourseItemContainer>
             </React.Fragment>
@@ -227,12 +209,6 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
-              discussions={discussions}
-              deleteDiscussion={deleteDiscussion}
-              postDiscussion={postDiscussion}
-              getAllDiscussion={getAllDiscussion}
-              loadMoreDiscussion={loadMoreDiscussion}
-              showMoreDiscussionLink={showMoreDiscussionLink}
               discussionDataAndQueries={discussionDataAndQueries}
             ></PrimeLPItemContainer>
           );

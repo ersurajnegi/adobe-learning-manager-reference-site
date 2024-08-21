@@ -952,6 +952,7 @@ const PrimeTrainingPage = (props: any) => {
 
   return (
     <ALMErrorBoundary>
+      <ErrorThrower />
       <Provider theme={lightTheme} colorScheme={"light"}>
         {showGamificationPointsModal && openGamificationModal()}
         {shouldLaunchFeedback && (
@@ -1306,3 +1307,7 @@ const PrimeTrainingPage = (props: any) => {
 };
 
 export default PrimeTrainingPage;
+
+const ErrorThrower: React.FC = () => {
+  throw new Error("An unexpected error occurred!");
+};

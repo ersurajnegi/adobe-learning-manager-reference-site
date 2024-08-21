@@ -15,8 +15,8 @@ import styles from "./ALMErrorBoundary.module.css";
 import { Button, Provider, lightTheme } from "@adobe/react-spectrum";
 import { SendMessageToParent } from "../../../utils/widgets/base/EventHandlingBase";
 import { PrimeEvent } from "../../../utils/widgets/common";
-import { GetPrimeEmitEventLinks } from "../../../utils/global";
-
+import { getALMConfig, getALMUser, GetPrimeEmitEventLinks } from "../../../utils/global";
+import { RestAdapter } from "../../../utils/restAdapter";
 interface ALMErrorBoundaryProps {}
 
 interface ALMErrorBoundaryState {
@@ -42,6 +42,17 @@ export default class ALMErrorBoundary extends React.Component<
     console.error("Error loading the Page : ", errorObj);
   }
 
+  retryHandler = async () => {
+    try {
+      const userResponse = await getALMUser();
+      await RestAdapter.ajax({
+        url: `${getALMConfig().primeApiURL}/loguierror?accountId=${userResponse?.user?.account?.id}&userId=${userResponse?.user?.id}&url=${window.location.href}`,
+        method: "GET",
+      });
+    } catch (error) {}
+    SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
+  };
+
   render() {
     if (this.state.error) {
       // Error path
@@ -49,15 +60,7 @@ export default class ALMErrorBoundary extends React.Component<
         <Provider theme={lightTheme} colorScheme={"light"}>
           <div className={styles.errorMessageContainer}>
             <h2 className={styles.errorMessage}>{GetTranslation("alm.error.message")}</h2>
-            <Button
-              variant="primary"
-              onPress={() => {
-                SendMessageToParent(
-                  { type: PrimeEvent.ALM_RETRY_PAGE_RELOAD },
-                  GetPrimeEmitEventLinks()
-                );
-              }}
-            >
+            <Button variant="primary" onPress={this.retryHandler}>
               {GetTranslation("alm.retry")}
             </Button>
           </div>

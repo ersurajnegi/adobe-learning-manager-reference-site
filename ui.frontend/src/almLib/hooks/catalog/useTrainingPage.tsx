@@ -107,8 +107,7 @@ export const useTrainingPage = (
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState("");
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
-  const [refreshDiscuss, setRefreshDiscuss] = useState(false);
-  const [moreDiscussionLink, setMoreDiscussionLink] = useState("");
+  const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState("");
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
@@ -468,7 +467,6 @@ export const useTrainingPage = (
         const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
         return parsedResponse?.discussionPostList;
       } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
         console.log(e);
       }
     },
@@ -523,13 +521,6 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, trainingInstance, refreshNotes]);
-
-  useEffect(() => {
-    if (training) {
-      getDiscussion();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, trainingInstance]);
 
   const launchPlayerHandler = useCallback(
     async ({
@@ -780,13 +771,18 @@ export const useTrainingPage = (
   const deleteDiscussion = useCallback(
     async (loId: string, discussionPostId: string) => {
       try {
-        await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
+        console.log(discussions)
+        const response = await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
+        setDiscussions(discussions.filter(discussion => discussion.id !== discussionPostId));
+        console.log(response);
+        console.log(discussions);
+        // getAllDiscussion(true);
       } catch (e) {
         console.log(e);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch]
+    [dispatch, discussions]
   );
 
   const downloadNotes = useCallback(
@@ -878,35 +874,27 @@ export const useTrainingPage = (
     }
   }, [dispatch, instanceId, training]);
 
-  const getDiscussion = async (sort = "-dateCreated") => {
-    const response = await getAllDiscussion(sort);
-    if (response) {
-      setDiscussions(response?.discussionPostList);
-      setMoreDiscussionLink(response?.links?.next as string);
-    } else {
-      setDiscussions([]);
-      setMoreDiscussionLink("");
-    }
-    try {
-    } catch (error) {}
-  };
-
   const getAllDiscussion = useCallback(
-    async (sortBy: string) => {
+    async (isAscending = false) => {
       try {
         const params = {
-          sort: sortBy,
+          sort: isAscending ? "-dateCreated" : "dateCreated",
           "page[offset]": 0,
           "page[limit]": 10,
           include: "learner",
         } as QueryParams;
 
         const parsedResponse = await APIServiceInstance.getAllDiscussions(
-          sortBy,
           params,
           trainingId
         );
-        return parsedResponse;
+        if(parsedResponse?.discussionPostList){
+          setDiscussions(parsedResponse.discussionPostList);
+        }else{
+          setDiscussions([]);
+        }
+        setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
+        return parsedResponse?.discussionPostList;
       } catch (error) {
         console.log(error);
       }
@@ -920,10 +908,10 @@ export const useTrainingPage = (
 
   const loadMoreDiscussion = async () => {
     try {
-      if (!moreDiscussionLink) return;
-      const parsedResponse = await APIServiceInstance.loadMoreDiscussion(moreDiscussionLink);
+      if (!showMoreDiscussionLink) return;
+      const parsedResponse = await APIServiceInstance.loadMoreDiscussion(showMoreDiscussionLink);
       setDiscussions([...discussions, ...(parsedResponse?.discussionPostList ?? [])]);
-      setMoreDiscussionLink(parsedResponse?.links?.next as string);
+      setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
     } catch (error) {
       console.log(error);
     }
@@ -1066,6 +1054,15 @@ export const useTrainingPage = (
     }
   }, [trainingId]);
 
+  const discussionDataAndQueries = {
+    discussions,
+    getAllDiscussion,
+    postDiscussion,
+    deleteDiscussion,
+    loadMoreDiscussion,
+    showMoreDiscussionLink,
+  };
+
   return {
     name,
     description,
@@ -1129,9 +1126,10 @@ export const useTrainingPage = (
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getDiscussion,
+    getAllDiscussion,
     loadMoreDiscussion,
-    moreDiscussionLink,
+    showMoreDiscussionLink,
+    discussionDataAndQueries
   };
   //date create, published, duration
 };

@@ -16,49 +16,38 @@ import {
   PrimeLearningObject,
 } from "../../../models/PrimeModels";
 import { ENGLISH_LOCALE} from "../../../utils/constants";
-import { modifyTime } from "../../../utils/dateTime";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { Button } from "@adobe/react-spectrum";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
+import { modifyTimeForDiscussionPost } from "../../../utils/dateTime";
 
 const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
   discussion: PrimeDiscussionPost;
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  updateDiscussionList: (discussionId: any) => void;
 }> = (props: any) => {
   const {
     training,
     discussion,
     deleteDiscussion,
-    updateDiscussionList
   } = props;
 
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
-  const [isDeleteLoading, setIsDeleteLoading] = useState(false);
-
-  const discussPostDate = (discussion: PrimeDiscussionPost, contentLocale: string) => {
-    return modifyTime(discussion.dateCreated, contentLocale);
-  };
+  const [isDeleting, setisDeleting] = useState(false);
 
   const deleteHandler = async (discussionId: string) => {
-    if (isDeleteLoading){
+    if (isDeleting){
       return;
     }
-    setIsDeleteLoading(true);
+    setisDeleting(true);
     try {
-      const response = await deleteDiscussion(training.id, discussionId);
-      if (response) {
-        console.log("Discussion deleted successfully");
-      }
-      updateDiscussionList(discussionId);
+      await deleteDiscussion(training.id, discussionId);
     } catch (error) {
       console.error("Error deleting discussion", error);
     } finally {
-      setIsDeleteLoading(false);
+      setisDeleting(false);
     }
   };
 
@@ -69,29 +58,28 @@ const PrimeDiscussionList: React.FC<{
                     <div className={styles.discussCommentHeader}>
                       <span className={styles.discussProfileImage}>
                       <img
+                        data-automationid="DiscussionPostAuthorAvatar"
                         src={discussion.learner.avatarUrl}
                         alt="profile"
                       />
                       </span>
-                      <span className={styles.discussLearnerName}>{discussion.learner.name}</span>
+                      <span data-automationid="DiscussionPostAuthorName" className={styles.discussLearnerName}>{discussion.learner.name}</span>
                       <span className={styles.deleteDiscussContainer}>
                         <button
-                          type="button"
-                          // type="button"
-                          aria-label="delete discussion"
+                          data-automationid="DiscussionPostDeleteButton"
                           onClick={() => deleteHandler(discussion.id)}
                           className={styles.removeItem}
-                          disabled={isDeleteLoading}
+                          disabled={isDeleting}
                         >
                           <DeleteOutline></DeleteOutline>
                         </button>
                       </span>
                     </div>
                     <div className={styles.discussionsCommentBody}>
-                      <span>{discussion.comment}</span>
+                      <span data-automationid="DiscussionPostComment">{discussion.comment}</span>
                     </div>
                     <div className={styles.discussionsCommentTime}>
-                      <span>{discussPostDate(discussion, contentLocale)}</span>
+                      <span data-automationid="DiscussionPostDateCreated">{modifyTimeForDiscussionPost(discussion.dateCreated, contentLocale)}</span>
                     </div>
                   </div>
         </>

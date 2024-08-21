@@ -33,17 +33,14 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import {  TextArea, Button} from "@adobe/react-spectrum";
 import { GetTranslationsReplaced } from "../../../utils/translationService";
 import { PrimeDiscussionList } from "../PrimeDiscussionList";
-import {
-  getALMAccount,
-} from "../../../utils/global";
+import { getALMAccount } from "../../../utils/global";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
-  // account: PrimeAccount;
   launchPlayerHandler: Function;
   isParentLOEnrolled?: boolean;
   isRootLOEnrolled?: boolean;
@@ -84,9 +81,10 @@ const PrimeCourseOverview: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
-  getDiscussion: (sort: string) => Promise<void | undefined>;
-  loadMoreDiscussion : () => Promise<void>;
-  moreDiscussionLink: string
+  getAllDiscussion: (sort: string) => Promise<PrimeDiscussionPost[] | undefined>;
+  loadMoreDiscussion: () => Promise<void>;
+  showMoreDiscussionLink: string;
+  discussionDataAndQueries: Object;
 }> = (props: any) => {
   const {
     training,
@@ -118,12 +116,7 @@ const PrimeCourseOverview: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
-    discussions,
-    deleteDiscussion,
-    postDiscussion,
-    getDiscussion,
-    loadMoreDiscussion,
-    moreDiscussionLink
+    discussionDataAndQueries
   } = props;
 
   const { locale } = useIntl();
@@ -136,15 +129,6 @@ const PrimeCourseOverview: React.FC<{
   }
   interface INotesByNamesAndId {
     [key: string]: INotesbyModuleName;
-  }
-
-  interface IDiscussionByNameAndID {
-    id: string;
-    learnerName: string;
-    comment: string;
-    date: string;
-    learnerId: string;
-    learnerAvatar: string;
   }
 
   let moduleResources = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
@@ -165,7 +149,7 @@ const PrimeCourseOverview: React.FC<{
   let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   const remainingChar = 1000 - commentText.length;
-  
+  const minChar = 10;
 
   useEffect(() => {
     if (preWorkResources?.length) {
@@ -175,6 +159,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
+  const showDiscussionTab = account?.enableSocialLearning;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO
@@ -215,13 +200,9 @@ const PrimeCourseOverview: React.FC<{
     return filterNotesByModuleName(notes);
   }, [notes]);
 
-  let [discussionList, setDiscussionList] = useState([] as PrimeDiscussionPost[]);
+  const [isDiscussionLoading, setIsDiscussionLoading] = useState(false);
 
-  useMemo(() => {
-    setDiscussionList(discussions);
-  }, [discussions]);
-
-  const postDiscussionHandler = async() => {
+  const postDiscussionHandler = async () => {
     const body = {
       data: {
         type: "discussionPost",
@@ -230,14 +211,13 @@ const PrimeCourseOverview: React.FC<{
         },
       },
     };
-    const data = await postDiscussion(training.id, body);
-    // setDiscussionList([data, ...discussionList]);
+    try {
+      const data = await discussionDataAndQueries.postDiscussion(training.id, body);
+    } catch (error) {
+      console.log(error);
+    }
     setCommentText("");
   };
-
-  const updateDiscussionList = (deletedDiscussionId: string) => {
-    setDiscussionList(discussionList.filter((item : PrimeDiscussionPost) => item.id !== deletedDiscussionId));
-  }
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -299,15 +279,25 @@ const PrimeCourseOverview: React.FC<{
     return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
   };
 
+  const getDiscussionList = async () => {
+    setIsDiscussionLoading(true);
+    try {
+      const discussionPostList = await discussionDataAndQueries.getAllDiscussion(true);
+      // setDiscussion(discussionPostList);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsDiscussionLoading(false);
+    }
+  };
+
   useEffect(() => {
     const getAndSetOverviewExtension = async () => {
       const account = await getALMAccount();
       setAccount(account);
-
-    }
+    };
     getAndSetOverviewExtension();
   }, [training]);
-
 
   return (
     <Tabs
@@ -315,6 +305,7 @@ const PrimeCourseOverview: React.FC<{
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
+      onSelectionChange={key => key === "Discussion" && getDiscussionList()}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -324,7 +315,7 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
-        {true && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
+        {showDiscussionTab && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
@@ -506,66 +497,72 @@ const PrimeCourseOverview: React.FC<{
             )}
           </Item>
         )}
-        { account?.enableSocialLearning &&
+
         <Item key="Discussion">
-          <div>
-          {
-            <>
-              <div className={styles.commentAreaLabel}>{GetTranslation("alm.text.discussion.textBox.label", true)}</div>
-              <div 
-              className={styles.commentTextArea}
-              >
-                  <textarea
-                    onChange={(e) => setCommentText(e.target.value)}
-                    value={commentText}
-                    className={styles.italicplaceholder}
-                    placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
-                  />
-                </div>
-                <div className={styles.metaCommentContainer}>
-                <span className={styles.charLeft}>
-                  {GetTranslationsReplaced(
-                    "alm.text.discussion.remainingChars",
-                    {
-                      x: remainingChar,
-                    },
-                    true
-                  )}
-                </span>
-                <span className={styles.minTextField}>
-                  {GetTranslation("alm.text.discussion.minLength", true)}
-                </span>
-                  <span className={styles.postButtonContainer}>
-                  <div >
-                  <button
-                    onClick={postDiscussionHandler}
-                    disabled={commentText.length < 10}
-                    className={styles.postButton}
-                  >
-                    {GetTranslation("alm.text.discussion.post", true)}
-                  </button>
+          {isDiscussionLoading ? (
+            <ALMLoader />
+          ) : (
+            <div>
+              {
+                <div>
+                  <div className={styles.commentAreaLabel}>
+                    {GetTranslation("alm.text.comments", true)}
                   </div>
-                  </span>
-              </div>
-                  
-              
-            </>
-          }
-          <PrimeDiscussionList
-              training={training}
-              discussionList={discussionList}
-              deleteDiscussion={deleteDiscussion}
-              getDiscussion={getDiscussion}
-              updateDiscussionList={updateDiscussionList}
-          />
-          { moreDiscussionLink  &&
-          <div role="button" className={styles.moreList} onClick={loadMoreDiscussion}>
-            Show More
-          </div>
-          }
-        </div>
+                  <div className={styles.commentTextArea}>
+                    <textarea
+                      data-automationid="DiscussionPostArea"
+                      onChange={e => setCommentText(e.target.value)}
+                      value={commentText}
+                      className={styles.italicplaceholder}
+                      placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
+                    />
+                  </div>
+                  <div className={styles.metaCommentContainer}>
+                    <span data-automationid="DiscussionPostCharacterLeft" className={styles.charLeft}>
+                      {GetTranslationsReplaced(
+                        "alm.text.discussion.remainingChars",
+                        {
+                          x: remainingChar,
+                        },
+                        true
+                      )}
+                    </span>
+                    <span data-automationid="DiscussionPostMinimumLength" className={styles.minTextField}>
+                      {GetTranslationsReplaced(
+                        "alm.text.discussion.minLength",
+                        { x: minChar },
+                        true
+                      )}
+                    </span>
+                    <span className={styles.postButtonContainer}>
+                        <button
+                          data-automationid="DiscussionPostingButton"
+                          onClick={postDiscussionHandler}
+                          disabled={commentText.length < minChar}
+                          className={styles.postButton}
+                        >
+                          {GetTranslation("alm.text.discussion.post", true)}
+                        </button>
+                    </span>
+                  </div>
+                </div>
+              }
+              <PrimeDiscussionList
+                training={training}
+                discussionList={discussionDataAndQueries.discussions}
+                deleteDiscussion={discussionDataAndQueries.deleteDiscussion}
+                getAllDiscussion={discussionDataAndQueries.getAllDiscussion}
+              />
+              {discussionDataAndQueries.showMoreDiscussionLink && (
+                <div className={styles.moreList}>
+                  <button data-automationid="ShowMoreDiscussionButton" className={styles.moreListButton} onClick={discussionDataAndQueries.loadMoreDiscussion}>
+                    {GetTranslation("lo.strip.showMore", true)}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </Item>
-}
       </TabPanels>
     </Tabs>
   );

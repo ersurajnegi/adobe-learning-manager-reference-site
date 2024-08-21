@@ -459,12 +459,12 @@ class CommerceCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.loadMoreBadges(url);
     }
   }
-  async getAllDiscussions(sortBy: string, params: QueryParams, trainingId: string) {
+  async getAllDiscussions(params: QueryParams, trainingId: string) {
     if (redirectToLoginAndAbort()) {
       return;
     }
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getAllDiscussions(sortBy, params, trainingId);  
+      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);
     }
   }
   async loadMoreDiscussion(url: string) {

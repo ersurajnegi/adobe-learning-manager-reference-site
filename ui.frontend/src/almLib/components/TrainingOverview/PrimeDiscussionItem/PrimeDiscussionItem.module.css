@@ -1,61 +1,58 @@
-.discussProfileImage{
-    display: flex;
-    width: 60px;
-    height: 30px;
-    margin-left: 5px;
-    margin-right: 10px;
-  }
+.discussProfileImage {
+  display: flex;
+  width: 60px;
+  height: 30px;
+  margin-left: 5px;
+  margin-right: 10px;
+}
 
-  .discussCommentContainer{
-    position: relative;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--prime-color-neutral-1);
-    align-items: left;
-  }
+.discussCommentContainer {
+  position: relative;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+  align-items: left;
+}
 
-  .discussCommentHeader{
-    padding-bottom: 5px;
-    padding-top: 10px;
-    display: flex;
-  }
-  
-  .discussLearnerName{
-    display: flex;
-    font-weight: bold;
-    width: 100%;
-    padding-top: 5px;
-  }
-  
-  .removeItem {
-    display: flex;
-    justify-content: flex-end;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    width: 30px;
-    height: 30px;
-  }
-  
-  .discussionsCommentBody{
-    position: relative;
-    padding-bottom: 5px;
-    padding-top: 5px;
-    padding-left: 45px;
-  }
-  
-  .discussionsCommentTime{
-    position: relative;
-    padding-bottom: 10px;
-    padding-top: 8px;
-    padding-left: 45px;
-  }
-  
-  .deleteDiscussContainer{
-    display: flex;
-    justify-content: flex-end;
-    align-self: right;
-    width: 100%;
-  }
-  
-  
-  
+.discussCommentHeader {
+  padding-bottom: 5px;
+  padding-top: 10px;
+  display: flex;
+}
+
+.discussLearnerName {
+  display: flex;
+  font-weight: var(--prime-font-weight-600);
+  width: 100%;
+  padding-top: 5px;
+}
+
+.removeItem {
+  display: flex;
+  justify-content: flex-end;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+}
+
+.discussionsCommentBody {
+  position: relative;
+  padding-bottom: 5px;
+  padding-top: 5px;
+  padding-left: 45px;
+}
+
+.discussionsCommentTime {
+  position: relative;
+  padding-bottom: 10px;
+  padding-top: 8px;
+  padding-left: 45px;
+}
+
+.deleteDiscussContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-self: right;
+  width: 100%;
+}

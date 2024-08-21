@@ -174,9 +174,10 @@ const PrimeTrainingPage = (props: any) => {
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getDiscussion,
+    getAllDiscussion,
     loadMoreDiscussion,
-    moreDiscussionLink
+    showMoreDiscussionLink,
+    discussionDataAndQueries
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -1142,9 +1143,10 @@ const PrimeTrainingPage = (props: any) => {
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
-                  getDiscussion={getDiscussion}
+                  getAllDiscussion={getAllDiscussion}
                   loadMoreDiscussion={loadMoreDiscussion}
-                  moreDiscussionLink={moreDiscussionLink}
+                  showMoreDiscussionLink={showMoreDiscussionLink}
+                  discussionDataAndQueries={discussionDataAndQueries}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1182,9 +1184,10 @@ const PrimeTrainingPage = (props: any) => {
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
-                  getDiscussion={getDiscussion}
+                  getAllDiscussion={getAllDiscussion}
                   loadMoreDiscussion={loadMoreDiscussion}
-                  moreDiscussionLink={moreDiscussionLink}
+                  showMoreDiscussionLink={showMoreDiscussionLink}
+                  discussionDataAndQueries={discussionDataAndQueries}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1255,9 +1258,10 @@ const PrimeTrainingPage = (props: any) => {
                           discussions={discussions}
                           deleteDiscussion={deleteDiscussion}
                           postDiscussion={postDiscussion}
-                          getDiscussion={getDiscussion}
+                          getAllDiscussion={getAllDiscussion}
                           loadMoreDiscussion={loadMoreDiscussion}
-                          moreDiscussionLink={moreDiscussionLink}
+                          showMoreDiscussionLink={showMoreDiscussionLink}
+                          discussionDataAndQueries={discussionDataAndQueries}
                         />
                       </section>
                     );

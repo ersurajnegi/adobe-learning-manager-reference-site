@@ -75,9 +75,10 @@ const PrimeLPItemContainer: React.FC<{
   discussions: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   postDiscussion: (loID: string, body: any) => Promise<Object | undefined>;
-  getDiscussion: (sort: string) => Promise<void | undefined>;
+  getAllDiscussion: (sort: string) => Promise<PrimeDiscussionPost[] | undefined>;
   loadMoreDiscussion: () => Promise<void>;
-  moreDiscussionLink: string
+  showMoreDiscussionLink: string;
+  discussionDataAndQueries: Object;
 }> = props => {
   const {
     training,
@@ -114,9 +115,10 @@ const PrimeLPItemContainer: React.FC<{
     discussions,
     deleteDiscussion,
     postDiscussion,
-    getDiscussion,
+    getAllDiscussion,
     loadMoreDiscussion,
-    moreDiscussionLink
+    showMoreDiscussionLink,
+    discussionDataAndQueries
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -258,9 +260,10 @@ const PrimeLPItemContainer: React.FC<{
                   discussions={discussions}
                   deleteDiscussion={deleteDiscussion}
                   postDiscussion={postDiscussion}
-                  getDiscussion={getDiscussion}
+                  getAllDiscussion={getAllDiscussion}
                   loadMoreDiscussion={loadMoreDiscussion}
-                  moreDiscussionLink={moreDiscussionLink}
+                  showMoreDiscussionLink={showMoreDiscussionLink}
+                  discussionDataAndQueries={discussionDataAndQueries}
                 />
               </div>
             );

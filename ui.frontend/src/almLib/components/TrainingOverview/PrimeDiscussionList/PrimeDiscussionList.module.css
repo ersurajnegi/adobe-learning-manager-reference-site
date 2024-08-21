@@ -1,37 +1,34 @@
-    .noDiscussionContainer{
-    width: 660px;
-    height: 200px;
-    background-color: #e0e0e0; /* Adjust this color as needed */
-    border: 1px solid #ccc;
-    display: flex;
-    margin-top: 60px;
-    justify-content: center;
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 660px;
-  }
+.noDiscussionContainer {
+  width: 660px;
+  height: 200px;
+  background-color: var(--prime-author-color); /* Adjust this color as needed */
+  border: 1px solid var(--prime-color-white);
+  display: flex;
+  margin-top: 60px;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 660px;
+}
 
-  
-  .discussCommentFilter{
-    position: relative;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--prime-color-neutral-1);
-    padding-top: 45px;
-  }
-  
-  .discussList{
-    position: relative;
-    padding-bottom: 10px;
-  }
+.discussCommentFilter {
+  position: relative;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+  padding-top: 45px;
+}
 
-  .filterTextContainer{
-    padding-right: 5px;
-  }
-  
+.discussList {
+  position: relative;
+  padding-bottom: 10px;
+}
 
-  
-  
-  
-  
+.filterTextContainer {
+  padding-right: 5px;
+}
+
+.discussionSort {
+  width: 96px;
+}

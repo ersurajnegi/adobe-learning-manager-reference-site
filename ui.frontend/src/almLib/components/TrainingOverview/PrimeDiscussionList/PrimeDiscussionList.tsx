@@ -9,16 +9,12 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item} from "@react-spectrum/tabs";
+import { Item } from "@react-spectrum/tabs";
 import React from "react";
-import { useState, useMemo} from "react";
-import {
-  PrimeLearningObject,
-  PrimeDiscussionPost,
-} from "../../../models/PrimeModels";
-import {GetTranslation } from "../../../utils/translationService";
+import { PrimeLearningObject, PrimeDiscussionPost } from "../../../models/PrimeModels";
+import { GetTranslation } from "../../../utils/translationService";
 import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
-import { Picker} from "@adobe/react-spectrum";
+import { Picker } from "@adobe/react-spectrum";
 import { PrimeDiscussionItem } from "../PrimeDiscussionItem";
 import styles from "./PrimeDiscussionList.module.css";
 
@@ -26,66 +22,62 @@ const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
   discussionList: PrimeDiscussionPost[];
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
-  getDiscussion: (sort: string) => Promise<void | undefined>;
-  updateDiscussionList: (discussionId: any) => void;
+  getAllDiscussion: (sort: string) => Promise<void | undefined>;
 }> = (props: any) => {
-  const {
-    training,
-    discussionList,
-    deleteDiscussion,
-    getDiscussion,
-    updateDiscussionList
-  } = props;
+  const { training, discussionList, deleteDiscussion, getAllDiscussion} =
+    props;
+
+  const sortByNew = GetTranslation("alm.text.discussion.sortBy.new", true);
+  const sortByOld = GetTranslation("alm.text.discussion.sortBy.old", true);
 
   const sortHandler = (event: any) => {
-    {
-      event === "dsc" ? getDiscussion("-dateCreated") : getDiscussion("dateCreated");
-    }
+   
+    event === sortByNew ? getAllDiscussion(true) : getAllDiscussion(false);
   };
 
-  return (
-        
-        <>
-          {discussionList.length === 0 ? (
-            <div className={styles.noDiscussionContainer}>
-              <div 
-            //   className={styles.infoDiscussContainer}
-              >
-                <InfoOutline />
-              </div>
-              <span>{GetTranslation("alm.text.noDiscussion", true)}</span>
-            </div>
-          ) : (
-            <>
-              <div className={styles.discussCommentFilter}>
-                <span className={styles.filterTextContainer}>{GetTranslation("alm.text.dicussion.sortBy", true)}</span>
-                <Picker
-                  onSelectionChange={(event: any) => {
-                    sortHandler(event);
-                  }}
-                  defaultSelectedKey="dsc"
-                  width="96px"
-                  isQuiet
-                >
-                  <Item key="dsc">{GetTranslation("alm.text.discussion.sortBy.new", true)}</Item>
-                  <Item key="asc">{GetTranslation("alm.text.discussion.sortBy.old", true)}</Item>
-                </Picker>
-              </div>
+  
 
-              <div className={styles.discussionList}>
-                {discussionList.map((item: PrimeDiscussionPost, index: number) => (
-                  <PrimeDiscussionItem
-                    key={item.id}
-                    training={training}
-                    discussion={item}
-                    deleteDiscussion={deleteDiscussion}
-                    updateDiscussionList={updateDiscussionList}
-                    />
-                ))}
-              </div>
-            </>
-          )}
+  return (
+    <>
+      {discussionList?.length === 0 ? (
+        <div className={styles.noDiscussionContainer}>
+          <div data-automationid="NoDiscussionPostIcon">
+            <InfoOutline />
+          </div>
+          <span data-automationid="NoDiscussionPostText">{GetTranslation("alm.text.noDiscussion", true)}</span>
+        </div>
+      ) : (
+        <>
+          <div className={styles.discussCommentFilter}>
+            <span data-automationid="DiscussionPostListSortButton" className={styles.filterTextContainer}>
+              {GetTranslation("alm.text.dicussion.sortBy", true)}
+            </span>
+            <Picker
+              onSelectionChange={(event: any) => {
+                sortHandler(event);
+              }}
+              defaultSelectedKey={sortByNew}
+              UNSAFE_className={styles.discussionSort}
+              isQuiet
+            >
+              <Item key={sortByNew}>{sortByNew}</Item>
+              <Item key={sortByOld}>{sortByOld}</Item>
+            </Picker>
+          </div>
+
+          <div className={styles.discussionList}>
+            {discussionList?.map((item: PrimeDiscussionPost) => (
+              <PrimeDiscussionItem
+                key={item.id}
+                training={training}
+                discussion={item}
+                deleteDiscussion={deleteDiscussion}
+              />
+            ))}
+          </div>
         </>
+      )}
+    </>
   );
 };
 

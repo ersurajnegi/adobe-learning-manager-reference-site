@@ -626,13 +626,12 @@ class ALMCustomHooks implements ICustomHooks {
     });
     return JsonApiParse(response);
   }
-  async getAllDiscussions(sortBy: string, params: QueryParams, trainingId: string) {
+  async getAllDiscussions(params: QueryParams, trainingId: string) {
     try {
-      let url = `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`;
+      const url = `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`;
 
-      let response = await RestAdapter.ajax({
+      const response = await RestAdapter.get({
         url: url,
-        method: "GET",
         headers: { "content-type": "application/json" },
         params: params,
       });
@@ -643,9 +642,8 @@ class ALMCustomHooks implements ICustomHooks {
   }
   async loadMoreDiscussion(url: string) {
     try {
-      let response = await RestAdapter.ajax({
+      const response = await RestAdapter.get({
         url: url,
-        method: "GET",
         headers: { "content-type": "application/json" },
       });
       return JsonApiParse(response);
@@ -655,7 +653,7 @@ class ALMCustomHooks implements ICustomHooks {
   }
   async postDiscussion(trainingId: string, body: Object) {
     try {
-      let response = await RestAdapter.ajax({
+      const response = await RestAdapter.post({
         url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts?include=learner`,
         method: "POST",
         body: JSON.stringify(body),
@@ -668,9 +666,9 @@ class ALMCustomHooks implements ICustomHooks {
       console.log(e);
     }
   }
-  async deleteDiscussion(loId: string, discussionPostId: string){
+  async deleteDiscussion(loId: string, discussionPostId: string) {
     try {
-      await RestAdapter.ajax({
+      await RestAdapter.delete({
         url: `${this.primeApiURL}learningObjects/${loId}/discussionPosts/${discussionPostId}`,
         method: "DELETE",
         headers: {

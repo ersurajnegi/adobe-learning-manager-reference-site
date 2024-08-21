@@ -610,7 +610,6 @@ const ALMMasthead = (props: any) => {
   const renderArrowButton = (direction: DIRECTION): JSX.Element => {
     const id = direction === LEFT ? "rotateLeft" : "rotateRight";
     const disabled = direction === LEFT ? leftArrowDisabled : rightArrowDisabled;
-    const tabIndex = disabled ? -1 : 0;
     const onClick = () => swipe(direction === LEFT ? RIGHT : LEFT);
     const ariaLabelId = direction === LEFT ? "alm.text.previousSlide" : "alm.text.nextSlide";
     const icon = direction === LEFT ? <ChevronLeft /> : <ChevronRight />;
@@ -619,12 +618,12 @@ const ALMMasthead = (props: any) => {
       <button
         id={id}
         disabled={disabled}
-        tabIndex={tabIndex}
         className={disabled ? styles.primeMastheadNavIconDisabled : styles.primeMastheadIcon}
         aria-label={formatMessage({
           id: ariaLabelId,
         })}
         onClick={onClick}
+        data-automationid={id}
       >
         {icon}
       </button>

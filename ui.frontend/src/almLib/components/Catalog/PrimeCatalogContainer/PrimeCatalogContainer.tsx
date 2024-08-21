@@ -267,7 +267,7 @@ const PrimeCatalogContainer = (props: any) => {
           </span>
         )}
 
-        {socialLearningResultsCount === 0 && (
+        {socialLearningResultsCount > 0 && (
           <>
             <span className={styles.andText}>{GetTranslation("alm.and.text")}</span>
             <span className={styles.searchLink}>

@@ -49,12 +49,10 @@ export default class ALMErrorBoundary extends React.Component<
       const { id: accountId } = userResponse?.user?.account || {};
       const { id: userId } = userResponse?.user || {};
 
-      if (accountId && userId) {
-        await RestAdapter.ajax({
-          url: `${primeApiURL}/loguierror?accountId=${accountId}&userId=${userId}&url=${window.location.href}`,
-          method: "GET",
-        });
-      }
+      await RestAdapter.ajax({
+        url: `${primeApiURL}/loguierror?accountId=${accountId}&userId=${userId}&url=${window.location.href}`,
+        method: "GET",
+      });
     } catch (error) {
       console.error("Error logging UI error:", error);
     } finally {

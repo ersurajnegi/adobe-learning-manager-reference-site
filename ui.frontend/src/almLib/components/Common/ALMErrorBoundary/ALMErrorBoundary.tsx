@@ -45,12 +45,21 @@ export default class ALMErrorBoundary extends React.Component<
   retryHandler = async () => {
     try {
       const userResponse = await getALMUser();
-      await RestAdapter.ajax({
-        url: `${getALMConfig().primeApiURL}/loguierror?accountId=${userResponse?.user?.account?.id}&userId=${userResponse?.user?.id}&url=${window.location.href}`,
-        method: "GET",
-      });
-    } catch (error) {}
-    SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
+      const { primeApiURL } = getALMConfig();
+      const { id: accountId } = userResponse?.user?.account || {};
+      const { id: userId } = userResponse?.user || {};
+
+      if (accountId && userId) {
+        await RestAdapter.ajax({
+          url: `${primeApiURL}/loguierror?accountId=${accountId}&userId=${userId}&url=${window.location.href}`,
+          method: "GET",
+        });
+      }
+    } catch (error) {
+      console.error("Error logging UI error:", error);
+    } finally {
+      SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
+    }
   };
 
   render() {
@@ -60,7 +69,11 @@ export default class ALMErrorBoundary extends React.Component<
         <Provider theme={lightTheme} colorScheme={"light"}>
           <div className={styles.errorMessageContainer}>
             <h2 className={styles.errorMessage}>{GetTranslation("alm.error.message")}</h2>
-            <Button variant="primary" onPress={this.retryHandler}>
+            <Button
+              variant="primary"
+              onPress={this.retryHandler}
+              data-automationid="error-reload-button"
+            >
               {GetTranslation("alm.retry")}
             </Button>
           </div>

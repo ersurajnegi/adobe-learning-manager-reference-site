@@ -111,9 +111,13 @@ const PrimeCatalogContainer = (props: any) => {
 
   const [pageHeader, setPageHeader] = useState(defaultCatalogHeading);
 
-  const socialLearningResultsCount = metaData?.informalCount;
-  const formalResultsCount = metaData?.formalCount;
-  const contentMarketPlaceResultsCount = metaData?.contentMarketPlaceCount;
+  const {
+    informalCount: socialLearningResultsCount,
+    formalCount: formalResultsCount,
+    contentMarketPlaceCount: contentMarketPlaceResultsCount,
+    correctedQuery,
+  } = metaData || {};
+  const searchQuery = correctedQuery || query || "";
 
   useEffect(() => {
     let pageHeaderTitle = "";
@@ -263,7 +267,7 @@ const PrimeCatalogContainer = (props: any) => {
           </span>
         )}
 
-        {socialLearningResultsCount === 0 && (
+        {socialLearningResultsCount > 0 && (
           <>
             <span className={styles.andText}>{GetTranslation("alm.and.text")}</span>
             <span className={styles.searchLink}>
@@ -281,7 +285,7 @@ const PrimeCatalogContainer = (props: any) => {
             </span>
           </>
         )}
-        {!almConfig.hideSearchClearButton && (
+        {formalResultsCount !== undefined && !almConfig.hideSearchClearButton && (
           <button
             className={styles.clearSearch}
             onClick={resetSearch}
@@ -293,7 +297,7 @@ const PrimeCatalogContainer = (props: any) => {
         )}
       </div>
       <div>
-        {autoCorrectMode && formalResultsCount && (
+        {correctedQuery && (
           <span className={styles.searchLink}>
             {GetTranslation("alm.search.instead.for.text")}"
             <a href="javascript:void(0)" onClick={() => handleSearch(query, false)}>
@@ -316,7 +320,7 @@ const PrimeCatalogContainer = (props: any) => {
   const description = isQueryPresent ? null : props.description ?? defaultCatalogDescription;
   const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
   const headerCssForSearch = isQueryPresent ? styles.searchHeader : "";
-  const searchQuery = metaData?.correctedQuery || query || "";
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>

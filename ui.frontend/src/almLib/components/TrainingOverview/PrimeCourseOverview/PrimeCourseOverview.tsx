@@ -78,7 +78,7 @@ const PrimeCourseOverview: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining?: boolean;
-  discussionDataAndQueries: Object;
+  discussionUtils: Object;
 }> = (props: any) => {
   const {
     training,
@@ -110,7 +110,7 @@ const PrimeCourseOverview: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
-    discussionDataAndQueries
+    discussionUtils
   } = props;
 
   const { locale } = useIntl();
@@ -197,16 +197,8 @@ const PrimeCourseOverview: React.FC<{
   const [isDiscussionLoading, setIsDiscussionLoading] = useState(false);
 
   const postDiscussionHandler = async () => {
-    const body = {
-      data: {
-        type: "discussionPost",
-        attributes: {
-          comment: commentText,
-        },
-      },
-    };
     try {
-      const data = await discussionDataAndQueries.postDiscussion(training.id, body);
+      const data = await discussionUtils.postDiscussion(training.id, commentText);
     } catch (error) {
       console.log(error);
     }
@@ -276,7 +268,7 @@ const PrimeCourseOverview: React.FC<{
   const getDiscussionList = async () => {
     setIsDiscussionLoading(true);
     try {
-      const discussionPostList = await discussionDataAndQueries.getAllDiscussion(true);
+      const discussionPostList = await discussionUtils.getAllDiscussion(true);
       // setDiscussion(discussionPostList);
     } catch (error) {
       console.log(error);
@@ -543,13 +535,13 @@ const PrimeCourseOverview: React.FC<{
               }
               <PrimeDiscussionList
                 training={training}
-                discussionList={discussionDataAndQueries.discussions}
-                deleteDiscussion={discussionDataAndQueries.deleteDiscussion}
-                getAllDiscussion={discussionDataAndQueries.getAllDiscussion}
+                discussionList={discussionUtils.discussions}
+                deleteDiscussion={discussionUtils.deleteDiscussion}
+                getAllDiscussion={discussionUtils.getAllDiscussion}
               />
-              {discussionDataAndQueries.showMoreDiscussionLink && (
+              {discussionUtils.showMoreDiscussionLink && (
                 <div className={styles.moreList}>
-                  <button data-automationid="ShowMoreDiscussionButton" className={styles.moreListButton} onClick={discussionDataAndQueries.loadMoreDiscussion}>
+                  <button data-automationid="ShowMoreDiscussionButton" className={styles.moreListButton} onClick={discussionUtils.loadMoreDiscussion}>
                     {GetTranslation("lo.strip.showMore", true)}
                   </button>
                 </div>

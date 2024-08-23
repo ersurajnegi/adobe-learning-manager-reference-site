@@ -174,7 +174,7 @@ export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: 
   return `${formattedDate} ${formattedTime}`;
 }
 
-export function modifyTimeForDiscussionPost(dateToModify: string, locale: string) {
+export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {
   if (isNaN(Date.parse(dateToModify))) {
     return "";
   }

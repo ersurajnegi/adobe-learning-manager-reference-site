@@ -72,7 +72,7 @@ const PrimeLPItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
-  discussionDataAndQueries: Object;
+  discussionUtils: Object;
 }> = props => {
   const {
     training,
@@ -106,7 +106,7 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
-    discussionDataAndQueries
+    discussionUtils
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -245,7 +245,7 @@ const PrimeLPItemContainer: React.FC<{
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
-                  discussionDataAndQueries={discussionDataAndQueries}
+                  discussionUtils={discussionUtils}
                 />
               </div>
             );

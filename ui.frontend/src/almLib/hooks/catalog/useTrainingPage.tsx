@@ -466,7 +466,15 @@ export const useTrainingPage = (
   };
 
   const postDiscussion = useCallback(
-    async (loId: string, body: Object) => {
+    async (loId: string, commentText: string) => {
+      const body = {
+        data: {
+          type: "discussionPost",
+          attributes: {
+            comment: commentText,
+          },
+        },
+      };
       try {
         const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
         return parsedResponse?.discussionPostList;
@@ -775,12 +783,8 @@ export const useTrainingPage = (
   const deleteDiscussion = useCallback(
     async (loId: string, discussionPostId: string) => {
       try {
-        console.log(discussions)
         const response = await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
         setDiscussions(discussions.filter(discussion => discussion.id !== discussionPostId));
-        console.log(response);
-        console.log(discussions);
-        // getAllDiscussion(true);
       } catch (e) {
         console.log(e);
       }
@@ -881,8 +885,9 @@ export const useTrainingPage = (
   const getAllDiscussion = useCallback(
     async (isAscending = false) => {
       try {
+        const sortOption = isAscending ? "-dateCreated" : "dateCreated";
         const params = {
-          sort: isAscending ? "-dateCreated" : "dateCreated",
+          sort: sortOption,
           "page[offset]": 0,
           "page[limit]": 10,
           include: "learner",
@@ -1067,7 +1072,7 @@ export const useTrainingPage = (
     }
   }, [trainingId]);
 
-  const discussionDataAndQueries = {
+  const discussionUtils = {
     discussions,
     getAllDiscussion,
     postDiscussion,
@@ -1136,7 +1141,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
-    discussionDataAndQueries
+    discussionUtils
   };
   //date create, published, duration
 };

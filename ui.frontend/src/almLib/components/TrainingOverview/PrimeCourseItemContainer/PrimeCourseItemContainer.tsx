@@ -95,7 +95,7 @@ const PrimeCourseItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
-  discussionDataAndQueries: Object;
+  discussionUtils: Object;
 }> = props => {
   const {
     training,
@@ -131,7 +131,7 @@ const PrimeCourseItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
-    discussionDataAndQueries,
+    discussionUtils,
   } = props;
   const { locale, formatMessage } = useIntl();
   const user = useUserContext() || {};
@@ -627,7 +627,7 @@ const PrimeCourseItemContainer: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
-              discussionDataAndQueries={discussionDataAndQueries}
+              discussionUtils={discussionUtils}
             />
           ) : null}
         </li>

@@ -19,7 +19,7 @@ import { ENGLISH_LOCALE} from "../../../utils/constants";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
-import { modifyTimeForDiscussionPost } from "../../../utils/dateTime";
+import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
 
 const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
@@ -79,7 +79,7 @@ const PrimeDiscussionList: React.FC<{
                       <span data-automationid="DiscussionPostComment">{discussion.comment}</span>
                     </div>
                     <div className={styles.discussionsCommentTime}>
-                      <span data-automationid="DiscussionPostDateCreated">{modifyTimeForDiscussionPost(discussion.dateCreated, contentLocale)}</span>
+                      <span data-automationid="DiscussionPostDateCreated">{modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}</span>
                     </div>
                   </div>
         </>

@@ -142,8 +142,9 @@ const PrimeCourseOverview: React.FC<{
   let [commentText, setCommentText] = useState("");
   let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
-  const remainingChar = 1000 - commentText.length;
-  const minChar = 10;
+  const MAX_CHAR_LENGTH =1000;
+  const remainingChar = MAX_CHAR_LENGTH - commentText.length;
+  const MIN_CHAR = 10;
 
   useEffect(() => {
     if (preWorkResources?.length) {
@@ -269,7 +270,6 @@ const PrimeCourseOverview: React.FC<{
     setIsDiscussionLoading(true);
     try {
       const discussionPostList = await discussionUtils.getAllDiscussion(true);
-      // setDiscussion(discussionPostList);
     } catch (error) {
       console.log(error);
     } finally {
@@ -516,7 +516,7 @@ const PrimeCourseOverview: React.FC<{
                     <span data-automationid="DiscussionPostMinimumLength" className={styles.minTextField}>
                       {GetTranslationsReplaced(
                         "alm.text.discussion.minLength",
-                        { x: minChar },
+                        { x: MIN_CHAR },
                         true
                       )}
                     </span>
@@ -524,7 +524,7 @@ const PrimeCourseOverview: React.FC<{
                         <button
                           data-automationid="DiscussionPostingButton"
                           onClick={postDiscussionHandler}
-                          disabled={commentText.length < minChar}
+                          disabled={commentText.length < MIN_CHAR}
                           className={styles.postButton}
                         >
                           {GetTranslation("alm.text.discussion.post", true)}

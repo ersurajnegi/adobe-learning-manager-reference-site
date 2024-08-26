@@ -99,6 +99,8 @@ class ALMCustomHooks implements ICustomHooks {
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
       parsedResponse.meta = {
+        formalCount: 0,
+        informalCount: 0,
         ...parsedResponse.meta,
         contentMarketPlaceCount: parsedMarketPlaceCount.count,
       };

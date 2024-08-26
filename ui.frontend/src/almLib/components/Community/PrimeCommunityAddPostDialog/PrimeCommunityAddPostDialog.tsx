@@ -32,6 +32,8 @@ import {
 import { cancelUploadFile, uploadFile } from "../../../utils/uploadUtils";
 import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
 import styles from "./PrimeCommunityAddPostDialog.module.css";
+import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCommunityAddPostDialog = (props: any) => {
   const ref = useRef<any>();
@@ -112,20 +114,28 @@ const PrimeCommunityAddPostDialog = (props: any) => {
     }
   };
 
-  const savePostHandler = (close: any) => {
+  const savePostHandler = async (close: any) => {
     if (ref.current.value === "") {
       return;
     }
     if (typeof props.saveHandler === "function") {
-      props.saveHandler(
-        close,
-        ref.current.value,
-        postingType,
-        resource,
-        isResourceModified,
-        pollOptions
-      );
-      onExitActions();
+      try {
+        await props.saveHandler(
+          close,
+          ref.current.value,
+          postingType,
+          resource,
+          isResourceModified,
+          pollOptions
+        );
+        onExitActions();
+        props.close && props.close();
+        PrimeDispatchEvent(document, PrimeEvent.ALM_SHOW_POST_CONFIRMATION, false);
+      } catch (error: any) {
+        if (error.message === "BAD_WORD_FOUND") {
+          console.log("Bad word found");
+        }
+      }
     }
   };
 

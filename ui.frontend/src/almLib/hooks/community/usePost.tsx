@@ -28,36 +28,42 @@ export const usePost = () => {
       isResourceModified: any,
       pollOptions: any
     ) => {
-      // try {
-      const baseApiUrl = getALMConfig().primeApiURL;
-      const updatedInput = addHttpsToHref(input);
-      const postBody: any = {
-        data: {
-          type: POST,
-          attributes: {
-            postingType: postingType,
-            resource: resource,
-            state: "ACTIVE",
-            text: updatedInput,
+      try {
+        const baseApiUrl = getALMConfig().primeApiURL;
+        const updatedInput = addHttpsToHref(input);
+        const postBody: any = {
+          data: {
+            type: POST,
+            attributes: {
+              postingType: postingType,
+              resource: resource,
+              state: "ACTIVE",
+              text: updatedInput,
+            },
           },
-        },
-      };
+        };
 
-      if (isResourceModified) {
-        postBody.data.attributes.resource = resource;
+        if (isResourceModified) {
+          postBody.data.attributes.resource = resource;
+        }
+
+        if (postingType === POLL) {
+          postBody.data.attributes.otherData = JSON.stringify(getPollPostObject(pollOptions));
+        }
+
+        const headers = { "content-type": "application/json" };
+        await RestAdapter.ajax({
+          url: `${baseApiUrl}/boards/${boardId}/posts`,
+          method: "POST",
+          body: JSON.stringify(postBody),
+          headers: headers,
+        });
+      } catch (exception: any) {
+        const responseObject = JSON.parse(exception.responseText);
+        if (responseObject.title === "BAD_WORD_FOUND") {
+          throw new Error("BAD_WORD_FOUND");
+        }
       }
-
-      if (postingType === POLL) {
-        postBody.data.attributes.otherData = JSON.stringify(getPollPostObject(pollOptions));
-      }
-
-      const headers = { "content-type": "application/json" };
-      await RestAdapter.ajax({
-        url: `${baseApiUrl}/boards/${boardId}/posts`,
-        method: "POST",
-        body: JSON.stringify(postBody),
-        headers: headers,
-      });
     },
     []
   );

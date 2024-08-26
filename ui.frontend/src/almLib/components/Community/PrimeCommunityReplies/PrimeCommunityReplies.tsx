@@ -30,20 +30,7 @@ const PrimeCommunityReplies = (props: any) => {
   };
 
   const updateReply = async (replyId: any, value: any) => {
-    try {
-      await patchReply(replyId, value);
-    } catch (exception: any) {
-      console.log("error while updating reply");
-      const responseObject = JSON.parse(exception.responseText);
-      if (responseObject.title === "BAD_WORD_FOUND") {
-        const {
-          title,
-          body: message,
-          actionlabel,
-        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-        almConfirmationAlert(title, message, actionlabel, EMPTY);
-      }
-    }
+    await patchReply(replyId, value);
   };
 
   return (

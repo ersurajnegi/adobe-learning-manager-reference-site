@@ -17,6 +17,8 @@ import ReactQuill from "react-quill";
 import { PrimeCommunityLinkPreview } from "../PrimeCommunityLinkPreview";
 import styles from "./PrimeCommunityObjectInput.module.css";
 import "react-quill/dist/quill.snow.css";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 // import { PrimeCommunityLoLinkPreview } from "../PrimeCommunityLoLinkPreview";
 
 const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
@@ -29,6 +31,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   const firstRun = useRef(true);
   const [userInputText, setUserInputText] = useState(props.defaultValue ? props.defaultValue : "");
   const [characterCount, setCharacterCount] = useState(0);
+  const [almConfirmationAlert] = useConfirmationAlert();
 
   const exitActions = () => {
     setUserInputText(emptyString);
@@ -37,13 +40,24 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     // setShowLoLinkPreview(false);
   };
 
-  const primaryActionHandler = () => {
+  const primaryActionHandler = async () => {
     if (characterCount <= 0) {
       return;
     }
     if (typeof props.primaryActionHandler === "function") {
-      props.primaryActionHandler(userInputText);
-      exitActions();
+      try {
+        await props.primaryActionHandler(userInputText);
+        exitActions();
+      } catch (error: any) {
+        if (error.message === "BAD_WORD_FOUND") {
+          const {
+            title,
+            body: message,
+            actionlabel,
+          } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+          almConfirmationAlert(title, message, actionlabel, "");
+        }
+      }
     }
   };
 

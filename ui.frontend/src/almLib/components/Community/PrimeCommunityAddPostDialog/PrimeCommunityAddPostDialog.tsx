@@ -34,6 +34,8 @@ import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
 import styles from "./PrimeCommunityAddPostDialog.module.css";
 import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
 import { PrimeEvent } from "../../../utils/widgets/common";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
+import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 
 const PrimeCommunityAddPostDialog = (props: any) => {
   const ref = useRef<any>();
@@ -42,6 +44,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   const defaultPostingType = "DEFAULT";
   const supportedFileTypes = "image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx";
   const inputField = "uploadFile";
+  const [almConfirmationAlert] = useConfirmationAlert();
   const [postingType, setPostingType] = useState(defaultPostingType);
   const [questionTypeSelected, setQuestionTypeSelected] = useState(false);
   const [pollTypeSelected, setPollTypeSelected] = useState(false);
@@ -133,7 +136,12 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         PrimeDispatchEvent(document, PrimeEvent.ALM_SHOW_POST_CONFIRMATION, false);
       } catch (error: any) {
         if (error.message === "BAD_WORD_FOUND") {
-          console.log("Bad word found");
+          const {
+            title,
+            body: message,
+            actionlabel,
+          } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+          almConfirmationAlert(title, message, actionlabel, "");
         }
       }
     }

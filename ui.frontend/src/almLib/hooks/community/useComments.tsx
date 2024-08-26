@@ -55,31 +55,38 @@ export const useComments = () => {
 
   const patchComment = useCallback(
     async (commentId: any, input: any) => {
-      const baseApiUrl = getALMConfig().primeApiURL;
-      const updatedInput = addHttpsToHref(input);
-      const body = {
-        data: {
-          type: COMMENT,
-          id: commentId,
-          attributes: {
-            state: "ACTIVE",
-            text: updatedInput,
+      try {
+        const baseApiUrl = getALMConfig().primeApiURL;
+        const updatedInput = addHttpsToHref(input);
+        const body = {
+          data: {
+            type: COMMENT,
+            id: commentId,
+            attributes: {
+              state: "ACTIVE",
+              text: updatedInput,
+            },
           },
-        },
-      };
-      const headers = { "content-type": "application/json" };
-      const result = await RestAdapter.ajax({
-        url: `${baseApiUrl}/comments/${commentId}`,
-        method: "PATCH",
-        body: JSON.stringify(body),
-        headers: headers,
-      });
+        };
+        const headers = { "content-type": "application/json" };
+        const result = await RestAdapter.ajax({
+          url: `${baseApiUrl}/comments/${commentId}`,
+          method: "PATCH",
+          body: JSON.stringify(body),
+          headers: headers,
+        });
 
-      const parsedResponse = JsonApiParse(result);
-      const data = {
-        item: parsedResponse.comment,
-      };
-      dispatch(updateComment(data));
+        const parsedResponse = JsonApiParse(result);
+        const data = {
+          item: parsedResponse.comment,
+        };
+        dispatch(updateComment(data));
+      } catch (error: any) {
+        const res = JSON.parse(error.responseText).title;
+        if (res === "BAD_WORD_FOUND") {
+          throw new Error("BAD_WORD_FOUND");
+        }
+      }
     },
     [dispatch]
   );

@@ -14,7 +14,6 @@ import { usePost } from "../../../hooks/community";
 import { PrimeCommunityAddPostButton } from "../PrimeCommunityAddPostButton";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import styles from "./PrimeCommunityAddPost.module.css";
-import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 import { useEffect } from "react";
 import { PrimeEvent } from "../../../utils/widgets/common";
 
@@ -38,24 +37,7 @@ const PrimeCommunityAddPost = (props: any) => {
     isResourceModified: any,
     pollOptions: any
   ) => {
-    // try {
     return await addPost(boardId, input, postingType, resource, isResourceModified, pollOptions);
-    // below setTimeout is needed to fix spetrum dialog breaking scroll issue
-    // setTimeout(() => {
-    //   showConfirmationDialog();
-    // }, 1000);
-    // } catch (exception: any) {
-    //   console.log("Error in creating Post");
-    //   const responseObject = JSON.parse(exception.responseText);
-    //   if (responseObject.title === "BAD_WORD_FOUND") {
-    //     const {
-    //       title,
-    //       body: message,
-    //       actionlabel,
-    //     } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-    //     almConfirmationAlert(title, message, actionlabel, EMPTY);
-    //   }
-    // }
   };
 
   const showConfirmationDialog = () => {

@@ -121,28 +121,15 @@ const PrimeCommunityComment = (props: any) => {
   };
 
   const saveReplyHandler = async (value: any) => {
-    try {
-      await addReply(comment.id, value);
-      setReplyCount(replyCount + 1);
-      fetchReplies(comment.id);
-      showReplySection();
-    } catch (exception: any) {
-      console.log("not updating reply count");
-      const responseObject = JSON.parse(exception.responseText);
-      if (responseObject.title === "BAD_WORD_FOUND") {
-        const {
-          title,
-          body: message,
-          actionlabel,
-        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-        almConfirmationAlert(title, message, actionlabel, EMPTY);
-      }
-    }
+    await addReply(comment.id, value);
+    setReplyCount(replyCount + 1);
+    fetchReplies(comment.id);
+    showReplySection();
   };
 
-  const updateComment = (value: any) => {
+  const updateComment = async (value: any) => {
     if (typeof props.updateComment === "function") {
-      props.updateComment(comment.id, value);
+      await props.updateComment(comment.id, value);
       setCommentText(value);
       setShowEditCommentView(false);
     }

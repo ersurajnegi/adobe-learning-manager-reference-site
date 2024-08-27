@@ -730,6 +730,7 @@ const PrimeInstancePage = () => {
                             instanceId={item.id}
                             hasCrVcModule={hasCrVcModule}
                             waitlistPosition={waitlistPosition}
+                            instanceLanguage={languageDropdownObject[item.locale]}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -751,6 +752,7 @@ const PrimeInstancePage = () => {
                             extensionClickHandler={extensionClickHandler}
                             extension={loInstanceExtension}
                             instanceId={item.id}
+                            instanceLanguage={languageDropdownObject[item.locale]}
                           />
                         )}
                       </li>

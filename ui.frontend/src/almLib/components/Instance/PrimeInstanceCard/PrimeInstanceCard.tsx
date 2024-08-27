@@ -48,6 +48,7 @@ const PrimeInstanceCard = (props: any) => {
     price,
     hasCrVcModule,
     waitlistPosition,
+    instanceLanguage,
   } = props;
 
   const { formatMessage } = useIntl();
@@ -154,6 +155,7 @@ const PrimeInstanceCard = (props: any) => {
                 <span>{trainingTypeLabel} </span>
                 <span> &middot; </span>
                 <span>{fomatLabel}</span>
+                {instanceLanguage && <span> &middot; {instanceLanguage}</span>}
               </div>
             </div>
             <div

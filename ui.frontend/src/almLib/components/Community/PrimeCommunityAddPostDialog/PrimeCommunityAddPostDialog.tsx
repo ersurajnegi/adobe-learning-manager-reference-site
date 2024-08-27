@@ -22,7 +22,7 @@ import Close from "@spectrum-icons/workflow/Close";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import store from "../../../../store/APIStore";
-import { POLL, QUESTION, UPDATE } from "../../../utils/constants";
+import { BAD_WORD_FOUND, POLL, QUESTION, UPDATE } from "../../../utils/constants";
 import {
   SOCIAL_CANCEL_SVG,
   SOCIAL_QUESTION_SVG,
@@ -135,12 +135,12 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         props.close && props.close();
         PrimeDispatchEvent(document, PrimeEvent.ALM_SHOW_POST_CONFIRMATION, false);
       } catch (error: any) {
-        if (error.message === "BAD_WORD_FOUND") {
+        if (error.message === BAD_WORD_FOUND) {
           const {
             title,
             body: message,
             actionlabel,
-          } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
+          } = getAlmConfirmationBadwordParams(BAD_WORD_FOUND);
           almConfirmationAlert(title, message, actionlabel, "");
         }
       }

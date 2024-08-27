@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useCallback } from "react";
-import { COMMENT, POLL, POST } from "../../utils/constants";
+import { BAD_WORD_FOUND, COMMENT, POLL, POST } from "../../utils/constants";
 import { addHttpsToHref, getALMConfig } from "../../utils/global";
 import { RestAdapter } from "../../utils/restAdapter";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
@@ -60,8 +60,8 @@ export const usePost = () => {
         });
       } catch (exception: any) {
         const responseObject = JSON.parse(exception.responseText);
-        if (responseObject.title === "BAD_WORD_FOUND") {
-          throw new Error("BAD_WORD_FOUND");
+        if (responseObject.title === BAD_WORD_FOUND) {
+          throw new Error(BAD_WORD_FOUND);
         }
       }
     },
@@ -129,8 +129,8 @@ export const usePost = () => {
         dispatch(updatePost(data));
       } catch (error: any) {
         const res = JSON.parse(error.responseText).title;
-        if (res === "BAD_WORD_FOUND") {
-          throw new Error("BAD_WORD_FOUND");
+        if (res === BAD_WORD_FOUND) {
+          throw new Error(BAD_WORD_FOUND);
         }
       }
     },
@@ -159,8 +159,8 @@ export const usePost = () => {
       });
     } catch (error: any) {
       const res = JSON.parse(error.responseText).title;
-      if (res === "BAD_WORD_FOUND") {
-        throw new Error("BAD_WORD_FOUND");
+      if (res === BAD_WORD_FOUND) {
+        throw new Error(BAD_WORD_FOUND);
       }
     }
   }, []);

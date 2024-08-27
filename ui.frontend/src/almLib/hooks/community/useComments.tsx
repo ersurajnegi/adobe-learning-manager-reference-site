@@ -15,7 +15,7 @@ import APIServiceInstance from "../../common/APIService";
 import { PrimeComment } from "../../models/PrimeModels";
 import { loadComments, paginateComments, updateComment } from "../../store/actions/social/action";
 import { State } from "../../store/state";
-import { COMMENT } from "../../utils/constants";
+import { BAD_WORD_FOUND, COMMENT } from "../../utils/constants";
 import { addHttpsToHref, getALMConfig } from "../../utils/global";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
@@ -83,8 +83,8 @@ export const useComments = () => {
         dispatch(updateComment(data));
       } catch (error: any) {
         const res = JSON.parse(error.responseText).title;
-        if (res === "BAD_WORD_FOUND") {
-          throw new Error("BAD_WORD_FOUND");
+        if (res === BAD_WORD_FOUND) {
+          throw new Error(BAD_WORD_FOUND);
         }
       }
     },

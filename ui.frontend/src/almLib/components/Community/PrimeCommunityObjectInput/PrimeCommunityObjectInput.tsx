@@ -19,6 +19,7 @@ import styles from "./PrimeCommunityObjectInput.module.css";
 import "react-quill/dist/quill.snow.css";
 import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+import { BAD_WORD_FOUND } from "../../../utils/constants";
 // import { PrimeCommunityLoLinkPreview } from "../PrimeCommunityLoLinkPreview";
 
 const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
@@ -49,7 +50,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
         await props.primaryActionHandler(userInputText);
         exitActions();
       } catch (error: any) {
-        if (error.message === "BAD_WORD_FOUND") {
+        if (error.message === BAD_WORD_FOUND) {
           const {
             title,
             body: message,

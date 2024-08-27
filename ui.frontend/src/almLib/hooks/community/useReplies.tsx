@@ -15,7 +15,7 @@ import APIServiceInstance from "../../common/APIService";
 import { PrimeReply } from "../../models/PrimeModels";
 import { loadReplies, paginateReplies, updateReply } from "../../store/actions/social/action";
 import { State } from "../../store/state";
-import { REPLY } from "../../utils/constants";
+import { BAD_WORD_FOUND, REPLY } from "../../utils/constants";
 import { addHttpsToHref, getALMConfig } from "../../utils/global";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "../../utils/restAdapter";
@@ -85,8 +85,8 @@ export const useReplies = (commentId: any) => {
         dispatch(updateReply(data));
       } catch (error: any) {
         const res = JSON.parse(error.responseText).title;
-        if (res === "BAD_WORD_FOUND") {
-          throw new Error("BAD_WORD_FOUND");
+        if (res === BAD_WORD_FOUND) {
+          throw new Error(BAD_WORD_FOUND);
         }
       }
     },
@@ -115,8 +115,8 @@ export const useReplies = (commentId: any) => {
       });
     } catch (error: any) {
       const res = JSON.parse(error.responseText).title;
-      if (res === "BAD_WORD_FOUND") {
-        throw new Error("BAD_WORD_FOUND");
+      if (res === BAD_WORD_FOUND) {
+        throw new Error(BAD_WORD_FOUND);
       }
     }
   }, []);

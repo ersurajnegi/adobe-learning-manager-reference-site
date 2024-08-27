@@ -142,7 +142,7 @@ const PrimeCourseOverview: React.FC<{
   let [commentText, setCommentText] = useState("");
   let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
-  const MAX_CHAR_LENGTH =1000;
+  const MAX_CHAR_LENGTH = 1000;
   const remainingChar = MAX_CHAR_LENGTH - commentText.length;
   const MIN_CHAR = 10;
 
@@ -504,7 +504,10 @@ const PrimeCourseOverview: React.FC<{
                     />
                   </div>
                   <div className={styles.metaCommentContainer}>
-                    <span data-automationid="DiscussionPostCharacterLeft" className={styles.charLeft}>
+                    <span
+                      data-automationid="DiscussionPostCharacterLeft"
+                      className={styles.charLeft}
+                    >
                       {GetTranslationsReplaced(
                         "alm.text.discussion.remainingChars",
                         {
@@ -513,7 +516,10 @@ const PrimeCourseOverview: React.FC<{
                         true
                       )}
                     </span>
-                    <span data-automationid="DiscussionPostMinimumLength" className={styles.minTextField}>
+                    <span
+                      data-automationid="DiscussionPostMinimumLength"
+                      className={styles.minTextField}
+                    >
                       {GetTranslationsReplaced(
                         "alm.text.discussion.minLength",
                         { x: MIN_CHAR },
@@ -521,14 +527,14 @@ const PrimeCourseOverview: React.FC<{
                       )}
                     </span>
                     <span className={styles.postButtonContainer}>
-                        <button
-                          data-automationid="DiscussionPostingButton"
-                          onClick={postDiscussionHandler}
-                          disabled={commentText.length < MIN_CHAR}
-                          className={styles.postButton}
-                        >
-                          {GetTranslation("alm.text.discussion.post", true)}
-                        </button>
+                      <button
+                        data-automationid="DiscussionPostingButton"
+                        onClick={postDiscussionHandler}
+                        disabled={commentText.length < MIN_CHAR}
+                        className={styles.postButton}
+                      >
+                        {GetTranslation("alm.text.discussion.post", true)}
+                      </button>
                     </span>
                   </div>
                 </div>
@@ -541,7 +547,11 @@ const PrimeCourseOverview: React.FC<{
               />
               {discussionUtils.showMoreDiscussionLink && (
                 <div className={styles.moreList}>
-                  <button data-automationid="ShowMoreDiscussionButton" className={styles.moreListButton} onClick={discussionUtils.loadMoreDiscussion}>
+                  <button
+                    data-automationid="ShowMoreDiscussionButton"
+                    className={styles.moreListButton}
+                    onClick={discussionUtils.loadMoreDiscussion}
+                  >
                     {GetTranslation("lo.strip.showMore", true)}
                   </button>
                 </div>

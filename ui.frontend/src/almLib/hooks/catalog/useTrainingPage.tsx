@@ -893,13 +893,10 @@ export const useTrainingPage = (
           include: "learner",
         } as QueryParams;
 
-        const parsedResponse = await APIServiceInstance.getAllDiscussions(
-          params,
-          trainingId
-        );
-        if(parsedResponse?.discussionPostList){
+        const parsedResponse = await APIServiceInstance.getAllDiscussions(params, trainingId);
+        if (parsedResponse?.discussionPostList) {
           setDiscussions(parsedResponse.discussionPostList);
-        }else{
+        } else {
           setDiscussions([]);
         }
         setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
@@ -1141,7 +1138,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
-    discussionUtils
+    discussionUtils,
   };
   //date create, published, duration
 };

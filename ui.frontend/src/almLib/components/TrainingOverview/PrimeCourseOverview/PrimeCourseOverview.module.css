@@ -228,7 +228,7 @@ governing permissions and limitations under the License.
   font-style: italic;
 }
 
-@media (max-width: 830px) {
+@media (max-width: 900px) {
   .metaCommentContainer {
     font-size: var(--prime-font-size-14);
     padding-top: 5px;
@@ -238,7 +238,7 @@ governing permissions and limitations under the License.
   }
 
   .postButton {
-    width: 70px;
+    width: 90px;
     height: 30px;
   }
 

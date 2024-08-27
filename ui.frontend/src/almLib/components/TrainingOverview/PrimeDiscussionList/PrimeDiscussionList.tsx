@@ -24,18 +24,14 @@ const PrimeDiscussionList: React.FC<{
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
   getAllDiscussion: (sort: string) => Promise<void | undefined>;
 }> = (props: any) => {
-  const { training, discussionList, deleteDiscussion, getAllDiscussion} =
-    props;
+  const { training, discussionList, deleteDiscussion, getAllDiscussion } = props;
 
   const sortByNew = GetTranslation("alm.text.discussion.sortBy.new", true);
   const sortByOld = GetTranslation("alm.text.discussion.sortBy.old", true);
 
   const sortHandler = (event: any) => {
-   
     event === sortByNew ? getAllDiscussion(true) : getAllDiscussion(false);
   };
-
-  
 
   return (
     <>
@@ -44,12 +40,17 @@ const PrimeDiscussionList: React.FC<{
           <div data-automationid="NoDiscussionPostIcon">
             <InfoOutline />
           </div>
-          <span data-automationid="NoDiscussionPostText">{GetTranslation("alm.text.noDiscussion", true)}</span>
+          <span data-automationid="NoDiscussionPostText">
+            {GetTranslation("alm.text.noDiscussion", true)}
+          </span>
         </div>
       ) : (
         <>
           <div className={styles.discussCommentFilter}>
-            <span data-automationid="DiscussionPostListSortButton" className={styles.filterTextContainer}>
+            <span
+              data-automationid="DiscussionPostListSortButton"
+              className={styles.filterTextContainer}
+            >
               {GetTranslation("alm.text.dicussion.sortBy", true)}
             </span>
             <Picker

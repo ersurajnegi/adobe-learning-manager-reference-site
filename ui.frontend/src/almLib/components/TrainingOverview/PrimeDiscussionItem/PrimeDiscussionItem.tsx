@@ -10,12 +10,9 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from "react";
-import { useState} from "react";
-import {
-  PrimeDiscussionPost,
-  PrimeLearningObject,
-} from "../../../models/PrimeModels";
-import { ENGLISH_LOCALE} from "../../../utils/constants";
+import { useState } from "react";
+import { PrimeDiscussionPost, PrimeLearningObject } from "../../../models/PrimeModels";
+import { ENGLISH_LOCALE } from "../../../utils/constants";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
@@ -26,19 +23,16 @@ const PrimeDiscussionList: React.FC<{
   discussion: PrimeDiscussionPost;
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
 }> = (props: any) => {
-  const {
-    training,
-    discussion,
-    deleteDiscussion,
-  } = props;
+  const { training, discussion, deleteDiscussion } = props;
 
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const isUserAdmin = user?.roles?.includes("Admin");
 
   const [isDeleting, setisDeleting] = useState(false);
 
   const deleteHandler = async (discussionId: string) => {
-    if (isDeleting){
+    if (isDeleting) {
       return;
     }
     setisDeleting(true);
@@ -52,37 +46,42 @@ const PrimeDiscussionList: React.FC<{
   };
 
   return (
-        
-        <>
-                  <div className={styles.discussCommentContainer}>
-                    <div className={styles.discussCommentHeader}>
-                      <span className={styles.discussProfileImage}>
-                      <img
-                        data-automationid="DiscussionPostAuthorAvatar"
-                        src={discussion.learner.avatarUrl}
-                        alt="profile"
-                      />
-                      </span>
-                      <span data-automationid="DiscussionPostAuthorName" className={styles.discussLearnerName}>{discussion.learner.name}</span>
-                      <span className={styles.deleteDiscussContainer}>
-                        <button
-                          data-automationid="DiscussionPostDeleteButton"
-                          onClick={() => deleteHandler(discussion.id)}
-                          className={styles.removeItem}
-                          disabled={isDeleting}
-                        >
-                          <DeleteOutline></DeleteOutline>
-                        </button>
-                      </span>
-                    </div>
-                    <div className={styles.discussionsCommentBody}>
-                      <span data-automationid="DiscussionPostComment">{discussion.comment}</span>
-                    </div>
-                    <div className={styles.discussionsCommentTime}>
-                      <span data-automationid="DiscussionPostDateCreated">{modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}</span>
-                    </div>
-                  </div>
-        </>
+    <>
+      <div className={styles.discussCommentContainer}>
+        <div className={styles.discussCommentHeader}>
+          <span className={styles.discussProfileImage}>
+            <img
+              data-automationid="DiscussionPostAuthorAvatar"
+              src={discussion.learner.avatarUrl}
+              alt="profile"
+            />
+          </span>
+          <span data-automationid="DiscussionPostAuthorName" className={styles.discussLearnerName}>
+            {discussion.learner.name}
+          </span>
+          <span className={styles.deleteDiscussContainer}>
+            {(discussion.learner.id === user.id || isUserAdmin) && (
+              <button
+                data-automationid="DiscussionPostDeleteButton"
+                onClick={() => deleteHandler(discussion.id)}
+                className={styles.removeItem}
+                disabled={isDeleting}
+              >
+                <DeleteOutline></DeleteOutline>
+              </button>
+            )}
+          </span>
+        </div>
+        <div className={styles.discussionsCommentBody}>
+          <span data-automationid="DiscussionPostComment">{discussion.comment}</span>
+        </div>
+        <div className={styles.discussionsCommentTime}>
+          <span data-automationid="DiscussionPostDateCreated">
+            {modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}
+          </span>
+        </div>
+      </div>
+    </>
   );
 };
 

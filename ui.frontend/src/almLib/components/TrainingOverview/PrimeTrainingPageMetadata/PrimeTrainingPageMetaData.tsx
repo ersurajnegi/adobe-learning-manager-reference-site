@@ -687,16 +687,20 @@ const PrimeTrainingPageMetaData: React.FC<{
   const actionButtonId = `actionButton-${actionText}`;
 
   const filteredSkills: Skill[] = useMemo(() => {
-    let map: any = {};
-    let filteredSkills = skills?.filter(item => {
-      if (!map[item.name]) {
-        map[item.name] = true;
-        return true;
+    const skillMap: Record<string, Skill> = {};
+
+    skills?.forEach(skill => {
+      const key = `${skill.name}-${skill.level}`;
+      if (skillMap[key]) {
+        skillMap[key].credits += skill.credits;
+      } else {
+        skillMap[key] = { ...skill };
       }
-      return false;
     });
-    return filteredSkills;
+
+    return Object.values(skillMap);
   }, [skills]);
+
   const doLoSkillsExist = filteredSkills?.length > 0;
   function getUnenrollmentMessageKey(isSuccess: boolean) {
     let type;

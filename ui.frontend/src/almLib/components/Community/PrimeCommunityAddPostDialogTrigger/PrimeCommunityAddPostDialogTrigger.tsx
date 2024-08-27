@@ -18,6 +18,7 @@ import { useRef, useEffect, useState } from "react";
 const PrimeCommunityAddPostDialogTrigger = (props: any) => {
   const showDialog = useRef(false);
   const [isMobileDialogOpen, setMobileDialogOpen] = useState(false);
+  const { savePostHandler: saveHandler } = props;
 
   useEffect(() => {
     if (props.openDialog && !showDialog.current) {
@@ -46,14 +47,8 @@ const PrimeCommunityAddPostDialogTrigger = (props: any) => {
     if (props.inMobileView) {
       setMobileDialogOpen(prevState => !prevState);
     }
-    if (typeof props.savePostHandler === "function") {
-      return await props.savePostHandler(
-        input,
-        postingType,
-        resource,
-        isResourceModified,
-        pollOptions
-      );
+    if (typeof saveHandler === "function") {
+      return await saveHandler(input, postingType, resource, isResourceModified, pollOptions);
     }
   };
 

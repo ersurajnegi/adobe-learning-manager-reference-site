@@ -14,6 +14,8 @@ import { PrimeCommunityAddPostDialogTrigger } from "../PrimeCommunityAddPostDial
 
 const PrimeCommunityAddPostButton = (props: any) => {
   const { formatMessage } = useIntl();
+  const { savePostHandler } = props;
+
   const saveHandler = async (
     input: any,
     postingType: any,
@@ -21,14 +23,8 @@ const PrimeCommunityAddPostButton = (props: any) => {
     isResourceModified: any,
     pollOptions: any
   ) => {
-    if (typeof props.savePostHandler === "function") {
-      return await props.savePostHandler(
-        input,
-        postingType,
-        resource,
-        isResourceModified,
-        pollOptions
-      );
+    if (typeof savePostHandler === "function") {
+      return await savePostHandler(input, postingType, resource, isResourceModified, pollOptions);
     }
   };
 

@@ -24,6 +24,7 @@ import { BAD_WORD_FOUND } from "../../../utils/constants";
 
 const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
   const { formatMessage } = useIntl();
+  const { primaryActionHandler: primaryAction } = props;
   const objectTextLimit = props.characterLimit ? props.characterLimit : 1000;
   const emptyString = "";
   const [charactersRemaining, setCharactersRemaining] = useState(objectTextLimit);
@@ -45,9 +46,9 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
     if (characterCount <= 0) {
       return;
     }
-    if (typeof props.primaryActionHandler === "function") {
+    if (typeof primaryAction === "function") {
       try {
-        await props.primaryActionHandler(userInputText);
+        await primaryAction(userInputText);
         exitActions();
       } catch (error: any) {
         if (error.message === BAD_WORD_FOUND) {
@@ -210,7 +211,7 @@ const PrimeCommunityObjectInput = React.forwardRef((props: any, ref: any) => {
             defaultMessage: "characters left",
           })}
         </div>
-        {props.primaryActionHandler && (
+        {primaryAction && (
           <button className={styles.primeSaveObjectButton} onClick={primaryActionHandler}>
             <Send UNSAFE_className={styles.postActionSvg} />
           </button>

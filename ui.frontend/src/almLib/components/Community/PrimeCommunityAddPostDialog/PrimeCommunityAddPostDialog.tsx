@@ -40,6 +40,7 @@ import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert
 const PrimeCommunityAddPostDialog = (props: any) => {
   const ref = useRef<any>();
   const { formatMessage } = useIntl();
+  const { saveHandler } = props;
   const state = store.getState(); //TO-DO check why not updating
   const defaultPostingType = "DEFAULT";
   const supportedFileTypes = "image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx";
@@ -121,9 +122,9 @@ const PrimeCommunityAddPostDialog = (props: any) => {
     if (ref.current.value === "") {
       return;
     }
-    if (typeof props.saveHandler === "function") {
+    if (typeof saveHandler === "function") {
       try {
-        await props.saveHandler(
+        await saveHandler(
           close,
           ref.current.value,
           postingType,

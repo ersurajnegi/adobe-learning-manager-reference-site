@@ -27,6 +27,7 @@ const PrimeCommunityComment = (props: any) => {
   const ref = useRef<any>();
   const comment = props.comment;
   const parentPost = props.parentPost;
+  const { updateComment: setComment } = props;
   const { voteComment, deleteCommentVote } = useComment();
   const { addReply, fetchReplies } = useReplies(comment.id);
   const myVoteStatus = comment.myVoteStatus ? comment.myVoteStatus : "";
@@ -128,8 +129,8 @@ const PrimeCommunityComment = (props: any) => {
   };
 
   const updateComment = async (value: any) => {
-    if (typeof props.updateComment === "function") {
-      await props.updateComment(comment.id, value);
+    if (typeof setComment === "function") {
+      await setComment(comment.id, value);
       setCommentText(value);
       setShowEditCommentView(false);
     }

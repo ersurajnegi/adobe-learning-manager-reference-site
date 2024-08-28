@@ -2938,7 +2938,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ""}
-      {!showPreviewButton && (
+      {!showPreviewButton && !isCourseNotEnrollable && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle}>
             {getBookMarkStatus()}

@@ -477,7 +477,6 @@ export const useTrainingPage = (
       };
       try {
         const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
-        return parsedResponse?.discussionPostList;
       } catch (e) {
         console.log(e);
       }

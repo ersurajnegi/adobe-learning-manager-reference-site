@@ -917,9 +917,15 @@ export const useTrainingPage = (
         });
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
-      } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        console.log(e);
+      } catch (error : any) {
+        let errorMessage = GetTranslation("alm.enrollment.error");
+        if(error?.responseText){
+          const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
+          if(!errorInfo.includes("Failed to upload file")){
+            errorMessage = GetTranslation("alm.enrollment.error.fileUpload");
+          }
+        }
+        throw new Error(errorMessage);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

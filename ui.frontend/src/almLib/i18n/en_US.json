@@ -97,10 +97,10 @@
   "alm.community.post.charactersLeft": "characters left",
   "alm.loading.label": "Loading",
   "alm.community.newPost.label": "New Post",
-  "alm.community.postNotPublished.label":"Your post was not published",
+  "alm.community.postNotPublished.label": "Your post was not published",
   "alm.community.postPublished.label": "Post Published",
   "alm.community.postPublished.successMessage": "Your post has been published. It may take some time to appear on the board.",
-  "alm.community.postNotPublished.badWordFound":"Your post was not published because it goes against our Community Guidelines. We understand you didn’t mean to offend, but our guidelines encourage everyone to convey opinions with respect for everyone in the community. <br><br> Please review your post for offensive content, make necessary changes, and try posting again.",
+  "alm.community.postNotPublished.badWordFound": "Your post was not published because it goes against our Community Guidelines. We understand you didn’t mean to offend, but our guidelines encourage everyone to convey opinions with respect for everyone in the community. <br><br> Please review your post for offensive content, make necessary changes, and try posting again.",
   "alm.community.post.showComments": "Show Comments",
   "alm.community.post.hideComments": "Hide Comments",
   "alm.community.ok.label": "Ok",
@@ -983,5 +983,6 @@
   "alm.instance.all": "All",
   "alm.instance.notAssigned": "Not Assigned",
   "alm.text.name": "Name",
-  "alm.text.language": "Language"
+  "alm.text.language": "Language",
+  "alm.enrollment.error.fileUpload": "Invalid file type"
 }

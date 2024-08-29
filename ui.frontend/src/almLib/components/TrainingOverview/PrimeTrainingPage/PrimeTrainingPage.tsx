@@ -236,6 +236,8 @@ const PrimeTrainingPage = (props: any) => {
       ) {
         setDisableCertProofUpload(false);
       }
+    } else {
+      setDisableCertProofUpload(true);
     }
   }, [certProofUploadDate, certProofFileName]);
 
@@ -491,15 +493,19 @@ const PrimeTrainingPage = (props: any) => {
     if (!training.completionDateSameAsApprovalDate) {
       dateCompleted = convertDate();
     }
-
-    const blFileUrl =
-      (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
-      "";
-    if (blFileUrl.length > 0) {
-      setSubmissionUrl(blFileUrl);
+    try {
+      const blFileUrl =
+        (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
+        "";
+      if (blFileUrl.length > 0) {
+        setSubmissionUrl(blFileUrl);
+      }
+    } catch (errorMessage) {
+      almAlert(true, errorMessage as string, AlertType.error);
+      setCertProofFileName("");
+    } finally {
+      setIsUploading(false);
     }
-
-    setIsUploading(false);
   };
 
   const updateFileUpdateProgress = () => {

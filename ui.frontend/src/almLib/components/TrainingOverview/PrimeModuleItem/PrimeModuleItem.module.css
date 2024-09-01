@@ -69,6 +69,20 @@ governing permissions and limitations under the License.
   padding: 10px;
 }
 
+.ltiBanner {
+  background-color: #ffeccf;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.ltiBanner .header {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
 .details {
   overflow: hidden;
   text-overflow: ellipsis;

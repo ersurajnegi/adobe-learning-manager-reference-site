@@ -32,6 +32,8 @@ import banner_ru from "../../../assets/images/masthead/banner_ru.png";
 import banner_sv from "../../../assets/images/masthead/banner_sv.png";
 import banner_tr from "../../../assets/images/masthead/banner_tr.png";
 import banner_zh from "../../../assets/images/masthead/banner_zh.png";
+import banner_ca from "../../../assets/images/masthead/banner_ca.png";
+
 
 const mastheadImageMap = {
   "de-DE": banner_de,
@@ -51,6 +53,7 @@ const mastheadImageMap = {
   "sv-SE": banner_sv,
   "tr-TR": banner_tr,
   "zh-CN": banner_zh,
+  "fr-CA": banner_ca,
 };
 export function useMasthead() {
   const baseApiUrl = getALMConfig().primeApiURL;

@@ -35,6 +35,7 @@ import {
   CLASSROOM,
   COMPLETED,
   CONNECTOR,
+  CONTENT_TYPES,
   ELEARNING,
   ENGLISH_LOCALE,
   FAILED,
@@ -1059,7 +1060,9 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showLtiBanner =
-    resource.contentType === "LTI" && !!loResourceGrade.dateStarted && !loResourceGrade.hasPassed;
+    resource.contentType === CONTENT_TYPES.LTI &&
+    !!loResourceGrade.dateStarted &&
+    !loResourceGrade.hasPassed;
 
   return (
     <>

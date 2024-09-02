@@ -211,7 +211,7 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
-
+  const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -236,6 +236,8 @@ const PrimeTrainingPage = (props: any) => {
       ) {
         setDisableCertProofUpload(false);
       }
+    } else {
+      setDisableCertProofUpload(true);
     }
   }, [certProofUploadDate, certProofFileName]);
 
@@ -491,15 +493,19 @@ const PrimeTrainingPage = (props: any) => {
     if (!training.completionDateSameAsApprovalDate) {
       dateCompleted = convertDate();
     }
-
-    const blFileUrl =
-      (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
-      "";
-    if (blFileUrl.length > 0) {
-      setSubmissionUrl(blFileUrl);
+    try {
+      const blFileUrl =
+        (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
+        "";
+      if (blFileUrl.length > 0) {
+        setSubmissionUrl(blFileUrl);
+      }
+    } catch (errorMessage) {
+      almAlert(true, errorMessage as string, AlertType.error);
+      setCertProofFileName("");
+    } finally {
+      setIsUploading(false);
     }
-
-    setIsUploading(false);
   };
 
   const updateFileUpdateProgress = () => {
@@ -642,6 +648,7 @@ const PrimeTrainingPage = (props: any) => {
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
           disabled={!areAllMandatoryCoursesCompleted(training)}
+          accept={supportedFileTypes}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
           <span>

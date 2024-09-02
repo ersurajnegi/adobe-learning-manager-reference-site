@@ -83,6 +83,7 @@ import {
   VIRTUAL_CLASSROOM_SVG,
   XLS_SVG,
   ERROR_ICON_SVG,
+  LTI_ICON,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -124,6 +125,7 @@ const moduleIconMap = {
   CP: CAPTIVATE_SVG(),
   PR: PRESENTER_SVG(),
   QUIZ: QUIZ_SVG(),
+  LTI: LTI_ICON(),
   HTML: HTML_SVG(),
 };
 

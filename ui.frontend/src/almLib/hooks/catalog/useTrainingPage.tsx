@@ -921,7 +921,7 @@ export const useTrainingPage = (
         let errorMessage = GetTranslation("alm.enrollment.error");
         if(error?.responseText){
           const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
-          if(!errorInfo.includes("Failed to upload file")){
+          if (errorInfo.includes("Failed to upload file")) {
             errorMessage = GetTranslation("alm.enrollment.error.fileUpload");
           }
         }

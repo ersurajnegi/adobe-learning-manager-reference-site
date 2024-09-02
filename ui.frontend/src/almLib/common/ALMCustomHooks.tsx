@@ -240,6 +240,7 @@ class ALMCustomHooks implements ICustomHooks {
       requestBody["query"] = searchText;
       requestBody["stemmed"] = true;
       requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
+      requestBody["mode"] = "advanceSearch";
     }
     response = await RestAdapter.post({
       url,

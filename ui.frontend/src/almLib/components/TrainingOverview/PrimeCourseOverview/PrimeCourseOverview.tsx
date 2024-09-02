@@ -499,7 +499,7 @@ const PrimeCourseOverview: React.FC<{
                       data-automationid="DiscussionPostArea"
                       onChange={e => setCommentText(e.target.value)}
                       value={commentText}
-                      className={styles.italicplaceholder}
+                      className={styles.postTextBox}
                       placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
                     />
                   </div>

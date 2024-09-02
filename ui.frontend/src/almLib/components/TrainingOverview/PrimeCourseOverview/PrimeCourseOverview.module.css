@@ -214,7 +214,7 @@ governing permissions and limitations under the License.
   border: none;
 }
 
-.italicplaceholder {
+.postTextBox {
   resize: none;
   width: 100%;
   height: 60px;
@@ -222,10 +222,6 @@ governing permissions and limitations under the License.
   font-stretch: normal;
   font-family: var(--prime-font-family);
   border-color: var(--prime-color-neutral-2);
-}
-
-.italicplaceholder::placeholder {
-  font-style: italic;
 }
 
 @media (max-width: 900px) {

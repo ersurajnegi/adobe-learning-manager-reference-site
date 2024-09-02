@@ -477,12 +477,15 @@ export const useTrainingPage = (
       };
       try {
         const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
+        if (parsedResponse?.discussionPostList[0]) {
+          setDiscussions([parsedResponse.discussionPostList[0], ...discussions]);
+        }
       } catch (e) {
         console.log(e);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch]
+    [dispatch,discussions]
   );
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {

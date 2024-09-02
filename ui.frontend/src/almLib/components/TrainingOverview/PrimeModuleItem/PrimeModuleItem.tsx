@@ -35,6 +35,7 @@ import {
   CLASSROOM,
   COMPLETED,
   CONNECTOR,
+  CONTENT_TYPES,
   ELEARNING,
   ENGLISH_LOCALE,
   FAILED,
@@ -84,6 +85,7 @@ import {
   XLS_SVG,
   ERROR_ICON_SVG,
   LTI_ICON,
+  NOTICE_ICON,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -1057,6 +1059,11 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
+  const showLtiBanner =
+    resource.contentType === CONTENT_TYPES.LTI &&
+    !!loResourceGrade.dateStarted &&
+    !loResourceGrade.hasPassed;
+
   return (
     <>
       <li
@@ -1074,27 +1081,33 @@ const PrimeModuleItem: React.FC<{
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div className={styles.icon} aria-hidden="true" data-automationid={`${name}-module-icon`}>
-            {loResourceMandatory() ? (
-              <span className={styles.mandatoryModule}>
-                <Asterisk />
-              </span>
-            ) : (
-              ""
-            )}
-            {moduleIcon}
+          <div>
+            <div
+              className={styles.icon}
+              aria-hidden="true"
+              data-automationid={`${name}-module-icon`}
+            >
+              {loResourceMandatory() ? (
+                <span className={styles.mandatoryModule}>
+                  <Asterisk />
+                </span>
+              ) : (
+                ""
+              )}
+              {moduleIcon}
 
-            {gradeHasPassed() && isParentEnrollmentValid ? (
-              <span className={styles.modulePassed}>
-                <CheckmarkCircle aria-hidden="true" />
-              </span>
-            ) : isModuleLocked ? (
-              <span className={styles.moduleLocked}>
-                <LockClosed aria-hidden="true" />
-              </span>
-            ) : (
-              ""
-            )}
+              {gradeHasPassed() && isParentEnrollmentValid ? (
+                <span className={styles.modulePassed}>
+                  <CheckmarkCircle aria-hidden="true" />
+                </span>
+              ) : isModuleLocked ? (
+                <span className={styles.moduleLocked}>
+                  <LockClosed aria-hidden="true" />
+                </span>
+              ) : (
+                ""
+              )}
+            </div>
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
@@ -1184,6 +1197,15 @@ const PrimeModuleItem: React.FC<{
               </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
+            {showLtiBanner ? (
+              <div className={styles.ltiBanner}>
+                <div className={styles.header}>
+                  {GetTranslation("lti.grades.banner.header")}
+                  <NOTICE_ICON />
+                </div>
+                <p>{GetTranslation("lti.grades.banner.description")}</p>
+              </div>
+            ) : null}
           </div>
         </div>
         <div

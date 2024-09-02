@@ -983,5 +983,7 @@
   "alm.instance.all": "All",
   "alm.instance.notAssigned": "Not Assigned",
   "alm.text.name": "Name",
-  "alm.text.language": "Language"
+  "alm.text.language": "Language",
+  "lti.grades.banner.header": "Synchronizing your progress",
+  "lti.grades.banner.description": "Please allow us some time while we retrieve your progress from an external tool."
 }

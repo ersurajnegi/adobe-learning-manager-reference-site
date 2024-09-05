@@ -7,6 +7,12 @@ import { Skill } from "../../../models";
 import { getALMObject } from "../../../utils/global";
 import { GetTileImageFromId, GetTileColor } from "../../../utils/themes";
 import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
+import { getTraining } from "../../../utils/lo-utils";
+import {
+  handleRedirectionForLoggedIn,
+  handleRedirectionForNonLoggedIn,
+} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { getActiveInstances } from "../../../utils/catalog";
 
 const PrimeTrainingRelatedLO: React.FC<{
   relatedLO: PrimeLearningObject;
@@ -24,10 +30,26 @@ const PrimeTrainingRelatedLO: React.FC<{
       {isBookMarked ? BOOKMARKED_ICON() : BOOKMARK_ICON()}
     </span>
   );
-  const navigateToLoOverview = () => {
-    clearBreadcrumbPathDetails(relatedLO.id);
-    const alm = getALMObject();
-    alm.navigateToTrainingOverviewPage(relatedLO.id);
+  const navigateToLoOverview = async () => {
+    try {
+      const trainingResponse = await getTraining(relatedLO.id);
+      if (!trainingResponse) {
+        return;
+      }
+
+      // Navigating to a new training
+      clearBreadcrumbPathDetails(trainingResponse.id);
+
+      const alm = getALMObject();
+      const activeInstances = getActiveInstances(trainingResponse);
+      if (!alm.isPrimeUserLoggedIn()) {
+        handleRedirectionForNonLoggedIn(trainingResponse, activeInstances);
+        return;
+      }
+      handleRedirectionForLoggedIn(trainingResponse, activeInstances);
+    } catch (e) {
+      throw new Error();
+    }
   };
   const relatedLOName = relatedLO.localizedMetadata[0].name;
   const imageUrl = relatedLO.imageUrl || GetTileImageFromId(relatedLO.id);

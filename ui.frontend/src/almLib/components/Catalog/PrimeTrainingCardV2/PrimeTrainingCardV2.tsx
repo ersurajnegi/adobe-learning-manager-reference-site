@@ -48,7 +48,6 @@ import styles from "./PrimeTrainingCardV2.module.css";
 import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
 import {
   CONTINUE,
-  COURSE,
   CPENEW,
   JOBAID,
   LEARNING_PROGRAM,
@@ -72,17 +71,12 @@ import {
   openJobAid,
   showToast,
 } from "./PrimeTrainingCardV2.helper";
-import { getALMObject, getWidgetConfig, getWindowObject } from "../../../utils/global";
+import { getALMObject, getWidgetConfig } from "../../../utils/global";
 import { fetchJobAidResource } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
-import {
-  getConflictingSessions,
-  getEnrolledInstancesCount,
-  isEnrolledInAutoInstance,
-  useRatingsTemplate,
-} from "../../../utils/hooks";
+import { getConflictingSessions, useRatingsTemplate } from "../../../utils/hooks";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
@@ -777,26 +771,6 @@ const PrimeTrainingCardV2: React.FC<{
       !enrollment && (await handleEnroll());
       resourceLocation = (await fetchJobAidResource(training)) || "";
       openJobAid(training, resourceLocation);
-      return;
-    }
-    //handling enrolled case
-    if (training.enrollment) {
-      //handling LP and certs
-      if (training.loType !== COURSE) {
-        alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
-        return;
-      }
-
-      const hasMultipleInstances = !hasSingleActiveInstance(training);
-      const enrollmentCount = getEnrolledInstancesCount(training);
-      // AUTO INSTANCE CASE
-      const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-
-      if (enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled) {
-        alm.navigateToInstancePage(training.id);
-        return;
-      }
-      alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
       return;
     }
 

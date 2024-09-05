@@ -33,6 +33,7 @@ import { ToastQueue } from "@react-spectrum/toast";
 import { getDefaultIntsance } from "../../../utils/catalog";
 import { CalculateIfTablet } from "../../../utils/widgets/utils";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
+import { isEnrolledInAutoInstance } from "../../../utils/hooks";
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
   const instances = training.instances;
@@ -203,21 +204,46 @@ export const handleRedirectionForLoggedIn = (
   activeInstances: PrimeLearningObjectInstance[]
 ) => {
   const alm = getALMObject();
+  const trainingId = training.id;
+  const loType = training.loType;
   let instanceId;
 
-  const lpHasNoActiveInstance =
-    training.loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
+  //handling enrolled case
+  if (training.enrollment) {
+    //handling LP and certs
+    instanceId = training.enrollment.loInstance.id;
+    if (loType !== COURSE) {
+      alm.navigateToTrainingOverviewPage(trainingId, instanceId);
+      return;
+    }
 
-  if (lpHasNoActiveInstance) {
-    alm.navigateToInstancePage(training.id);
+    const hasMultipleInstances = !hasSingleActiveInstance(training);
+    const enrollmentCount = getEnrolledInstancesCount(training);
+    const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
+
+    // Multiple instances but not enrolled in auto instance
+    if (enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled) {
+      alm.navigateToInstancePage(trainingId);
+      return;
+    }
+    alm.navigateToTrainingOverviewPage(trainingId, instanceId);
     return;
   }
+
+  // Handling unenrolled training navigation
+  const lpHasNoActiveInstance = loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
+
+  if (lpHasNoActiveInstance) {
+    alm.navigateToInstancePage(trainingId);
+    return;
+  }
+
   if (activeInstances?.length === 1) {
     instanceId = activeInstances[0].id;
   } else if (activeInstances?.length === 0) {
     //for retired scenario, where all the instances are retired
-    if (training.loType === LEARNING_PROGRAM) {
-      alm.navigateToInstancePage(training.id);
+    if (loType === LEARNING_PROGRAM) {
+      alm.navigateToInstancePage(trainingId);
       return;
     }
     instanceId = getDefaultIntsance(training)[0]?.id;
@@ -225,17 +251,17 @@ export const handleRedirectionForLoggedIn = (
     SendMessageToParent(
       {
         origin: window.origin,
-        instancePageUrl: `instancePage=${training.id}`,
+        instancePageUrl: `instancePage=${trainingId}`,
         instancePage: true,
         type: ALM_LEARNER_UPDATE_URL,
       },
       "*"
     );
-    alm.navigateToInstancePage(training.id);
+    alm.navigateToInstancePage(trainingId);
     return;
   }
 
-  alm.navigateToTrainingOverviewPage(training.id, instanceId);
+  alm.navigateToTrainingOverviewPage(trainingId, instanceId);
 };
 
 export const handleRedirectionForNonLoggedIn = (

@@ -424,7 +424,7 @@ class ALMCustomHooks implements ICustomHooks {
     const skills = getFilterNames(skillsPromise);
     const tags = getFilterNames(tagsPromise);
     const cities = getFilterNames(citiesPromise);
-    const catalog = (catalogPromise as any).map((item: any) => {
+    const catalog = (catalogPromise as any)?.map((item: any) => {
       return { id: item.id, name: item.name };
     });
     let userSkills = getFilterNames(userSkillsPromise);

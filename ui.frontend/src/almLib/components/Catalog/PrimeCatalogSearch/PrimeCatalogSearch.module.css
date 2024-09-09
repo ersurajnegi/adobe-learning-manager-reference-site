@@ -35,7 +35,7 @@ governing permissions and limitations under the License.
   height: 16px;
 }
 .searchItemSelected:hover {
-  background-color: var(--prime-color-nc2);
+  background-color: var(--prime-color-nc7);
 }
 .searchItemSelected {
   padding-left: 40px;

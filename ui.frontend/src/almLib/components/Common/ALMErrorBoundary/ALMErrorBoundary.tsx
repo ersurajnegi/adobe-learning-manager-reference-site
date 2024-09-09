@@ -17,6 +17,7 @@ import { SendMessageToParent } from "../../../utils/widgets/base/EventHandlingBa
 import { PrimeEvent } from "../../../utils/widgets/common";
 import { getALMConfig, getALMUser, GetPrimeEmitEventLinks } from "../../../utils/global";
 import { RestAdapter } from "../../../utils/restAdapter";
+
 interface ALMErrorBoundaryProps {}
 
 interface ALMErrorBoundaryState {
@@ -24,10 +25,7 @@ interface ALMErrorBoundaryState {
   errorInfo: any;
 }
 
-export default class ALMErrorBoundary extends React.Component<
-  ALMErrorBoundaryProps,
-  ALMErrorBoundaryState
-> {
+export default class ALMErrorBoundary extends React.Component<ALMErrorBoundaryProps, ALMErrorBoundaryState> {
   constructor(props: any) {
     super(props);
     this.state = { error: null, errorInfo: null };

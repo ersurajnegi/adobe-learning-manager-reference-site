@@ -158,10 +158,11 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li className={styles.searchItemSelected} key={item}>
+      <li className={styles.searchItemSelected} key={item} tabIndex={0}>
         <a
           href="javascript:void(0)"
           title={item}
+          tabIndex={-1}
           onClick={() => {
             handleSearch(item);
             dispatch(closeSuggestionsList());

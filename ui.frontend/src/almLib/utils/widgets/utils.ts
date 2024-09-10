@@ -811,10 +811,11 @@ export function setWidgetAttributes(
   index: number
 ): void {
   widget.layoutAttributes = widget.layoutAttributes || {};
-  widget.layoutAttributes.cardsToShow = widget.attributes?.numCards || 1;
-  const width = CARD_WIDTH * widget.layoutAttributes.cardsToShow;
-  widget.layoutAttributes.width = `${width}px`;
-  widget.layoutAttributes.widthInNumber = width;
+  const { layoutAttributes, attributes } = widget;
+  layoutAttributes.cardsToShow = attributes?.numCards || 1;
+  const width = CARD_WIDTH * layoutAttributes.cardsToShow;
+  layoutAttributes.width = `${width}px`;
+  layoutAttributes.widthInNumber = width;
 
   const isMyLearningFullRowWidget =
     widget.widgetRef === WIDGET_REF_MAP_NAME.MYLEARNING && widgets.length > 1;
@@ -826,37 +827,48 @@ export function setWidgetAttributes(
   ].includes(widget.widgetRef);
 
   if (isMyLearningFullRowWidget) {
-    const numberCount = getMyLearningCardsCount(widgets, maxCardsPossiblePerRow, index);
-    widget.layoutAttributes.cardsToShow = numberCount || 1;
+    const numberCount = getMyLearningCardsCount(widget, widgets, maxCardsPossiblePerRow, index);
+    layoutAttributes.cardsToShow = numberCount || 1;
     const width = CARD_WIDTH * numberCount;
-    widget.layoutAttributes.width = `${width}px`;
-    widget.layoutAttributes.widthInNumber = width;
-    widget.layoutAttributes.isFullRow = false;
+    layoutAttributes.width = `${width}px`;
+    layoutAttributes.widthInNumber = width;
+    layoutAttributes.isFullRow = false;
   } else if (!isFlexiWidget) {
-    widget.layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
-    widget.layoutAttributes.isFullRow = true;
+    layoutAttributes.cardsToShow = maxCardsPossiblePerRow || 1;
+    layoutAttributes.isFullRow = true;
   }
 
   if (isFlexiWidget) {
-    widget.layoutAttributes.isFullRow = false;
+    layoutAttributes.isFullRow = false;
   }
 }
 
 export function getMyLearningCardsCount(
-  widgets: any[],
+  widget: Widget,
+  widgets: Widget[],
   maxCardsPossiblePerRow: number,
   currentWidgetIndex: number
 ): number {
   let totalCards = 0;
+  const { attributes, layoutAttributes } = widget;
   widgets.forEach((widget: any, index: number) => {
     if (index != currentWidgetIndex) {
-      totalCards += widget.attributes?.numCards || 1;
+      totalCards += attributes?.numCards || 1;
     }
   });
-
+  const { overrideCardsToShow, cardsToShow } = layoutAttributes || {}
+  const { numberOfCardsLoaded } = attributes || {}
+  if (overrideCardsToShow && cardsToShow! >= numberOfCardsLoaded!) {
+    return numberOfCardsLoaded!;
+  }
   if (totalCards < maxCardsPossiblePerRow) {
-    return maxCardsPossiblePerRow - totalCards;
-  } else if ((totalCards = maxCardsPossiblePerRow)) {
+    const numberOfCardsCanLoad = maxCardsPossiblePerRow - totalCards;
+    //If list has less data than the available space, then reduce the space for it to show other widgets side by side
+    if (numberOfCardsCanLoad > numberOfCardsLoaded!) {
+      return numberOfCardsLoaded!
+    }
+    return numberOfCardsCanLoad;
+  } else if ((totalCards == maxCardsPossiblePerRow)) {
     return totalCards;
   }
 

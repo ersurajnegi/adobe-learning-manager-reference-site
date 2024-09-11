@@ -35,13 +35,13 @@ governing permissions and limitations under the License.
   height: 16px;
 }
 .searchItemSelected:hover {
-  background-color: var(--prime-color-nc7);
+  background-color: var(--prime-color-neutral-3);
 }
 .searchItemSelected:focus{
-  background-color: var(--prime-color-nc7);
+  background-color: var(--prime-color-neutral-3);
 }
 .searchItemSelected {
-  padding: 0 6px 6px 40px ;
+  padding: 6px 6px 6px 40px ;
   line-height: 18.2px;
 }
 .searchItemNoPadding {

@@ -159,15 +159,15 @@ const PrimeCatalogSearch: React.FC<{
           </h4>
         )}
         <ul className={styles.searchItemNoPadding}>
-          {suggestions.map((item: string , index: number) => getSuggesstionItemHtml(item , index))}
+          {suggestions.map((item: string) => getSuggesstionItemHtml(item))}
         </ul>
       </div>
     );
   };
 
-  const getSuggesstionItemHtml = (item: string , key:number) => {
+  const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li data-automationid={`search_result_${key}`} 
+      <li data-automationid={`search_result_${item}`} 
       onClick={()=>{handleClick(item)}} 
       title={item} 
       onKeyDown={(e : any)=>handleEnter(e,item)} 

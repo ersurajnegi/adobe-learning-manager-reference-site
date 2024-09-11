@@ -67,6 +67,15 @@ const PrimeCatalogSearch: React.FC<{
       handleSearch(state, autoCorrectMode);
     }
   };
+  const handleClick=(item : any)=>{
+    handleSearch(item);
+    dispatch(closeSuggestionsList());
+  }
+  const handleEnter = (key:KeyboardEvent , item : any) => {
+    if (key.key === "Enter") {
+      handleClick(item);
+    }
+  };
 
   const searchInDropdownTemplate = () => {
     if (showSearchInDropdown && isPrimeUserLoggedIn) {
@@ -158,17 +167,14 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li className={styles.searchItemSelected} key={item}>
-        <a
-          href="javascript:void(0)"
-          title={item}
-          onClick={() => {
-            handleSearch(item);
-            dispatch(closeSuggestionsList());
-          }}
-        >
+      <li data-automationid={`search_result_${item}`} 
+      onClick={()=>{handleClick(item)}} 
+      title={item} 
+      onKeyDown={(e : any)=>handleEnter(e,item)} 
+      className={styles.searchItemSelected} 
+      key={item} 
+      tabIndex={0}>
           <p aria-hidden="true">{item}</p>
-        </a>
       </li>
     );
   };

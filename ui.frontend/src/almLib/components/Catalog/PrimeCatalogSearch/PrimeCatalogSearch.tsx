@@ -167,7 +167,13 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string , key:number) => {
     return (
-      <li data-automationid={`search_result_${key}`} onClick={()=>{handleClick(item)}} title={item} onKeyDown={(e : any)=>handleEnter(e,item)} className={styles.searchItemSelected} key={item} tabIndex={0}>
+      <li data-automationid={`search_result_${key}`} 
+      onClick={()=>{handleClick(item)}} 
+      title={item} 
+      onKeyDown={(e : any)=>handleEnter(e,item)} 
+      className={styles.searchItemSelected} 
+      key={item} 
+      tabIndex={0}>
           <p aria-hidden="true">{item}</p>
       </li>
     );

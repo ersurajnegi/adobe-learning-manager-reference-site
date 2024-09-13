@@ -740,13 +740,13 @@ const PrimeTrainingPageMetaData: React.FC<{
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
       showUnenrollmentSuccessMessage();
-      if (isCourse && hasMultipleInstances && response) {
-        //If course has multiple instances we navigate to instancePage
-        viewAllInstanceHandler();
-      } else {
-        // For LP and Cert we go back to catalog page
-        alm.navigateToCatalogPage();
-      }
+      // if (isCourse && hasMultipleInstances && response) {
+      //   //If course has multiple instances we navigate to instancePage
+      //   viewAllInstanceHandler();
+      // } else {
+      //   // For LP and Cert we go back to catalog page
+      //   alm.navigateToCatalogPage();
+      // }
     } catch (e) {
       showUnenrollmentErrorMessage();
     }

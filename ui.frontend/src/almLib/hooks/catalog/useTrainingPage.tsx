@@ -253,7 +253,7 @@ export const useTrainingPage = (
 
   const navigateToCatalogPageHandler = (errorMessage: string) => {
     almAlert(true, errorMessage, AlertType.error);
-    getALMObject().navigateToCatalogPage(3000);
+    getALMObject().navigateToCatalogPage({ timeOut: 300 });
   };
 
   const enrollmentHandler = useCallback(

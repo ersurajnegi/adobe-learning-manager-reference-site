@@ -185,7 +185,7 @@ export const useTrainingPage = (
         if (response) {
           if (response.enrollmentType === ADMIN_ENROLL && !response.enrollment) {
             const errorMessage = loType && getErrorMessage(loType);
-            errorMessage && navigateToHomePageHandler(errorMessage);
+            errorMessage && navigateToCatalogPageHandler(errorMessage);
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
@@ -207,7 +207,7 @@ export const useTrainingPage = (
           errorCode: error.status,
         });
         const errorMessage = loType && getErrorMessage(loType);
-        errorMessage && navigateToHomePageHandler(errorMessage);
+        errorMessage && navigateToCatalogPageHandler(errorMessage);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -251,9 +251,9 @@ export const useTrainingPage = (
     }
   };
 
-  const navigateToHomePageHandler = (errorMessage: string) => {
+  const navigateToCatalogPageHandler = (errorMessage: string) => {
     almAlert(true, errorMessage, AlertType.error);
-    getALMObject().navigateToHomePage(3000);
+    getALMObject().navigateToCatalogPage({ timeOut: 300 });
   };
 
   const enrollmentHandler = useCallback(

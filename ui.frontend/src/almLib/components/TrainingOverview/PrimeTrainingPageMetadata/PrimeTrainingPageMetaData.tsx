@@ -735,18 +735,11 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const unEnrollmentClickHandler = async () => {
     try {
-      const response = await unEnrollmentHandler({
-        enrollmentId: enrollment?.id || training?.enrollment?.id,
-        isFlexLp: isFlexLPOrContainsFlexLP,
-      });
+        await unEnrollmentHandler({
+          enrollmentId: enrollment?.id || training?.enrollment?.id,
+          isFlexLp: isFlexLPOrContainsFlexLP,
+        });
       showUnenrollmentSuccessMessage();
-      if (isCourse && hasMultipleInstances && response) {
-        //If course has multiple instances we navigate to instancePage
-        viewAllInstanceHandler();
-      } else {
-        // For LP and Cert we go back to catalog page
-        alm.navigateToCatalogPage();
-      }
     } catch (e) {
       showUnenrollmentErrorMessage();
     }

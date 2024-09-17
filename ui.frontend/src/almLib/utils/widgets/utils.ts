@@ -851,13 +851,13 @@ export function getMyLearningCardsCount(
 ): number {
   let totalCards = 0;
   const { attributes, layoutAttributes } = widget;
-  widgets.forEach((widget: any, index: number) => {
+  widgets.forEach((currentWidget: any, index: number) => {
     if (index != currentWidgetIndex) {
-      totalCards += attributes?.numCards || 1;
+      totalCards += currentWidget.attributes?.numCards || 1;
     }
   });
-  const { overrideCardsToShow, cardsToShow } = layoutAttributes || {}
-  const { numberOfCardsLoaded } = attributes || {}
+  const { overrideCardsToShow, cardsToShow } = layoutAttributes || {};
+  const { numberOfCardsLoaded } = attributes || {};
   if (overrideCardsToShow && cardsToShow! >= numberOfCardsLoaded!) {
     return numberOfCardsLoaded!;
   }
@@ -865,10 +865,10 @@ export function getMyLearningCardsCount(
     const numberOfCardsCanLoad = maxCardsPossiblePerRow - totalCards;
     //If list has less data than the available space, then reduce the space for it to show other widgets side by side
     if (numberOfCardsCanLoad > numberOfCardsLoaded!) {
-      return numberOfCardsLoaded!
+      return numberOfCardsLoaded!;
     }
     return numberOfCardsCanLoad;
-  } else if ((totalCards == maxCardsPossiblePerRow)) {
+  } else if (totalCards == maxCardsPossiblePerRow) {
     return totalCards;
   }
 

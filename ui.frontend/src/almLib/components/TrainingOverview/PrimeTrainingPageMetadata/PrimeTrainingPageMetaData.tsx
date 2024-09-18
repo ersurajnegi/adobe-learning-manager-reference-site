@@ -156,6 +156,8 @@ import {
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
+  courseHasOtherTypeOrEnabledCrVc,
+  disableStart,
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
   getAllCoreContentModulesOfTraining,
@@ -166,7 +168,6 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
-  shouldDisableStart,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -2042,37 +2043,36 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   function disableStartForCourse(course: PrimeLearningObject): boolean {
-    const isModuleCrOrVc = isFirstModuleCrOrVc();
     const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(
       course?.enrollment?.loInstance,
       CONTENT
     );
-    // If the course has more than one core content modules
-    if (coreContentOfTheCourse?.length > 1 || !isModuleCrOrVc) {
-      return false;
+    // If the course has more than one core content modules 
+    if (coreContentOfTheCourse?.length > 1) {
+      //If there's a module other than cr/vc or if any module has the timing enabled then do not disable the start
+      return !courseHasOtherTypeOrEnabledCrVc(coreContentOfTheCourse);
     }
     //If the course has only one module and its cr/vc then disable it
-    return shouldDisableStart(coreContentOfTheCourse, isModuleCrOrVc);
+    return disableStart(coreContentOfTheCourse?.[0]);
   }
 
   function disableStartForLPOrCert(training: PrimeLearningObject): boolean {
-    // If LP/Cert has more than one subLo then don't disable start button
-    if (training?.subLOs?.length > 1) {
-      return false;
+    const subLOs = training?.subLOs;
+    // For multiple subLOs, return false if any subLO can be started
+    if (subLOs?.length > 1) {
+      return subLOs.every(disableStartForChildSubLo);
     }
-    //recursively check if childLo is LP/ course then check the condition for course
-    const childLo = training?.subLOs?.[0];
-    if (childLo.loType === COURSE) {
-      return disableStartForCourse(childLo);
-    }
-    return disableStartForLPOrCert(childLo);
+    // Check single subLO
+    return disableStartForChildSubLo(subLOs?.[0]);
   }
 
+  function disableStartForChildSubLo(subLo: PrimeLearningObject): boolean {
+    return subLo.loType === COURSE
+      ? disableStartForCourse(subLo)
+      : disableStartForLPOrCert(subLo);
+  }
   function disableStartForCrOrVc(): boolean {
-    if (isCourse) {
-      return disableStartForCourse(training);
-    }
-    return disableStartForLPOrCert(training);
+    return isCourse ? disableStartForCourse(training) : disableStartForLPOrCert(training);
   }
 
   const isButtonDisabled = () => {

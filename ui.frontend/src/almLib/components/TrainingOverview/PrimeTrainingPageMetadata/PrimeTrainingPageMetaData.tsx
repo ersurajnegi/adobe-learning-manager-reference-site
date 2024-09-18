@@ -156,6 +156,8 @@ import {
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
+  courseIsNotCrVcOrTimingEnabled,
+  disableStart,
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
   getAllCoreContentModulesOfTraining,
@@ -166,7 +168,6 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
-  shouldDisableStart,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -2042,37 +2043,52 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   function disableStartForCourse(course: PrimeLearningObject): boolean {
-    const isModuleCrOrVc = isFirstModuleCrOrVc();
     const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(
       course?.enrollment?.loInstance,
       CONTENT
     );
-    // If the course has more than one core content modules
-    if (coreContentOfTheCourse?.length > 1 || !isModuleCrOrVc) {
-      return false;
+    // If the course has more than one core content modules 
+    if (coreContentOfTheCourse?.length > 1) {
+      if (training?.isSubLoOrderEnforced) {
+        const firstModule = coreContentOfTheCourse?.[0];
+        // If the first module is VC or CR and its start is disabled, return true
+        if (
+          (firstModule.resourceType === VIRTUAL_CLASSROOM || firstModule.resourceType === CLASSROOM) &&
+          disableStart(firstModule)
+        ) {
+          return true; // Disable start for the course
+        }
+        // Otherwise, check if any module can be started
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      } else {
+        // If order is not enforced, do the normal check
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      }
     }
     //If the course has only one module and its cr/vc then disable it
-    return shouldDisableStart(coreContentOfTheCourse, isModuleCrOrVc);
+    return disableStart(coreContentOfTheCourse?.[0]);
   }
 
   function disableStartForLPOrCert(training: PrimeLearningObject): boolean {
-    // If LP/Cert has more than one subLo then don't disable start button
-    if (training?.subLOs?.length > 1) {
-      return false;
+    const subLOs = training?.subLOs;
+    // For multiple subLOs, return false if any subLO can be started
+    if (subLOs?.length > 1) {
+      if (training?.isSubLoOrderEnforced) {
+        if (disableStartForLo(subLOs?.[0])) {
+          return true; // Disable start for LP/Cert
+        }
+        return subLOs.every(disableStartForLo);
+      }
+      return subLOs.every(disableStartForLo);
     }
-    //recursively check if childLo is LP/ course then check the condition for course
-    const childLo = training?.subLOs?.[0];
-    if (childLo.loType === COURSE) {
-      return disableStartForCourse(childLo);
-    }
-    return disableStartForLPOrCert(childLo);
+    // Check single subLO
+    return disableStartForLo(subLOs?.[0]);
   }
 
-  function disableStartForCrOrVc(): boolean {
-    if (isCourse) {
-      return disableStartForCourse(training);
-    }
-    return disableStartForLPOrCert(training);
+  function disableStartForLo(subLo: PrimeLearningObject): boolean {
+    return subLo.loType === COURSE
+      ? disableStartForCourse(subLo)
+      : disableStartForLPOrCert(subLo);
   }
 
   const isButtonDisabled = () => {
@@ -2080,7 +2096,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       (action === START &&
         (!arePrerequisitesEnforcedAndCompleted(training) ||
           hasPrerequisites ||
-          disableStartForCrOrVc())) ||
+          disableStartForLo(training))) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled

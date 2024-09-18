@@ -537,7 +537,7 @@ export function disableStart(
   return  (crOrVcTime - Date.now()) / (1000 * 60) >= 15; 
 }
 
-export function courseHasOtherTypeOrEnabledCrVc(
+export function courseIsNotCrVcOrTimingEnabled(
   modules: PrimeLearningObjectResource[]
 ): boolean {
   return modules.some(

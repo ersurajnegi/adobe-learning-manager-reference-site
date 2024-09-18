@@ -156,7 +156,7 @@ import {
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
-  courseHasOtherTypeOrEnabledCrVc,
+  courseIsNotCrVcOrTimingEnabled,
   disableStart,
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
@@ -2049,8 +2049,21 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
     // If the course has more than one core content modules 
     if (coreContentOfTheCourse?.length > 1) {
-      //If there's a module other than cr/vc or if any module has the timing enabled then do not disable the start
-      return !courseHasOtherTypeOrEnabledCrVc(coreContentOfTheCourse);
+      if (training?.isSubLoOrderEnforced) {
+        const firstModule = coreContentOfTheCourse?.[0];
+        // If the first module is VC or CR and its start is disabled, return true
+        if (
+          (firstModule.resourceType === VIRTUAL_CLASSROOM || firstModule.resourceType === CLASSROOM) &&
+          disableStart(firstModule)
+        ) {
+          return true; // Disable start for the course
+        }
+        // Otherwise, check if any module can be started
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      } else {
+        // If order is not enforced, do the normal check
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      }
     }
     //If the course has only one module and its cr/vc then disable it
     return disableStart(coreContentOfTheCourse?.[0]);
@@ -2060,19 +2073,22 @@ const PrimeTrainingPageMetaData: React.FC<{
     const subLOs = training?.subLOs;
     // For multiple subLOs, return false if any subLO can be started
     if (subLOs?.length > 1) {
-      return subLOs.every(disableStartForChildSubLo);
+      if (training?.isSubLoOrderEnforced) {
+        if (disableStartForLo(subLOs?.[0])) {
+          return true; // Disable start for LP/Cert
+        }
+        return subLOs.every(disableStartForLo);
+      }
+      return subLOs.every(disableStartForLo);
     }
     // Check single subLO
-    return disableStartForChildSubLo(subLOs?.[0]);
+    return disableStartForLo(subLOs?.[0]);
   }
 
-  function disableStartForChildSubLo(subLo: PrimeLearningObject): boolean {
+  function disableStartForLo(subLo: PrimeLearningObject): boolean {
     return subLo.loType === COURSE
       ? disableStartForCourse(subLo)
       : disableStartForLPOrCert(subLo);
-  }
-  function disableStartForCrOrVc(): boolean {
-    return isCourse ? disableStartForCourse(training) : disableStartForLPOrCert(training);
   }
 
   const isButtonDisabled = () => {
@@ -2080,7 +2096,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       (action === START &&
         (!arePrerequisitesEnforcedAndCompleted(training) ||
           hasPrerequisites ||
-          disableStartForCrOrVc())) ||
+          disableStartForLo(training))) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled

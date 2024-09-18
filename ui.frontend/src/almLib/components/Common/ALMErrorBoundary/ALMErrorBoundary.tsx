@@ -38,6 +38,7 @@ export default class ALMErrorBoundary extends React.Component<ALMErrorBoundaryPr
     };
     this.setState(errorObj);
     console.error("Error loading the Page : ", errorObj);
+    this.retryHandler();
   }
 
   retryHandler = async () => {

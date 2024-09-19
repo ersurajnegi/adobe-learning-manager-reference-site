@@ -21,7 +21,9 @@ governing permissions and limitations under the License.
 .container {
   margin-top: 48px;
 }
-
+.emptySection:empty {
+  display: none;
+}
 .crsStsButtonPreBookSection {
   display: flex;
   justify-content: space-between;

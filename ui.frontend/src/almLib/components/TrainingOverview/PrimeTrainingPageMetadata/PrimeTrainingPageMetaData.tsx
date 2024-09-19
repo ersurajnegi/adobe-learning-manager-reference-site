@@ -2959,7 +2959,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && displayratingDialog}
 
-      <section className={` ${styles.borderContainer} ${styles.container}`}>
+      <section className={` ${styles.borderContainer} ${styles.container} ${styles.emptySection}`}>
         {/* purchase details for LO container*/}
         {showPriceDetails && (
           <div className={styles.paddingSeperator}>

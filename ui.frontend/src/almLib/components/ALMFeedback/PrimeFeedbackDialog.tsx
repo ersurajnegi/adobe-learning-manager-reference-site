@@ -197,17 +197,24 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackBody["attributes"] = feedbackInfo;
     return feedbackBody;
   };
-  const handleSubmitButton = () => {
+  const handleSubmitButton = async () => {
     const feedbackBody = getFeedbackSubmissionDetails();
     if (!feedbackBody) {
       return;
     }
     try {
-      const response = submitL1Feedback(enrollment, feedbackBody);
+      await submitL1Feedback(enrollment, feedbackBody);
       setFeedbackSubmittedSuccessfully(true);
       updateNotificationFunction();
       setTimeout(() => {
         closeFeedbackPopUp(parentLo.id, userNotification.id);
+        SendMessageToParent(
+          {
+            type: PrimeEvent.L1_FEEDBACK_CLOSED,
+            notificationIds: [userNotification.id],
+          },
+          GetPrimeEmitEventLinks()
+        );
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;

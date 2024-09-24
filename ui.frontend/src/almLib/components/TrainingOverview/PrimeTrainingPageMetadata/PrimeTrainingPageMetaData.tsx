@@ -1782,7 +1782,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
   const showMandatoryModulesCount =
-    mandatoryModulesCount > 0 && mandatoryModulesCount != coreContentModules?.length;
+    mandatoryModulesCount > 0;
 
   const coreContentCompleted = useMemo(() => {
     // show completion status only for course and LP

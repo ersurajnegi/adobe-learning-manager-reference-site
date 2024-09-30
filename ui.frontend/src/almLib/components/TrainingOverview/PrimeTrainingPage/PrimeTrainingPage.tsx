@@ -71,7 +71,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, modifyTimeDDMMYY } from "../../../utils/dateTime";
+import { calculateSecondsToTime, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -402,7 +402,7 @@ const PrimeTrainingPage = (props: any) => {
     if (duration === 0) {
       return GetTranslation("alm.notAvailable");
     }
-    return convertSecondsToTimeText(duration);
+    return calculateSecondsToTime(duration);
   };
 
   const getSubLOsDuration = (training: PrimeLearningObject, isFlexible: boolean) => {

@@ -273,6 +273,24 @@ const PrimeTrainingPage = (props: any) => {
     handleExtensionApp();
   }, [activeExtension, training?.id, trainingInstance?.id]);
 
+  const getExtensionHeaders = (token: string) => {
+    return {
+      "X-acap-extension-token": token,
+    };
+  };
+
+  const processEnrollment = (token: string) => {
+    const headers = getExtensionHeaders(token);
+    try {
+      enrollmentHandler({
+        headers,
+        allowMultiEnrollment: training.multienrollmentEnabled,
+      });
+    } catch (e) {
+      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+
   useEffect(() => {
     if (training?.id) {
       //Note This settimeout is added to handle the extension app scenario
@@ -692,24 +710,6 @@ const PrimeTrainingPage = (props: any) => {
     setActiveExtension(undefined);
     if (typeof event === "string" && event.length) {
       showExtensionErrorPopup(event);
-    }
-  };
-
-  const getExtensionHeaders = (token: string) => {
-    return {
-      "X-acap-extension-token": token,
-    };
-  };
-
-  const processEnrollment = (token: string) => {
-    const headers = getExtensionHeaders(token);
-    try {
-      enrollmentHandler({
-        headers,
-        allowMultiEnrollment: training.multienrollmentEnabled,
-      });
-    } catch (e) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 

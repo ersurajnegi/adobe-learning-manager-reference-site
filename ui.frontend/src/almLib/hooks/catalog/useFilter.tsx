@@ -201,10 +201,18 @@ export const useFilter = (props?: any) => {
       getFilters();
       queryParams = getQueryParamsFromUrl(); // get updated query params
       const updatedFilters = { ...filtersFromState, ...queryParams };
-      if (updatedFilters.skillName && hasKeys(updatedFilters.skillName)) {
+      if (
+        updatedFilters.skillName &&
+        hasKeys(updatedFilters.skillName) &&
+        typeof updatedFilters.skillName === "string"
+      ) {
         updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
       }
-      if (updatedFilters.tagName && hasKeys(updatedFilters.tagName)) {
+      if (
+        updatedFilters.tagName &&
+        hasKeys(updatedFilters.tagName) &&
+        typeof updatedFilters.tagName === "string"
+      ) {
         updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
       }
       dispatch(updateFiltersOnLoad(updatedFilters));

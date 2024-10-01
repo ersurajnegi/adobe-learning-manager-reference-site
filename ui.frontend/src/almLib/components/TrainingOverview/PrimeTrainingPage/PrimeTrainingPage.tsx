@@ -103,6 +103,8 @@ import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { useAccount } from "../../../hooks";
+import { getTrainingLink } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -115,6 +117,7 @@ const PrimeTrainingPage = (props: any) => {
   const trainingId = pathParams[TRAINING_ID_STR];
   const trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
   const { formatMessage, locale } = useIntl();
+
   const {
     name,
     description,
@@ -186,6 +189,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const user = useUserContext() || {};
+  const { account } = useAccount();
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -256,7 +260,7 @@ const PrimeTrainingPage = (props: any) => {
         };
         const { launchType, invocationType } = activeExtension;
         if (invocationType === InvocationType.LEARNER_ENROLL) {
-          requestObj.callbackUrl = encodeURIComponent(window.location.href);
+          requestObj.callbackUrl = getTrainingLink(training?.id, account.id, trainingInstance?.id);
         }
 
         if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {

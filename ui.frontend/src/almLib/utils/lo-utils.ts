@@ -522,27 +522,24 @@ export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
   };
 }
 
-export function getTrainingLink(trainingId: string, accountId: string) {
+export function getTrainingLink(trainingId: string, accountId: string, instanceId?: string) {
   return (
-    (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(accountId, trainingId)) ||
-    getTrainingUrl(window.location.href)
+    (getALMObject().getTrainingUrl &&
+      getALMObject().getTrainingUrl(accountId, trainingId, instanceId)) ||
+    getTrainingUrl(window.location.href, instanceId)
   );
 }
 
-export function disableStart(
-  coreContentModule: PrimeLearningObjectResource
-): boolean {
-  const crOrVcTime =
-    new Date(coreContentModule?.resources?.[0]?.dateStart).getTime();
-  return  (crOrVcTime - Date.now()) / (1000 * 60) >= 15; 
+export function disableStart(coreContentModule: PrimeLearningObjectResource): boolean {
+  const crOrVcTime = new Date(coreContentModule?.resources?.[0]?.dateStart).getTime();
+  return (crOrVcTime - Date.now()) / (1000 * 60) >= 15;
 }
 
-export function courseIsNotCrVcOrTimingEnabled(
-  modules: PrimeLearningObjectResource[]
-): boolean {
+export function courseIsNotCrVcOrTimingEnabled(modules: PrimeLearningObjectResource[]): boolean {
   return modules.some(
-    (module) => module?.resourceType === ELEARNING ||
-                module?.resourceType === ACTIVITY || 
-                !disableStart(module)
+    module =>
+      module?.resourceType === ELEARNING ||
+      module?.resourceType === ACTIVITY ||
+      !disableStart(module)
   );
 }

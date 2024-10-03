@@ -2043,8 +2043,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   function disableStartForCourse(course: PrimeLearningObject): boolean {
+    const currentTrainingInstance = isCourse ? trainingInstance : course?.enrollment?.loInstance;
     const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(
-      course?.enrollment?.loInstance,
+      currentTrainingInstance,
       CONTENT
     );
     // If the course has more than one core content modules 
@@ -2086,9 +2087,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }
 
   function disableStartForLo(subLo: PrimeLearningObject): boolean {
-    return subLo.loType === COURSE
-      ? disableStartForCourse(subLo)
-      : disableStartForLPOrCert(subLo);
+    return subLo.loType === COURSE ? disableStartForCourse(subLo) : disableStartForLPOrCert(subLo);
   }
 
   const isButtonDisabled = () => {

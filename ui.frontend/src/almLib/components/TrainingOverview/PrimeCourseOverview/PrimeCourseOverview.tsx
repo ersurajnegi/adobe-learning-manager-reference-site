@@ -196,12 +196,17 @@ const PrimeCourseOverview: React.FC<{
   }, [notes]);
 
   const [isDiscussionLoading, setIsDiscussionLoading] = useState(false);
+  const [isMoreDiscussionLoading, setIsMoreDiscussionLoading] = useState(false);
+  const [isPostingInProgress, setIsPostingInProgress] = useState(false);
 
   const postDiscussionHandler = async () => {
+    setIsPostingInProgress(true);
     try {
       const data = await discussionUtils.postDiscussion(training.id, commentText);
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsPostingInProgress(false);
     }
     setCommentText("");
   };
@@ -276,6 +281,17 @@ const PrimeCourseOverview: React.FC<{
       setIsDiscussionLoading(false);
     }
   };
+
+  const moreDiscussionHandler = async () => {
+    setIsMoreDiscussionLoading(true);
+    try {
+      const discussionPostList = await discussionUtils.loadMoreDiscussion();
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsMoreDiscussionLoading(false);
+    }
+  }
 
   useEffect(() => {
     const getAndSetOverviewExtension = async () => {
@@ -531,7 +547,7 @@ const PrimeCourseOverview: React.FC<{
                         data-automationid="DiscussionPostingButton"
                         onClick={postDiscussionHandler}
                         disabled={commentText.length < MIN_CHAR}
-                        className={styles.postButton}
+                        className={isPostingInProgress ? styles.postProgressButton : styles.postButton}
                       >
                         {GetTranslation("alm.text.discussion.post", true)}
                       </button>
@@ -546,15 +562,18 @@ const PrimeCourseOverview: React.FC<{
                 getAllDiscussion={discussionUtils.getAllDiscussion}
               />
               {discussionUtils.showMoreDiscussionLink && (
+                <>
                 <div className={styles.moreList}>
                   <button
                     data-automationid="ShowMoreDiscussionButton"
                     className={styles.moreListButton}
-                    onClick={discussionUtils.loadMoreDiscussion}
+                    onClick={moreDiscussionHandler}
                   >
                     {GetTranslation("lo.strip.showMore", true)}
                   </button>
-                </div>
+                  {isMoreDiscussionLoading && <ALMLoader />}
+                </div> 
+                </>
               )}
             </div>
           )}

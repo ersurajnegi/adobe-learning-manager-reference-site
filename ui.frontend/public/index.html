@@ -117,7 +117,7 @@
                 {
                   widgetRef: "com.adobe.captivateprime.masthead",
                   attributes: {
-                    size: "small",
+                    size: "large",
                   },
                 },
               ],
@@ -128,10 +128,10 @@
               ],
               [
                 {
-                  widgetRef: "com.adobe.captivateprime.leaderboard",
-                },
-                {
-                  widgetRef: "com.adobe.captivateprime.social",
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 1,
+                  },
                 },
                 {
                   widgetRef: "com.adobe.captivateprime.compliance",
@@ -140,25 +140,28 @@
                   },
                 },
                 {
-                  widgetRef: "com.adobe.captivateprime.calendar",
-                  attributes: {
-                    numCards: 1,
-                  },
+                  widgetRef: "com.adobe.captivateprime.social",
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.leaderboard",
                 },
               ],
               [
                 {
                   widgetRef: "com.adobe.captivateprime.recommendations",
-                },
-              ],
-              [
-                {
-                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
+                  attributes: {
+                    view: "individual",
+                  },
                 },
               ],
               [
                 {
                   widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
                 },
               ],
               [
@@ -177,7 +180,7 @@
         cdnBaseUrl: "https://cpcontentsdev.adobe.com",
         usageType: "aem-sites",
         accountData: "{}",
-        esBaseUrl: "xxxxx",
+        esBaseUrl:"xxxxx",
         instancePath: "/instance.html",
         catalogPath: "/explore.html",
         trainingOverviewPath: "/trainingOverview.html",
@@ -502,7 +505,7 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
-    <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>   -->
+    <div class="training__page__container" data-show-description="true" data-show-author-info="true" data-show-enroll-deadline="true"></div>  
     <!-- <div
       class="catalog__container"
       data-show-filters="true"
@@ -543,7 +546,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <div class="prime-widgets__container"></div>
+    <!-- <div class="prime-widgets__container"></div> -->
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->

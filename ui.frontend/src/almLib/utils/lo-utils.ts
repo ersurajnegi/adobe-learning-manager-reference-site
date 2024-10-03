@@ -532,7 +532,7 @@ export function getTrainingLink(trainingId: string, accountId: string, instanceI
 
 export function disableStart(coreContentModule: PrimeLearningObjectResource): boolean {
   const crOrVcTime = new Date(coreContentModule?.resources?.[0]?.dateStart).getTime();
-  return (crOrVcTime - Date.now()) / (1000 * 60) >= 15;
+  return crOrVcTime ? (crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;
 }
 
 export function courseIsNotCrVcOrTimingEnabled(modules: PrimeLearningObjectResource[]): boolean {

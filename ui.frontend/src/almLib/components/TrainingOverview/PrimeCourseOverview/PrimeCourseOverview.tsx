@@ -21,7 +21,7 @@ import {
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
 import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
+import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
@@ -237,7 +237,7 @@ const PrimeCourseOverview: React.FC<{
     if (!duration) {
       return ``;
     }
-    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+    return <div className={styles.time}>{calculateSecondsToTime(duration)}</div>;
   };
 
   return (

@@ -232,6 +232,21 @@ const PrimeTrainingPage = (props: any) => {
       />
     );
   };
+  const showExtensionErrorPopup = (message: string) => {
+    let messageToDisplay = GetTranslation("native.extension.enrollment.failed.header");
+    if (message) {
+      messageToDisplay += GetTranslationsReplaced(
+        "native.extension.enrollment.failed.custom.message",
+        {
+          x: message,
+        },
+        true
+      );
+    }
+    messageToDisplay += GetTranslation("native.extension.enrollment.failed.message");
+    messageToDisplay = `<div>${messageToDisplay}</div>`;
+    almAlert(true, messageToDisplay, AlertType.error);
+  };
   useEffect(() => {
     if (certProofFileName) {
       if (
@@ -283,15 +298,16 @@ const PrimeTrainingPage = (props: any) => {
     };
   };
 
-  const processEnrollment = (token: string) => {
+  const processEnrollment = async (token: string) => {
     const headers = getExtensionHeaders(token);
     try {
-      enrollmentHandler({
+      await enrollmentHandler({
         headers,
         allowMultiEnrollment: training.multienrollmentEnabled,
       });
     } catch (e) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      showExtensionErrorPopup("");
+      // almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 
@@ -694,21 +710,7 @@ const PrimeTrainingPage = (props: any) => {
       </a>
     );
   };
-  const showExtensionErrorPopup = (message: string) => {
-    let messageToDisplay = GetTranslation("native.extension.enrollment.failed.header");
-    if (message) {
-      messageToDisplay += GetTranslationsReplaced(
-        "native.extension.enrollment.failed.custom.message",
-        {
-          x: message,
-        },
-        true
-      );
-    }
-    messageToDisplay += GetTranslation("native.extension.enrollment.failed.message");
-    messageToDisplay = `<div>${messageToDisplay}</div>`;
-    almAlert(true, messageToDisplay, AlertType.error);
-  };
+
   const iframeCloseHandler = (event: any) => {
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);

@@ -296,7 +296,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-  const isCourseEnrolledInstanceAutoInstance = isEnrolledInstanceAutoInstance(training);
+  const isCourseEnrolledInstanceAutoInstance = isCourse && isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);

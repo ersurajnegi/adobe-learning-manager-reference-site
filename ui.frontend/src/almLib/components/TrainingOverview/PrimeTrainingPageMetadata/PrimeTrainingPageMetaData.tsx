@@ -2301,7 +2301,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showInstanceConfiguration = () =>
-    isAutoInstanceEnrolled && isCourseEnrolledInstanceAutoInstance
+    isAutoInstanceEnrolled && isCourse && isCourseEnrolledInstanceAutoInstance
       ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (

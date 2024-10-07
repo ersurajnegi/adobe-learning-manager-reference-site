@@ -107,7 +107,6 @@ const ALMExtensionIframeDialog: React.FC<{
   }, []);
 
   const hideDialog = (message: string | null = "") => {
-    showDialog.current = false;
     sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setTimeout(() => {
       typeof onClose === "function" && onClose(message);

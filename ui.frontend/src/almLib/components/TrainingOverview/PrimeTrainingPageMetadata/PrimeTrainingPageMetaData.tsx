@@ -2067,7 +2067,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     }
     //If the course has only one module and its cr/vc then disable it
-    return disableStart(coreContentOfTheCourse?.[0]);
+    return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
   }
 
   function disableStartForLPOrCert(training: PrimeLearningObject): boolean {

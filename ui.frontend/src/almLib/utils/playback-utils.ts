@@ -145,7 +145,7 @@ export function GetPlayerURl(
   } catch (error) {
     //do nothing, hostname=hostname
   }
-  parsedHostName = parsedHostName ? parsedHostName : hostName;
+  parsedHostName = parsedHostName || hostName;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest

@@ -435,7 +435,7 @@ export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
 };
 
-export const setItemToStorage = (key: string, data: any, ttl = 10800) => {
+export const setItemToStorage = (key: string, data: any, ttl = 900) => {
   return getALMObject().storage.setItem(key, data, ttl);
 };
 

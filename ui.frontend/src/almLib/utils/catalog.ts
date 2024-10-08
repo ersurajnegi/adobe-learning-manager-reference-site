@@ -150,7 +150,7 @@ export async function getParamsForCatalogApi(
     if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
       params["filter.skill.level"] = splitStringIntoArray(skillLevel);
     }
-    if (catalogs && isAttributeEnabled(catalogAttributes?.catalogs)) {
+    if (catalogs) {
       params["filter.catalogIds"] = splitStringIntoArray(catalogs);
     }
     if (price && isAttributeEnabled(catalogAttributes?.price)) {

@@ -575,6 +575,7 @@ export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => 
 
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string, body = "") {
+  console.log("Sending Event: ", type, body);
   if (window.parent[0]) {
     window.parent[0].postMessage(
       {

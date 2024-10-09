@@ -317,6 +317,7 @@ const PrimeTrainingPage = (props: any) => {
       setTimeout(() => {
         const queryParams = getQueryParamsFromUrl();
         if (queryParams?.extToken) {
+          sendEvent(PrimeEvent.ALM_REMOVE_EXTENSION_RESPONSE_TOKEN);
           removeExtraQPFromExtension();
           const token = getParsedJwt(queryParams.extToken);
           if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {

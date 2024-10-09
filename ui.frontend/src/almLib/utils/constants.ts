@@ -294,3 +294,7 @@ export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
 export const CONTENT_TYPES = {
   LTI: "LTI",
 };
+
+
+export const DEFAULT_SEARCH_SNIPPETTYPE =
+  "loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";

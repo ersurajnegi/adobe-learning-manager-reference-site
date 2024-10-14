@@ -294,3 +294,5 @@ export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
 export const CONTENT_TYPES = {
   LTI: "LTI",
 };
+
+export const DEFAULT_USER_AVATAR = "https://cpcontents.adobe.com/public/images/default_user_avatar.svg";

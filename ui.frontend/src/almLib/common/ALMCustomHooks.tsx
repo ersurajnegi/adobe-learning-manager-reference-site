@@ -223,7 +223,7 @@ class ALMCustomHooks implements ICustomHooks {
     const headers = {
       "Content-Type": "application/vnd.api+json;charset=UTF-8",
     };
-    if (!searchText) {
+    if (searchText) {
       const queryParams = getQueryParamsFromUrl();
       const snippetsFromUrl = queryParams["filter.snippetTypes"];
       const storeState = store.getState();

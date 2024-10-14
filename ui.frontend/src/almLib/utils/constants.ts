@@ -298,3 +298,5 @@ export const CONTENT_TYPES = {
 
 export const DEFAULT_SEARCH_SNIPPETTYPE =
   "loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+  
+export const DEFAULT_USER_AVATAR = "https://cpcontents.adobe.com/public/images/default_user_avatar.svg";

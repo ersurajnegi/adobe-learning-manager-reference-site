@@ -126,6 +126,10 @@ export const checkIsTrainingLocked = (
     return false;
   }
 
+  if (training.enrollment?.progressPercent > 0) {
+    return false;
+  }
+
   if (sections) {
     return checkIsTrainingLockedInsideSections(sections, training, subLOs);
   }

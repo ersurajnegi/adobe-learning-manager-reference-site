@@ -44,9 +44,6 @@ export const useJobAids = (
     try {
       await APIServiceInstance.unenrollFromTraining(enrollmentId);
       setIsEnrolled(false);
-      if (updateLearningObject) {
-        await updateLearningObject(training.id);
-      }
     } catch (error) {
       almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
       setIsEnrolled(true);

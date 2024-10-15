@@ -74,7 +74,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     }
     const config = getALMConfig();
     const catalogPromise = await RestAdapter.get({
-      url: `${config.primeApiURL}catalogs`,
+      url: `${config.primeApiURL}catalogs?page[limit]=100`,
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList || [];

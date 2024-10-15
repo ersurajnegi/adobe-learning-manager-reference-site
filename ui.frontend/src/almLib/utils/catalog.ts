@@ -16,8 +16,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
 } from "../models/PrimeModels";
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { ACTIVE, ENGLISH_LOCALE } from "./constants";
+import { CatalogFilterState, CatalogState } from "../store/reducers/catalog";
+import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -78,7 +78,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList || [];
-  } catch (e) {}
+  } catch (e) { }
 };
 
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
@@ -331,4 +331,30 @@ export function getLocalesForSearch(user: PrimeUser): Array<string> {
   });
 
   return Array.from(localesForSearch);
+}
+
+
+
+export const getSnippetTypes = (
+  catalogState: CatalogState,
+  account: PrimeAccount
+): string => {
+  if (catalogState?.snippetType) {
+    return catalogState.snippetType;
+  }
+
+  const prlCriteria = account?.prlCriteria;
+  let snippetType = DEFAULT_SEARCH_SNIPPETTYPE;
+  if (!prlCriteria?.enabled) {
+    return snippetType;
+  }
+  const { products, roles } = prlCriteria;
+  if (products?.enabled) {
+    snippetType = `${snippetType},recProductName`;
+  }
+  if (roles?.enabled) {
+    snippetType = `${snippetType},recRoleName`;
+  }
+
+  return snippetType;
 }

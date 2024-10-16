@@ -18,7 +18,7 @@ const ALMBrowseCatalog: React.FC<{
 
   const getBackgroundStyle = () => {
     const imageUrl = catalog.imageUrl || "";
-    return imageUrl ? { backgroundImage: `url(${imageUrl})` } : { backgroundColor: tileColor };
+    return imageUrl ? { backgroundImage: `url("${imageUrl}")` } : { backgroundColor: tileColor };
   };
 
   const cardClickHandler = () => {

@@ -25,7 +25,11 @@ import {
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce, splitStringIntoArray } from "../../../utils/catalog";
-import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
+import {
+  formatMap,
+  GetTranslation,
+  GetTranslationReplaced,
+} from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
@@ -253,7 +257,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
           <div className={styles.loType} data-automationid={`${name}-loType`}>
-            {isPartOfLP ? GetTranslation(`cpw.loType.${loType}`, true) : loFormat}
+            {isPartOfLP
+              ? GetTranslation(`cpw.loType.${loType}`, true)
+              : loFormat
+                ? GetTranslation(`${formatMap[loFormat]}`, true)
+                : ""}
           </div>
           {isprerequisiteLO && !loType ? (
             ""

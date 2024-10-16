@@ -101,7 +101,7 @@ const getCardBackgroundStyle = (
       }
     : {
         backgroundColor: `${color}`,
-        backgroundImage: `url(${url})`,
+        backgroundImage: `url("${url}")`,
         backgroundPosition: "center center",
         backgroundRepeat: "no-repeat",
         backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,

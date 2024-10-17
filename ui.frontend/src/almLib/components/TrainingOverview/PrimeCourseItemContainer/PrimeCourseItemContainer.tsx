@@ -560,6 +560,7 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+            isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             isTrainingLocked={isLocked()}
           />
           {isParentFlexLP && (

@@ -67,6 +67,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
+  isPartOfFirstChildTraining?: boolean;
   isTrainingLocked: boolean;
 }> = props => {
   const {
@@ -88,6 +89,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     parentLoName,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
+    isPartOfFirstChildTraining=false,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
@@ -123,6 +125,19 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
   // Navigation are prohibited for locked trainings
   const isTrainingDisabled = isLocked && !isParentFlexLP;
+
+  const shouldLockNavigation = () => {
+    if (isTrainingDisabled) {
+      return true;
+    }
+
+    if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
+      // Lock navigation from all trainings except the first training
+      return !isPartOfFirstChildTraining;
+    }
+
+    return false;
+  };
 
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
@@ -348,7 +363,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <button
             aria-label={name}
-            className={`${styles.title} ${isTrainingDisabled && styles.disabled}`}
+            className={`${styles.title} ${shouldLockNavigation() && styles.disabled}`}
             onClick={loClickHandler}
             id={"navigate-to-training"}
             data-automationid={`go-to-${name}`}

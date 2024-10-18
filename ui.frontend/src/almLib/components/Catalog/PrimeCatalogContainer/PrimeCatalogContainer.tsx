@@ -72,6 +72,7 @@ const PrimeCatalogContainer = (props: any) => {
     searchFilters,
     clearFilterSearch,
     autoCorrectMode,
+    removeTrainingFromListById,
   } = useCatalog();
   const { formatMessage } = useIntl();
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
@@ -412,6 +413,7 @@ const PrimeCatalogContainer = (props: any) => {
                   enrollmentHandler={enrollmentHandler}
                   updateLearningObject={updateLearningObject}
                   isloading={isLoading}
+                  removeTrainingFromListById={removeTrainingFromListById}
                 ></PrimeTrainingsContainer>
               )}
               {isLoading ? <ALMLoader classes={styles.loader} /> : ""}

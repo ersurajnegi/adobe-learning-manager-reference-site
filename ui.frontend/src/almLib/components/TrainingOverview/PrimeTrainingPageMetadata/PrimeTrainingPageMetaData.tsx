@@ -1832,7 +1832,10 @@ const PrimeTrainingPageMetaData: React.FC<{
             <a
               href=""
               className={styles.supplymentaryLoName}
-              onClick={() => openResourceLink(item)}
+              onClick={(e) => {
+                e.preventDefault()
+                openResourceLink(item)
+              }}
               key={id}
             >
               {isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}

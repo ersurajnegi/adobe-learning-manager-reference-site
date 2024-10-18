@@ -31,7 +31,7 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { areObjectsEqual } from "../../../utils/widgets/utils";
+import { areObjectsEqual } from "../../../utils/overview";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;

@@ -985,23 +985,3 @@ export function downloadFile(url: string) {
   link.click();
   document.body.removeChild(link);
 }
-
-export function areObjectsEqual<T extends object>(objA: T, objB: T): boolean {
-  if (objA === objB) {
-    return true;
-  }
-  const keysA = Object.keys(objA);
-  const keysB = Object.keys(objB);
-  if (keysA.length !== keysB.length) {
-    return false;
-  }
-  for (const key of keysA) {
-    if (
-      !objB.hasOwnProperty(key) ||
-      (objA as Record<string, any>)[key] !== (objB as Record<string, any>)[key]
-    ) {
-      return false;
-    }
-  }
-  return true;
-}

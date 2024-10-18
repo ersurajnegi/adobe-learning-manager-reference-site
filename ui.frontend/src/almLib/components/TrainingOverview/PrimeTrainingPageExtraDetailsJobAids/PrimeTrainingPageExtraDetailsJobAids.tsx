@@ -47,8 +47,8 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
     <div className={styles.jobAid}>
       <a
         className={styles.name}
-        onClick={(e) => {
-          e.preventDefault()
+        onClick={(event) => {
+          event.preventDefault()
           nameClickHandler()
         }}
         role="button"

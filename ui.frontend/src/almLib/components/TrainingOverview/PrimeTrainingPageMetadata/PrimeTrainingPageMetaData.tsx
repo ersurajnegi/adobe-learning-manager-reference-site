@@ -1832,8 +1832,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             <a
               href=""
               className={styles.supplymentaryLoName}
-              onClick={(e) => {
-                e.preventDefault()
+              onClick={(event) => {
+                event.preventDefault()
                 openResourceLink(item)
               }}
               key={id}
@@ -2327,8 +2327,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                   ) : null}
                   <a
                     className={styles.allInstances}
-                    onClick={e => {
-                      e.preventDefault();
+                    onClick={event => {
+                      event.preventDefault();
                       viewAllInstanceHandler();
                     }}
                     href=""
@@ -2420,8 +2420,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           <a
             className={styles.authorNames}
             data-automationid={`author-name- ${authorName}`}
-            onClick={e => {
-              e.preventDefault();
+            onClick={event => {
+              event.preventDefault();
               navigateToAuthorPage(author);
             }}
             href="#"

@@ -2558,6 +2558,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isCourse) {
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
+      resources.push(...getAllJobAidsInTraining(training));
       training.subLOs.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });

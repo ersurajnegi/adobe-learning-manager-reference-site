@@ -1830,9 +1830,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.loResources} data-automationid={name} key={index}>
             <span className={styles.resourceName}>{name}</span>
             <a
-              href="javascript:void(0)"
+              href=""
               className={styles.supplymentaryLoName}
-              onClick={() => openResourceLink(item)}
+              onClick={(event) => {
+                event.preventDefault()
+                openResourceLink(item)
+              }}
               key={id}
             >
               {isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}
@@ -2324,11 +2327,11 @@ const PrimeTrainingPageMetaData: React.FC<{
                   ) : null}
                   <a
                     className={styles.allInstances}
-                    onClick={e => {
-                      e.preventDefault();
+                    onClick={event => {
+                      event.preventDefault();
                       viewAllInstanceHandler();
                     }}
-                    href="javascript:void(0)"
+                    href=""
                     tabIndex={0}
                     aria-label={GetTranslation(`alm.instances`, true)}
                   >
@@ -2417,8 +2420,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           <a
             className={styles.authorNames}
             data-automationid={`author-name- ${authorName}`}
-            onClick={e => {
-              e.preventDefault();
+            onClick={event => {
+              event.preventDefault();
               navigateToAuthorPage(author);
             }}
             href="#"
@@ -2558,6 +2561,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isCourse) {
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
+      resources.push(...getAllJobAidsInTraining(training));
       training.subLOs.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });

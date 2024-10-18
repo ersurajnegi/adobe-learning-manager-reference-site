@@ -1001,7 +1001,8 @@
   "alm.text.activity":"||ACTIVITY||",
   "alm.text.scorm2004": "Scorm2004",
   "alm.text.scorm12": "Scorm12",
-  "alm.text.tincan":"TINCAN"  
+  "alm.text.tincan":"TINCAN",
+  "alm.overview.sharebutton.tooltip" : "click to select the sharing option"
 }
 
 

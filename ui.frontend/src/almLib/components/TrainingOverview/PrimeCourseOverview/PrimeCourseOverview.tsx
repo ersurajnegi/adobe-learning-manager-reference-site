@@ -22,7 +22,7 @@ import {
 } from "../../../models/PrimeModels";
 import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
-import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
+import { filterLoReourcesBasedOnResourceType, getDuration, getTocMap } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
 import { PrimeNoteList } from "../PrimeNoteList";
@@ -137,6 +137,23 @@ const PrimeCourseOverview: React.FC<{
       setPreWorkDuration(getDuration(preWorkResources, locale));
     }
   }, [locale, preWorkResources]);
+
+  interface TocInfoMap {
+    [key: string]: any;
+  }
+
+  let [tocInfoMap, setTocInfoMap] = useState<TocInfoMap>({});
+  useEffect(() => {
+    const fetchTocInfoMap = async () => {
+      if (moduleResources?.length) {
+        const newTocInfoMap = await getTocMap(moduleResources, locale);
+        if (JSON.stringify(newTocInfoMap) !== JSON.stringify(tocInfoMap)) {
+          setTocInfoMap(newTocInfoMap);
+        }
+      }
+    };
+    fetchTocInfoMap();
+  }, [locale, moduleResources]);
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
@@ -395,41 +412,45 @@ const PrimeCourseOverview: React.FC<{
                     <span>{GetTranslation("alm.text.email", true)}</span>
                   </p>
                 </div>
-                {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName) => (
-                  <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div
-                      className={styles.moduleContainer}
-                      data-automationid={`${item.moduleName}`}
-                    >
-                      <p className={styles.moduleName}>
-                        {item.moduleName ? (
-                          <>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: GetTranslation("alm.text.moduleName", true),
-                              }}
-                            />
-                          </>
-                        ) : (
-                          GetTranslation("alm.text.notesWithoutModule", true)
-                        )}
-                        {item.moduleName}
-                      </p>
-                    </div>
-                    <PrimeNoteList
-                      training={training}
-                      trainingInstance={trainingInstance}
-                      notes={item.notes}
-                      updateNote={updateNote}
-                      deleteNote={deleteNote}
-                      launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={isPartOfLP}
-                      isPartOfCertification={isPartOfCertification}
-                      updatePlayerLoState={updatePlayerLoState}
-                      childLpId={childLpId}
-                    />
-                  </React.Fragment>
-                ))}
+                {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName) => {
+                  const tocInfo = tocInfoMap[item.moduleId];
+                  return (
+                    <React.Fragment key={`notes-${item.moduleName}`}>
+                      <div
+                        className={styles.moduleContainer}
+                        data-automationid={`${item.moduleName}`}
+                      >
+                        <p className={styles.moduleName}>
+                          {item.moduleName ? (
+                            <>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: GetTranslation("alm.text.moduleName", true),
+                                }}
+                              />
+                            </>
+                          ) : (
+                            GetTranslation("alm.text.notesWithoutModule", true)
+                          )}
+                          {item.moduleName}
+                        </p>
+                      </div>
+                      <PrimeNoteList
+                        training={training}
+                        trainingInstance={trainingInstance}
+                        notes={item.notes}
+                        updateNote={updateNote}
+                        deleteNote={deleteNote}
+                        launchPlayerHandler={launchPlayerHandler}
+                        isPartOfLP={isPartOfLP}
+                        isPartOfCertification={isPartOfCertification}
+                        updatePlayerLoState={updatePlayerLoState}
+                        childLpId={childLpId}
+                        tocInfo={tocInfo}
+                      />
+                    </React.Fragment>
+                  );
+                })}
               </>
             ) : (
               <div className={styles.notesNotPresent}>{GetTranslation("alm.text.noNotes")}</div>

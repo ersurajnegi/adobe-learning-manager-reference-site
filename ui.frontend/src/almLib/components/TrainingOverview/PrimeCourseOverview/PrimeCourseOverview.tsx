@@ -31,6 +31,7 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { areObjectsEqual } from "../../../utils/widgets/utils";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -147,7 +148,7 @@ const PrimeCourseOverview: React.FC<{
     const fetchTocInfoMap = async () => {
       if (moduleResources?.length) {
         const newTocInfoMap = await getTocMap(moduleResources, locale);
-        if (JSON.stringify(newTocInfoMap) !== JSON.stringify(tocInfoMap)) {
+        if (!areObjectsEqual(newTocInfoMap, tocInfoMap)) {
           setTocInfoMap(newTocInfoMap);
         }
       }

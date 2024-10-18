@@ -114,21 +114,26 @@ interface ActionMap {
   Classroom: string;
 }
 const moduleIconMap = {
-  Classroom: CLASSROOM_SVG(),
-  [VIRTUAL_CLASSROOM]: VIRTUAL_CLASSROOM_SVG(),
-  Elearning: SCORM_SVG(),
-  Activity: ACTIVITY_SVG(),
-  VIDEO: VIDEO_SVG(),
-  PPT: PPT_SVG(),
-  DOC: DOC_SVG(),
-  PDF: PDF_SVG(),
-  XLS: XLS_SVG(),
-  AUDIO: AUDIO_SVG(),
-  CP: CAPTIVATE_SVG(),
-  PR: PRESENTER_SVG(),
-  QUIZ: QUIZ_SVG(),
-  LTI: LTI_ICON(),
-  HTML: HTML_SVG(),
+  Classroom: { icon: CLASSROOM_SVG(), title: "alm.catalog.card.classroom" },
+  [VIRTUAL_CLASSROOM]: {
+    icon: VIRTUAL_CLASSROOM_SVG(),
+    title: "alm.catalog.card.virtual.classroom",
+  },
+  Elearning: { icon: SCORM_SVG(), title: "alm.text.scorm12" },
+  Activity: { icon: ACTIVITY_SVG(), title: "alm.catalog.card.activity" },
+  VIDEO: { icon: VIDEO_SVG(), title: "alm.text.video" },
+  PPT: { icon: PPT_SVG(), title: "alm.text.powerpoint" },
+  DOC: { icon: DOC_SVG(), title: "alm.text.document" },
+  PDF: { icon: PDF_SVG(), title: "alm.text.pdf" },
+  XLS: { icon: XLS_SVG(), title: "alm.text.excel" },
+  AUDIO: { icon: AUDIO_SVG(), title: "alm.text.other" },
+  CP: { icon: CAPTIVATE_SVG(), title: "alm.text.adobeCaptivate" },
+  PR: { icon: PRESENTER_SVG(), title: "alm.text.adobePresenter" },
+  QUIZ: { icon: QUIZ_SVG(), title: "alm.text.quiz" },
+  LTI: { icon: LTI_ICON(), title: "alm.text.lti" },
+  HTML: { icon: HTML_SVG(), title: "alm.text.HTML" },
+  SCORM2004: { icon: SCORM_SVG(), title: "alm.text.scorm2004" },
+  TINCAN: { icon: SCORM_SVG(), title: "alm.text.tincan" },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -331,7 +336,11 @@ const PrimeModuleItem: React.FC<{
     return convertSecondsToHourAndMinsText(duration);
   };
 
-  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
+  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
+  const moduleIconTitle = GetTranslation(
+    moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? "alm.text.scorm12",
+    true
+  );
 
   const showSessionTranscript = (): boolean => {
     if (loResource.sessionRecordingInfo?.length > 0) {
@@ -1086,6 +1095,7 @@ const PrimeModuleItem: React.FC<{
               className={styles.icon}
               aria-hidden="true"
               data-automationid={`${name}-module-icon`}
+              title={moduleIconTitle}
             >
               {loResourceMandatory() ? (
                 <span className={styles.mandatoryModule}>

@@ -985,5 +985,23 @@
   "alm.text.language": "Language",
   "alm.enrollment.error.fileUpload": "Invalid file type",
   "lti.grades.banner.header": "Synchronizing your progress",
-  "lti.grades.banner.description": "Please allow us some time while we retrieve your progress from an external tool."
+  "lti.grades.banner.description": "Please allow us some time while we retrieve your progress from an external tool.",
+  "alm.text.video": "VIDEO",
+  "alm.text.powerpoint": "Powerpoint",
+  "alm.text.document": "Document",
+  "alm.text.other": "Other",
+  "alm.text.excel": "Excel",
+  "alm.text.adobePresenter": "Adobe Presenter",
+  "alm.text.adobeCaptivate": "Adobe Captivate",
+  "alm.text.quiz": "QUIZ",
+  "alm.text.lti": "LTI",
+  "alm.text.HTML": "HTML",
+  "alm.text.classroom": "||CLASSROOM||",
+  "alm.text.virtual.classroom":"||VIRTUAL_CLASSROOM||",
+  "alm.text.activity":"||ACTIVITY||",
+  "alm.text.scorm2004": "Scorm2004",
+  "alm.text.scorm12": "Scorm12",
+  "alm.text.tincan":"TINCAN"  
 }
+
+

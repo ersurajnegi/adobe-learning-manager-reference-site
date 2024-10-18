@@ -55,6 +55,7 @@ const PrimeTrainingsContainer: React.FC<{
   ) => Promise<PrimeLearningObjectInstanceEnrollment>;
   updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
   isloading: boolean;
+  removeTrainingFromListById: (loId: string) => void;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -68,6 +69,7 @@ const PrimeTrainingsContainer: React.FC<{
   enrollmentHandler,
   updateLearningObject,
   isloading,
+  removeTrainingFromListById,
 }) => {
   const { formatMessage } = useIntl();
   const elementRef = useRef(null);
@@ -116,6 +118,7 @@ const PrimeTrainingsContainer: React.FC<{
               showEffectivenessIndex={showEffectivenessIndex(training, account)}
               handleLoEnrollment={handleLoEnrollment}
               updateLearningObject={updateLearningObject}
+              removeTrainingFromListById={removeTrainingFromListById}
             ></PrimeTrainingList>
           );
         })}
@@ -147,6 +150,7 @@ const PrimeTrainingsContainer: React.FC<{
                 handleLoNameClick={handleLoNameClick}
                 showPrice={canShowPrice(training, account)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+                removeTrainingFromListById={removeTrainingFromListById}
               ></PrimeTrainingCardV2>
             </div>
           );

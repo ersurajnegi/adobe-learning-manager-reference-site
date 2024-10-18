@@ -142,6 +142,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
   handleL1FeedbackLaunch: Function;
+  removeTrainingFromListById?: Function;
 }> = ({
   widget,
   training,
@@ -171,13 +172,16 @@ const PrimeTrainingCardV2: React.FC<{
   handleActionClick,
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
+  removeTrainingFromListById,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
     training,
     handleLoEnrollment,
-    updateLearningObject
+    updateLearningObject,
+    undefined,
+    removeTrainingFromListById
   );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [almAlert] = useAlert();

@@ -288,3 +288,4 @@ export const API_REQUEST_CANCEL_TOKEN = {
 };
 
 export const TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE = "40px";
+export const UPDATE_LO_ERROR = "Error Updating Training";

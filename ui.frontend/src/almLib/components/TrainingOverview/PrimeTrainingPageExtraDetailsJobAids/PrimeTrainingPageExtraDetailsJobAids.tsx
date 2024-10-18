@@ -50,7 +50,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
         onClick={nameClickHandler}
         role="button"
         tabIndex={0}
-        href="javascript:void(0)"
+        href=""
       >
         {resource.name}
       </a>

@@ -34,6 +34,7 @@ const PrimeNoteItem: React.FC<{
   isPartOfCertification?: boolean;
   updatePlayerLoState: Function;
   childLpId: string;
+  tocInfo: any;
 }> = props => {
   const [almAlert] = useAlert();
   const {
@@ -47,6 +48,7 @@ const PrimeNoteItem: React.FC<{
     isPartOfCertification,
     updatePlayerLoState,
     childLpId,
+    tocInfo,
   } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMarkerIndexPresent = note.marker ? true : false;
@@ -190,7 +192,11 @@ const PrimeNoteItem: React.FC<{
     if (moduleType !== ELEARNING) {
       return;
     }
-    if (
+    if ((contentType === CP || contentType === PR) && isNaN(note_marker)) {
+      const tocInfoArray: { id: string; title: string }[] = tocInfo || [];
+      const tocItem = tocInfoArray.find(item => item.id === note.marker);
+      return tocItem ? tocItem.title : note.marker;
+    } else if (
       contentType === CP ||
       contentType === PR ||
       contentType === VIDEO ||

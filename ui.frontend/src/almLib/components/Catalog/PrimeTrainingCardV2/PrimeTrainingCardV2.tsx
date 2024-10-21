@@ -791,26 +791,6 @@ const PrimeTrainingCardV2: React.FC<{
       openJobAid(training, resourceLocation);
       return;
     }
-    //handling enrolled case
-    if (training.enrollment) {
-      //handling LP and certs
-      if (training.loType !== COURSE) {
-        alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
-        return;
-      }
-
-      const hasMultipleInstances = !hasSingleActiveInstance(training);
-      const enrollmentCount = getEnrolledInstancesCount(training);
-      // AUTO INSTANCE CASE
-      const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-
-      if (enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled) {
-        alm.navigateToInstancePage(training.id);
-        return;
-      }
-      alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
-      return;
-    }
 
     handleRedirectionForLoggedIn(training, activeInstances);
   };

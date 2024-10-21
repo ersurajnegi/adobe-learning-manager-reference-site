@@ -396,7 +396,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const shareButtonDisplay = () => {
     return (
-      <div title={GetTranslation("alm.overview.sharebutton.tooltip")}>
+      <div title={GetTranslation("alm.sharebutton.tooltip")}>
         <button
           className={`${styles.shareButton}`}
           onClick={shareHandler}

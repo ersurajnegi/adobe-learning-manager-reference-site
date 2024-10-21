@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
 } from "../models/PrimeModels";
-import { CatalogFilterState } from "../store/reducers/catalog";
+import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
 import { ACTIVE, ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
@@ -74,7 +74,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     }
     const config = getALMConfig();
     const catalogPromise = await RestAdapter.get({
-      url: `${config.primeApiURL}catalogs`,
+      url: `${config.primeApiURL}catalogs?page[limit]=100`,
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList || [];
@@ -128,10 +128,9 @@ export async function getParamsForCatalogApi(
   }
 
   if (isAttributeEnabled(catalogAttributes?.showFilters)) {
-    if (isAttributeEnabled(catalogAttributes?.loTypes)) {
-      params["filter.loTypes"] = splitStringIntoArray(loTypes);
-    }
-
+    params["filter.loTypes"] = splitStringIntoArray(
+      isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE["loTypes"]
+    );
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
       params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
     }

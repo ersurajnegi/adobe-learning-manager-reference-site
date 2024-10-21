@@ -126,7 +126,7 @@ const moduleIconMap = {
   DOC: { icon: DOC_SVG(), title: "alm.text.document" },
   PDF: { icon: PDF_SVG(), title: "alm.text.pdf" },
   XLS: { icon: XLS_SVG(), title: "alm.text.excel" },
-  AUDIO: { icon: AUDIO_SVG(), title: "alm.text.other" },
+  AUDIO: { icon: AUDIO_SVG(), title: "alm.text.audio" },
   CP: { icon: CAPTIVATE_SVG(), title: "alm.text.adobeCaptivate" },
   PR: { icon: PRESENTER_SVG(), title: "alm.text.adobePresenter" },
   QUIZ: { icon: QUIZ_SVG(), title: "alm.text.quiz" },

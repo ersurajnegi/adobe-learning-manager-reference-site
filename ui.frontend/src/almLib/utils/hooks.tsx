@@ -14,6 +14,7 @@ import { useAccount } from "../hooks/account/useAccount";
 import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
 import Star from "@spectrum-icons/workflow/Star";
 import {
+  JsonApiResponse,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
@@ -354,6 +355,33 @@ const getDuration = (learningObjectResources: PrimeLearningObjectResource[], loc
   return duration;
 };
 
+const getTocMap = async (
+  learningObjectResources: PrimeLearningObjectResource[],
+  locale: string
+): Promise<Record<string, JsonApiResponse[]>> => {
+  const tocMap: Record<string, JsonApiResponse[]> = {};
+  await Promise.all(
+    learningObjectResources?.map(async learningObjectResource => {
+      const resource = filteredResource(learningObjectResource?.resources, locale);
+      if (!resource?.contentStructureInfoUrl) {
+        return;
+      }
+      const contentStructureInfoUrl = resource.contentStructureInfoUrl;
+      try {
+        const response = await RestAdapter.get({ url: contentStructureInfoUrl });
+        const responseJson = JSON.parse(response as string);
+
+        if (responseJson?.contentSettings?.toc?.enabled) {
+          tocMap[learningObjectResource.id] = responseJson.toc;
+        }
+      } catch (error) {
+        console.error(`Failed to fetch TOC for resource ${learningObjectResource.id}:`, error);
+      }
+    })
+  );
+  return tocMap;
+};
+
 const getCoursesInsideFlexLP = (
   training: PrimeLearningObject,
   isFlexible: boolean
@@ -465,4 +493,5 @@ export {
   useRatingsTemplate,
   isValidSubLoForFlexLpToLaunch,
   checkIfEntityIsValid,
+  getTocMap,
 };

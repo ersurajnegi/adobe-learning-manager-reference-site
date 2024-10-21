@@ -1002,7 +1002,8 @@
   "alm.text.scorm2004": "Scorm2004",
   "alm.text.scorm12": "Scorm12",
   "alm.text.tincan":"TINCAN",
-  "alm.sharebutton.tooltip" : "Click to select the sharing option"
+  "alm.text.audio": "Audio",
+  "alm.sharebutton.tooltip" : "click to select the sharing option"
 }
 
 

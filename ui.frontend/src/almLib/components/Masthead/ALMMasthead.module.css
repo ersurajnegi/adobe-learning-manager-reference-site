@@ -86,7 +86,7 @@
   height: 32px;
   border: none;
   border-radius: 16px;
-  background-color: var(--prime-color-link);
+  background-color: var(--prime-color-primary);
   font-weight: bold;
   letter-spacing: normal;
   text-align: center;

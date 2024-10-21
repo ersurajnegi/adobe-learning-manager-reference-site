@@ -1003,7 +1003,7 @@
   "alm.text.scorm12": "Scorm12",
   "alm.text.tincan":"TINCAN",
   "alm.text.audio": "Audio",
-  "alm.overview.sharebutton.tooltip" : "click to select the sharing option"
+  "alm.sharebutton.tooltip" : "Click to select the sharing option"
 }
 
 

@@ -177,7 +177,8 @@ const PrimeCourseOverview: React.FC<{
       }, {});
       return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
-    return filterNotesByModuleName(notes);
+    const notesWithoutBookmarks = notes.filter((note: PrimeNote) => note.text !== "bookmark");
+    return filterNotesByModuleName(notesWithoutBookmarks);
   }, [notes]);
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {

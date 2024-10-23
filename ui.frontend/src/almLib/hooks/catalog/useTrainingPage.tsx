@@ -32,6 +32,7 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENGLISH_LOCALE,
   GET_REQUEST,
+  LEARNING_PROGRAM,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
   RETIRED,
@@ -94,9 +95,16 @@ export const useTrainingPage = (
     isFlexLPValidationEnabled: false,
     isLoading: true,
     errorCode: "",
+    courseInstanceMap: {},
   });
-  const { trainingInstance, isPreviewEnabled, isFlexLPValidationEnabled, isLoading, errorCode } =
-    currentState;
+  const {
+    trainingInstance,
+    isPreviewEnabled,
+    isFlexLPValidationEnabled,
+    isLoading,
+    errorCode,
+    courseInstanceMap,
+  } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
@@ -185,12 +193,17 @@ export const useTrainingPage = (
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
+          let courseInstanceMap = {};
+          if (response.loType === LEARNING_PROGRAM && !response.enrollment) {
+            getCourseInstanceMapping(response.id, trainingInstance.id, courseInstanceMap);
+          }
           setCurrentState({
             trainingInstance,
             isPreviewEnabled: account.enableModulePreview || false,
             isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,
             isLoading: false,
             errorCode: "",
+            courseInstanceMap,
           });
         }
       } catch (error: any) {
@@ -201,6 +214,7 @@ export const useTrainingPage = (
           isFlexLPValidationEnabled: false,
           isLoading: false,
           errorCode: error.status,
+          courseInstanceMap: {},
         });
         const errorMessage = loType && getErrorMessage(loType);
         errorMessage && navigateToHomePageHandler(errorMessage);
@@ -211,6 +225,49 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, instanceId, params.include, refreshTraining]);
+
+  const getCourseInstanceMapping = async (
+    trainingId: string,
+    trainingInstanceId: string,
+    courseInstanceMap: { [key: string]: string } = {}
+  ) => {
+    try {
+      const params: QueryParams = {};
+      params["include"] = "subLoInstances.subLoInstances";
+
+      let response = await RestAdapter.ajax({
+        url: `${baseApiUrl}/learningObjects/${trainingId}/instances/${trainingInstanceId}`,
+        method: "GET",
+        headers: headers,
+        params: params,
+      });
+
+      if (response) {
+        const parsedResponse = JsonApiParse(response);
+        const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
+        if (subLoInstances?.length > 0) {
+          mapCourseInstances(subLoInstances, courseInstanceMap);
+        }
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const mapCourseInstances = (
+    subLoInstances: PrimeLearningObjectInstance[],
+    courseInstanceMap: { [key: string]: string } = {}
+  ) => {
+    subLoInstances.forEach(subLoInstance => {
+      const loId = splitStringIntoArray(subLoInstance.id, "_")[0];
+      if (subLoInstance.subLoInstances) {
+        // Embeded LP Case
+        mapCourseInstances(subLoInstance.subLoInstances, courseInstanceMap);
+      } else {
+        courseInstanceMap[loId] = subLoInstance.id;
+      }
+    });
+  };
 
   useEffect(() => {
     const getSummary = async () => {
@@ -1042,6 +1099,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    courseInstanceMap,
   };
   //date create, published, duration
 };

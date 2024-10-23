@@ -154,6 +154,11 @@ const PrimeCourseOverview: React.FC<{
     };
     return getIds();
   }, [moduleResources]);
+
+  const notesWithoutBookmarks = useMemo(() => {
+    return notes.filter((note: PrimeNote) => note.text !== "bookmark");
+  }, [notes]);
+
   const notesByModuleName = useMemo(() => {
     const filterNotesByModuleName = (notesList: PrimeNote[]) => {
       const notesbyModuleId = notesList.reduce(function (
@@ -177,9 +182,8 @@ const PrimeCourseOverview: React.FC<{
       }, {});
       return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
-    const notesWithoutBookmarks = notes.filter((note: PrimeNote) => note.text !== "bookmark");
     return filterNotesByModuleName(notesWithoutBookmarks);
-  }, [notes]);
+  }, [notesWithoutBookmarks]);
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -380,7 +384,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotesTab && (
           <Item key="Notes">
-            {Object.keys(notes[0] || {}).length ? (
+            {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
                 <div className={styles.notesActions}>
                   <p onClick={handleNotesDownload}>

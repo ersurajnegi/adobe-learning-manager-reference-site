@@ -543,3 +543,13 @@ export function courseIsNotCrVcOrTimingEnabled(modules: PrimeLearningObjectResou
       !disableStart(module)
   );
 }
+
+export function subLoCoursesHasResources(training: PrimeLearningObject): boolean {
+  const subLos = training.subLOs;
+
+  if (!training.showAggregatedResources || !subLos?.length) {
+    return false;
+  }
+  //when the sub LO is a course only then we show the resources from a sub LO
+  return subLos.some(item => item.loType === COURSE && item.supplementaryResources?.length > 0);
+}

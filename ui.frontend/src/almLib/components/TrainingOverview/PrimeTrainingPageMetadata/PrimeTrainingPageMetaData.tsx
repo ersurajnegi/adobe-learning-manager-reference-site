@@ -1596,12 +1596,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const childLpHasResource = () => {
+  const subLoCoursesHasResources = () => {
     let displayResource: boolean = false;
     if (subLOs?.length) {
       displayResource = subLOs.some(item => {
-        //when the sub LO is a learing program only then we show the resources from a sub LO
-        if (item.loType === "learningProgram" && item.supplementaryResources?.length) {
+        //when the sub LO is a course only then we show the resources from a sub LO
+        if (item.loType === COURSE && item.supplementaryResources?.length) {
           return true;
         }
       });
@@ -1617,7 +1617,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
-  const showResource = training.supplementaryResources?.length || childLpHasResource();
+  const showResource = training.supplementaryResources?.length || subLoCoursesHasResources();
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
@@ -1854,7 +1854,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return;
     }
     return subLOs?.map((loItem: any) => {
-      if (loItem.loType === "learningProgram") {
+      if (loItem.loType === COURSE) {
         return renderResources(loItem);
       }
     });
@@ -2623,7 +2623,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.bodyText}>
             {renderResources(training)}
-            {renderResourcesFromChildLP(training)}
+            {training?.showAggregatedResources && renderResourcesFromChildLP(training) }
           </div>
         </div>
       )

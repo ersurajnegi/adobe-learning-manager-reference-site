@@ -60,6 +60,7 @@ const ALMMasthead = (props: any) => {
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
   const [videoMap, setVideoMap] = useState<any>(new Map());
+  const mastHeadActionUrl = mastHeadsArray?.[0]?.actionUrl;
 
   const [rightArrowDisabled, setRightArrowDisabled] = useState(false);
   const [leftArrowDisabled, setLeftArrowDisabled] = useState(false);
@@ -700,7 +701,7 @@ const ALMMasthead = (props: any) => {
                       className={styles.primeMastheadContinue}
                       id="continue"
                       onClick={continueButtonClickHandler}
-                      style={{ visibility: "hidden" }}
+                      style={{ visibility: mastHeadActionUrl ? "visible" : "hidden" }}
                     >
                       {formatMessage({
                         id: "alm.text.learnMore",

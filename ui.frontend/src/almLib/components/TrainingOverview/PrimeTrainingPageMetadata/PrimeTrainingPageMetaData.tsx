@@ -1598,7 +1598,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const subLoCoursesHasResources = () => {
     let displayResource: boolean = false;
-    if (subLOs?.length) {
+    if (training?.showAggregatedResources && subLOs?.length) {
       displayResource = subLOs.some(item => {
         //when the sub LO is a course only then we show the resources from a sub LO
         if (item.loType === COURSE && item.supplementaryResources?.length) {

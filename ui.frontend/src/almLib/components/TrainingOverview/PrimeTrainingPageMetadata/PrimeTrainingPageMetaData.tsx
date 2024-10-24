@@ -170,6 +170,7 @@ import {
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
+  subLoCoursesHasResources,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -1595,18 +1596,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const childLpHasResource = () => {
-    let displayResource: boolean = false;
-    if (subLOs?.length) {
-      displayResource = subLOs.some(item => {
-        //when the sub LO is a learing program only then we show the resources from a sub LO
-        if (item.loType === "learningProgram" && item.supplementaryResources?.length) {
-          return true;
-        }
-      });
-    }
-    return displayResource;
-  };
 
   // Job aids not supported in non-logged
   const supplementaryLOs = training.supplementaryLOs;
@@ -1616,7 +1605,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
-  const showResource = training.supplementaryResources?.length || childLpHasResource();
+  const showResource = training.supplementaryResources?.length || subLoCoursesHasResources(training);
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
@@ -1845,12 +1834,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
-    //if parent LP has resources don't render resources from child lp
+    //if parent LP has resources don't render resources from child lp or child courses
     if (training?.supplementaryResources?.length) {
       return;
     }
     return subLOs?.map((loItem: any) => {
-      if (loItem.loType === "learningProgram") {
+      if (loItem.loType === COURSE) {
         return renderResources(loItem);
       }
     });
@@ -2581,7 +2570,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.bodyText}>
             {renderResources(training)}
-            {renderResourcesFromChildLP(training)}
+            {training.showAggregatedResources && renderResourcesFromChildLP(training) }
           </div>
         </div>
       )

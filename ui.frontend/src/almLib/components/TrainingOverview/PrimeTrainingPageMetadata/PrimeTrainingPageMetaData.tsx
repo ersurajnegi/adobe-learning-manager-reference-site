@@ -171,6 +171,7 @@ import {
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
+  subLoCoursesHasResources
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -1596,18 +1597,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const subLoCoursesHasResources = () => {
-    let displayResource: boolean = false;
-    if (training?.showAggregatedResources && subLOs?.length) {
-      displayResource = subLOs.some(item => {
-        //when the sub LO is a course only then we show the resources from a sub LO
-        if (item.loType === COURSE && item.supplementaryResources?.length) {
-          return true;
-        }
-      });
-    }
-    return displayResource;
-  };
 
   // Job aids not supported in non-logged
   const supplementaryLOs = training.supplementaryLOs;
@@ -1617,7 +1606,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
-  const showResource = training.supplementaryResources?.length || subLoCoursesHasResources();
+  const showResource = training.supplementaryResources?.length || subLoCoursesHasResources(training);
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
@@ -2623,7 +2612,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.bodyText}>
             {renderResources(training)}
-            {training?.showAggregatedResources && renderResourcesFromChildLP(training) }
+            {training.showAggregatedResources && renderResourcesFromChildLP(training) }
           </div>
         </div>
       )

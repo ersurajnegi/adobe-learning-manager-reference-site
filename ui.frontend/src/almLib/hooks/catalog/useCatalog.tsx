@@ -33,6 +33,7 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
 import { debounce } from "../../utils/catalog";
+import { UPDATE_LO_ERROR } from "../../utils/constants";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -193,7 +194,7 @@ export const useCatalog = () => {
 
         return response!;
       } catch (error) {
-        throw new Error();
+        throw new Error(UPDATE_LO_ERROR);
       }
     },
     [trainings, dispatch]
@@ -230,6 +231,14 @@ export const useCatalog = () => {
 
     [updateLearningObject]
   );
+  const removeTrainingFromListById = useCallback(
+    (loId: string): void => {
+      const list = [...trainings!].filter(item => item.id !== loId);
+      const updatedTrainingList = [...list];
+      dispatch(updateTrainings({ trainings: updatedTrainingList }));
+    },
+    [trainings, dispatch]
+  );
 
   return {
     trainings,
@@ -255,5 +264,6 @@ export const useCatalog = () => {
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
+    removeTrainingFromListById,
   };
 };

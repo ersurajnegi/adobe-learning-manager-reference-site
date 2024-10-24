@@ -142,6 +142,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleActionClick?: Function;
   handlePlayerLaunch?: Function;
   handleL1FeedbackLaunch: Function;
+  removeTrainingFromListById?: Function;
 }> = ({
   widget,
   training,
@@ -171,13 +172,16 @@ const PrimeTrainingCardV2: React.FC<{
   handleActionClick,
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
+  removeTrainingFromListById,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
     training,
     handleLoEnrollment,
-    updateLearningObject
+    updateLearningObject,
+    undefined,
+    removeTrainingFromListById
   );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [almAlert] = useAlert();
@@ -590,7 +594,11 @@ const PrimeTrainingCardV2: React.FC<{
   const jobAidIconTemplate = () => {
     return isEnrolled
       ? getJobAidDetails(unenroll, "alm.overview.job.aid.remove.from.list", JOBAID_CARD_REMOVE())
-      : getJobAidDetails(enroll, "alm.overview.job.aid.add.from.list", ADD_BUTTON_SVG());
+      : getJobAidDetails(
+          handleJobAidEnroll,
+          "alm.overview.job.aid.add.from.list",
+          ADD_BUTTON_SVG()
+        );
   };
   const getIconTemplate = () => {
     const hasSingleInstance = hasSingleActiveInstance(training);
@@ -701,8 +709,12 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const handleJobAidEnroll = async () => {
     if (!isEnrolled) {
-      await enroll();
-      almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+      try {
+        await enroll();
+        almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+      } catch (error) {
+        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      }
     }
   };
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {

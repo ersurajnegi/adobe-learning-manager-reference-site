@@ -32,7 +32,6 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENGLISH_LOCALE,
   GET_REQUEST,
-  LEARNING_PROGRAM,
   LEARNING_PROGRAMS,
   RECOMMENDATIONS,
   RETIRED,
@@ -63,7 +62,7 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useUserContext } from "../../contextProviders/userContextProvider";
-import { getTraining } from "../../utils/lo-utils";
+import { fetchCourseInstanceMapping, getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
 interface RatingResponse {
@@ -124,7 +123,7 @@ export const useTrainingPage = (
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
     [key: string]: any;
-  }>({});
+  }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
   const isCertification =
@@ -194,8 +193,8 @@ export const useTrainingPage = (
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
           let courseInstanceMap = {};
-          if (response.loType === LEARNING_PROGRAM && !response.enrollment) {
-            getCourseInstanceMapping(response.id, trainingInstance.id, courseInstanceMap);
+          if (response.loType !== COURSE && !response.enrollment) {
+            fetchCourseInstanceMapping(response, trainingInstance.id, courseInstanceMap);
           }
           setCurrentState({
             trainingInstance,
@@ -225,49 +224,6 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingId, instanceId, params.include, refreshTraining]);
-
-  const getCourseInstanceMapping = async (
-    trainingId: string,
-    trainingInstanceId: string,
-    courseInstanceMap: { [key: string]: string } = {}
-  ) => {
-    try {
-      const params: QueryParams = {};
-      params["include"] = "subLoInstances.subLoInstances";
-
-      let response = await RestAdapter.ajax({
-        url: `${baseApiUrl}/learningObjects/${trainingId}/instances/${trainingInstanceId}`,
-        method: "GET",
-        headers: headers,
-        params: params,
-      });
-
-      if (response) {
-        const parsedResponse = JsonApiParse(response);
-        const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
-        if (subLoInstances?.length > 0) {
-          mapCourseInstances(subLoInstances, courseInstanceMap);
-        }
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
-  const mapCourseInstances = (
-    subLoInstances: PrimeLearningObjectInstance[],
-    courseInstanceMap: { [key: string]: string } = {}
-  ) => {
-    subLoInstances.forEach(subLoInstance => {
-      const loId = splitStringIntoArray(subLoInstance.id, "_")[0];
-      if (subLoInstance.subLoInstances) {
-        // Embeded LP Case
-        mapCourseInstances(subLoInstance.subLoInstances, courseInstanceMap);
-      } else {
-        courseInstanceMap[loId] = subLoInstance.id;
-      }
-    });
-  };
 
   useEffect(() => {
     const getSummary = async () => {

@@ -18,6 +18,7 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENROLLED,
   EXTERNAL_AUTHOR,
+  INCLUDE_SUBLO_INSTANCE,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
@@ -38,6 +39,7 @@ import {
   getTrainingUrl,
   isValidSubLoForFlexLpToLaunch,
 } from "./hooks";
+import { splitStringIntoArray } from "./catalog";
 
 export const enrollTraining = async (
   loId: string,
@@ -551,3 +553,50 @@ export function subLoCoursesHasResources(training: PrimeLearningObject): boolean
   //when the sub LO is a course only then we show the resources from a sub LO
   return subLos.some(item => item.loType === COURSE && item.supplementaryResources?.length > 0);
 }
+
+export const fetchCourseInstanceMapping = async (
+  training: PrimeLearningObject,
+  trainingInstanceId: string,
+  courseInstanceMap: { [key: string]: string } = {}
+) => {
+  try {
+    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCE };
+    const headers = { "content-type": "application/json" };
+
+    let response = await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}/instances/${trainingInstanceId}`,
+      method: "GET",
+      headers,
+      params,
+    });
+
+    if (response) {
+      const parsedResponse = JsonApiParse(response);
+      const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
+      if (subLoInstances?.length) {
+        const courseSubLOs = training.subLOs.flatMap(subLo =>
+          subLo.loType === COURSE ? subLo : subLo.subLOs || []
+        );
+        mapCourseInstances(courseSubLOs, subLoInstances, courseInstanceMap);
+      }
+    }
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+const mapCourseInstances = (
+  courseSubLOs: PrimeLearningObject[],
+  subLoInstances: PrimeLearningObjectInstance[],
+  courseInstanceMap: { [key: string]: string } = {}
+) => {
+  subLoInstances.forEach(subLoInstance => {
+    const loId = splitStringIntoArray(subLoInstance.id, "_")[0];
+    if (subLoInstance.subLoInstances) {
+      mapCourseInstances(courseSubLOs, subLoInstance.subLoInstances, courseInstanceMap); // Embeded LP Case
+    } else {
+      const training = courseSubLOs.find(subLo => subLo.id === loId);
+      courseInstanceMap[loId] = training?.enrollment?.loInstance?.id || subLoInstance.id;
+    }
+  });
+};

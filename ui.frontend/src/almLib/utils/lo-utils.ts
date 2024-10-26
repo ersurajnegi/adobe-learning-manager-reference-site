@@ -18,7 +18,7 @@ import {
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENROLLED,
   EXTERNAL_AUTHOR,
-  INCLUDE_SUBLO_INSTANCE,
+  INCLUDE_SUBLO_INSTANCES,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
@@ -560,7 +560,7 @@ export const fetchCourseInstanceMapping = async (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   try {
-    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCE };
+    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
     const headers = { "content-type": "application/json" };
 
     let response = await RestAdapter.ajax({

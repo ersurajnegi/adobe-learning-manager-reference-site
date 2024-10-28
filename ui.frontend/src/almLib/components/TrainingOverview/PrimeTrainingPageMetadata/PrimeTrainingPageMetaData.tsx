@@ -171,7 +171,7 @@ import {
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
-  subLoCoursesHasResources
+  subLoCoursesHasResources,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -1839,7 +1839,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
-    //if parent LP has resources don't render resources from child lp
+    //if parent LP has resources don't render resources from child lp or child courses
     if (training?.supplementaryResources?.length) {
       return;
     }

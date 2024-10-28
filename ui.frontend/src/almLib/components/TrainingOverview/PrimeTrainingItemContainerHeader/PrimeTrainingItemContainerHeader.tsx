@@ -13,7 +13,13 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useIntl } from "react-intl";
 import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
-import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
+import {
+  COMPLETED,
+  COURSE,
+  PREVIEW,
+  STARTED,
+  TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
+} from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -96,8 +102,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
 
-  const { cardBgStyle } = useCardIcon(training);
-  const isDefaultTileIcon = cardBgStyle.background?.includes("default_card_icons");
+  const { listThumbnailBgStyle } = useCardIcon(training, TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE);
+  const isDefaultTileIcon = listThumbnailBgStyle.background?.includes("default_card_icons");
   const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
@@ -353,7 +359,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.trainingDetailsContainer}>
         <button
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
-          style={{ ...cardBgStyle }}
+          style={{ ...listThumbnailBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
           id={"navigate-to-training"}

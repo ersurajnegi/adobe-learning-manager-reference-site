@@ -60,7 +60,7 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useUserContext } from "../../contextProviders/userContextProvider";
-import { getTraining } from "../../utils/lo-utils";
+import { fetchCourseInstanceMapping, getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
 import {
@@ -98,9 +98,16 @@ export const useTrainingPage = (
     isFlexLPValidationEnabled: false,
     isLoading: true,
     errorCode: "",
+    courseInstanceMap: {},
   });
-  const { trainingInstance, isPreviewEnabled, isFlexLPValidationEnabled, isLoading, errorCode } =
-    currentState;
+  const {
+    trainingInstance,
+    isPreviewEnabled,
+    isFlexLPValidationEnabled,
+    isLoading,
+    errorCode,
+    courseInstanceMap,
+  } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
@@ -120,7 +127,7 @@ export const useTrainingPage = (
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
     [key: string]: any;
-  }>({});
+  }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
   const isCertification =
@@ -189,12 +196,17 @@ export const useTrainingPage = (
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
+          let courseInstanceMap = {};
+          if (response.loType !== COURSE && !response.enrollment) {
+            fetchCourseInstanceMapping(response, trainingInstance.id, courseInstanceMap);
+          }
           setCurrentState({
             trainingInstance,
             isPreviewEnabled: account.enableModulePreview || false,
             isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,
             isLoading: false,
             errorCode: "",
+            courseInstanceMap,
           });
         }
       } catch (error: any) {
@@ -205,6 +217,7 @@ export const useTrainingPage = (
           isFlexLPValidationEnabled: false,
           isLoading: false,
           errorCode: error.status,
+          courseInstanceMap: {},
         });
         const errorMessage = loType && getErrorMessage(loType);
         errorMessage && navigateToCatalogPageHandler(errorMessage);
@@ -1060,6 +1073,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    courseInstanceMap,
   };
   //date create, published, duration
 };

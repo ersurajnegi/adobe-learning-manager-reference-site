@@ -358,7 +358,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         <>
           <label>{enrollmentCount}</label>
           <span className={styles.enrollmentLabel}>
-            {GetTranslation("alm.overview.enrollment.count")}
+            {GetTranslation("alm.overview.enrollment.count.text")}
           </span>
         </>
       )
@@ -382,7 +382,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         ratingsCount: training?.rating?.ratingsCount,
       });
     } else if (showEnrollmentCount) {
-      return formatRatingsAndEnrollments("alm.label.enrollments", { count: enrollmentCount });
+      return formatRatingsAndEnrollments("alm.label.title.enrollments", { count: enrollmentCount });
     }
   }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 

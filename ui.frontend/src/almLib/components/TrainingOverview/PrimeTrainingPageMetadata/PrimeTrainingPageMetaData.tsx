@@ -1385,7 +1385,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isMultienrolled } = enrollViaModuleClick;
+      const { id, moduleId, instanceId } = enrollViaModuleClick;
+      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       launchPlayerHandler({
         id: id,
         moduleId: moduleId,

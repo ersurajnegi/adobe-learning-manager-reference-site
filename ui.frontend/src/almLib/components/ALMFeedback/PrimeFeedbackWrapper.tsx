@@ -118,6 +118,7 @@ const PrimeFeedbackWrapper: React.FC<{
     setIsFeedbackTakingLonger(false);
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
+    console.log("close feedback popup wrapper function")
     setLaunchFeedbackDialog(false);
     if (parentLoId && userNotificationId) {
       onL1FeedbackClose(parentLoId, userNotificationId);
@@ -138,6 +139,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const fetchLoDetails = async () => {
+    console.log("Inside fetch lo details");
     const notificationParams: QueryParams = {};
     notificationParams["userSelectedChannels"] = COURSE_L1_FEEDBACK_CHANNEL;
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
@@ -285,6 +287,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
+    console.log("Inside email function")
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
@@ -300,6 +303,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
+    console.log("launchL1Feedback function triggered");
     const learningObjectForFeedback = orderedFeedbackLO.shift();
     if (!learningObjectForFeedback) {
       return;
@@ -318,6 +322,7 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
+    console.log("onL1FeedbackClose function triggered")
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }

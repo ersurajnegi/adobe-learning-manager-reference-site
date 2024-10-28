@@ -362,7 +362,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         <>
           <label>{enrollmentCount}</label>
           <span className={styles.enrollmentLabel}>
-            {GetTranslation("alm.overview.enrollment.count")}
+            {GetTranslation("alm.overview.enrollment.count.text")}
           </span>
         </>
       )

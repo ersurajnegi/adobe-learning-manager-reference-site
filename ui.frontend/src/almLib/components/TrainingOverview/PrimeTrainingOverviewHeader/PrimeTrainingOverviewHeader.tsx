@@ -386,7 +386,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         ratingsCount: training?.rating?.ratingsCount,
       });
     } else if (showEnrollmentCount) {
-      return formatRatingsAndEnrollments("alm.label.enrollments", { count: enrollmentCount });
+      return formatRatingsAndEnrollments("alm.label.title.enrollments", { count: enrollmentCount });
     }
   }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 

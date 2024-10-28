@@ -931,7 +931,7 @@
   "alm.text.noResultsFound": "No Data Available",
   "alm.label.ratingsAndEnrollments": "{x} star of {y} by {ratingsCount} Users, {count} Enrollments",
   "alm.label.ratings": " {x} star of {y} by {ratingsCount} Users",
-  "alm.label.enrollments": "{count} Enrollments",
+  "alm.label.title.enrollments": "{count} Enrolment(s)",
   "succMsg.learner.instance.unenroll": "Successfully unenrolled from this ||INSTANCE||",
   "succMsg.learner.course.unenroll": "Successfully unenrolled from ||COURSE||",
   "succMsg.learner.cert.unenroll": "Successfully unenrolled from ||CERTIFICATION||",

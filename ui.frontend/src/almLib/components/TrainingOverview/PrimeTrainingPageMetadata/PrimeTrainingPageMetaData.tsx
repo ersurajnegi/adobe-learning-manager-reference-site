@@ -171,7 +171,7 @@ import {
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
-  subLoCoursesHasResources,
+  subLoHasResources
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -1607,7 +1607,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
-  const showResource = training.supplementaryResources?.length || subLoCoursesHasResources(training);
+  const showResource = training.supplementaryResources?.length || subLoHasResources(training);
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
@@ -1844,9 +1844,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return;
     }
     return subLOs?.map((loItem: any) => {
-      if (loItem.loType === COURSE) {
         return renderResources(loItem);
-      }
     });
   };
 

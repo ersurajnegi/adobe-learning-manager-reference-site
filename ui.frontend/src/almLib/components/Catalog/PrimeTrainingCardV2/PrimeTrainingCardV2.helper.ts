@@ -264,6 +264,7 @@ export const handleRedirectionForLoggedIn = (
   alm.navigateToTrainingOverviewPage(trainingId, instanceId);
 };
 
+
 export const handleRedirectionForNonLoggedIn = (
   training: PrimeLearningObject,
   activeInstances: PrimeLearningObjectInstance[]

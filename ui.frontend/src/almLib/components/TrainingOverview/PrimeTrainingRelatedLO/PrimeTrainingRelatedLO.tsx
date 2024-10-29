@@ -13,6 +13,8 @@ import {
   handleRedirectionForNonLoggedIn,
 } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { getActiveInstances } from "../../../utils/catalog";
+import { useCardIcon } from "../../../utils/hooks";
+import { TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE } from "../../../utils/constants";
 
 const PrimeTrainingRelatedLO: React.FC<{
   relatedLO: PrimeLearningObject;
@@ -52,19 +54,18 @@ const PrimeTrainingRelatedLO: React.FC<{
     }
   };
   const relatedLOName = relatedLO.localizedMetadata[0].name;
-  const imageUrl = relatedLO.imageUrl || GetTileImageFromId(relatedLO.id);
   const relatedLoSkill = relatedLO.skills?.[0].skillLevel?.skill.name;
+  const { listThumbnailBgStyle } = useCardIcon(relatedLO, TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE);
   return (
     <div>
       <div className={styles.borderContainer}>
         <div className={styles.detailsContainer} data-automation="related-lo-card">
-          <img
+          <div
             className={styles.loImage}
             style={{
               backgroundColor: GetTileColor(relatedLO.id),
+              ...listThumbnailBgStyle,
             }}
-            src={imageUrl}
-            alt={relatedLOName}
             data-automationid={relatedLOName}
           />
 

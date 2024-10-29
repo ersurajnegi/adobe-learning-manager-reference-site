@@ -24,7 +24,7 @@ import {
   PrimeLoInstanceSummary,
   PrimeNote,
 } from "../../models/PrimeModels";
-import { getJobaidUrl, isJobaidContentTypeUrl, splitStringIntoArray } from "../../utils/catalog";
+import { getJobaidUrl, isJobaidContentTypeUrl } from "../../utils/catalog";
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
@@ -33,6 +33,7 @@ import {
   ENGLISH_LOCALE,
   GET_REQUEST,
   LEARNING_PROGRAMS,
+  PREVIOUS_BREADCRUMB_PATH,
   RECOMMENDATIONS,
   RETIRED,
   SKILLS_INCLUDE,
@@ -46,11 +47,8 @@ import {
   getPageAttributes,
 } from "../../utils/global";
 import {
-  clearBreadcrumbPathDetails,
   filterTrainingInstance,
   getLocale,
-  getBreadcrumbPath,
-  popFromBreadcrumbPath,
   useBadge,
   useCardIcon,
   useLocalizedMetaData,
@@ -65,6 +63,12 @@ import { useUserContext } from "../../contextProviders/userContextProvider";
 import { fetchCourseInstanceMapping, getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
+import {
+  clearBreadcrumbPathDetails,
+  getBreadcrumbPath,
+  popFromBreadcrumbPath,
+  restorePreviousBreadcrumbPath,
+} from "../../utils/breadcrumbUtils";
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -188,7 +192,7 @@ export const useTrainingPage = (
         if (response) {
           if (response.enrollmentType === ADMIN_ENROLL && !response.enrollment) {
             const errorMessage = loType && getErrorMessage(loType);
-            errorMessage && navigateToHomePageHandler(errorMessage);
+            errorMessage && navigateToCatalogPageHandler(errorMessage);
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
@@ -216,7 +220,7 @@ export const useTrainingPage = (
           courseInstanceMap: {},
         });
         const errorMessage = loType && getErrorMessage(loType);
-        errorMessage && navigateToHomePageHandler(errorMessage);
+        errorMessage && navigateToCatalogPageHandler(errorMessage);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -260,9 +264,9 @@ export const useTrainingPage = (
     }
   };
 
-  const navigateToHomePageHandler = (errorMessage: string) => {
+  const navigateToCatalogPageHandler = (errorMessage: string) => {
     almAlert(true, errorMessage, AlertType.error);
-    getALMObject().navigateToHomePage(3000);
+    getALMObject().navigateToCatalogPage({ timeOut: 300 });
   };
 
   const enrollmentHandler = useCallback(
@@ -895,7 +899,6 @@ export const useTrainingPage = (
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = "") => {
       const userResponse = await getALMUser();
       const userId = userResponse?.user?.id;
-
       const fileAttributes = {
         url: fileUrl,
         ...(dateCompleted && { dateCompleted: dateCompleted }),
@@ -927,9 +930,15 @@ export const useTrainingPage = (
         });
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
-      } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        console.log(e);
+      } catch (error : any) {
+        let errorMessage = GetTranslation("alm.enrollment.error");
+        if(error?.responseText){
+          const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
+          if (errorInfo.includes("Failed to upload file")) {
+            errorMessage = GetTranslation("alm.enrollment.error.fileUpload");
+          }
+        }
+        throw new Error(errorMessage);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -964,14 +973,23 @@ export const useTrainingPage = (
   useEffect(() => {
     if (trainingInstance?.id) {
       const id = training?.id || trainingId;
+
+      const { currentTrainingId: prevTrainingId } = getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);
+      if (prevTrainingId && prevTrainingId === id) {
+        // Case - when user navigates back from related LO or from a copied (url) training
+        // previous trainings breadcrumb should restore
+        restorePreviousBreadcrumbPath();
+        return;
+      }
+
+      // Handle back-button case by popping the breadcrumb path
       popFromBreadcrumbPath(id);
 
       // Clearing the breadcrumb path details if the current path is not the same as the training id
-      // Case - when other course url is copied and pasted
-      const { currentPath } = getBreadcrumbPath();
-      const currentPathId = splitStringIntoArray(currentPath, "::")[0];
-      if (currentPathId && currentPathId !== trainingId) {
-        clearBreadcrumbPathDetails();
+      // Case - when other training is opened via url copy-paste
+      const { currentTrainingId } = getBreadcrumbPath();
+      if (currentTrainingId && currentTrainingId !== id) {
+        clearBreadcrumbPathDetails(id);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

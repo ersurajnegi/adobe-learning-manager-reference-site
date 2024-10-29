@@ -24,6 +24,7 @@ import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   ALM_LEARNER_UPDATE_URL,
   AUTHOR_ID_STR,
+  AUTO_CORRECT_MODE,
   AUTUMN_THEME,
   CARNIVAL_THEME,
   CART_DATA,
@@ -331,7 +332,7 @@ export function updateURLParams(params: any) {
   const location = getWindowObject().location;
   const existingQueryParams = new URLSearchParams(decodeURI(location.search));
   for (let key in params) {
-    if (params[key]) {
+    if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
       existingQueryParams.set(key, params[key]);
     } else {
       existingQueryParams.delete(key);
@@ -574,6 +575,7 @@ export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => 
 
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string, body = "") {
+  console.log("Sending Event: ", type, body);
   if (window.parent[0]) {
     window.parent[0].postMessage(
       {

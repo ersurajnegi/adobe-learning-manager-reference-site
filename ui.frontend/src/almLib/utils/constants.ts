@@ -288,5 +288,19 @@ export const API_REQUEST_CANCEL_TOKEN = {
   TAG_FILTER_SEARCH: "TAGE_FILTER_SEARCH",
 };
 
+export const AUTO_CORRECT_MODE = "autoCorrectMode";
+export const CURRENT_BREADCRUMB_PATH = "CURRENT_BREADCRUMB_PATH";
+export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
+
+export const CONTENT_TYPES = {
+  LTI: "LTI",
+};
+
+export const DEFAULT_SEARCH_SNIPPETTYPE =
+  "loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+
+export const DEFAULT_USER_AVATAR =
+  "https://cpcontents.adobe.com/public/images/default_user_avatar.svg";
+
 export const TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE = "40px";
 export const UPDATE_LO_ERROR = "Error Updating Training";

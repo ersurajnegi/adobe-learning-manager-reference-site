@@ -95,9 +95,6 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.layoutContainer}>
             <ALMPrimeWidgets />
           </Portal>
-          {/* <Portal selector={mountingPoints.complianceWidgetContainer}>
-            <ALMCompliance />
-          </Portal> */}
         </AppContextProvider>
       </CommerceContextProvider>
     </IntlProvider>

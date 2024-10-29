@@ -11,11 +11,13 @@ import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
   ACTIVE,
+  ACTIVITY,
   CERTIFICATION,
   COMPLETED,
   CONTENT,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  ELEARNING,
   ENROLLED,
   EXTERNAL_AUTHOR,
   INCLUDE_SUBLO_INSTANCES,
@@ -522,27 +524,28 @@ export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
   };
 }
 
-export function getTrainingLink(trainingId: string, accountId: string) {
+export function getTrainingLink(trainingId: string, accountId: string, instanceId?: string) {
   return (
-    (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(accountId, trainingId)) ||
-    getTrainingUrl(window.location.href)
+    (getALMObject().getTrainingUrl &&
+      getALMObject().getTrainingUrl(accountId, trainingId, instanceId)) ||
+    getTrainingUrl(window.location.href, instanceId)
   );
 }
 
-export function shouldDisableStart(
-  coreContentModules: PrimeLearningObjectResource[],
-  isModuleCrOrVc: boolean
-): boolean {
-  const crOrVcTime =
-    coreContentModules?.length &&
-    new Date(coreContentModules[0]?.resources?.[0]?.dateStart).getTime();
-  if (!crOrVcTime && isModuleCrOrVc) {
-    return true;
-  }
-  const currentTime = Date.now();
-  const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-  return isModuleCrOrVc && differenceInMinutes >= 15;
+export function disableStart(coreContentModule: PrimeLearningObjectResource): boolean {
+  const crOrVcTime = new Date(coreContentModule?.resources?.[0]?.dateStart).getTime();
+  return crOrVcTime ? (crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;
 }
+
+export function courseIsNotCrVcOrTimingEnabled(modules: PrimeLearningObjectResource[]): boolean {
+  return modules.some(
+    module =>
+      module?.resourceType === ELEARNING ||
+      module?.resourceType === ACTIVITY ||
+      !disableStart(module)
+  );
+}
+
 
 export function subLoCoursesHasResources(training: PrimeLearningObject): boolean {
   const subLos = training.subLOs;

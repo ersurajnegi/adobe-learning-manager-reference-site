@@ -52,7 +52,6 @@ import {
 import {
   getLoId,
   getLoName,
-  getBreadcrumbPath,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
@@ -66,6 +65,7 @@ import {
 } from "../../../utils/lo-utils";
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -77,6 +77,8 @@ interface trainingOverviewProps {
   trainingInstance: PrimeLearningObjectInstance;
   instanceSummary: PrimeLoInstanceSummary;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
+  isCourseEnrollable: boolean;
+  isCourseEnrolled: boolean;
 }
 
 const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
@@ -91,6 +93,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     trainingInstance,
     updateBookMark,
     instanceSummary,
+    isCourseEnrollable,
+    isCourseEnrolled,
   } = props;
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -392,7 +396,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const shareButtonDisplay = () => {
     return (
-      <div>
+      <div title={GetTranslation("alm.sharebutton.tooltip")}>
         <button
           className={`${styles.shareButton}`}
           onClick={shareHandler}
@@ -457,7 +461,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    const { parentPath, currentPath } = getBreadcrumbPath();
+    const { parentPath } = getBreadcrumbPath();
     if (parentPath.length === 0) {
       return;
     }
@@ -503,6 +507,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       </div>
     );
   };
+
+  const isCourseNotEnrollable =
+    training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
 
   return (
     <>
@@ -581,9 +588,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
               </div>
             )}
-            <button className={styles.bookMark} onClick={toggle}>
-              {getBookMarkIcon}
-            </button>
+            {!isCourseNotEnrollable && (
+              <button className={styles.bookMark} onClick={toggle}>
+                {getBookMarkIcon}
+              </button>
+            )}
+
             <div ref={menuRef} className={`${styles.xshare}`}>
               {shareButtonDisplay()}
             </div>

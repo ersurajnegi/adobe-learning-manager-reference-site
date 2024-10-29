@@ -274,6 +274,7 @@ const PrimeLPItemContainer: React.FC<{
         parentLoName={parentLoName}
         parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
         parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+        isPartOfFirstChildTraining={isPartOfFirstChildTraining}
         isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>

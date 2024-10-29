@@ -38,9 +38,10 @@ export default class ALMErrorBoundary extends React.Component<ALMErrorBoundaryPr
     };
     this.setState(errorObj);
     console.error("Error loading the Page : ", errorObj);
+    this.retryHandler();
   }
 
-  retryHandler = async () => {
+  retryHandler = async (loadOldUI = false) => {
     try {
       const userResponse = await getALMUser();
       const { primeApiURL } = getALMConfig();
@@ -54,7 +55,8 @@ export default class ALMErrorBoundary extends React.Component<ALMErrorBoundaryPr
     } catch (error) {
       console.error("Error logging UI error:", error);
     } finally {
-      SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
+      loadOldUI &&
+        SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
     }
   };
 
@@ -67,7 +69,7 @@ export default class ALMErrorBoundary extends React.Component<ALMErrorBoundaryPr
             <h2 className={styles.errorMessage}>{GetTranslation("alm.error.message")}</h2>
             <Button
               variant="primary"
-              onPress={this.retryHandler}
+              onPress={() => this.retryHandler(true)}
               data-automationid="error-reload-button"
             >
               {GetTranslation("alm.retry")}

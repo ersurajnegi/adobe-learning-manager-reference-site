@@ -25,14 +25,17 @@ import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
-  pushToBreadcrumbPath,
   useCanShowRating,
   useCardIcon,
 } from "../../../utils/hooks";
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce, splitStringIntoArray } from "../../../utils/catalog";
-import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
+import {
+  formatMap,
+  GetTranslation,
+  GetTranslationReplaced,
+} from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
@@ -46,6 +49,7 @@ import {
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
+import { pushToBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -69,6 +73,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
+  isPartOfFirstChildTraining?: boolean;
   isTrainingLocked: boolean;
 }> = props => {
   const {
@@ -90,6 +95,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     parentLoName,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
+    isPartOfFirstChildTraining=false,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
@@ -125,6 +131,19 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
   // Navigation are prohibited for locked trainings
   const isTrainingDisabled = isLocked && !isParentFlexLP;
+
+  const shouldLockNavigation = () => {
+    if (isTrainingDisabled) {
+      return true;
+    }
+
+    if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
+      // Lock navigation from all trainings except the first training
+      return !isPartOfFirstChildTraining;
+    }
+
+    return false;
+  };
 
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
@@ -172,9 +191,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       let parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
       parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
-      const currentLoDetails = training.id + "::" + name;
-
-      pushToBreadcrumbPath(parentDetails, currentLoDetails);
+      pushToBreadcrumbPath(parentDetails, training.id);
 
       if (
         (!primaryEnrollment ||
@@ -261,7 +278,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
           <div className={styles.loType} data-automationid={`${name}-loType`}>
-            {isPartOfLP ? GetTranslation(`cpw.loType.${loType}`, true) : loFormat}
+            {isPartOfLP
+              ? GetTranslation(`cpw.loType.${loType}`, true)
+              : loFormat
+                ? GetTranslation(`${formatMap[loFormat]}`, true)
+                : ""}
           </div>
           {isprerequisiteLO && !loType ? (
             ""
@@ -348,7 +369,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <button
             aria-label={name}
-            className={`${styles.title} ${isTrainingDisabled && styles.disabled}`}
+            className={`${styles.title} ${shouldLockNavigation() && styles.disabled}`}
             onClick={loClickHandler}
             id={"navigate-to-training"}
             data-automationid={`go-to-${name}`}

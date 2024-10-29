@@ -56,6 +56,7 @@ const PrimeInstanceItem = (props: any) => {
     instanceId,
     hasCrVcModule,
     waitlistPosition,
+    instanceLanguage,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -77,7 +78,12 @@ const PrimeInstanceItem = (props: any) => {
 
   const getInstanceName = () => {
     return (
-      <a tabIndex={0} className={styles.instanceName} onClick={selectHandler}>
+      <a
+        tabIndex={0}
+        className={styles.instanceName}
+        onClick={selectHandler}
+        data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
+      >
         {name}
       </a>
     );
@@ -127,6 +133,18 @@ const PrimeInstanceItem = (props: any) => {
     ""
   );
 
+  const languageText = instanceLanguage ? (
+    <p className={styles.languageInfo}>
+      <span className={styles.label}>
+        {formatMessage({
+          id: `alm.text.language`,
+        })}
+        {": "}
+        <span className={styles.value}>{instanceLanguage}</span>
+      </span>
+    </p>
+  ) : null;
+
   const otherInstructorNames = () => {
     const names = instructorsName.slice(1).join(", ");
     return names;
@@ -145,7 +163,7 @@ const PrimeInstanceItem = (props: any) => {
         <p className={styles.seatsInfo}>
           {(!enrollment || enrollment?.state === WAITING) && seatsAvailableText}
         </p>
-
+        {languageText}
         {/* Instructors List */}
         {showStartDateAndInstructor && instructorsName.length > 0 && (
           <p className={styles.instructorsName} title={otherInstructorNames()}>
@@ -275,7 +293,11 @@ const PrimeInstanceItem = (props: any) => {
 
       {/* Select instance button */}
       <div role="cell" className={styles.actionWrapper}>
-        <button onClick={selectHandler} className={`almButton secondary ${styles.buttonLabel}`}>
+        <button
+          onClick={selectHandler}
+          className={`almButton secondary ${styles.buttonLabel}`}
+          data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
+        >
           {formatMessage({
             id: "alm.instance.select",
             defaultMessage: "Select",

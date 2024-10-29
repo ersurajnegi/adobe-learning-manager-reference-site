@@ -88,6 +88,7 @@ const initializeComplianceData = (): Record<string, PrimeComplianceEnrollmentDat
 
 const thirtyDaysInMillis = 30 * 24 * 60 * 60 * 1000;
 const defaultCardsToShow = 2;
+const THRESHOLD_LIMIT = 200;
 
 const isLoading: Record<string, boolean> = {
   ALL_DEADLINES: false,
@@ -105,7 +106,8 @@ export const useCompliance = (
   const [almAlert] = useAlert();
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
-  const [isEnrollmentsOverLimit, setIsEnrollmentsOverLimit] = useState("");
+  const [isEnrollmentsOverLimit, setIsEnrollmentsOverLimit] = useState(""); //updates when compliance label changes
+  const [areEnrollmentsAboveThreshold, setAreEnrollmentsAboveThreshold] = useState(""); //for total enrollment count
   const [noOfCards, setNoOfCards] = useState(
     widget.layoutAttributes?.cardsToShow || defaultCardsToShow
   );
@@ -289,6 +291,7 @@ export const useCompliance = (
     }
 
     const areEnrollmentsMoreThan200 = nextLink ? "true" : "false";
+    setAreEnrollmentsAboveThreshold(areEnrollmentsMoreThan200);
 
     let overdueCount = 0;
     let upcomingCount = 0;
@@ -385,6 +388,9 @@ export const useCompliance = (
 
     setAllEnrollmentsData(newAllEnrollmentsData);
     setComplianceData(newComplianceData);
+    const overLimitCondition =
+      areEnrollmentsAboveThreshold && newAllEnrollmentsData.count >= THRESHOLD_LIMIT;
+    setIsEnrollmentsOverLimit(overLimitCondition ? "true" : "false");
   }
 
   const extractLearningObjectID = (enrollmentId: string) => {

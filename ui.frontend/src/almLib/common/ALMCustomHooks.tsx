@@ -18,6 +18,7 @@ import {
   getLocalesForSearch,
   getOrUpdateCatalogFilters,
   getParamsForCatalogApi,
+  getSnippetTypes,
   isAttributeEnabled,
 } from "../utils/catalog";
 import {
@@ -54,21 +55,22 @@ import { GetTranslation } from "../utils/translationService";
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
   "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill";
-const DEFAULT_SEARCH_SNIPPETTYPE =
-  "catalogName,catalogDescription,courseName,courseDescription,courseOverview,courseTag,badgeName,skillName,skillDescription,moduleName,moduleDescription,moduleTag,lpName,lpDescription,lpOverview,jobAidName,jobAidDescription,jobAidTag,certificationName,certificationDescription,certificationOverview,note,discussion";
 const DEFAULT_SEARCH_INCLUDE =
   "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
 const includeParams = "products,roles,extensionOverrides,effectivenessData";
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
-  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
+  async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string,
+    autoCorrectMode: boolean
+  ) {
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
     const storeState = store.getState();
     const catalogState = storeState.catalog;
-    const snippetType = catalogState.snippetType
-      ? catalogState.snippetType
-      : DEFAULT_SEARCH_SNIPPETTYPE;
+    const snippetType = getSnippetTypes(catalogState, user.account);
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
     const requestBody = await getParamsForCatalogApi(filterState, user.account);
@@ -88,11 +90,14 @@ class ALMCustomHooks implements ICustomHooks {
         params,
         requestBody,
         user,
-        sort
+        sort,
+        autoCorrectMode
       );
       parsedResponse = JsonApiParse(searchResponse.response);
       const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
       parsedResponse.meta = {
+        formalCount: 0,
+        informalCount: 0,
         ...parsedResponse.meta,
         contentMarketPlaceCount: parsedMarketPlaceCount.count,
       };
@@ -152,7 +157,8 @@ class ALMCustomHooks implements ICustomHooks {
     params: QueryParams,
     requestBody: any,
     user: PrimeUser,
-    sort: string
+    sort: string,
+    autoCorrectMode: boolean
   ) {
     const url = `${this.primeApiURL}search/query`;
     const queryParams = getQueryParamsFromUrl();
@@ -165,6 +171,7 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["query"] = searchText;
     requestBody["stemmed"] = true;
     requestBody["mode"] = "advanceSearch";
+    requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
 
     const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
     const [contentMarketPlaceResponse, response]: any = await Promise.all([
@@ -205,11 +212,13 @@ class ALMCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
     let response;
     const userResponse = await getALMUser();
-    const requestBody = await getParamsForCatalogApi(filterState, userResponse?.user?.account!);
+    const user = userResponse?.user || ({} as PrimeUser);
+    const requestBody = await getParamsForCatalogApi(filterState, user?.account!);
     const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
     const headers = {
       "Content-Type": "application/vnd.api+json;charset=UTF-8",
@@ -219,15 +228,14 @@ class ALMCustomHooks implements ICustomHooks {
       const snippetsFromUrl = queryParams["filter.snippetTypes"];
       const storeState = store.getState();
       const catalogState = storeState.catalog;
-      const snippetType = catalogState.snippetType
-        ? catalogState.snippetType
-        : DEFAULT_SEARCH_SNIPPETTYPE;
+      const snippetType = getSnippetTypes(catalogState, user?.account);
 
-      requestBody["language"] = getLocalesForSearch(userResponse?.user!);
+      requestBody["language"] = getLocalesForSearch(user);
       requestBody["matchType"] = "phrase_and_match";
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
       requestBody["query"] = searchText;
       requestBody["stemmed"] = true;
+      requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
       requestBody["mode"] = "advanceSearch";
     }
     response = await RestAdapter.post({

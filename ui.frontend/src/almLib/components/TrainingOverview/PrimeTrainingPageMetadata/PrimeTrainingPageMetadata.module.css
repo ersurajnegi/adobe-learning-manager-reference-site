@@ -21,7 +21,9 @@ governing permissions and limitations under the License.
 .container {
   margin-top: 48px;
 }
-
+.emptySection:empty {
+  display: none;
+}
 .crsStsButtonPreBookSection {
   display: flex;
   justify-content: space-between;
@@ -467,6 +469,14 @@ governing permissions and limitations under the License.
   color: var(--prime-color-link-dark);
 }
 
+.noMargin {
+  margin: 0;
+}
+
+.noPadding {
+  padding: 0;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;
@@ -492,5 +502,11 @@ governing permissions and limitations under the License.
   }
   .previewButton {
     display: none;
+  }
+  .noMargin {
+    margin: 0;
+  }
+  .noPadding {
+    padding: 0;
   }
 }

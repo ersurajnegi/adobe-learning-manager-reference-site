@@ -98,6 +98,26 @@ const getApiOptions = async (query: string, widget: Widget) => {
     case WidgetType.TRENDING_RECO:
       params["filter.recType"] = "peer_group";
       break;
+    case WidgetType.CATALOG:
+      const widgetAttributes = widget.attributes;
+      const catalogId = widgetAttributes!.catalogIds;
+      const sort = widgetAttributes!.sort;
+      if (catalogId) {
+        params["filter.catalogIds"] = Array.isArray(catalogId)
+          ? catalogId.toString()
+          : GetTrimmedValues(catalogId);
+      }
+      if (sort) {
+        params["sort"] = sort;
+      }
+      params["include"] = [
+        "enrollment",
+        "skills.skillLevel.skill",
+        "instances.enrollment",
+        "instances.loResources.resources",
+      ];
+      endpoint = loEndPoint;
+      break;
     case WidgetType.AOI_RECO:
       const view = widget.attributes?.view || AOI_VIEW_TYPE_CONSOLIDATED;
       if (view == AOI_VIEW_TYPE_CONSOLIDATED) {

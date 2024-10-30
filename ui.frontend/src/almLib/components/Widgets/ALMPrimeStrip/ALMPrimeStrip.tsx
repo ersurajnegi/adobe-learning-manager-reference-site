@@ -162,7 +162,8 @@ const ALMPrimeStrip: React.FC<{
         widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
         widget.type == WidgetTypeNew.BOOKMARKS ||
         widget.type == WidgetTypeNew.AOI_RECO ||
-        widget.type === WidgetTypeNew.CATALOG_BROWSER)
+        widget.type === WidgetTypeNew.CATALOG_BROWSER ||
+        widget.type === WidgetTypeNew.CATALOG)
     ) {
       setState(prevState => {
         return { ...prevState, hideList: true };

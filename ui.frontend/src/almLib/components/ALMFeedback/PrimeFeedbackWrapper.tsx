@@ -304,7 +304,17 @@ const PrimeFeedbackWrapper: React.FC<{
 
   const launchL1Feedback = () => {
     console.log("launchL1Feedback function triggered");
-    const learningObjectForFeedback = orderedFeedbackLO.shift();
+    let learningObjectForFeedback: PrimeLearningObject | undefined;
+  
+    setOrderedFeedbackLO((prevOrderedFeedbackLO) => {
+      const tempFeedbackLO = [...prevOrderedFeedbackLO];
+      learningObjectForFeedback = tempFeedbackLO.shift();
+      if (!learningObjectForFeedback) {
+        return prevOrderedFeedbackLO;
+      }
+      return tempFeedbackLO;
+    });
+  
     if (!learningObjectForFeedback) {
       return;
     }

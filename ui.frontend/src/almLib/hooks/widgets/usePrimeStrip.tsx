@@ -48,7 +48,46 @@ import {
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }
+function setCatalogParams(widget: any, params: any) {
+  const catalogIds = widget.attributes!.catalogIds;
+  const sortToUse = widget.attributes?.sort || "name";
+  const skillName = widget.attributes?.skillName;
+  const tagName = widget.attributes?.tagName;
+  const loTypes = widget.attributes?.loTypes;
+  const sortPartition = widget.attributes?.preferredSortPartitionOrder;
+  const learnerState = widget.attributes?.learnerState || ["enrolled", "started", "notenrolled"];
 
+  if (catalogIds) {
+    params["filter.catalogIds"] = Array.isArray(catalogIds)
+      ? catalogIds.toString()
+      : GetTrimmedValues(catalogIds);
+  }
+  if (skillName) {
+    params["filter.skillName"] = Array.isArray(skillName)
+      ? skillName.toString()
+      : GetTrimmedValues(skillName);
+  }
+  if (tagName) {
+    params["filter.tagName"] = Array.isArray(tagName)
+      ? tagName.toString()
+      : GetTrimmedValues(tagName);
+  }
+  if (loTypes) {
+    params["filter.loTypes"] = Array.isArray(loTypes)
+      ? loTypes.toString()
+      : GetTrimmedValues(loTypes);
+  }
+  if (sortToUse == "progress" && sortPartition) {
+    params["preferredSortPartitionOrder"] = Array.isArray(sortPartition)
+      ? sortPartition.toString()
+      : GetTrimmedValues(sortPartition);
+  } else {
+    params["sort"] = sortToUse;
+  }
+  params["filter.learnerState"] = Array.isArray(learnerState)
+    ? learnerState.toString()
+    : GetTrimmedValues(learnerState);
+}
 const getApiOptions = async (query: string, widget: Widget) => {
   let params: QueryParams = {};
   let body: QueryParams = {};
@@ -99,17 +138,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       params["filter.recType"] = "peer_group";
       break;
     case WidgetType.CATALOG:
-      const widgetAttributes = widget.attributes;
-      const catalogId = widgetAttributes!.catalogIds;
-      const sort = widgetAttributes!.sort;
-      if (catalogId) {
-        params["filter.catalogIds"] = Array.isArray(catalogId)
-          ? catalogId.toString()
-          : GetTrimmedValues(catalogId);
-      }
-      if (sort) {
-        params["sort"] = sort;
-      }
+      setCatalogParams(widget, params);
       params["include"] = [
         "enrollment",
         "skills.skillLevel.skill",
@@ -128,17 +157,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       }
       break;
     case WidgetType.CATALOG_BROWSER:
-      const catalogIds = widget.attributes!.catalogIds;
-      const sortToUse = widget.attributes?.sort || "name";
-      const skillName = widget.attributes?.skillName;
-      const tagName = widget.attributes?.tagName;
-      const loTypes = widget.attributes?.loTypes;
-      const sortPartition = widget.attributes?.preferredSortPartitionOrder;
-      const learnerState = widget.attributes?.learnerState || [
-        "enrolled",
-        "started",
-        "notenrolled",
-      ];
+      setCatalogParams(widget, params);
       endpoint = "/catalogs";
       params["include"] = [
         "enrollment",
@@ -148,36 +167,6 @@ const getApiOptions = async (query: string, widget: Widget) => {
       ];
       params["filter.ignoreHigherOrderLOEnrollment"] =
         getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
-      if (catalogIds) {
-        params["filter.catalogIds"] = Array.isArray(catalogIds)
-          ? catalogIds.toString()
-          : GetTrimmedValues(catalogIds);
-      }
-      if (skillName) {
-        params["filter.skillName"] = Array.isArray(skillName)
-          ? skillName.toString()
-          : GetTrimmedValues(skillName);
-      }
-      if (tagName) {
-        params["filter.tagName"] = Array.isArray(tagName)
-          ? tagName.toString()
-          : GetTrimmedValues(tagName);
-      }
-      if (loTypes) {
-        params["filter.loTypes"] = Array.isArray(loTypes)
-          ? loTypes.toString()
-          : GetTrimmedValues(loTypes);
-      }
-      if (sortToUse == "progress" && sortPartition) {
-        params["preferredSortPartitionOrder"] = Array.isArray(sortPartition)
-          ? sortPartition.toString()
-          : GetTrimmedValues(sortPartition);
-      } else {
-        params["sort"] = sortToUse;
-      }
-      params["filter.learnerState"] = Array.isArray(learnerState)
-        ? learnerState.toString()
-        : GetTrimmedValues(learnerState);
       break;
     case WidgetType.SEARCH:
       params["filter.ignoreHigherOrderLOEnrollment"] = true; //for CPRIME-55584

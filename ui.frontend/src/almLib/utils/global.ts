@@ -439,6 +439,10 @@ export const setItemToStorage = (key: string, data: any, ttl = 900) => {
   return getALMObject().storage.setItem(key, data, ttl);
 };
 
+export const removeItemFromStorage = (key :string) =>{
+  return getALMObject().storage.removeItem(key);
+}
+
 export const getCommerceStoreName = () => {
   return getALMConfig().commerceStoreName;
 };

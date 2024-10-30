@@ -42,6 +42,7 @@ import {
   getALMObject,
   getALMUser,
   getItemFromStorage,
+  removeItemFromStorage,
   getPathParams,
   getQueryParamsFromUrl,
   getTokenForNativeExtensions,
@@ -381,9 +382,15 @@ const PrimeTrainingPage = (props: any) => {
     // document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     try{
-      if(getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA)){
-        handleEmailFeedbackLaunch(PrimeEvent);
+      const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      if(!feedbackData){
+        return;
       }
+      const parsedData = JSON.parse(feedbackData);
+      const value = JSON.parse(parsedData.value);
+      const notificationId = value.notificationId;
+      handleEmailFeedbackLaunch(notificationId);
+      removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
     }
     catch(e){
       console.error("Error in handleEmailFeedbackLaunch", e);
@@ -410,10 +417,9 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
-  const handleEmailFeedbackLaunch = (event: any) => {
+  const handleEmailFeedbackLaunch = (notificationId: any) => {
     console.log("handle email function inside training page")
     try {
-      const notificationId = event?.detail?.notificationId;
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
     } catch (e) {
       console.error("Error in handleEmailFeedbackLaunch", e);

@@ -387,8 +387,7 @@ const PrimeTrainingPage = (props: any) => {
         return;
       }
       const parsedData = JSON.parse(feedbackData);
-      const value = JSON.parse(parsedData.value);
-      const notificationId = value.notificationId;
+      const notificationId = parsedData.notificationId;
       handleEmailFeedbackLaunch(notificationId);
       removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
     }

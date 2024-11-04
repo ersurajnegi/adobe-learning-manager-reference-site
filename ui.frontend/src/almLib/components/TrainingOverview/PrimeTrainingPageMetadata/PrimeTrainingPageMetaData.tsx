@@ -156,6 +156,8 @@ import {
 } from "../../../utils/native-extensibility";
 import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
 import {
+  courseIsNotCrVcOrTimingEnabled,
+  disableStart,
   doesFirstTrainingHavePrerequisites,
   findSubLoToLaunchForFlexLp,
   getAllCoreContentModulesOfTraining,
@@ -166,10 +168,10 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
-  shouldDisableStart,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
+  subLoHasResources
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -295,7 +297,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isPricingEnabled =
     loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
-  const isCourseEnrolledInstanceAutoInstance = isEnrolledInstanceAutoInstance(training);
+  const isCourseEnrolledInstanceAutoInstance = isCourse && isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
   const [isTrainingSynced, setIsTrainingSynced] = useState(true);
   const [isBookMarked, setIsBookMarked] = useState(training.isBookmarked);
@@ -687,16 +689,20 @@ const PrimeTrainingPageMetaData: React.FC<{
   const actionButtonId = `actionButton-${actionText}`;
 
   const filteredSkills: Skill[] = useMemo(() => {
-    let map: any = {};
-    let filteredSkills = skills?.filter(item => {
-      if (!map[item.name]) {
-        map[item.name] = true;
-        return true;
+    const skillMap: Record<string, Skill> = {};
+
+    skills?.forEach(skill => {
+      const key = `${skill.name}-${skill.level}`;
+      if (skillMap[key]) {
+        skillMap[key].credits += skill.credits;
+      } else {
+        skillMap[key] = { ...skill };
       }
-      return false;
     });
-    return filteredSkills;
+
+    return Object.values(skillMap);
   }, [skills]);
+
   const doLoSkillsExist = filteredSkills?.length > 0;
   function getUnenrollmentMessageKey(isSuccess: boolean) {
     let type;
@@ -731,18 +737,11 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const unEnrollmentClickHandler = async () => {
     try {
-      const response = await unEnrollmentHandler({
-        enrollmentId: enrollment?.id || training?.enrollment?.id,
-        isFlexLp: isFlexLPOrContainsFlexLP,
-      });
+        await unEnrollmentHandler({
+          enrollmentId: enrollment?.id || training?.enrollment?.id,
+          isFlexLp: isFlexLPOrContainsFlexLP,
+        });
       showUnenrollmentSuccessMessage();
-      if (isCourse && hasMultipleInstances && response) {
-        //If course has multiple instances we navigate to instancePage
-        viewAllInstanceHandler();
-      } else {
-        // For LP and Cert we go back to catalog page
-        alm.navigateToCatalogPage();
-      }
     } catch (e) {
       showUnenrollmentErrorMessage();
     }
@@ -1386,7 +1385,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isMultienrolled } = enrollViaModuleClick;
+      const { id, moduleId, instanceId } = enrollViaModuleClick;
+      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       launchPlayerHandler({
         id: id,
         moduleId: moduleId,
@@ -1598,18 +1598,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  const childLpHasResource = () => {
-    let displayResource: boolean = false;
-    if (subLOs?.length) {
-      displayResource = subLOs.some(item => {
-        //when the sub LO is a learing program only then we show the resources from a sub LO
-        if (item.loType === "learningProgram" && item.supplementaryResources?.length) {
-          return true;
-        }
-      });
-    }
-    return displayResource;
-  };
 
   // Job aids not supported in non-logged
   const supplementaryLOs = training.supplementaryLOs;
@@ -1619,7 +1607,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
-  const showResource = training.supplementaryResources?.length || childLpHasResource();
+  const showResource = training.supplementaryResources?.length || subLoHasResources(training);
 
   const isUnenrollmentDeadlinePassed = trainingInstance.unenrollmentDeadline
     ? checkIfUnenrollmentDeadlinePassed(trainingInstance)
@@ -1784,7 +1772,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
   const showMandatoryModulesCount =
-    mandatoryModulesCount > 0 && mandatoryModulesCount != coreContentModules?.length;
+    mandatoryModulesCount > 0;
 
   const coreContentCompleted = useMemo(() => {
     // show completion status only for course and LP
@@ -1832,9 +1820,12 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.loResources} data-automationid={name} key={index}>
             <span className={styles.resourceName}>{name}</span>
             <a
-              href="javascript:void(0)"
+              href=""
               className={styles.supplymentaryLoName}
-              onClick={() => openResourceLink(item)}
+              onClick={(event) => {
+                event.preventDefault()
+                openResourceLink(item)
+              }}
               key={id}
             >
               {isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}
@@ -1848,14 +1839,12 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const renderResourcesFromChildLP = (training: PrimeLearningObject) => {
-    //if parent LP has resources don't render resources from child lp
+    //if parent LP has resources don't render resources from child lp or child courses
     if (training?.supplementaryResources?.length) {
       return;
     }
     return subLOs?.map((loItem: any) => {
-      if (loItem.loType === "learningProgram") {
         return renderResources(loItem);
-      }
     });
   };
 
@@ -2045,37 +2034,51 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   function disableStartForCourse(course: PrimeLearningObject): boolean {
-    const isModuleCrOrVc = isFirstModuleCrOrVc();
+    const currentTrainingInstance = isCourse ? trainingInstance : course?.enrollment?.loInstance;
     const coreContentOfTheCourse = filterLoReourcesBasedOnResourceType(
-      course?.enrollment?.loInstance,
+      currentTrainingInstance,
       CONTENT
     );
-    // If the course has more than one core content modules
-    if (coreContentOfTheCourse?.length > 1 || !isModuleCrOrVc) {
-      return false;
+    // If the course has more than one core content modules 
+    if (coreContentOfTheCourse?.length > 1) {
+      if (training?.isSubLoOrderEnforced) {
+        const firstModule = coreContentOfTheCourse?.[0];
+        // If the first module is VC or CR and its start is disabled, return true
+        if (
+          (firstModule.resourceType === VIRTUAL_CLASSROOM || firstModule.resourceType === CLASSROOM) &&
+          disableStart(firstModule)
+        ) {
+          return true; // Disable start for the course
+        }
+        // Otherwise, check if any module can be started
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      } else {
+        // If order is not enforced, do the normal check
+        return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
+      }
     }
     //If the course has only one module and its cr/vc then disable it
-    return shouldDisableStart(coreContentOfTheCourse, isModuleCrOrVc);
+    return !courseIsNotCrVcOrTimingEnabled(coreContentOfTheCourse);
   }
 
   function disableStartForLPOrCert(training: PrimeLearningObject): boolean {
-    // If LP/Cert has more than one subLo then don't disable start button
-    if (training?.subLOs?.length > 1) {
-      return false;
+    const subLOs = training?.subLOs;
+    // For multiple subLOs, return false if any subLO can be started
+    if (subLOs?.length > 1) {
+      if (training?.isSubLoOrderEnforced) {
+        if (disableStartForLo(subLOs?.[0])) {
+          return true; // Disable start for LP/Cert
+        }
+        return subLOs.every(disableStartForLo);
+      }
+      return subLOs.every(disableStartForLo);
     }
-    //recursively check if childLo is LP/ course then check the condition for course
-    const childLo = training?.subLOs?.[0];
-    if (childLo.loType === COURSE) {
-      return disableStartForCourse(childLo);
-    }
-    return disableStartForLPOrCert(childLo);
+    // Check single subLO
+    return disableStartForLo(subLOs?.[0]);
   }
 
-  function disableStartForCrOrVc(): boolean {
-    if (isCourse) {
-      return disableStartForCourse(training);
-    }
-    return disableStartForLPOrCert(training);
+  function disableStartForLo(subLo: PrimeLearningObject): boolean {
+    return subLo.loType === COURSE ? disableStartForCourse(subLo) : disableStartForLPOrCert(subLo);
   }
 
   const isButtonDisabled = () => {
@@ -2083,7 +2086,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       (action === START &&
         (!arePrerequisitesEnforcedAndCompleted(training) ||
           hasPrerequisites ||
-          disableStartForCrOrVc())) ||
+          disableStartForLo(training))) ||
       courseInstanceNotSelected ||
       (primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||
       timeBetweenAttemptEnabled
@@ -2312,11 +2315,11 @@ const PrimeTrainingPageMetaData: React.FC<{
                   ) : null}
                   <a
                     className={styles.allInstances}
-                    onClick={e => {
-                      e.preventDefault();
+                    onClick={event => {
+                      event.preventDefault();
                       viewAllInstanceHandler();
                     }}
-                    href="javascript:void(0)"
+                    href=""
                     tabIndex={0}
                     aria-label={GetTranslation(`alm.instances`, true)}
                   >
@@ -2405,8 +2408,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           <a
             className={styles.authorNames}
             data-automationid={`author-name- ${authorName}`}
-            onClick={e => {
-              e.preventDefault();
+            onClick={event => {
+              event.preventDefault();
               navigateToAuthorPage(author);
             }}
             href="#"
@@ -2546,6 +2549,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isCourse) {
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
+      resources.push(...getAllJobAidsInTraining(training));
       training.subLOs.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });
@@ -2607,7 +2611,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.bodyText}>
             {renderResources(training)}
-            {renderResourcesFromChildLP(training)}
+            {training.showAggregatedResources && renderResourcesFromChildLP(training) }
           </div>
         </div>
       )
@@ -2934,7 +2938,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ""}
-      {!showPreviewButton && (
+      {!showPreviewButton && !isCourseNotEnrollable && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle}>
             {getBookMarkStatus()}
@@ -2946,7 +2950,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Rating Container*/}
       {useCanShowRating(training) && isEnrolled && displayratingDialog}
 
-      <section className={` ${styles.borderContainer} ${styles.container}`}>
+      <section className={` ${styles.borderContainer} ${styles.container} ${styles.emptySection}`}>
         {/* purchase details for LO container*/}
         {showPriceDetails && (
           <div className={styles.paddingSeperator}>

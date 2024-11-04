@@ -435,9 +435,13 @@ export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
 };
 
-export const setItemToStorage = (key: string, data: any, ttl = 10800) => {
+export const setItemToStorage = (key: string, data: any, ttl = 900) => {
   return getALMObject().storage.setItem(key, data, ttl);
 };
+
+export const removeItemFromStorage = (key :string) =>{
+  return getALMObject().storage.removeItem(key);
+}
 
 export const getCommerceStoreName = () => {
   return getALMConfig().commerceStoreName;
@@ -575,6 +579,7 @@ export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => 
 
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string, body = "") {
+  console.log("Sending Event: ", type, body);
   if (window.parent[0]) {
     window.parent[0].postMessage(
       {

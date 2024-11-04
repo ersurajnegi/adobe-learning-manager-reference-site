@@ -16,8 +16,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
 } from "../models/PrimeModels";
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { ACTIVE, ENGLISH_LOCALE } from "./constants";
+import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
+import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -70,15 +70,15 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
   try {
     const filterItems = getItemFromStorage(PRIME_CATALOG_FILTER);
     if (filterItems) {
-      return JsonApiParse(filterItems)?.catalogList;
+      return JsonApiParse(filterItems)?.catalogList || [];
     }
     const config = getALMConfig();
     const catalogPromise = await RestAdapter.get({
-      url: `${config.primeApiURL}catalogs`,
+      url: `${config.primeApiURL}catalogs?page[limit]=100`,
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
-    return JsonApiParse(catalogPromise)?.catalogList;
-  } catch (e) {}
+    return JsonApiParse(catalogPromise)?.catalogList || [];
+  } catch (e) { }
 };
 
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
@@ -128,10 +128,9 @@ export async function getParamsForCatalogApi(
   }
 
   if (isAttributeEnabled(catalogAttributes?.showFilters)) {
-    if (isAttributeEnabled(catalogAttributes?.loTypes)) {
-      params["filter.loTypes"] = splitStringIntoArray(loTypes);
-    }
-
+    params["filter.loTypes"] = splitStringIntoArray(
+      isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE["loTypes"]
+    );
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
       params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
     }
@@ -150,7 +149,7 @@ export async function getParamsForCatalogApi(
     if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
       params["filter.skill.level"] = splitStringIntoArray(skillLevel);
     }
-    if (catalogs && isAttributeEnabled(catalogAttributes?.catalogs)) {
+    if (catalogs) {
       params["filter.catalogIds"] = splitStringIntoArray(catalogs);
     }
     if (price && isAttributeEnabled(catalogAttributes?.price)) {
@@ -331,4 +330,30 @@ export function getLocalesForSearch(user: PrimeUser): Array<string> {
   });
 
   return Array.from(localesForSearch);
+}
+
+
+
+export const getSnippetTypes = (
+  catalogState: CatalogState,
+  account: PrimeAccount
+): string => {
+  if (catalogState?.snippetType) {
+    return catalogState.snippetType;
+  }
+
+  const prlCriteria = account?.prlCriteria;
+  let snippetType = DEFAULT_SEARCH_SNIPPETTYPE;
+  if (!prlCriteria?.enabled) {
+    return snippetType;
+  }
+  const { products, roles } = prlCriteria;
+  if (products?.enabled) {
+    snippetType = `${snippetType},recProductName`;
+  }
+  if (roles?.enabled) {
+    snippetType = `${snippetType},recRoleName`;
+  }
+
+  return snippetType;
 }

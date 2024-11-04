@@ -110,6 +110,10 @@ export const checkIsTrainingLocked = (
   parentLO: PrimeLearningObject,
   training: PrimeLearningObject
 ) => {
+  //NOTE:needed here to check if current LO is enrolled and completed
+  if (training.enrollment && isTrainingCompleted(training.enrollment)) {
+    return false;
+  }
   const { sections, subLOs, enrollment, isSubLoOrderEnforced } = parentLO;
 
   if (!enrollment) {
@@ -119,6 +123,10 @@ export const checkIsTrainingLocked = (
     return true;
   }
   if (!isSubLoOrderEnforced) {
+    return false;
+  }
+
+  if (training.enrollment?.progressPercent > 0) {
     return false;
   }
 
@@ -201,10 +209,14 @@ const checkIsTrainingLockedForSubLOs = (
   parentSubLOs: PrimeLearningObject[],
   sections?: PrimeSections[]
 ) => {
+  // For subLO inside Certification, check all subLOs before the current subLO from parentSubLOs
+  // For subLO inside LP Section, check all subLOs before the current subLO from its section
   let subLoIndex = parentSubLOs.findIndex(item => item.id === training.id);
+  let loSectionIndex = 0;
 
   if (sections) {
-    const loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
+    // Getting section id and subLO id for which training is part of
+    loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
     subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);
   }
 
@@ -217,7 +229,12 @@ const checkIsTrainingLockedForSubLOs = (
   }
 
   // For subLoIndex > 0
-  const previousLos = parentSubLOs.slice(0, subLoIndex);
+  let previousLos = parentSubLOs.slice(0, subLoIndex);
+  if (sections) {
+    // For Lo Index > 0, Look at the Previous LOs inside section and check if all are passed
+    const previousLoIds = sections[loSectionIndex].loIds.slice(0, subLoIndex);
+    previousLos = parentSubLOs.filter(lo => previousLoIds.includes(lo.id));
+  }
   return !isCurrentOrPreviousTrainingsCompleted(training.enrollment, previousLos);
 };
 

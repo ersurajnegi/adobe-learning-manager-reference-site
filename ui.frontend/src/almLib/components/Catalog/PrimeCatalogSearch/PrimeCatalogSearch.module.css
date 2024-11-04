@@ -108,8 +108,15 @@ governing permissions and limitations under the License.
 .searchDropdownContainer a {
   color: inherit;
   text-decoration: inherit;
+  padding: 6px 6px 6px 40px;
+    display: block;
 }
-
+.searchDropdownContainer a:focus{
+  background: var(--prime-color-neutral-3);
+}
+.searchDropdownContainer a:hover{
+  background-color: var(--prime-color-neutral-3);
+}
 .searchDropdownContainer h4 {
   padding-left: 10px;
   margin-top: 10px;

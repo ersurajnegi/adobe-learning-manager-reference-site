@@ -57,7 +57,7 @@ const PrimeCommunityLinkPreview = (props: any) => {
       // Training Thumbnail
       if (lo.imageUrl) {
         setBackgroundPropObj({
-          backgroundImage: `url(${lo.imageUrl})`,
+          backgroundImage: `url("${lo.imageUrl}")`,
         });
       } else {
         const theme = getALMConfig().themeData;
@@ -231,7 +231,7 @@ const PrimeCommunityLinkPreview = (props: any) => {
             <a href={postPreviewUrl} target="_blank" rel="noreferrer">
               <div
                 className={styles.primeCommunityThumbnailPreview}
-                style={{ backgroundImage: `url(${postPreviewThumbnail})` }}
+                style={{ backgroundImage: `url("${postPreviewThumbnail}")` }}
               >
                 <span className={styles.primeCommunityThumbnailDescription}>
                   {postPreviewTitle}

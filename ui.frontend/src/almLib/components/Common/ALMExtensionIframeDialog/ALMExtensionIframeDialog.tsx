@@ -59,11 +59,13 @@ const ALMExtensionIframeDialog: React.FC<{
   const { locale } = useIntl();
   const themeData = getALMConfig()?.themeData;
   useEffect(() => {
+    sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
+  }, []);
+  useEffect(() => {
     if (!showDialog.current) {
       const launchDialog = document.getElementById("showAlert") as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
-      sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
       const dialog = document.getElementsByClassName("extensionDialog")[0];
       const parentElement = (dialog as HTMLElement).parentElement as HTMLElement;
       const isMobileOrTableView = isScreenBelowDesktop();
@@ -86,8 +88,9 @@ const ALMExtensionIframeDialog: React.FC<{
         if (event.data.extToken) {
           const tokenObject = getParsedJwt(event.data.extToken);
           if (tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL) {
-            if (tokenObject.extResult == 1) {
+            if (tokenObject.extResult === 1) {
               showDialog.current = false;
+              sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
               typeof onProceed === "function" && onProceed(event.data.extToken);
               return;
             }
@@ -107,7 +110,6 @@ const ALMExtensionIframeDialog: React.FC<{
   }, []);
 
   const hideDialog = (message: string | null = "") => {
-    showDialog.current = false;
     sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setTimeout(() => {
       typeof onClose === "function" && onClose(message);

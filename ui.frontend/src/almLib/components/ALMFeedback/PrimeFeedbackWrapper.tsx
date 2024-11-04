@@ -304,10 +304,10 @@ const PrimeFeedbackWrapper: React.FC<{
 
   const launchL1Feedback = () => {
     console.log("launchL1Feedback function triggered");
-    const learningObjectForFeedback = orderedFeedbackLO.shift();
-    if (!learningObjectForFeedback) {
+    if (orderedFeedbackLO.length === 0) {
       return;
     }
+    const learningObjectForFeedback = orderedFeedbackLO[0];
     const userNotification =
       loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
     return (
@@ -331,6 +331,7 @@ const PrimeFeedbackWrapper: React.FC<{
       parentLoId === learningObject?.id &&
       learningObject?.loType === LEARNING_PROGRAM
     ) {
+      setOrderedFeedbackLO(prev => prev.slice(1));
       setLaunchFeedbackDialog(true);
     } else {
       closeFeedbackPopUp();

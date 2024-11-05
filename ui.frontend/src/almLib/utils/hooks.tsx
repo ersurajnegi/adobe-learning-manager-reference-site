@@ -101,7 +101,7 @@ const getCardBackgroundStyle = (
       }
     : {
         backgroundColor: `${color}`,
-        backgroundImage: `url(${url})`,
+        backgroundImage: `url("${url}")`,
         backgroundPosition: "center center",
         backgroundRepeat: "no-repeat",
         backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
@@ -306,8 +306,8 @@ const isEnrolledInstanceAutoInstance = (training: PrimeLearningObject) => {
   return training?.enrollment?.loInstance?.isAET;
 };
 
-const getTrainingUrl = (url: string) => {
-  if (url.includes(`/${TRAINING_INSTANCE_ID_STR}`)) {
+const getTrainingUrl = (url: string, instanceId?: string) => {
+  if (!instanceId && url.includes(`/${TRAINING_INSTANCE_ID_STR}`)) {
     url = url.substring(0, url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
   }
   return url;

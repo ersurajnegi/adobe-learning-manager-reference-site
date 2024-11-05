@@ -11,13 +11,16 @@ import APIServiceInstance from "../common/APIService";
 import { QueryParams, RestAdapter } from "./restAdapter";
 import {
   ACTIVE,
+  ACTIVITY,
   CERTIFICATION,
   COMPLETED,
   CONTENT,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
+  ELEARNING,
   ENROLLED,
   EXTERNAL_AUTHOR,
+  INCLUDE_SUBLO_INSTANCES,
   JOBAID,
   LEARNING_PROGRAM,
   LO_TYPES,
@@ -38,6 +41,7 @@ import {
   getTrainingUrl,
   isValidSubLoForFlexLpToLaunch,
 } from "./hooks";
+import { splitStringIntoArray } from "./catalog";
 
 export const enrollTraining = async (
   loId: string,
@@ -520,24 +524,81 @@ export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
   };
 }
 
-export function getTrainingLink(trainingId: string, accountId: string) {
+export function getTrainingLink(trainingId: string, accountId: string, instanceId?: string) {
   return (
-    (getALMObject().getTrainingUrl && getALMObject().getTrainingUrl(accountId, trainingId)) ||
-    getTrainingUrl(window.location.href)
+    (getALMObject().getTrainingUrl &&
+      getALMObject().getTrainingUrl(accountId, trainingId, instanceId)) ||
+    getTrainingUrl(window.location.href, instanceId)
   );
 }
 
-export function shouldDisableStart(
-  coreContentModules: PrimeLearningObjectResource[],
-  isModuleCrOrVc: boolean
-): boolean {
-  const crOrVcTime =
-    coreContentModules?.length &&
-    new Date(coreContentModules[0]?.resources?.[0]?.dateStart).getTime();
-  if (!crOrVcTime && isModuleCrOrVc) {
-    return true;
-  }
-  const currentTime = Date.now();
-  const differenceInMinutes = (crOrVcTime - currentTime) / (1000 * 60);
-  return isModuleCrOrVc && differenceInMinutes >= 15;
+export function disableStart(coreContentModule: PrimeLearningObjectResource): boolean {
+  const crOrVcTime = new Date(coreContentModule?.resources?.[0]?.dateStart).getTime();
+  return crOrVcTime ? (crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;
 }
+
+export function courseIsNotCrVcOrTimingEnabled(modules: PrimeLearningObjectResource[]): boolean {
+  return modules.some(
+    module =>
+      module?.resourceType === ELEARNING ||
+      module?.resourceType === ACTIVITY ||
+      !disableStart(module)
+  );
+}
+
+export function subLoHasResources(training: PrimeLearningObject): boolean {
+  const subLos = training.subLOs;
+
+  if (!training.showAggregatedResources || !subLos?.length) {
+    return false;
+  }
+  //when the sub LO is a course only then we show the resources from a sub LO
+  return subLos.some(item => item.supplementaryResources?.length > 0);
+}
+
+export const fetchCourseInstanceMapping = async (
+  training: PrimeLearningObject,
+  trainingInstanceId: string,
+  courseInstanceMap: { [key: string]: string } = {}
+) => {
+  try {
+    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
+    const headers = { "content-type": "application/json" };
+
+    let response = await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}/instances/${trainingInstanceId}`,
+      method: "GET",
+      headers,
+      params,
+    });
+
+    if (response) {
+      const parsedResponse = JsonApiParse(response);
+      const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
+      if (subLoInstances?.length) {
+        const courseSubLOs = training.subLOs.flatMap(subLo =>
+          subLo.loType === COURSE ? subLo : subLo.subLOs || []
+        );
+        mapCourseInstances(courseSubLOs, subLoInstances, courseInstanceMap);
+      }
+    }
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+const mapCourseInstances = (
+  courseSubLOs: PrimeLearningObject[],
+  subLoInstances: PrimeLearningObjectInstance[],
+  courseInstanceMap: { [key: string]: string } = {}
+) => {
+  subLoInstances.forEach(subLoInstance => {
+    const loId = splitStringIntoArray(subLoInstance.id, "_")[0];
+    if (subLoInstance.subLoInstances) {
+      mapCourseInstances(courseSubLOs, subLoInstance.subLoInstances, courseInstanceMap); // Embeded LP Case
+    } else {
+      const training = courseSubLOs.find(subLo => subLo.id === loId);
+      courseInstanceMap[loId] = training?.enrollment?.loInstance?.id || subLoInstance.id;
+    }
+  });
+};

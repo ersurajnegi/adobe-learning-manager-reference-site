@@ -21,7 +21,7 @@ import {
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
 import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
+import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
@@ -154,6 +154,11 @@ const PrimeCourseOverview: React.FC<{
     };
     return getIds();
   }, [moduleResources]);
+
+  const notesWithoutBookmarks = useMemo(() => {
+    return notes.filter((note: PrimeNote) => note.text !== "bookmark");
+  }, [notes]);
+
   const notesByModuleName = useMemo(() => {
     const filterNotesByModuleName = (notesList: PrimeNote[]) => {
       const notesbyModuleId = notesList.reduce(function (
@@ -177,8 +182,8 @@ const PrimeCourseOverview: React.FC<{
       }, {});
       return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
-    return filterNotesByModuleName(notes);
-  }, [notes]);
+    return filterNotesByModuleName(notesWithoutBookmarks);
+  }, [notesWithoutBookmarks]);
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -237,7 +242,7 @@ const PrimeCourseOverview: React.FC<{
     if (!duration) {
       return ``;
     }
-    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+    return <div className={styles.time}>{calculateSecondsToTime(duration)}</div>;
   };
 
   return (
@@ -379,7 +384,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotesTab && (
           <Item key="Notes">
-            {Object.keys(notes[0] || {}).length ? (
+            {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
                 <div className={styles.notesActions}>
                   <p onClick={handleNotesDownload}>

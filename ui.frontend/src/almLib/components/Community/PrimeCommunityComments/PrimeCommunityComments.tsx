@@ -45,20 +45,7 @@ const PrimeCommunityComments = (props: any) => {
   };
 
   const updateComment = async (commentId: any, value: any) => {
-    try {
-      await patchComment(commentId, value);
-    } catch (exception: any) {
-      console.log("error while updating comment");
-      const responseObject = JSON.parse(exception.responseText);
-      if (responseObject.title === "BAD_WORD_FOUND") {
-        const {
-          title,
-          body: message,
-          actionlabel,
-        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-        almConfirmationAlert(title, message, actionlabel, EMPTY);
-      }
-    }
+    await patchComment(commentId, value);
   };
 
   const updateRightAnswerHandler = async (commentId: any, value: any) => {

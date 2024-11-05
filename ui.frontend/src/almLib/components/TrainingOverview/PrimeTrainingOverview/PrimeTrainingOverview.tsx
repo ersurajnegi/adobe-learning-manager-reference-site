@@ -66,6 +66,7 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
+  courseInstanceMap: any;
 }> = props => {
   const {
     trainings,
@@ -101,6 +102,7 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
+    courseInstanceMap,
   } = props;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
@@ -163,6 +165,7 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                courseInstanceMap={courseInstanceMap}
               ></PrimeCourseItemContainer>
             </React.Fragment>
           );
@@ -205,6 +208,7 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              courseInstanceMap={courseInstanceMap}
             ></PrimeLPItemContainer>
           );
         }

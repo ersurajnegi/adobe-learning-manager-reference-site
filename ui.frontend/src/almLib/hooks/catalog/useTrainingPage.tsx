@@ -60,7 +60,7 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { GetTranslation } from "../../utils/translationService";
 import { findPrimaryEnrolledInstance } from "./useTrainingPageHelper";
 import { useUserContext } from "../../contextProviders/userContextProvider";
-import { getTraining } from "../../utils/lo-utils";
+import { fetchCourseInstanceMapping, getTraining } from "../../utils/lo-utils";
 
 import { determineLoType, getErrorMessage } from "../../utils/lo-utils";
 import {
@@ -98,9 +98,16 @@ export const useTrainingPage = (
     isFlexLPValidationEnabled: false,
     isLoading: true,
     errorCode: "",
+    courseInstanceMap: {},
   });
-  const { trainingInstance, isPreviewEnabled, isFlexLPValidationEnabled, isLoading, errorCode } =
-    currentState;
+  const {
+    trainingInstance,
+    isPreviewEnabled,
+    isFlexLPValidationEnabled,
+    isLoading,
+    errorCode,
+    courseInstanceMap,
+  } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
@@ -120,7 +127,7 @@ export const useTrainingPage = (
   const [waitlistPosition, setWaitlistPosition] = useState("");
   const [courseInstanceMapping, setCourseInstanceMapping] = useState<{
     [key: string]: any;
-  }>({});
+  }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
   const isCertification =
@@ -185,16 +192,21 @@ export const useTrainingPage = (
         if (response) {
           if (response.enrollmentType === ADMIN_ENROLL && !response.enrollment) {
             const errorMessage = loType && getErrorMessage(loType);
-            errorMessage && navigateToHomePageHandler(errorMessage);
+            errorMessage && navigateToCatalogPageHandler(errorMessage);
             return;
           }
           const trainingInstance = filterTrainingInstance(response, instanceId);
+          let courseInstanceMap = {};
+          if (response.loType !== COURSE && !response.enrollment) {
+            fetchCourseInstanceMapping(response, trainingInstance.id, courseInstanceMap);
+          }
           setCurrentState({
             trainingInstance,
             isPreviewEnabled: account.enableModulePreview || false,
             isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,
             isLoading: false,
             errorCode: "",
+            courseInstanceMap,
           });
         }
       } catch (error: any) {
@@ -205,9 +217,10 @@ export const useTrainingPage = (
           isFlexLPValidationEnabled: false,
           isLoading: false,
           errorCode: error.status,
+          courseInstanceMap: {},
         });
         const errorMessage = loType && getErrorMessage(loType);
-        errorMessage && navigateToHomePageHandler(errorMessage);
+        errorMessage && navigateToCatalogPageHandler(errorMessage);
       }
     };
     if (!shouldSkipLOCalls) {
@@ -251,9 +264,9 @@ export const useTrainingPage = (
     }
   };
 
-  const navigateToHomePageHandler = (errorMessage: string) => {
+  const navigateToCatalogPageHandler = (errorMessage: string) => {
     almAlert(true, errorMessage, AlertType.error);
-    getALMObject().navigateToHomePage(3000);
+    getALMObject().navigateToCatalogPage({ timeOut: 300 });
   };
 
   const enrollmentHandler = useCallback(
@@ -917,9 +930,15 @@ export const useTrainingPage = (
         });
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
-      } catch (e) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
-        console.log(e);
+      } catch (error : any) {
+        let errorMessage = GetTranslation("alm.enrollment.error");
+        if(error?.responseText){
+          const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
+          if (errorInfo.includes("Failed to upload file")) {
+            errorMessage = GetTranslation("alm.enrollment.error.fileUpload");
+          }
+        }
+        throw new Error(errorMessage);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1054,6 +1073,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    courseInstanceMap,
   };
   //date create, published, duration
 };

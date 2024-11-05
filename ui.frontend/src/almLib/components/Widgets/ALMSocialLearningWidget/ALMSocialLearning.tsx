@@ -29,8 +29,9 @@ import { GetFormattedDate } from "../../../utils/widgets/utils";
 import { useSocialLearning } from "../../../hooks/widgets/socialLearning/useSocialLearning";
 import { useIntl } from "react-intl";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
-import { DELETED } from "../../../utils/constants";
+import { DEFAULT_USER_AVATAR, DELETED } from "../../../utils/constants";
 import { useEffect } from "react";
+import { ALMImage } from "../../Common/ALMImage";
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -164,10 +165,11 @@ const ALMSocialLearning: React.FC<{
                           {showDefaultImg || isPostDeleted ? (
                             DEFAULT_USER_AVATAR_SVG(GetTranslation("profilePic"))
                           ) : (
-                            <img
-                              className={styles.profileImage}
-                              alt={GetTranslation("profilePic")}
+                            <ALMImage
+                              altText={GetTranslation("profilePic")}
+                              UNSAFE_className={styles.profileImage}
                               src={avatarUrl}
+                              defaultImageSrc={DEFAULT_USER_AVATAR}
                             />
                           )}
                         </div>

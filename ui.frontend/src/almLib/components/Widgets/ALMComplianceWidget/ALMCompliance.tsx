@@ -315,6 +315,9 @@ const ALMCompliance: React.FC<{
     }
 
     enrollemntsList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment, index: number) => {
+      if (!enrollment.learningObject) {
+        return;
+      }
       let imageUrl = enrollment.learningObject.imageUrl;
       let previewImageClass = styles.loImageImg;
       let previewImageContainerClass = "";

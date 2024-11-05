@@ -15,9 +15,10 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeUser,
+  PrimeUserGroup,
 } from "../models/PrimeModels";
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
-import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE } from "./constants";
+import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, PROMISE_STATES } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -279,15 +280,6 @@ export function splitStringIntoArray(input: string, delimiter = ","): Array<stri
   return input.split(delimiter);
 }
 
-export async function fetchRecommendationData(recommendationCriteria: string, url: string) {
-  return await RestAdapter.get({
-    url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
-  });
-}
-
-export function getFilterNames(promise: any) {
-  return promise ? JsonApiParse(promise)?.data?.names : null;
-}
 
 export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, levels: string) {
   const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
@@ -357,3 +349,36 @@ export const getSnippetTypes = (
 
   return snippetType;
 }
+
+export const fetchRecommendationData = async (recommendationCriteria: string, url: string) => {
+  return await RestAdapter.get({
+    url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
+  });
+}
+
+export const getFilterNames = (promise: any) => {
+  return promise ? JsonApiParse(promise)?.data?.names : null;
+}
+export const getCatalogList = (catalogs: any) => {
+  if (!catalogs) {
+    return null;
+  }
+  return (catalogs).map((item: any) => ({ id: item.id, name: item.name })) || null;
+}
+export const getAnnouncedGroupsList = (announcedGroupsPromise: any): { id: string, name: string }[] | null => {
+  if (!announcedGroupsPromise) {
+    return null;
+  };
+
+  const parsedData = JsonApiParse(announcedGroupsPromise);
+  return parsedData?.userGroupList?.map((group: PrimeUserGroup) => ({
+    id: group.id,
+    name: group.name,
+  })) || null;
+}
+export const getSettledValue = (result: any) => {
+  return result.status === PROMISE_STATES.FULFILLED ? result.value : null;
+};
+
+export const fetchFilterData = (condition: any, url: string) =>
+  condition ? RestAdapter.get({ url }) : null;

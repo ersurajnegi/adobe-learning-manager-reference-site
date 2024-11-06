@@ -58,6 +58,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const [generatingFeedback, setGeneratingFeedback] = useState(false);
   const [isFeedbackTakingLonger, setIsFeedbackTakingLonger] = useState(false);
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
+  const [launchFromEmail, setLaunchFromEmail] = useState(false);
   const { getUserNotification } = useNotifications();
   const feedbackTitle = GetTranslation("text.feedbackRequest");
 
@@ -120,6 +121,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log("close feedback popup wrapper function")
     setLaunchFeedbackDialog(false);
+    setLaunchFromEmail(false);
     if (parentLoId && userNotificationId) {
       onL1FeedbackClose(parentLoId, userNotificationId);
     } else {
@@ -296,6 +298,7 @@ const PrimeFeedbackWrapper: React.FC<{
         notificationsReceived.current = true;
         setOrderedFeedbackLO([learningObject]);
         setGeneratingFeedback(false);
+        setLaunchFromEmail(true);
         setLaunchFeedbackDialog(true);
         return;
       }
@@ -303,11 +306,15 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
-    console.log("launchL1Feedback function triggered");
-    if (orderedFeedbackLO.length === 0) {
+    let learningObjectForFeedback;
+    if (!launchFromEmail) {
+      learningObjectForFeedback = orderedFeedbackLO.shift();
+    } else {
+      learningObjectForFeedback = orderedFeedbackLO[0];
+    }
+    if (!learningObjectForFeedback) {
       return;
     }
-    const learningObjectForFeedback = orderedFeedbackLO[0];
     const userNotification =
       loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
     return (
@@ -331,7 +338,6 @@ const PrimeFeedbackWrapper: React.FC<{
       parentLoId === learningObject?.id &&
       learningObject?.loType === LEARNING_PROGRAM
     ) {
-      setOrderedFeedbackLO(prev => prev.slice(1));
       setLaunchFeedbackDialog(true);
     } else {
       closeFeedbackPopUp();

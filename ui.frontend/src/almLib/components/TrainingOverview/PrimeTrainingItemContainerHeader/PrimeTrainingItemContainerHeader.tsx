@@ -132,19 +132,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // Navigation are prohibited for locked trainings
   const isTrainingDisabled = isLocked && !isParentFlexLP;
 
-  const shouldLockNavigation = () => {
-    if (isTrainingDisabled) {
-      return true;
-    }
-
-    if (isPartOfParentLO && !isRootLOEnrolled && parentHasSubLoOrderEnforced) {
-      // Lock navigation from all trainings except the first training
-      return !isPartOfFirstChildTraining;
-    }
-
-    return false;
-  };
-
   const avgRating = training.rating?.averageRating;
   const ratingsCount = training.rating?.ratingsCount;
   const showRating = useCanShowRating(training) && avgRating !== 0;
@@ -369,7 +356,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           {/* Change it to button and role="link" */}
           <button
             aria-label={name}
-            className={`${styles.title} ${shouldLockNavigation() && styles.disabled}`}
+            className={`${styles.title} ${isTrainingDisabled && styles.disabled}`}
             onClick={loClickHandler}
             id={"navigate-to-training"}
             data-automationid={`go-to-${name}`}

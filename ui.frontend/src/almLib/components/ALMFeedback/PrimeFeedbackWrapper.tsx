@@ -310,12 +310,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
-    let learningObjectForFeedback;
-    if (!launchFromEmail) {
-      learningObjectForFeedback = orderedFeedbackLO.shift();
-    } else {
-      learningObjectForFeedback = orderedFeedbackLO[0];
-    }
+    const learningObjectForFeedback = launchFromEmail ? orderedFeedbackLO[0] : orderedFeedbackLO.shift();
     if (!learningObjectForFeedback) {
       return;
     }

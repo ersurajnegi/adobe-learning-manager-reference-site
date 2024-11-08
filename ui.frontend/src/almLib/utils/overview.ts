@@ -97,7 +97,7 @@ export const checkLoResourceForModuleLocking = (
         return true;
       }
 
-      if (isNonBlockingChecklistModule(prevResource) || prevResGrade[0].hasPassed) {
+      if (isNonBlockingChecklistModule(prevResource) || prevResGrade[0].completed) {
         return false;
       }
       return true;

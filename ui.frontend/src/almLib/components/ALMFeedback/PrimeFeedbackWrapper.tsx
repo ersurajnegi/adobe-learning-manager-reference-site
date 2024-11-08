@@ -121,7 +121,11 @@ const PrimeFeedbackWrapper: React.FC<{
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log("close feedback popup wrapper function")
     setLaunchFeedbackDialog(false);
-    setLaunchFromEmail(false);
+    if(launchFromEmail){
+      setLaunchFromEmail(false);
+      closeFeedbackWrapper();
+      return;
+    }
     if (parentLoId && userNotificationId) {
       onL1FeedbackClose(parentLoId, userNotificationId);
     } else {

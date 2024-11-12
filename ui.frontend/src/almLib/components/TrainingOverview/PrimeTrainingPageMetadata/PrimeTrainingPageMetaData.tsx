@@ -374,6 +374,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     setIsBookMarked(prevState => !prevState);
     updateBookMark(!isBookMarked, training.id);
   };
+  const bookmarkTitle = isBookMarked ? GetTranslation("alm.text.remove.from.list") : GetTranslation("alm.text.add.to.list");
   const getBookMarkStatus = () => {
     const bookMarkIcon = isBookMarked ? BOOKMARKED_ICON() : BOOKMARK_ICON();
     const bookMarkStatus = isBookMarked
@@ -2908,6 +2909,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                   className={`${styles.previewButton} almButton secondary`}
                   onClick={toggle}
                   data-automationid="bookmark"
+                  title={bookmarkTitle}
                 >
                   {getBookMarkStatus()}
                 </button>
@@ -2940,7 +2942,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         : ""}
       {!showPreviewButton && !isCourseNotEnrollable && (
         <div className={styles.actionContainer}>
-          <button className={styles.bookMark} onClick={toggle}>
+          <button className={styles.bookMark} onClick={toggle} title= {bookmarkTitle}>
             {getBookMarkStatus()}
           </button>
         </div>

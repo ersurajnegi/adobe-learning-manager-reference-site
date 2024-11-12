@@ -536,9 +536,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     getEnrollExtension();
   }, [training, trainingInstance]);
 
-  const completionDeadline = trainingInstance.completionDeadline;
-  const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
-  const enrollmentDeadline = trainingInstance.enrollmentDeadline;
+  const completionDeadline = trainingInstance.completionDeadline || trainingInstance.enrollment?.completionDeadline || enrollment?.completionDeadline;
+  const {unenrollmentDeadline,enrollmentDeadline} = trainingInstance;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;

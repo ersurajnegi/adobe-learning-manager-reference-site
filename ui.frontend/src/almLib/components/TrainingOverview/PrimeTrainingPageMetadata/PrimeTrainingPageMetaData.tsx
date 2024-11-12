@@ -3063,7 +3063,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,
-        GetTranslation("alm.related.learning.programs", true),
+        GetTranslation("alm.related.learning.paths", true),
         GetTranslation("alm.related.lp.to.take.next")
       )}
       {/* Related Courses */}

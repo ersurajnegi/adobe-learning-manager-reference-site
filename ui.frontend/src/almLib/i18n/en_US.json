@@ -891,7 +891,7 @@
   "alm.overview.certification.recurring": "Recurring",
   "alm.overview.certification.non.recurring": "Non Recurring",
   "alm.overview.who.should.attend": "Who should attend",
-  "alm.related.learning.programs": "||LEARNING_PATH|| with this training",
+  "alm.related.learning.paths": "|||LEARNING_PATH||| with this training",
   "alm.text.showMore": "Show more",
   "alm.text.showLess": "Show less",
   "alm.related.lp.to.take.next": "A curated series of trainings to take up next",

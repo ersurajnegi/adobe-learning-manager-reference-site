@@ -865,7 +865,7 @@ export const useTrainingPage = (
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
-      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
+      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS,10);
       setRelatedLPs(getRelatedLPs || []);
     }
     try {

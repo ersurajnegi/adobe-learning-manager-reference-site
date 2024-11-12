@@ -369,6 +369,8 @@
   "alm.text.cancel": "Cancel",
   "alm.text.save": "Save",
   "alm.text.saved": "Saved",
+  "alm.text.add.to.list":"Add to saved list",
+  "alm.text.remove.from.list":"Remove from saved list",
   "alm.text.noRating.listView": "Rating : NR",
   "alm.text.resources": "Resources",
   "alm.text.unenroll.certification": "Unenroll from ||CERTIFICATION||",

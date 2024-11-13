@@ -67,11 +67,11 @@ const PrimeCatalogSearch: React.FC<{
       handleSearch(state, autoCorrectMode);
     }
   };
-  const handleClick=(item : any)=>{
+  const handleClick = (item: any) => {
     handleSearch(item);
     dispatch(closeSuggestionsList());
-  }
-  const handleEnter = (key:KeyboardEvent , item : any) => {
+  };
+  const handleEnter = (key: KeyboardEvent, item: any) => {
     if (key.key === "Enter") {
       handleClick(item);
     }
@@ -167,14 +167,18 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li data-automationid={`search_result_${item}`} 
-      onClick={()=>{handleClick(item)}} 
-      title={item} 
-      onKeyDown={(e : any)=>handleEnter(e,item)} 
-      className={styles.searchItemSelected} 
-      key={item} 
-      tabIndex={0}>
-          <p aria-hidden="true">{item}</p>
+      <li
+        data-automationid={`search_result_${item}`}
+        onClick={() => {
+          handleClick(item);
+        }}
+        title={item}
+        onKeyDown={(e: any) => handleEnter(e, item)}
+        className={styles.searchItemSelected}
+        key={item}
+        tabIndex={0}
+      >
+        <p aria-hidden="true">{item}</p>
       </li>
     );
   };

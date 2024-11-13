@@ -865,7 +865,7 @@ export const useTrainingPage = (
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
-      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS,10);
+      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS, 10);
       setRelatedLPs(getRelatedLPs || []);
     }
     try {
@@ -930,9 +930,9 @@ export const useTrainingPage = (
         });
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
-      } catch (error : any) {
+      } catch (error: any) {
         let errorMessage = GetTranslation("alm.enrollment.error");
-        if(error?.responseText){
+        if (error?.responseText) {
           const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
           if (errorInfo.includes("Failed to upload file")) {
             errorMessage = GetTranslation("alm.enrollment.error.fileUpload");

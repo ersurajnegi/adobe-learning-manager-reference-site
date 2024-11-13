@@ -308,5 +308,5 @@ export const UPDATE_LO_ERROR = "Error Updating Training";
 export const PROMISE_STATES = {
   PENDING: "pending",
   FULFILLED: "fulfilled",
-  REJECTED: "rejected"
-}
+  REJECTED: "rejected",
+};

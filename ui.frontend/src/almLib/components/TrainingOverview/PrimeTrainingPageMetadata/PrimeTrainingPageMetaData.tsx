@@ -171,7 +171,7 @@ import {
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
-  subLoHasResources
+  subLoHasResources,
 } from "../../../utils/lo-utils";
 import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
@@ -374,7 +374,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     setIsBookMarked(prevState => !prevState);
     updateBookMark(!isBookMarked, training.id);
   };
-  const bookmarkTitle = isBookMarked ? GetTranslation("alm.text.remove.from.list") : GetTranslation("alm.text.add.to.list");
+  const bookmarkTitle = isBookMarked
+    ? GetTranslation("alm.text.remove.from.list")
+    : GetTranslation("alm.text.add.to.list");
   const getBookMarkStatus = () => {
     const bookMarkIcon = isBookMarked ? BOOKMARKED_ICON() : BOOKMARK_ICON();
     const bookMarkStatus = isBookMarked
@@ -738,10 +740,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const unEnrollmentClickHandler = async () => {
     try {
-        await unEnrollmentHandler({
-          enrollmentId: enrollment?.id || training?.enrollment?.id,
-          isFlexLp: isFlexLPOrContainsFlexLP,
-        });
+      await unEnrollmentHandler({
+        enrollmentId: enrollment?.id || training?.enrollment?.id,
+        isFlexLp: isFlexLPOrContainsFlexLP,
+      });
       showUnenrollmentSuccessMessage();
     } catch (e) {
       showUnenrollmentErrorMessage();
@@ -1599,7 +1601,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-
   // Job aids not supported in non-logged
   const supplementaryLOs = training.supplementaryLOs;
   const jobAidsForCourse = isCourse && supplementaryLOs?.length;
@@ -1772,8 +1773,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     : training.loResourceCompletionCount;
 
   const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
-  const showMandatoryModulesCount =
-    mandatoryModulesCount > 0;
+  const showMandatoryModulesCount = mandatoryModulesCount > 0;
 
   const coreContentCompleted = useMemo(() => {
     // show completion status only for course and LP
@@ -1823,9 +1823,9 @@ const PrimeTrainingPageMetaData: React.FC<{
             <a
               href=""
               className={styles.supplymentaryLoName}
-              onClick={(event) => {
-                event.preventDefault()
-                openResourceLink(item)
+              onClick={event => {
+                event.preventDefault();
+                openResourceLink(item);
               }}
               key={id}
             >
@@ -1845,7 +1845,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return;
     }
     return subLOs?.map((loItem: any) => {
-        return renderResources(loItem);
+      return renderResources(loItem);
     });
   };
 
@@ -2040,13 +2040,14 @@ const PrimeTrainingPageMetaData: React.FC<{
       currentTrainingInstance,
       CONTENT
     );
-    // If the course has more than one core content modules 
+    // If the course has more than one core content modules
     if (coreContentOfTheCourse?.length > 1) {
       if (training?.isSubLoOrderEnforced) {
         const firstModule = coreContentOfTheCourse?.[0];
         // If the first module is VC or CR and its start is disabled, return true
         if (
-          (firstModule.resourceType === VIRTUAL_CLASSROOM || firstModule.resourceType === CLASSROOM) &&
+          (firstModule.resourceType === VIRTUAL_CLASSROOM ||
+            firstModule.resourceType === CLASSROOM) &&
           disableStart(firstModule)
         ) {
           return true; // Disable start for the course
@@ -2612,7 +2613,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
           <div className={styles.bodyText}>
             {renderResources(training)}
-            {training.showAggregatedResources && renderResourcesFromChildLP(training) }
+            {training.showAggregatedResources && renderResourcesFromChildLP(training)}
           </div>
         </div>
       )
@@ -2942,7 +2943,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         : ""}
       {!showPreviewButton && !isCourseNotEnrollable && (
         <div className={styles.actionContainer}>
-          <button className={styles.bookMark} onClick={toggle} title= {bookmarkTitle}>
+          <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
             {getBookMarkStatus()}
           </button>
         </div>

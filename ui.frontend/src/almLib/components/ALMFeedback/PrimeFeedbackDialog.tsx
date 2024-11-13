@@ -228,7 +228,7 @@ const PrimeFeedbackDialog: React.FC<{
     }
   };
   const closeFeedbackDialog = () => {
-    console.log("Feedback close inside dialog component")
+    console.log("Feedback close inside dialog component");
     closeFeedbackPopUp(parentLo.id, userNotification.id);
   };
   const getHeaderDetails = () => {

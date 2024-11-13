@@ -95,7 +95,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     parentLoName,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
-    isPartOfFirstChildTraining=false,
+    isPartOfFirstChildTraining = false,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();

@@ -318,7 +318,7 @@ const PrimeCatalogContainer = (props: any) => {
   );
 
   const isQueryPresent = Boolean(query);
-  const description = isQueryPresent ? null : props.description ?? defaultCatalogDescription;
+  const description = isQueryPresent ? null : (props.description ?? defaultCatalogDescription);
   const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
   const headerCssForSearch = isQueryPresent ? styles.searchHeader : "";
 

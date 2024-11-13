@@ -381,17 +381,16 @@ const PrimeTrainingPage = (props: any) => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     // document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
-    try{
+    try {
       const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-      if(!feedbackData){
+      if (!feedbackData) {
         return;
       }
       const parsedData = JSON.parse(feedbackData);
       const notificationId = parsedData.notificationId;
       handleEmailFeedbackLaunch(notificationId);
       removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-    }
-    catch(e){
+    } catch (e) {
       console.error("Error in handleEmailFeedbackLaunch", e);
     }
     return () => {
@@ -417,7 +416,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const handleEmailFeedbackLaunch = (notificationId: any) => {
-    console.log("handle email function inside training page")
+    console.log("handle email function inside training page");
     try {
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
     } catch (e) {

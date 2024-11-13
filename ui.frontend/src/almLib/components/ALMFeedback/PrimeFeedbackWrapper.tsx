@@ -119,9 +119,9 @@ const PrimeFeedbackWrapper: React.FC<{
     setIsFeedbackTakingLonger(false);
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
-    console.log("close feedback popup wrapper function")
+    console.log("close feedback popup wrapper function");
     setLaunchFeedbackDialog(false);
-    if(launchFromEmail){
+    if (launchFromEmail) {
       setLaunchFromEmail(false);
       closeFeedbackWrapper();
       return;
@@ -293,7 +293,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
-    console.log("Inside email function")
+    console.log("Inside email function");
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
@@ -310,7 +310,9 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
-    const learningObjectForFeedback = launchFromEmail ? orderedFeedbackLO[0] : orderedFeedbackLO.shift();
+    const learningObjectForFeedback = launchFromEmail
+      ? orderedFeedbackLO[0]
+      : orderedFeedbackLO.shift();
     if (!learningObjectForFeedback) {
       return;
     }
@@ -328,7 +330,7 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
-    console.log("onL1FeedbackClose function triggered")
+    console.log("onL1FeedbackClose function triggered");
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }

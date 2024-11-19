@@ -8,7 +8,7 @@ import {
 import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
 import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig } from "../../utils/global";
+import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig, sendEvent } from "../../utils/global";
 import { LEARNING_PROGRAM } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
 import { QueryParams } from "../../utils/restAdapter";
@@ -16,6 +16,7 @@ import { GetTranslation } from "../../utils/translationService";
 import styles from "./PrimeFeedback.module.css";
 import { ALMLoader } from "../Common/ALMLoader";
 import { useNotifications } from "../../hooks/notifications/useNotifications";
+import { hideBody, showBody } from "../../utils/lo-utils";
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
@@ -96,7 +97,13 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   useEffect(() => {
+    hideBody();
+    sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     fetchLoDetails();
+    return () => {
+      showBody();
+      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+      }
   }, []);
 
   const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
@@ -115,6 +122,8 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const closeAlmModalDialog = () => {
+    showBody();
+      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
   };

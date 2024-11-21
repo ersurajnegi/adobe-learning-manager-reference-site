@@ -720,7 +720,7 @@ export function getCurrentWindowWidth() {
     parentContainerWidth = `${CARD_WIDTH * 3}px`;
   } else if (availableWidth < 1550) {
     parentContainerWidth = `${CARD_WIDTH * 4}px`;
-  } else if (availableWidth > 1550) {
+  } else if (availableWidth >= 1550) {
     parentContainerWidth = `${CARD_WIDTH * 5}px`;
   }
 

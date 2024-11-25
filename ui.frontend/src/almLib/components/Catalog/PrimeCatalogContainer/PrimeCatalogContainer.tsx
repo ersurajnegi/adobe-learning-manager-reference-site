@@ -10,7 +10,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
+import { Button, Divider, Flex, Heading, lightTheme, Provider } from "@adobe/react-spectrum";
 import Close from "@spectrum-icons/workflow/Close";
 import Filter from "@spectrum-icons/workflow/Filter";
 import { useEffect, useMemo, useState } from "react";
@@ -44,6 +44,7 @@ import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import PrimeSelectedFiltersList from "../PrimeCatalogFilters/PrimeSelectedFiltersList";
+import SortOrderDown from "@spectrum-icons/workflow/SortOrderDown";
 import { ALMCustomPicker } from "../../Common/ALMCustomPicker";
 import { getAvailableSortOptions } from "../../../utils/sort";
 import { updateSortOrder } from "../../../store";
@@ -167,15 +168,7 @@ const PrimeCatalogContainer = (props: any) => {
 
   const filtersHtml =
     catalogAttributes?.showFilters === "true" && account ? (
-      <div className={filtersCss}>
-        <Button
-          UNSAFE_className={styles.closeIcon}
-          variant="primary"
-          isQuiet
-          onPress={toggleFiltersonMobile}
-        >
-          <Close aria-label="Close" />
-        </Button>
+      <div className={filtersCss} id="alm-catalog-filters">
         <PrimeCatalogFilters
           filterState={filterState}
           updateFilters={updateFilters}
@@ -187,10 +180,12 @@ const PrimeCatalogContainer = (props: any) => {
           user={user}
           searchFilters={searchFilters}
           clearFilterSearch={clearFilterSearch}
+          showFiltersOnMobile={showFiltersOnMobile}
+          toggleFiltersonMobile={toggleFiltersonMobile}
         ></PrimeCatalogFilters>
       </div>
     ) : (
-      ""
+      <></>
     );
 
   const filtersButtonForMobileHTML =
@@ -210,6 +205,20 @@ const PrimeCatalogContainer = (props: any) => {
     ) : (
       ""
     );
+
+  const sortButtonForMobileHTML = useMemo(() => {
+    return (
+      <Button
+        variant="primary"
+        UNSAFE_className={styles.button}
+        onPress={toggleFiltersonMobile}
+        data-automationid="applyFiltersOnMobile"
+      >
+        {GetTranslation("alm.picker.sortBy")}
+        <SortOrderDown />
+      </Button>
+    );
+  }, []);
   const searchHtml =
     catalogAttributes?.showSearch === "true" ? (
       <PrimeCatalogSearch
@@ -328,9 +337,9 @@ const PrimeCatalogContainer = (props: any) => {
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-              <h1
-                className={`${styles.label} ${headerCssForSearch}`}
-                tabIndex={0}
+              <Heading
+                level={1}
+                UNSAFE_className={`${styles.label} ${headerCssForSearch}`}
                 data-automationid="catalogHeading"
                 data-skip="skip-target"
               >
@@ -339,10 +348,10 @@ const PrimeCatalogContainer = (props: any) => {
                 {formalResultsCount !== undefined && searchQuery && (
                   <span className={styles.queryText}>"{searchQuery}"</span>
                 )}
-              </h1>
-
-              {filtersButtonForMobileHTML}
-
+              </Heading>
+              <div className={styles.filterAndSort}>
+                {filtersButtonForMobileHTML} {sortButtonForMobileHTML}
+              </div>
               {!hideSearchInput && searchContainerHTML}
             </div>
 

@@ -17,16 +17,15 @@ governing permissions and limitations under the License.
   padding: 24px 0;
   border-top: none !important;
   border-bottom: 1px solid var(--prime-color-neutral-3);
-  gap: 20px;
+  justify-content: space-between;
 }
 .detailsContainer {
-  width: 85%;
   display: flex;
+  gap: 16px;
+  width: 85%;
 }
 
 .actionsContainer {
-  width: 15%;
-  padding-left: 10px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -35,11 +34,16 @@ governing permissions and limitations under the License.
 }
 
 .imageContainer {
-  width: 198px;
-  height: 103px;
+  /* width: 198px; */
+  /* height: 103px; */
+  width: 27%;
+  aspect-ratio: 16/9;
+  height: 0;
   border-radius: 8px;
   position: relative;
+  padding-bottom: calc(25% * 9 / 16);
 }
+
 .price {
   position: absolute;
   transition: all 0.5s ease-in-out;
@@ -57,8 +61,7 @@ governing permissions and limitations under the License.
   text-transform: uppercase;
 }
 .loDetailsContainer {
-  width: calc(100% - 198px);
-  padding-left: 16px;
+  width: 73%;
 }
 
 .title {
@@ -388,4 +391,32 @@ governing permissions and limitations under the License.
 .snippetType {
   font-weight: var(--prime-font-weight-700);
   margin-right: 5px;
+}
+
+@media screen and (max-width: 450px) {
+  .listItem {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .detailsContainer {
+    width: 100%;
+  }
+  .scoreContainer {
+    align-items: center;
+    justify-content: start;
+  }
+
+  .actionsContainer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    > div {
+      width: 100%;
+    }
+    & button {
+      width: 100%;
+    }
+  }
 }

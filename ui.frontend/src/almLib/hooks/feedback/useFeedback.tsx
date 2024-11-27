@@ -89,6 +89,7 @@ export const useFeedback = (widget?: Widget) => {
   };
 
   const closeFeedbackWrapper = () => {
+    console.log("closeFeedbackWrapper inside hook");
     setShouldLaunchFeedback(false);
     setFeedbackTrainingId("");
     setTrainingInstanceId("");

@@ -103,6 +103,7 @@ const LEARNER_DESKTOP_PARAMS = [
   "myLearning",
   "authorName",
   "isLegacyAuthor",
+  "autoCorrectMode",
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {

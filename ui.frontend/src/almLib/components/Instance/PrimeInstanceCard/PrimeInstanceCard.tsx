@@ -48,6 +48,7 @@ const PrimeInstanceCard = (props: any) => {
     price,
     hasCrVcModule,
     waitlistPosition,
+    instanceLanguage,
   } = props;
 
   const { formatMessage } = useIntl();
@@ -152,8 +153,8 @@ const PrimeInstanceCard = (props: any) => {
               <div className={styles.title}>{name}</div>
               <div className={!isHovered ? styles.format : styles.formatHover}>
                 <span>{trainingTypeLabel} </span>
-                <span> &middot; </span>
-                <span>{fomatLabel}</span>
+                {fomatLabel && <span> &middot; {fomatLabel}</span>}
+                {instanceLanguage && <span> &middot; {instanceLanguage}</span>}
               </div>
             </div>
             <div

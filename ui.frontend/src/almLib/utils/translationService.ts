@@ -31,6 +31,7 @@ export const langMap: { [key: string]: string } = {
   en: "en-US",
   es: "es-ES",
   fr: "fr-FR",
+  hi: "hi-IN",
   id: "id-ID",
   it: "it-IT",
   ja: "ja-JP",
@@ -44,12 +45,14 @@ export const langMap: { [key: string]: string } = {
   tr: "tr-TR",
   zh: "zh-CN",
   zz: "zz-ZZ",
+  ca: "fr-CA",
 };
 export const availableLanguages = [
   "de",
   "en",
   "es",
   "fr",
+  "hi",
   "id",
   "it",
   "ja",
@@ -63,6 +66,7 @@ export const availableLanguages = [
   "tr",
   "zh",
   "zz",
+  "ca",
 ];
 
 export function getLocale(locale: string): string | undefined {

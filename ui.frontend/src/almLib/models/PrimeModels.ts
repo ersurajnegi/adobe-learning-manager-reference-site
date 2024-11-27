@@ -446,6 +446,7 @@ export interface PrimeLearningObject {
   price: number;
   loResourceCompletionCount: number;
   isBookmarked: boolean;
+  showAggregatedResources: boolean;
   extensionOverrides?: PrimeExtensionOverride[];
   products: Array<PrimeRecommendations>;
   roles: Array<PrimeRecommendations>;
@@ -481,6 +482,7 @@ export interface PrimeLearningObjectInstance {
   loResources: PrimeLearningObjectResource[];
   subLoInstances: PrimeLearningObjectInstance[];
   enrollment: PrimeLearningObjectInstanceEnrollment;
+  locale: string;
 }
 
 export interface authorDetailsForLo {
@@ -612,6 +614,7 @@ export interface PrimeLocalizationContentdata {
   contentUrl: string;
   locale: string;
   thumbnailUrl: string;
+  altText?: string;
 }
 
 export interface PrimeLocalizationMetadata {

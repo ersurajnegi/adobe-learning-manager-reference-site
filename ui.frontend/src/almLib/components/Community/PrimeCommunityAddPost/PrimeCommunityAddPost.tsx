@@ -14,6 +14,7 @@ import { usePost } from "../../../hooks/community";
 import { PrimeCommunityAddPostButton } from "../PrimeCommunityAddPostButton";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
 import styles from "./PrimeCommunityAddPost.module.css";
+import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
 import { useEffect } from "react";
 import { PrimeEvent } from "../../../utils/widgets/common";
 

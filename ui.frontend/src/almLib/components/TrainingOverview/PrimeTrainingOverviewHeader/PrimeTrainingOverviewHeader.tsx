@@ -52,7 +52,6 @@ import {
 import {
   getLoId,
   getLoName,
-  getBreadcrumbPath,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
@@ -66,6 +65,7 @@ import {
 } from "../../../utils/lo-utils";
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -77,6 +77,8 @@ interface trainingOverviewProps {
   trainingInstance: PrimeLearningObjectInstance;
   instanceSummary: PrimeLoInstanceSummary;
   updateBookMark: (isBookmarked: boolean, loId: any) => Promise<void | undefined>;
+  isCourseEnrollable: boolean;
+  isCourseEnrolled: boolean;
 }
 
 const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
@@ -91,6 +93,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     trainingInstance,
     updateBookMark,
     instanceSummary,
+    isCourseEnrollable,
+    isCourseEnrolled,
   } = props;
   const { account } = useAccount();
   const { formatMessage } = useIntl();
@@ -358,7 +362,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         <>
           <label>{enrollmentCount}</label>
           <span className={styles.enrollmentLabel}>
-            {GetTranslation("alm.overview.enrollment.count")}
+            {GetTranslation("alm.overview.enrollment.count.text")}
           </span>
         </>
       )
@@ -382,7 +386,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         ratingsCount: training?.rating?.ratingsCount,
       });
     } else if (showEnrollmentCount) {
-      return formatRatingsAndEnrollments("alm.label.enrollments", { count: enrollmentCount });
+      return formatRatingsAndEnrollments("alm.label.title.enrollments", { count: enrollmentCount });
     }
   }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 
@@ -392,7 +396,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const shareButtonDisplay = () => {
     return (
-      <div>
+      <div title={GetTranslation("alm.sharebutton.tooltip")}>
         <button
           className={`${styles.shareButton}`}
           onClick={shareHandler}
@@ -457,7 +461,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
   const showParentBreadCrumbs = () => {
-    const { parentPath, currentPath } = getBreadcrumbPath();
+    const { parentPath } = getBreadcrumbPath();
     if (parentPath.length === 0) {
       return;
     }
@@ -504,6 +508,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const isCourseNotEnrollable =
+    training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
+
   return (
     <>
       <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
@@ -512,7 +519,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         style={
           bannerUrl
             ? {
-                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url(${bannerUrl}) no-repeat `,
+                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}")  no-repeat `,
               }
             : { backgroundColor: color }
         }
@@ -581,9 +588,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
               </div>
             )}
-            <button className={styles.bookMark} onClick={toggle}>
-              {getBookMarkIcon}
-            </button>
+            {!isCourseNotEnrollable && (
+              <button className={styles.bookMark} onClick={toggle}>
+                {getBookMarkIcon}
+              </button>
+            )}
+
             <div ref={menuRef} className={`${styles.xshare}`}>
               {shareButtonDisplay()}
             </div>

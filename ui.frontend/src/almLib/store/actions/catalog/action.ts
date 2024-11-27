@@ -124,7 +124,7 @@ export const updateCatalogsFilter = (payload: any): AnyAction => ({
   payload,
 });
 
-export const updateSearchText = (payload: string): AnyAction => ({
+export const updateSearchText = (payload: any): AnyAction => ({
   type: UPDATE_SEARCH_TEXT,
   payload,
 });

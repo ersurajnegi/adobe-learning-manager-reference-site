@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { lightTheme, Provider } from "@adobe/react-spectrum";
+import { Item, Key, lightTheme, Picker, Provider } from "@adobe/react-spectrum";
 import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
@@ -31,7 +31,12 @@ import {
   setTrainingsLayout,
 } from "../../../utils/global";
 import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
-import { getResourceBasedOnLocale } from "../../../utils/instance";
+import {
+  filterInstanceList,
+  getLanguageDropdownObject,
+  getLoInstanceLocales,
+  getResourceBasedOnLocale,
+} from "../../../utils/instance";
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
@@ -53,7 +58,7 @@ import {
   TILE_VIEW,
   TRAINING_INSTANCE_ID_STR,
 } from "../../../utils/constants";
-import { getEnrollment, getLoId, getLoName, getBreadcrumbPath } from "../../../utils/hooks";
+import { getEnrollment, getLoId, getLoName } from "../../../utils/hooks";
 import React from "react";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -71,6 +76,7 @@ import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -98,10 +104,16 @@ const PrimeInstancePage = () => {
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
+  const [filteredList, setFilteredList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
-
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
+  const [selectedLanguage, setSelectedLanguage] = useState<Key>("all");
+  const [languageDropdownObject, setLanguageDropdownObject] = useState<{ [key: string]: string }>(
+    {}
+  );
+  const [showLanguageDropdown, setShowLanguageDropdown] = useState<boolean>(false);
+
   const almObject = getALMObject();
   const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
   const { account } = useAccount();
@@ -156,6 +168,31 @@ const PrimeInstancePage = () => {
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
+      const loInstanceLocales = getLoInstanceLocales(activeInstances);
+
+      if (loInstanceLocales.size === 1 && loInstanceLocales.has(undefined)) {
+        setShowLanguageDropdown(false);
+      } else {
+        setShowLanguageDropdown(true);
+      }
+
+      const languageDropdownObject = getLanguageDropdownObject(
+        account.contentLocales,
+        loInstanceLocales
+      );
+      setLanguageDropdownObject(languageDropdownObject);
+    }
+  }, [activeInstances && activeInstances.length]);
+
+  useEffect(() => {
+    if (list && list.length) {
+      const tempList = filterInstanceList(list, selectedLanguage);
+      setFilteredList(tempList);
+    }
+  }, [selectedLanguage, list]);
+
+  useEffect(() => {
+    if (activeInstances && activeInstances.length) {
       Promise.all(
         activeInstances.map(async instance => {
           let item: any = {};
@@ -167,7 +204,7 @@ const PrimeInstancePage = () => {
           item.format = training.loFormat;
           item.enrollment = getEnrollment(training, instance);
           item.enrollByDate = instance.enrollmentDeadline;
-
+          item.locale = instance.locale;
           item.completionDate = instance.completionDeadline;
           if (showStartDateAndInstructor) {
             let [location, instructorsName] = getInstanceLocationAndInstructorsName(
@@ -195,6 +232,7 @@ const PrimeInstancePage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeInstances.length, locale, training.loFormat]);
+
   useEffect(() => {
     if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {
       return almObject.handleInstanceNavigationAfterEnroll();
@@ -262,7 +300,7 @@ const PrimeInstancePage = () => {
   };
 
   const showParentBreadCrumbs = () => {
-    const { parentPath, currentPath } = getBreadcrumbPath();
+    const { parentPath } = getBreadcrumbPath();
 
     if (parentPath.length === 0) {
       return;
@@ -441,28 +479,51 @@ const PrimeInstancePage = () => {
                   </div>
                 </h2>
               )}
-
-              {!showNoActiveInstanceMessage && (
-                <div className={styles.viewButtonBox}>
-                  <button
-                    className={viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
-                    tabIndex={0}
-                    aria-label={GetTranslation("alm.instance.listView", true)}
+              <div className={styles.languageFilterWrapper}>
+                {showLanguageDropdown && (
+                  <Picker
+                    label={
+                      <span className={styles.languageFilter}>
+                        {GetTranslation("alm.text.language")}
+                      </span>
+                    }
+                    labelPosition="side"
+                    labelAlign="start"
+                    items={Object.entries(languageDropdownObject)}
+                    defaultSelectedKey="all"
+                    onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage)}
                   >
-                    <ViewList />
-                  </button>
-                  <button
-                    className={viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton}
-                    onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
-                    tabIndex={0}
-                    aria-label={GetTranslation("alm.instance.gridView", true)}
-                    aria-pressed={viewType === TILE_VIEW}
-                  >
-                    <ClassicGridView />
-                  </button>
-                </div>
-              )}
+                    {languageDropdownObj => (
+                      <Item key={languageDropdownObj[0]}>{languageDropdownObj[1]}</Item>
+                    )}
+                  </Picker>
+                )}
+                {!showNoActiveInstanceMessage && (
+                  <div className={styles.viewButtonBox}>
+                    <button
+                      className={
+                        viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton
+                      }
+                      onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
+                      tabIndex={0}
+                      aria-label={GetTranslation("alm.instance.listView", true)}
+                    >
+                      <ViewList />
+                    </button>
+                    <button
+                      className={
+                        viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton
+                      }
+                      onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
+                      tabIndex={0}
+                      aria-label={GetTranslation("alm.instance.gridView", true)}
+                      aria-pressed={viewType === TILE_VIEW}
+                    >
+                      <ClassicGridView />
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {/* Shown only in Mobile */}
               <div className={styles.selectInstanceContainer}>
@@ -473,7 +534,7 @@ const PrimeInstancePage = () => {
 
               {isListView() ? (
                 <>
-                  {list!?.length > 0 && (
+                  {filteredList!?.length > 0 && (
                     <>
                       <div role="table" className={styles.instancesContainer}>
                         <div role="row" className={styles.instancesHeaderSection}>
@@ -579,7 +640,7 @@ const PrimeInstancePage = () => {
                         {/* Instances list */}
                         {showStartDateAndInstructor ? (
                           <div className={styles.instanceList}>
-                            {list!.map((item: any) => (
+                            {filteredList!.map((item: any) => (
                               <PrimeInstanceItem
                                 key={item.id}
                                 showStartDateAndInstructor={true}
@@ -605,12 +666,13 @@ const PrimeInstancePage = () => {
                                 instanceId={item.id}
                                 hasCrVcModule={hasCrVcModule}
                                 waitlistPosition={waitlistPosition}
+                                instanceLanguage={languageDropdownObject[item.locale]}
                               />
                             ))}
                           </div>
                         ) : (
                           <div className={styles.instanceList}>
-                            {list!.map((item: any) => (
+                            {filteredList!.map((item: any) => (
                               <PrimeInstanceItem
                                 key={item.id}
                                 name={item.name}
@@ -629,6 +691,7 @@ const PrimeInstancePage = () => {
                                 extensionClickHandler={extensionClickHandler}
                                 extension={loInstanceExtension}
                                 instanceId={item.id}
+                                instanceLanguage={languageDropdownObject[item.locale]}
                               />
                             ))}
                           </div>
@@ -641,8 +704,8 @@ const PrimeInstancePage = () => {
                 <div>
                   {/* <section className={styles.pageContainer}> */}
                   <ul className={styles.primeTrainingsCards}>
-                    {list!.map((item: any) => (
-                      <li className={styles.listItem}>
+                    {filteredList!.map((item: any) => (
+                      <li key={item.id} className={styles.listItem}>
                         {showStartDateAndInstructor ? (
                           <PrimeInstanceCard
                             key={item.id}
@@ -667,6 +730,7 @@ const PrimeInstancePage = () => {
                             instanceId={item.id}
                             hasCrVcModule={hasCrVcModule}
                             waitlistPosition={waitlistPosition}
+                            instanceLanguage={languageDropdownObject[item.locale]}
                           />
                         ) : (
                           <PrimeInstanceCard
@@ -688,6 +752,7 @@ const PrimeInstancePage = () => {
                             extensionClickHandler={extensionClickHandler}
                             extension={loInstanceExtension}
                             instanceId={item.id}
+                            instanceLanguage={languageDropdownObject[item.locale]}
                           />
                         )}
                       </li>

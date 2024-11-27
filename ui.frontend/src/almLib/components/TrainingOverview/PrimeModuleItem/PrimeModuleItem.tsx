@@ -35,6 +35,7 @@ import {
   CLASSROOM,
   COMPLETED,
   CONNECTOR,
+  CONTENT_TYPES,
   ELEARNING,
   ENGLISH_LOCALE,
   FAILED,
@@ -83,6 +84,8 @@ import {
   VIRTUAL_CLASSROOM_SVG,
   XLS_SVG,
   ERROR_ICON_SVG,
+  LTI_ICON,
+  NOTICE_ICON,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -111,20 +114,26 @@ interface ActionMap {
   Classroom: string;
 }
 const moduleIconMap = {
-  Classroom: CLASSROOM_SVG(),
-  [VIRTUAL_CLASSROOM]: VIRTUAL_CLASSROOM_SVG(),
-  Elearning: SCORM_SVG(),
-  Activity: ACTIVITY_SVG(),
-  VIDEO: VIDEO_SVG(),
-  PPT: PPT_SVG(),
-  DOC: DOC_SVG(),
-  PDF: PDF_SVG(),
-  XLS: XLS_SVG(),
-  AUDIO: AUDIO_SVG(),
-  CP: CAPTIVATE_SVG(),
-  PR: PRESENTER_SVG(),
-  QUIZ: QUIZ_SVG(),
-  HTML: HTML_SVG(),
+  Classroom: { icon: CLASSROOM_SVG(), title: "alm.catalog.card.classroom" },
+  [VIRTUAL_CLASSROOM]: {
+    icon: VIRTUAL_CLASSROOM_SVG(),
+    title: "alm.catalog.card.virtual.classroom",
+  },
+  Elearning: { icon: SCORM_SVG(), title: "alm.text.scorm12" },
+  Activity: { icon: ACTIVITY_SVG(), title: "alm.catalog.card.activity" },
+  VIDEO: { icon: VIDEO_SVG(), title: "alm.text.video" },
+  PPT: { icon: PPT_SVG(), title: "alm.text.powerpoint" },
+  DOC: { icon: DOC_SVG(), title: "alm.text.document" },
+  PDF: { icon: PDF_SVG(), title: "alm.text.pdf" },
+  XLS: { icon: XLS_SVG(), title: "alm.text.excel" },
+  AUDIO: { icon: AUDIO_SVG(), title: "alm.text.audio" },
+  CP: { icon: CAPTIVATE_SVG(), title: "alm.text.adobeCaptivate" },
+  PR: { icon: PRESENTER_SVG(), title: "alm.text.adobePresenter" },
+  QUIZ: { icon: QUIZ_SVG(), title: "alm.text.quiz" },
+  LTI: { icon: LTI_ICON(), title: "alm.text.lti" },
+  HTML: { icon: HTML_SVG(), title: "alm.text.HTML" },
+  SCORM2004: { icon: SCORM_SVG(), title: "alm.text.scorm2004" },
+  TINCAN: { icon: SCORM_SVG(), title: "alm.text.tincan" },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -327,7 +336,11 @@ const PrimeModuleItem: React.FC<{
     return convertSecondsToHourAndMinsText(duration);
   };
 
-  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap] || SCORM_SVG();
+  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
+  const moduleIconTitle = GetTranslation(
+    moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? "alm.text.scorm12",
+    true
+  );
 
   const showSessionTranscript = (): boolean => {
     if (loResource.sessionRecordingInfo?.length > 0) {
@@ -1055,6 +1068,11 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
+  const showLtiBanner =
+    resource.contentType === CONTENT_TYPES.LTI &&
+    !!loResourceGrade.dateStarted &&
+    !loResourceGrade.hasPassed;
+
   return (
     <>
       <li
@@ -1072,27 +1090,34 @@ const PrimeModuleItem: React.FC<{
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div className={styles.icon} aria-hidden="true" data-automationid={`${name}-module-icon`}>
-            {loResourceMandatory() ? (
-              <span className={styles.mandatoryModule}>
-                <Asterisk />
-              </span>
-            ) : (
-              ""
-            )}
-            {moduleIcon}
+          <div>
+            <div
+              className={styles.icon}
+              aria-hidden="true"
+              data-automationid={`${name}-module-icon`}
+              title={moduleIconTitle}
+            >
+              {loResourceMandatory() ? (
+                <span className={styles.mandatoryModule}>
+                  <Asterisk />
+                </span>
+              ) : (
+                ""
+              )}
+              {moduleIcon}
 
-            {gradeHasPassed() && isParentEnrollmentValid ? (
-              <span className={styles.modulePassed}>
-                <CheckmarkCircle aria-hidden="true" />
-              </span>
-            ) : isModuleLocked ? (
-              <span className={styles.moduleLocked}>
-                <LockClosed aria-hidden="true" />
-              </span>
-            ) : (
-              ""
-            )}
+              {gradeHasPassed() && isParentEnrollmentValid ? (
+                <span className={styles.modulePassed}>
+                  <CheckmarkCircle aria-hidden="true" />
+                </span>
+              ) : isModuleLocked ? (
+                <span className={styles.moduleLocked}>
+                  <LockClosed aria-hidden="true" />
+                </span>
+              ) : (
+                ""
+              )}
+            </div>
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
@@ -1182,6 +1207,15 @@ const PrimeModuleItem: React.FC<{
               </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
+            {showLtiBanner ? (
+              <div className={styles.ltiBanner}>
+                <div className={styles.header}>
+                  {GetTranslation("lti.grades.banner.header")}
+                  <NOTICE_ICON />
+                </div>
+                <p>{GetTranslation("lti.grades.banner.description")}</p>
+              </div>
+            ) : null}
           </div>
         </div>
         <div
@@ -1415,16 +1449,18 @@ const getSessionsTemplate = (
                           </a>
                         </span>
 
-                        <span
-                          className={styles.sessionPasscode}
-                          data-automationid={`${moduleName}-recording-passcode`}
-                        >
-                          {formatMessage({
-                            id: "alm.overview.vc.sessionRecordingPasscode",
-                            defaultMessage: "Passcode",
-                          })}
-                          : {sessionRecordingInfo.passcode}
-                        </span>
+                        {sessionRecordingInfo.passcode && (
+                          <span
+                            className={styles.sessionPasscode}
+                            data-automationid={`${moduleName}-recording-passcode`}
+                          >
+                            {formatMessage({
+                              id: "alm.overview.vc.sessionRecordingPasscode",
+                              defaultMessage: "Passcode",
+                            })}
+                            : {sessionRecordingInfo.passcode}
+                          </span>
+                        )}
                       </React.Fragment>
                     );
                   })}

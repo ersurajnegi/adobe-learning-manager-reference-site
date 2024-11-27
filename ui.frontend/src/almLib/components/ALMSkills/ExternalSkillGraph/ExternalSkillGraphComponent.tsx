@@ -18,12 +18,12 @@ import { GetTranslation } from "../../../utils/translationService";
 import SpriteText from "three-spritetext";
 import styles from "./ExternalSkillGraphComponent.module.css";
 import { getALMAccount, getALMConfig } from "../../../utils/global";
-import { useEffect, useRef } from "react";
+import React, { useEffect, useImperativeHandle, useRef } from "react";
 import loadingImage from "../../../assets/images/LoadingButton.gif";
 import { RESET_ICON_SVG } from "../../../utils/inline_svg";
 const TWEEN = require("@tweenjs/tween.js").default;
 
-const ExternalSkillGraphComponent = (props: any) => {
+const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 2;
   const MAX_SEARCH_OPTIONS_TO_SHOW = 5;
   const textLimit = 20;
@@ -103,6 +103,8 @@ const ExternalSkillGraphComponent = (props: any) => {
   const accountSpecificCheckboxElement = useRef(null);
   const loaderElement = useRef(null);
 
+  const currentDocument = (document.querySelector("#external-skill-frame") as any).contentWindow
+    .document;
   useEffect(() => {
     if (renderer) {
       renderer.setSize(width, height);
@@ -119,9 +121,9 @@ const ExternalSkillGraphComponent = (props: any) => {
         handleAccountSpecificCheckboxClick
       );
 
-      document.addEventListener("mouseup", handleClickOutsideTypeahead);
+      currentDocument.addEventListener("mouseup", handleClickOutsideTypeahead);
       window.addEventListener("blur", function () {
-        if (document.activeElement != document.getElementById("iframe")) {
+        if (currentDocument.activeElement != currentDocument.getElementById("iframe")) {
           hideTypeahead();
         }
       });
@@ -129,11 +131,18 @@ const ExternalSkillGraphComponent = (props: any) => {
       (skillInputElement.current as any).addEventListener("input", handleSkillInput);
 
       //removing a selected node
-      let skillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
+      let skillsArea = currentDocument.querySelector(`.${styles.selectedSkillsArea}`);
       skillsArea?.addEventListener("click", handleClickOnSkillsArea);
-      skillsArea?.addEventListener("mousedown", event => event.preventDefault());
+      skillsArea?.addEventListener("mousedown", (event: any) => event.preventDefault());
     }
   }, []);
+
+  useImperativeHandle(ref, () => ({
+    stopThreeJS() {
+      cancelAnimationFrame(frameId);
+      stopIntervalTimer();
+    },
+  }));
 
   let getNode = function (nodeId: string) {
     return nodes.get(parseInt(nodeId));
@@ -431,7 +440,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function addListenerForCanvasRotation() {
-    let element = document.querySelector("canvas");
+    let element = currentDocument.querySelector("canvas");
     element?.addEventListener("contextmenu", reverseRotation);
     element?.addEventListener("touchstart", reverseRotation);
     element?.addEventListener("mouseover", stopGraphRotation);
@@ -563,7 +572,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function addListenerForNodes() {
-    let canvasElement = document.querySelector("canvas");
+    let canvasElement = currentDocument.querySelector("canvas");
     canvasElement?.addEventListener("click", handleClickOnCanvas);
     canvasElement?.addEventListener("touchstart", handleClickOnCanvas);
     canvasElement?.addEventListener("mousemove", handleMouseOverOnCanvas);
@@ -684,37 +693,40 @@ const ExternalSkillGraphComponent = (props: any) => {
       truncatedName = node.name.substr(0, textLimit) + "...";
     }
 
-    let element = document.querySelector(`.${styles.selectedSkillsArea}`);
-    let skillBox = document.createElement("span");
+    let element = currentDocument.querySelector(`.${styles.selectedSkillsArea}`);
+    let skillBox = currentDocument.createElement("span");
     skillBox.id = node.id;
     skillBox.setAttribute("automationid", node.name);
     skillBox.className = styles.selectedSkill;
     skillBox.setAttribute("title", node.name);
     skillBox.setAttribute("tabindex", "0");
 
-    let closeButton = document.createElement("button");
+    let closeButton = currentDocument.createElement("button");
     closeButton.className = styles.closeButton;
     closeButton.id = "remove-" + node.id;
     closeButton.setAttribute("automationid", `remove-${node.name}`);
-    skillBox.innerHTML = truncatedName;
+    closeButton.innerHTML = "&times";
     skillBox.appendChild(closeButton);
+    skillBox.appendChild(currentDocument.createTextNode(truncatedName));
     element?.appendChild(skillBox);
   }
 
   function removeSkillBox(nodeId: string) {
-    let skillBox = document.getElementById(nodeId);
+    let skillBox = currentDocument.getElementById(nodeId);
     if (isNotNullAndUndefined(skillBox)) {
       skillBox?.remove();
     }
   }
 
   function updateSelectedSkillCount() {
-    let selectedCountElement = document.querySelector(`.${styles.selectedCount}`);
+    let selectedCountElement = currentDocument.querySelector(`.${styles.selectedCount}`);
     if (isNotNullAndUndefined(selectedCountElement)) selectedCountElement?.remove();
 
     if (selectedNodes.length > 0) {
-      let selectedSkillsHeadingElement = document.querySelector(`.${styles.selectedSkillsHeading}`);
-      selectedCountElement = document.createElement("span");
+      let selectedSkillsHeadingElement = currentDocument.querySelector(
+        `.${styles.selectedSkillsHeading}`
+      );
+      selectedCountElement = currentDocument.createElement("span");
       selectedCountElement.className = styles.selectedCount;
       selectedCountElement.innerHTML = " - " + selectedNodes.length;
       selectedSkillsHeadingElement?.appendChild(selectedCountElement);
@@ -724,7 +736,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   function showResetGraphIcon() {
     if (userExploreWorkflow === false) {
       userExploreWorkflow = true;
-      let resetButton = document.createElement("button");
+      let resetButton = currentDocument.createElement("button");
       resetButton.className = styles.resetGraph;
       resetButton.setAttribute("title", GetTranslation("alm.showAllSkillsMessage", true));
       resetButton.innerHTML = RESET_ICON_SVG();
@@ -740,7 +752,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   function addNodeBoxInUi(node: any) {
     selectedNodes.push(node.id);
     if (selectedNodes.length > SCROLL_ELEMENTS_LIMIT) {
-      let skillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
+      let skillsArea = currentDocument.querySelector(`.${styles.selectedSkillsArea}`);
       if (skillsArea) {
         skillsArea.className = `${styles.selectedSkillsArea} ${styles.showScrollbar}`;
       }
@@ -764,7 +776,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   function removeNodeFromSelectionList(node: any) {
     selectedNodes.splice(selectedNodes.indexOf(node.id), 1);
     if (selectedNodes.length < SCROLL_ELEMENTS_LIMIT) {
-      let skillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
+      let skillsArea = currentDocument.querySelector(`.${styles.selectedSkillsArea}`);
       if (skillsArea) {
         skillsArea.className = styles.selectedSkillsArea;
       }
@@ -831,10 +843,10 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function showNoInterestSelectedMessage() {
-    let emptyMessageElement = document.querySelector(`.${styles.emptyMessage}`);
+    let emptyMessageElement = currentDocument.querySelector(`.${styles.emptyMessage}`);
     if (isNullOrUndefined(emptyMessageElement)) {
-      let selectedSkillsArea = document.querySelector(`.${styles.selectedSkillsArea}`);
-      emptyMessageElement = document.createElement("span");
+      let selectedSkillsArea = currentDocument.querySelector(`.${styles.selectedSkillsArea}`);
+      emptyMessageElement = currentDocument.createElement("span");
       emptyMessageElement.className = styles.emptyMessage;
       emptyMessageElement.setAttribute("automationid", "primelxpSkillsEmptyMessage");
       emptyMessageElement.innerHTML = GetTranslation("alm.noExternalInterestSelectedMessage", true);
@@ -843,22 +855,22 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function hideNoInterestSelectedMessage() {
-    let emptyMessageElement = document.querySelector(`.${styles.emptyMessage}`);
+    let emptyMessageElement = currentDocument.querySelector(`.${styles.emptyMessage}`);
     if (isNotNullAndUndefined(emptyMessageElement)) {
       emptyMessageElement?.remove();
     }
   }
 
   function showSearchLoader() {
-    let typeaheadElement = document.getElementById("typeahead");
-    let searchLoaderElement = document.createElement("img");
+    let typeaheadElement = currentDocument.getElementById("typeahead");
+    let searchLoaderElement = currentDocument.createElement("img");
     searchLoaderElement.className = styles.searchLoader;
     searchLoaderElement.src = loadingImage;
     typeaheadElement?.appendChild(searchLoaderElement);
   }
 
   function hideSearchLoader() {
-    let searchLoaderElement = document.querySelector(`.${styles.searchLoader}`);
+    let searchLoaderElement = currentDocument.querySelector(`.${styles.searchLoader}`);
     if (isNotNullAndUndefined(searchLoaderElement)) {
       searchLoaderElement?.remove();
     }
@@ -898,7 +910,7 @@ const ExternalSkillGraphComponent = (props: any) => {
     const key = e.which || e.keyCode || 0;
     if (key === 38) {
       //arrowup
-      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
+      let suggestionElements = currentDocument.querySelectorAll(`.${styles.suggestion}`);
       if (currentFocus != -1) {
         removeActiveClass(suggestionElements[currentFocus] as HTMLElement);
       } else {
@@ -909,20 +921,20 @@ const ExternalSkillGraphComponent = (props: any) => {
       setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);
     } else if (key === 40) {
       //arrowdown
-      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
+      let suggestionElements = currentDocument.querySelectorAll(`.${styles.suggestion}`);
       if (currentFocus > -1) removeActiveClass(suggestionElements[currentFocus] as HTMLElement);
       currentFocus = currentFocus === suggestionElements.length - 1 ? 0 : currentFocus + 1;
       addActiveClass(suggestionElements[currentFocus] as HTMLElement);
       setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);
     } else if (key === 13 && currentFocus != -1) {
       //enter
-      let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
+      let suggestionElements = currentDocument.querySelectorAll(`.${styles.suggestion}`);
       selectNode(suggestionElements[currentFocus].id);
     }
   }
 
   function showTypeahead() {
-    let typeaheadElement = document.createElement("div");
+    let typeaheadElement = currentDocument.createElement("div");
     typeaheadElement.id = "typeahead";
     typeaheadElement.className = styles.typeahead;
     (searchBoxElement.current as any).appendChild(typeaheadElement);
@@ -930,23 +942,23 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function addNoResultMessage() {
-    let typeaheadElement = document.getElementById("typeahead") as HTMLElement;
-    let noResultElement = document.createElement("div");
+    let typeaheadElement = currentDocument.getElementById("typeahead") as HTMLElement;
+    let noResultElement = currentDocument.createElement("div");
     noResultElement.className = styles.noSuggestion;
     noResultElement.innerHTML = GetTranslation("alm.noSearchResultsMessage");
     typeaheadElement.appendChild(noResultElement);
   }
 
   function removeNoResultMessage() {
-    let noResultElement = document.querySelector(`.${styles.noSuggestion}`);
+    let noResultElement = currentDocument.querySelector(`.${styles.noSuggestion}`);
     if (isNotNullAndUndefined(noResultElement)) {
       noResultElement?.remove();
     }
   }
 
   function addSuggestion(id: string, name: string) {
-    let typeaheadElement = document.getElementById("typeahead") as HTMLElement;
-    let suggestionElement = document.createElement("div");
+    let typeaheadElement = currentDocument.getElementById("typeahead") as HTMLElement;
+    let suggestionElement = currentDocument.createElement("div");
     suggestionElement.className = styles.suggestion;
     suggestionElement.id = id;
     suggestionElement.innerHTML = name;
@@ -964,7 +976,7 @@ const ExternalSkillGraphComponent = (props: any) => {
         let object = getObject(nodeId);
         setNodeColor(object, selectedNodeColor);
         moveCameraToNode(selectedNode);
-        if (selectedNodes.indexOf(nodeId) <= -1) {
+        if (selectedNodes.indexOf(parseInt(nodeId)) <= -1) {
           addNodeToSelectedList(selectedNode);
           makeNodeAsMain(selectedNode);
         }
@@ -1023,23 +1035,23 @@ const ExternalSkillGraphComponent = (props: any) => {
       addSuggestion(nodeId, parsedResponse.data[i].attributes.name);
     }
 
-    let suggestionElement = document.querySelector(`.${styles.suggestion}`);
+    let suggestionElement = currentDocument.querySelector(`.${styles.suggestion}`);
     if (isNotNullAndUndefined(suggestionElement)) {
-      let typeaheadElement = document.getElementById("typeahead");
+      let typeaheadElement = currentDocument.getElementById("typeahead");
       typeaheadElement?.addEventListener("click", handleSearchSuggestionClick);
       typeaheadElement?.addEventListener("mouseover", clearCurrentFocus);
     }
   }
 
   function clearCurrentFocus() {
-    let suggestionElements = document.querySelectorAll(`.${styles.suggestion}`);
+    let suggestionElements = currentDocument.querySelectorAll(`.${styles.suggestion}`);
     removeActiveClass(suggestionElements[currentFocus] as any);
     currentFocus = -1;
   }
 
   //hide typeahead on click outside div
   function handleClickOutsideTypeahead(event: any) {
-    let typeaheadElement = document.getElementById("typeahead");
+    let typeaheadElement = currentDocument.getElementById("typeahead");
     if (isNotNullAndUndefined(typeaheadElement) && !typeaheadElement?.contains(event.target))
       typeaheadElement?.remove();
   }
@@ -1050,8 +1062,8 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function hideTypeahead() {
-    let suggestionElement = document.querySelector(`.${styles.suggestion}`);
-    let typeaheadElement = document.getElementById("typeahead");
+    let suggestionElement = currentDocument.querySelector(`.${styles.suggestion}`);
+    let typeaheadElement = currentDocument.getElementById("typeahead");
     if (isNotNullAndUndefined(suggestionElement)) {
       suggestionElement?.remove();
     }
@@ -1081,7 +1093,7 @@ const ExternalSkillGraphComponent = (props: any) => {
   }
 
   function hideResetGraphIcon() {
-    let resetGraphButton = document.querySelector(`.${styles.resetGraph}`);
+    let resetGraphButton = currentDocument.querySelector(`.${styles.resetGraph}`);
     if (isNotNullAndUndefined(resetGraphButton)) {
       resetGraphButton?.remove();
     }
@@ -1100,11 +1112,11 @@ const ExternalSkillGraphComponent = (props: any) => {
     camera = null as any;
     controls = null as any;
     clearAllObjectsFromScene();
-    let canvasElement = document.querySelector("canvas");
+    let canvasElement = currentDocument.querySelector("canvas");
     canvasElement?.removeEventListener("contextmenu", {} as any);
     canvasElement?.removeEventListener("touchstart", {} as any);
     canvasElement?.removeEventListener("click", {} as any);
-    document.getElementById("3dgraph")?.remove();
+    currentDocument.getElementById("3dgraph")?.remove();
     hideResetGraphIcon();
     resetUserExploreWorkflow();
     clearHiddenNodeList();
@@ -1129,8 +1141,8 @@ const ExternalSkillGraphComponent = (props: any) => {
     // onGraphData(result);
     startIntervalTimer();
 
-    if (firstLoad && isNotNullAndUndefined(props.selectedExternalSkills)) {
-      for (let nodeId of props.selectedExternalSkills) {
+    if (firstLoad && isNotNullAndUndefined(props.selectedExternalInterest)) {
+      for (let nodeId of props.selectedExternalInterest) {
         let node = getNode(nodeId);
         if (isNullOrUndefined(node)) {
           let result = (await RestAdapter.ajax({
@@ -1308,6 +1320,6 @@ const ExternalSkillGraphComponent = (props: any) => {
       </div>
     </>
   );
-};
+});
 
 export default ExternalSkillGraphComponent;

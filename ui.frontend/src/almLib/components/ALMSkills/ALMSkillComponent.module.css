@@ -22,7 +22,7 @@ governing permissions and limitations under the License.
   border-radius: 4px;
   box-shadow: 0 2px 8px 1px rgba(0, 0, 0, 0.16);
   margin-bottom: 30px;
-  padding: 30px;
+  padding: 30px 0px 30px 30px;
 }
 
 .skillHeading {
@@ -46,35 +46,51 @@ governing permissions and limitations under the License.
 }
 
 .skillsContainer {
-  margin-top: 20px;
+  margin: 20px 0px;
+  min-height: 190px;
+
+}
+
+.noSkillsContainer {
+  margin: 30px 30px 0 0;
+  text-align: center;
+  min-height: 190px;
+  align-content: center;
 }
 
 .skillsHeading {
-  font-size: var(--prime-font-size-18);
-  font: normal normal bold 21px/27px var(--prime-font-family);
+  font-size: var(--prime-font-size-20);
+  font-weight: 400;
   letter-spacing: 0px;
   color: var(--prime-color-neutral-1);
+  margin-bottom: 20px;
+}
+
+.extraMargin {
+  margin-bottom: 43px;
 }
 
 .skillsDescription {
-  margin-bottom: 40px;
+  margin-bottom: 43px;
+  color: var(--prime-color-neutral-1);
 }
 
 .skillBox,
 .skillBoxSelectable {
-  width: 250px;
-  height: 90px;
+  width: 182px;
+  height: 71px;
   line-height: 90px;
   border-radius: 4px;
   border: solid 1px var(--prime-color-neutral-2);
   background-color: var(--prime-color-neutral-3);
-  margin-right: 20px;
+  margin-right: 24px;
   display: inline-block;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   text-align: center;
   position: relative;
   box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.11);
   font-size: var(--prime-font-size-14);
+  padding: 17px 15px;
 }
 
 .skillBoxSelectable {
@@ -83,16 +99,56 @@ governing permissions and limitations under the License.
 
 .skillName,
 .skillNameSelectable {
-  display: inline-block;
-  vertical-align: middle;
-  line-height: normal;
   color: var(--prime-color-black);
+  font-size: var(--prime-font-size-14);
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.38;
+  letter-spacing: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  -ms-transform: translateY(-50%);
+  transform: translateY(-50%);
+  width: 150px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;     
 }
 
-.modifyInterest .actionButton {
-  margin-top: 20px;
-  margin-right: 25px;
-  display: inline-block;
+.actionButtonArea, .editActionButtonArea {
+  display: flex;
+  justify-content: center;
+}
+
+.actionButtonArea {
+  margin: 30px 0px;
+  justify-content: center;
+}
+
+.editActionButtonArea {
+  margin: 30px;
+  justify-content: flex-end;
+}
+
+.actionButton {
+  margin-right:50px;
+  background: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--prime-color-primary);
+  font-weight: 700;
+  font-size: var(--prime-font-size-13);
+}
+
+.editActionButton {
+  margin-right:30px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--prime-font-size-13);
+  padding: 0px 30px;
 }
 
 .removeInterestButton {
@@ -108,7 +164,7 @@ governing permissions and limitations under the License.
   border: none;
   padding: 0;
   font-weight: 700;
-  margin-top: -90px;
+  margin-top: -20px;
 }
 
 .removeInterestButton:hover {
@@ -121,12 +177,12 @@ governing permissions and limitations under the License.
   z-index: 10;
   width: 0;
   height: 0;
-  margin-left: 100px;
+  margin-left: 70px;
   border-left: 10px solid transparent;
   border-right: 10px solid transparent;
   border-bottom: 10px solid;
   border-bottom-color: var(--prime-color-neutral-1);
-  margin-top: -15px;
+  margin-top: 40px;
 }
 
 .skillDataTooltip {
@@ -135,12 +191,13 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   z-index: 1;
   padding: 10px;
-  font-size: var(--prime-font-size-14);
+  font-size: var(--prime-font-size-13);
   position: absolute;
-  width: 256px;
+  min-width: 180px;
   text-align: left;
   line-height: normal;
-  margin-top: -5px;
+  margin-top: 50px;
+  margin-left: -15px;
 }
 
 .skillBox:hover .removeInterestButton {
@@ -176,6 +233,9 @@ governing permissions and limitations under the License.
   background: none;
   border: none;
   color: var(--prime-color-primary);
+  width: 100%;
+  text-align: center;
+  padding-right: 30px;
 }
 
 .showMoreButton:hover {
@@ -207,15 +267,18 @@ governing permissions and limitations under the License.
 }
 
 .primeLoaderWrapper {
-  width: 98% !important;
-  height: 20px;
-  margin-bottom: 10px;
+  width: 50%;
+  height: 40%;
+  position: absolute;
+  justify-content: center;
+  display: flex;
+  z-index: 100;
 }
 
 .skillInput {
-  width: 96%;
+  width: 94%;
   height: 40px;
-  padding: 10px 40px 10px 12px;
+  padding: 20px 40px 20px 20px;
   margin-bottom: 25px;
   border-radius: 4px;
   border: 1px solid var(--prime-color-neutral-2);
@@ -235,4 +298,15 @@ governing permissions and limitations under the License.
 
 .selectedSkillBox {
   box-shadow: 0 0 3pt 3pt var(--prime-color-primary);
+}
+
+.primeDownCaret {
+  font-size: var(--prime-font-size-11);
+  margin-left: 2px;
+}
+
+.errorMsg {
+  color: var(--prime-error-color);
+  font-size: var(--prime-font-size-16);
+  margin: 5px 15px 0 0;
 }

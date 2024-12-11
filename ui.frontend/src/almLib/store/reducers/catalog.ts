@@ -42,7 +42,9 @@ import {
   CLEAR_ALL,
   UPDATE_TRAININGS,
   LOAD_USER_SKILLS,
+  UPDATE_SHOW_FILTER_LISTS,
 } from "../actions/catalog/actionTypes";
+import { ALL } from "../../utils/constants";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -108,6 +110,7 @@ export interface CatalogFilterState {
   roles: string;
   levels: string;
   announcedGroups: string;
+  showFilterLists: string;
 }
 
 export interface CatalogState {
@@ -457,6 +460,18 @@ const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action:
   }
 };
 
+const showFilterLists: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_SHOW_FILTER_LISTS:
+      return action.payload || ALL;
+    default:
+      return state || ALL;
+  }
+};
+
 const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   skillName,
   tagName,
@@ -473,6 +488,7 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   roles,
   levels,
   announcedGroups,
+  showFilterLists,
 });
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({

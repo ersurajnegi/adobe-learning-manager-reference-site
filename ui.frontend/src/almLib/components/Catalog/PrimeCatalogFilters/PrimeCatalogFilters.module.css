@@ -27,7 +27,7 @@ governing permissions and limitations under the License.
   letter-spacing: 0px;
   color: var(--prime-color-body);
   opacity: 1;
-  margin: 15px 0;
+  margin: 0.75rem 0;
 }
 
 .typeLabel.price {
@@ -46,15 +46,11 @@ governing permissions and limitations under the License.
   scrollbar-width: thin;
 }
 
-.listContainer {
-  max-height: none;
-}
-
-.filtersContainer {
+.filtersNameContainer {
   top: 0;
   position: sticky;
   height: fit-content;
-  background-color: lightgray;
+  background-color: whitesmoke;
 }
 
 .filtersLabel {
@@ -143,23 +139,48 @@ governing permissions and limitations under the License.
   gap: 20px;
 }
 
-@media screen and (max-width: 1180px) {
+.primeFilterContainer {
+}
+
+@media screen and (max-width: 1024px) {
   .priceFilterContainer {
     flex-direction: column;
   }
   .priceToLabel {
     text-align: center;
   }
+  .primeFilterContainer {
+    height: 100%;
+    z-index: 16;
+  }
+  .listContainer {
+    max-height: none;
+  }
+  .typeLabel {
+    padding: 0.66rem 0.25rem 0.66rem 0.75rem;
+    margin: 0;
+    &.selectedFilter {
+      background-color: var(--prime-color-white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+    }
+  }
 }
 
 @media screen and (max-width: 450px) {
+  .primeFilterContainer {
+    height: 100%;
+    z-index: 16;
+  }
   .priceFilterContainer {
     flex-direction: row;
   }
   .priceFilterContainer div[class^="spectrum-Stepper-button"] {
     width: 30px !important;
   }
-  .filtersContainer {
+  .filtersNameContainer {
     top: 0;
     position: sticky;
     height: fit-content;
@@ -168,7 +189,14 @@ governing permissions and limitations under the License.
     max-height: none;
   }
   .typeLabel {
-    padding: 0 15px;
-    margin: 10px 0;
+    padding: 0.66rem 0.25rem 0.66rem 0.75rem;
+    margin: 0;
+  }
+  .typeLabel.selectedFilter {
+    background-color: var(--prime-color-white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
   }
 }

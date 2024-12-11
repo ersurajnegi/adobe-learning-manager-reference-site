@@ -1,28 +1,22 @@
-import { Button, Flex, SearchField, View, Text, ListBox, Item } from "@adobe/react-spectrum";
+import { SearchField } from "@adobe/react-spectrum";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./PrimeCatalogFilters.module.css";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { ALL, FILTER } from "../../../utils/constants";
 import store from "../../../../store/APIStore";
 import PrimeCheckbox from "./PrimeCheckBox";
-import { useCallback, useEffect, useMemo } from "react";
-import { UpdateFiltersEvent } from "../../../utils/filters";
+import { useMemo } from "react";
 import React from "react";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
-  const {
-    filter,
-    searchFilters,
-    updateFilters,
-    clearFilterSearch,
-    showNoResultsFound,
-    showFiltersOnMobile,
-  } = props;
+  const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
 
   if (!filter) {
     return null;
   }
 
+  const deviceContext = useDeviceTypeContext();
   const filterContainerId = `filterContainer${filter.type}`;
   const classes = filter.type === "levels" ? `${styles.levelsFilter}` : "";
   const filterType = filter.type;
@@ -33,9 +27,11 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
   const filterStateFromStore = store.getState().catalog.filterState || {};
   const selectedItems: { [key: string]: boolean } = filterStateFromStore[filterType as never];
-  const showFilterLists = filterStateFromStore.showFilterLists;
+  // create a LocalSelectedItems state to store changes locally
 
-  const FilterListItem: React.FC<any> = React.memo((props: any) => {
+  const showFilterLists = filterStateFromStore.showFilterLists;
+  // console.log("localSelectedItems", localSelectedItems);
+  const FilterListItem: React.FC<any> = (props: any) => {
     const { filterItem } = props;
     let isItemChecked = filterItem.checked;
 
@@ -59,7 +55,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
         automationId={`input-${filterItem.label}:::selected:::${isItemChecked}`}
       />
     );
-  });
+  };
 
   const renderFilterListItems = useMemo(() => {
     if (
@@ -76,13 +72,12 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
         </li>
       );
     }
-
     return filter.list?.map((filterItem: any, index: number) => (
       <li key={`${filterItem.label}-${index}`} className={styles.item}>
         <FilterListItem filterItem={filterItem} />
       </li>
     ));
-  }, [selectedItems, showFilterLists]);
+  }, [filter, selectedItems, showFilterLists]);
 
   const renderFilterSearch = useMemo(() => {
     return (
@@ -109,18 +104,10 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
       role="group"
       aria-labelledby={`filterText ${filterContainerId}`}
     >
-      {(showFilterLists === ALL || showFilterLists === filter.type) && (
+      {(deviceContext.isDesktop || showFilterLists === ALL || showFilterLists === filter.type) && (
         <>
           {filter.canSearch && renderFilterSearch}
-          <ul
-            className={
-              showFiltersOnMobile
-                ? `${styles.listContainer} ${styles.onMobile}`
-                : `${styles.listContainer}`
-            }
-          >
-            {renderFilterListItems}
-          </ul>
+          <ul className={styles.listContainer}>{renderFilterListItems}</ul>
         </>
       )}
     </div>

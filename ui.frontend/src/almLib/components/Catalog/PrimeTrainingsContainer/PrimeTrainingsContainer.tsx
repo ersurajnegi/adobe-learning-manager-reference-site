@@ -22,7 +22,7 @@ import { JOBAID, LIST_VIEW } from "../../../utils/constants";
 import { PrimeTrainingList } from "../PrimeTrainingList";
 
 import styles from "./PrimeTrainingsContainer.module.css";
-import { navigateToLo } from "../../../utils/global";
+import { isEmptyJson, isEmptyObject, navigateToLo } from "../../../utils/global";
 import {
   showAuthorInfo,
   showEffectivenessIndex,
@@ -65,7 +65,7 @@ const PrimeTrainingsContainer: React.FC<{
   almDomain,
   user,
   account,
-  view,
+  view = LIST_VIEW,
   enrollmentHandler,
   updateLearningObject,
   isloading,
@@ -105,11 +105,11 @@ const PrimeTrainingsContainer: React.FC<{
   const getListViewHtml = () => {
     return (
       <ul className={styles.primeTrainingsList} data-automationid={"trainingsList"}>
-        {trainings?.map(training => {
-          return (
+        {trainings?.map((training, index) => {
+          return isEmptyObject(training) ? null : (
             <PrimeTrainingList
               training={training}
-              key={`${training.id}-${view}`}
+              key={`${index}-${training.id}-${view}`}
               guest={guest}
               signUpURL={signUpURL}
               almDomain={almDomain}
@@ -128,12 +128,12 @@ const PrimeTrainingsContainer: React.FC<{
   const getCardViewHtml = () => {
     return (
       <ul className={styles.primeTrainingsCards} data-automationid="trainingsCard">
-        {trainings?.map(training => {
-          return (
+        {trainings?.map((training, index) => {
+          return isEmptyObject(training) ? null : (
             <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }} key={`${training.id}-${view}`}>
               <PrimeTrainingCardV2
                 training={training}
-                key={`${training.id}-${view}`}
+                key={`${index}-${training.id}-${view}`}
                 account={account!}
                 user={user!}
                 signUpURL={signUpURL}

@@ -485,7 +485,7 @@ export const useTrainingPage = (
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch,discussions]
+    [dispatch, discussions]
   );
 
   const updatePlayerLoState = async ({ body }: { body: any }) => {
@@ -896,18 +896,13 @@ export const useTrainingPage = (
         } as QueryParams;
 
         const parsedResponse = await APIServiceInstance.getAllDiscussions(params, trainingId);
-        if (parsedResponse?.discussionPostList) {
-          setDiscussions(parsedResponse.discussionPostList);
-        } else {
-          setDiscussions([]);
-        }
+        setDiscussions(parsedResponse?.discussionPostList ?? []);
         setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
-        return parsedResponse?.discussionPostList;
       } catch (error) {
         console.log(error);
       }
     },
-    [dispatch, instanceId, training]
+    [dispatch, training]
   );
 
   useEffect(() => {
@@ -916,7 +911,9 @@ export const useTrainingPage = (
 
   const loadMoreDiscussion = async () => {
     try {
-      if (!showMoreDiscussionLink) return;
+      if (!showMoreDiscussionLink) {
+        return;
+      }
       const parsedResponse = await APIServiceInstance.loadMoreDiscussion(showMoreDiscussionLink);
       setDiscussions([...discussions, ...(parsedResponse?.discussionPostList ?? [])]);
       setShowMoreDiscussionLink(parsedResponse?.links?.next as string);

@@ -18,7 +18,7 @@ import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
 import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
 
-const PrimeDiscussionList: React.FC<{
+const PrimeDiscussionItem: React.FC<{
   training: PrimeLearningObject;
   discussion: PrimeDiscussionPost;
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
@@ -51,18 +51,21 @@ const PrimeDiscussionList: React.FC<{
         <div className={styles.discussCommentHeader}>
           <span className={styles.discussProfileImage}>
             <img
-              data-automationid="DiscussionPostAuthorAvatar"
+              data-automationid={"discussions-comment-user-avatar-" + discussion.learner.id}
               src={discussion.learner.avatarUrl}
               alt="profile"
             />
           </span>
-          <span data-automationid="DiscussionPostAuthorName" className={styles.discussLearnerName}>
+          <span
+            data-automationid={"discussions-comment-author-name-" + discussion.learner.name}
+            className={styles.discussLearnerName}
+          >
             {discussion.learner.name}
           </span>
           <span className={styles.deleteDiscussContainer}>
             {(discussion.learner.id === user.id || isUserAdmin) && (
               <button
-                data-automationid="DiscussionPostDeleteButton"
+                data-automationid={"discussions-comment-delete-comment-" + discussion.id}
                 onClick={() => deleteHandler(discussion.id)}
                 className={styles.removeItem}
                 disabled={isDeleting}
@@ -73,10 +76,12 @@ const PrimeDiscussionList: React.FC<{
           </span>
         </div>
         <div className={styles.discussionsCommentBody}>
-          <span data-automationid="DiscussionPostComment">{discussion.comment}</span>
+          <span data-automationid={"discussions-comment-" + discussion.comment}>
+            {discussion.comment}
+          </span>
         </div>
         <div className={styles.discussionsCommentTime}>
-          <span data-automationid="DiscussionPostDateCreated">
+          <span data-automationid={"discussions-comment-time-" + discussion.dateCreated}>
             {modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}
           </span>
         </div>
@@ -85,4 +90,4 @@ const PrimeDiscussionList: React.FC<{
   );
 };
 
-export default PrimeDiscussionList;
+export default PrimeDiscussionItem;

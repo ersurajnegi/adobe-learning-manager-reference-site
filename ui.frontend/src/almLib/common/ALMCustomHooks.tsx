@@ -627,10 +627,8 @@ class ALMCustomHooks implements ICustomHooks {
   }
   async getAllDiscussions(params: QueryParams, trainingId: string) {
     try {
-      const url = `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`;
-
       const response = await RestAdapter.get({
-        url: url,
+        url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`,
         headers: { "content-type": "application/json" },
         params: params,
       });
@@ -642,7 +640,7 @@ class ALMCustomHooks implements ICustomHooks {
   async loadMoreDiscussion(url: string) {
     try {
       const response = await RestAdapter.get({
-        url: url,
+        url,
         headers: { "content-type": "application/json" },
       });
       return JsonApiParse(response);

@@ -47,22 +47,24 @@ const PrimeDiscussionList: React.FC<{
       ) : (
         <>
           <div className={styles.discussCommentFilter}>
-            <span
-              data-automationid="DiscussionPostListSortButton"
-              className={styles.filterTextContainer}
-            >
+            <span className={styles.filterTextContainer}>
               {GetTranslation("alm.text.dicussion.sortBy", true)}
             </span>
             <Picker
               onSelectionChange={(event: any) => {
                 sortHandler(event);
               }}
+              data-automationid="comment-type-filter"
               defaultSelectedKey={sortByNew}
               UNSAFE_className={styles.discussionSort}
               isQuiet
             >
-              <Item key={sortByNew}>{sortByNew}</Item>
-              <Item key={sortByOld}>{sortByOld}</Item>
+              <Item data-automationid="sort-by-new-comment" key={sortByNew}>
+                {sortByNew}
+              </Item>
+              <Item data-automationid="sort-by-old-comment" key={sortByOld}>
+                {sortByOld}
+              </Item>
             </Picker>
           </div>
 

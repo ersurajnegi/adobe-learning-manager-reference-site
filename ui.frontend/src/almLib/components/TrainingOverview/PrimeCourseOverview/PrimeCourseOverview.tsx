@@ -20,9 +20,15 @@ import {
   PrimeNote,
   PrimeAccount,
   PrimeLocalizationMetadata,
-  PrimeDiscussionPost,
 } from "../../../models/PrimeModels";
-import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
+import {
+  CONTENT,
+  ENGLISH_LOCALE,
+  PREWORK,
+  TESTOUT,
+  MAX_DISCUSSION_COMMENT_LENGTH,
+  MIN_DISCUSSION_COMMENT_LENGTH,
+} from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, modifyTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
@@ -110,7 +116,7 @@ const PrimeCourseOverview: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
-    discussionUtils
+    discussionUtils,
   } = props;
 
   const { locale } = useIntl();
@@ -140,11 +146,8 @@ const PrimeCourseOverview: React.FC<{
   }
 
   let [commentText, setCommentText] = useState("");
-  let [account, setAccount] = useState({} as PrimeAccount);
   let [preWorkDuration, setPreWorkDuration] = useState(0);
-  const MAX_CHAR_LENGTH = 1000;
-  const remainingChar = MAX_CHAR_LENGTH - commentText.length;
-  const MIN_CHAR = 10;
+  const remainingChar = MAX_DISCUSSION_COMMENT_LENGTH - commentText.length;
 
   useEffect(() => {
     if (preWorkResources?.length) {
@@ -154,7 +157,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
-  const showDiscussionTab = account?.enableSocialLearning;
+  const showDiscussionTab = user?.account?.enableSocialLearning;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO
@@ -274,7 +277,7 @@ const PrimeCourseOverview: React.FC<{
   const getDiscussionList = async () => {
     setIsDiscussionLoading(true);
     try {
-      const discussionPostList = await discussionUtils.getAllDiscussion(true);
+      await discussionUtils.getAllDiscussion(true);
     } catch (error) {
       console.log(error);
     } finally {
@@ -285,21 +288,13 @@ const PrimeCourseOverview: React.FC<{
   const moreDiscussionHandler = async () => {
     setIsMoreDiscussionLoading(true);
     try {
-      const discussionPostList = await discussionUtils.loadMoreDiscussion();
+      await discussionUtils.loadMoreDiscussion();
     } catch (error) {
       console.log(error);
     } finally {
       setIsMoreDiscussionLoading(false);
     }
-  }
-
-  useEffect(() => {
-    const getAndSetOverviewExtension = async () => {
-      const account = await getALMAccount();
-      setAccount(account);
-    };
-    getAndSetOverviewExtension();
-  }, [training]);
+  };
 
   return (
     <Tabs
@@ -512,7 +507,7 @@ const PrimeCourseOverview: React.FC<{
                   </div>
                   <div className={styles.commentTextArea}>
                     <textarea
-                      data-automationid="DiscussionPostArea"
+                      data-automationid="discussion-comment-box"
                       onChange={e => setCommentText(e.target.value)}
                       value={commentText}
                       className={styles.postTextBox}
@@ -521,7 +516,7 @@ const PrimeCourseOverview: React.FC<{
                   </div>
                   <div className={styles.metaCommentContainer}>
                     <span
-                      data-automationid="DiscussionPostCharacterLeft"
+                      data-automationid="discussion-comment-character-left"
                       className={styles.charLeft}
                     >
                       {GetTranslationsReplaced(
@@ -533,21 +528,23 @@ const PrimeCourseOverview: React.FC<{
                       )}
                     </span>
                     <span
-                      data-automationid="DiscussionPostMinimumLength"
+                      data-automationid="discussions-min-character"
                       className={styles.minTextField}
                     >
                       {GetTranslationsReplaced(
                         "alm.text.discussion.minLength",
-                        { x: MIN_CHAR },
+                        { x: MIN_DISCUSSION_COMMENT_LENGTH },
                         true
                       )}
                     </span>
                     <span className={styles.postButtonContainer}>
                       <button
-                        data-automationid="DiscussionPostingButton"
+                        data-automationid="discussions-comment-post-button"
                         onClick={postDiscussionHandler}
-                        disabled={commentText.length < MIN_CHAR}
-                        className={isPostingInProgress ? styles.postProgressButton : styles.postButton}
+                        disabled={commentText.length < MIN_DISCUSSION_COMMENT_LENGTH}
+                        className={
+                          isPostingInProgress ? styles.postProgressButton : styles.postButton
+                        }
                       >
                         {GetTranslation("alm.text.discussion.post", true)}
                       </button>
@@ -563,16 +560,16 @@ const PrimeCourseOverview: React.FC<{
               />
               {discussionUtils.showMoreDiscussionLink && (
                 <>
-                <div className={styles.moreList}>
-                  <button
-                    data-automationid="ShowMoreDiscussionButton"
-                    className={styles.moreListButton}
-                    onClick={moreDiscussionHandler}
-                  >
-                    {GetTranslation("lo.strip.showMore", true)}
-                  </button>
-                  {isMoreDiscussionLoading && <ALMLoader />}
-                </div> 
+                  <div className={styles.moreList}>
+                    <button
+                      data-automationid="discussion-show-more-comments-button"
+                      className={styles.moreListButton}
+                      onClick={moreDiscussionHandler}
+                    >
+                      {GetTranslation("lo.strip.showMore", true)}
+                    </button>
+                    {isMoreDiscussionLoading && <ALMLoader />}
+                  </div>
                 </>
               )}
             </div>

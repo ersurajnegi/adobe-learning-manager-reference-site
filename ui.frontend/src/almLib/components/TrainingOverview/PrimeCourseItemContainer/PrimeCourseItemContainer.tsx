@@ -96,6 +96,7 @@ const PrimeCourseItemContainer: React.FC<{
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
   discussionUtils: Object;
+  courseInstanceMap: any;
 }> = props => {
   const {
     training,
@@ -132,12 +133,14 @@ const PrimeCourseItemContainer: React.FC<{
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
     discussionUtils,
+    courseInstanceMap,
   } = props;
   const { locale, formatMessage } = useIntl();
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const trainingId = training.id;
-  const trainingInstance = filterTrainingInstance(training);
+  const mappedInstanceId = courseInstanceMap[trainingId] || "";
+  const trainingInstance = filterTrainingInstance(training, mappedInstanceId);
   const primaryEnrollment = training.enrollment;
   const enrolledTrainingInstance =
     checkIfEntityIsValid(primaryEnrollment) && primaryEnrollment.loInstance;
@@ -563,6 +566,7 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+            isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             isTrainingLocked={isLocked()}
           />
           {isParentFlexLP && (

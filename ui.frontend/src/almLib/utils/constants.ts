@@ -144,6 +144,7 @@ export const INDIVIDUAL = "individual";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades";
+export const INCLUDE_SUBLO_INSTANCES = "subLoInstances.subLoInstances";
 export const SKILLS_INCLUDE = "skills.skillLevel.skill";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
@@ -254,6 +255,7 @@ export const ALM_CART_DATA = "ALM_CART_DATA";
 export const ALM_FETCH_CART = "ALM_FETCH_CART";
 export const CART_DATA = "cartData";
 export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
+export const BAD_WORD_FOUND = "BAD_WORD_FOUND";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
@@ -291,3 +293,22 @@ export const CURRENT_BREADCRUMB_PATH = "CURRENT_BREADCRUMB_PATH";
 export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
 export const MAX_DISCUSSION_COMMENT_LENGTH = 1000;
 export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
+
+export const CONTENT_TYPES = {
+  LTI: "LTI",
+};
+
+export const DEFAULT_SEARCH_SNIPPETTYPE =
+  "loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+
+export const DEFAULT_USER_AVATAR =
+  "https://cpcontents.adobe.com/public/images/default_user_avatar.svg";
+
+export const TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE = "40px";
+export const UPDATE_LO_ERROR = "Error Updating Training";
+
+export const PROMISE_STATES = {
+  PENDING: "pending",
+  FULFILLED: "fulfilled",
+  REJECTED: "rejected",
+};

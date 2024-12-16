@@ -166,6 +166,7 @@ export interface Attributes {
   headerAriaLabel?: string;
   ignoreStrip?: string[] | string;
   isStripHidden?: boolean;
+  numberOfCardsLoaded?: number;
 }
 
 export interface Dimensions {
@@ -186,6 +187,7 @@ export interface WidgetLayoutAttributes {
   cardsToShow?: number;
   widthInNumber?: number;
   parentContainerWidth?: string;
+  overrideCardsToShow?: boolean;
 }
 
 export interface Widget {
@@ -243,10 +245,14 @@ export enum PrimeEvent {
   ALM_SKIP_LINKS = "ALM_SKIP_LINKS",
   ALM_USER_PROFILE_UPDATED = "ALM_USER_PROFILE_UPDATED",
   ALM_SHOW_FEEDBACK = "ALM_SHOW_FEEDBACK",
+  ALM_LO_FEEDBACK_DATA = "ALM_LO_FEEDBACK_DATA",
   ALM_RETRY_PAGE_RELOAD = "ALM_RETRY_PAGE_RELOAD",
   ALM_LISTENERS_LOADED = "ALM_LISTENERS_LOADED",
   ALM_ENABLE_NAV_CONTROLS = "ALM_ENABLE_NAV_CONTROLS",
   ALM_DISABLE_NAV_CONTROLS = "ALM_DISABLE_NAV_CONTROLS",
+  ALM_SHOW_POST_CONFIRMATION = "ALM_SHOW_POST_CONFIRMATION",
+  ALM_RESIZE_STRIP = "ALM_RESIZE_STRIP",
+  ALM_REMOVE_EXTENSION_RESPONSE_TOKEN = "ALM_REMOVE_EXTENSION_RESPONSE_TOKEN",
 }
 
 export interface IPrimeLayoutEngine {

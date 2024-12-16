@@ -29,7 +29,7 @@ import {
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
 } from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText, modifyTime } from "../../../utils/dateTime";
+import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
@@ -172,6 +172,11 @@ const PrimeCourseOverview: React.FC<{
     };
     return getIds();
   }, [moduleResources]);
+
+  const notesWithoutBookmarks = useMemo(() => {
+    return notes.filter((note: PrimeNote) => note.text !== "bookmark");
+  }, [notes]);
+
   const notesByModuleName = useMemo(() => {
     const filterNotesByModuleName = (notesList: PrimeNote[]) => {
       const notesbyModuleId = notesList.reduce(function (
@@ -195,8 +200,8 @@ const PrimeCourseOverview: React.FC<{
       }, {});
       return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
-    return filterNotesByModuleName(notes);
-  }, [notes]);
+    return filterNotesByModuleName(notesWithoutBookmarks);
+  }, [notesWithoutBookmarks]);
 
   const [isDiscussionLoading, setIsDiscussionLoading] = useState(false);
   const [isMoreDiscussionLoading, setIsMoreDiscussionLoading] = useState(false);
@@ -271,7 +276,7 @@ const PrimeCourseOverview: React.FC<{
     if (!duration) {
       return ``;
     }
-    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+    return <div className={styles.time}>{calculateSecondsToTime(duration)}</div>;
   };
 
   const getDiscussionList = async () => {
@@ -437,7 +442,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotesTab && (
           <Item key="Notes">
-            {Object.keys(notes[0] || {}).length ? (
+            {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
                 <div className={styles.notesActions}>
                   <p onClick={handleNotesDownload}>

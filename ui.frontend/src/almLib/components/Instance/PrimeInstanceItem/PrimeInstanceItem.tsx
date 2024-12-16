@@ -78,7 +78,12 @@ const PrimeInstanceItem = (props: any) => {
 
   const getInstanceName = () => {
     return (
-      <a tabIndex={0} className={styles.instanceName} onClick={selectHandler}>
+      <a
+        tabIndex={0}
+        className={styles.instanceName}
+        onClick={selectHandler}
+        data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
+      >
         {name}
       </a>
     );
@@ -288,7 +293,11 @@ const PrimeInstanceItem = (props: any) => {
 
       {/* Select instance button */}
       <div role="cell" className={styles.actionWrapper}>
-        <button onClick={selectHandler} className={`almButton secondary ${styles.buttonLabel}`}>
+        <button
+          onClick={selectHandler}
+          className={`almButton secondary ${styles.buttonLabel}`}
+          data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
+        >
           {formatMessage({
             id: "alm.instance.select",
             defaultMessage: "Select",

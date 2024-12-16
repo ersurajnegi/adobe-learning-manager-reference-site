@@ -156,21 +156,33 @@ const ALMPrimeStrip: React.FC<{
     fetchMore();
   }, []);
   useEffect(() => {
-    if (
-      firstFetchDone &&
-      items.length === 0 &&
-      (widget.type == WidgetTypeNew.ADMIN_RECO ||
-        widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-        widget.type == WidgetTypeNew.BOOKMARKS ||
-        widget.type == WidgetTypeNew.AOI_RECO ||
-        widget.type === WidgetTypeNew.CATALOG_BROWSER)
-    ) {
-      setState(prevState => {
-        return { ...prevState, hideList: true };
-      });
-      widget.attributes!.isStripHidden = true;
+    const { attributes, type, layoutAttributes } = widget;
+    const numberOfCardsLoaded = items.length || 0;
+    attributes!.numberOfCardsLoaded = numberOfCardsLoaded;
+    const canHideList = [
+      WidgetTypeNew.ADMIN_RECO,
+      WidgetTypeNew.RECOMMENDATIONS_STRIP,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.AOI_RECO,
+      WidgetTypeNew.CATALOG_BROWSER,
+      WidgetTypeNew.CATALOG,
+    ].includes(type as WidgetTypeNew);
+
+    if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {
+      setState(prevState => ({ ...prevState, hideList: true }));
+      attributes!.isStripHidden = true;
     }
-  }, [firstFetchDone, items.length]);
+
+    if (
+      fetchedAll &&
+      type === WidgetTypeNew.MYLEARNING &&
+      layoutAttributes?.cardsToShow! >= numberOfCardsLoaded &&
+      layoutAttributes?.isFullRow === false
+    ) {
+      widget.layoutAttributes!.overrideCardsToShow = true;
+      PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, false);
+    }
+  }, [firstFetchDone, items.length, fetchedAll]);
 
   useEffect(() => {
     if (!account) {

@@ -115,23 +115,10 @@ const PrimeCommunityPost = (props: any) => {
   };
 
   const saveCommentHandler = async (value: any) => {
-    try {
-      await addComment(post.id, value);
-      setCommentCount(commentCount + 1);
-      fetchComments(post.id);
-      showCommentsSection();
-    } catch (exception: any) {
-      console.log("not updating comment count");
-      const responseObject = JSON.parse(exception.responseText);
-      if (responseObject.title === "BAD_WORD_FOUND") {
-        const {
-          title,
-          body: message,
-          actionlabel,
-        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-        almConfirmationAlert(title, message, actionlabel, EMPTY);
-      }
-    }
+    await addComment(post.id, value);
+    setCommentCount(commentCount + 1);
+    fetchComments(post.id);
+    showCommentsSection();
   };
 
   const deleteCommentHandler = () => {
@@ -145,21 +132,8 @@ const PrimeCommunityPost = (props: any) => {
     isResourceModified: any,
     pollOptions: any
   ) => {
-    try {
-      await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);
-      showConfirmationDialog(input);
-    } catch (exception: any) {
-      console.log("Error in creating Post");
-      const responseObject = JSON.parse(exception.responseText);
-      if (responseObject.title === "BAD_WORD_FOUND") {
-        const {
-          title,
-          body: message,
-          actionlabel,
-        } = getAlmConfirmationBadwordParams("BAD_WORD_FOUND");
-        almConfirmationAlert(title, message, actionlabel, EMPTY);
-      }
-    }
+    await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);
+    showConfirmationDialog(input);
   };
 
   const showConfirmationDialog = (input: any) => {
@@ -199,15 +173,7 @@ const PrimeCommunityPost = (props: any) => {
           object={post}
           type={POST}
           description={postDescription}
-          updateObjectHandler={(
-            input: any,
-            postingType: any,
-            resource: any,
-            isResourceModified: any,
-            pollOptions: any
-          ) => {
-            updatePostHandler(input, postingType, resource, isResourceModified, pollOptions);
-          }}
+          updateObjectHandler={updatePostHandler}
         ></PrimeCommunityObjectHeader>
         <PrimeCommunityObjectBody
           object={post}

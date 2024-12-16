@@ -21,7 +21,9 @@ governing permissions and limitations under the License.
 .container {
   margin-top: 48px;
 }
-
+.emptySection:empty {
+  display: none;
+}
 .crsStsButtonPreBookSection {
   display: flex;
   justify-content: space-between;
@@ -182,6 +184,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   text-transform: capitalize;
   text-decoration: none;
+  word-break: break-word;
 }
 .externalAuthor {
   font-weight: var(--prime-font-weight-400);
@@ -193,7 +196,6 @@ governing permissions and limitations under the License.
 }
 .authorHeader {
   display: flex;
-  align-items: center;
   padding-left: 28px;
   padding-top: 4px;
 }
@@ -331,6 +333,7 @@ governing permissions and limitations under the License.
   height: 20px;
   width: 20px;
   vertical-align: top;
+  min-width: 20px;
 }
 
 .submitRatingBox {

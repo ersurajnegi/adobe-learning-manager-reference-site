@@ -13,7 +13,13 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useIntl } from "react-intl";
 import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
-import { COMPLETED, COURSE, PREVIEW, STARTED } from "../../../utils/constants";
+import {
+  COMPLETED,
+  COURSE,
+  PREVIEW,
+  STARTED,
+  TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
+} from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { getALMObject, getTrimmedText } from "../../../utils/global";
 import {
@@ -25,7 +31,11 @@ import {
 import styles from "./PrimeTrainingItemContainerHeader.module.css";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import { debounce, splitStringIntoArray } from "../../../utils/catalog";
-import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
+import {
+  formatMap,
+  GetTranslation,
+  GetTranslationReplaced,
+} from "../../../utils/translationService";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import LockClosed from "@spectrum-icons/workflow/LockClosed";
 import { ALMStarRating } from "../../ALMRatings";
@@ -63,6 +73,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   parentLoName?: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
+  isPartOfFirstChildTraining?: boolean;
   isTrainingLocked: boolean;
 }> = props => {
   const {
@@ -84,14 +95,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     parentLoName,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
+    isPartOfFirstChildTraining = false,
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
   const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
 
-  const { cardBgStyle } = useCardIcon(training);
-  const isDefaultTileIcon = cardBgStyle.background?.includes("default_card_icons");
+  const { listThumbnailBgStyle } = useCardIcon(training, TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE);
+  const isDefaultTileIcon = listThumbnailBgStyle.background?.includes("default_card_icons");
   const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
@@ -253,7 +265,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.metadata} data-automationid={`${name}-metadata`}>
         <div className={styles.metadataContents}>
           <div className={styles.loType} data-automationid={`${name}-loType`}>
-            {isPartOfLP ? GetTranslation(`cpw.loType.${loType}`, true) : loFormat}
+            {isPartOfLP
+              ? GetTranslation(`cpw.loType.${loType}`, true)
+              : loFormat
+                ? GetTranslation(`${formatMap[loFormat]}`, true)
+                : ""}
           </div>
           {isprerequisiteLO && !loType ? (
             ""
@@ -330,7 +346,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       <div className={styles.trainingDetailsContainer}>
         <button
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
-          style={{ ...cardBgStyle }}
+          style={{ ...listThumbnailBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
           id={"navigate-to-training"}

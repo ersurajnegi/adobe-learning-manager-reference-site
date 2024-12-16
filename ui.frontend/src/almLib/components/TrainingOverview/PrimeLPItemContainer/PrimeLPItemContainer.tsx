@@ -73,6 +73,7 @@ const PrimeLPItemContainer: React.FC<{
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
   discussionUtils: Object;
+  courseInstanceMap: any;
 }> = props => {
   const {
     training,
@@ -106,7 +107,8 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
-    discussionUtils
+    discussionUtils,
+    courseInstanceMap,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -246,6 +248,7 @@ const PrimeLPItemContainer: React.FC<{
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
                   discussionUtils={discussionUtils}
+                  courseInstanceMap={courseInstanceMap}
                 />
               </div>
             );
@@ -275,6 +278,7 @@ const PrimeLPItemContainer: React.FC<{
         parentLoName={parentLoName}
         parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
         parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+        isPartOfFirstChildTraining={isPartOfFirstChildTraining}
         isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>

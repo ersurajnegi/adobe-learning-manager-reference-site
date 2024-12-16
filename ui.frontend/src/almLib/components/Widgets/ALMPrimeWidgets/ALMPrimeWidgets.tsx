@@ -79,7 +79,6 @@ const ALMPrimeWidgets: React.FC<{
           console.log("resize called");
           setTimeout(() => {
             updateLayoutConfig();
-            setDoRefresh(value => !value);
           }, 100);
         }, 100)
       );
@@ -91,9 +90,11 @@ const ALMPrimeWidgets: React.FC<{
     document.addEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);
     document.addEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);
     document.addEventListener(PrimeEvent.FORCE_RELAYOUT, doForceLayout);
+    document.addEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);
     return () => {
       document.removeEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);
       document.removeEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);
+      document.removeEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);
     };
   }, [extraStripList_lxpv.length]);
 
@@ -146,6 +147,7 @@ const ALMPrimeWidgets: React.FC<{
   const updateLayoutConfig = () => {
     const { homePageLayoutConfig } = getALMConfig();
     updateWidgetsForLayout(homePageLayoutConfig);
+    setDoRefresh(value => !value);
   };
   const updateWidgetConfiguration_lxpv = (
     elementIdPrefix: string,

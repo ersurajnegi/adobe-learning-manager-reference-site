@@ -4,6 +4,7 @@ import { Heading, Content, Button, Flex } from "@adobe/react-spectrum";
 import styles from "./ALMDialog.module.css";
 import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
 import Close from "@spectrum-icons/workflow/Close";
+import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from "./ALMDialogHelper";
 
 interface ALMDialogProps {
   id: string;
@@ -62,59 +63,14 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
     }
   };
 
-  const getBorderRadiusClass = () => {
-    const borderRadiusClasses = {
-      top: styles.almDialogBorderRadiusTop,
-      bottom: styles.almDialogBorderRadiusBottom,
-      left: styles.almDialogBorderRadiusLeft,
-      right: styles.almDialogBorderRadiusRight,
-      all: styles.almDialogBorderRadiusAll,
-    };
-    return borderRadiusClasses[borderRadius] || "";
-  };
-
-  const getDirectionClass = () => {
-    if (direction) {
-      const directionClasses = {
-        top: styles.almDialogTop,
-        bottom: styles.almDialogBottom,
-        left: styles.almDialogLeft,
-        right: styles.almDialogRight,
-        center: styles.almDialogCenter,
-      };
-      return directionClasses[direction] || "";
-    } else {
-      if (deviceContext.isDesktop || deviceContext.isTablet) {
-        return styles.almDialogCenter;
-      } else {
-        return styles.almDialogBottom;
-      }
-    }
-  };
-
-  const getAnimationClass = () => {
-    if (direction) {
-      const animationClasses = {
-        top: isClosing ? styles.slideOutToTop : styles.slideInFromTop,
-        bottom: isClosing ? styles.slideOutToBottom : styles.slideInFromBottom,
-        left: isClosing ? styles.slideOutToLeft : styles.slideInFromLeft,
-        right: isClosing ? styles.slideOutToRight : styles.slideInFromRight,
-        center: isClosing ? styles.fadeOut : styles.fadeIn,
-      };
-      return animationClasses[direction] || "";
-    } else {
-      if (deviceContext.isDesktop || deviceContext.isTablet) {
-        return isClosing ? styles.fadeOut : styles.fadeIn;
-      } else {
-        return isClosing ? styles.slideOutToBottom : styles.slideInFromBottom;
-      }
-    }
-  };
+  const borderRadiusClass = getBorderRadiusClass(borderRadius);
+  const directionClass = getDirectionClass(direction, deviceContext);
+  const animationClass = getAnimationClass(direction, deviceContext, isClosing);
 
   return (
     <div className={styles.almDialogOverlay} onClick={handleOverlayClick}>
       <div
-        className={`${styles.almDialog} ${getDirectionClass()} ${getBorderRadiusClass()} ${getAnimationClass()}`}
+        className={`${styles.almDialog} ${directionClass} ${borderRadiusClass} ${animationClass}`}
         style={{
           minHeight: `${height}vh`,
           maxHeight: `${height}vh`,

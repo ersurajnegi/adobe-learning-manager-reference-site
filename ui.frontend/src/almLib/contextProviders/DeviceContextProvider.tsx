@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from "react";
 
 // Define the shape of the device type context
-interface DeviceTypeContextType {
+export interface DeviceTypeContextType {
   isMobile: boolean;
   isTablet: boolean;
   isDesktop: boolean;

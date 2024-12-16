@@ -167,14 +167,14 @@
 }
 
 .almDialogTitle {
-  font-size: 18px;
+  font-size: var(--prime-font-size-18);
   margin: 0;
   font-weight: bold;
 }
 
 .almDialogClose {
   background: none;
-  font-size: 24px;
+  font-size: var(--prime-font-size-24);
   cursor: pointer;
   border-color: white;
 }
@@ -190,10 +190,10 @@
 .almDialogFooter {
   display: flex;
   padding: 10px 20px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--prime-color-lightgray);
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--prime-color-white);
   z-index: 1;
   gap: 10px;
 }

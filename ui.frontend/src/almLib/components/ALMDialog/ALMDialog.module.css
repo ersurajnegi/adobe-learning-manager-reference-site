@@ -147,7 +147,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 20px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--prime-color-lightgray);
   position: sticky;
   top: 0;
   background: white;

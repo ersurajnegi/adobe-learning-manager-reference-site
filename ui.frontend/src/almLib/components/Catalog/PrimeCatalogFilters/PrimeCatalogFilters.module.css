@@ -144,7 +144,7 @@ governing permissions and limitations under the License.
 
 @media screen and (max-width: 1024px) {
   .priceFilterContainer {
-    flex-direction: column;
+    flex-direction: row;
   }
   .priceToLabel {
     text-align: center;
@@ -159,13 +159,16 @@ governing permissions and limitations under the License.
   .typeLabel {
     padding: 0.66rem 0.25rem 0.66rem 0.75rem;
     margin: 0;
-    &.selectedFilter {
-      background-color: var(--prime-color-white);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
-    }
+  }
+  .typeLabel.price {
+    display: none;
+  }
+  .typeLabel.selectedFilter {
+    background-color: var(--prime-color-white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
   }
 }
 
@@ -175,10 +178,7 @@ governing permissions and limitations under the License.
     z-index: 16;
   }
   .priceFilterContainer {
-    flex-direction: row;
-  }
-  .priceFilterContainer div[class^="spectrum-Stepper-button"] {
-    width: 30px !important;
+    flex-direction: column;
   }
   .filtersNameContainer {
     top: 0;
@@ -191,6 +191,9 @@ governing permissions and limitations under the License.
   .typeLabel {
     padding: 0.66rem 0.25rem 0.66rem 0.75rem;
     margin: 0;
+  }
+  .typeLabel.price {
+    display: none;
   }
   .typeLabel.selectedFilter {
     background-color: var(--prime-color-white);

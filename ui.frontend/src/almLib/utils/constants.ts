@@ -315,3 +315,8 @@ export const PROMISE_STATES = {
   FULFILLED: "fulfilled",
   REJECTED: "rejected",
 };
+
+export const BREAKPOINTS = {
+  MOBILE: 768,
+  TABLET: 1024,
+};

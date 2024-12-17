@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from "react";
+import { BREAKPOINTS } from "../utils/constants";
 
 // Define the shape of the device type context
 export interface DeviceTypeContextType {
@@ -26,8 +27,8 @@ interface DeviceTypeProviderProps {
 
 export const DeviceTypeProvider: React.FC<DeviceTypeProviderProps> = ({
   children,
-  mobileBreakpoint = 768,
-  tabletBreakpoint = 1024,
+  mobileBreakpoint = BREAKPOINTS.MOBILE,
+  tabletBreakpoint = BREAKPOINTS.TABLET,
 }) => {
   const [deviceType, setDeviceType] = useState<DeviceTypeContextType>({
     isMobile: false,

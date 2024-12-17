@@ -218,7 +218,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 onChange={value => changeTrainingPriceHandle(START, value)}
                 minValue={0}
                 maxValue={priceRange.maxPrice}
-                width={"100%"}
+                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
                 onKeyUp={event => inputEnterKeyHandler(event, START)}
                 data-automationid={`input::startprice:::${trainingPrice.start}`}
               ></NumberField>
@@ -231,7 +231,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 minValue={0}
                 maxValue={priceRange.maxPrice}
                 onKeyUp={event => inputEnterKeyHandler(event, END)}
-                width={"100%"}
+                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
                 data-automationid={`input::endprice:::${trainingPrice.end}`}
               ></NumberField>
             </div>

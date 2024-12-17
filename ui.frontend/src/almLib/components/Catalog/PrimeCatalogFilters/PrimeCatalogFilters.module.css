@@ -143,15 +143,16 @@ governing permissions and limitations under the License.
 }
 
 @media screen and (max-width: 1024px) {
-  .priceFilterContainer {
-    flex-direction: row;
-  }
-  .priceToLabel {
-    text-align: center;
-  }
   .primeFilterContainer {
     height: 100%;
     z-index: 16;
+  }
+  .priceFilterContainer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .priceToLabel {
+    text-align: center;
   }
   .listContainer {
     max-height: none;
@@ -179,6 +180,7 @@ governing permissions and limitations under the License.
   }
   .priceFilterContainer {
     flex-direction: column;
+    align-items: flex-start;
   }
   .filtersNameContainer {
     top: 0;

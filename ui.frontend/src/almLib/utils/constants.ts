@@ -313,5 +313,5 @@ export const PROMISE_STATES = {
   REJECTED: "rejected",
 };
 
-export const USER_ADMIN = "admin";
+export const USER_ADMIN = "Admin";
 export const IMG_PROFILE = "profile";

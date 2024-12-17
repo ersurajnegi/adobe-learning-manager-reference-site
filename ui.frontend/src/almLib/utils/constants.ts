@@ -312,3 +312,6 @@ export const PROMISE_STATES = {
   FULFILLED: "fulfilled",
   REJECTED: "rejected",
 };
+
+export const USER_ADMIN = "admin";
+export const IMG_PROFILE = "profile";

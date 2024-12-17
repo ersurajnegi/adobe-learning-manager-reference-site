@@ -798,7 +798,7 @@ export const useTrainingPage = (
   const deleteDiscussion = useCallback(
     async (loId: string, discussionPostId: string) => {
       try {
-        const response = await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
+        await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
         setDiscussions(discussions.filter(discussion => discussion.id !== discussionPostId));
       } catch (e) {
         console.log(e);

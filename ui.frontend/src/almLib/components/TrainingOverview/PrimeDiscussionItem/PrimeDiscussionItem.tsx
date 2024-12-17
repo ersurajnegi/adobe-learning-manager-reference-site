@@ -12,11 +12,17 @@ governing permissions and limitations under the License.
 import React from "react";
 import { useState } from "react";
 import { PrimeDiscussionPost, PrimeLearningObject } from "../../../models/PrimeModels";
-import { ENGLISH_LOCALE } from "../../../utils/constants";
+import {
+  ENGLISH_LOCALE,
+  DEFAULT_USER_AVATAR,
+  USER_ADMIN,
+  IMG_PROFILE,
+} from "../../../utils/constants";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
 import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
+import { ALMImage } from "../../Common/ALMImage";
 
 const PrimeDiscussionItem: React.FC<{
   training: PrimeLearningObject;
@@ -27,7 +33,7 @@ const PrimeDiscussionItem: React.FC<{
 
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
-  const isUserAdmin = user?.roles?.includes("Admin");
+  const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 
   const [isDeleting, setisDeleting] = useState(false);
 
@@ -50,10 +56,11 @@ const PrimeDiscussionItem: React.FC<{
       <div className={styles.discussCommentContainer}>
         <div className={styles.discussCommentHeader}>
           <span className={styles.discussProfileImage}>
-            <img
+            <ALMImage
               data-automationid={"discussions-comment-user-avatar-" + discussion.learner.id}
               src={discussion.learner.avatarUrl}
-              alt="profile"
+              altText={IMG_PROFILE}
+              defaultImageSrc={DEFAULT_USER_AVATAR}
             />
           </span>
           <span

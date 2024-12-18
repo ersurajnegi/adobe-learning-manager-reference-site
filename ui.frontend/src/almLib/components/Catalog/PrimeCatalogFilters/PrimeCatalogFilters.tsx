@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { RangeSlider, NumberField, Flex, Button, View } from "@adobe/react-spectrum";
+import { RangeSlider, NumberField } from "@adobe/react-spectrum";
 import { useEffect, useState } from "react";
 import {
   FilterType,
@@ -22,7 +22,6 @@ import { canShowPriceFilter } from "../../../utils/price";
 import { GetTranslation } from "../../../utils/translationService";
 import { ALMLoader } from "../../Common/ALMLoader";
 import styles from "./PrimeCatalogFilters.module.css";
-import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from "../../../store";
 import { useDispatch } from "react-redux";
 import { FILTER, LEVELS } from "../../../utils/constants";
@@ -30,9 +29,9 @@ import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
 import store from "../../../../store/APIStore";
 import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
 import React from "react";
-import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "../../ALMDialog";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
+import PrimeCatalogFiltersMobile from "./PrimeCatalogFiltersMobile";
 
 const START = "start";
 const END = "end";
@@ -63,7 +62,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
 
   const dispatch = useDispatch();
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, isOpen, currentOpenDialogId } = useDialog();
+  const { isOpen } = useDialog();
   const filters = [...Object.values(filterState)];
   const filterStateFromStore = store.getState().catalog.filterState || {};
   const showFilterLists = filterStateFromStore.showFilterLists;
@@ -273,86 +272,18 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     <div className={styles.primeFilterContainer}>
       {deviceContext.isMobile || deviceContext.isTablet ? (
         isOpen("alm-filters-dialog") ? (
-          <ALMDialog
-            id="alm-filters-dialog"
-            height={deviceContext.isMobile ? 80 : 60}
-            stickyPosition={true}
-            overlayClose={true}
-            borderRadius={deviceContext.isMobile ? "top" : "all"}
-          >
-            <ALMDialogHeader title="Filters" showCloseButton={false} />
-            <ALMDialogContent>
-              <Flex justifyContent={"space-between"} direction="row" gap={20}>
-                <View
-                  borderRadius="medium"
-                  width={deviceContext.isTablet ? "size-1700" : "size-1200"}
-                  padding="10"
-                  UNSAFE_className={`${styles.filtersNameContainer}`}
-                >
-                  <Flex direction="column" gap="size-0">
-                    {filterOrder.map((filterType: string) => {
-                      const filter = filterState[filterType];
-                      if (!filter) {
-                        return null;
-                      }
-                      const filterContainerId = `filterContainer${filter?.type}`;
-                      const minimumValuesToDisplayFilter = 1;
-                      const isFilterInvalid =
-                        !filter ||
-                        !filter.list ||
-                        (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-                      if (isFilterInvalid) {
-                        return null;
-                      }
-                      return (
-                        <label
-                          key={filter?.type}
-                          className={`${styles.typeLabel} ${selectedFilter?.type === filter?.type ? styles.selectedFilter : ""}`}
-                          data-automationid="filtersText"
-                          id={filterContainerId}
-                          onClick={() => dispatch(updateShowFilterLists(filter?.type))}
-                        >
-                          {GetTranslation(filter?.label, true)}{" "}
-                          {selectedFilter?.type === filter?.type ? <ChevronRight size="S" /> : ""}
-                        </label>
-                      );
-                    })}
-                  </Flex>
-                </View>
-                <View width="single-line-width" flex={1}>
-                  {selectedFilter && selectedFilter.type === FILTER.PRICE_RANGE ? (
-                    renderPriceRangeFilter(selectedFilter)
-                  ) : (
-                    <PrimeCatalogFilterListItem
-                      filter={selectedFilter}
-                      searchFiltes={searchFilters}
-                      updateFilters={updateFilters}
-                      clearFilterSearch={clearFilterSearch}
-                      showNoResultsFound={false}
-                      showFilterLists={showFilterLists}
-                    />
-                  )}
-                </View>
-              </Flex>
-            </ALMDialogContent>
-            <ALMDialogFooter>
-              <Button
-                variant="secondary"
-                onPress={() => setIsOpen(currentOpenDialogId || "", false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="cta"
-                onPress={() => {
-                  updateFilterList();
-                  setIsOpen(currentOpenDialogId || "", false);
-                }}
-              >
-                Apply
-              </Button>
-            </ALMDialogFooter>
-          </ALMDialog>
+          <PrimeCatalogFiltersMobile
+            filterState={filterState}
+            filterOrder={filterOrder}
+            selectedFilter={selectedFilter}
+            updateShowFilterLists={updateShowFilterLists}
+            renderPriceRangeFilter={renderPriceRangeFilter}
+            searchFilters={searchFilters}
+            updateFilters={updateFilters}
+            clearFilterSearch={clearFilterSearch}
+            showFilterLists={showFilterLists}
+            updateFilterList={updateFilterList}
+          />
         ) : null
       ) : (
         <>

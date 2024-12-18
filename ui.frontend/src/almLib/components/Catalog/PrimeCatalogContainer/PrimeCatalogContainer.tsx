@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 */
 import { Divider, Heading, Item, lightTheme, ListBox, Provider } from "@adobe/react-spectrum";
 import Filter from "@spectrum-icons/workflow/Filter";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { useCatalog } from "../../../hooks/catalog/useCatalog";
 import {
@@ -271,8 +271,8 @@ const PrimeCatalogContainer = (props: any) => {
     </div>
   );
 
-  const handleSelectedOption = useMemo(
-    () => (selectedOptionId: string) => {
+  const handleSelectedOption = useCallback(
+    (selectedOptionId: string) => {
       dispatch(updateSortOrder(selectedOptionId));
       updateURLParams({ sort: selectedOptionId });
     },

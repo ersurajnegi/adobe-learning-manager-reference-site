@@ -519,10 +519,12 @@ const PrimeTrainingList: React.FC<{
           </div>
         </div>
         <div className={styles.actionsContainer}>
-          <div className={styles.scoreContainer}>
-            {showRating && ratingTemplate}
-            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-          </div>
+          {showRating && ratingTemplate && (
+            <div className={styles.scoreContainer}>
+              {ratingTemplate}
+              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
           <div>{showStateButton()}</div>
         </div>
       </li>

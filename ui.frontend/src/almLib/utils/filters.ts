@@ -30,7 +30,7 @@ import {
 } from "../store/actions/catalog/action";
 import { CatalogFilterState } from "../store/reducers/catalog";
 import { getFilterNames } from "./catalog";
-import { API_REQUEST_CANCEL_TOKEN, FILTER, PRICE_RANGE } from "./constants";
+import { API_REQUEST_CANCEL_TOKEN, FILTER } from "./constants";
 import { getALMConfig, getQueryParamsFromUrl } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { QueryParams, RestAdapter } from "./restAdapter";
@@ -379,7 +379,7 @@ export const getDefaultFiltersState = () => {
 
 export const getFilterLabel = (value: any, filter: FilterType) => {
   const item = filter?.list?.filter((item: any) => item.value === value);
-  if (filter.type === PRICE_RANGE) {
+  if (filter.type === FILTER.PRICE_RANGE) {
     return {
       labelToShow: value,
       label: value,

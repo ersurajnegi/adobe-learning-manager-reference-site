@@ -20,6 +20,7 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
   updateURLParams,
 } from "../../../utils/global";
@@ -39,7 +40,7 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeUser } from "../../../models";
-import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -48,6 +49,10 @@ import { ALMCustomPicker } from "../../Common/ALMCustomPicker";
 import { getAvailableSortOptions } from "../../../utils/sort";
 import { updateSortOrder } from "../../../store";
 import { ALMGoToTop } from "../../ALMGoToTop";
+import { fetchJobAidResource, getTraining } from "../../../utils/lo-utils";
+import { openJobAid } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useAlert } from "../../../common/Alert/useAlert";
+import { AlertType } from "../../../common/Alert/AlertDialog";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -82,6 +87,7 @@ const PrimeCatalogContainer = (props: any) => {
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
 
+  const [almAlert] = useAlert();
   const getInitialView = (viewType: string) => {
     const viewFromStorage = getALMObject().storage.getItem(TILE_VIEW);
     if (viewFromStorage) {
@@ -146,7 +152,23 @@ const PrimeCatalogContainer = (props: any) => {
       const defaultView = getInitialView(viewType!);
       setView(defaultView);
     })();
+    const jobAidId = getQueryParamsFromUrl()["jobAidId"];
+    if (jobAidId) {
+      launchJobAid(`${JOBAID}:${jobAidId}`);
+    }
   }, []);
+  
+  const launchJobAid = async (jobAidId: string) => {
+    try {
+      const training = await getTraining(jobAidId);
+      if (training) {
+        const resourceLocation = (await fetchJobAidResource(training)) || "";
+        openJobAid(training, resourceLocation);
+      }
+    } catch (e) {
+      almAlert(true, GetTranslation("alm.jobAidLaunch.error", true), AlertType.error);
+    }
+  };
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);

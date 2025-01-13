@@ -60,6 +60,7 @@ import { fetchJobAidResource, getTraining } from "../../../utils/lo-utils";
 import { openJobAid } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
+import { useJobAids } from "../../../hooks/useJobAids";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -95,6 +96,8 @@ const PrimeCatalogContainer = (props: any) => {
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
   const [almAlert] = useAlert();
+
+  const { launchJobAid } = useJobAids({} as PrimeLearningObject);
 
   const deviceContext = useDeviceTypeContext();
   const { openDialog, closeDialog, isOpen } = useDialog();
@@ -135,23 +138,11 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
-    const jobAidId = getQueryParamsFromUrl()["jobAidId"];
-    if (jobAidId) {
-      launchJobAid(`${JOBAID}:${jobAidId}`);
+    const params = getQueryParamsFromUrl();
+    if (params && params["jobAidId"]) {
+      launchJobAid(`${JOBAID}:${params["jobAidId"]}`);
     }
   }, []);
-  
-  const launchJobAid = async (jobAidId: string) => {
-    try {
-      const training = await getTraining(jobAidId);
-      if (training) {
-        const resourceLocation = (await fetchJobAidResource(training)) || "";
-        openJobAid(training, resourceLocation);
-      }
-    } catch (e) {
-      almAlert(true, GetTranslation("alm.jobAidLaunch.error", true), AlertType.error);
-    }
-  };
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);

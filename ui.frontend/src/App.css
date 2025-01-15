@@ -652,6 +652,10 @@ span.primelxp-calendar-day-double:hover {
   text-decoration: none;
   position: relative;
 }
+
+.no-scroll {
+  overflow: hidden;
+}
 /* recommendations css ends */
 
 /* EMbeddeable widgets css ends */

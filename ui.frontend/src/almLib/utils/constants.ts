@@ -192,6 +192,7 @@ export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
 export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
 
+export const ALL = "all";
 export const NONE = "none";
 export const ALL_LEARNERS = "allLearners";
 export const TOP_LEARNERS = "topLearners";
@@ -236,10 +237,17 @@ export const FILTER = {
   PRODUCTS: "products",
   ANNOUNCEMENT_GROUPS: "announcementGroups",
   SKILL_NAME: "skillName",
+  SKILL_LEVEL: "skillLevel",
   TAG_NAME: "tagName",
   CITIES: "cities",
   CATALOGS: "catalogs",
   ANNOUNCED_GROUPS: "announcedGroups",
+  PRICE_RANGE: "priceRange",
+  PRICE: "price",
+  LO_TYPES: "loTypes",
+  LO_FORMAT: "loFormat",
+  DURATION: "duration",
+  LEARNER_STATE: "learnerState",
 };
 
 export const PRODUCT = "product";
@@ -248,8 +256,6 @@ export const LEVEL = "level";
 export const NOT_ENROLLED = "notenrolled";
 export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
-
-export const PRICE_RANGE = "priceRange";
 
 export const ADD_TO_CART_NATIVE_ACTION = "addToCartNative";
 export const BUY_NOW_NATIVE_ACTION = "buyNowNative";
@@ -319,3 +325,7 @@ export const PRIMARY = "primary";
 export const SECONDARY = "secondary";
 export const SKILL_NAME = "skillName";
 export const SKILL_INPUT = "skillInput";
+export const BREAKPOINTS = {
+  MOBILE: 768,
+  TABLET: 1024,
+};

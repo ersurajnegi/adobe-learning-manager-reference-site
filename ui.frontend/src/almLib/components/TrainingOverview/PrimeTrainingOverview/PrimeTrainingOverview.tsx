@@ -57,6 +57,7 @@ const PrimeTrainingOverview: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   selectedLoList: any;
   showUnselectedLOs: boolean;
@@ -93,6 +94,7 @@ const PrimeTrainingOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     selectedLoList,
     showUnselectedLOs,
@@ -155,6 +157,7 @@ const PrimeTrainingOverview: React.FC<{
                 deleteNote={deleteNote}
                 downloadNotes={downloadNotes}
                 sendNotesOnMail={sendNotesOnMail}
+                lastPlayingCourseId={lastPlayingCourseId}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -199,6 +202,7 @@ const PrimeTrainingOverview: React.FC<{
               deleteNote={deleteNote}
               downloadNotes={downloadNotes}
               sendNotesOnMail={sendNotesOnMail}
+              lastPlayingCourseId={lastPlayingCourseId}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}

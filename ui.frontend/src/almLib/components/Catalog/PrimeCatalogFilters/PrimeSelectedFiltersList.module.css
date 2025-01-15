@@ -45,3 +45,15 @@
   margin-bottom: 8px;
   background-color: inherit;
 }
+
+@media screen and (max-width: 1024px) {
+  .selectedFiltersContainer {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .selectedFiltersContainer {
+    display: none;
+  }
+}

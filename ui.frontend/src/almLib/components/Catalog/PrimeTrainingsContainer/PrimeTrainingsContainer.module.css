@@ -83,3 +83,9 @@ governing permissions and limitations under the License.
   height: 2rem;
   margin-right: 10px;
 }
+
+@media screen and (max-width: 1024px) {
+  .primeTrainingsCards {
+    justify-content: center;
+  }
+}

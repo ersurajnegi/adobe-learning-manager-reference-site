@@ -16,6 +16,8 @@ import {
   UserContextProvider,
   useUserContext,
 } from "../almLib/contextProviders/userContextProvider";
+import { DeviceTypeProvider } from "../almLib/contextProviders/DeviceContextProvider";
+import { DialogProvider } from "../almLib/contextProviders/ALMDialogContextProvider";
 
 /**
  * List of context providers that are required to run Learning
@@ -26,10 +28,14 @@ import {
 
 export const AppContextProvider = (props: React.PropsWithChildren<{}>) => {
   return (
-    <UserContextProvider value={useUserContext}>
-      <ReduxProvider store={store}>
-        <>{props.children}</>
-      </ReduxProvider>
-    </UserContextProvider>
+    <DeviceTypeProvider>
+      <UserContextProvider value={useUserContext}>
+        <ReduxProvider store={store}>
+          <DialogProvider>
+            <>{props.children}</>
+          </DialogProvider>
+        </ReduxProvider>
+      </UserContextProvider>
+    </DeviceTypeProvider>
   );
 };

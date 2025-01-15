@@ -605,6 +605,10 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
+export function isEmptyObject(obj: any) {
+  return obj && Object.keys(obj).length === 0 && obj.constructor === Object;
+}
+
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
   getALMObject().storage.setItem(TILE_VIEW, view);

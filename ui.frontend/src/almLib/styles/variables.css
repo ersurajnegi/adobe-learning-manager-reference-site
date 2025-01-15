@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 :root {
   --prime-color-black: #000000;
   --prime-color-white: #fff;
+  --prime-color-lightgray: #ddd;
   --prime-color-body: #222222;
   --prime-icon-color: #eb5e00;
   --prime-success-color: #007a4d;

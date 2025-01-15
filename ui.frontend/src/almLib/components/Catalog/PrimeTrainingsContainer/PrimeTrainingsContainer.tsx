@@ -130,7 +130,7 @@ const PrimeTrainingsContainer: React.FC<{
       <ul className={styles.primeTrainingsCards} data-automationid="trainingsCard">
         {trainings?.map(training => {
           return (
-            <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }}>
+            <div style={{ width: CARD_WIDTH_EXCLUDING_PADDING }} key={`${training.id}-${view}`}>
               <PrimeTrainingCardV2
                 training={training}
                 key={`${training.id}-${view}`}

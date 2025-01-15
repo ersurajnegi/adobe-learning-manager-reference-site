@@ -312,3 +312,10 @@ export const PROMISE_STATES = {
   FULFILLED: "fulfilled",
   REJECTED: "rejected",
 };
+
+export const EXTERNAL_SKILL_IFRAME_ID = "external-skill-frame";
+export const ALM_BUTTON = "almButton";
+export const PRIMARY = "primary";
+export const SECONDARY = "secondary";
+export const SKILL_NAME = "skillName";
+export const SKILL_INPUT = "skillInput";

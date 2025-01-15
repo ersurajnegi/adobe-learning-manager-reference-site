@@ -40,7 +40,6 @@ export const getExternalSkillFrameCss = (element: any) => {
       padding-left: 20px;
       padding-top: 20px;
       border: solid 2px var(--prime-color-black);
-      width: 800px;
       font-size: var(--prime-font-size-16);
       margin-left: 5px;
     }
@@ -62,8 +61,7 @@ export const getExternalSkillFrameCss = (element: any) => {
     .${element.selectedSkillsArea} {
       display: flex;
       flex-wrap: wrap;
-      width: 800px;
-      height: 160px;
+      min-height: 160px;
       margin-bottom: 20px;
     }
 
@@ -245,7 +243,7 @@ export const getExternalSkillFrameCss = (element: any) => {
       position: absolute;
       z-index: 10;
       margin-top: -34px;
-      margin-left: 761px;
+      right: 55px;
       background-color: var(--prime-color-neutral-1);
       fill: var(--prime-color-white);
     }

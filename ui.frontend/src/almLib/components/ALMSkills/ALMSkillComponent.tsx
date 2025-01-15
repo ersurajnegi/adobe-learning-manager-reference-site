@@ -29,6 +29,13 @@ import {
   CPENEW,
   VIEW,
   ADD,
+  ENTER,
+  EXTERNAL_SKILL_IFRAME_ID,
+  SKILL_INPUT,
+  SKILL_NAME,
+  SECONDARY,
+  ALM_BUTTON,
+  PRIMARY,
 } from "../../utils/constants";
 import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
 import { ALMLoader } from "../Common/ALMLoader";
@@ -76,14 +83,7 @@ const ALMSkillComponent = () => {
   const [searchString, setSearchString] = useState("");
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const externalSkillGraphRef = useRef();
-  const EXTERNAL_SKILL_IFRAME_ID = "external-skill-frame";
 
-  const ALM_BUTTON = "almButton";
-  const PRIMARY = "primary";
-  const SECONDARY = "secondary";
-  const SKILL_NAME = "skillName";
-  const SKILL_INPUT = "skillInput";
-  const ENTER = "Enter";
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -103,10 +103,6 @@ const ALMSkillComponent = () => {
       setShowLoader(false);
     };
     getAccount();
-    document.addEventListener(PrimeEvent.ALM_RELOAD_SKILL_FRAME, loadDefaultState);
-    return () => {
-      document.removeEventListener(PrimeEvent.ALM_RELOAD_SKILL_FRAME, loadDefaultState);
-    };
   }, []);
 
   useEffect(() => {
@@ -223,6 +219,9 @@ const ALMSkillComponent = () => {
     if (!isViewMode()) {
       loadSkillSection();
     }
+    return () => {
+      unmountExternalSkillGraph();
+    };
   }, []);
 
   const saveSkillInterest = async () => {
@@ -449,6 +448,18 @@ const ALMSkillComponent = () => {
     }
   };
 
+  const getPageHeading = () => {
+    return (
+      <>
+        <div className={styles.skillsPageHeading}>
+          {formatMessage({
+            id: "heading.your.areas.interest",
+            defaultMessage: "Your areas of interest",
+          })}
+        </div>
+      </>
+    );
+  };
   const getHeaderSection = () => {
     return (
       <>
@@ -699,10 +710,9 @@ const ALMSkillComponent = () => {
             id={EXTERNAL_SKILL_IFRAME_ID}
             ref={iframeRef}
             title="iframe-component"
-            width="850px"
             height="840px"
             onLoad={loadExternalSkillFrame}
-            style={{ border: "none" }}
+            style={{ border: "none", width: "100%", maxWidth: "850px" }}
           ></iframe>
         )}
       </>
@@ -802,9 +812,10 @@ const ALMSkillComponent = () => {
   return (
     <>
       <section id="skills-section" className={styles.skillsArea}>
+        {isPrlEnabled && getPageHeading()}
         <PrlPreferenceSection />
         <section id="interests-section" className={styles.interestsArea}>
-          {getHeaderSection()}
+          {!isPrlEnabled && getHeaderSection()}
           {isPrlEnabled && showInterestHeader()}
           {!collapseInterests && (
             <>

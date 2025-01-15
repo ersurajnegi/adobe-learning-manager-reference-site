@@ -21,13 +21,19 @@ import { getALMAccount, getALMConfig } from "../../../utils/global";
 import React, { useEffect, useImperativeHandle, useRef } from "react";
 import loadingImage from "../../../assets/images/LoadingButton.gif";
 import { RESET_ICON_SVG } from "../../../utils/inline_svg";
+import { EXTERNAL_SKILL_IFRAME_ID } from "../../../utils/constants";
 const TWEEN = require("@tweenjs/tween.js").default;
 
 const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
+  const currentDocument = (document.querySelector(`#${EXTERNAL_SKILL_IFRAME_ID}`) as any)
+    .contentWindow.document;
   const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 2;
   const MAX_SEARCH_OPTIONS_TO_SHOW = 5;
   const textLimit = 20;
-  const width = 800;
+  const getWidth = () => {
+    return currentDocument.documentElement.clientWidth - 20;
+  };
+  const width = getWidth();
   const height = 450;
 
   const CAMERA_Y_AXIS = 30000;
@@ -53,6 +59,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   let selectedNodeColor = "0xFFFFFF";
   let edgesColor = "white";
   let intervalTimer = null as any;
+  let observer = null as any;
   let currentFocussedNode = undefined as any;
   let currentHoveredNode = undefined as any;
   let randomlySelectedNode = undefined as any;
@@ -103,8 +110,6 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const accountSpecificCheckboxElement = useRef(null);
   const loaderElement = useRef(null);
 
-  const currentDocument = (document.querySelector("#external-skill-frame") as any).contentWindow
-    .document;
   useEffect(() => {
     if (renderer) {
       renderer.setSize(width, height);
@@ -135,12 +140,21 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
       skillsArea?.addEventListener("click", handleClickOnSkillsArea);
       skillsArea?.addEventListener("mousedown", (event: any) => event.preventDefault());
     }
+    const handleResize = () => {
+      const parentWidth = getWidth();
+      renderer.setSize(parentWidth, height);
+    };
+    observer = new ResizeObserver(handleResize);
+    if (currentDocument.documentElement) {
+      observer.observe(currentDocument.documentElement);
+    }
   }, []);
 
   useImperativeHandle(ref, () => ({
     stopThreeJS() {
       cancelAnimationFrame(frameId);
       stopIntervalTimer();
+      removeObserver();
     },
   }));
 
@@ -618,6 +632,11 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   function stopIntervalTimer() {
     clearInterval(intervalTimer);
   }
+
+  const removeObserver = () => {
+    observer.disconnect();
+    renderer.dispose();
+  };
 
   async function getAllNodesBelongingToNearbyClusters() {
     nearByClusterIds = [];

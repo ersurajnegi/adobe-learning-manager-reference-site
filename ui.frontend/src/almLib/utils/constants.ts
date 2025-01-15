@@ -120,6 +120,7 @@ export const CPE = "CPE";
 export const LMS = "LMS";
 export const VIEW = "view";
 export const update = "update";
+export const ADD = "add";
 export const CONTINUE = "continue";
 export const GENERAL = "general";
 export const ADMIN_ASSIGN = "ADMIN_ASSIGN";
@@ -156,6 +157,7 @@ export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
 export const ALM_PLAYER_CLOSE_FROM_PARENT = "ALM_PLAYER_CLOSE_FROM_PARENT";
 export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
+export const ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH = "ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH";
 export const MODE = "mode";
 export const SORT = "sort";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
@@ -166,7 +168,6 @@ export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";
 export const SOCIAL_POST_LINK = `${PRIME_LINK}:postsLink`;
 export const CATALOG_PAGE_LINKS = [
-  `${PRIME_LINK}:homePageLink`,
   `${PRIME_LINK}:catalogPageLink`,
   `${PRIME_LINK}:catalogPrlPageLink`,
   `${PRIME_LINK}:catalogOverviewPageLink`,
@@ -189,6 +190,8 @@ export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
 export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
+export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
+
 export const ALL = "all";
 export const NONE = "none";
 export const ALL_LEARNERS = "allLearners";
@@ -316,6 +319,12 @@ export const PROMISE_STATES = {
   REJECTED: "rejected",
 };
 
+export const EXTERNAL_SKILL_IFRAME_ID = "external-skill-frame";
+export const ALM_BUTTON = "almButton";
+export const PRIMARY = "primary";
+export const SECONDARY = "secondary";
+export const SKILL_NAME = "skillName";
+export const SKILL_INPUT = "skillInput";
 export const BREAKPOINTS = {
   MOBILE: 768,
   TABLET: 1024,

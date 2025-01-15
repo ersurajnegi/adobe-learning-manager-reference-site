@@ -83,6 +83,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     let parsedResponse;
     if (searchText && catalogAttributes?.showSearch === "true") {
+      requestBody["language"] = getLocalesForCatalogApi(user);
       const searchResponse = await this.handleSearchRequest(
         searchText,
         snippetType,

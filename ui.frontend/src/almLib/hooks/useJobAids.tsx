@@ -91,9 +91,11 @@ export const useJobAids = (
   const launchJobAid = async (jobAidId: string) => {
     try {
       const training = await getTraining(jobAidId);
-      if (training) {
+      if (training && training.enrollment) {
         const resourceLocation = (await fetchJobAidResource(training)) || "";
         openJobAid(training, resourceLocation);
+      } else {
+        throw new Error("Job Aid not enrolled or found");
       }
     } catch (e) {
       almAlert(true, GetTranslation("alm.jobAidLaunch.error", true), AlertType.error);

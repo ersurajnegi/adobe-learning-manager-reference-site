@@ -18,7 +18,7 @@ import {
   PrimeUserGroup,
 } from "../models/PrimeModels";
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
-import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, PROMISE_STATES } from "./constants";
+import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, LIST_VIEW, PROMISE_STATES, TILE_VIEW } from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -380,3 +380,10 @@ export const getSettledValue = (result: any) => {
 
 export const fetchFilterData = (condition: any, url: string) =>
   condition ? RestAdapter.get({ url }) : null;
+
+export const getInitialView = (viewType: string) => {
+  if (viewType === "GRID") {
+    return TILE_VIEW;
+  }
+  return LIST_VIEW;
+};

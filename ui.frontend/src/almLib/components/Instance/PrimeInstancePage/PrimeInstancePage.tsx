@@ -16,7 +16,11 @@ import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
-import { PrimeExtension, PrimeLearningObjectResource } from "../../../models/PrimeModels";
+import {
+  PrimeAccount,
+  PrimeExtension,
+  PrimeLearningObjectResource,
+} from "../../../models/PrimeModels";
 import {
   containsElement,
   containsSubstr,
@@ -77,6 +81,7 @@ import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCar
 import { useTrainingPage } from "../../../hooks";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
+import { getInitialView } from "../../../utils/catalog";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -85,6 +90,8 @@ const VIRTUAL_CLASSROOM = "Virtual Classroom";
 const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
+  const user = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
   const [trainingId] = useState(() => {
     let { instancePath } = getALMConfig();
 
@@ -92,16 +99,14 @@ const PrimeInstancePage = () => {
     return pathParams[TRAINING_ID_STR];
   });
 
-  const [viewType, setviewType] = useState(() => {
-    return getALMObject().storage.getItem(TILE_VIEW) || LIST_VIEW;
-  });
+  const [viewType, setviewType] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
   const isListView = () => {
     return viewType === LIST_VIEW;
   };
 
   const { formatMessage } = useIntl();
-  const user = useUserContext() || {};
+
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
   const [filteredList, setFilteredList] = useState([] as any[]);
@@ -116,7 +121,6 @@ const PrimeInstancePage = () => {
 
   const almObject = getALMObject();
   const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
-  const { account } = useAccount();
   const learnerHelpLinks = account.learnerHelpLinks;
   const adminLink = learnerHelpLinks && learnerHelpLinks[1]?.localizedHelpLink;
   const adminEmail = adminLink && (getPreferredLocalizedMetadata(adminLink, locale) as any).link;

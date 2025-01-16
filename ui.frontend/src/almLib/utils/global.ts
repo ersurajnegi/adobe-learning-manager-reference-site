@@ -611,7 +611,6 @@ export function isEmptyObject(obj: any) {
 
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(TILE_VIEW, view);
 };
 
 export function getTrimmedText(text: string, lengthToShow: number) {

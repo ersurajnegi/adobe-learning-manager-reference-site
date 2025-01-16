@@ -40,7 +40,7 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
-import { JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -50,6 +50,7 @@ import { getAvailableSortOptions } from "../../../utils/sort";
 import { updateSortOrder } from "../../../store";
 import { ALMGoToTop } from "../../ALMGoToTop";
 import { useJobAids } from "../../../hooks/useJobAids";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
   const {
@@ -83,6 +84,7 @@ const PrimeCatalogContainer = (props: any) => {
   const dispatch = useDispatch();
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
+  const params = getQueryParamsFromUrl();
 
   const { launchJobAid } = useJobAids({} as PrimeLearningObject);
   const getInitialView = (viewType: string) => {
@@ -149,11 +151,15 @@ const PrimeCatalogContainer = (props: any) => {
       const defaultView = getInitialView(viewType!);
       setView(defaultView);
     })();
-    const params = getQueryParamsFromUrl();
-    if (params && params["jobAidId"]) {
-      launchJobAid(`${JOBAID}:${params["jobAidId"]}`);
+    if (params && params[JOB_AID_ID]) {
+      document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
     }
   }, []);
+
+  const handleJobAidParam = () => {
+    launchJobAid(`${JOBAID}:${params[JOB_AID_ID]}`);
+    document.removeEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
+  };
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);

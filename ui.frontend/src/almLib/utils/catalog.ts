@@ -382,17 +382,8 @@ export const fetchFilterData = (condition: any, url: string) =>
   condition ? RestAdapter.get({ url }) : null;
 
 export const getInitialView = (viewType: string) => {
-  let defaultView;
-  switch (viewType) {
-    case "GRID":
-      defaultView = TILE_VIEW;
-      break;
-    case "LIST":
-      defaultView = LIST_VIEW;
-      break;
-    default:
-      defaultView = TILE_VIEW;
+  if (viewType === "GRID") {
+    return TILE_VIEW;
   }
-
-  return defaultView;
+  return LIST_VIEW;
 };

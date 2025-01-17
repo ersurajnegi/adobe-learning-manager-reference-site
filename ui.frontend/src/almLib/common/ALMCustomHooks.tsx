@@ -73,7 +73,7 @@ class ALMCustomHooks implements ICustomHooks {
     const snippetType = getSnippetTypes(catalogState, user.account);
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-    const requestBody = await getParamsForCatalogApi(filterState, user.account);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
@@ -83,7 +83,6 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     let parsedResponse;
     if (searchText && catalogAttributes?.showSearch === "true") {
-      requestBody["language"] = getLocalesForCatalogApi(user);
       const searchResponse = await this.handleSearchRequest(
         searchText,
         snippetType,
@@ -219,7 +218,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
-    const requestBody = await getParamsForCatalogApi(filterState, user?.account!);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
     const headers = {
       "Content-Type": "application/vnd.api+json;charset=UTF-8",
@@ -230,7 +229,6 @@ class ALMCustomHooks implements ICustomHooks {
       const storeState = store.getState();
       const catalogState = storeState.catalog;
       const snippetType = getSnippetTypes(catalogState, user?.account);
-
       requestBody["language"] = getLocalesForSearch(user);
       requestBody["matchType"] = "phrase_and_match";
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");

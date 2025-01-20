@@ -20,7 +20,12 @@ const PrlChips = (props: any) => {
   };
 
   const isItemSelected = (itemId: string) => {
-    return props.selectedOptions?.has(itemId);
+    const selectedOptions = props.selectedOptions;
+    return selectedOptions instanceof Map
+      ? selectedOptions?.has(itemId)
+      : selectedOptions.some((element: any) => {
+          return element.id === itemId;
+        });
   };
 
   const getCriteriaButton = (item: PrimeUserRecommendationCriteria, isSelected: boolean) => {

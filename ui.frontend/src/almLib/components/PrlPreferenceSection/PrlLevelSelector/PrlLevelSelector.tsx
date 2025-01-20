@@ -65,6 +65,7 @@ const PrlLevelSelector = (props: any) => {
   const levelHtml = () => {
     return props.options?.map((item: PrimeUserRecommendationCriteria) => {
       const selectedLevel = item.levels?.length ? item.levels[0] : ADVANCED;
+      const levels = props.levels.names || props.levels;
       return (
         <li>
           <div
@@ -74,7 +75,7 @@ const PrlLevelSelector = (props: any) => {
           >
             <h3 id={item.id}>{item.name}</h3>
             <div className={styles.prlRadioGroup}>
-              {props.levels.names?.map((level: string) => {
+              {levels?.map((level: string) => {
                 return (
                   <label className={styles.prlRadioLabel}>
                     <input

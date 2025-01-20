@@ -11,23 +11,22 @@
   margin: 0;
 }
 .prlLevelContainer {
-  background: var(--prime-color-white);
   border-radius: 12px;
-  color: var(--prime-color-nc7);
+  color: var(--prime-color-neutral-1);
   margin-bottom: 10px;
   padding: 10px;
   flex-shrink: 0;
   width: 376px;
 }
 .prlDarkBackground {
-  background-color: var(--prime-color-nc4);
+  background-color: var(--prime-color-neutral-4);
 }
 .prlLevelHeader {
   font-size: var(--prime-font-size-14);
   line-height: 20px;
   font-weight: normal;
   margin-bottom: 20px;
-  color: var(--prime-color-nc7);
+  color: var(--prime-color-neutral-1);
 }
 .prlLevelContainer h3 {
   margin: 0px;
@@ -36,9 +35,9 @@
   padding-bottom: 8px;
   font-weight: 600;
   letter-spacing: 0px;
-  color: var(--prime-color-nc3);
+  color: var(--prime-color-neutral-1);
   opacity: 1;
-  border-bottom: 1px solid var(--prime-color-nc6);
+  border-bottom: 1px solid var(--prime-color-neutral-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,7 +75,7 @@ input[type="radio"] {
 }
 .prlRadioLabel {
   position: relative;
-  color: var(--prime-color-nc1);
+  color: var(--prime-color-neutral-1);
 }
 .prlRadioLabel:focus-within > label.prlRadio {
   outline: 3px auto -webkit-focus-ring-color;
@@ -92,7 +91,7 @@ input.prlInputRadio:checked + label.prlRadio {
     margin: 0 5px 10px 5px;
   }
   .prlLevelContainer {
-    background: var(--prime-color-nc4) 0% 0% no-repeat padding-box;
+    background: var(--prime-color-neutral-4) 0% 0% no-repeat padding-box;
     border-radius: 12px;
   }
 }

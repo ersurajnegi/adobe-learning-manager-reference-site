@@ -41,6 +41,8 @@ import {
   CLEAR_ALL,
   UPDATE_TRAININGS,
   LOAD_USER_SKILLS,
+  UPDATE_SHOW_FILTER_LISTS,
+  UPDATE_ALL_FILTERS,
 } from "./actionTypes";
 
 export const loadTrainings = (payload: any): AnyAction => ({
@@ -139,6 +141,11 @@ export const updateFiltersOnLoad = (payload: any): AnyAction => ({
   payload,
 });
 
+export const updateAllFilters = (payload: any): AnyAction => ({
+  type: UPDATE_ALL_FILTERS,
+  payload,
+});
+
 export const clearAllFilters = (): AnyAction => ({
   type: CLEAR_ALL,
 });
@@ -182,5 +189,10 @@ export const onCloseSearchInList = (): AnyAction => ({
 
 export const updateSortOrder = (payload: any): AnyAction => ({
   type: UPDATE_SORT,
+  payload,
+});
+
+export const updateShowFilterLists = (payload: any): AnyAction => ({
+  type: UPDATE_SHOW_FILTER_LISTS,
   payload,
 });

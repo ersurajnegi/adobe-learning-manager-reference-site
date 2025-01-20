@@ -1188,6 +1188,7 @@ const PrimeTrainingPage = (props: any) => {
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingCourseId={lastPlayingCourseId}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
@@ -1258,6 +1259,7 @@ const PrimeTrainingPage = (props: any) => {
                           deleteNote={deleteNote}
                           downloadNotes={downloadNotes}
                           sendNotesOnMail={sendNotesOnMail}
+                          lastPlayingCourseId={lastPlayingCourseId}
                           lastPlayingLoResourceId={lastPlayingLoResourceId}
                           selectedLoList={selectedLoList}
                           showUnselectedLOs={showUnselectedLOs}

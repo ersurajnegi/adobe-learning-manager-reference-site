@@ -31,6 +31,7 @@ export const useSkills = () => {
       params["page[offset]"] = "0";
       params["page[limit]"] = "10";
       params["filter.excludeSkillInterest"] = true;
+      params["filter.activeSkillsOnly"] = true;
 
       const response = await RestAdapter.get({
         url: `${baseApiUrl}/skills?`,

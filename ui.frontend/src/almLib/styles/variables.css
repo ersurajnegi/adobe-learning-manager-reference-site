@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 :root {
   --prime-color-black: #000000;
   --prime-color-white: #fff;
+  --prime-color-lightgray: #ddd;
   --prime-color-body: #222222;
   --prime-icon-color: #eb5e00;
   --prime-success-color: #007a4d;
@@ -26,8 +27,11 @@ governing permissions and limitations under the License.
 
   --prime-font-size-8: 8px;
   --prime-font-size-10: 10px;
+  --prime-font-size-11: 11px;
   --prime-font-size-12: 12px;
+  --prime-font-size-13: 13px;
   --prime-font-size-14: 14px;
+  --prime-font-size-15: 15px;
   --prime-font-size-16: 16px;
   --prime-font-size-18: 18px;
   --prime-font-size-20: 20px;

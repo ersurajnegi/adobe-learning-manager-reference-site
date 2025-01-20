@@ -104,7 +104,7 @@ const getCardBackgroundStyle = (
         backgroundImage: `url("${url}")`,
         backgroundPosition: "center center",
         backgroundRepeat: "no-repeat",
-        backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
+        backgroundSize: `calc(${isListView ? backgroundSize || "80%" : "120px"} * 9/16)`,
       };
 };
 const formattedSkill = (skill: PrimeLearningObjectSkill) => {

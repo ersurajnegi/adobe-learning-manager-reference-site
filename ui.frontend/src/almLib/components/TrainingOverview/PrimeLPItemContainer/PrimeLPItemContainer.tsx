@@ -63,6 +63,7 @@ const PrimeLPItemContainer: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
@@ -98,6 +99,7 @@ const PrimeLPItemContainer: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
@@ -231,6 +233,7 @@ const PrimeLPItemContainer: React.FC<{
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingCourseId={lastPlayingCourseId}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                   parentHasSubLoOrderEnforced={

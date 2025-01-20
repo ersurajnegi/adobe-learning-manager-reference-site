@@ -84,6 +84,7 @@ const PrimeCourseItemContainer: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -121,6 +122,7 @@ const PrimeCourseItemContainer: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -172,7 +174,7 @@ const PrimeCourseItemContainer: React.FC<{
 
     let instanceName = "";
     let instanceId = "";
-    let isCollapsed = true;
+    let isCollapsed = training.id !==lastPlayingCourseId;
 
     if (selectedInstanceDetails) {
       instanceName = selectedInstanceDetails.instanceName;

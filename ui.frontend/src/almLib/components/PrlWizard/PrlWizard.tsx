@@ -13,24 +13,24 @@ import { PrlLevelSelector } from "../../components/PrlPreferenceSection/PrlLevel
 import PrlBg from "../../assets/images/prl_bg.jpg";
 import LoadingButton from "../../assets/images/LoadingButton.gif";
 import { useRecommendations } from "../../hooks/profile/useRecommendations";
-import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_ROLES } from "../../utils/constants";
+import {
+  checkIfWeCanShowPRLWizard,
+  focusOnWizardStep,
+  getIsProductsEnabled,
+  getIsRolesEnabled,
+  getLevelsData,
+  getProductsData,
+  getRolesData,
+  isNextButtonEnable,
+  POPUP_VIEW,
+  WIZARD_STEP,
+} from "./PrlWizard.utils";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
-enum WIZARD_STEP {
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
-  LEVELS = "LEVELS",
-}
-
-enum POPUP_VIEW {
-  START = "Start",
-  WIZARD = "Wizard",
-  ERROR = "Error",
-  LOADING = "Loading",
-}
-
-interface ParallelFetchAPIType {
-  networkCall?: Promise<void>;
-  steps?: Array<string>;
+interface PrlState {
+  wizardSteps: string[];
+  selectedProducts: PrimeRecommendations[];
+  selectedRoles: PrimeRecommendations[];
 }
 
 const PrlWizard = () => {
@@ -44,25 +44,26 @@ const PrlWizard = () => {
     getRecommendationLevels,
     saveUserRecommedations,
   } = useRecommendations();
-  const [wizardSteps, setWizardSteps] = useState([] as Array<string>);
   const [currentStep, setCurrentStep] = useState("");
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [numberOfSteps, setNumberOfSteps] = useState(0);
-  const [selectedProducts, setSelectedProducts] = useState([] as Array<PrimeRecommendations>);
-  const [selectedRoles, setSelectedRoles] = useState([] as Array<PrimeRecommendations>);
+  const [prlState, setPrlState] = useState<PrlState>({
+    wizardSteps: [] as Array<string>,
+    selectedProducts: [] as Array<PrimeRecommendations>,
+    selectedRoles: [] as Array<PrimeRecommendations>,
+  });
   const [currentView, setCurrentView] = useState(POPUP_VIEW.START);
   const [isSubmitInProgress, setIsSubmitInProgress] = useState(false);
   const [account, setAccount] = useState({} as PrimeAccount);
+  const user = useUserContext() || {};
 
   useEffect(() => {
     const init = async () => {
       const account = await getALMAccount();
-      const userResponse = await getALMUser();
-      const userId = userResponse?.user["id"] || "";
       setAccount(account);
       setCurrentView(POPUP_VIEW.LOADING);
       if (account.prlCriteria?.enabled) {
-        getData(userId, account);
+        getData(user?.userId, account);
         return;
       }
       setCurrentView(POPUP_VIEW.ERROR);
@@ -81,20 +82,21 @@ const PrlWizard = () => {
       await getUserRecommendationPreferences();
       const wizard_steps = [];
       const promises = [];
-      const productsData = getProductsData(account);
+      const productsData = getProductsData(account, getRecommendationsForType);
       promises.push(productsData.networkCall);
       wizard_steps.push(...productsData.steps!);
-      const rolesData = getRolesData(account);
+      const rolesData = getRolesData(account, getRecommendationsForType);
       promises.push(rolesData.networkCall);
       wizard_steps.push(...rolesData.steps!);
-      const levelsData = getLevelsData(account);
+      const levelsData = getLevelsData(account, getRecommendationLevels);
       promises.push(levelsData.networkCall);
       await Promise.all(promises);
-      setWizardSteps(wizard_steps);
-      setSelectedProducts(items?.products || []);
-      setSelectedRoles(items?.roles || []);
-
-      if (checkIfWeCanShowPRLWizard()) {
+      setPrlState({
+        wizardSteps: wizard_steps,
+        selectedProducts: items?.products || [],
+        selectedRoles: items?.roles || [],
+      });
+      if (checkIfWeCanShowPRLWizard(account, products, roles)) {
         SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
         setCurrentView(POPUP_VIEW.START);
         focusOnWizardStep("#start-header");
@@ -107,98 +109,41 @@ const PrlWizard = () => {
     }
   };
 
-  const getElement = (ele: string) => {
-    return document.getElementById(ele);
-  };
-
-  const focusOnWizardStep = (query: string) => {
-    setTimeout(() => {
-      const elementToFocus = getElement(query);
-      if (elementToFocus) {
-        (elementToFocus as HTMLElement).focus();
-      }
-    }, 0);
-  };
-
-  const checkIfWeCanShowPRLWizard = () => {
-    //If Products/roles are enabled and Product/Roles options are not available, then skip PRL
-    if (
-      (getIsRolesEnabled(account) && roles.length === 0) ||
-      (getIsProductsEnabled(account) && products.length === 0)
-    ) {
-      return false;
-    }
-    return true;
-  };
-
-  const getProductsData = (account: PrimeAccount) => {
-    const returnObject: ParallelFetchAPIType = {};
-    if (getIsProductsEnabled(account)) {
-      returnObject.networkCall = getRecommendationsForType(RECOMMENDATION_PRODUCTS);
-      returnObject.steps = account.prlCriteria?.products?.levelsEnabled
-        ? [WIZARD_STEP.PRODUCTS, WIZARD_STEP.LEVELS]
-        : [WIZARD_STEP.PRODUCTS];
-    } else {
-      returnObject.networkCall = Promise.resolve(undefined);
-      returnObject.steps = [];
-    }
-    return returnObject;
-  };
-
-  const getRolesData = (account: PrimeAccount) => {
-    const returnObject: ParallelFetchAPIType = {};
-    if (getIsRolesEnabled(account)) {
-      returnObject.networkCall = getRecommendationsForType(RECOMMENDATION_ROLES);
-      returnObject.steps = account.prlCriteria?.roles?.levelsEnabled
-        ? [WIZARD_STEP.ROLES, WIZARD_STEP.LEVELS]
-        : [WIZARD_STEP.ROLES];
-    } else {
-      returnObject.networkCall = Promise.resolve(undefined);
-      returnObject.steps = [];
-    }
-    return returnObject;
-  };
-
-  const getLevelsData = (account: PrimeAccount) => {
-    const returnObject: ParallelFetchAPIType = {};
-    const prlCriteria = account.prlCriteria || {};
-    if (prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled) {
-      returnObject.networkCall = getRecommendationLevels();
-    } else {
-      returnObject.networkCall = Promise.resolve(undefined);
-    }
-    return returnObject;
-  };
-
-  const getIsRolesEnabled = (account: PrimeAccount) => {
-    return account.prlCriteria?.roles?.enabled;
-  };
-
-  const getIsProductsEnabled = (account: PrimeAccount) => {
-    return account.prlCriteria?.products?.enabled;
-  };
-
   const proceedToNextStep = () => {
-    const index = wizardSteps.findIndex(item => item === currentStep);
+    const index = prlState.wizardSteps.findIndex(item => item === currentStep);
     if (index > -1 && index <= numberOfSteps) {
       setCurrentStepIndex(index + 1);
-      setCurrentStep(wizardSteps[index + 1]);
+      setCurrentStep(prlState.wizardSteps[index + 1]);
       focusOnWizardStep(`#${index + 1}`);
     }
   };
 
   const proceedBack = () => {
-    const index = wizardSteps.findIndex(item => item === currentStep);
+    const index = prlState.wizardSteps.findIndex(item => item === currentStep);
     if (index > 0) {
       setCurrentStepIndex(index - 1);
-      setCurrentStep(wizardSteps[index - 1]);
+      setCurrentStep(prlState.wizardSteps[index - 1]);
     }
     focusOnWizardStep(`#${index - 1}`);
   };
 
+  const updateSelectedProducts = (newProducts: PrimeRecommendations[]) => {
+    setPrlState(prevState => ({
+      ...prevState,
+      selectedProducts: newProducts,
+    }));
+  };
+
+  const updateSelectedRoles = (newRoles: PrimeRecommendations[]) => {
+    setPrlState(prevState => ({
+      ...prevState,
+      selectedRoles: newRoles,
+    }));
+  };
+
   const addSelectedProducts = (event: any) => {
-    setSelectedProducts([
-      ...selectedProducts,
+    updateSelectedProducts([
+      ...prlState.selectedProducts,
       {
         id: event.id,
         name: event.name,
@@ -208,12 +153,12 @@ const PrlWizard = () => {
   };
 
   const removeSelectedProducts = (event: any) => {
-    setSelectedProducts(selectedProducts.filter(item => item.id !== event.id));
+    updateSelectedProducts(prlState.selectedProducts.filter(item => item.id !== event.id));
   };
 
   const addSelectedRoles = (event: any) => {
-    setSelectedRoles([
-      ...selectedRoles,
+    updateSelectedRoles([
+      ...prlState.selectedRoles,
       {
         id: event.id,
         name: event.name,
@@ -223,23 +168,13 @@ const PrlWizard = () => {
   };
 
   const removeSelectedRoles = (event: any) => {
-    setSelectedRoles(selectedRoles.filter(item => item.id !== event.id));
-  };
-
-  const isNextButtonEnable = () => {
-    if (currentStep === WIZARD_STEP.PRODUCTS) {
-      return selectedProducts?.length > 0;
-    }
-    if (currentStep === WIZARD_STEP.ROLES) {
-      return selectedRoles?.length > 0;
-    }
-    return true;
+    updateSelectedRoles(prlState.selectedRoles.filter(item => item.id !== event.id));
   };
 
   const startWizard = () => {
-    setCurrentStep(wizardSteps[0]);
+    setCurrentStep(prlState.wizardSteps[0]);
     setCurrentStepIndex(0);
-    setNumberOfSteps(wizardSteps.length);
+    setNumberOfSteps(prlState.wizardSteps.length);
     setCurrentView(POPUP_VIEW.WIZARD);
     focusOnWizardStep(`#${currentStep}`);
   };
@@ -250,8 +185,8 @@ const PrlWizard = () => {
       id: items?.id,
       type: items?.type,
       attributes: {
-        products: selectedProducts,
-        roles: selectedRoles,
+        products: prlState.selectedProducts,
+        roles: prlState.selectedRoles,
       },
     };
     try {
@@ -273,16 +208,16 @@ const PrlWizard = () => {
     }
     const prlCriteria = account.prlCriteria || {};
     if (getIsProductsEnabled(account) && prlCriteria.products?.levelsEnabled) {
-      const index = selectedProducts.findIndex(role => role.id === item.id);
+      const index = prlState.selectedProducts.findIndex(role => role.id === item.id);
       if (index > -1) {
-        selectedProducts[index] = item;
-        setSelectedProducts([...selectedProducts]);
+        prlState.selectedProducts[index] = item;
+        updateSelectedProducts([...prlState.selectedProducts]);
       }
     } else if (getIsRolesEnabled(account) && prlCriteria.roles?.levelsEnabled) {
-      const index = selectedRoles.findIndex(role => role.id === item.id);
+      const index = prlState.selectedRoles.findIndex(role => role.id === item.id);
       if (index > -1) {
-        selectedRoles[index] = item;
-        setSelectedRoles([...selectedRoles]);
+        prlState.selectedRoles[index] = item;
+        updateSelectedRoles([...prlState.selectedRoles]);
       }
     }
   };
@@ -296,7 +231,7 @@ const PrlWizard = () => {
       return (
         <PrlChips
           options={products}
-          selectedOptions={selectedProducts}
+          selectedOptions={prlState.selectedProducts}
           radioGroupAriaLabel={GetTranslation("prl.wizard.select.products.text", true)}
           onAdd={addSelectedProducts}
           onRemove={removeSelectedProducts}
@@ -307,7 +242,7 @@ const PrlWizard = () => {
       return (
         <PrlChips
           options={roles}
-          selectedOptions={selectedRoles}
+          selectedOptions={prlState.selectedRoles}
           radioGroupAriaLabel={GetTranslation("prl.wizard.select.roles.text", true)}
           onAdd={addSelectedRoles}
           onRemove={removeSelectedRoles}
@@ -318,15 +253,15 @@ const PrlWizard = () => {
   };
 
   const getLevelSelectorHtml = () => {
-    const index = wizardSteps.findIndex(item => item === currentStep);
+    const index = prlState.wizardSteps.findIndex(item => item === currentStep);
     if (index > 0) {
-      let options = selectedRoles;
+      let options = prlState.selectedRoles;
       let headerText = GetTranslationReplaced(
         "prl-lever-selector-header-text",
         GetTranslation("prl.roles.text", true)
       );
-      if (wizardSteps[index - 1] === WIZARD_STEP.PRODUCTS) {
-        options = selectedProducts;
+      if (prlState.wizardSteps[index - 1] === WIZARD_STEP.PRODUCTS) {
+        options = prlState.selectedProducts;
         headerText = headerText = GetTranslationReplaced(
           "prl-lever-selector-header-text",
           GetTranslation("prl.products.text", true)
@@ -373,7 +308,7 @@ const PrlWizard = () => {
       return (
         <>
           {isProductsEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", selectedProducts)
+            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", prlState.selectedProducts)
             : ``}
           {isRolesEnabled ? getStepHeadingHtml("prl.wizard.select.roles.text") : ``}
         </>
@@ -383,10 +318,10 @@ const PrlWizard = () => {
       return (
         <>
           {isProductsEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", selectedProducts)
+            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", prlState.selectedProducts)
             : ``}
           {isRolesEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.roles.text", selectedRoles)
+            ? getSelectedOptionsHtml("prl.wizard.selected.roles.text", prlState.selectedRoles)
             : ``}
         </>
       );
@@ -414,7 +349,11 @@ const PrlWizard = () => {
   };
 
   const getWizardView = () => {
-    const isNextEnabled = isNextButtonEnable();
+    const isNextEnabled = isNextButtonEnable(
+      currentStep,
+      prlState.selectedProducts,
+      prlState.selectedRoles
+    );
     const isRolesEnabled = getIsRolesEnabled(account);
     const isProductsEnabled = getIsProductsEnabled(account);
     let selecteAtleastOneStringType = "prl.roles.text.singular";

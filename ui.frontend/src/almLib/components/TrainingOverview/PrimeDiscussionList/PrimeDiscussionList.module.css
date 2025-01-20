@@ -1,0 +1,35 @@
+.noDiscussionContainer {
+  width: 660px;
+  height: 200px;
+  background-color: var(--prime-author-color); /* Adjust this color as needed */
+  border: 1px solid var(--prime-color-white);
+  display: flex;
+  margin-top: 60px;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 660px;
+}
+
+.discussCommentFilter {
+  position: relative;
+  padding-bottom: 4px;
+  border-bottom: 0.5px solid var(--prime-author-color);
+  padding-top: 45px;
+}
+
+.discussList {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.filterTextContainer {
+  padding-right: 5px;
+}
+
+.discussionSort {
+  width: 96px;
+  cursor: pointer;
+}

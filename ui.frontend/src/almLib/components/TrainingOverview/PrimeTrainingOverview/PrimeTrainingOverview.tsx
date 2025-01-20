@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -67,6 +68,7 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -104,6 +106,7 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
+    discussionUtils,
     courseInstanceMap,
   } = props;
 
@@ -168,6 +171,7 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                discussionUtils={discussionUtils}
                 courseInstanceMap={courseInstanceMap}
               ></PrimeCourseItemContainer>
             </React.Fragment>
@@ -212,6 +216,7 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
               courseInstanceMap={courseInstanceMap}
             ></PrimeLPItemContainer>
           );

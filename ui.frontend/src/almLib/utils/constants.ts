@@ -299,6 +299,8 @@ export const API_REQUEST_CANCEL_TOKEN = {
 export const AUTO_CORRECT_MODE = "autoCorrectMode";
 export const CURRENT_BREADCRUMB_PATH = "CURRENT_BREADCRUMB_PATH";
 export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
+export const MAX_DISCUSSION_COMMENT_LENGTH = 1000;
+export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
 
 export const CONTENT_TYPES = {
   LTI: "LTI",
@@ -319,6 +321,8 @@ export const PROMISE_STATES = {
   REJECTED: "rejected",
 };
 
+export const USER_ADMIN = "Admin";
+export const IMG_PROFILE = "profile";
 export const EXTERNAL_SKILL_IFRAME_ID = "external-skill-frame";
 export const ALM_BUTTON = "almButton";
 export const PRIMARY = "primary";

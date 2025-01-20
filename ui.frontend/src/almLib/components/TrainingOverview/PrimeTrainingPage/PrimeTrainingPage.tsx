@@ -176,6 +176,7 @@ const PrimeTrainingPage = (props: any) => {
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    discussionUtils,
     courseInstanceMap,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
@@ -1162,6 +1163,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  discussionUtils={discussionUtils}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1197,6 +1199,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   firstChildId={getFirstChildId()}
+                  discussionUtils={discussionUtils}
                   courseInstanceMap={courseInstanceMap}
                 />
               )}
@@ -1266,6 +1269,7 @@ const PrimeTrainingPage = (props: any) => {
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
                           firstChildId={getFirstChildId()}
+                          discussionUtils={discussionUtils}
                           courseInstanceMap={courseInstanceMap}
                         />
                       </section>

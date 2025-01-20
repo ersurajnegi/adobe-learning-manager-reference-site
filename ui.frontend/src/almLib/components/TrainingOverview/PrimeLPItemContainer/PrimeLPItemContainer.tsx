@@ -15,6 +15,7 @@ import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
@@ -72,6 +73,7 @@ const PrimeLPItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -107,6 +109,7 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
     courseInstanceMap,
   } = props;
 
@@ -247,6 +250,7 @@ const PrimeLPItemContainer: React.FC<{
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                  discussionUtils={discussionUtils}
                   courseInstanceMap={courseInstanceMap}
                 />
               </div>

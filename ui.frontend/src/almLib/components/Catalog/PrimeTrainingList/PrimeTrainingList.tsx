@@ -443,15 +443,11 @@ const PrimeTrainingList: React.FC<{
     }
     return null;
   };
-  const getNameHtml = useMemo(() => {
-    const isJobAid = type === JOBAID;
-    const action = isJobAid ? exploreClickHandler : handleNavigation;
-    return (
-      <a className={styles.title} href="javascript:void(0)" onClick={action}>
-        {name}
-      </a>
-    );
-  }, [exploreClickHandler, handleNavigation, name, type]);
+
+  const redirectActionHandler = () => {
+    type === JOBAID ? exploreClickHandler() : handleNavigation();
+  };
+
   const publishedDateLabel = publishedDate.translationKey
     ? formatMessage({ id: publishedDate.translationKey })
     : "";
@@ -459,11 +455,20 @@ const PrimeTrainingList: React.FC<{
     <>
       <li className={styles.listItem}>
         <div className={styles.detailsContainer}>
-          <div className={styles.imageContainer} style={{ ...listThumbnailBgStyle }}>
+        <a
+            className={styles.imageContainer}
+            style={{ ...listThumbnailBgStyle }}
+            href="javascript:void(0)"
+            onClick={redirectActionHandler}
+            tabIndex={0}
+            aria-label={name}
+          >
             {priceHtml}
-          </div>
+          </a>
           <div className={styles.loDetailsContainer}>
-            {getNameHtml}
+            <a className={styles.title} href="javascript:void(0)" onClick={redirectActionHandler}>
+              {name}
+            </a>
             <div className={styles.extraDetails}>
               <span className={styles.details} title={trainingTypeLabel}>
                 {trainingTypeLabel}

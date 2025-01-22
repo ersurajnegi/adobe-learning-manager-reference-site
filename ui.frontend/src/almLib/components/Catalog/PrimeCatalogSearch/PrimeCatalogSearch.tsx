@@ -33,10 +33,11 @@ import { defaultSearchInDropdownList } from "../../../store/reducers/catalog";
 
 const PrimeCatalogSearch: React.FC<{
   query: string;
-  handleSearch: (text: string) => void;
+  handleSearch: (text: string, autoCorrectMode?: boolean) => void;
   getSearchSuggestions: (searhTerm: string) => any;
   updateSnippet: (checked: boolean, data: any) => void;
-}> = ({ query, handleSearch, getSearchSuggestions, updateSnippet }) => {
+  autoCorrectMode: boolean;
+}> = ({ query, handleSearch, getSearchSuggestions, updateSnippet, autoCorrectMode }) => {
   const dispatch = useDispatch();
   const { formatMessage } = useIntl();
 
@@ -56,14 +57,23 @@ const PrimeCatalogSearch: React.FC<{
 
   const searchChangedHandler = (event: any) => {
     if (event.key === "Enter") {
-      handleSearch(state);
+      handleSearch(state, autoCorrectMode);
       handleClickOutside(event);
     }
   };
 
   const beginSearchHandler = () => {
     if (state) {
-      handleSearch(state);
+      handleSearch(state, autoCorrectMode);
+    }
+  };
+  const handleClick = (item: any) => {
+    handleSearch(item);
+    dispatch(closeSuggestionsList());
+  };
+  const handleEnter = (key: KeyboardEvent, item: any) => {
+    if (key.key === "Enter") {
+      handleClick(item);
     }
   };
 
@@ -157,17 +167,18 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggesstionItemHtml = (item: string) => {
     return (
-      <li className={styles.searchItemSelected} key={item}>
-        <a
-          href="javascript:void(0)"
-          title={item}
-          onClick={() => {
-            handleSearch(item);
-            dispatch(closeSuggestionsList());
-          }}
-        >
-          <p aria-hidden="true">{item}</p>
-        </a>
+      <li
+        data-automationid={`search_result_${item}`}
+        onClick={() => {
+          handleClick(item);
+        }}
+        title={item}
+        onKeyDown={(e: any) => handleEnter(e, item)}
+        className={styles.searchItemSelected}
+        key={item}
+        tabIndex={0}
+      >
+        <p aria-hidden="true">{item}</p>
       </li>
     );
   };

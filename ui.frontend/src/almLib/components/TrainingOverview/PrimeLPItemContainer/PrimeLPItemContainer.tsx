@@ -15,6 +15,7 @@ import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
@@ -62,6 +63,7 @@ const PrimeLPItemContainer: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   showUnselectedLOs: boolean;
   parentHasEnforcedPrerequisites: boolean;
@@ -71,6 +73,8 @@ const PrimeLPItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
+  courseInstanceMap: any;
 }> = props => {
   const {
     training,
@@ -95,6 +99,7 @@ const PrimeLPItemContainer: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     showUnselectedLOs,
     parentHasEnforcedPrerequisites,
@@ -104,6 +109,8 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
+    courseInstanceMap,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -226,6 +233,7 @@ const PrimeLPItemContainer: React.FC<{
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingCourseId={lastPlayingCourseId}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                   parentHasSubLoOrderEnforced={
@@ -242,6 +250,8 @@ const PrimeLPItemContainer: React.FC<{
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                  discussionUtils={discussionUtils}
+                  courseInstanceMap={courseInstanceMap}
                 />
               </div>
             );
@@ -271,6 +281,7 @@ const PrimeLPItemContainer: React.FC<{
         parentLoName={parentLoName}
         parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
         parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+        isPartOfFirstChildTraining={isPartOfFirstChildTraining}
         isTrainingLocked={isTrainingLocked}
       />
       <div className={styles.collapsibleContainer}>

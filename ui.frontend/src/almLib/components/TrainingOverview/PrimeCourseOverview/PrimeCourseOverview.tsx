@@ -18,10 +18,18 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
+  PrimeAccount,
   PrimeLocalizationMetadata,
 } from "../../../models/PrimeModels";
-import { CONTENT, ENGLISH_LOCALE, PREWORK, TESTOUT } from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText } from "../../../utils/dateTime";
+import {
+  CONTENT,
+  ENGLISH_LOCALE,
+  PREWORK,
+  TESTOUT,
+  MAX_DISCUSSION_COMMENT_LENGTH,
+  MIN_DISCUSSION_COMMENT_LENGTH,
+} from "../../../utils/constants";
+import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
 import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
 import { PrimeModuleList } from "../PrimeModuleList";
@@ -31,6 +39,10 @@ import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
 import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
 import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { GetTranslationsReplaced } from "../../../utils/translationService";
+import { PrimeDiscussionList } from "../PrimeDiscussionList";
+import { getALMAccount } from "../../../utils/global";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -72,6 +84,7 @@ const PrimeCourseOverview: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining?: boolean;
+  discussionUtils: Object;
 }> = (props: any) => {
   const {
     training,
@@ -103,6 +116,7 @@ const PrimeCourseOverview: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
+    discussionUtils,
   } = props;
 
   const { locale } = useIntl();
@@ -131,7 +145,10 @@ const PrimeCourseOverview: React.FC<{
     preWorkResources = [] as PrimeLearningObjectResource[];
   }
 
+  let [commentText, setCommentText] = useState("");
   let [preWorkDuration, setPreWorkDuration] = useState(0);
+  const remainingChar = MAX_DISCUSSION_COMMENT_LENGTH - commentText.length;
+
   useEffect(() => {
     if (preWorkResources?.length) {
       setPreWorkDuration(getDuration(preWorkResources, locale));
@@ -140,6 +157,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
+  const showDiscussionTab = user?.account?.enableSocialLearning;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO
@@ -154,6 +172,11 @@ const PrimeCourseOverview: React.FC<{
     };
     return getIds();
   }, [moduleResources]);
+
+  const notesWithoutBookmarks = useMemo(() => {
+    return notes.filter((note: PrimeNote) => note.text !== "bookmark");
+  }, [notes]);
+
   const notesByModuleName = useMemo(() => {
     const filterNotesByModuleName = (notesList: PrimeNote[]) => {
       const notesbyModuleId = notesList.reduce(function (
@@ -177,8 +200,24 @@ const PrimeCourseOverview: React.FC<{
       }, {});
       return Object.keys(notesbyModuleId).map((id: string) => notesbyModuleId[id]);
     };
-    return filterNotesByModuleName(notes);
-  }, [notes]);
+    return filterNotesByModuleName(notesWithoutBookmarks);
+  }, [notesWithoutBookmarks]);
+
+  const [isDiscussionLoading, setIsDiscussionLoading] = useState(false);
+  const [isMoreDiscussionLoading, setIsMoreDiscussionLoading] = useState(false);
+  const [isPostingInProgress, setIsPostingInProgress] = useState(false);
+
+  const postDiscussionHandler = async () => {
+    setIsPostingInProgress(true);
+    try {
+      const data = await discussionUtils.postDiscussion(training.id, commentText);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsPostingInProgress(false);
+    }
+    setCommentText("");
+  };
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
     // when module is deleted, notes will be shown at the end
@@ -237,7 +276,29 @@ const PrimeCourseOverview: React.FC<{
     if (!duration) {
       return ``;
     }
-    return <div className={styles.time}>{convertSecondsToHourAndMinsText(duration)}</div>;
+    return <div className={styles.time}>{calculateSecondsToTime(duration)}</div>;
+  };
+
+  const getDiscussionList = async () => {
+    setIsDiscussionLoading(true);
+    try {
+      await discussionUtils.getAllDiscussion(true);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsDiscussionLoading(false);
+    }
+  };
+
+  const moreDiscussionHandler = async () => {
+    setIsMoreDiscussionLoading(true);
+    try {
+      await discussionUtils.loadMoreDiscussion();
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsMoreDiscussionLoading(false);
+    }
   };
 
   return (
@@ -246,6 +307,7 @@ const PrimeCourseOverview: React.FC<{
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
+      onSelectionChange={key => key === "Discussion" && getDiscussionList()}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -255,6 +317,7 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
+        {showDiscussionTab && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
@@ -379,7 +442,7 @@ const PrimeCourseOverview: React.FC<{
         )}
         {showNotesTab && (
           <Item key="Notes">
-            {Object.keys(notes[0] || {}).length ? (
+            {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
                 <div className={styles.notesActions}>
                   <p onClick={handleNotesDownload}>
@@ -436,6 +499,87 @@ const PrimeCourseOverview: React.FC<{
             )}
           </Item>
         )}
+
+        <Item key="Discussion">
+          {isDiscussionLoading ? (
+            <ALMLoader />
+          ) : (
+            <div>
+              {
+                <div>
+                  <div className={styles.commentAreaLabel}>
+                    {GetTranslation("alm.text.comments", true)}
+                  </div>
+                  <div className={styles.commentTextArea}>
+                    <textarea
+                      data-automationid="discussion-comment-box"
+                      onChange={e => setCommentText(e.target.value)}
+                      value={commentText}
+                      className={styles.postTextBox}
+                      placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
+                    />
+                  </div>
+                  <div className={styles.metaCommentContainer}>
+                    <span
+                      data-automationid="discussion-comment-character-left"
+                      className={styles.charLeft}
+                    >
+                      {GetTranslationsReplaced(
+                        "alm.text.discussion.remainingChars",
+                        {
+                          x: remainingChar,
+                        },
+                        true
+                      )}
+                    </span>
+                    <span
+                      data-automationid="discussions-min-character"
+                      className={styles.minTextField}
+                    >
+                      {GetTranslationsReplaced(
+                        "alm.text.discussion.minLength",
+                        { x: MIN_DISCUSSION_COMMENT_LENGTH },
+                        true
+                      )}
+                    </span>
+                    <span className={styles.postButtonContainer}>
+                      <button
+                        data-automationid="discussions-comment-post-button"
+                        onClick={postDiscussionHandler}
+                        disabled={commentText.length < MIN_DISCUSSION_COMMENT_LENGTH}
+                        className={
+                          isPostingInProgress ? styles.postProgressButton : styles.postButton
+                        }
+                      >
+                        {GetTranslation("alm.text.discussion.post", true)}
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              }
+              <PrimeDiscussionList
+                training={training}
+                discussionList={discussionUtils.discussions}
+                deleteDiscussion={discussionUtils.deleteDiscussion}
+                getAllDiscussion={discussionUtils.getAllDiscussion}
+              />
+              {discussionUtils.showMoreDiscussionLink && (
+                <>
+                  <div className={styles.moreList}>
+                    <button
+                      data-automationid="discussion-show-more-comments-button"
+                      className={styles.moreListButton}
+                      onClick={moreDiscussionHandler}
+                    >
+                      {GetTranslation("lo.strip.showMore", true)}
+                    </button>
+                    {isMoreDiscussionLoading && <ALMLoader />}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </Item>
       </TabPanels>
     </Tabs>
   );

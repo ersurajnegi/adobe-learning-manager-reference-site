@@ -24,6 +24,7 @@ import { darkTheme, lightTheme } from "@adobe/react-spectrum";
 import {
   ALM_LEARNER_UPDATE_URL,
   AUTHOR_ID_STR,
+  AUTO_CORRECT_MODE,
   AUTUMN_THEME,
   CARNIVAL_THEME,
   CART_DATA,
@@ -331,7 +332,7 @@ export function updateURLParams(params: any) {
   const location = getWindowObject().location;
   const existingQueryParams = new URLSearchParams(decodeURI(location.search));
   for (let key in params) {
-    if (params[key]) {
+    if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
       existingQueryParams.set(key, params[key]);
     } else {
       existingQueryParams.delete(key);
@@ -434,8 +435,12 @@ export const getItemFromStorage = (key: string) => {
   return getALMObject().storage.getItem(key);
 };
 
-export const setItemToStorage = (key: string, data: any, ttl = 10800) => {
+export const setItemToStorage = (key: string, data: any, ttl = 900) => {
   return getALMObject().storage.setItem(key, data, ttl);
+};
+
+export const removeItemFromStorage = (key: string) => {
+  return getALMObject().storage.removeItem(key);
 };
 
 export const getCommerceStoreName = () => {
@@ -574,6 +579,7 @@ export const checkIfLinkedInLearningCourse = (training: PrimeLearningObject) => 
 
 //Consumed Externally by Learner Web App
 export function sendEvent(type: string, body = "") {
+  console.log("Sending Event: ", type, body);
   if (window.parent[0]) {
     window.parent[0].postMessage(
       {
@@ -599,9 +605,12 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
+export function isEmptyObject(obj: any) {
+  return obj && Object.keys(obj).length === 0 && obj.constructor === Object;
+}
+
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(TILE_VIEW, view);
 };
 
 export function getTrimmedText(text: string, lengthToShow: number) {

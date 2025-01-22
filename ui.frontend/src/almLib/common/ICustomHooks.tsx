@@ -17,13 +17,15 @@ export default interface ICustomHooks {
   getTrainings(
     filterState: CatalogFilterState,
     sort: string,
-    searchText: string
+    searchText: string,
+    autoCorrectMode: boolean
   ): Promise<{ trainings: PrimeLearningObject[]; next: any; meta?: object } | undefined>;
   loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ): Promise<
     | {
         learningObjectList: PrimeLearningObject[];
@@ -65,4 +67,8 @@ export default interface ICustomHooks {
     | undefined
   >;
   loadMoreBadges(url: string): Promise<JsonApiResponse | undefined>;
+  getAllDiscussions(params: QueryParams, trainingId: string): Promise<JsonApiResponse | undefined>;
+  loadMoreDiscussion(url: string): Promise<JsonApiResponse | undefined>;
+  postDiscussion(trainingId: string, body: Object): Promise<JsonApiResponse | undefined>;
+  deleteDiscussion(loId: string, discussionPostId: string): Promise<unknown | null>;
 }

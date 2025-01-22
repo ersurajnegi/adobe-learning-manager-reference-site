@@ -113,6 +113,7 @@ const PrimeTrainingList: React.FC<{
   showEffectivenessIndex?: boolean;
   handleLoEnrollment?: Function;
   updateLearningObject?: Function;
+  removeTrainingFromListById?: Function;
 }> = ({
   training,
   guest,
@@ -123,6 +124,7 @@ const PrimeTrainingList: React.FC<{
   showRating,
   handleLoEnrollment,
   updateLearningObject,
+  removeTrainingFromListById,
 }) => {
   const {
     format,
@@ -138,7 +140,9 @@ const PrimeTrainingList: React.FC<{
   const { enroll, unenroll, handleJobAidClick } = useJobAids(
     training,
     handleLoEnrollment,
-    updateLearningObject
+    updateLearningObject,
+    undefined,
+    removeTrainingFromListById
   );
   const { formatMessage, locale } = useIntl();
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
@@ -520,10 +524,12 @@ const PrimeTrainingList: React.FC<{
           </div>
         </div>
         <div className={styles.actionsContainer}>
-          <div className={styles.scoreContainer}>
-            {showRating && ratingTemplate}
-            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-          </div>
+          {showRating && ratingTemplate && (
+            <div className={styles.scoreContainer}>
+              {ratingTemplate}
+              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
           <div>{showStateButton()}</div>
         </div>
       </li>

@@ -33,6 +33,7 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
 import { debounce } from "../../utils/catalog";
+import { UPDATE_LO_ERROR } from "../../utils/constants";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -45,7 +46,7 @@ export const useCatalog = () => {
     errorCode: string;
   }>({ isLoading: true, errorCode: "" });
   const { isLoading, errorCode } = state;
-  const { sort, next } = useSelector((state: State) => state.catalog);
+  const { sort, next, autoCorrectMode } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
   const [metaData, setMetaData] = useState({} as any);
   const { query, handleSearch, resetSearch, getSearchSuggestions } = useSearch();
@@ -58,6 +59,7 @@ export const useCatalog = () => {
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
+    updateFilterList,
   } = useFilter();
   const dispatch = useDispatch();
   //Not there in ember app anymore
@@ -87,8 +89,14 @@ export const useCatalog = () => {
     debounce(async () => {
       try {
         setState({ isLoading: true, errorCode: "" });
+        setMetaData({});
         dispatch(loadTrainings([]));
-        const response = await APIServiceInstance.getTrainings(filters, sort, query);
+        const response = await APIServiceInstance.getTrainings(
+          filters,
+          sort,
+          query,
+          autoCorrectMode
+        );
         dispatch(loadTrainings(response));
         const meta = response?.meta || {};
         setMetaData(meta);
@@ -118,9 +126,9 @@ export const useCatalog = () => {
       filters.roles,
       filters.levels,
       filters.announcedGroups,
-      //on checking with learner app this should be userGroupsByRecommendation
       query,
       sort,
+      autoCorrectMode,
     ]
   );
 
@@ -144,7 +152,8 @@ export const useCatalog = () => {
           filters,
           sort,
           query,
-          next
+          next,
+          autoCorrectMode
         );
         dispatch(
           paginateTrainings({
@@ -177,6 +186,7 @@ export const useCatalog = () => {
       query,
       sort,
       isLoading,
+      autoCorrectMode,
     ]
   );
   const updateLearningObject = useCallback(
@@ -193,7 +203,7 @@ export const useCatalog = () => {
 
         return response!;
       } catch (error) {
-        throw new Error();
+        throw new Error(UPDATE_LO_ERROR);
       }
     },
     [trainings, dispatch]
@@ -230,6 +240,14 @@ export const useCatalog = () => {
 
     [updateLearningObject]
   );
+  const removeTrainingFromListById = useCallback(
+    (loId: string): void => {
+      const list = [...trainings!].filter(item => item.id !== loId);
+      const updatedTrainingList = [...list];
+      dispatch(updateTrainings({ trainings: updatedTrainingList }));
+    },
+    [trainings, dispatch]
+  );
 
   return {
     trainings,
@@ -255,5 +273,8 @@ export const useCatalog = () => {
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
+    autoCorrectMode,
+    removeTrainingFromListById,
+    updateFilterList,
   };
 };

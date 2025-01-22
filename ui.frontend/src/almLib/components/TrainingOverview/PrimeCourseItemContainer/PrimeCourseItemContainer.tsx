@@ -34,6 +34,7 @@ import styles from "./PrimeCourseItemContainer.module.css";
 import { COMPLETED, CONTENT, ENGLISH_LOCALE, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -83,6 +84,7 @@ const PrimeCourseItemContainer: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -94,6 +96,8 @@ const PrimeCourseItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
+  courseInstanceMap: any;
 }> = props => {
   const {
     training,
@@ -118,6 +122,7 @@ const PrimeCourseItemContainer: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -129,12 +134,15 @@ const PrimeCourseItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
+    courseInstanceMap,
   } = props;
   const { locale, formatMessage } = useIntl();
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const trainingId = training.id;
-  const trainingInstance = filterTrainingInstance(training);
+  const mappedInstanceId = courseInstanceMap[trainingId] || "";
+  const trainingInstance = filterTrainingInstance(training, mappedInstanceId);
   const primaryEnrollment = training.enrollment;
   const enrolledTrainingInstance =
     checkIfEntityIsValid(primaryEnrollment) && primaryEnrollment.loInstance;
@@ -166,7 +174,7 @@ const PrimeCourseItemContainer: React.FC<{
 
     let instanceName = "";
     let instanceId = "";
-    let isCollapsed = true;
+    let isCollapsed = training.id !==lastPlayingCourseId;
 
     if (selectedInstanceDetails) {
       instanceName = selectedInstanceDetails.instanceName;
@@ -560,6 +568,7 @@ const PrimeCourseItemContainer: React.FC<{
             parentLoName={parentLoName}
             parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
             parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
+            isPartOfFirstChildTraining={isPartOfFirstChildTraining}
             isTrainingLocked={isLocked()}
           />
           {isParentFlexLP && (
@@ -624,6 +633,7 @@ const PrimeCourseItemContainer: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
             />
           ) : null}
         </li>

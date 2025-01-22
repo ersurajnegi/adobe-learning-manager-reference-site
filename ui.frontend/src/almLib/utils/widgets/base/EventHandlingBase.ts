@@ -3,6 +3,7 @@ import {
   CATALOG_PAGE_LINKS,
   COURSE,
   COURSE_INSTANCE,
+  HOME_PAGE_PATH,
   LEADERBOARD_PAGE_LINKS,
   LEARNING_PROGRAM,
   LO_INSTANCE_PAGE_LINKS,
@@ -162,6 +163,8 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       } else {
         config.navigateToTrainingOverviewPage(loId);
       }
+    } else if (containsSubstr(HOME_PAGE_PATH, linkType)) {
+      config.navigateToHomePage();
     }
   }
 }

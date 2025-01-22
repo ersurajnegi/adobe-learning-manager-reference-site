@@ -30,16 +30,22 @@ class APIService {
     }
   }
 
-  public async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string) {
-    return this.customHooks?.getTrainings(filterState, sort, searchText);
+  public async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string,
+    autoCorrectMode: boolean
+  ) {
+    return this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode);
   }
   public async loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
     searchText: string,
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
-    return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url);
+    return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url, autoCorrectMode);
   }
   public async getTrainingsForAuthor(
     authorId: string,
@@ -121,6 +127,18 @@ class APIService {
   }
   public async loadMoreBadges(url: string) {
     return this.customHooks?.loadMoreBadges(url);
+  }
+  public async getAllDiscussions(params: QueryParams, trainingId: string) {
+    return this.customHooks?.getAllDiscussions(params, trainingId);
+  }
+  public async loadMoreDiscussion(url: string) {
+    return this.customHooks?.loadMoreDiscussion(url);
+  }
+  public async postDiscussion(trainingId: string, body: Object) {
+    return this.customHooks?.postDiscussion(trainingId, body);
+  }
+  public async deleteDiscussion(loId: string, discussionPostId: string) {
+    return this.customHooks?.deleteDiscussion(loId, discussionPostId);
   }
 }
 

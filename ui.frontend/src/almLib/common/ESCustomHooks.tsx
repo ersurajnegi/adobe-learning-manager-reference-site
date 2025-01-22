@@ -45,9 +45,14 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
-  async getTrainings(filterState: CatalogFilterState, sort: string, searchText: string = "") {
+  async getTrainings(
+    filterState: CatalogFilterState,
+    sort: string,
+    searchText: string = "",
+    autoCorrectMode: boolean
+  ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText);
+      return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
     const requestObject = getRequestObjectForESApi(
       filterState,
@@ -80,10 +85,17 @@ class ESCustomHooks implements ICustomHooks {
     filterState: CatalogFilterState,
     sort: string,
     searchText: string = "",
-    url: string
+    url: string,
+    autoCorrectMode: boolean
   ) {
     if (isUserLoggedIn()) {
-      return ALMCustomHooksInstance.loadMoreTrainings(filterState, sort, searchText, url);
+      return ALMCustomHooksInstance.loadMoreTrainings(
+        filterState,
+        sort,
+        searchText,
+        url,
+        autoCorrectMode
+      );
     }
     const requestObject = getRequestObjectForESApi(
       filterState,
@@ -249,6 +261,38 @@ class ESCustomHooks implements ICustomHooks {
     }
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.loadMoreBadges(url);
+    }
+  }
+  async getAllDiscussions(params: QueryParams, trainingId: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);
+    }
+  }
+  async loadMoreDiscussion(url: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.loadMoreDiscussion(url);
+    }
+  }
+  async postDiscussion(trainingId: string, body: Object) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.postDiscussion(trainingId, body);
+    }
+  }
+  async deleteDiscussion(loId: string, discussionPostId: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);
     }
   }
 }

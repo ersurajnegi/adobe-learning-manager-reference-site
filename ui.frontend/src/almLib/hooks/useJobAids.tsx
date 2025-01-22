@@ -23,12 +23,14 @@ import { AlertType } from "../common/Alert/AlertDialog";
 import { LaunchPlayer } from "../utils/playback-utils";
 import { getWidgetConfig } from "../utils/global";
 import { CalculateIfTablet } from "../utils/widgets/utils";
+import { UPDATE_LO_ERROR } from "../utils/constants";
 
 export const useJobAids = (
   training: PrimeLearningObject,
   handleLoEnrollment?: Function,
   updateLearningObject?: Function,
-  unEnrollmentHandler?: Function
+  unEnrollmentHandler?: Function,
+  removeTrainingFromListById?: Function
 ) => {
   const { formatMessage } = useIntl();
   //on click, if not enrolled show popup alert
@@ -48,7 +50,11 @@ export const useJobAids = (
         await updateLearningObject(training.id);
       }
     } catch (error) {
-      almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+      if ((error as any)?.message === UPDATE_LO_ERROR) {
+        removeTrainingFromListById && removeTrainingFromListById(training.id);
+      } else {
+        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+      }
       setIsEnrolled(true);
     }
   };

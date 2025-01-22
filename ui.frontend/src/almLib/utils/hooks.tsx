@@ -29,7 +29,7 @@ import {
   LEARNING_PROGRAM,
   TRAINING_INSTANCE_ID_STR,
 } from "./constants";
-import { getALMConfig, getALMObject } from "./global";
+import { getALMConfig } from "./global";
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { GetTileColor, GetTileImageFromId } from "./themes";
 import { getPreferredLocalizedMetadata } from "./translationService";
@@ -101,10 +101,10 @@ const getCardBackgroundStyle = (
       }
     : {
         backgroundColor: `${color}`,
-        backgroundImage: `url(${url})`,
+        backgroundImage: `url("${url}")`,
         backgroundPosition: "center center",
         backgroundRepeat: "no-repeat",
-        backgroundSize: `${isListView ? backgroundSize || "80px" : "120px"}`,
+        backgroundSize: `calc(${isListView ? backgroundSize || "80%" : "120px"} * 9/16)`,
       };
 };
 const formattedSkill = (skill: PrimeLearningObjectSkill) => {
@@ -306,41 +306,8 @@ const isEnrolledInstanceAutoInstance = (training: PrimeLearningObject) => {
   return training?.enrollment?.loInstance?.isAET;
 };
 
-const getBreadcrumbPath = () => {
-  let breadcrumbPathString = getALMObject().storage.getItem("breadcrumbPath") || "";
-
-  return breadcrumbPathString
-    ? JSON.parse(breadcrumbPathString)
-    : { parentPath: [], currentPath: "" };
-};
-
-const pushToBreadcrumbPath = (path: string, currentTraining: string) => {
-  let breadcrumbPath = getBreadcrumbPath();
-  breadcrumbPath.parentPath.push(path);
-  breadcrumbPath.currentPath = currentTraining;
-
-  getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
-};
-
-const popFromBreadcrumbPath = (loId: string) => {
-  const breadcrumbPath = getBreadcrumbPath();
-
-  while (breadcrumbPath.parentPath.length > 0) {
-    let item = breadcrumbPath.parentPath.pop();
-    breadcrumbPath.currentPath = item;
-    if (item.startsWith(loId)) {
-      getALMObject().storage.setItem("breadcrumbPath", JSON.stringify(breadcrumbPath));
-      return;
-    }
-  }
-};
-
-const clearBreadcrumbPathDetails = () => {
-  getALMObject().storage.removeItem("breadcrumbPath");
-};
-
-const getTrainingUrl = (url: string) => {
-  if (url.includes(`/${TRAINING_INSTANCE_ID_STR}`)) {
+const getTrainingUrl = (url: string, instanceId?: string) => {
+  if (!instanceId && url.includes(`/${TRAINING_INSTANCE_ID_STR}`)) {
     url = url.substring(0, url.indexOf(`/${TRAINING_INSTANCE_ID_STR}`));
   }
   return url;
@@ -488,10 +455,6 @@ export {
   getEnrollment,
   isEnrolledInAutoInstance,
   isEnrolledInstanceAutoInstance,
-  getBreadcrumbPath,
-  pushToBreadcrumbPath,
-  popFromBreadcrumbPath,
-  clearBreadcrumbPathDetails,
   getTrainingUrl,
   getLocalizedData,
   getDuration,

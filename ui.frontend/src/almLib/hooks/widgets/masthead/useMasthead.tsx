@@ -19,6 +19,7 @@ import banner_de from "../../../assets/images/masthead/banner_de.png";
 import banner_en from "../../../assets/images/masthead/banner_en.png";
 import banner_es from "../../../assets/images/masthead/banner_es.png";
 import banner_fr from "../../../assets/images/masthead/banner_fr.png";
+import banner_hi from "../../../assets/images/masthead/banner_hi.png";
 import banner_id from "../../../assets/images/masthead/banner_id.png";
 import banner_it from "../../../assets/images/masthead/banner_it.png";
 import banner_ja from "../../../assets/images/masthead/banner_ja.png";
@@ -31,12 +32,14 @@ import banner_ru from "../../../assets/images/masthead/banner_ru.png";
 import banner_sv from "../../../assets/images/masthead/banner_sv.png";
 import banner_tr from "../../../assets/images/masthead/banner_tr.png";
 import banner_zh from "../../../assets/images/masthead/banner_zh.png";
+import banner_ca from "../../../assets/images/masthead/banner_ca.png";
 
 const mastheadImageMap = {
   "de-DE": banner_de,
   "en-US": banner_en,
   "es-ES": banner_es,
   "fr-FR": banner_fr,
+  "hi-IN": banner_hi,
   "id-ID": banner_id,
   "it-IT": banner_it,
   "ja-JP": banner_ja,
@@ -49,6 +52,7 @@ const mastheadImageMap = {
   "sv-SE": banner_sv,
   "tr-TR": banner_tr,
   "zh-CN": banner_zh,
+  "fr-CA": banner_ca,
 };
 export function useMasthead() {
   const baseApiUrl = getALMConfig().primeApiURL;

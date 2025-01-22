@@ -51,39 +51,6 @@ export const convertSecondsToHourAndMinsText = (time: number) => {
   return `${hoursText} ${minsText}`;
 };
 
-// Time in hours mins seconds
-export const calculateSecondsToTime = (time: number) => {
-  if (!time || time === 0) {
-    return GetTranslationReplaced("alm.text.mins", "0");
-  }
-
-  const hours = Math.floor(time / HOUR_IN_SECONDS);
-  const mins = Math.floor((time % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);
-  const secs = time % MINUTE_IN_SECONDS;
-
-  const hoursText =
-    hours > 0
-      ? hours === 1
-        ? GetTranslation("alm.text.1hr")
-        : GetTranslationReplaced("alm.text.hrs", `${hours}`)
-      : "";
-  const minsText =
-    mins > 0
-      ? mins === 1
-        ? GetTranslation("alm.text.1min")
-        : GetTranslationReplaced("alm.text.mins", `${mins}`)
-      : "";
-  const secsText =
-    secs > 0
-      ? secs === 1
-        ? GetTranslation("alm.text.1sec")
-        : GetTranslationReplaced("alm.text.secs", `${secs}`)
-      : "";
-
-  const timeParts = [hoursText, minsText, secsText].filter(part => part !== ""); // Remove empty parts
-  return timeParts.join(" ");
-};
-
 export const timeSince = (date: any) => {
   var seconds = Math.floor((new Date().valueOf() - new Date(date).valueOf()) / 1000);
 
@@ -174,6 +141,29 @@ export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: 
   return `${formattedDate} ${formattedTime}`;
 }
 
+export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {
+  if (isNaN(Date.parse(dateToModify))) {
+    return "";
+  }
+
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  };
+
+  const timeOptions: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h24"
+  };
+
+  const formattedDate = new Date(dateToModify).toLocaleDateString(locale, dateOptions);
+  const formattedTime = new Date(dateToModify).toLocaleTimeString(locale, timeOptions);
+
+  return `${formattedDate} ${formattedTime}`;
+}
+
 export function formatTime(dateString: string, locale: string) {
   const date = new Date(dateString);
 
@@ -224,7 +214,8 @@ export function getDateString(dateString: string) {
   return formattedDate;
 }
 
-export function convertSecondsToTimeText(time: number) {
+// Time in days hours mins seconds
+export function calculateSecondsToTime(time: number) {
   if (!time || time === 0) {
     return GetTranslationReplaced("alm.text.mins", "0");
   }

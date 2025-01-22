@@ -47,9 +47,8 @@ export function LaunchPlayer(props: any) {
       }
 
       const almConfig = getALMConfig();
-      const accessToken = almObject.getAccessToken();
       const playerAuth: { value?: string; type?: string } = {};
-      playerAuth.value = almConfig.csrfToken || accessToken;
+      playerAuth.value = almConfig.csrfToken || almObject.getAccessToken();
       playerAuth.type = almConfig.csrfToken ? "authType:csrfToken" : "authType:accessToken";
       playerIframe?.contentWindow?.postMessage(playerAuth, "*");
     }
@@ -137,10 +136,20 @@ export function GetPlayerURl(
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
+  let parsedHostName;
+  try {
+    if (typeof hostName === "string" && hostName.startsWith("http")) {
+      const hostUrl = new URL(hostName);
+      parsedHostName = hostUrl.hostname;
+    }
+  } catch (error) {
+    //do nothing, hostname=hostname
+  }
+  parsedHostName = parsedHostName || hostName;
   const playerEndPoint = "/app/player?";
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&hostname=${hostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
+  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

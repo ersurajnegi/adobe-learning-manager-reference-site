@@ -41,6 +41,8 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
+  getItemFromStorage,
+  removeItemFromStorage,
   getPathParams,
   getQueryParamsFromUrl,
   getTokenForNativeExtensions,
@@ -71,7 +73,7 @@ import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerH
 import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
 import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
 import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { convertSecondsToTimeText, modifyTimeDDMMYY } from "../../../utils/dateTime";
+import { calculateSecondsToTime, modifyTimeDDMMYY } from "../../../utils/dateTime";
 import styles from "./PrimeTrainingPage.module.css";
 import {
   EXTENSION_LAUNCH_TYPE,
@@ -103,6 +105,8 @@ import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { useAccount } from "../../../hooks";
+import { getTrainingLink } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -115,6 +119,7 @@ const PrimeTrainingPage = (props: any) => {
   const trainingId = pathParams[TRAINING_ID_STR];
   const trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
   const { formatMessage, locale } = useIntl();
+
   const {
     name,
     description,
@@ -171,6 +176,8 @@ const PrimeTrainingPage = (props: any) => {
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    discussionUtils,
+    courseInstanceMap,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -186,6 +193,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const user = useUserContext() || {};
+  const { account } = useAccount();
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -211,7 +219,7 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
-
+  const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -228,6 +236,21 @@ const PrimeTrainingPage = (props: any) => {
       />
     );
   };
+  const showExtensionErrorPopup = (message: string) => {
+    let messageToDisplay = GetTranslation("native.extension.enrollment.failed.header");
+    if (message) {
+      messageToDisplay += GetTranslationsReplaced(
+        "native.extension.enrollment.failed.custom.message",
+        {
+          x: message,
+        },
+        true
+      );
+    }
+    messageToDisplay += GetTranslation("native.extension.enrollment.failed.message");
+    messageToDisplay = `<div>${messageToDisplay}</div>`;
+    almAlert(true, messageToDisplay, AlertType.error);
+  };
   useEffect(() => {
     if (certProofFileName) {
       if (
@@ -236,6 +259,8 @@ const PrimeTrainingPage = (props: any) => {
       ) {
         setDisableCertProofUpload(false);
       }
+    } else {
+      setDisableCertProofUpload(true);
     }
   }, [certProofUploadDate, certProofFileName]);
 
@@ -254,7 +279,7 @@ const PrimeTrainingPage = (props: any) => {
         };
         const { launchType, invocationType } = activeExtension;
         if (invocationType === InvocationType.LEARNER_ENROLL) {
-          requestObj.callbackUrl = encodeURIComponent(window.location.href);
+          requestObj.callbackUrl = getTrainingLink(training?.id, account.id, trainingInstance?.id);
         }
 
         if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {
@@ -271,12 +296,32 @@ const PrimeTrainingPage = (props: any) => {
     handleExtensionApp();
   }, [activeExtension, training?.id, trainingInstance?.id]);
 
+  const getExtensionHeaders = (token: string) => {
+    return {
+      "X-acap-extension-token": token,
+    };
+  };
+
+  const processEnrollment = async (token: string) => {
+    const headers = getExtensionHeaders(token);
+    try {
+      await enrollmentHandler({
+        headers,
+        allowMultiEnrollment: training.multienrollmentEnabled,
+      });
+    } catch (e) {
+      showExtensionErrorPopup("");
+      // almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+    }
+  };
+
   useEffect(() => {
     if (training?.id) {
       //Note This settimeout is added to handle the extension app scenario
       setTimeout(() => {
         const queryParams = getQueryParamsFromUrl();
         if (queryParams?.extToken) {
+          sendEvent(PrimeEvent.ALM_REMOVE_EXTENSION_RESPONSE_TOKEN);
           removeExtraQPFromExtension();
           const token = getParsedJwt(queryParams.extToken);
           if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {
@@ -335,11 +380,23 @@ const PrimeTrainingPage = (props: any) => {
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
-    document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
-    sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
+    // document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
+    // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
+    try {
+      const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      if (!feedbackData) {
+        return;
+      }
+      const parsedData = JSON.parse(feedbackData);
+      const notificationId = parsedData.notificationId;
+      handleEmailFeedbackLaunch(notificationId);
+      removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+    } catch (e) {
+      console.error("Error in handleEmailFeedbackLaunch", e);
+    }
     return () => {
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
-      document.removeEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
+      // document.removeEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     };
   }, []);
 
@@ -359,9 +416,9 @@ const PrimeTrainingPage = (props: any) => {
     }
   };
 
-  const handleEmailFeedbackLaunch = (event: any) => {
+  const handleEmailFeedbackLaunch = (notificationId: any) => {
+    console.log("handle email function inside training page");
     try {
-      const notificationId = event?.detail?.notificationId;
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
     } catch (e) {
       console.error("Error in handleEmailFeedbackLaunch", e);
@@ -382,7 +439,7 @@ const PrimeTrainingPage = (props: any) => {
     if (duration === 0) {
       return GetTranslation("alm.notAvailable");
     }
-    return convertSecondsToTimeText(duration);
+    return calculateSecondsToTime(duration);
   };
 
   const getSubLOsDuration = (training: PrimeLearningObject, isFlexible: boolean) => {
@@ -491,15 +548,19 @@ const PrimeTrainingPage = (props: any) => {
     if (!training.completionDateSameAsApprovalDate) {
       dateCompleted = convertDate();
     }
-
-    const blFileUrl =
-      (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
-      "";
-    if (blFileUrl.length > 0) {
-      setSubmissionUrl(blFileUrl);
+    try {
+      const blFileUrl =
+        (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
+        "";
+      if (blFileUrl.length > 0) {
+        setSubmissionUrl(blFileUrl);
+      }
+    } catch (errorMessage) {
+      almAlert(true, errorMessage as string, AlertType.error);
+      setCertProofFileName("");
+    } finally {
+      setIsUploading(false);
     }
-
-    setIsUploading(false);
   };
 
   const updateFileUpdateProgress = () => {
@@ -642,6 +703,7 @@ const PrimeTrainingPage = (props: any) => {
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
           disabled={!areAllMandatoryCoursesCompleted(training)}
+          accept={supportedFileTypes}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
           <span>
@@ -665,44 +727,12 @@ const PrimeTrainingPage = (props: any) => {
       </a>
     );
   };
-  const showExtensionErrorPopup = (message: string) => {
-    let messageToDisplay = GetTranslation("native.extension.enrollment.failed.header");
-    if (message) {
-      messageToDisplay += GetTranslationsReplaced(
-        "native.extension.enrollment.failed.custom.message",
-        {
-          x: message,
-        },
-        true
-      );
-    }
-    messageToDisplay += GetTranslation("native.extension.enrollment.failed.message");
-    messageToDisplay = `<div>${messageToDisplay}</div>`;
-    almAlert(true, messageToDisplay, AlertType.error);
-  };
+
   const iframeCloseHandler = (event: any) => {
     setExtensionAppIframeUrl("");
     setActiveExtension(undefined);
     if (typeof event === "string" && event.length) {
       showExtensionErrorPopup(event);
-    }
-  };
-
-  const getExtensionHeaders = (token: string) => {
-    return {
-      "X-acap-extension-token": token,
-    };
-  };
-
-  const processEnrollment = (token: string) => {
-    const headers = getExtensionHeaders(token);
-    try {
-      enrollmentHandler({
-        headers,
-        allowMultiEnrollment: training.multienrollmentEnabled,
-      });
-    } catch (e) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
 
@@ -1133,6 +1163,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  discussionUtils={discussionUtils}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1157,6 +1188,7 @@ const PrimeTrainingPage = (props: any) => {
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingCourseId={lastPlayingCourseId}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
@@ -1167,6 +1199,8 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   firstChildId={getFirstChildId()}
+                  discussionUtils={discussionUtils}
+                  courseInstanceMap={courseInstanceMap}
                 />
               )}
               {loType === LEARNING_PROGRAM && (
@@ -1225,6 +1259,7 @@ const PrimeTrainingPage = (props: any) => {
                           deleteNote={deleteNote}
                           downloadNotes={downloadNotes}
                           sendNotesOnMail={sendNotesOnMail}
+                          lastPlayingCourseId={lastPlayingCourseId}
                           lastPlayingLoResourceId={lastPlayingLoResourceId}
                           selectedLoList={selectedLoList}
                           showUnselectedLOs={showUnselectedLOs}
@@ -1234,6 +1269,8 @@ const PrimeTrainingPage = (props: any) => {
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
                           firstChildId={getFirstChildId()}
+                          discussionUtils={discussionUtils}
+                          courseInstanceMap={courseInstanceMap}
                         />
                       </section>
                     );

@@ -34,6 +34,7 @@ type MastHeadData = {
   sourceUrl?: string;
   contentType?: string;
   contentSources?: string[];
+  altText: string;
 };
 type Dimensions = {
   width?: string;
@@ -60,6 +61,7 @@ const ALMMasthead = (props: any) => {
   let [mastHeadsArray, setMastHeadsArray] = useState<MastHeadData[]>([]);
   let [mastHeadInitialized, setMastHeadInitialized] = useState(false);
   const [videoMap, setVideoMap] = useState<any>(new Map());
+  const mastHeadActionUrl = mastHeadsArray?.[0]?.actionUrl;
 
   const [rightArrowDisabled, setRightArrowDisabled] = useState(false);
   const [leftArrowDisabled, setLeftArrowDisabled] = useState(false);
@@ -73,6 +75,7 @@ const ALMMasthead = (props: any) => {
     contentUrl: mastheadImageMap[locale as keyof typeof mastheadImageMap] || "",
     contentType: IMAGE,
     contentSources: [],
+    altText: GetTranslation("alm.text.mastHeadImageAltText"),
   };
 
   const getMastHeadDimensions = (size: string | undefined) => {
@@ -150,6 +153,7 @@ const ALMMasthead = (props: any) => {
         contentUrl: contentMetaData.contentUrl,
         contentType: contentMetaData.contentType,
         contentSources: contentMetaData.contentSources,
+        altText: contentMetaData.altText || GetTranslation("alm.text.mastHeadImageAltText"),
       };
       mastHeads.push(mastHead);
     }
@@ -189,6 +193,8 @@ const ALMMasthead = (props: any) => {
       mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;
       mastHeadForCurrentLocale.sourceUrl = mastHeadContent?.sourceUrl;
       mastHeadForCurrentLocale.contentType = IMAGE;
+      mastHeadForCurrentLocale.altText =
+        mastHeadContent.altText || GetTranslation("alm.text.mastHeadImageAltText");
       mastHeadDataArray.push(mastHeadForCurrentLocale);
     });
     const mastHeadsRes = await getMastHeadArray(announcements);
@@ -575,12 +581,17 @@ const ALMMasthead = (props: any) => {
     );
   };
 
-  const getMastHeadImage = (imageName: string, contentUrl: string, id: string) => {
+  const getMastHeadImage = (
+    imageName: string,
+    contentUrl: string,
+    id: string,
+    imageAltDescription: string
+  ) => {
     return (
       <li aria-roledescription="slide" key={id}>
-        <div className={styles.primeMastheadMedia} aria-hidden="true">
+        <div className={styles.primeMastheadMedia}>
           <img
-            alt={imageName}
+            alt={imageAltDescription}
             style={{
               objectFit: "cover",
               maxWidth: mastHeadDimensions.width,
@@ -599,7 +610,6 @@ const ALMMasthead = (props: any) => {
   const renderArrowButton = (direction: DIRECTION): JSX.Element => {
     const id = direction === LEFT ? "rotateLeft" : "rotateRight";
     const disabled = direction === LEFT ? leftArrowDisabled : rightArrowDisabled;
-    const tabIndex = disabled ? -1 : 0;
     const onClick = () => swipe(direction === LEFT ? RIGHT : LEFT);
     const ariaLabelId = direction === LEFT ? "alm.text.previousSlide" : "alm.text.nextSlide";
     const icon = direction === LEFT ? <ChevronLeft /> : <ChevronRight />;
@@ -608,12 +618,12 @@ const ALMMasthead = (props: any) => {
       <button
         id={id}
         disabled={disabled}
-        tabIndex={tabIndex}
         className={disabled ? styles.primeMastheadNavIconDisabled : styles.primeMastheadIcon}
         aria-label={formatMessage({
           id: ariaLabelId,
         })}
         onClick={onClick}
+        data-automationid={id}
       >
         {icon}
       </button>
@@ -674,7 +684,7 @@ const ALMMasthead = (props: any) => {
                     if (contentUrlSplitted.length > 0) {
                       imageName = contentUrlSplitted[contentUrlSplitted.length - 1].split("?")[0];
                     }
-                    return getMastHeadImage(imageName, contentUrl, id);
+                    return getMastHeadImage(imageName, contentUrl, id, mastHead.altText);
                   }
                   return getMastHeadVideo(mastHead, id);
                 })}
@@ -700,7 +710,7 @@ const ALMMasthead = (props: any) => {
                       className={styles.primeMastheadContinue}
                       id="continue"
                       onClick={continueButtonClickHandler}
-                      style={{ visibility: "hidden" }}
+                      style={{ visibility: mastHeadActionUrl ? "visible" : "hidden" }}
                     >
                       {formatMessage({
                         id: "alm.text.learnMore",

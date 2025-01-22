@@ -52,14 +52,18 @@ export const useSearch = () => {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleSearch = useCallback(
-    debounce((text: string) => {
+    debounce((text: string, autoCorrectMode = true) => {
       let trimmedText = text.trim();
-
       if (trimmedText.length === 0) return;
-
-      updateURLParams({ searchText: trimmedText });
+      //NEED to check for autoCorrect here
+      updateURLParams({ searchText: trimmedText, autoCorrectMode });
       if (trimmedText.length >= DEFAULT_MIN_LENGTH) {
-        dispatch(updateSearchText(text));
+        dispatch(
+          updateSearchText({
+            query: text,
+            autoCorrectMode: autoCorrectMode,
+          })
+        );
       } else if (trimmedText.length === 0) {
         dispatch(resetSearchText());
       }
@@ -71,6 +75,7 @@ export const useSearch = () => {
     updateURLParams({
       searchText: "",
       snippetType: "",
+      autoCorrectMode: "",
     });
     dispatch(resetSearchText());
   }, [dispatch]);
@@ -213,7 +218,12 @@ export const useSearch = () => {
   useEffect(() => {
     const queryParams = getQueryParamsFromUrl();
     if (queryParams.searchText) {
-      dispatch(updateSearchText(queryParams.searchText));
+      dispatch(
+        updateSearchText({
+          query: queryParams.searchText,
+          autoCorrectMode: queryParams.autoCorrectMode,
+        })
+      );
     }
   }, [dispatch]);
 

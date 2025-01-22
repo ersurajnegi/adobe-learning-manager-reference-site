@@ -120,6 +120,7 @@ export const CPE = "CPE";
 export const LMS = "LMS";
 export const VIEW = "view";
 export const update = "update";
+export const ADD = "add";
 export const CONTINUE = "continue";
 export const GENERAL = "general";
 export const ADMIN_ASSIGN = "ADMIN_ASSIGN";
@@ -144,6 +145,7 @@ export const INDIVIDUAL = "individual";
 export const USER_RECOMMENDATION_PREFERENCE = "userRecommendationPreferences";
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   "instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades";
+export const INCLUDE_SUBLO_INSTANCES = "subLoInstances.subLoInstances";
 export const SKILLS_INCLUDE = "skills.skillLevel.skill";
 export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
@@ -155,6 +157,7 @@ export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
 export const ALM_PLAYER_CLOSE_FROM_PARENT = "ALM_PLAYER_CLOSE_FROM_PARENT";
 export const ALM_LEARNER_ADD_TO_SEARCH = "ALM_LEARNER_ADD_TO_SEARCH";
 export const ALM_LEARNER_UPDATE_URL = "ALM_LEARNER_UPDATE_URL";
+export const ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH = "ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH";
 export const MODE = "mode";
 export const SORT = "sort";
 export const SELECTED_SORT_OPTION = "selectedSortOption";
@@ -165,7 +168,6 @@ export const COURSE_INSTANCE = "courseInstance";
 export const PRIME_LINK = "primelink";
 export const SOCIAL_POST_LINK = `${PRIME_LINK}:postsLink`;
 export const CATALOG_PAGE_LINKS = [
-  `${PRIME_LINK}:homePageLink`,
   `${PRIME_LINK}:catalogPageLink`,
   `${PRIME_LINK}:catalogPrlPageLink`,
   `${PRIME_LINK}:catalogOverviewPageLink`,
@@ -188,7 +190,9 @@ export const SKILL_PAGE_LINKS = `${PRIME_LINK}:skillsPageLink`;
 export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = "/all-boards";
+export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
 
+export const ALL = "all";
 export const NONE = "none";
 export const ALL_LEARNERS = "allLearners";
 export const TOP_LEARNERS = "topLearners";
@@ -233,10 +237,17 @@ export const FILTER = {
   PRODUCTS: "products",
   ANNOUNCEMENT_GROUPS: "announcementGroups",
   SKILL_NAME: "skillName",
+  SKILL_LEVEL: "skillLevel",
   TAG_NAME: "tagName",
   CITIES: "cities",
   CATALOGS: "catalogs",
   ANNOUNCED_GROUPS: "announcedGroups",
+  PRICE_RANGE: "priceRange",
+  PRICE: "price",
+  LO_TYPES: "loTypes",
+  LO_FORMAT: "loFormat",
+  DURATION: "duration",
+  LEARNER_STATE: "learnerState",
 };
 
 export const PRODUCT = "product";
@@ -246,14 +257,13 @@ export const NOT_ENROLLED = "notenrolled";
 export const EXTERNAL_FONT_FACE = "externalFontFace";
 export const STYLE_SHEET = "stylesheet";
 
-export const PRICE_RANGE = "priceRange";
-
 export const ADD_TO_CART_NATIVE_ACTION = "addToCartNative";
 export const BUY_NOW_NATIVE_ACTION = "buyNowNative";
 export const ALM_CART_DATA = "ALM_CART_DATA";
 export const ALM_FETCH_CART = "ALM_FETCH_CART";
 export const CART_DATA = "cartData";
 export const ERROR_ALREADY_ADDED = "exceeds the maximum qty allowed";
+export const BAD_WORD_FOUND = "BAD_WORD_FOUND";
 
 export const LOCATION = "location";
 export const COMPLETION_DATE = "completionDate";
@@ -284,4 +294,42 @@ export const API_REQUEST_CANCEL_TOKEN = {
   GET_CONTENT_MARKEPLACE_COUNT: "GET_CONTENT_MARKEPLACE_COUNT",
   SKILL_FILTER_SEARCH: "SKILL_FILTER_SEARCH",
   TAG_FILTER_SEARCH: "TAGE_FILTER_SEARCH",
+};
+
+export const AUTO_CORRECT_MODE = "autoCorrectMode";
+export const CURRENT_BREADCRUMB_PATH = "CURRENT_BREADCRUMB_PATH";
+export const PREVIOUS_BREADCRUMB_PATH = "PREVIOUS_BREADCRUMB_PATH";
+export const MAX_DISCUSSION_COMMENT_LENGTH = 1000;
+export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
+
+export const CONTENT_TYPES = {
+  LTI: "LTI",
+};
+
+export const DEFAULT_SEARCH_SNIPPETTYPE =
+  "loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion";
+
+export const DEFAULT_USER_AVATAR =
+  "https://cpcontents.adobe.com/public/images/default_user_avatar.svg";
+
+export const TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE = "40px";
+export const UPDATE_LO_ERROR = "Error Updating Training";
+
+export const PROMISE_STATES = {
+  PENDING: "pending",
+  FULFILLED: "fulfilled",
+  REJECTED: "rejected",
+};
+
+export const USER_ADMIN = "Admin";
+export const IMG_PROFILE = "profile";
+export const EXTERNAL_SKILL_IFRAME_ID = "external-skill-frame";
+export const ALM_BUTTON = "almButton";
+export const PRIMARY = "primary";
+export const SECONDARY = "secondary";
+export const SKILL_NAME = "skillName";
+export const SKILL_INPUT = "skillInput";
+export const BREAKPOINTS = {
+  MOBILE: 768,
+  TABLET: 1024,
 };

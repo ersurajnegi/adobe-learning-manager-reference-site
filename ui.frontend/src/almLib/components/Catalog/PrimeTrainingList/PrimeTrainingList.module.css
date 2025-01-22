@@ -35,10 +35,13 @@ governing permissions and limitations under the License.
 }
 
 .imageContainer {
-  width: 198px;
-  height: 103px;
+  width: 27%;
+  aspect-ratio: 16/9;
+  height: 0;
   border-radius: 8px;
   position: relative;
+  padding-bottom: calc(25% * 9 / 16);
+  cursor: pointer;
 }
 .price {
   position: absolute;

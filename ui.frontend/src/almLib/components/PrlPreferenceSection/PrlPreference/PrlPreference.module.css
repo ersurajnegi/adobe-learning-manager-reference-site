@@ -25,7 +25,7 @@
   background: var(--prime-color-primary);
   border: none;
   border-radius: 20px;
-  color: var(--prime-color-neutral-3);
+  color: var(--prime-color-white);
   cursor: pointer;
 }
 .prlPSecondaryButton {

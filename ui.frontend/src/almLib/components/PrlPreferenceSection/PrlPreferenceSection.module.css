@@ -5,7 +5,7 @@
   box-sizing: border-box;
 }
 .prlPsContainer {
-  width: 880px;
+  max-width: 880px;
   min-height: 321px;
   border-radius: 4px;
   box-shadow: 0 2px 8px 1px rgba(0, 0, 0, 0.16);
@@ -23,7 +23,6 @@
   margin-bottom: 12px;
 }
 .prlPsSubHeading {
-  height: 22px;
   font-size: 16px;
   color: var(--prime-color-neutral-1);
 }

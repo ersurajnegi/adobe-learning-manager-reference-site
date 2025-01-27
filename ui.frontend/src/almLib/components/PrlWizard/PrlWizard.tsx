@@ -1,8 +1,8 @@
-import { PrimeAccount, PrimeRecommendations } from "../../models/PrimeModels";
+import { PrimeRecommendations } from "../../models/PrimeModels";
 import { ADVANCED, PrimeEvent } from "../../utils/widgets/common";
 import "../../components/PrlPreferenceSection/PrlChips/index";
 import "../../components/PrlPreferenceSection/PrlLevelSelector/index";
-import { GetPrimeEmitEventLinks, getALMAccount, getALMUser } from "../../utils/global";
+import { GetPrimeEmitEventLinks } from "../../utils/global";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
 import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
 import { PRL_WIZARD_ERROR_SVG, PRL_WIZARD_SVG, PRL_WIZARD_SVG_SMALL } from "../../utils/inline_svg";
@@ -25,6 +25,7 @@ import {
   POPUP_VIEW,
   WIZARD_STEP,
 } from "../../utils/prlWizardUtils";
+import { useUserContext } from "../../contextProviders/userContextProvider";
 
 interface PrlState {
   wizardSteps: string[];
@@ -53,15 +54,14 @@ const PrlWizard = () => {
   });
   const [currentView, setCurrentView] = useState(POPUP_VIEW.START);
   const [isSubmitInProgress, setIsSubmitInProgress] = useState(false);
-  const [account, setAccount] = useState({} as PrimeAccount);
+  const user = useUserContext() || {};
+  const account = user.account;
 
   useEffect(() => {
-    const init = async () => {
-      const account = await getALMAccount();
-      setAccount(account);
+    const init = () => {
       setCurrentView(POPUP_VIEW.LOADING);
       if (account.prlCriteria?.enabled) {
-        getData(account);
+        getData();
         return;
       }
       setCurrentView(POPUP_VIEW.ERROR);
@@ -75,7 +75,7 @@ const PrlWizard = () => {
     };
   }, []);
 
-  const getData = async (account: PrimeAccount) => {
+  const getData = async () => {
     try {
       await getUserRecommendationPreferences();
       const wizard_steps = [];

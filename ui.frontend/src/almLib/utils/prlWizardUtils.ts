@@ -1,5 +1,5 @@
-import { PrimeAccount, PrimeRecommendations, PrimeUserRecommendationCriteria } from "../../models";
-import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_ROLES } from "../../utils/constants";
+import { PrimeAccount, PrimeRecommendations, PrimeUserRecommendationCriteria } from "../models";
+import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_ROLES } from "./constants";
 
 export enum WIZARD_STEP {
   PRODUCTS = "PRODUCTS",

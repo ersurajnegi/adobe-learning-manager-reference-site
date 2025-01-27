@@ -24,8 +24,7 @@ import {
   isNextButtonEnable,
   POPUP_VIEW,
   WIZARD_STEP,
-} from "./PrlWizard.utils";
-import { useUserContext } from "../../contextProviders/userContextProvider";
+} from "../../utils/prlWizardUtils";
 
 interface PrlState {
   wizardSteps: string[];
@@ -55,7 +54,6 @@ const PrlWizard = () => {
   const [currentView, setCurrentView] = useState(POPUP_VIEW.START);
   const [isSubmitInProgress, setIsSubmitInProgress] = useState(false);
   const [account, setAccount] = useState({} as PrimeAccount);
-  const user = useUserContext() || {};
 
   useEffect(() => {
     const init = async () => {
@@ -63,7 +61,7 @@ const PrlWizard = () => {
       setAccount(account);
       setCurrentView(POPUP_VIEW.LOADING);
       if (account.prlCriteria?.enabled) {
-        getData(user?.userId, account);
+        getData(account);
         return;
       }
       setCurrentView(POPUP_VIEW.ERROR);
@@ -77,7 +75,7 @@ const PrlWizard = () => {
     };
   }, []);
 
-  const getData = async (userId: string, account: PrimeAccount) => {
+  const getData = async (account: PrimeAccount) => {
     try {
       await getUserRecommendationPreferences();
       const wizard_steps = [];

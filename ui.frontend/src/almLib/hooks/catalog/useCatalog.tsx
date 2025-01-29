@@ -33,7 +33,9 @@ import { QueryParams } from "../../utils/restAdapter";
 import { getTraining } from "../../utils/lo-utils";
 import { GetTranslation } from "../../utils/translationService";
 import { debounce } from "../../utils/catalog";
-import { UPDATE_LO_ERROR } from "../../utils/constants";
+import { JOB_AID_ID, UPDATE_LO_ERROR } from "../../utils/constants";
+import { PrimeDispatchEvent } from "../../utils/widgets/base/EventHandlingBase";
+import { PrimeEvent } from "../../utils/widgets/common";
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -69,6 +71,7 @@ export const useCatalog = () => {
   //     dispatch(updateSnippetOnLoad(updatedSnippetType));
   //   }
   // }, [dispatch]);
+  const params = getQueryParamsFromUrl();
 
   const updateSnippet = (checked: boolean, data: any) => {
     let payload = "";
@@ -104,6 +107,10 @@ export const useCatalog = () => {
         dispatch(loadTrainings([] as PrimeLearningObject[]));
         setState({ isLoading: false, errorCode: error.status });
         setMetaData({});
+      } finally {
+        if (params && params[JOB_AID_ID]) {
+          PrimeDispatchEvent(document, PrimeEvent.ALM_TRAININGS_LOADED, false);
+        }
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }),

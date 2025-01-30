@@ -9,21 +9,22 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction, Reducer } from "redux";
-import { PrimeUser } from "../../models";
-import { LOAD_USER, LOAD_ACCOUNT_AND_USER } from "../actions";
+import {AnyAction, Reducer} from 'redux';
+import {PrimeUser} from '../../models';
+import {LOAD_USER, LOAD_ACCOUNT_AND_USER} from '../actions';
+import {AppEvents} from '../actions/appBridge';
 
-const user: Reducer<PrimeUser, AnyAction> = (state: PrimeUser | undefined, action: any) => {
+const user: Reducer<PrimeUser, AnyAction> = (state: PrimeUser | undefined, action: AnyAction) => {
   switch (action.type) {
-    case LOAD_USER: {
+    case LOAD_USER:
       return action?.payload;
-    }
-    case LOAD_ACCOUNT_AND_USER: {
+    case LOAD_ACCOUNT_AND_USER:
       return action?.payload.userData;
-    }
+    case AppEvents.COMMON_DATA_LOADED_FOR_OFFLINE:
+      return action?.user;
     default:
       return state || {};
   }
 };
 
-export { user };
+export {user};

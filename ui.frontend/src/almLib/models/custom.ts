@@ -232,6 +232,18 @@ export interface LabelValueDetails {
   loIds: string[];
 }
 
+export interface DownloadProgress {
+  loId: string;
+  downloadProgressValue?: number;
+  downloadStatus?: string;
+}
+
+export interface ContentToBeUpdated {
+  loId: string;
+  loName: string;
+  update: boolean;
+}
+
 // export interface CatalogLearningObject {
 //   id: string;
 //   authorNames: string[];

@@ -56,6 +56,8 @@ export * from "./Instance/PrimeInstancePage";
 export * from "./Masthead";
 export * from "./NavigationBar";
 export * from "./Notifications/PrimeNotificationContainer";
+export * from "./Offline/DownloadPage";
+export * from "./Offline/OfflinePage";
 export * from "./Portal";
 export * from "./PrlPreferenceSection";
 export * from "./TrainingOverview/PrimeTrainingPage";

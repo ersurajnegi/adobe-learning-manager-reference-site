@@ -9,8 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { getALMConfig, getALMObject, redirectToLoginAndAbort } from "./global";
+import {getALMConfig, getALMObject, getQueryParamsFromUrl, redirectToLoginAndAbort} from './global';
 export type QueryParams = Record<string, string | number | boolean | Array<any>>;
+import store from '../../store/APIStore';
+import {AppMode, NetworkStatus} from './appBridge/appConstants';
 
 export interface IRestAdapterGetOptions {
   url: string;
@@ -22,7 +24,7 @@ export interface IRestAdapterGetOptions {
 }
 
 export interface IRestAdapterAjaxOptions extends IRestAdapterGetOptions {
-  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: string;
 }
 
@@ -35,34 +37,34 @@ function getUrl(urlStr: string, params?: QueryParams) {
 }
 
 export class RestAdapter {
-  static currentRequest: { [key: string]: XMLHttpRequest | undefined } = {};
+  static currentRequest: {[key: string]: XMLHttpRequest | undefined} = {};
   public static get(options: IRestAdapterGetOptions): Promise<unknown> {
-    (options as IRestAdapterAjaxOptions).method = "GET";
+    (options as IRestAdapterAjaxOptions).method = 'GET';
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
   public static post(options: IRestAdapterAjaxOptions): Promise<unknown> {
-    (options as IRestAdapterAjaxOptions).method = "POST";
+    (options as IRestAdapterAjaxOptions).method = 'POST';
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
   public static patch(options: IRestAdapterAjaxOptions): Promise<unknown> {
-    (options as IRestAdapterAjaxOptions).method = "PATCH";
+    (options as IRestAdapterAjaxOptions).method = 'PATCH';
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
   public static put(options: IRestAdapterAjaxOptions): Promise<unknown> {
-    (options as IRestAdapterAjaxOptions).method = "PUT";
+    (options as IRestAdapterAjaxOptions).method = 'PUT';
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
   public static delete(options: IRestAdapterAjaxOptions): Promise<unknown> {
-    (options as IRestAdapterAjaxOptions).method = "DELETE";
+    (options as IRestAdapterAjaxOptions).method = 'DELETE';
     return this.ajax(options as IRestAdapterAjaxOptions);
   }
 
   public static resetPreviousRequest(options: IRestAdapterAjaxOptions): void {
-    const { cancelToken } = options;
+    const {cancelToken} = options;
     if (cancelToken) {
       this.currentRequest[cancelToken] = undefined;
     }
@@ -76,17 +78,31 @@ export class RestAdapter {
       context.currentRequest[options.cancelToken]?.abort();
       context.currentRequest[options.cancelToken] = xhr;
     }
+    if (store.getState().appBridge.appMode === AppMode.INSIDEAPP) {
+      const isOnline = store.getState().appBridge.isOnline;
+      const {networkStatus} = getQueryParamsFromUrl();
+      const isOnlineFromQueryParams = !networkStatus || networkStatus === NetworkStatus.ONLINE;
+      if (!isOnline && isOnlineFromQueryParams) {
+        // TODO: Remove any loaders
+
+        return new Promise(() => {
+          console.log('API Intercepted to Load Offline Page');
+          console.log('No Network... Redirecting to Offline Page');
+          getALMObject().navigateToOfflinePage?.();
+        });
+      }
+    }
     return new Promise(function (resolve, reject) {
       if (getALMObject().isPrimeUserLoggedIn()) {
         if (getALMConfig().csrfToken) {
           const location = new URL(options.url);
           const urlSearchParams = new URLSearchParams(location.search);
-          urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
-          options.url = options.url.split("?")[0] + `?${urlSearchParams.toString()}`;
+          urlSearchParams.set('csrf_token', 'fbf709a7140c4a5b92c2bb093892aac4');
+          options.url = options.url.split('?')[0] + `?${urlSearchParams.toString()}`;
           xhr.open(options.method, getUrl(options.url, options.params));
         } else if (getALMObject().getAccessToken()) {
           xhr.open(options.method, getUrl(options.url, options.params));
-          xhr.setRequestHeader("Authorization", `oauth ${getALMObject().getAccessToken()}`);
+          xhr.setRequestHeader('Authorization', `oauth ${getALMObject().getAccessToken()}`);
         }
       }
       xhr.withCredentials = options.withCredentials === undefined ? true : options.withCredentials;

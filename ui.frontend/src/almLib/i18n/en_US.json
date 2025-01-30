@@ -1003,7 +1003,8 @@
   "alm.text.scorm12": "Scorm12",
   "alm.text.tincan":"TINCAN",
   "alm.text.audio": "Audio",
-  "alm.sharebutton.tooltip" : "Click to select the sharing option"
+  "alm.sharebutton.tooltip" : "Click to select the sharing option",
+  "alm.jobAidLaunch.error": "||JOB_AID|| is unattached. Click “+” to attach and then access the ||JOB_AID||."
 }
 
 

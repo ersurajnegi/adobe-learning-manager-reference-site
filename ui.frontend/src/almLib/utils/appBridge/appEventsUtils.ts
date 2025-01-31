@@ -14,6 +14,8 @@ import {fetchLoWithSubLos, getDownloadLinks, sendUpdateContentEvent} from './dow
 import {ContentToBeUpdated, DownloadProgress, PrimeLearningObject, PrimeUser} from '../../models';
 import {getPreferredLocalizedMetadata} from '../translationService';
 import {ENGLISH_LOCALE} from '../constants';
+import { Dispatch, SetStateAction } from "react";
+import { JsonApiParse } from "../jsonAPIAdapter";
 
 export interface OfflineResource {
   id: string;
@@ -67,14 +69,14 @@ export function sendEventsToApp(action: string, params: NativeAppEventBody): voi
   console.log(`Sending event : [${action}] with params : ${JSON.stringify(params)}`);
   const windowObject = getWindowObject();
   windowObject.flutter_inappwebview &&
-    typeof windowObject.flutter_inappwebview.callHandler === 'function' &&
+    typeof windowObject.flutter_inappwebview.callHandler === "function" &&
     windowObject.flutter_inappwebview.callHandler(FLUTTER_BRIDGE, {
       action,
       params,
     });
 }
 
-export async function appEventHandler(event: any) {
+export async function appEventHandler(event: any, setUser: Dispatch<SetStateAction<PrimeUser>>) {
   console.log(`Received event from [APP] : ${JSON.stringify(event.detail)}`);
 
   if (!event || !event.detail) {
@@ -107,73 +109,16 @@ export async function appEventHandler(event: any) {
       // console.log(detail);
       break;
     case NativeAppEvents.OFFLINE_INITIALIZE:
-      // console.log(detail);
-      // (window as any).ALM.ALMConfig.locale = getUserLocale() || account.locale;
-
-      const res = Object.assign({}, JSON.parse(JSON.stringify(detail.accountAPIResponse)));
-      if (res.included && res.included.length) {
-        for (const inc of res.included) {
-          if (inc.type === 'account') {
-            if (typeof inc.attributes.themeData === 'string') {
-              inc.attributes.themeData = JSON.parse(inc.attributes.themeData);
-            }
-            res.data.account = inc;
-          }
-          if (inc.type === 'user') {
-            res.data.manager = inc;
-          }
-        }
+      const res = JsonApiParse(detail.accountAPIResponse);
+      if (res && res.user) {
+        setUser(res.user);
       }
-      const locale = getALMConfig().locale || ENGLISH_LOCALE;
-      const resLocale =
-        res.data.attributes.uiLocale ||
-        res.data.account.attributes.locale ||
-        locale ||
-        ENGLISH_LOCALE;
-      const userdata = res.data;
-      const accountdata = userdata.account;
-      const currentUser: PrimeUser = {
-        id: userdata.id,
-        name: userdata.attributes.name,
-        avatarUrl: userdata.attributes.avatarUrl,
-        bio: userdata.attributes.bio || '',
-        uiLocale: userdata.attributes.uiLocale || '',
-        contentLocale: userdata.attributes.contentLocale || '',
-        timeZoneCode: userdata.attributes.timeZoneCode || '',
-        email: userdata.attributes.email,
-        enrollOnClick: userdata.attributes.enrollOnClick || false,
-        roles: userdata.attributes.roles || [],
-        _transient: undefined,
-        binUserId: '',
-        fields: {},
-        gamificationEnabled: false,
-        lastLoginDate: '',
-        metadata: {},
-        pointsEarned: 0,
-        pointsRedeemed: 0,
-        profile: '',
-        state: '',
-        type: '',
-        userType: '',
-        userUniqueId: '',
-        account: accountdata,
-        manager: {} as PrimeUser,
-        points: 0,
-        rank: 0,
-      };
-      store.dispatch({
-        type: AppEvents.COMMON_DATA_LOADED_FOR_OFFLINE,
-        account: accountdata,
-        user: currentUser,
-        resLocale,
-      });
       break;
     case NativeAppEvents.DOWNLOADED_LO_ITEMS:
       const catalogAPIResponse = detail.catalogAPIResponse;
-      store.dispatch({type: AppEvents.LOAD_OFFLINE_CATALOGS, data: catalogAPIResponse});
+      store.dispatch({ type: AppEvents.LOAD_OFFLINE_CATALOGS, data: catalogAPIResponse });
       break;
     case NativeAppEvents.ONLINE_TO_OFFLINE:
-      // TODO: Load Offline Page
       const networkStatus = detail.networkStatus;
       const isOnline = !networkStatus || networkStatus === NetworkStatus.ONLINE ? true : false;
       store.dispatch(changeNetworkStatus(isOnline));
@@ -229,12 +174,12 @@ export function isLoadedInsideApp(appMode: string): boolean {
   return appMode === AppMode.INSIDEAPP;
 }
 
-export function mobileAppInit() {
-  console.log('mobileAppInit');
+export function mobileAppInit(setUser: Dispatch<SetStateAction<PrimeUser>>) {
+  console.log("mobileAppInit");
   const windowObject = getWindowObject();
-  windowObject.addEventListener(APPEVENT, appEventHandler);
+  windowObject.addEventListener(APPEVENT, (event: any) => appEventHandler(event, setUser));
 
-  const {networkStatus, loadDownloadsPage} = getQueryParamsFromUrl();
+  const { networkStatus, loadDownloadsPage } = getQueryParamsFromUrl();
 
   const isOnline = !networkStatus || networkStatus === NetworkStatus.ONLINE;
 

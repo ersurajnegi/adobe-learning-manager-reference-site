@@ -97,7 +97,7 @@ export class RestAdapter {
         if (getALMConfig().csrfToken) {
           const location = new URL(options.url);
           const urlSearchParams = new URLSearchParams(location.search);
-          urlSearchParams.set('csrf_token', 'fbf709a7140c4a5b92c2bb093892aac4');
+          urlSearchParams.set("csrf_token", getALMObject().getCsrfToken());
           options.url = options.url.split('?')[0] + `?${urlSearchParams.toString()}`;
           xhr.open(options.method, getUrl(options.url, options.params));
         } else if (getALMObject().getAccessToken()) {

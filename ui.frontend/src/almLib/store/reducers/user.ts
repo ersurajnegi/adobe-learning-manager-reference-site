@@ -20,8 +20,6 @@ const user: Reducer<PrimeUser, AnyAction> = (state: PrimeUser | undefined, actio
       return action?.payload;
     case LOAD_ACCOUNT_AND_USER:
       return action?.payload.userData;
-    case AppEvents.COMMON_DATA_LOADED_FOR_OFFLINE:
-      return action?.user;
     default:
       return state || {};
   }

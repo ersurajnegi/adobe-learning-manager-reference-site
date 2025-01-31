@@ -195,7 +195,7 @@ export async function getParamsForCatalogApi(
   }
 
   if (sort === SORT_A_TO_Z_PARAM || sort === SORT_Z_TO_A_PARAM) {
-    params["sortLanguages"] = getLocalesForCatalogApi(user);
+    params["sortLanguage"] = getLocalesForCatalogApi(user);
   }
   params["filter.ignoreEnhancedLP"] = false;
   return params;

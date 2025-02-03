@@ -88,7 +88,7 @@ const PrimeTrainingRelatedLO: React.FC<{
                   </span>
                 </div>
               )}
-              <button className={styles.bookMark} onClick={toggle} data-automationid="bookmark">
+              <button className={styles.bookMark} onClick={toggle} data-automationid="bookmark" title="bookmark">
                 {getBookMarkIcon}
               </button>
             </div>

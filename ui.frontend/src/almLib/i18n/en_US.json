@@ -978,7 +978,7 @@
   "alm.catalog.skillName.search.placeholder": "Search in |||SKILL|||",
   "alm.catalog.tagName.search.placeholder": "Search in Tags",
   "alm.lp.leaderboard.avatar": "Avatar of {{learnerName}}",
-  "alm.text.comments":"Provide comments for this ||COURSE||",
+  "alm.text.comments": "Provide comments for this ||COURSE||",
   "alm.please.try.again": "Failed. Please try again.",
   "alm.text.noDiscussion": "There are no discussions yet",
   "alm.text.dicussion.sortBy": "Sort by: ",
@@ -1029,5 +1029,3 @@
   "app.goToDownloads": "Go to Downloads",
   "app.retry": "Retry"
 }
-
-

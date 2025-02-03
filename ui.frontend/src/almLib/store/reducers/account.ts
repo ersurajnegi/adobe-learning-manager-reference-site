@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {AnyAction, Reducer} from 'redux';
-import {PrimeAccount} from '../../models';
-import {LOAD_ACCOUNT_AND_USER} from '../actions';
-import {AppEvents} from '../actions/appBridge';
+import { AnyAction, Reducer } from "redux";
+import { PrimeAccount } from "../../models";
+import { LOAD_ACCOUNT_AND_USER } from "../actions";
+import { AppEvents } from "../actions/appBridge";
 
 const account: Reducer<PrimeAccount, AnyAction> = (
   state: PrimeAccount | undefined,
@@ -24,8 +24,8 @@ const account: Reducer<PrimeAccount, AnyAction> = (
     case AppEvents.COMMON_DATA_LOADED:
     case AppEvents.INITIALIZE:
     default:
-      return state ? state : {name: '', icon: ''};
+      return state ? state : { name: "", icon: "" };
   }
 };
 
-export {account};
+export { account };

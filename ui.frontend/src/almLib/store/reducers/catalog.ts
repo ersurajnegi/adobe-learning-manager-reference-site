@@ -152,14 +152,6 @@ const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
   switch (action.type) {
     case AppEvents.LOAD_OFFLINE_CATALOGS:
       return action.data.reduce((result: PrimeLearningObject[], item: any) => {
-        // const ans = item.loOverviewAPIResponse.data;
-        // if (item.loOverviewAPIResponse.included && item.loOverviewAPIResponse.included.length) {
-        //   // TODO
-        //   // consolidateLearningObjectsResponse([ans], item.loOverviewAPIResponse.included);
-        //   const included = JsonApiParse(item.loOverviewAPIResponse.included);
-        // }
-        // const ansParsed = JsonApiParse(ans);
-        // const resultParsed = JsonApiParse(item);
         const lo = JsonApiParse(item.loOverviewAPIResponse).learningObject;
         result.push(lo as PrimeLearningObject); // Add the PrimeLearningObject to the array
         return result;
@@ -176,73 +168,6 @@ const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
       return state || null;
   }
 };
-
-// function convertApiResponseToPrimeLearningObject(response) {
-//   return {
-//     id: response.id,
-//     _transient: null,
-//     authorNames: response.attributes.authorNames,
-//     bannerUrl: response.attributes.bannerUrl,
-//     dateCreated: response.attributes.dateCreated,
-//     datePublished: response.attributes.datePublished,
-//     dateUpdated: response.attributes.dateUpdated,
-//     duration: response.attributes.duration,
-//     effectiveModifiedDate: response.attributes.effectiveModifiedDate,
-//     effectivenessIndex: 0,
-//     effectivenessData: "",
-//     enrollmentType: response.attributes.enrollmentType,
-//     externalSkillNames: response.relationships.skills.data.map(skill => skill.id),
-//     completionDateSameAsApprovalDate: false,
-//     hasOptionalLoResources: response.attributes.hasOptionalLoResources,
-//     imageUrl: response.attributes.imageUrl,
-//     instanceSwitchEnabled: response.attributes.instanceSwitchEnabled,
-//     isEnhancedLP: false,
-//     isExternal: response.attributes.isExternal,
-//     isMqaEnabled: response.attributes.isMqaEnabled,
-//     isPrerequisiteEnforced: response.attributes.isPrerequisiteEnforced,
-//     isSubLoOrderEnforced: response.attributes.isSubLoOrderEnforced,
-//     loFormat: response.attributes.loFormat,
-//     loType: response.attributes.loType,
-//     moduleResetEnabled: response.attributes.moduleResetEnabled,
-//     multienrollmentEnabled: response.attributes.multienrollmentEnabled,
-//     rootCertificationId: "",
-//     state: response.attributes.state,
-//     tags: [],
-//     type: response.type,
-//     unenrollmentAllowed: response.attributes.unenrollmentAllowed,
-//     authorDetails: response.attributes.authorDetails,
-//     whoShouldTake: [],
-//     uniqueId: response.id,
-//     catalogLabels: [],
-//     localizedMetadata: response.attributes.localizedMetadata,
-//     prequisiteConstraints: [],
-//     rating: {
-//       averageRating: response.attributes.rating.averageRating,
-//       ratingsCount: response.attributes.rating.ratingsCount,
-//     },
-//     sections: [],
-//     authors: response.relationships.authors.data.map(author => ({ id: author.id })),
-//     enrollment: response.relationships.enrollment.data,
-//     instances: response.relationships.instances.data.map(instance => ({ id: instance.id })),
-//     prerequisiteLOs: [],
-//     skills: response.relationships.skills.data.map(skill => ({ id: skill.id })),
-//     subLOs: [],
-//     supplementaryLOs: [],
-//     supplementaryResources: [],
-//     skillNames: [],
-//     hasPreview: response.attributes.hasPreview,
-//     price: 0,
-//     loResourceCompletionCount: response.attributes.loResourceCompletionCount,
-//     isBookmarked: response.attributes.isBookmarked,
-//     showAggregatedResources: false,
-//     extensionOverrides: [],
-//     products: [],
-//     roles: [],
-//     snippets: [],
-//     gracePeriod: 0,
-//     modulesMandatory: false,
-//   };
-// }
 
 const sort: Reducer<
   "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate",

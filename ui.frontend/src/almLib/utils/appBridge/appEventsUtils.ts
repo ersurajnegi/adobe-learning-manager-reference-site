@@ -5,15 +5,15 @@ import {
   NativeAppEvents,
   NATIVEAPPEVENTS,
   NetworkStatus,
-} from './appConstants';
-import {getALMConfig, getALMObject, getQueryParamsFromUrl, getWindowObject} from '../global';
-import store from '../../../store/APIStore';
-import {AppMode, APPEVENT} from './appConstants';
-import {AppEvents, changeNetworkStatus, setAppMode} from '../../store/actions/appBridge';
-import {fetchLoWithSubLos, getDownloadLinks, sendUpdateContentEvent} from './downloadUtils';
-import {ContentToBeUpdated, DownloadProgress, PrimeLearningObject, PrimeUser} from '../../models';
-import {getPreferredLocalizedMetadata} from '../translationService';
-import {ENGLISH_LOCALE} from '../constants';
+} from "./appConstants";
+import { getALMConfig, getALMObject, getQueryParamsFromUrl, getWindowObject } from "../global";
+import store from "../../../store/APIStore";
+import { AppMode, APPEVENT } from "./appConstants";
+import { AppEvents, changeNetworkStatus, setAppMode } from "../../store/actions/appBridge";
+import { fetchLoWithSubLos, getDownloadLinks, sendUpdateContentEvent } from "./downloadUtils";
+import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject, PrimeUser } from "../../models";
+import { getPreferredLocalizedMetadata } from "../translationService";
+import { ENGLISH_LOCALE } from "../constants";
 import { Dispatch, SetStateAction } from "react";
 import { JsonApiParse } from "../jsonAPIAdapter";
 
@@ -236,7 +236,7 @@ const updateDownloadProgress = (loId: string, data: number) => {
   const downloadProgressArr = [...state.appBridge.downloadProgress];
   const downloadedLO = downloadProgressArr?.find(item => item.loId === loId);
   if (!downloadedLO) {
-    downloadProgressArr.push({loId: loId, downloadProgressValue: data});
+    downloadProgressArr.push({ loId: loId, downloadProgressValue: data });
   } else {
     // In case of download failed reset the download progress value (Very Important)
     // Download Progress and Download Status comes independently
@@ -257,7 +257,7 @@ const updateDownloadStatus = async (loId: string, data: DownloadStatus) => {
   const downloadProgressArr = [...state.appBridge.downloadProgress];
   const downloadedLO = downloadProgressArr?.find(item => item.loId === loId);
   if (!downloadedLO) {
-    downloadProgressArr.push({loId: loId, downloadStatus: data});
+    downloadProgressArr.push({ loId: loId, downloadStatus: data });
   } else {
     downloadedLO.downloadStatus = data;
   }
@@ -302,7 +302,7 @@ const updateDownloadedLos = async (data: string[]) => {
   const state = store.getState();
   const downloadedLOs: string[] = data;
   let downloadProgress: DownloadProgress[] = downloadedLOs.map((item: any) => {
-    return {loId: item, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100};
+    return { loId: item, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 };
   });
   downloadProgress = [...downloadProgress, ...state.appBridge.downloadProgress];
   store.dispatch({
@@ -319,13 +319,13 @@ const updateDownloadedLos = async (data: string[]) => {
         // TODO:
         const instanceIdx = getEnrolledInstanceId(lo) || 0;
         const instanceId = lo?.instances && lo.instances[instanceIdx]?.id;
-        const offlineLinks = await getDownloadLinks(lo, instanceId || '');
+        const offlineLinks = await getDownloadLinks(lo, instanceId || "");
         sendUpdateContentEvent(offlineLinks);
       }
     });
 
     // Code for finding date updated diff to show content update dialog
-    const onlineItems: {[key: string]: PrimeLearningObject} = {};
+    const onlineItems: { [key: string]: PrimeLearningObject } = {};
     for (const loId of downloadedLOs) {
       const lo = await fetchLoWithSubLos(loId);
       onlineItems[loId] = lo;
@@ -345,7 +345,7 @@ const updateDownloadedLos = async (data: string[]) => {
           offlineItem.localizedMetadata,
           getALMConfig().locale
         ).name;
-        contentToBeUpdated.push({loId: loId, loName: loName, update: true});
+        contentToBeUpdated.push({ loId: loId, loName: loName, update: true });
       }
     }
     if (contentToBeUpdated.length) {

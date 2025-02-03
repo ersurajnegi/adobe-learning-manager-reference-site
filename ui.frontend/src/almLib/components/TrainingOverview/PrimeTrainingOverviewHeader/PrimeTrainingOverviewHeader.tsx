@@ -66,8 +66,12 @@ import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTraining
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 import store from "../../../../store/APIStore";
-import { getDownloadLinks, sendDownloadContentEvent } from "../../../utils/appBridge/downloadUtils";
-import { DownloadStatus } from "../../../utils/appBridge/appConstants";
+import {
+  getDownloadLinks,
+  sendDownloadContentEvent,
+  showDownloadButton,
+} from "../../../utils/appBridge/downloadUtils";
+import { AppMode, DownloadStatus } from "../../../utils/appBridge/appConstants";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -459,26 +463,24 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const isLoadedInsideMobileApp = (mode: string) => {
+    return AppMode.INSIDEAPP === mode;
+  };
+
   const downloadIconDisplay = () => {
     const state = store.getState();
     const lo = training;
     if (
-      // TODO
-      // !state.account.enableOffline ||
-      // !isLoadedInsideApp(state.appMode) ||
+      account.enableOffline ||
+      !isLoadedInsideMobileApp(state.appBridge.appMode) ||
       enrollment === null ||
       (enrollment && !["ENROLLED", "COMPLETED", "STARTED"].includes(enrollment.state))
     ) {
       return "";
     }
-    // TODO
-    // const lo = state.learningObject.lo!;
-    // if (
-    //   !showDownloadButton(lo, state.learningObject.instanceIdx!, state) ||
-    //   lo.attributes.isFromVendor
-    // ) {
-    //   return html``;
-    // }
+    if (!showDownloadButton(account, lo, trainingInstance)) {
+      return "";
+    }
     const downloadProgress = state.appBridge.downloadProgress?.find(item => item.loId === lo.id);
     let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
     const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : "";

@@ -10,6 +10,7 @@ import {
   CERTIFICATION,
   CONTENT,
   COURSE,
+  EXPIRED,
   GET_ABSTRACT_COM,
   HMM,
   LINKED_IN_LEARNING,
@@ -17,7 +18,12 @@ import {
   RETIRED,
 } from "../constants";
 // import { ElementAccessibility } from "../store/state";
-import { PrimeLearningObject, PrimeResource } from "../../models";
+import {
+  PrimeAccount,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeResource,
+} from "../../models";
 import store from "../../../store/APIStore";
 import { getALMConfig, getALMObject } from "../global";
 import { isLoadedInsideApp } from "./appEventsUtils";
@@ -26,6 +32,7 @@ import { OfflineLink, OfflineResource, sendEventsToApp } from "./appEventsUtils"
 import { GetTranslation } from "../translationService";
 import { QueryParams, RestAdapter } from "../restAdapter";
 import { JsonApiParse } from "../jsonAPIAdapter";
+import { checkIfEnrollmentDeadlineNotPassed } from "../instance";
 // import {
 //   fetchSubLoChildrenForDownload,
 //   forceDownload,
@@ -957,29 +964,34 @@ const checkIfThirdPartyCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some(authorName => externalAuthors.has(authorName.toLowerCase()));
 };
 
-export function showDownloadButton(lo: PrimeLearningObject, loInstanceIndex = 0): boolean {
-  // TODO
-  // const loAttributes = lo?.attributes || {};
+export function showDownloadButton(
+  account: PrimeAccount,
+  lo: PrimeLearningObject,
+  loInstance?: PrimeLearningObjectInstance
+): boolean {
+  if (!loInstance) {
+    loInstance = lo.instances[0];
+  }
   if (
     lo.prerequisiteLOs?.length ||
-    // (state.account.attributes.enableECommerce && lo?.attributes.price) ||
+    (account.enableECommerce && lo?.price) ||
     lo.state === RETIRED ||
+    lo.state === EXPIRED ||
     lo.isMqaEnabled ||
-    // loAttributes.state === "Expired" ||
-    checkIfThirdPartyCourse(lo)
-    // LOHelper.enrollmentDeadlinePassedLOI(lo.instances![loInstanceIndex!])
+    checkIfThirdPartyCourse(lo) ||
+    !checkIfEnrollmentDeadlineNotPassed(loInstance)
   ) {
     return false;
   }
 
   // Check if any loResources don't have resources (No Content Modules)
-  if (lo.instances![loInstanceIndex!].loResources?.some(loResources => !loResources.resources)) {
+  if (loInstance.loResources?.some(loResources => !loResources.resources)) {
     return false;
   }
 
   // Check if any loResources have quiz type resources
   if (
-    lo.instances![loInstanceIndex!].loResources?.some(loResource =>
+    loInstance.loResources?.some(loResource =>
       loResource.resources?.some(resource => resource.contentType === ContentType.QUIZ)
     )
   ) {
@@ -988,7 +1000,7 @@ export function showDownloadButton(lo: PrimeLearningObject, loInstanceIndex = 0)
 
   // Check if any loResources have lti type resources
   if (
-    lo.instances![loInstanceIndex!].loResources?.some(loResource =>
+    loInstance.loResources?.some(loResource =>
       loResource.resources?.some(resource => resource.contentType === ContentType.LTI)
     )
   ) {
@@ -996,7 +1008,7 @@ export function showDownloadButton(lo: PrimeLearningObject, loInstanceIndex = 0)
   }
 
   if (lo.loType === COURSE || lo.loType === CERTIFICATION) {
-    if (lo.isEnhancedLP || lo.instances![loInstanceIndex!].isFlexible || lo.isExternal) {
+    if (lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal) {
       return false;
     }
     if (lo.subLOs?.length) {
@@ -1006,14 +1018,14 @@ export function showDownloadButton(lo: PrimeLearningObject, loInstanceIndex = 0)
           return false;
         }
         if (
-          subLo.instances![loInstanceIndex!].loResources?.some(loResource =>
+          subLo.instances![0].loResources?.some(loResource =>
             loResource.resources?.some(resource => resource.contentType === ContentType.LTI)
           )
         ) {
           return false;
         }
         if (
-          subLo.instances![loInstanceIndex!].loResources?.some(loResource =>
+          subLo.instances![0].loResources?.some(loResource =>
             loResource.resources?.some(resource => resource.contentType === ContentType.QUIZ)
           )
         ) {
@@ -1023,8 +1035,7 @@ export function showDownloadButton(lo: PrimeLearningObject, loInstanceIndex = 0)
     }
   } else if (lo.loType === COURSE) {
     const contentModules =
-      lo.instances![loInstanceIndex].loResources?.filter(res => res.loResourceType === CONTENT) ||
-      [];
+      loInstance.loResources?.filter(res => res.loResourceType === CONTENT) || [];
     if (contentModules?.length === 0) {
       return false;
     }

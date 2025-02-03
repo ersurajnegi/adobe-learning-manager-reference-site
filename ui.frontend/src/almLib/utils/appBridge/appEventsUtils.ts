@@ -183,17 +183,19 @@ export function mobileAppInit(setUser: Dispatch<SetStateAction<PrimeUser>>) {
 
   const isOnline = !networkStatus || networkStatus === NetworkStatus.ONLINE;
 
+  sendEventsToApp(NATIVEAPPEVENTS.IMMERSIVE_PARTIALLY_LOADED, {
+    networkStatus,
+  });
+
   store.dispatch(changeNetworkStatus(isOnline));
   store.dispatch(setAppMode(AppMode.INSIDEAPP));
 
   if (!isOnline && loadDownloadsPage === BooleanAsStrings.TRUE) {
-    return store.dispatch({
-      type: AppEvents.LOAD_DOWNLOADS,
-    });
+    getALMObject().navigateToDownloadsPage?.();
+    return;
   } else if (!isOnline) {
-    return store.dispatch({
-      type: AppEvents.LOAD_OFFLINE_PAGE,
-    });
+    getALMObject().navigateToOfflinePage?.();
+    return;
   }
 
   sendOfflineFetchEvents(networkStatus);

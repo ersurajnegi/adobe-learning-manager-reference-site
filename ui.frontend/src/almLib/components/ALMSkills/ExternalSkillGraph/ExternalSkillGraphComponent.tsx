@@ -31,7 +31,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const MAX_SEARCH_OPTIONS_TO_SHOW = 5;
   const textLimit = 20;
   const getWidth = () => {
-    return currentDocument.documentElement.clientWidth - 20;
+    return currentDocument.documentElement.clientWidth;
   };
   const width = getWidth();
   const height = 450;
@@ -725,8 +725,8 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     closeButton.id = "remove-" + node.id;
     closeButton.setAttribute("automationid", `remove-${node.name}`);
     closeButton.innerHTML = "&times";
-    skillBox.appendChild(closeButton);
     skillBox.appendChild(currentDocument.createTextNode(truncatedName));
+    skillBox.appendChild(closeButton);
     element?.appendChild(skillBox);
   }
 

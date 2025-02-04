@@ -28,7 +28,7 @@ export const getExternalSkillFrameCss = (element: any) => {
     ${getCssFromParentFrame(":root {")}
     ${getCssFromParentFrame("@font-face", true)}
     ${(getCssFromParentFrame("@import"), true)}
-    
+
     canvas {
       display: block;
       margin-left: 5px;
@@ -40,8 +40,7 @@ export const getExternalSkillFrameCss = (element: any) => {
       padding-left: 20px;
       padding-top: 20px;
       border: solid 2px var(--prime-color-black);
-      font-size: var(--prime-font-size-16);
-      margin-left: 5px;
+      font-size: var(--prime-font-size-14);
     }
 
     .${element.selectedSkillsHeading} {
@@ -61,11 +60,10 @@ export const getExternalSkillFrameCss = (element: any) => {
     .${element.selectedSkillsArea} {
       display: flex;
       flex-wrap: wrap;
-      min-height: 160px;
       margin-bottom: 20px;
     }
 
-    .${element.selectedSkillsArea}:hover {
+    .${element.selectedSkill}:hover {
       cursor: pointer;
     }
 
@@ -92,43 +90,31 @@ export const getExternalSkillFrameCss = (element: any) => {
     }
 
     .${element.selectedSkill} {
-      width: 200px;
-      height: 35px;
+      height: 18px;
       border-radius: 4px;
-      border: solid 1px var(--prime-color-neutral-2);
-      background-color: var(--prime-color-neutral-3);
-      margin-right: 24px;
-      display: inline-block;
-      margin-bottom: 18px;
-      padding: 20px 10px 10px;
-      text-align: center;
-      position: relative;
-      box-shadow: 0 2px 10px 1px rgba(0, 0, 0, 0.11);
-      font-size: var(--prime-font-size-15);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      border: solid 1px var(--prime-color-body);
+      margin: 0 14px 14px 0;
+      display: flex;
+      flex-direction: row;
+      font-size: var(--prime-font-size-14);
+      background: var(--prime-color-white);
+      padding: 7px 10px;
+      align-items: center;
     }
 
-    .${element.selectedSkilll}:focus-within .${element.closeButton},
-    .${element.selectedSkill}:hover .${element.closeButton} {
-      visibility: visible;
+    .${element.emptyMessage} {
+      padding-bottom: 80px;
     }
 
     .${element.closeButton} {
-      float: right;
-      background-color: var(--prime-color-neutral-1);
-      color: var(--prime-color-white);
-      z-index: 10;
+      background: transparent;
       cursor: auto;
-      visibility: hidden;
-      margin: -20px 0 0 0;
-      height: 18px;
-      width: 17px;
-      display: flex;
-      justify-content: center;
+      border: none;
+      width: 16px;
+      font-size: 24px;
+      padding: 7px;
+      margin-top: 2px;
+      margin-right: 5px;  display: flex;
       align-items: center;
     }
 
@@ -146,10 +132,10 @@ export const getExternalSkillFrameCss = (element: any) => {
 
     .${element.topOptions} {
       margin-top: 3px;
-      margin-bottom: 20px;
-      margin-left: 5px;
+      margin-bottom: 16px;
       font-size: var(--prime-font-size-14);
       text-align: center;
+      height: 32px;
     }
 
     .${element.checkboxRow} {
@@ -178,13 +164,30 @@ export const getExternalSkillFrameCss = (element: any) => {
       margin-right: 140px;
       font-weight: 600;
       font-size: var(--prime-font-size-16);
+      display: flex;
+      align-items: center;
+      height: 32px;
+      justify-content: center;
+    }
+
+    @media(max-width:767px) {
+      .${element.graphHeading} {
+       display: none;
+      }
+      .${element.search}, .${element.skillInput} {
+        width: 100%;
+      }
+      .${element.emptyMessage} {
+        padding-bottom: 20px;
+      }
     }
 
     .${element.skillInput} {
-      padding: 4px;
+      padding: 7px 10px;
       font-size: var(--prime-font-size-14);
       border-radius: 4px;
       border: 1px solid rgb(86, 86, 86);
+      height: 32px;
     }
 
     .${element.typeahead} {

@@ -4,7 +4,7 @@
   height: 58px;
   width: 100%;
   position: relative;
-  z-index: 10;
+  z-index: 0;
   background: var(--prime-color-nc1);
   height: 70px;
 }

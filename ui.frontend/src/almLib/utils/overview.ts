@@ -34,11 +34,19 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
-export const arePrerequisitesEnforcedAndCompleted = (training: PrimeLearningObject) => {
+export const arePrerequisitesEnforcedAndCompleted = (
+  training: PrimeLearningObject,
+  shouldConsiderPassStatus = false
+) => {
   if (
     training.prerequisiteLOs &&
     training.isPrerequisiteEnforced &&
-    training.prerequisiteLOs.some(l => !l.enrollment || l.enrollment.state !== COMPLETED)
+    training.prerequisiteLOs.some(
+      l =>
+        !l.enrollment ||
+        l.enrollment.state !== COMPLETED ||
+        (shouldConsiderPassStatus && !l.enrollment.hasPassed)
+    )
   ) {
     // prerequisite enforced and not completed
     return false;

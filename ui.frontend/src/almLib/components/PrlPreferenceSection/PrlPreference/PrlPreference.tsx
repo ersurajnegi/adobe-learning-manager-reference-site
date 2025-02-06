@@ -15,8 +15,8 @@ import { PrimeUserRecommendationCriteria } from "../../../models";
 import { ADVANCED } from "../../../utils/widgets/common";
 import { PrlChips } from "../PrlChips";
 import { PrlLevelSelector } from "../PrlLevelSelector";
-import { Dialog, DialogTrigger } from "@react-spectrum/dialog";
-import { ActionButton, Content, Divider, Heading } from "@adobe/react-spectrum";
+import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
+import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 
 import styles from "./PrlPreference.module.css";
 
@@ -25,6 +25,8 @@ const PrlPreference = (props: any) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([props.selectedCriteria]);
   const [isLevelsScreen, setIsLevelsScreen] = useState(false);
+  const { isOpen, setIsOpen } = useDialog();
+  const DIALOG_ID = "alm-prl-dialog";
 
   useEffect(() => {
     if (props.selectedCriteria) {
@@ -53,9 +55,16 @@ const PrlPreference = (props: any) => {
   };
 
   const toggleEditMode = () => {
-    setIsEditMode(isEditMode => !isEditMode);
+    const currentMode = isEditMode;
+    setIsEditMode(isEditMode => {
+      if (showMobileView()) {
+        setIsOpen(DIALOG_ID, !isEditMode);
+      }
+      return !isEditMode;
+    });
     setUpdatedSelectedCriteria(props.selectedCriteria);
     if (showMobileView()) {
+      setIsOpen(DIALOG_ID, !currentMode);
       setIsLevelsScreen(false);
     }
   };
@@ -215,17 +224,13 @@ const PrlPreference = (props: any) => {
   const getMobileView = () => {
     return (
       <>
-        <DialogTrigger isOpen={isEditMode} type="tray">
-          <ActionButton UNSAFE_className={styles.dialogActionButton}></ActionButton>
-          <Dialog>
-            <Heading>{getHeading()}</Heading>
-            <Divider />
-            <Content>
-              {isEditMode && getPrlChips()}
-              {isEditMode && getUpdateActionButtons()}
-            </Content>
-          </Dialog>
-        </DialogTrigger>
+        {isOpen(DIALOG_ID) && (
+          <ALMDialog id={DIALOG_ID}>
+            <ALMDialogHeader title={getHeading()} showCloseButton={false} />
+            {isEditMode && getPrlChips()}
+            {isEditMode && getUpdateActionButtons()}
+          </ALMDialog>
+        )}
         {getFormattedCriterias()}
       </>
     );

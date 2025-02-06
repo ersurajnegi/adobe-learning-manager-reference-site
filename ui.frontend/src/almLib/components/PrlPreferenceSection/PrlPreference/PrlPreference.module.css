@@ -73,9 +73,6 @@
   .prlPCriteriaSection, .prlRCriteriaSection {
     height: 85%;
     overflow: scroll;
-  }
-  section:has(.prlPCriteriaSection) {
-    height: fit-content;
-    max-height: 850px;
+    padding: 7px 10px;
   }
 }

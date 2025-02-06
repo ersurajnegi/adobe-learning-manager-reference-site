@@ -125,6 +125,19 @@ export const checkIsTrainingLocked = (
   const { sections, subLOs, enrollment, isSubLoOrderEnforced } = parentLO;
 
   if (!enrollment) {
+    if (isSubLoOrderEnforced) {
+      let subLoIndex = subLOs.findIndex(item => item.id === training.id);
+
+      if (sections?.length > 0) {
+        const loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
+        subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);
+      }
+
+      if (subLoIndex > 0) {
+        // CPRIME-83034 - isCourseNotEnrollable
+        return true;
+      }
+    }
     return false;
   }
   if (!arePrerequisitesEnforcedAndCompleted(parentLO)) {

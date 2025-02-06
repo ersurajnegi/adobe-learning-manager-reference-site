@@ -120,7 +120,7 @@ export const checkIsTrainingLocked = (
     if (isSubLoOrderEnforced) {
       let subLoIndex = subLOs.findIndex(item => item.id === training.id);
 
-      if (sections) {
+      if (sections?.length > 0) {
         const loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
         subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);
       }

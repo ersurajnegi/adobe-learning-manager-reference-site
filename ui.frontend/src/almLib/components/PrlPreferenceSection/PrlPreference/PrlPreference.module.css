@@ -71,8 +71,11 @@
 }
 @media (max-width: 768px) {
   .prlPCriteriaSection, .prlRCriteriaSection {
-    height: 85%;
+    height: 100%;
     overflow: scroll;
+    padding: 7px 10px;
+  }
+  .updateActionsButton {
     padding: 7px 10px;
   }
 }

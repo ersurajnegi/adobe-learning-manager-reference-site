@@ -101,7 +101,7 @@ const PrlPreferenceSection = () => {
     if (isProductCriteriaEnabled) {
       return (
         <PrlPreference
-          heading={GetTranslation("alm.text.preferedProducts", true)}
+          heading={GetTranslation("alm.prl.products.text", true)}
           isLevelsEnabled={prlCriteria.products?.levelsEnabled}
           allCriteria={products}
           isSaving={isSavingObj["products"]}
@@ -117,7 +117,7 @@ const PrlPreferenceSection = () => {
     if (isRolesCriteriaEnabled) {
       return (
         <PrlPreference
-          heading={GetTranslation("alm.text.preferedRoles", true)}
+          heading={GetTranslation("alm.prl.roles.text", true)}
           isLevelsEnabled={prlCriteria.roles?.levelsEnabled}
           allCriteria={roles}
           isSaving={isSavingObj["roles"]}

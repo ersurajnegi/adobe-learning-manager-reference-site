@@ -77,7 +77,7 @@
 .primeMastheadActions {
   z-index: 6;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   padding: 0px 24px 20px 24px;
 }
@@ -131,6 +131,9 @@
     display: none !important;
     width: 25%;
   }
+  .primeMastheadActions {
+    justify-content: right;
+  }
 }
 @media screen and (max-width: 480px) {
   .primeMastheadMedia > div,
@@ -145,12 +148,17 @@
   float: right;
   display: inline-flex;
   margin-right: -24px;
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
 }
 .primeMastheadNavIcons {
   width: 25%;
   bottom: 0;
   pointer-events: none;
   z-index: 6;
+  position: absolute;
+  right: 0;
 }
 .primeMastheadIcon {
   margin: 0 2rem 0 0;
@@ -211,13 +219,13 @@
 
 .primeDots {
   z-index: 60000;
-  width: auto;
-  margin-left: -36px;
+  position: absolute;
+  left: -15px;
 }
 
 .primeLearnMore {
   width: 25%;
-  margin-left: 14%;
+  justify-content: center;
 }
 
 /* safari only */

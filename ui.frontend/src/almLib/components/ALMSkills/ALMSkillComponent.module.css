@@ -228,12 +228,14 @@ governing permissions and limitations under the License.
 }
 
 .primeLoaderWrapper {
-  width: 50%;
-  height: 40%;
+  width: 100%;
+  max-width: 950px;
+  height: 50%;
   position: absolute;
   justify-content: center;
   display: flex;
   z-index: 100;
+  margin-top: 40px;   
 }
 
 .searchBox {

@@ -1,4 +1,4 @@
-import { EXTERNAL_FONT_FACE } from "../../utils/constants";
+import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "../../utils/constants";
 
 const STYLE = "style";
 const BODY = "body";
@@ -309,4 +309,14 @@ export const addExternalSkillFrameCss = (iframeDoc: any, styles: any) => {
   const styleElement = document.createElement(STYLE);
   styleElement.textContent = getExternalSkillFrameCss(styles);
   iframeDoc.head.appendChild(styleElement);
+};
+
+export const copyStyleSheetsToChildFrame = (iframeDoc: any) => {
+  const linkTags = document.head.querySelectorAll(`${LINK}[rel="${STYLE_SHEET}"]`);
+  linkTags.forEach((link: any) => {
+    const newLink = document.createElement(LINK);
+    newLink.rel = STYLE_SHEET;
+    newLink.href = link.href;
+    iframeDoc.head.appendChild(newLink);
+  });
 };

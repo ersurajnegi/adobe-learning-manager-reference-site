@@ -65,6 +65,7 @@ export interface PrimeAccount {
   learnerCustomInjections: string;
   multiItemCartEnabled: boolean;
   viewType: string;
+  shouldPreReqConsiderPassStatus: boolean;
 }
 
 export interface CssInjection {

@@ -116,7 +116,8 @@ export const checkLoResourceForModuleLocking = (
 
 export const checkIsTrainingLocked = (
   parentLO: PrimeLearningObject,
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  shouldConsiderPassStatus: boolean
 ) => {
   //NOTE:needed here to check if current LO is enrolled and completed
   if (training.enrollment && isTrainingCompleted(training.enrollment)) {
@@ -152,16 +153,22 @@ export const checkIsTrainingLocked = (
   }
 
   if (sections) {
-    return checkIsTrainingLockedInsideSections(sections, training, subLOs);
+    return checkIsTrainingLockedInsideSections(
+      sections,
+      training,
+      subLOs,
+      shouldConsiderPassStatus
+    );
   }
   // For Certifications
-  return checkIsTrainingLockedForSubLOs(training, subLOs);
+  return checkIsTrainingLockedForSubLOs(training, subLOs, shouldConsiderPassStatus);
 };
 
 const checkIsTrainingLockedInsideSections = (
   sections: PrimeSections[],
   training: PrimeLearningObject,
-  parentSubLOs: PrimeLearningObject[]
+  parentSubLOs: PrimeLearningObject[],
+  shouldConsiderPassStatus: boolean
 ) => {
   const { id: trainingId, enrollment: trainingEnrollment } = training;
 
@@ -186,7 +193,11 @@ const checkIsTrainingLockedInsideSections = (
     const previousLOs = parentSubLOs.filter(lo => previousLoIds.includes(lo.id));
 
     // When the LP is immediately enrolled, in Redux we don't have enrollment info in subLOs
-    return !isCurrentOrPreviousTrainingsCompleted(trainingEnrollment, previousLOs);
+    return !isCurrentOrPreviousTrainingsCompleted(
+      trainingEnrollment,
+      previousLOs,
+      shouldConsiderPassStatus
+    );
   }
 
   // For Section Index > 0
@@ -222,12 +233,13 @@ const checkIsTrainingLockedInsideSections = (
   }
 
   // For Section Index > 0 and LO Index > 0
-  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, sections);
+  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, shouldConsiderPassStatus, sections);
 };
 
 const checkIsTrainingLockedForSubLOs = (
   training: PrimeLearningObject,
   parentSubLOs: PrimeLearningObject[],
+  shouldConsiderPassStatus: boolean,
   sections?: PrimeSections[]
 ) => {
   // For subLO inside Certification, check all subLOs before the current subLO from parentSubLOs
@@ -256,20 +268,31 @@ const checkIsTrainingLockedForSubLOs = (
     const previousLoIds = sections[loSectionIndex].loIds.slice(0, subLoIndex);
     previousLos = parentSubLOs.filter(lo => previousLoIds.includes(lo.id));
   }
-  return !isCurrentOrPreviousTrainingsCompleted(training.enrollment, previousLos);
+  return !isCurrentOrPreviousTrainingsCompleted(
+    training.enrollment,
+    previousLos,
+    shouldConsiderPassStatus
+  );
 };
 
 const isCurrentOrPreviousTrainingsCompleted = (
   currLOEnrollment: PrimeLearningObjectInstanceEnrollment,
-  previousLos: PrimeLearningObject[]
+  previousLos: PrimeLearningObject[],
+  shouldConsiderPassStatus: boolean
 ) => {
   // If Current LO or previous LO is passed don't lock it
   if (isTrainingCompleted(currLOEnrollment)) {
     return true;
   }
-  return previousLos.every(lo => lo.enrollment && isTrainingCompleted(lo.enrollment));
-};
 
+  // Check if all previous LOs meet the completion and pass status requirements
+  return previousLos.every(
+    lo =>
+      lo.enrollment &&
+      isTrainingCompleted(lo.enrollment) &&
+      (!shouldConsiderPassStatus || lo.enrollment.hasPassed)
+  );
+};
 const areMandatoryLOsCompletedInsideSection = (
   section: PrimeSections,
   parentSubLOs: PrimeLearningObject[]

@@ -220,7 +220,8 @@
 .primeDots {
   z-index: 60000;
   position: absolute;
-  left: -15px;
+  padding-left: 24px;
+  left: 0px;
 }
 
 .primeLearnMore {

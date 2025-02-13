@@ -50,6 +50,7 @@ import {
   addBodyStyles,
   addExternalFontLink,
   addExternalSkillFrameCss,
+  copyStyleSheetsToChildFrame,
   getAttrStyle,
 } from "./ALMSkillComponent.utils";
 import Close from "@spectrum-icons/workflow/Close";
@@ -100,7 +101,6 @@ const ALMSkillComponent = () => {
             : account.enableExternalSkills
         );
       }
-      setShowLoader(false);
     };
     getAccount();
   }, []);
@@ -410,7 +410,6 @@ const ALMSkillComponent = () => {
             <Item key={INTERNAL}>{GetTranslation("alm.adminDefinedSkills", true)}</Item>
             <Item key={EXTERNAL}>{GetTranslation("alm.industryAlignedSkills", true)}</Item>
           </TabList>
-          {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
           <TabPanels>
             <Item key={INTERNAL}>
               {loadViewMode()}
@@ -560,7 +559,9 @@ const ALMSkillComponent = () => {
               })}
           </div>
         )}
-        {noSkillInterestPresent() && getNoSkillSection("alm.profile.skills.noSkillInterest")}
+        {!showLoader &&
+          noSkillInterestPresent() &&
+          getNoSkillSection("alm.profile.skills.noSkillInterest")}
         {hasMoreItems && (
           <>
             {getButton(
@@ -624,7 +625,7 @@ const ALMSkillComponent = () => {
     addBodyStyles(iframeDoc);
     addExternalFontLink(iframeDoc);
     addExternalSkillFrameCss(iframeDoc, stylesExternal);
-
+    copyStyleSheetsToChildFrame(iframeDoc);
     // Render the component into the iframe's root element
     ReactDOM.render(
       <ExternalSkillGraphComponent
@@ -708,7 +709,7 @@ const ALMSkillComponent = () => {
             loadMoreSkillsHandler,
             true
           )}
-        {noSkillPresent() && getNoSkillSection("alm.profile.skills.noSkill")}
+        {!showLoader && noSkillPresent() && getNoSkillSection("alm.profile.skills.noSkill")}
       </>
     );
   };
@@ -804,6 +805,7 @@ const ALMSkillComponent = () => {
       <ALMErrorBoundary>
         <Provider theme={lightTheme} colorScheme={"light"}>
           <section id="skills-section" className={styles.skillsArea}>
+            {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
             {isPrlEnabled && getPageHeading()}
             <PrlPreferenceSection />
             <section id="interests-section" className={styles.interestsArea}>

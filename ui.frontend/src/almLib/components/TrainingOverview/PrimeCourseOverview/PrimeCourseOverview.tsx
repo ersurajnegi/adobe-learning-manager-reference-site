@@ -41,7 +41,6 @@ import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { GetTranslationsReplaced } from "../../../utils/translationService";
 import { PrimeDiscussionList } from "../PrimeDiscussionList";
-import { getALMAccount } from "../../../utils/global";
 import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeCourseOverview: React.FC<{
@@ -505,7 +504,7 @@ const PrimeCourseOverview: React.FC<{
             <ALMLoader />
           ) : (
             <div>
-              {
+              {training.enrollment && (
                 <div>
                   <div className={styles.commentAreaLabel}>
                     {GetTranslation("alm.text.comments", true)}
@@ -556,7 +555,7 @@ const PrimeCourseOverview: React.FC<{
                     </span>
                   </div>
                 </div>
-              }
+              )}
               <PrimeDiscussionList
                 training={training}
                 discussionList={discussionUtils.discussions}

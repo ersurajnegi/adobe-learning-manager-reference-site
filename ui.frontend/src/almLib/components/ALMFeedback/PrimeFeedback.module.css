@@ -32,7 +32,8 @@
   margin: auto;
   padding: 0;
   position: relative;
-  width: 630px !important;
+  min-width: 630px;
+  max-width: 630px;
   z-index: 2;
 }
 .feedback_body {

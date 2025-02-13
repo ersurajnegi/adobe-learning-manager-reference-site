@@ -1,0 +1,68 @@
+.prime-button {
+  background-color: #0078d4;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.question-text {
+  font-weight: 600;
+}
+
+.form-renderer {
+  background-color: transparent;
+}
+
+.feedback_submit_button {
+  color: var(--prime-color-neutral-5);
+  background: var(--prime-color-primary);
+  font-size: var(--prime-font-size-14);
+  border: 1px solid transparent;
+  border-radius: 30px;
+  cursor: pointer;
+  height: 30px;
+  margin: 0;
+  min-width: 90px;
+  padding: 0 15px;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: visible;
+  text-indent: 0px;
+  text-shadow: none;
+  display: inline-block;
+  text-align: center;
+  align-items: flex-start;
+  text-rendering: auto;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+.feedback_cancel_button {
+  color: var(--prime-color-neutral-1);
+  background: transparent;
+  font-size: var(--prime-font-size-14);
+  border: 1px solid;
+  border-radius: 30px;
+  cursor: pointer;
+  height: 30px;
+  margin: 0;
+  min-width: 90px;
+  padding: 0 15px;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: visible;
+  text-indent: 0px;
+  text-shadow: none;
+  display: inline-block;
+  text-align: center;
+  align-items: flex-start;
+  text-rendering: auto;
+  letter-spacing: normal;
+  word-spacing: normal;
+}

@@ -130,7 +130,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log("close feedback popup wrapper function");
     setLaunchFeedbackDialog(false);
-    if (launchFromEmail) {
+    if(launchFromEmail){
       setLaunchFromEmail(false);
       closeFeedbackWrapper();
       return;
@@ -319,9 +319,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
-    const learningObjectForFeedback = launchFromEmail
-      ? orderedFeedbackLO[0]
-      : orderedFeedbackLO.shift();
+    const learningObjectForFeedback = launchFromEmail ? orderedFeedbackLO[0] : orderedFeedbackLO.shift();
     if (!learningObjectForFeedback) {
       return;
     }

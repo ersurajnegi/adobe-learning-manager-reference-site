@@ -333,3 +333,4 @@ export const BREAKPOINTS = {
   MOBILE: 768,
   TABLET: 1024,
 };
+export const JOB_AID_ID = "jobAidId";

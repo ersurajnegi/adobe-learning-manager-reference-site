@@ -48,6 +48,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     paid: "paidSelected=true",
   },
   "filter.snippetTypes": "snippetType",
+  jobAidId: "jobAidId",
 } as any;
 
 const REACT_PARAMS_MAP = {
@@ -95,6 +96,7 @@ const REACT_PARAMS_MAP = {
   },
   searchString: "searchText",
   snippetType: "filter.snippetTypes",
+  jobAidId: "jobAidId",
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
@@ -104,6 +106,7 @@ const LEARNER_DESKTOP_PARAMS = [
   "authorName",
   "isLegacyAuthor",
   "autoCorrectMode",
+  "jobAidId",
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {

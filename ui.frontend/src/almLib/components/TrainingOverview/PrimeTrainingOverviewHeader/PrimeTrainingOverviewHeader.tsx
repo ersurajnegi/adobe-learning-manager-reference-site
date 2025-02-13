@@ -483,6 +483,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 className={styles.breadcrumbLink}
                 onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={getSentenceCaseOfString(loName)}
+                data-automationid={`breadcrumb-${loName}`}
               >
                 {loName}
               </button>
@@ -500,6 +501,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             onClick={() => {
               getALMObject().navigateToInstancePage(training.id);
             }}
+            data-automationid={`breadcrumb-all-instances`}
           >
             {GetTranslation("alm.breadcrumb.all.instances", true)}
           </button>

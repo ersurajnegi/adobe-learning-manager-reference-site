@@ -30,7 +30,7 @@ import {
 } from "../../models/FeedbackModel";
 import { FormRenderer } from "../ALMFeedbackV2";
 import { getPrimeFeedbackAnswer, mapQuestionType } from "./FeedbackUtil";
-import { useIsMobile } from "../../hooks/util/useIsMobile";
+import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
@@ -63,7 +63,7 @@ const PrimeFeedbackDialog: React.FC<{
   const l1FeedbackSubmittedSuccessMessage = GetTranslation("succMsg.L1Feedback.submitted");
   const feedbackNotSubmittedErrorMessage = GetTranslation("errMsg.L1feedback");
   const { account } = useAccount();
-  const isMobileBreakpoint = useIsMobile();
+  const isMobileBreakpoint = useDeviceTypeContext().isMobile;
   const connectedCallback = () => {
     const trainingEnrollment = training.enrollment;
     const enrolledInstance = trainingEnrollment.loInstance;
@@ -317,7 +317,7 @@ const PrimeFeedbackDialog: React.FC<{
     <div tabIndex={-1} className={styles.feedback_overlay}>
       <div
         className={styles.feedback_dialog}
-        style={account.newFeedbackFormEnabled && !isMobileBreakpoint ? { maxWidth: "780px" } : {}}
+        style={account.newFeedbackFormEnabled && !isMobileBreakpoint ? { width: "780px" } : {}}
         role="dialog"
         aria-modal="true"
       >

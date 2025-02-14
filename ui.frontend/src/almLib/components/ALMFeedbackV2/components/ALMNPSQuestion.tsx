@@ -6,7 +6,7 @@ import { NpsQuestion } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import styles from "./index.module.css";
-import { useIsMobile } from "../../../hooks/util/useIsMobile";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 interface NPSQuestionProps extends QuestionRendererProps {
   question: NpsQuestion;
   questionText: string;
@@ -24,7 +24,7 @@ export function ALMNPSQuestionComponent({
     onAnswerChange(question.id, value);
   };
 
-  const isMobile = useIsMobile();
+  const isMobile = useDeviceTypeContext().isMobile;
   return (
     <>
       <label id={question.id} lang={locale}>

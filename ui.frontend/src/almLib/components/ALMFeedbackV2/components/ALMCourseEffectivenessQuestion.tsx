@@ -5,8 +5,7 @@ import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { CourseEffectivenessQuestion } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
-import { useBreakpoint, useMediaQuery} from "@react-spectrum/utils";
-import { useIsMobile } from "../../../hooks/util/useIsMobile";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 interface CourseEffectivenessQuestionProps extends QuestionRendererProps {
   question: CourseEffectivenessQuestion;
   questionText: string;
@@ -24,7 +23,7 @@ export function ALMCourseEffectivenessQuestionComponent({
 }: CourseEffectivenessQuestionProps) {
 
 
-  const isMobile= useIsMobile();
+  const isMobile= useDeviceTypeContext().isMobile;
   const handleAnswerChange = (value: string) => {
     onAnswerChange(question.id, value);
   };

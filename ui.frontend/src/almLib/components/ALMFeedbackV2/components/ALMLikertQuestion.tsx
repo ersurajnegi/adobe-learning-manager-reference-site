@@ -5,7 +5,7 @@ import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { LikertQuestion } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./index.module.css";
-import { useIsMobile } from "../../../hooks/util/useIsMobile";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 interface LikertQuestionProps extends QuestionRendererProps {
   question: LikertQuestion;
   questionText: string;
@@ -22,7 +22,7 @@ export function ALMLikertQuestionComponent({
     onAnswerChange(question.id, value);
   };
 
-  const isMobile = useIsMobile();
+  const isMobile = useDeviceTypeContext().isMobile;
 
   const likertScale = React.useMemo(() => {
 

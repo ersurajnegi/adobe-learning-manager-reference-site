@@ -26,58 +26,11 @@ import CrossIcon from "../../assets/images/close_gray_normal.png";
 import { useAccount, useNotifications } from "../../hooks";
 import { getUserId } from "../../utils/widgets/utils";
 import {
-  QuestionType,
-  BaseQuestion,
   Question,
-  CourseEffectivenessQuestion,
-  LikertQuestion,
-  TextQuestion,
-  NpsQuestion,
 } from "../../models/FeedbackModel";
 import { FormRenderer } from "../ALMFeedbackV2";
-
-function createBaseQuestion(question: PrimeFeedbackQuestion, type: QuestionType): BaseQuestion {
-  return {
-    id: question.questionId,
-    questionText: question.localizedMetadata[0].name,
-    translations: question.localizedMetadata.reduce((acc: Record<string, string>, curr) => {
-      acc[curr.locale] = curr.name;
-      return acc;
-    }, {}),
-    required: question.mandatory,
-    type: type,
-  };
-}
-
-export function mapQuestionType(question: PrimeFeedbackQuestion): Question | null {
-  const questionType = question.questionType;
-
-  switch (questionType) {
-    case "scaleTen":
-      return createBaseQuestion(
-        question,
-        QuestionType.COURSE_EFFECTIVENESS
-      ) as CourseEffectivenessQuestion;
-
-    case "likeability":
-      return createBaseQuestion(question, QuestionType.LIKERT) as LikertQuestion;
-
-    case "l1Qualitative":
-      return {
-        ...createBaseQuestion(question, QuestionType.TEXT),
-        maxLength: 500,
-      } as TextQuestion;
-
-    case "nps":
-      return {
-        ...createBaseQuestion(question, QuestionType.NPS),
-        min: question.rangeStart,
-        max: question.rangeEnd,
-      } as NpsQuestion;
-  }
-
-  return null;
-}
+import { getPrimeFeedbackAnswer, mapQuestionType } from "./FeedbackUtil";
+import { useIsMobile } from "../../hooks/util/useIsMobile";
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
@@ -110,6 +63,7 @@ const PrimeFeedbackDialog: React.FC<{
   const l1FeedbackSubmittedSuccessMessage = GetTranslation("succMsg.L1Feedback.submitted");
   const feedbackNotSubmittedErrorMessage = GetTranslation("errMsg.L1feedback");
   const { account } = useAccount();
+  const isMobileBreakpoint = useIsMobile();
   const connectedCallback = () => {
     const trainingEnrollment = training.enrollment;
     const enrolledInstance = trainingEnrollment.loInstance;
@@ -233,6 +187,10 @@ const PrimeFeedbackDialog: React.FC<{
       return;
     }
     setShowError(false);
+    return getFeedbackSubmissionPayload(answeredQuestions, score);
+  };
+
+  const getFeedbackSubmissionPayload= (answeredQuestions: PrimeFeedbackQuestion[], score: number) => {
     const feedbackInfo: PrimeFeedbackInfo = {
       id: "",
       _transient: null,
@@ -250,18 +208,10 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackBody["type"] = "learningObjectInstanceEnrollment";
     feedbackBody["attributes"] = feedbackInfo;
     return feedbackBody;
-  };
+  }
 
-  function getFeedbackFormSubmissionAnswers(userAnswers: Record<string, any>) {
-    const answeredQuestions: PrimeFeedbackQuestion[] = state.questions.map(question => {
-      return {
-        questionId: question.questionId,
-        mandatory: question.mandatory,
-        questionType: question.questionType,
-        answer: userAnswers[question.questionId],
-        userResponseLocale: locale.replace("-", "_"),
-      } as PrimeFeedbackQuestion;
-    });
+  const getFeedbackFormSubmissionAnswers=(userAnswers: Record<string, any>) =>{
+    const answeredQuestions: PrimeFeedbackQuestion[] = getPrimeFeedbackAnswer(userAnswers, state.questions, locale);
 
     const courseEffectivenessQuestion = state.questions.find(
       question => question.questionType === SCALE_TEN
@@ -269,25 +219,9 @@ const PrimeFeedbackDialog: React.FC<{
     const score = courseEffectivenessQuestion
       ? parseInt(userAnswers[courseEffectivenessQuestion?.questionId]) * 10
       : 0;
-    const feedbackInfo: PrimeFeedbackInfo = {
-      id: "",
-      _transient: null,
-      score: 0,
-      showAutomatically: false,
-      type: "",
-      questions: [],
-    };
-    feedbackInfo.showAutomatically =
-      enrollment?.loInstance.l1FeedbackInfo.showAutomatically || false;
-    feedbackInfo.questions = answeredQuestions;
-    feedbackInfo.score = score;
-    const feedbackBody: any = {};
-    feedbackBody["id"] = enrollment?.id;
-    feedbackBody["type"] = "learningObjectInstanceEnrollment";
-    feedbackBody["attributes"] = feedbackInfo;
-    return feedbackBody;
-    return feedbackBody;
+    return getFeedbackSubmissionPayload(answeredQuestions, score);
   }
+
   const handleSubmitButtonV2 = async (form: Record<string, any>) => {
     const feedbackBody = getFeedbackFormSubmissionAnswers(form);
     if (!feedbackBody) {
@@ -383,14 +317,13 @@ const PrimeFeedbackDialog: React.FC<{
     <div tabIndex={-1} className={styles.feedback_overlay}>
       <div
         className={styles.feedback_dialog}
-        style={account.newFeedbackFormEnabled ? { maxWidth: "780px" } : {}}
+        style={account.newFeedbackFormEnabled && !isMobileBreakpoint ? { maxWidth: "780px" } : {}}
         role="dialog"
         aria-modal="true"
       >
         {getHeaderDetails()}
         <div className={styles.feedback_body}>
           {account.newFeedbackFormEnabled ? (
-            <>
               <FormRenderer
                 feedbackForm={{
                   questions: state.questions
@@ -403,7 +336,6 @@ const PrimeFeedbackDialog: React.FC<{
                 onFormSubmit={handleSubmitButtonV2}
                 onCancel={closeFeedbackDialog}
               />
-            </>
           ) : (
             state.questions.map((questionItem, index) => (
               <PrimeFeedbackForm

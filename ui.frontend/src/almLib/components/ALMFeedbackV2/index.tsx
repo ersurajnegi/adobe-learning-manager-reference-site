@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./index.module.css";
 import { Form, Divider, Flex, Provider, darkTheme, lightTheme } from "@adobe/react-spectrum";
-import { QuestionRenderer } from "./components/question-renderer";
+import { ALMQuestionRenderer } from "./components/ALMQuestionRenderer";
 import { FeedbackForm } from "../../models/FeedbackModel";
 import { GetTranslation } from "../../utils/translationService";
 import { getALMConfig, getModalTheme } from "../../utils/global";
@@ -37,7 +37,7 @@ export function FormRenderer(props: FormRendererProps) {
           <>
             {feedbackForm.questions.map((q, index) => (
               <React.Fragment key={q.id}>
-                <QuestionRenderer
+                <ALMQuestionRenderer
                   key={q.id}
                   question={q}
                   locale={props.locale}
@@ -50,17 +50,17 @@ export function FormRenderer(props: FormRendererProps) {
           </>
 
           <Flex
-            direction="row"
-            justifyContent={"end"}
+            direction={{ base: "column", M: "row" }}
+            justifyContent={{ base: "start", M: "end" }}
             gap="size-200"
             marginTop="size-300"
             marginBottom={"size-115"}
           >
             <button className={styles.feedback_cancel_button} onClick={props.onCancel}>
-              {GetTranslation("feedback.text.cancel")}
+              {GetTranslation("alm.feedback.text.cancel")}
             </button>
             <button className={styles.feedback_submit_button} type="submit">
-              {GetTranslation("feedback.text.submit")}
+              {GetTranslation("alm.feedback.text.submit")}
             </button>
           </Flex>
         </Form>

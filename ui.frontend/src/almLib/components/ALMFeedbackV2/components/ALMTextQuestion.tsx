@@ -8,7 +8,7 @@ interface TextQuestionProps extends QuestionRendererProps {
   questionText: string;
 }
 
-export function TextQuestionComponent({
+export function ALMTextQuestionComponent({
   question,
   questionText,
   onAnswerChange,
@@ -25,6 +25,7 @@ export function TextQuestionComponent({
         {questionText}
       </label>
       <TextArea
+        height={"size-800"}
         width={"100%"}
         name={question.id}
         isRequired={question.required}

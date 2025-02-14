@@ -5,12 +5,13 @@ import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { LikertQuestion } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./index.module.css";
+import { useIsMobile } from "../../../hooks/util/useIsMobile";
 interface LikertQuestionProps extends QuestionRendererProps {
   question: LikertQuestion;
   questionText: string;
 }
 
-export function LikertQuestionComponent({
+export function ALMLikertQuestionComponent({
   question,
   questionText,
   onAnswerChange,
@@ -21,34 +22,41 @@ export function LikertQuestionComponent({
     onAnswerChange(question.id, value);
   };
 
+  const isMobile = useIsMobile();
+
   const likertScale = React.useMemo(() => {
+
+    const radioLabelProps = { 
+      UNSAFE_className: isMobile? '': styles.radio_label,
+      marginStart: isMobile? '': "size-400"
+    }
     return (
-      <Flex direction="row" justifyContent="space-between">
+     <Flex direction={{base:'column', M:'row'}} alignItems={{base:'start', M:'center'}}>
         <RadioGroup
           isDisabled={disabled}
           isRequired={question.required}
-          orientation="horizontal"
-          labelPosition={"top"}
+          orientation={isMobile ? "vertical" : "horizontal"}
+          labelPosition={isMobile ? "side" : "top"}
           aria-labelledby={question.id}
           onChange={handleAnswerChange}
         >
-          <Radio UNSAFE_className={styles.radio_label} value="2">
-            {GetTranslation("feedback.text.stronglyagree")}
+          <Radio UNSAFE_className={isMobile? '': styles.radio_label} value="2">
+            {GetTranslation("alm.feedback.text.stronglyagree")}
           </Radio>
-          <Radio marginStart={"size-400"} UNSAFE_className={styles.radio_label} value="1">
-            {GetTranslation("feedback.text.agree")}
+          <Radio {...radioLabelProps} value="1">
+            {GetTranslation("alm.feedback.text.agree")}
           </Radio>
-          <Radio marginStart={"size-400"} UNSAFE_className={styles.radio_label} value="0">
-            {GetTranslation("feedback.text.neutral")}
+          <Radio {...radioLabelProps} value="0">
+            {GetTranslation("alm.feedback.text.neutral")}
           </Radio>
-          <Radio marginStart={"size-400"} UNSAFE_className={styles.radio_label} value="-1">
-            {GetTranslation("feedback.text.disagree")}
+          <Radio {...radioLabelProps} value="-1">
+            {GetTranslation("alm.feedback.text.disagree")}
           </Radio>
-          <Radio marginStart={"size-400"} UNSAFE_className={styles.radio_label} value="-2">
-            {GetTranslation("feedback.text.stronglydisagree")}
+          <Radio {...radioLabelProps} value="-2">
+            {GetTranslation("alm.feedback.text.stronglydisagree")}
           </Radio>
         </RadioGroup>
-      </Flex>
+    </Flex>
     );
   }, [onAnswerChange]);
   return (

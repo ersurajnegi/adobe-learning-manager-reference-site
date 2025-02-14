@@ -1016,16 +1016,16 @@
   "alm.text.audio": "Audio",
   "alm.sharebutton.tooltip" : "Click to select the sharing option",
   "alm.text.apply": "Apply",
-  "feedback.text.stronglyagree": "Strongly Agree",
-  "feedback.text.agree": "Agree",
-  "feedback.text.neutral": "Neutral",
-  "feedback.text.disagree": "Disagree",
-  "feedback.text.stronglydisagree": "Strongly Disagree",
-  "feedback.text.submit": "Submit",
-  "feedback.text.cancel": "Cancel",
-  "feedback.text.notAtAllLikely": "Not at all likely",
-  "feedback.text.extremelyLikely": "Extremely Likely",
-  "feedback.text.question": "Question ${n}"
+  "alm.feedback.text.stronglyagree": "Strongly Agree",
+  "alm.feedback.text.agree": "Agree",
+  "alm.feedback.text.neutral": "Neutral",
+  "alm.feedback.text.disagree": "Disagree",
+  "alm.feedback.text.stronglydisagree": "Strongly Disagree",
+  "alm.feedback.text.submit": "Submit",
+  "alm.feedback.text.cancel": "Cancel",
+  "alm.feedback.text.notAtAllLikely": "Not at all likely",
+  "alm.feedback.text.extremelyLikely": "Extremely Likely",
+  "alm.feedback.text.question": "Question ${n}"
 }
 
 

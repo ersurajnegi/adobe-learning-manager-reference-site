@@ -1,18 +1,6 @@
-.prime-button {
-  background-color: #0078d4;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  font-size: 16px;
-  cursor: pointer;
-  border-radius: 5px;
-}
 
 .question-text {
-  font-weight: 600;
+  font-weight: var(--prime-font-weight-600, 600);
 }
 
 .form-renderer {

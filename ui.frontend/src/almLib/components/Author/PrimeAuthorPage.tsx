@@ -17,7 +17,7 @@ import {
 import { DEFAULT_USER_SVG } from "../../utils/inline_svg";
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
-import { useAccount, useLoadMore } from "../../hooks";
+import { useLoadMore } from "../../hooks";
 import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {

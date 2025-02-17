@@ -56,7 +56,6 @@ import {
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
-import { useAccount } from "../../../hooks/account/useAccount";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import {
   getCertificationProofPendingMessage,
@@ -96,10 +95,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     isCourseEnrollable,
     isCourseEnrolled,
   } = props;
-  const { account } = useAccount();
   const { formatMessage } = useIntl();
   const { locale } = useIntl();
   const user = useUserContext() || {};
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);

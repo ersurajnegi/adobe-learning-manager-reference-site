@@ -102,7 +102,6 @@ import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uplo
 import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
-import { useAccount } from "../../../hooks";
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
@@ -193,7 +192,7 @@ const PrimeModuleItem: React.FC<{
 
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
-  const { account } = useAccount();
+  const { account } = user;
   const [showDialog, setShowDialog] = useState(false);
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;

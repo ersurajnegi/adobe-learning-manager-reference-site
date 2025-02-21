@@ -419,12 +419,10 @@ const ALMSkillComponent = () => {
           </TabList>
           <TabPanels>
             <Item key={INTERNAL}>
-              {isViewMode() && loadViewMode()}
-              {!isViewMode() && isInternalTab() && getInternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : isInternalTab() && getInternalSkillUpdateSection()}
             </Item>
             <Item key={EXTERNAL}>
-              {isViewMode() && loadViewMode()}
-              {!isViewMode() && !isInternalTab() && getExternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : !isInternalTab() && getExternalSkillUpdateSection()}
             </Item>
           </TabPanels>
         </Tabs>

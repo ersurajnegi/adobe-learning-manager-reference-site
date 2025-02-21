@@ -88,6 +88,7 @@ const ALMSkillComponent = () => {
 
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState("");
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -239,6 +240,7 @@ const ALMSkillComponent = () => {
   };
 
   const unmountExternalSkillGraph = () => {
+    setIframeLoaded(false);
     let externalSkillGraph = externalSkillGraphRef.current;
     if (externalSkillGraph) {
       (externalSkillGraph as any).stopThreeJS();
@@ -621,6 +623,7 @@ const ALMSkillComponent = () => {
   };
 
   const loadExternalSkillFrame = () => {
+    if (!iframeRef.current) return;
     const iframeDoc = getNewIframe();
     addBodyStyles(iframeDoc);
     addExternalFontLink(iframeDoc);
@@ -714,6 +717,12 @@ const ALMSkillComponent = () => {
     );
   };
 
+  useEffect(() => {
+    if (iframeLoaded && iframeRef.current) {
+      loadExternalSkillFrame();
+    }
+  }, [iframeLoaded]);
+
   const getExternalSkillUpdateSection = () => {
     return (
       <iframe
@@ -722,7 +731,7 @@ const ALMSkillComponent = () => {
         ref={iframeRef}
         title="iframe-component"
         src="about:blank"
-        onLoad={() => loadExternalSkillFrame()}
+        onLoad={() => setTimeout(() => setIframeLoaded(true), 100)}
       ></iframe>
     );
   };

@@ -294,16 +294,22 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
 
     animate = function () {
       tween.update();
-      frameId = requestAnimationFrame(animate);
-      if (rotationEnabled) {
-        rotate();
-      } else {
-        stationary();
+      try {
+        frameId = requestAnimationFrame(animate);
+        if (rotationEnabled) {
+          rotate();
+        } else {
+          stationary();
+        }
+        camera.lookAt(scene.position);
+        renderer.render(scene, camera);
+        controls.update();
+        TWEEN.update();
+      } catch (e) {
+        cancelAnimationFrame(frameId);
+        stopIntervalTimer();
+        removeObserver();
       }
-      camera.lookAt(scene.position);
-      renderer.render(scene, camera);
-      controls.update();
-      TWEEN.update();
     };
     animate();
     addListenerForCanvasRotation();

@@ -721,6 +721,7 @@ const ALMSkillComponent = () => {
         ref={iframeRef}
         title="iframe-component"
         height="750px"
+        src="about:blank"
         onLoad={loadExternalSkillFrame}
         style={{ border: "none", width: "100%", maxWidth: "950px" }}
       ></iframe>

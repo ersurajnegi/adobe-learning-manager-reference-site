@@ -240,7 +240,6 @@ const ALMSkillComponent = () => {
   };
 
   const unmountExternalSkillGraph = () => {
-    setIframeLoaded(false);
     let externalSkillGraph = externalSkillGraphRef.current;
     if (externalSkillGraph) {
       (externalSkillGraph as any).stopThreeJS();
@@ -258,6 +257,7 @@ const ALMSkillComponent = () => {
     setSearchString("");
     setShowLoader(false);
     setErrorMsg("");
+    updateFrameLoaded(false);
   };
 
   const noSkillInterestPresent = () => {
@@ -374,6 +374,10 @@ const ALMSkillComponent = () => {
     setErrorMsg("");
   }, [selectedTab]);
 
+  const updateFrameLoaded = (value: boolean) => {
+    setTimeout(() => setIframeLoaded(value), 300);
+  };
+
   const handleClickOnTab = async (tab: string) => {
     setShowLoader(true);
     if (!isViewMode()) {
@@ -386,6 +390,7 @@ const ALMSkillComponent = () => {
             highlightAllSelectedSkills();
           }, 0);
         }
+        updateFrameLoaded(false);
       } else {
         clearSkillRefs();
       }
@@ -414,12 +419,10 @@ const ALMSkillComponent = () => {
           </TabList>
           <TabPanels>
             <Item key={INTERNAL}>
-              {loadViewMode()}
-              {!isViewMode() && getInternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : isInternalTab() && getInternalSkillUpdateSection()}
             </Item>
             <Item key={EXTERNAL}>
-              {loadViewMode()}
-              {!isViewMode() && getExternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : !isInternalTab() && getExternalSkillUpdateSection()}
             </Item>
           </TabPanels>
         </Tabs>
@@ -724,6 +727,7 @@ const ALMSkillComponent = () => {
   }, [iframeLoaded]);
 
   const getExternalSkillUpdateSection = () => {
+    updateFrameLoaded(true);
     return (
       <iframe
         id={EXTERNAL_SKILL_IFRAME_ID}
@@ -731,7 +735,6 @@ const ALMSkillComponent = () => {
         ref={iframeRef}
         title="iframe-component"
         src="about:blank"
-        onLoad={() => setTimeout(() => setIframeLoaded(true), 100)}
       ></iframe>
     );
   };

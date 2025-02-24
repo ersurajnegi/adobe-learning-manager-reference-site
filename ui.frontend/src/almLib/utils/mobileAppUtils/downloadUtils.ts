@@ -193,7 +193,7 @@ export function generateResourceLinkForVideo(
   const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || "";
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
-  const videoUrl = `${hostName}${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
+  const videoUrl = `${hostName}/${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
     .replace("{videoId}", videoId)
     .replace("{assetId}", assetId)
     .replace("{assetType}", assetType);
@@ -305,68 +305,68 @@ export function generatePlayerLinksForCourse(
   const userId = state.user.id;
   const accountId = state.account.id;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO}`.replace("{loId}", loId)); // 5
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace("{loId}", loId)); // 6
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO}`.replace("{loId}", loId)); // 5
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace("{loId}", loId)); // 6
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace("{loId}", loId)
   ); // 7
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace("{enrollmentId}", enrollmentId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace("{enrollmentId}", enrollmentId)
   ); // 8
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace("{loId}", loId)); // 9
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace("{loId}", loId)); // 10
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace("{loId}", loId)); // 9
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace("{loId}", loId)); // 10
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_SOURCE}`
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_SOURCE}`
       .replace("{loId}", loId)
       .replace("{showLoContentSource}", "true")
   ); // 11
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace("{loId}", loId)
   ); // 12
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace("{loId}", loId)); // 13
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace("{courseId}", courseId)); // 14
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace("{loId}", loId)); // 13
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.COURSE_NOTES}`.replace("{courseId}", courseId)); // 14
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.COURSE_INSTANCE_NOTES}`
+    `${hostName}/${PLAYER_API_CONSTS.COURSE_INSTANCE_NOTES}`
       .replace("{courseId}", loId)
       .replace("{instanceId}", instanceId || "")
   ); // 15
   // playerLinks.push(
-  //   `${hostName}${PLAYER_API_CONSTS.LO_STATE}`.replace('{userId}', userId).replace('{loId}', loId)
+  //   `${hostName}/${PLAYER_API_CONSTS.LO_STATE}`.replace('{userId}', userId).replace('{loId}', loId)
   // ); // 16
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
+    `${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
       .replace("{userId}", userId)
       .replace("{loId}", loId)
       .replace("{instanceId}", instanceId || "")
   ); // 17
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace("{loId}", loId)); // 18
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace("{loId}", loId)); // 18
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace("{courseId}", courseId)
+    `${hostName}/${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace("{courseId}", courseId)
   ); // 19
 
   loResources?.forEach(loResource => {
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
     ); // 20
 
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
     ); // 21
 
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
     ); // 22
 
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
@@ -374,7 +374,7 @@ export function generatePlayerLinksForCourse(
     ); // 23
 
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.CAN_START}`
+      `${hostName}/${PLAYER_API_CONSTS.CAN_START}`
         .replace("{accountId}", accountId)
         .replace("{courseId}", courseId.split(":")[1])
         .replace("{i_qp_root_lp_id}", "")
@@ -384,7 +384,7 @@ export function generatePlayerLinksForCourse(
     ); // 25
 
     playerLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.MODULE_RESET}`
+      `${hostName}/${PLAYER_API_CONSTS.MODULE_RESET}`
         .replace("{userId}", userId)
         .replace("{courseId}", courseId)
         .replace("{loResourceId}", loResource.id)
@@ -396,7 +396,7 @@ export function generatePlayerLinksForCourse(
     // TODO: notes
     // notes?.forEach(note => {
     //   playerLinks.push(
-    //     `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTE}`
+    //     `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_NOTE}`
     //       .replace("{loId}", loId)
     //       .replace("{loResourceId}", loResource.id)
     //       .replace("{noteId}", note.id)
@@ -407,7 +407,7 @@ export function generatePlayerLinksForCourse(
 
     if (resourceGrade?.id) {
       playerLinks.push(
-        `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(
+        `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(
           "{loResourceGradeId}",
           resourceGrade?.id
         )
@@ -417,7 +417,7 @@ export function generatePlayerLinksForCourse(
     const resources = loResource.resources;
     resources?.forEach(resource => {
       playerLinks.push(
-        `${hostName}${PLAYER_API_CONSTS.EXTERNAL_SESSION}`
+        `${hostName}/${PLAYER_API_CONSTS.EXTERNAL_SESSION}`
           .replace("{loId}", loId)
           .replace("{loResourceId}", loResource.id)
           .replace("{resourceId}", resource.id)
@@ -435,17 +435,17 @@ export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string>
   const loId = lo.id;
   const hostName = getALMConfig().almBaseURL;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace("{loId}", loId)); // 1
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace("{loId}", loId)); // 1
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace("{loId}", loId)
   ); // 2
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace("{loId}", loId)
   ); // 3
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace("{loId}", loId)
   ); // 4
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace("{loId}", loId)); // 5
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace("{loId}", loId)); // 5
 
   const subLOs = lo.subLOs;
   if (subLOs) {
@@ -688,7 +688,7 @@ export function getOfflineSyncUrls(
   }
 
   offlineSyncLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
+    `${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
       .replace("{userId}", userId)
       .replace("{loId}", loId)
       .replace("{instanceId}", instanceId || "")
@@ -696,14 +696,14 @@ export function getOfflineSyncUrls(
 
   loResources?.forEach(loResource => {
     offlineSyncLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
     );
 
     offlineSyncLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
@@ -711,14 +711,14 @@ export function getOfflineSyncUrls(
     );
 
     offlineSyncLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
+      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
         .replace("{userId}", userId)
         .replace("{loId}", loId)
         .replace("{loResourceId}", loResource.id)
     );
 
     offlineSyncLinks.push(
-      `${hostName}${PLAYER_API_CONSTS.MODULE_RESET}`
+      `${hostName}/${PLAYER_API_CONSTS.MODULE_RESET}`
         .replace("{userId}", userId)
         .replace("{courseId}", courseId)
         .replace("{loResourceId}", loResource.id)
@@ -899,9 +899,9 @@ export async function downloadResource(resource: PrimeResource): Promise<void> {
     //   } else {
     //     forceDownload(url);
   }
-  store.dispatch({
-    type: AppEvents.HIDE_CONFIRMATION_DIALOG,
-  });
+  // store.dispatch({
+  //   type: AppEvents.HIDE_CONFIRMATION_DIALOG,
+  // });
   return;
 }
 

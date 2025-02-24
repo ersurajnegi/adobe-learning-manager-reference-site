@@ -60,7 +60,7 @@ const PrimeInstanceItem = (props: any) => {
   } = props;
   const { formatMessage } = useIntl();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const selectHandler = () => {

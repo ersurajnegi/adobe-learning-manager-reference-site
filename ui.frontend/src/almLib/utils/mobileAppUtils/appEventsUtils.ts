@@ -9,7 +9,15 @@ import {
 import { getALMConfig, getALMObject, getQueryParamsFromUrl, getWindowObject } from "../global";
 import store from "../../../store/APIStore";
 import { AppMode, APPEVENT } from "./appConstants";
-import { AppEvents, changeNetworkStatus, setAppMode } from "../../store/actions/appState";
+import {
+  AppEvents,
+  changeNetworkStatus,
+  setAppMode,
+  setContentToBeUpdated,
+  updateDownloadProgressState,
+  updateDownloadStatusState,
+  updateOfflineCatalogs,
+} from "../../store/actions/appState";
 import { fetchLoWithSubLos, getDownloadLinks, sendUpdateContentEvent } from "./downloadUtils";
 import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject, PrimeUser } from "../../models";
 import { getPreferredLocalizedMetadata } from "../translationService";
@@ -211,10 +219,10 @@ const sendOfflineFetchEvents = (networkStatus: string) => {
   //   sendEventsToApp(NATIVEAPPEVENTS.STATIC_CONTENT_WITH_AUTH_FOR_OFFLINE, {
   //     resourcesWithAuth: [state.user.icon, state.account.attributes?.logoUrl],
   //     urlsWithAuth: [
-  //       `${hostName}${STATIC_API_CONSTS.ACCOUNT_INFO}`,
-  //       `${hostName}${STATIC_API_CONSTS.ADDITIONAL_ACCOUNT_INFO}`,
-  //       `${hostName}${STATIC_API_CONSTS.USER_INFO}`,
-  //       `${hostName}${STATIC_API_CONSTS.USER_INFO_WITH_ACCOUNT}`,
+  //       `${hostName}/${STATIC_API_CONSTS.ACCOUNT_INFO}`,
+  //       `${hostName}/${STATIC_API_CONSTS.ADDITIONAL_ACCOUNT_INFO}`,
+  //       `${hostName}/${STATIC_API_CONSTS.USER_INFO}`,
+  //       `${hostName}/${STATIC_API_CONSTS.USER_INFO_WITH_ACCOUNT}`,
   //     ],
   //   });
   // } else if (networkStatus === NetworkStatus.ONLINE && !isLoggedIn(state)) {
@@ -248,10 +256,7 @@ const updateDownloadProgress = (loId: string, data: number) => {
       downloadedLO.downloadProgressValue = data;
     }
   }
-  store.dispatch({
-    type: AppEvents.UPDATE_DOWNLOAD_PROGRESS,
-    value: [...downloadProgressArr],
-  });
+  store.dispatch(updateDownloadProgressState(downloadProgressArr));
 };
 
 const updateDownloadStatus = async (loId: string, data: DownloadStatus) => {
@@ -271,13 +276,7 @@ const updateDownloadStatus = async (loId: string, data: DownloadStatus) => {
     }
     // Added the downloaded LP to the offline catalog
     const lo = await fetchLoWithSubLos(loId);
-    store.dispatch({
-      type: AppEvents.UPDATE_OFFLINE_CATALOGS,
-      data: {
-        loOverviewAPIResponse: lo,
-        id: loId,
-      },
-    });
+    store.dispatch(updateOfflineCatalogs(lo, loId));
   } else if (data === DownloadStatus.FAILED) {
     // TODO: show message box
     // showMessageBox(i18n(state.locale).DOWNLOAD_FAILED_TEXT, FeedbackType.ERROR, store, 4000);
@@ -286,10 +285,7 @@ const updateDownloadStatus = async (loId: string, data: DownloadStatus) => {
       downloadedLO.downloadProgressValue = 0;
     }
   }
-  store.dispatch({
-    type: AppEvents.UPDATE_DOWNLOAD_STATUS,
-    value: [...downloadProgressArr],
-  });
+  store.dispatch(updateDownloadStatusState(downloadProgressArr));
 };
 
 const getEnrolledInstanceId = (lo: PrimeLearningObject) => {
@@ -307,10 +303,7 @@ const updateDownloadedLos = async (data: string[]) => {
     return { loId: item, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 };
   });
   downloadProgress = [...downloadProgress, ...state.appState.downloadProgress];
-  store.dispatch({
-    type: AppEvents.UPDATE_DOWNLOAD_STATUS,
-    value: [...downloadProgress],
-  });
+  store.dispatch(updateDownloadStatusState(downloadProgress));
 
   if (state.appState.isOnline) {
     // Send update content event for all downloaded LOs )in Online Mode
@@ -351,10 +344,7 @@ const updateDownloadedLos = async (data: string[]) => {
       }
     }
     if (contentToBeUpdated.length) {
-      store.dispatch({
-        type: AppEvents.SET_CONTENT_TO_BE_UPDATED,
-        value: [...contentToBeUpdated],
-      });
+      store.dispatch(setContentToBeUpdated(contentToBeUpdated));
       // TODO
       // checkToDisplayContentUpdateDialog();
     }

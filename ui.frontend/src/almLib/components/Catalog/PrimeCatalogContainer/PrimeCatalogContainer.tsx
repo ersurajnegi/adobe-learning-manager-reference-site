@@ -59,7 +59,7 @@ import { useJobAids } from "../../../hooks/useJobAids";
 import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const {
     trainings,

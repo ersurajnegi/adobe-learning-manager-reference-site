@@ -111,7 +111,7 @@ const PrimeTrainingOverview: React.FC<{
     courseInstanceMap,
   } = props;
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {

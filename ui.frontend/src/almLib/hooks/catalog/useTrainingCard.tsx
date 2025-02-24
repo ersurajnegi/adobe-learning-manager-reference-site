@@ -44,7 +44,7 @@ import { clearBreadcrumbPathDetails } from "../../utils/breadcrumbUtils";
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   let {
     loFormat: format,

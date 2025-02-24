@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 import { AnyAction } from "redux";
 import { AppEvents } from "./actionTypes";
 import { AppMode } from "../../../utils/mobileAppUtils/appConstants";
+import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject } from "../../../models";
 
 export const changeNetworkStatus = (value: boolean): AnyAction => ({
   type: AppEvents.CHANGE_NETWORK_STATUS,
@@ -23,4 +24,39 @@ export const setAppMode = (mode: AppMode) => {
     type: AppEvents.SETUP_PARAMS_FOR_OFFLINE_ON_LOAD,
     mode,
   };
+};
+
+export const setContentToBeUpdated = (contentToBeUpdated: ContentToBeUpdated[]) => {
+  return {
+    type: AppEvents.SET_CONTENT_TO_BE_UPDATED,
+    value: [...contentToBeUpdated],
+  };
+};
+
+export const updateDownloadStatusState = (downloadProgress: DownloadProgress[]) => {
+  return {
+    type: AppEvents.UPDATE_DOWNLOAD_STATUS,
+    value: [...downloadProgress],
+  };
+};
+
+export const updateDownloadProgressState = (downloadProgress: DownloadProgress[]) => {
+  return {
+    type: AppEvents.UPDATE_DOWNLOAD_PROGRESS,
+    value: [...downloadProgress],
+  };
+};
+
+export const updateOfflineCatalogs = (lo: PrimeLearningObject, loId: string) => {
+  return {
+    type: AppEvents.UPDATE_OFFLINE_CATALOGS,
+    data: {
+      loOverviewAPIResponse: lo,
+      id: loId,
+    },
+  };
+};
+
+export const loadOfflineCatalogs = (catalogAPIResponse: any) => {
+  return { type: AppEvents.LOAD_OFFLINE_CATALOGS, data: catalogAPIResponse };
 };

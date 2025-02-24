@@ -191,7 +191,7 @@ const PrimeTrainingPage = (props: any) => {
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const { account } = user ;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 

@@ -104,7 +104,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   } = props;
   const { formatMessage } = useIntl();
   const { locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -471,7 +471,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const state = store.getState();
     const lo = training;
     if (
-      account.enableOffline ||
+      !account.enableOffline ||
       !isLoadedInsideMobileApp(state.appState.appMode) ||
       enrollment === null ||
       (enrollment && !["ENROLLED", "COMPLETED", "STARTED"].includes(enrollment.state))

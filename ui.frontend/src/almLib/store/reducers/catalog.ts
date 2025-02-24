@@ -46,7 +46,7 @@ import {
   UPDATE_ALL_FILTERS,
 } from "../actions/catalog/actionTypes";
 import { ALL } from "../../utils/constants";
-import { AppEvents } from "../actions/appBridge";
+import { AppEvents } from "../actions/appState";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
 export const DEFUALT_FILTERS_VALUE = {

@@ -3,10 +3,10 @@ import { ALMBackButton } from "../../Common/ALMBackButton";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import styles from "./OfflinePage.module.css";
-import { sendEventsToApp } from "../../../utils/appBridge/appEventsUtils";
-import { NetworkStatus, NATIVEAPPEVENTS } from "../../../utils/appBridge/appConstants";
+import { sendEventsToApp } from "../../../utils/mobileAppUtils/appEventsUtils";
+import { NetworkStatus, NATIVEAPPEVENTS } from "../../../utils/mobileAppUtils/appConstants";
 import { GetTranslation } from "../../../utils/translationService";
-import OfflineIcon from "../../../assets/images/offline.svg";
+import { OFFLINE_ICON } from "../../../utils/inline_svg";
 
 const OfflinePage = () => {
   const handleDownloadClick = (): void => {
@@ -34,7 +34,7 @@ const OfflinePage = () => {
         <div className={styles.backgroundPage}>
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <section className={styles.pageContainer}>
-            <img alt={GetTranslation("app.offlineText")} src={OfflineIcon} />
+            {OFFLINE_ICON()}
             <h2>{GetTranslation("app.offlineText")}</h2>
             <p>{GetTranslation("app.offlinePageText")}</p>
             <Button variant="cta" type="button" onPress={handleDownloadClick}>

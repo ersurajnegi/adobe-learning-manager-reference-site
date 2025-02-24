@@ -12,14 +12,15 @@ governing permissions and limitations under the License.
 import { AnyAction, Reducer } from "redux";
 import { PrimeUser } from "../../models";
 import { LOAD_USER, LOAD_ACCOUNT_AND_USER } from "../actions";
-import { AppEvents } from "../actions/appBridge";
 
-const user: Reducer<PrimeUser, AnyAction> = (state: PrimeUser | undefined, action: AnyAction) => {
+const user: Reducer<PrimeUser, AnyAction> = (state: PrimeUser | undefined, action: any) => {
   switch (action.type) {
-    case LOAD_USER:
+    case LOAD_USER: {
       return action?.payload;
-    case LOAD_ACCOUNT_AND_USER:
+    }
+    case LOAD_ACCOUNT_AND_USER: {
       return action?.payload.userData;
+    }
     default:
       return state || {};
   }

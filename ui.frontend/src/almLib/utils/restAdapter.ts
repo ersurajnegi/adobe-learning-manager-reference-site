@@ -17,7 +17,7 @@ import {
 } from "./global";
 export type QueryParams = Record<string, string | number | boolean | Array<any>>;
 import store from "../../store/APIStore";
-import { AppMode, NetworkStatus } from "./appBridge/appConstants";
+import { AppMode, NetworkStatus } from "./mobileAppUtils/appConstants";
 
 export interface IRestAdapterGetOptions {
   url: string;
@@ -83,8 +83,8 @@ export class RestAdapter {
       context.currentRequest[options.cancelToken]?.abort();
       context.currentRequest[options.cancelToken] = xhr;
     }
-    if (store.getState().appBridge.appMode === AppMode.INSIDEAPP) {
-      const isOnline = store.getState().appBridge.isOnline;
+    if (store.getState().appState.appMode === AppMode.INSIDEAPP) {
+      const isOnline = store.getState().appState.isOnline;
       const { networkStatus } = getQueryParamsFromUrl();
       const isOnlineFromQueryParams = !networkStatus || networkStatus === NetworkStatus.ONLINE;
       if (!isOnline && isOnlineFromQueryParams) {

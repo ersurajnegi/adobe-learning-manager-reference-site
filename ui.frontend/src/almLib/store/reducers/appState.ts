@@ -11,8 +11,8 @@ governing permissions and limitations under the License.
 */
 
 import { AnyAction, Reducer, combineReducers } from "redux";
-import { AppEvents } from "../actions/appBridge";
-import { AppMode } from "../../utils/appBridge/appConstants";
+import { AppEvents } from "../actions/appState";
+import { AppMode } from "../../utils/mobileAppUtils/appConstants";
 import { DownloadProgress, ContentToBeUpdated } from "../../models";
 
 export interface AppState {
@@ -72,11 +72,11 @@ const contentToBeUpdated: Reducer<ContentToBeUpdated[], AnyAction> = (
   }
 };
 
-const appBridge: Reducer<AppState, AnyAction> = combineReducers({
+const appState: Reducer<AppState, AnyAction> = combineReducers({
   appMode,
   isOnline,
   downloadProgress,
   contentToBeUpdated,
 });
 
-export { appBridge };
+export { appState };

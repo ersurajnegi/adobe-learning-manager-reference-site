@@ -1,4 +1,4 @@
-import { AppEvents } from "../../store/actions/appBridge";
+import { AppEvents } from "../../store/actions/appState";
 import {
   ContentType,
   NATIVEAPPEVENTS,
@@ -796,7 +796,7 @@ export function generateAllOverviewLinksForLO(
 //   // const lo = state.learningObject.lo!;
 //   const playerUrl = `${getALMConfig().almBaseURL}/app/player?lo_id=${
 //     lo.id
-//   }&is_native=true&isInsideApp=${isLoadedInsideApp(state.appBridge.appMode)}${getAuthStringForIframes(
+//   }&is_native=true&isInsideApp=${isLoadedInsideApp(state.appState.appMode)}${getAuthStringForIframes(
 //     state
 //   )}`;
 //   console.log("Player Url:", playerUrl);
@@ -891,7 +891,7 @@ export function generateAllOverviewLinksForLO(
 export async function downloadResource(resource: PrimeResource): Promise<void> {
   const state = store.getState();
   const url = resource.location;
-  if (isLoadedInsideApp(state.appBridge.appMode)) {
+  if (isLoadedInsideApp(state.appState.appMode)) {
     sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID, {
       url,
       ...getDownloadStringsForNativeApp(),

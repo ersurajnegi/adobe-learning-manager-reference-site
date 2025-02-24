@@ -9,7 +9,7 @@ import {
 import { getALMConfig, getALMObject, getQueryParamsFromUrl, getWindowObject } from "../global";
 import store from "../../../store/APIStore";
 import { AppMode, APPEVENT } from "./appConstants";
-import { AppEvents, changeNetworkStatus, setAppMode } from "../../store/actions/appBridge";
+import { AppEvents, changeNetworkStatus, setAppMode } from "../../store/actions/appState";
 import { fetchLoWithSubLos, getDownloadLinks, sendUpdateContentEvent } from "./downloadUtils";
 import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject, PrimeUser } from "../../models";
 import { getPreferredLocalizedMetadata } from "../translationService";
@@ -140,7 +140,7 @@ export async function appEventHandler(event: any, setUser: Dispatch<SetStateActi
       // });
       // } else {
       const state = store.getState();
-      if (!state.appBridge.isOnline) {
+      if (!state.appState.isOnline) {
         store.dispatch(changeNetworkStatus(true));
       }
       // }
@@ -235,7 +235,7 @@ const sendOfflineFetchEvents = (networkStatus: string) => {
 
 const updateDownloadProgress = (loId: string, data: number) => {
   const state = store.getState();
-  const downloadProgressArr = [...state.appBridge.downloadProgress];
+  const downloadProgressArr = [...state.appState.downloadProgress];
   const downloadedLO = downloadProgressArr?.find(item => item.loId === loId);
   if (!downloadedLO) {
     downloadProgressArr.push({ loId: loId, downloadProgressValue: data });
@@ -256,7 +256,7 @@ const updateDownloadProgress = (loId: string, data: number) => {
 
 const updateDownloadStatus = async (loId: string, data: DownloadStatus) => {
   const state = store.getState();
-  const downloadProgressArr = [...state.appBridge.downloadProgress];
+  const downloadProgressArr = [...state.appState.downloadProgress];
   const downloadedLO = downloadProgressArr?.find(item => item.loId === loId);
   if (!downloadedLO) {
     downloadProgressArr.push({ loId: loId, downloadStatus: data });
@@ -306,13 +306,13 @@ const updateDownloadedLos = async (data: string[]) => {
   let downloadProgress: DownloadProgress[] = downloadedLOs.map((item: any) => {
     return { loId: item, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 };
   });
-  downloadProgress = [...downloadProgress, ...state.appBridge.downloadProgress];
+  downloadProgress = [...downloadProgress, ...state.appState.downloadProgress];
   store.dispatch({
     type: AppEvents.UPDATE_DOWNLOAD_STATUS,
     value: [...downloadProgress],
   });
 
-  if (state.appBridge.isOnline) {
+  if (state.appState.isOnline) {
     // Send update content event for all downloaded LOs )in Online Mode
     downloadedLOs?.forEach(async (loId: string) => {
       // Look for lo in catalog.offlineTrainings

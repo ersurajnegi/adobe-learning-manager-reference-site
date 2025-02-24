@@ -22,4 +22,4 @@ export { default as skill } from "./skill";
 export { default as search } from "./search";
 export * from "./badge";
 export { default as authorTrainings } from "./author";
-export * from "./appBridge";
+export * from "./appState";

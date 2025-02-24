@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { AnyAction } from "redux";
 import { AppEvents } from "./actionTypes";
-import { AppMode } from "../../../utils/appBridge/appConstants";
+import { AppMode } from "../../../utils/mobileAppUtils/appConstants";
 
 export const changeNetworkStatus = (value: boolean): AnyAction => ({
   type: AppEvents.CHANGE_NETWORK_STATUS,

@@ -3,8 +3,8 @@ import { ALMBackButton } from "../../Common/ALMBackButton";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
 import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
 import styles from "./DownloadPage.module.css";
-import { sendEventsToApp } from "../../../utils/appBridge/appEventsUtils";
-import { NetworkStatus, NATIVEAPPEVENTS } from "../../../utils/appBridge/appConstants";
+import { sendEventsToApp } from "../../../utils/mobileAppUtils/appEventsUtils";
+import { NetworkStatus, NATIVEAPPEVENTS } from "../../../utils/mobileAppUtils/appConstants";
 import store from "../../../../store/APIStore";
 import { PrimeTrainingList } from "../../Catalog/PrimeTrainingList";
 import {

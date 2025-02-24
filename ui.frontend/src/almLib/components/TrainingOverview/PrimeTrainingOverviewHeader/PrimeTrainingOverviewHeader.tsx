@@ -70,8 +70,8 @@ import {
   getDownloadLinks,
   sendDownloadContentEvent,
   showDownloadButton,
-} from "../../../utils/appBridge/downloadUtils";
-import { AppMode, DownloadStatus } from "../../../utils/appBridge/appConstants";
+} from "../../../utils/mobileAppUtils/downloadUtils";
+import { AppMode, DownloadStatus } from "../../../utils/mobileAppUtils/appConstants";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -472,7 +472,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const lo = training;
     if (
       account.enableOffline ||
-      !isLoadedInsideMobileApp(state.appBridge.appMode) ||
+      !isLoadedInsideMobileApp(state.appState.appMode) ||
       enrollment === null ||
       (enrollment && !["ENROLLED", "COMPLETED", "STARTED"].includes(enrollment.state))
     ) {
@@ -481,7 +481,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     if (!showDownloadButton(account, lo, trainingInstance)) {
       return "";
     }
-    const downloadProgress = state.appBridge.downloadProgress?.find(item => item.loId === lo.id);
+    const downloadProgress = state.appState.downloadProgress?.find(item => item.loId === lo.id);
     let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
     const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : "";
     const isButtonDisabled =

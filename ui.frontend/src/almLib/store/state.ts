@@ -21,7 +21,7 @@ import { BadgeState } from "./reducers/badge";
 import { UserRecommendationPreferenceState } from "./reducers/userRecommendationPreference";
 import { RecommendationState } from "./reducers/recommendation";
 import { authorState } from "./reducers/author";
-import { AppState } from "./reducers/appBridge";
+import { AppState } from "./reducers/appState";
 
 export interface Authentication {
   accessToken: string;

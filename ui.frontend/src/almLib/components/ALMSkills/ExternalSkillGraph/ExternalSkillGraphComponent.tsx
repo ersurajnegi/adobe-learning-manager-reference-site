@@ -23,6 +23,8 @@ import loadingImage from "../../../assets/images/LoadingButton.gif";
 import { RESET_ICON_SVG } from "../../../utils/inline_svg";
 import { EXTERNAL_SKILL_IFRAME_ID } from "../../../utils/constants";
 const TWEEN = require("@tweenjs/tween.js").default;
+import Close from "@spectrum-icons/workflow/Close";
+import ReactDOMServer from "react-dom/server";
 
 const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const currentDocument = (document.querySelector(`#${EXTERNAL_SKILL_IFRAME_ID}`) as any)
@@ -730,7 +732,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     closeButton.className = styles.closeButton;
     closeButton.id = "remove-" + node.id;
     closeButton.setAttribute("automationid", `remove-${node.name}`);
-    closeButton.innerHTML = "&times";
+    closeButton.innerHTML = ReactDOMServer.renderToStaticMarkup(<Close />);
     skillBox.appendChild(currentDocument.createTextNode(truncatedName));
     skillBox.appendChild(closeButton);
     element?.appendChild(skillBox);
@@ -840,7 +842,11 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   }
 
   function handleClickOnSkillsArea(event: any) {
-    let nodeId = isEmptyString(event.target.id) ? getNodeId(event) : event.target.id;
+    if (!event.target.closest("button") && !event.target.id) {
+      return;
+    }
+    const nodeId =
+      event.target.tagName === "SPAN" ? event.target.id : event.target.closest("button").id;
     if (nodeId.includes("remove-")) {
       let node = getNode(nodeId.split("remove-")[1]);
       removeNodeFromSelectionList(node);

@@ -1,7 +1,6 @@
 @import "../../../styles/variables.css";
 
 .prlLevelSelectContainer {
-  padding-right: 34px;
   box-sizing: border-box;
   width: 100%;
 }
@@ -93,5 +92,8 @@ input.prlInputRadio:checked + label.prlRadio {
   .prlLevelContainer {
     background: var(--prime-color-neutral-4) 0% 0% no-repeat padding-box;
     border-radius: 12px;
+  }
+  .prlDarkBackground {
+    width: auto;
   }
 }

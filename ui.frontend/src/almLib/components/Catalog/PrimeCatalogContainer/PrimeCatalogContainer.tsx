@@ -19,6 +19,7 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
   updateURLParams,
 } from "../../../utils/global";
@@ -37,8 +38,8 @@ import { PrimeTrainingsContainer } from "../PrimeTrainingsContainer";
 import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
-import { PrimeAccount, PrimeUser } from "../../../models";
-import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
+import { JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -54,6 +55,8 @@ import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getInitialView } from "../../../utils/catalog";
+import { useJobAids } from "../../../hooks/useJobAids";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -128,6 +131,7 @@ const PrimeCatalogContainer = (props: any) => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
   }, []);
+
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);

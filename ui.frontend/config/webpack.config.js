@@ -28,7 +28,7 @@ const ReactRefreshWebpackPlugin = require("@pmmmwh/react-refresh-webpack-plugin"
 
 const createEnvironmentHash = require("./webpack/persistentCache/createEnvironmentHash");
 const CopyPlugin = require("copy-webpack-plugin");
-const { commonDevPlugins, setBuildArgs } = require("./webpack-common");
+const { commonDevPlugins, setBuildArgs, toKebabCase } = require("./webpack-common");
 // Source maps are resource heavy and can cause out of memory issue for large source files.
 const shouldUseSourceMap = process.env.GENERATE_SOURCEMAP !== "false";
 
@@ -477,7 +477,16 @@ module.exports = function (webpackEnv) {
                 sourceMap: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
                 modules: {
                   mode: "local",
-                  getLocalIdent: getCSSModuleLocalIdent,
+                  getLocalIdent: (context, localIdentName, localName) => {
+                    // Get the component name from the folder structure
+                    let componentName = path
+                      .basename(context.resourcePath)
+                      .replace(".module.css", "");
+                    // Exclude prefixes like 'alm' or 'prime'
+                    componentName = toKebabCase(componentName.replace(/^(alm|prime)/i, ""));
+                    // Construct the custom class name
+                    return `alm-${componentName}-${localName}`;
+                  },
                 },
               }),
             },

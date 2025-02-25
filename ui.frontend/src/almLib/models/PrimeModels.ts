@@ -66,6 +66,7 @@ export interface PrimeAccount {
   multiItemCartEnabled: boolean;
   viewType: string;
   newFeedbackFormEnabled: boolean;
+  shouldPreReqConsiderPassStatus: boolean;
 }
 
 export interface CssInjection {

@@ -75,7 +75,6 @@ import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog"
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
@@ -327,6 +326,7 @@ const PrimeInstancePage = () => {
                 className={styles.breadcrumbLink}
                 onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
+                data-automationid={`breadcrumb-${loName}`}
               >
                 {loName}
               </button>
@@ -336,7 +336,9 @@ const PrimeInstancePage = () => {
             </React.Fragment>
           );
         })}
-        <b>{GetTranslation("alm.breadcrumb.all.instances", true)}</b>
+        <b data-automationid={`breadcrumb-all-instances`}>
+          {GetTranslation("alm.breadcrumb.all.instances", true)}
+        </b>
       </div>
     );
   };

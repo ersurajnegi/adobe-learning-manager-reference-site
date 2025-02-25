@@ -326,6 +326,7 @@ const PrimeInstancePage = () => {
                 className={styles.breadcrumbLink}
                 onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
+                data-automationid={`breadcrumb-${loName}`}
               >
                 {loName}
               </button>
@@ -335,7 +336,9 @@ const PrimeInstancePage = () => {
             </React.Fragment>
           );
         })}
-        <b>{GetTranslation("alm.breadcrumb.all.instances", true)}</b>
+        <b data-automationid={`breadcrumb-all-instances`}>
+          {GetTranslation("alm.breadcrumb.all.instances", true)}
+        </b>
       </div>
     );
   };

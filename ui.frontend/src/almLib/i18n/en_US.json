@@ -1024,8 +1024,11 @@
   "app.download.openFileText": "Open",
   "app.download.failedText": "Download failed",
   "app.download.cancelledText": "Download cancelled",
+  "app.aria.offlineIcon": "Offline image",
   "app.offlineText": "You're offline",
   "app.offlinePageText": "You have a slow or no internet connection. Go to Downloads to access your downloaded content",
   "app.goToDownloads": "Go to Downloads",
+  "app.downloadsPage": "Downloads Page",
+  "app.noDownloadsAvailable": "No downloads are available currently",
   "app.retry": "Retry"
 }

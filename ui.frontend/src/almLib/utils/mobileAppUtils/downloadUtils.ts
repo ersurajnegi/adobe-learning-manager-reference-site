@@ -26,9 +26,10 @@ import {
 } from "../../models";
 import store from "../../../store/APIStore";
 import { getALMConfig, getALMObject } from "../global";
-import { isLoadedInsideApp } from "./appEventsUtils";
+import { isLoadedInsideApp } from "./appUtils";
 
-import { OfflineLink, OfflineResource, sendEventsToApp } from "./appEventsUtils";
+import { sendEventsToApp } from "./appUtils";
+import { OfflineLink, OfflineResource } from "../../models/custom";
 import { GetTranslation } from "../translationService";
 import { QueryParams, RestAdapter } from "../restAdapter";
 import { JsonApiParse } from "../jsonAPIAdapter";

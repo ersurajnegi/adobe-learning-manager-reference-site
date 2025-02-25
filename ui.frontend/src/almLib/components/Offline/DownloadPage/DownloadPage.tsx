@@ -1,11 +1,8 @@
-import { getALMConfig, getQueryParamsFromUrl } from "../../../utils/global";
+import { getALMConfig } from "../../../utils/global";
 import { ALMBackButton } from "../../Common/ALMBackButton";
 import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import { Button, lightTheme, Provider } from "@adobe/react-spectrum";
+import { lightTheme, Provider } from "@adobe/react-spectrum";
 import styles from "./DownloadPage.module.css";
-import { sendEventsToApp } from "../../../utils/mobileAppUtils/appEventsUtils";
-import { NetworkStatus, NATIVEAPPEVENTS } from "../../../utils/mobileAppUtils/appConstants";
-import store from "../../../../store/APIStore";
 import { PrimeTrainingList } from "../../Catalog/PrimeTrainingList";
 import {
   showEffectivenessIndex,
@@ -13,6 +10,7 @@ import {
 } from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 import { useSelector } from "react-redux";
 import { State } from "../../../store/state";
+import { GetTranslation } from "../../../utils/translationService";
 
 const DownloadPage = () => {
   const listvals = useSelector((state: State) => state.catalog.offlineTrainings);
@@ -44,11 +42,10 @@ const DownloadPage = () => {
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <section className={styles.pageContainer}>
             <div>
-              <h2>Downloads Page</h2>
+              <h2>{GetTranslation("app.downloadsPage")}</h2>
               {listvals && listvals.length
                 ? getListViewHtml(listvals)
-                : `No downloads are available
-                currently`}
+                : GetTranslation("app.noDownloadsAvailable")}
             </div>
           </section>
         </div>

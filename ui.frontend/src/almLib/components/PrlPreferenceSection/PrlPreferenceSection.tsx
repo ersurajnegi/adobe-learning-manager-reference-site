@@ -21,6 +21,7 @@ import PrlPreference from "./PrlPreference/PrlPreference";
 import { useRecommendations } from "../../hooks/profile/useRecommendations";
 import { PRLCriteria } from "../../models";
 import styles from "./PrlPreferenceSection.module.css";
+import { ALMLoader } from "../Common/ALMLoader";
 
 const PrlPreferenceSection = () => {
   const {
@@ -37,6 +38,7 @@ const PrlPreferenceSection = () => {
   const [isSavingObj, setIsSavingObj] = useState({} as any);
   const [prlCriteria, setPrlCriteria] = useState({} as PRLCriteria);
   const [userRecommendationPreference, setUserRecommendationPreference] = useState(items);
+  const [showLoader, setShowLoader] = useState(false);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -84,6 +86,7 @@ const PrlPreferenceSection = () => {
       },
     };
     setIsSavingObj({ ...isSavingObj, [criteria]: true });
+    setShowLoader(true);
     saveUserRecommedations(requestObj)
       .then(() => {
         userRecommendationPreference.roles = requestObj.attributes.roles;
@@ -94,6 +97,7 @@ const PrlPreferenceSection = () => {
       })
       .finally(() => {
         setIsSavingObj({ ...isSavingObj, [criteria]: false });
+        setShowLoader(false);
       });
   };
 
@@ -150,6 +154,7 @@ const PrlPreferenceSection = () => {
     <>
       {isRecommendationEnabled() && (
         <div className={styles.prlPsContainer}>
+          {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
           <div
             role="heading"
             aria-level={1}

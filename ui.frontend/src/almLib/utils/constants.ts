@@ -151,6 +151,7 @@ export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
 export const LIKEABILITY = "likeability";
 export const L1_QUALITATIVE = "l1Qualitative";
+export const NPS = "nps";
 
 export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
 export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";

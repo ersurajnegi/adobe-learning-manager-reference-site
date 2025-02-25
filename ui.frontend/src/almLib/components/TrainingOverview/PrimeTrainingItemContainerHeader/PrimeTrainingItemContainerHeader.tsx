@@ -253,7 +253,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     );
   };
 
-  const displayedAuthorName =   shouldShowOnlyExternalAuthor(training)
+  const displayedAuthorName = shouldShowOnlyExternalAuthor(training)
     ? GetTranslation("alm.text.externalAuthor")
     : authorNames;
 
@@ -280,7 +280,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : authorNames.length ? (
             <>
               {getSeparatorDot()}
-              <div className={styles.authorNames} data-automationid={`${name}-author-names`} title={displayedAuthorName}>
+              <div
+                className={styles.authorNames}
+                data-automationid={`${name}-author-names`}
+                title={displayedAuthorName}
+              >
                 {displayedAuthorName}
               </div>
             </>

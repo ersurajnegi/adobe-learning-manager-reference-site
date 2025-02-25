@@ -35,7 +35,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   children,
 }) => {
   const deviceContext = useDeviceTypeContext();
-  const { isOpen, setIsOpen } = useDialog();
+  const { isOpen, openDialog, closeDialog } = useDialog();
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (overlayClose) {
-      setIsOpen(id, false);
+      closeDialog(id);
       setTimeout(() => {
         document.body.classList.remove("no-scroll");
       }, 300);
@@ -88,7 +88,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
   title,
   showCloseButton = true,
 }) => {
-  const { setIsOpen, currentOpenDialogId } = useDialog();
+  const { openDialog, closeDialog, currentOpenDialogId } = useDialog();
 
   return (
     <Flex
@@ -107,7 +107,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
         <Button
           UNSAFE_className={styles.almDialogClose}
           variant="primary"
-          onPress={() => setIsOpen(currentOpenDialogId || "", false)}
+          onPress={() => openDialog(currentOpenDialogId || "")}
         >
           <Close size="S" />
         </Button>

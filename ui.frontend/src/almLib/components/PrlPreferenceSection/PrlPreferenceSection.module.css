@@ -25,3 +25,13 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--prime-color-neutral-2);
 }
+.primeLoaderWrapper {
+  width: 100%;
+  max-width: 950px;
+  height: 50%;
+  position: absolute;
+  justify-content: center;
+  display: flex;
+  z-index: 100;
+  margin-top: 40px;   
+}

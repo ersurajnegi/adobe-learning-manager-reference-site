@@ -90,7 +90,6 @@ export const getExternalSkillFrameCss = (element: any) => {
     }
 
     .${element.selectedSkill} {
-      height: 18px;
       border-radius: 4px;
       border: solid 1px var(--prime-color-body);
       margin: 0 14px 14px 0;

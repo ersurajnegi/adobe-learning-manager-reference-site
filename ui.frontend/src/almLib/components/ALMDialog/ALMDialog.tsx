@@ -35,7 +35,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   children,
 }) => {
   const deviceContext = useDeviceTypeContext();
-  const { isOpen, openDialog, closeDialog } = useDialog();
+  const { isOpen, closeDialog } = useDialog();
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
   title,
   showCloseButton = true,
 }) => {
-  const { openDialog, closeDialog, currentOpenDialogId } = useDialog();
+  const { closeDialog, currentOpenDialogId } = useDialog();
 
   return (
     <Flex
@@ -107,7 +107,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
         <Button
           UNSAFE_className={styles.almDialogClose}
           variant="primary"
-          onPress={() => openDialog(currentOpenDialogId || "")}
+          onPress={() => closeDialog(currentOpenDialogId || "")}
         >
           <Close size="S" />
         </Button>

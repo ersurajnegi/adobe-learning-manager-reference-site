@@ -153,176 +153,188 @@ const PrimeInstanceCardMobile = (props: any) => {
       // maxWidth="500px"
       width={INSTANCE_CARD_WIDTH}
     >
-      <Heading level={3} marginTop={0} marginBottom="size-100" UNSAFE_style={{ color: "#1473E6" }}>
-        {getInstanceName()}
-      </Heading>
-
-      <Flex direction="column" gap="size-25">
-        <Text>{fomatLabel}</Text>
-        {(!enrollment || enrollment?.state === WAITING) && (
-          <Flex direction="row">
-            <Text>{seatsAvailableText}</Text>
-          </Flex>
-        )}
-
-        {instanceLanguage && (
-          <Flex direction="row">
-            <Text>{languageText}</Text>
-          </Flex>
-        )}
-
-        {!enrollment && enrollByDateValue && (
-          <Flex direction="row">
-            <Text>
-              <span style={{ fontWeight: "bold" }}>
-                {formatMessage({
-                  id: "alm.instance.enrolBy.label",
-                  defaultMessage: "Enroll by",
-                })}
-                {": "}
-              </span>
-              {enrollByDateValue}
-            </Text>
-          </Flex>
-        )}
-        {showStartDateAndInstructor && instructorsName.length > 0 && (
-          <Flex direction="row">
-            <Text>
-              <span style={{ fontWeight: "bold" }}>
-                {formatMessage({
-                  id: "alm.instance.instructors",
-                  defaultMessage: "Instructors",
-                })}
-                {": "}
-              </span>
-              {instructorsName[0]}
-              {instructorsName.length > 1 && (
-                <>
-                  <span>, </span>
-                  <span style={{ textDecoration: "underline" }}>+{instructorsName.length - 1}</span>
-                </>
-              )}
-            </Text>
-          </Flex>
-        )}
-      </Flex>
-      <Flex direction="column" gap="size-100" marginTop="size-200">
-        <Divider size="S" />
-        {showStartDateAndInstructor && startDateValue && (
-          <>
-            <Flex direction="row" justifyContent="space-between" alignItems="center">
-              <Text>
-                <span>
-                  {formatMessage({
-                    id: "alm.instance.start.date",
-                    defaultMessage: "Starts On",
-                  })}
-                </span>
-              </Text>
-              <Text>
-                <span style={{ fontWeight: "bold" }}>
-                  {startDateValue} {`(${startTimeValue})`}
-                </span>
-              </Text>
-            </Flex>
-            <Divider size="S" />
-          </>
-        )}
-
-        {showCompletionDateColumn && completionDateValue && (
-          <>
-            <Flex direction="row" justifyContent="space-between" alignItems="center">
-              <Text>
-                <span>
-                  {formatMessage({
-                    id: "alm.instance.completeBy.label",
-                    defaultMessage: "Complete By",
-                  })}
-                </span>
-              </Text>
-              <Text>
-                <span style={{ fontWeight: "bold" }}>
-                  {completionDateValue} {`(${completionTimeValue})`}
-                </span>
-              </Text>
-            </Flex>
-            <Divider size="S" />
-          </>
-        )}
-
-        {showLocation && location.length > 0 && (
-          <>
-            <Flex direction="row" justifyContent="space-between" alignItems="center">
-              <Text>
-                <span>
-                  {formatMessage({
-                    id: "alm.instance.location",
-                    defaultMessage: "Location(s)",
-                  })}
-                </span>
-              </Text>
-              <Text>
-                <span>
-                  <span style={{ fontWeight: "bold" }}>{location[0]}</span>
-                  {location.length > 1 && (
-                    <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
-                  )}
-                </span>
-              </Text>
-            </Flex>
-            <Divider size="S" />
-          </>
-        )}
-
-        {price && (
-          <>
-            <Flex direction="row" justifyContent="space-between" alignItems="center">
-              <Text>
-                <span>
-                  {formatMessage({
-                    id: "alm.instance.price",
-                    defaultMessage: "Price",
-                  })}
-                </span>
-              </Text>
-              <Text>
-                <span>{getFormattedPrice(price)}</span>
-              </Text>
-            </Flex>
-            <Divider size="S" />
-          </>
-        )}
-      </Flex>
-
-      <Flex
-        direction="row"
-        gap="size-100"
-        marginTop="size-300"
-        justifyContent={"space-between"}
-        alignItems={"center"}
-      >
-        <Button
-          variant="accent"
-          style="outline"
-          width="50%"
-          UNSAFE_style={{ borderRadius: "50px" }}
-          UNSAFE_className={`almButton secondary ${styles.buttonLabel}`}
-          data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
-          onPress={selectHandler}
+      <Flex direction={"column"} height={"100%"}>
+        <Heading
+          level={3}
+          marginTop={0}
+          marginBottom="size-100"
+          UNSAFE_style={{ color: "#1473E6" }}
         >
-          {formatMessage({
-            id: "alm.instance.select",
-            defaultMessage: "Select",
-          })}
-        </Button>
-        {extension && (
-          <Link
-            UNSAFE_className={styles.extensionLabel}
-            onPress={event => extensionClickHandler(instanceId, event)}
+          {getInstanceName()}
+        </Heading>
+
+        <Flex direction="column" gap="size-25">
+          <Text>{fomatLabel}</Text>
+          {(!enrollment || enrollment?.state === WAITING) && (
+            <Flex direction="row">
+              <Text>{seatsAvailableText}</Text>
+            </Flex>
+          )}
+
+          {instanceLanguage && (
+            <Flex direction="row">
+              <Text>{languageText}</Text>
+            </Flex>
+          )}
+
+          {!enrollment && enrollByDateValue && (
+            <Flex direction="row">
+              <Text>
+                <span style={{ fontWeight: "bold" }}>
+                  {formatMessage({
+                    id: "alm.instance.enrolBy.label",
+                    defaultMessage: "Enroll by",
+                  })}
+                  {": "}
+                </span>
+                {enrollByDateValue}
+              </Text>
+            </Flex>
+          )}
+          {showStartDateAndInstructor && instructorsName.length > 0 && (
+            <Flex direction="row">
+              <Text>
+                <span style={{ fontWeight: "bold" }}>
+                  {formatMessage({
+                    id: "alm.instance.instructors",
+                    defaultMessage: "Instructors",
+                  })}
+                  {": "}
+                </span>
+                {instructorsName[0]}
+                {instructorsName.length > 1 && (
+                  <>
+                    <span>, </span>
+                    <span style={{ textDecoration: "underline" }}>
+                      +{instructorsName.length - 1}
+                    </span>
+                  </>
+                )}
+              </Text>
+            </Flex>
+          )}
+        </Flex>
+        <Flex direction="column" gap="size-100" marginTop="size-200">
+          <Divider size="S" />
+          {showStartDateAndInstructor && startDateValue && (
+            <>
+              <Flex direction="row" justifyContent="space-between" alignItems="center">
+                <Text>
+                  <span>
+                    {formatMessage({
+                      id: "alm.instance.start.date",
+                      defaultMessage: "Starts On",
+                    })}
+                  </span>
+                </Text>
+                <Text>
+                  <span style={{ fontWeight: "bold" }}>
+                    {startDateValue} {`(${startTimeValue})`}
+                  </span>
+                </Text>
+              </Flex>
+              <Divider size="S" />
+            </>
+          )}
+
+          {showCompletionDateColumn && completionDateValue && (
+            <>
+              <Flex direction="row" justifyContent="space-between" alignItems="center">
+                <Text>
+                  <span>
+                    {formatMessage({
+                      id: "alm.instance.completeBy.label",
+                      defaultMessage: "Complete By",
+                    })}
+                  </span>
+                </Text>
+                <Text>
+                  <span style={{ fontWeight: "bold" }}>
+                    {completionDateValue} {`(${completionTimeValue})`}
+                  </span>
+                </Text>
+              </Flex>
+              <Divider size="S" />
+            </>
+          )}
+
+          {showLocation && location.length > 0 && (
+            <>
+              <Flex direction="row" justifyContent="space-between" alignItems="center">
+                <Text>
+                  <span>
+                    {formatMessage({
+                      id: "alm.instance.location",
+                      defaultMessage: "Location(s)",
+                    })}
+                  </span>
+                </Text>
+                <Text>
+                  <span>
+                    <span style={{ fontWeight: "bold" }}>{location[0]}</span>
+                    {location.length > 1 && (
+                      <span style={{ textDecoration: "underline" }}>
+                        +{location.length - 1} more
+                      </span>
+                    )}
+                  </span>
+                </Text>
+              </Flex>
+              <Divider size="S" />
+            </>
+          )}
+
+          {price && (
+            <>
+              <Flex direction="row" justifyContent="space-between" alignItems="center">
+                <Text>
+                  <span>
+                    {formatMessage({
+                      id: "alm.instance.price",
+                      defaultMessage: "Price",
+                    })}
+                  </span>
+                </Text>
+                <Text>
+                  <span>{getFormattedPrice(price)}</span>
+                </Text>
+              </Flex>
+              <Divider size="S" />
+            </>
+          )}
+        </Flex>
+
+        <Flex
+          direction="row"
+          gap="size-100"
+          marginTop="size-300"
+          justifyContent={"space-between"}
+          alignItems={"self-end"}
+          flex="1"
+        >
+          <Button
+            variant="accent"
+            style="outline"
+            width="50%"
+            UNSAFE_style={{ borderRadius: "50px" }}
+            UNSAFE_className={`almButton secondary ${styles.buttonLabel}`}
+            data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
+            onPress={selectHandler}
           >
-            {extensionLocalizedMetadata?.label}
-          </Link>
-        )}
+            {formatMessage({
+              id: "alm.instance.select",
+              defaultMessage: "Select",
+            })}
+          </Button>
+          {extension && (
+            <Link
+              UNSAFE_className={styles.extensionLabel}
+              onPress={event => extensionClickHandler(instanceId, event)}
+            >
+              {extensionLocalizedMetadata?.label}
+            </Link>
+          )}
+        </Flex>
       </Flex>
     </View>
   );

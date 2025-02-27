@@ -98,6 +98,18 @@ const PrimeCatalogContainer = (props: any) => {
     if (viewFromStorage) {
       return viewFromStorage;
     }
+    let defaultView;
+    switch (viewType) {
+      case "GRID":
+        defaultView = TILE_VIEW;
+        break;
+      case "LIST":
+        defaultView = LIST_VIEW;
+        break;
+      default:
+        defaultView = TILE_VIEW;
+    }
+    return defaultView;
   };
 
   const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));

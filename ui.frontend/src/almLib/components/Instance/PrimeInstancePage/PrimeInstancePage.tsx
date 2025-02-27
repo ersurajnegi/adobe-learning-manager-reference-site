@@ -713,7 +713,7 @@ const PrimeInstancePage = () => {
                 )
               ) : (
                 filteredList!.length && (
-                  <div role="table" className={styles.instancesMobileContainer}>
+                  <div className={styles.instancesMobileContainer}>
                     {filteredList!.map((item: any) => (
                       <PrimeInstanceCardMobile
                         key={item.id}

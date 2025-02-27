@@ -326,6 +326,6 @@ export const SECONDARY = "secondary";
 export const SKILL_NAME = "skillName";
 export const SKILL_INPUT = "skillInput";
 export const BREAKPOINTS = {
-  MOBILE: 768,
+  MOBILE: 480,
   TABLET: 1024,
 };

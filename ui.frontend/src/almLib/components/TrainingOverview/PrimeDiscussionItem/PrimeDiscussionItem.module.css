@@ -6,6 +6,11 @@
   margin-right: 10px;
 }
 
+.discussProfileImage img {
+  border-radius: 50%;
+  max-width: fit-content;
+}
+
 .discussCommentContainer {
   position: relative;
   padding-bottom: 10px;

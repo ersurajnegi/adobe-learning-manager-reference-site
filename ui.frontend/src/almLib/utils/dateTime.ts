@@ -141,6 +141,29 @@ export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: 
   return `${formattedDate} ${formattedTime}`;
 }
 
+export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {
+  if (isNaN(Date.parse(dateToModify))) {
+    return "";
+  }
+
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  };
+
+  const timeOptions: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h24",
+  };
+
+  const formattedDate = new Date(dateToModify).toLocaleDateString(locale, dateOptions);
+  const formattedTime = new Date(dateToModify).toLocaleTimeString(locale, timeOptions);
+
+  return `${formattedDate} ${formattedTime}`;
+}
+
 export function formatTime(dateString: string, locale: string) {
   const date = new Date(dateString);
 

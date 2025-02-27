@@ -30,7 +30,9 @@ const Provider = (props: any) => {
     user && setUser(user);
   };
 
-  return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
+  return (
+    <UserContext.Provider value={user}>{user && user.id ? children : null}</UserContext.Provider>
+  );
 };
 
 const useUserContext = () => useContext(UserContext);

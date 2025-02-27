@@ -24,6 +24,8 @@ import { LaunchPlayer } from "../utils/playback-utils";
 import { getWidgetConfig } from "../utils/global";
 import { CalculateIfTablet } from "../utils/widgets/utils";
 import { UPDATE_LO_ERROR } from "../utils/constants";
+import { fetchJobAidResource, getTraining } from "../utils/lo-utils";
+import { openJobAid } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -86,6 +88,20 @@ export const useJobAids = (
     setIsEnrolled(isEnrolling);
   };
 
+  const launchJobAid = async (jobAidId: string) => {
+    try {
+      const training = await getTraining(jobAidId);
+      if (training && training.enrollment) {
+        const resourceLocation = (await fetchJobAidResource(training)) || "";
+        openJobAid(training, resourceLocation);
+      } else {
+        throw new Error("Job Aid not enrolled or found");
+      }
+    } catch (e) {
+      almAlert(true, GetTranslation("alm.jobAidLaunch.error", true), AlertType.error);
+    }
+  };
+
   const enrollJobAid = () => handleJobAidEnrollment(true);
   const unenrollJobAid = () => handleJobAidEnrollment(false);
   const enroll = async () => {
@@ -138,5 +154,6 @@ export const useJobAids = (
     isEnrolled,
     showAlert,
     handleJobAidClick,
+    launchJobAid,
   };
 };

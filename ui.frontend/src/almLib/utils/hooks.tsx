@@ -10,7 +10,6 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useMemo } from "react";
-import { useAccount } from "../hooks/account/useAccount";
 import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
 import Star from "@spectrum-icons/workflow/Star";
 import {
@@ -37,6 +36,7 @@ import { RestAdapter } from "./restAdapter";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { getActiveInstances } from "./catalog";
+import { useUserContext } from "../contextProviders/userContextProvider";
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -47,7 +47,8 @@ interface CardIconDetials {
 }
 
 const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
-  const { account } = useAccount();
+  const user = useUserContext() || {};
+  const { account } = user;
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
@@ -232,7 +233,8 @@ const filterLoReourcesBasedOnResourceType = (
 };
 
 const useCanShowRating = (training: PrimeLearningObject) => {
-  const { account } = useAccount();
+  const user = useUserContext() || {};
+  const { account } = user;
   return (
     (training.loType === LEARNING_PROGRAM || training.loType === COURSE) && account?.showRating
   );

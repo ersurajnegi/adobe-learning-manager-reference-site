@@ -15,6 +15,7 @@ import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
 import React, { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
@@ -72,6 +73,7 @@ const PrimeLPItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -107,12 +109,14 @@ const PrimeLPItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
     courseInstanceMap,
   } = props;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { formatMessage, locale } = useIntl();
   const user = useUserContext() || {};
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const trainingInstance = filterTrainingInstance(training);
@@ -205,7 +209,8 @@ const PrimeLPItemContainer: React.FC<{
               return ``;
             }
 
-            const isLocked = isTrainingLocked || checkIsTrainingLocked(training, subLo);
+            const isLocked =
+              isTrainingLocked || checkIsTrainingLocked(training, subLo, shouldConsiderPassStatus);
 
             return (
               <div key={subLo.id} className={styles.lpListItemContainer}>
@@ -247,6 +252,7 @@ const PrimeLPItemContainer: React.FC<{
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                  discussionUtils={discussionUtils}
                   courseInstanceMap={courseInstanceMap}
                 />
               </div>

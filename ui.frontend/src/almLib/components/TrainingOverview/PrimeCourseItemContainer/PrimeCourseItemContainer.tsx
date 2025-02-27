@@ -34,6 +34,7 @@ import styles from "./PrimeCourseItemContainer.module.css";
 import { COMPLETED, CONTENT, ENGLISH_LOCALE, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -95,6 +96,7 @@ const PrimeCourseItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -132,6 +134,7 @@ const PrimeCourseItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
     courseInstanceMap,
   } = props;
   const { locale, formatMessage } = useIntl();
@@ -630,6 +633,7 @@ const PrimeCourseItemContainer: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
             />
           ) : null}
         </li>

@@ -19,6 +19,7 @@ import {
   getALMConfig,
   getALMObject,
   getALMUser,
+  getQueryParamsFromUrl,
   setTrainingsLayout,
   updateURLParams,
 } from "../../../utils/global";
@@ -37,8 +38,8 @@ import { PrimeTrainingsContainer } from "../PrimeTrainingsContainer";
 import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
-import { PrimeAccount, PrimeUser } from "../../../models";
-import { LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
+import { JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -52,8 +53,14 @@ import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextPro
 import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getInitialView } from "../../../utils/catalog";
+import { useJobAids } from "../../../hooks/useJobAids";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
+  const user = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
   const {
     trainings,
     loadMoreTraining,
@@ -80,8 +87,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateFilterList,
   } = useCatalog();
   const { formatMessage } = useIntl();
-  const [user, setUser] = useState(null as PrimeUser | null);
-  const [account, setAccount] = useState(null as PrimeAccount | null);
+
   const dispatch = useDispatch();
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
@@ -92,23 +98,9 @@ const PrimeCatalogContainer = (props: any) => {
     if (viewFromStorage) {
       return viewFromStorage;
     }
-
-    let defaultView;
-
-    switch (viewType) {
-      case "GRID":
-        defaultView = TILE_VIEW;
-        break;
-      case "LIST":
-        defaultView = LIST_VIEW;
-        break;
-      default:
-        defaultView = TILE_VIEW;
-    }
-
-    return defaultView;
   };
-  const [view, setView] = useState(TILE_VIEW);
+
+  const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
   const defaultCatalogHeading = useMemo(() => {
     const catalogHeader = GetTranslation("alm.catalog.header", true);
@@ -126,7 +118,7 @@ const PrimeCatalogContainer = (props: any) => {
   const searchQuery = correctedQuery || query || "";
 
   const currentSelectedSortFromStore = store.getState().catalog.sort;
-  const sortOptions = getAvailableSortOptions(account as PrimeAccount, GetTranslation);
+  const sortOptions = getAvailableSortOptions(user?.account as PrimeAccount, GetTranslation);
 
   useEffect(() => {
     let pageHeaderTitle = "";
@@ -142,18 +134,6 @@ const PrimeCatalogContainer = (props: any) => {
   }, [query, props.heading, formalResultsCount]);
 
   useEffect(() => {
-    (async () => {
-      const response = await getALMUser();
-      const user = response?.user;
-      const account = user?.account;
-
-      setUser(user || ({} as PrimeUser));
-      setAccount(account || ({} as PrimeAccount));
-
-      const viewType = account?.viewType;
-      const defaultView = getInitialView(viewType!);
-      setView(defaultView);
-    })();
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
   }, []);

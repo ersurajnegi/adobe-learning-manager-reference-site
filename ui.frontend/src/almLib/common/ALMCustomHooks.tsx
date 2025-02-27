@@ -83,7 +83,7 @@ class ALMCustomHooks implements ICustomHooks {
     const snippetType = getSnippetTypes(catalogState, user.account);
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-    const requestBody = await getParamsForCatalogApi(filterState, user.account);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
@@ -228,7 +228,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
-    const requestBody = await getParamsForCatalogApi(filterState, user?.account!);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
     const headers = {
       "Content-Type": "application/vnd.api+json;charset=UTF-8",
@@ -239,7 +239,6 @@ class ALMCustomHooks implements ICustomHooks {
       const storeState = store.getState();
       const catalogState = storeState.catalog;
       const snippetType = getSnippetTypes(catalogState, user?.account);
-
       requestBody["language"] = getLocalesForSearch(user);
       requestBody["matchType"] = "phrase_and_match";
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
@@ -592,6 +591,57 @@ class ALMCustomHooks implements ICustomHooks {
       url,
     });
     return JsonApiParse(response);
+  }
+  async getAllDiscussions(params: QueryParams, trainingId: string) {
+    try {
+      const response = await RestAdapter.get({
+        url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`,
+        headers: { "content-type": "application/json" },
+        params: params,
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async loadMoreDiscussion(url: string) {
+    try {
+      const response = await RestAdapter.get({
+        url,
+        headers: { "content-type": "application/json" },
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async postDiscussion(trainingId: string, body: Object) {
+    try {
+      const response = await RestAdapter.post({
+        url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts?include=learner`,
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: {
+          "content-type": "application/json",
+        },
+      });
+      return JsonApiParse(response);
+    } catch (e) {
+      console.log(e);
+    }
+  }
+  async deleteDiscussion(loId: string, discussionPostId: string) {
+    try {
+      await RestAdapter.delete({
+        url: `${this.primeApiURL}learningObjects/${loId}/discussionPosts/${discussionPostId}`,
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+        },
+      });
+    } catch (e) {
+      console.log(e);
+    }
   }
 }
 

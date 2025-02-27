@@ -539,9 +539,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     getEnrollExtension();
   }, [training, trainingInstance]);
 
-  const completionDeadline = trainingInstance.completionDeadline;
-  const unenrollmentDeadline = trainingInstance.unenrollmentDeadline;
-  const enrollmentDeadline = trainingInstance.enrollmentDeadline;
+  const completionDeadline =
+    trainingInstance.completionDeadline ||
+    trainingInstance.enrollment?.completionDeadline ||
+    enrollment?.completionDeadline;
+  const { unenrollmentDeadline, enrollmentDeadline } = trainingInstance;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;
@@ -649,8 +651,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       ""
     );
 
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
+
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisitesEnforcedAndCompleted(training) && (
+    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -2086,7 +2090,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (!arePrerequisitesEnforcedAndCompleted(training) ||
+        (!arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) ||
           hasPrerequisites ||
           disableStartForLo(training))) ||
       courseInstanceNotSelected ||

@@ -16,7 +16,11 @@ import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useInstancePage } from "../../../hooks/instance/useInstancePage";
-import { PrimeExtension, PrimeLearningObjectResource } from "../../../models/PrimeModels";
+import {
+  PrimeAccount,
+  PrimeExtension,
+  PrimeLearningObjectResource,
+} from "../../../models/PrimeModels";
 import {
   containsElement,
   containsSubstr,
@@ -71,7 +75,6 @@ import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog"
 import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { useAccount } from "../../../hooks/account/useAccount";
 import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
 import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useTrainingPage } from "../../../hooks";
@@ -79,6 +82,7 @@ import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import { PrimeInstanceCardMobile } from "../PrimeInstanceCardMobile";
+import { getInitialView } from "../../../utils/catalog";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -87,6 +91,8 @@ const VIRTUAL_CLASSROOM = "Virtual Classroom";
 const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
+  const user = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
   const [trainingId] = useState(() => {
     let { instancePath } = getALMConfig();
 
@@ -94,16 +100,14 @@ const PrimeInstancePage = () => {
     return pathParams[TRAINING_ID_STR];
   });
 
-  const [viewType, setviewType] = useState(() => {
-    return getALMObject().storage.getItem(TILE_VIEW) || LIST_VIEW;
-  });
+  const [viewType, setviewType] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
   const isListView = () => {
     return viewType === LIST_VIEW;
   };
 
   const { formatMessage } = useIntl();
-  const user = useUserContext() || {};
+
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [list, setList] = useState([] as any[]);
   const [filteredList, setFilteredList] = useState([] as any[]);
@@ -118,7 +122,6 @@ const PrimeInstancePage = () => {
 
   const almObject = getALMObject();
   const locale = almObject.getALMConfig().locale || ENGLISH_LOCALE;
-  const { account } = useAccount();
   const learnerHelpLinks = account.learnerHelpLinks;
   const adminLink = learnerHelpLinks && learnerHelpLinks[1]?.localizedHelpLink;
   const adminEmail = adminLink && (getPreferredLocalizedMetadata(adminLink, locale) as any).link;
@@ -327,6 +330,7 @@ const PrimeInstancePage = () => {
                 className={styles.breadcrumbLink}
                 onClick={() => almObject.navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={loName}
+                data-automationid={`breadcrumb-${loName}`}
               >
                 {loName}
               </button>
@@ -336,7 +340,9 @@ const PrimeInstancePage = () => {
             </React.Fragment>
           );
         })}
-        <b>{GetTranslation("alm.breadcrumb.all.instances", true)}</b>
+        <b data-automationid={`breadcrumb-all-instances`}>
+          {GetTranslation("alm.breadcrumb.all.instances", true)}
+        </b>
       </div>
     );
   };

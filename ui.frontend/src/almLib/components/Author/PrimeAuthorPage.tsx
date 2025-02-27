@@ -17,7 +17,7 @@ import {
 import { DEFAULT_USER_SVG } from "../../utils/inline_svg";
 import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
 import { useIntl } from "react-intl";
-import { useAccount, useLoadMore } from "../../hooks";
+import { useLoadMore } from "../../hooks";
 import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
@@ -31,7 +31,7 @@ import {
 } from "../../utils/global";
 import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
 import { GetTranslation } from "../../utils/translationService";
-import { PrimeLearningObject } from "../../models";
+import { PrimeAccount, PrimeLearningObject } from "../../models";
 import { ALMCustomPicker } from "../Common/ALMCustomPicker";
 import { ALMLoader } from "../Common/ALMLoader";
 import {
@@ -44,6 +44,8 @@ import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
 import { PrimeFeedbackWrapper } from "../ALMFeedback";
 import { useFeedback } from "../../hooks/feedback";
 import { ALMGoToTop } from "../ALMGoToTop";
+import { useUserContext } from "../../contextProviders/userContextProvider";
+import { getInitialView } from "../../utils/catalog";
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -84,12 +86,9 @@ const PrimeAuthorPage = (props: any) => {
     callback: loadMoreTraining,
     elementRef,
   });
-  const { account } = useAccount();
+  const user = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
   const { formatMessage } = useIntl();
-  const alm = getALMObject();
-  const setInitialView = () => {
-    return getALMObject().storage.getItem(TILE_VIEW) || TILE_VIEW;
-  };
   const isAuthorExternal = authorType === EXTERNAL_STR;
   const isListView = () => {
     return view === LIST_VIEW;
@@ -97,7 +96,7 @@ const PrimeAuthorPage = (props: any) => {
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
-  const [view, setView] = useState(setInitialView());
+  const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
   const navigateToLOPage = (training: PrimeLearningObject) => {
     navigateToLo(training);

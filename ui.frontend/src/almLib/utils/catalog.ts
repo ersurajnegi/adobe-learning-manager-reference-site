@@ -18,7 +18,16 @@ import {
   PrimeUserGroup,
 } from "../models/PrimeModels";
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
-import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, PROMISE_STATES } from "./constants";
+import {
+  ACTIVE,
+  DEFAULT_SEARCH_SNIPPETTYPE,
+  ENGLISH_LOCALE,
+  LIST_VIEW,
+  PROMISE_STATES,
+  SORT_A_TO_Z_PARAM,
+  SORT_Z_TO_A_PARAM,
+  TILE_VIEW,
+} from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -29,6 +38,7 @@ import {
 import { checkIfCompletionDeadlineNotPassed } from "./instance";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { RestAdapter } from "./restAdapter";
+import { getBrowserLocale } from "./translationService";
 
 const PRIME_CATALOG_FILTER = "PRIME_CATALOG_FILTER";
 
@@ -101,11 +111,12 @@ export const isAttributeEnabled = (attribute: string) => {
 
 export async function getParamsForCatalogApi(
   filterState: CatalogFilterState,
-  account: PrimeAccount
+  user: PrimeUser,
+  sort: string
 ) {
   const params: any = {};
   const catalogAttributes = getALMAttribute("catalogAttributes");
-  const { prlCriteria } = account;
+  const { prlCriteria } = user.account;
   const queryParams = getQueryParamsFromUrl();
   const {
     products,
@@ -191,6 +202,10 @@ export async function getParamsForCatalogApi(
     if (announcedGroups && isAttributeEnabled(catalogAttributes?.announcedGroups)) {
       params["filter.announcedGroups"] = splitStringIntoArray(announcedGroups);
     }
+  }
+
+  if (sort === SORT_A_TO_Z_PARAM || sort === SORT_Z_TO_A_PARAM) {
+    params["sortLanguage"] = getLocalesForCatalogApi(user);
   }
   params["filter.ignoreEnhancedLP"] = false;
   return params;
@@ -312,6 +327,14 @@ export const convertStringToObject = (str: string, value = true) => {
 export const hasKeys = (obj: {}) => {
   return Object.keys(obj).length > 0;
 };
+export function getLocalesForCatalogApi(user: PrimeUser): Array<string> {
+  //NOTE:Order of Languages Content lang -> Interface lang -> Browser lang -> Account lang -> EN (default)
+  const { contentLocale, uiLocale, account } = user;
+  const locales = [contentLocale, uiLocale, getBrowserLocale(), account?.locale, ENGLISH_LOCALE];
+  const localesForSearch = new Set(locales.filter(Boolean));
+
+  return Array.from(localesForSearch);
+}
 export function getLocalesForSearch(user: PrimeUser): Array<string> {
   const localesForSearch: Set<string> = new Set([ENGLISH_LOCALE]);
   const locales = [user.contentLocale, user.uiLocale, user.account?.locale];
@@ -380,3 +403,10 @@ export const getSettledValue = (result: any) => {
 
 export const fetchFilterData = (condition: any, url: string) =>
   condition ? RestAdapter.get({ url }) : null;
+
+export const getInitialView = (viewType: string) => {
+  if (viewType === "GRID") {
+    return TILE_VIEW;
+  }
+  return LIST_VIEW;
+};

@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -19,6 +20,7 @@ import { getCoursesInsideFlexLP, hasFlexibleChildLP } from "../../../utils/hooks
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 import { checkIsTrainingLocked } from "../../../utils/overview";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const COURSE = "course";
 const LEARNING_PROGRAM = "learningProgram";
@@ -67,6 +69,7 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -104,8 +107,12 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
+    discussionUtils,
     courseInstanceMap,
   } = props;
+
+  const user = useUserContext() || {};
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
     const courseIdList = Object.keys(selectedLoList);
@@ -123,7 +130,11 @@ const PrimeTrainingOverview: React.FC<{
         const loType = training.loType;
 
         // Enforced subLOs inside flex lp not handled
-        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+        const isTrainingLocked = checkIsTrainingLocked(
+          parentLO,
+          training,
+          shouldConsiderPassStatus
+        );
 
         const isPartOfFirstChildTraining = firstChildId === training.id;
 
@@ -168,6 +179,7 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                discussionUtils={discussionUtils}
                 courseInstanceMap={courseInstanceMap}
               ></PrimeCourseItemContainer>
             </React.Fragment>
@@ -212,6 +224,7 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
               courseInstanceMap={courseInstanceMap}
             ></PrimeLPItemContainer>
           );

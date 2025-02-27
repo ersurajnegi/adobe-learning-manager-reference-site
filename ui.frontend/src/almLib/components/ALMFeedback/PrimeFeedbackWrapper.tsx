@@ -8,7 +8,12 @@ import {
 import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
 import { PrimeEvent } from "../../utils/widgets/common";
 import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig, sendEvent } from "../../utils/global";
+import {
+  GetPrimeEmitEventLinks,
+  getALMObject,
+  getWidgetConfig,
+  sendEvent,
+} from "../../utils/global";
 import { LEARNING_PROGRAM } from "../../utils/constants";
 import { AlmModalDialog } from "../Common/AlmModalDialog";
 import { QueryParams } from "../../utils/restAdapter";
@@ -103,7 +108,7 @@ const PrimeFeedbackWrapper: React.FC<{
     return () => {
       showBody();
       sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
-      }
+    };
   }, []);
 
   const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
@@ -123,7 +128,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
   const closeAlmModalDialog = () => {
     showBody();
-      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
   };

@@ -910,6 +910,7 @@
   "alm.text.snippetType.description": "Description",
   "alm.text.overview": "Overview",
   "alm.text.discussion": "Discussion",
+  "alm.text.discussions": "Discussions",
   "author.avatar.text": "Author Avatar",
   "alm.search.social.results": "{{socialLearningResultsCount}} more results in ||SOCIAL|| Learning",
   "alm.search.contentMarketPlace.results": "{{contentMarketPlaceResultsCount}} more results in Content Marketplace",

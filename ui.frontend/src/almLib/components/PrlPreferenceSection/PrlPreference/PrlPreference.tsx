@@ -225,7 +225,7 @@ const PrlPreference = (props: any) => {
     return (
       <>
         {isOpen(DIALOG_ID) && (
-          <ALMDialog id={DIALOG_ID}>
+          <ALMDialog id={DIALOG_ID} height={50}>
             <ALMDialogHeader title={getHeading()} showCloseButton={false} />
             {isEditMode && getPrlChips()}
             {isEditMode && getUpdateActionButtons()}

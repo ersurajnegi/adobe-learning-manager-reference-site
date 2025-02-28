@@ -136,6 +136,11 @@ const PrimeInstancePage = () => {
     activeInstances,
     selectInstanceHandler,
     getSummary,
+    extensionLocalizedMetadata,
+    loFormat,
+    instanceName,
+    languageText,
+    seatsAvailableText,
   } = useInstancePage(trainingId);
   const { waitlistPosition } = useTrainingPage(trainingId);
   const { skillNames, type } = useTrainingCard(training);
@@ -719,7 +724,6 @@ const PrimeInstancePage = () => {
                         key={item.id}
                         id={item.id}
                         instanceId={item.id}
-                        trainingId={trainingId}
                         name={item.name}
                         showCompletionDateColumn={showColumn(COMPLETION_DATE)}
                         format={item.format}
@@ -733,6 +737,11 @@ const PrimeInstancePage = () => {
                         extension={loInstanceExtension}
                         extensionClickHandler={extensionClickHandler}
                         instanceLanguage={languageDropdownObject[item.locale]}
+                        extensionLocalizedMetadata={extensionLocalizedMetadata}
+                        loFormat={loFormat}
+                        instanceName={instanceName}
+                        languageText={languageText}
+                        seatsAvailableText={seatsAvailableText}
                         showStartDateAndInstructor={showStartDateAndInstructor ? true : false}
                         showLocation={showStartDateAndInstructor ? showColumn(LOCATION) : false}
                         startDate={showStartDateAndInstructor ? item.startDate : null}

@@ -20,12 +20,6 @@ import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
 import { getFormattedPrice } from "../../../utils/price";
 import { useMemo } from "react";
-import {
-  formatMap,
-  getPreferredLocalizedMetadata,
-  GetTranslation,
-} from "../../../utils/translationService";
-import { useInstancePage } from "../../../hooks";
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -53,13 +47,15 @@ const PrimeInstanceCardMobile = (props: any) => {
     hasCrVcModule,
     waitlistPosition,
     instanceLanguage,
-    trainingId,
+    extensionLocalizedMetadata,
+    loFormat,
+    instanceName,
+    languageText,
+    seatsAvailableText,
   } = props;
   const { formatMessage } = useIntl();
 
   const user = useUserContext() || {};
-  const { extensionLocalizedMetadata, loFormat, instanceName, languageText, seatsAvailableText } =
-    useInstancePage(trainingId);
 
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 

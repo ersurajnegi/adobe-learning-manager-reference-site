@@ -28,7 +28,7 @@ interface ALMDialogFooterProps {
 export const ALMDialog: React.FC<ALMDialogProps> = ({
   id,
   direction,
-  height = 50,
+  height,
   stickyPosition = false,
   overlayClose = true,
   borderRadius = "all",
@@ -72,8 +72,8 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
       <div
         className={`${styles.almDialog} ${directionClass} ${borderRadiusClass} ${animationClass}`}
         style={{
-          minHeight: `${height}vh`,
-          maxHeight: `${height}vh`,
+          minHeight: `${height ? height : ""}vh`,
+          maxHeight: `${height ? height : 50}vh`,
           position: stickyPosition ? "sticky" : "relative",
         }}
         onClick={e => e.stopPropagation()}

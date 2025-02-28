@@ -21,19 +21,17 @@ export function ALMCourseEffectivenessQuestionComponent({
   locale,
   disabled,
 }: CourseEffectivenessQuestionProps) {
-
-
-  const isMobile= useDeviceTypeContext().isMobile;
+  const isMobile = useDeviceTypeContext().isMobile;
   const handleAnswerChange = (value: string) => {
     onAnswerChange(question.id, value);
   };
-  
+
   return (
     <>
       <label id={question.id} lang={locale}>
         {questionText}
       </label>
-      <Flex direction={{base:'column', M:'row' }} alignItems={{base:'start', M:'center'}}>
+      <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
         <Text marginEnd={"size-160"}> {GetTranslation("alm.feedback.text.notAtAllLikely")}</Text>
         <RadioGroup
           isDisabled={disabled}

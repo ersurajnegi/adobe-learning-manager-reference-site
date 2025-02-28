@@ -55,8 +55,6 @@ import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getInitialView } from "../../../utils/catalog";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -92,7 +90,7 @@ const PrimeCatalogContainer = (props: any) => {
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, isOpen } = useDialog();
+  const { openDialog, closeDialog, isOpen } = useDialog();
 
   const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
@@ -132,7 +130,6 @@ const PrimeCatalogContainer = (props: any) => {
     dispatch(updateSortOrder(defaultSortOption));
   }, []);
 
-
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);
     return isTranslated(catalogSummary) ? catalogSummary : "";
@@ -169,7 +166,7 @@ const PrimeCatalogContainer = (props: any) => {
     catalogAttributes?.showFilters === "true" ? (
       <button
         className={styles.filterAndSortButton}
-        onClick={() => setIsOpen("alm-filters-dialog", true)}
+        onClick={() => openDialog("alm-filters-dialog")}
         data-automationid="applyFiltersOnMobile"
         aria-label={formatMessage({
           id: "alm.catalog.filter",
@@ -184,7 +181,7 @@ const PrimeCatalogContainer = (props: any) => {
     return (
       <button
         className={styles.filterAndSortButton}
-        onClick={() => setIsOpen("alm-sort-dialog", true)}
+        onClick={() => openDialog("alm-sort-dialog")}
         data-automationid="applyFiltersOnMobile"
         aria-label={GetTranslation("alm.picker.sortBy")}
       >
@@ -268,7 +265,7 @@ const PrimeCatalogContainer = (props: any) => {
         selectedKeys={new Set([currentSelectedSortFromStore])}
         onSelectionChange={selected => {
           handleSelectedOption(Array.from(selected)[0].toString());
-          setIsOpen("alm-sort-dialog", false);
+          closeDialog("alm-sort-dialog");
         }}
       >
         {item => <Item key={item.id}>{item.name}</Item>}

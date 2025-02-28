@@ -14,7 +14,7 @@ import { useIntl } from "react-intl";
 const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const dispatch = useDispatch();
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, currentOpenDialogId } = useDialog();
+  const { openDialog, closeDialog, currentOpenDialogId } = useDialog();
   const { formatMessage } = useIntl();
   const {
     filterOrder,
@@ -30,12 +30,12 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   } = props;
 
   const cancelButtonAction = () => {
-    setIsOpen(currentOpenDialogId || "", false);
+    closeDialog(currentOpenDialogId || "");
   };
 
   const applyButtonAction = () => {
     updateFilterList();
-    setIsOpen(currentOpenDialogId || "", false);
+    closeDialog(currentOpenDialogId || "");
   };
 
   return (

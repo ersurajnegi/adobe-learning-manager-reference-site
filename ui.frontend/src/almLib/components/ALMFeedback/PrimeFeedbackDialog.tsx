@@ -25,9 +25,7 @@ import PrimeFeedbackForm from "./PrimeFeedbackForm";
 import CrossIcon from "../../assets/images/close_gray_normal.png";
 import { useAccount, useNotifications } from "../../hooks";
 import { getUserId } from "../../utils/widgets/utils";
-import {
-  Question,
-} from "../../models/FeedbackModel";
+import { Question } from "../../models/FeedbackModel";
 import { FormRenderer } from "../ALMFeedbackV2";
 import { getPrimeFeedbackAnswer, mapQuestionType } from "./FeedbackUtil";
 import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
@@ -190,7 +188,10 @@ const PrimeFeedbackDialog: React.FC<{
     return getFeedbackSubmissionPayload(answeredQuestions, score);
   };
 
-  const getFeedbackSubmissionPayload= (answeredQuestions: PrimeFeedbackQuestion[], score: number) => {
+  const getFeedbackSubmissionPayload = (
+    answeredQuestions: PrimeFeedbackQuestion[],
+    score: number
+  ) => {
     const feedbackInfo: PrimeFeedbackInfo = {
       id: "",
       _transient: null,
@@ -208,10 +209,14 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackBody["type"] = "learningObjectInstanceEnrollment";
     feedbackBody["attributes"] = feedbackInfo;
     return feedbackBody;
-  }
+  };
 
-  const getFeedbackFormSubmissionAnswers=(userAnswers: Record<string, any>) =>{
-    const answeredQuestions: PrimeFeedbackQuestion[] = getPrimeFeedbackAnswer(userAnswers, state.questions, locale);
+  const getFeedbackFormSubmissionAnswers = (userAnswers: Record<string, any>) => {
+    const answeredQuestions: PrimeFeedbackQuestion[] = getPrimeFeedbackAnswer(
+      userAnswers,
+      state.questions,
+      locale
+    );
 
     const courseEffectivenessQuestion = state.questions.find(
       question => question.questionType === SCALE_TEN
@@ -220,7 +225,7 @@ const PrimeFeedbackDialog: React.FC<{
       ? parseInt(userAnswers[courseEffectivenessQuestion?.questionId]) * 10
       : 0;
     return getFeedbackSubmissionPayload(answeredQuestions, score);
-  }
+  };
 
   const handleSubmitButtonV2 = async (form: Record<string, any>) => {
     const feedbackBody = getFeedbackFormSubmissionAnswers(form);
@@ -324,18 +329,18 @@ const PrimeFeedbackDialog: React.FC<{
         {getHeaderDetails()}
         <div className={styles.feedback_body}>
           {account.newFeedbackFormEnabled ? (
-              <FormRenderer
-                feedbackForm={{
-                  questions: state.questions
-                    .map(question => mapQuestionType(question))
-                    .filter((q): q is Question => q !== null),
-                  locales: [locale],
-                  defaultLocale: locale,
-                }}
-                locale={locale}
-                onFormSubmit={handleSubmitButtonV2}
-                onCancel={closeFeedbackDialog}
-              />
+            <FormRenderer
+              feedbackForm={{
+                questions: state.questions
+                  .map(question => mapQuestionType(question))
+                  .filter((q): q is Question => q !== null),
+                locales: [locale],
+                defaultLocale: locale,
+              }}
+              locale={locale}
+              onFormSubmit={handleSubmitButtonV2}
+              onCancel={closeFeedbackDialog}
+            />
           ) : (
             state.questions.map((questionItem, index) => (
               <PrimeFeedbackForm

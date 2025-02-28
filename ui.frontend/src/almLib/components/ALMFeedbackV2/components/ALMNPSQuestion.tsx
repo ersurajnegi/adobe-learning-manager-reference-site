@@ -30,7 +30,7 @@ export function ALMNPSQuestionComponent({
       <label id={question.id} lang={locale}>
         {questionText}
       </label>
-      <Flex direction={{base:'column', M:'row'}} alignItems={{base:'start', M:'center'}}>
+      <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
         <Text> {GetTranslation("alm.feedback.text.notAtAllLikely")}</Text>
         <RadioGroup
           isDisabled={disabled}

@@ -43,8 +43,8 @@ export const DeviceTypeProvider: React.FC<DeviceTypeProviderProps> = ({
 
       setDeviceType({
         isMobile: width < mobileBreakpoint,
-        isTablet: width >= mobileBreakpoint && width < tabletBreakpoint,
-        isDesktop: width >= tabletBreakpoint,
+        isTablet: width >= mobileBreakpoint && width <= tabletBreakpoint,
+        isDesktop: width > tabletBreakpoint,
         screenWidth: width,
       });
     };

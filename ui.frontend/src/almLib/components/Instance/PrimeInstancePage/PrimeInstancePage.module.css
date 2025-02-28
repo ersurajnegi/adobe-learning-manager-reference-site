@@ -156,9 +156,6 @@ governing permissions and limitations under the License.
   width: 16px;
   height: 16px;
 }
-.selectInstanceContainer {
-  display: none;
-}
 
 .pageContainer {
   max-width: var(--prime-container-max-width-desktop);
@@ -209,24 +206,16 @@ governing permissions and limitations under the License.
     width: var(--prime-container-width);
     padding: 0;
   }
+  .courseDetailsContainer {
+    flex-direction: column;
+  }
 }
 @media screen and (max-width: 450px) {
   .pageContainerBackground {
     width: 100% !important;
   }
-  .courseInfoHeader {
-    margin: 30px 20px 20px 20px;
-    line-height: 20px;
-  }
   .courseDetailsContainer {
-    display: none;
-  }
-  .selectInstanceContainer {
-    display: block;
-    padding: 20px 20px 10px 20px;
-    background: var(--prime-color-nc4);
-    letter-spacing: 0px;
-    margin-bottom: 3px;
+    flex-direction: column;
   }
   .selectInstance {
     color: var(--prime-color-black);
@@ -240,8 +229,9 @@ governing permissions and limitations under the License.
     display: none;
   }
   .pageContainer {
-    width: 100%;
     max-width: var(--prime-container-max-width-mobile);
+    width: var(--prime-container-width);
+    padding: 0;
   }
   .breadcrumbMobile {
     display: block;
@@ -435,4 +425,13 @@ governing permissions and limitations under the License.
   height: 18px;
   width: 18px;
   fill: var(--prime-error-color);
+}
+
+.instancesMobileContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 20px;
+  row-gap: 20px;
+  flex-wrap: wrap;
 }

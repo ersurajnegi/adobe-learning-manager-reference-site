@@ -28,14 +28,14 @@ interface ALMDialogFooterProps {
 export const ALMDialog: React.FC<ALMDialogProps> = ({
   id,
   direction,
-  height = 50,
+  height,
   stickyPosition = false,
   overlayClose = true,
   borderRadius = "all",
   children,
 }) => {
   const deviceContext = useDeviceTypeContext();
-  const { isOpen, setIsOpen } = useDialog();
+  const { isOpen, closeDialog } = useDialog();
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (overlayClose) {
-      setIsOpen(id, false);
+      closeDialog(id);
       setTimeout(() => {
         document.body.classList.remove("no-scroll");
       }, 300);
@@ -72,8 +72,8 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
       <div
         className={`${styles.almDialog} ${directionClass} ${borderRadiusClass} ${animationClass}`}
         style={{
-          minHeight: `${height}vh`,
-          maxHeight: `${height}vh`,
+          minHeight: `${height ? height : ""}vh`,
+          maxHeight: `${height ? height : 50}vh`,
           position: stickyPosition ? "sticky" : "relative",
         }}
         onClick={e => e.stopPropagation()}
@@ -88,7 +88,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
   title,
   showCloseButton = true,
 }) => {
-  const { setIsOpen, currentOpenDialogId } = useDialog();
+  const { closeDialog, currentOpenDialogId } = useDialog();
 
   return (
     <Flex
@@ -107,7 +107,7 @@ export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
         <Button
           UNSAFE_className={styles.almDialogClose}
           variant="primary"
-          onPress={() => setIsOpen(currentOpenDialogId || "", false)}
+          onPress={() => closeDialog(currentOpenDialogId || "")}
         >
           <Close size="S" />
         </Button>

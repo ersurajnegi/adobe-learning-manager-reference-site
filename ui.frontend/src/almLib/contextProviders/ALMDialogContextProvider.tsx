@@ -3,8 +3,9 @@ import React, { createContext, useContext, useState, ReactNode } from "react";
 // Define the shape of the context
 interface DialogContextType {
   isOpen: (id: string) => boolean;
-  setIsOpen: (id: string, open: boolean) => void;
-  currentOpenDialogId: string | null;
+  openDialog: (id: string) => void;
+  closeDialog: (id: string) => void;
+  currentOpenDialogId: string;
 }
 
 // Create contexts for Dialog state
@@ -17,21 +18,24 @@ interface DialogProviderProps {
 // Dialog Root Component
 export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
   const [openDialogs, setOpenDialogs] = useState<{ [key: string]: boolean }>({});
-  const [currentOpenDialogId, setCurrentOpenDialogId] = useState<string | null>(null);
+  const [currentOpenDialogId, setCurrentOpenDialogId] = useState<string>("");
 
   const isOpen = (id: string) => !!openDialogs[id];
 
-  const setIsOpen = (id: string, open: boolean) => {
-    setOpenDialogs(prev => ({ ...prev, [id]: open }));
-    if (open) {
-      setCurrentOpenDialogId(id);
-    } else if (currentOpenDialogId === id) {
-      setCurrentOpenDialogId(null);
+  const openDialog = (id: string) => {
+    setOpenDialogs(prev => ({ ...prev, [id]: true }));
+    setCurrentOpenDialogId(id);
+  };
+
+  const closeDialog = (id: string) => {
+    setOpenDialogs(prev => ({ ...prev, [id]: false }));
+    if (currentOpenDialogId === id) {
+      setCurrentOpenDialogId("");
     }
   };
 
   return (
-    <DialogContext.Provider value={{ isOpen, setIsOpen, currentOpenDialogId }}>
+    <DialogContext.Provider value={{ isOpen, openDialog, closeDialog, currentOpenDialogId }}>
       {children}
     </DialogContext.Provider>
   );

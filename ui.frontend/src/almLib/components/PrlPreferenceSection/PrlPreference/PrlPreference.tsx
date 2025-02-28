@@ -25,7 +25,7 @@ const PrlPreference = (props: any) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([props.selectedCriteria]);
   const [isLevelsScreen, setIsLevelsScreen] = useState(false);
-  const { isOpen, setIsOpen } = useDialog();
+  const { isOpen, openDialog, closeDialog } = useDialog();
   const DIALOG_ID = "alm-prl-dialog";
 
   useEffect(() => {
@@ -58,13 +58,21 @@ const PrlPreference = (props: any) => {
     const currentMode = isEditMode;
     setIsEditMode(isEditMode => {
       if (showMobileView()) {
-        setIsOpen(DIALOG_ID, !isEditMode);
+        if (isEditMode) {
+          closeDialog(DIALOG_ID);
+        } else {
+          openDialog(DIALOG_ID);
+        }
       }
       return !isEditMode;
     });
     setUpdatedSelectedCriteria(props.selectedCriteria);
     if (showMobileView()) {
-      setIsOpen(DIALOG_ID, !currentMode);
+      if (currentMode) {
+        closeDialog(DIALOG_ID);
+      } else {
+        openDialog(DIALOG_ID);
+      }
       setIsLevelsScreen(false);
     }
   };

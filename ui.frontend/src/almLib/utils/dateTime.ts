@@ -155,7 +155,7 @@ export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {
   const timeOptions: Intl.DateTimeFormatOptions = {
     hour: "numeric",
     minute: "2-digit",
-    hourCycle: "h24"
+    hourCycle: "h24",
   };
 
   const formattedDate = new Date(dateToModify).toLocaleDateString(locale, dateOptions);

@@ -455,7 +455,7 @@ const PrimeTrainingList: React.FC<{
     <>
       <li className={styles.listItem}>
         <div className={styles.detailsContainer}>
-        <a
+          <a
             className={styles.imageContainer}
             style={{ ...listThumbnailBgStyle }}
             href="javascript:void(0)"

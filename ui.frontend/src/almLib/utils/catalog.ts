@@ -18,7 +18,16 @@ import {
   PrimeUserGroup,
 } from "../models/PrimeModels";
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
-import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, LIST_VIEW, PROMISE_STATES, SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, TILE_VIEW } from "./constants";
+import {
+  ACTIVE,
+  DEFAULT_SEARCH_SNIPPETTYPE,
+  ENGLISH_LOCALE,
+  LIST_VIEW,
+  PROMISE_STATES,
+  SORT_A_TO_Z_PARAM,
+  SORT_Z_TO_A_PARAM,
+  TILE_VIEW,
+} from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -337,11 +346,7 @@ export function getLocalesForSearch(user: PrimeUser): Array<string> {
   return Array.from(localesForSearch);
 }
 
-
-export const getSnippetTypes = (
-  catalogState: CatalogState,
-  account: PrimeAccount
-): string => {
+export const getSnippetTypes = (catalogState: CatalogState, account: PrimeAccount): string => {
   if (catalogState?.snippetType) {
     return catalogState.snippetType;
   }

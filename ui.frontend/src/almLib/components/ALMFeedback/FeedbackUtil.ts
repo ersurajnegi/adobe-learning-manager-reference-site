@@ -1,5 +1,13 @@
 import { PrimeFeedbackQuestion } from "../../models";
-import { QuestionType, BaseQuestion, Question, CourseEffectivenessQuestion, LikertQuestion, TextQuestion, NpsQuestion } from "../../models/FeedbackModel";
+import {
+  QuestionType,
+  BaseQuestion,
+  Question,
+  CourseEffectivenessQuestion,
+  LikertQuestion,
+  TextQuestion,
+  NpsQuestion,
+} from "../../models/FeedbackModel";
 import { L1_QUALITATIVE, NPS, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
 
 function createBaseQuestion(question: PrimeFeedbackQuestion, type: QuestionType): BaseQuestion {
@@ -45,7 +53,11 @@ export function mapQuestionType(question: PrimeFeedbackQuestion): Question | nul
   return null;
 }
 
-export function getPrimeFeedbackAnswer(userAnswers: Record<string, any>, questions: PrimeFeedbackQuestion[], locale:string): PrimeFeedbackQuestion[] {
+export function getPrimeFeedbackAnswer(
+  userAnswers: Record<string, any>,
+  questions: PrimeFeedbackQuestion[],
+  locale: string
+): PrimeFeedbackQuestion[] {
   const answeredQuestions: PrimeFeedbackQuestion[] = questions.map(question => {
     return {
       questionId: question.questionId,

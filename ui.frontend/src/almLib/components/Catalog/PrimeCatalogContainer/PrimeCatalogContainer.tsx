@@ -55,8 +55,6 @@ import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getInitialView } from "../../../utils/catalog";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -93,24 +91,6 @@ const PrimeCatalogContainer = (props: any) => {
   const hideSearchInput = almConfig.hideSearchInput;
   const deviceContext = useDeviceTypeContext();
   const { openDialog, closeDialog, isOpen } = useDialog();
-  const getInitialView = (viewType: string) => {
-    const viewFromStorage = getALMObject().storage.getItem(TILE_VIEW);
-    if (viewFromStorage) {
-      return viewFromStorage;
-    }
-    let defaultView;
-    switch (viewType) {
-      case "GRID":
-        defaultView = TILE_VIEW;
-        break;
-      case "LIST":
-        defaultView = LIST_VIEW;
-        break;
-      default:
-        defaultView = TILE_VIEW;
-    }
-    return defaultView;
-  };
 
   const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));
 

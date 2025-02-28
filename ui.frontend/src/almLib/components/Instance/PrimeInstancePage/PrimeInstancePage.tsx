@@ -719,6 +719,7 @@ const PrimeInstancePage = () => {
                         key={item.id}
                         id={item.id}
                         instanceId={item.id}
+                        trainingId={trainingId}
                         name={item.name}
                         showCompletionDateColumn={showColumn(COMPLETION_DATE)}
                         format={item.format}

@@ -25,6 +25,7 @@ import {
   getPreferredLocalizedMetadata,
   GetTranslation,
 } from "../../../utils/translationService";
+import { useInstancePage } from "../../../hooks";
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -52,10 +53,14 @@ const PrimeInstanceCardMobile = (props: any) => {
     hasCrVcModule,
     waitlistPosition,
     instanceLanguage,
+    trainingId,
   } = props;
   const { formatMessage } = useIntl();
 
   const user = useUserContext() || {};
+  const { extensionLocalizedMetadata, loFormat, instanceName, languageText, seatsAvailableText } =
+    useInstancePage(trainingId);
+
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const selectHandler = () => {
@@ -68,81 +73,31 @@ const PrimeInstanceCardMobile = (props: any) => {
   const enrollByDateValue = GetFormattedDate(enrollByDate, locale);
 
   const getInstanceName = () => {
-    return (
-      <a
-        tabIndex={0}
-        className={styles.instanceName}
-        onClick={selectHandler}
-        data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
-      >
-        {name}
-      </a>
+    return instanceName(name, selectHandler, styles);
+  };
+
+  const getExtensionLocalizedMetadata = useMemo(() => {
+    return extensionLocalizedMetadata(extension, contentLocale);
+  }, [extension, contentLocale]);
+
+  const getLoFormatLabel = useMemo(() => {
+    return loFormat(format);
+  }, [format]);
+
+  const getSeatsAvailableText = () => {
+    return seatsAvailableText(
+      seatLimit,
+      seatsAvailable,
+      enrollment,
+      waitlistPosition,
+      hasCrVcModule,
+      styles
     );
   };
 
-  const extensionLocalizedMetadata = useMemo(() => {
-    if (!extension) {
-      return {} as any;
-    }
-    return getPreferredLocalizedMetadata(extension.localizedMetadata, contentLocale);
-  }, [extension, contentLocale]);
-
-  const fomatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
-  }, [format]);
-
-  const seatsAvailableText = seatLimit ? (
-    <>
-      {seatsAvailable > 0 ? (
-        <span className={styles.label}>
-          <Text UNSAFE_style={{ fontWeight: "bold" }}>
-            {formatMessage({
-              id: `alm.overviewseatsAvailableMsg`,
-            })}
-            {": "}
-          </Text>
-          <span className={styles.value}>{seatsAvailable}</span>
-        </span>
-      ) : enrollment && enrollment.state === WAITING ? (
-        <span>
-          {formatMessage({
-            id: `alm.overview.waitlist.position`,
-          })}
-          {waitlistPosition}
-        </span>
-      ) : (
-        <span className={styles.seatNotAvailable}>
-          {formatMessage({
-            id: `alm.overview.no.seats.available`,
-          })}
-        </span>
-      )}
-    </>
-  ) : hasCrVcModule ? (
-    <>
-      <span className={styles.label}>
-        {formatMessage({
-          id: `alm.overviewseatsAvailableMsg`,
-        })}
-      </span>
-    </>
-  ) : (
-    ""
-  );
-
-  const languageText = instanceLanguage ? (
-    <p className={styles.languageInfo}>
-      <span className={styles.label}>
-        <Text UNSAFE_style={{ fontWeight: "bold" }}>
-          {formatMessage({
-            id: `alm.text.language`,
-          })}
-          {": "}
-        </Text>
-        <span className={styles.value}>{instanceLanguage}</span>
-      </span>
-    </p>
-  ) : null;
+  const getLanguageText = () => {
+    languageText(instanceLanguage, styles);
+  };
 
   return (
     <View
@@ -164,16 +119,16 @@ const PrimeInstanceCardMobile = (props: any) => {
         </Heading>
 
         <Flex direction="column" gap="size-25">
-          <Text>{fomatLabel}</Text>
+          <Text>{getLoFormatLabel}</Text>
           {(!enrollment || enrollment?.state === WAITING) && (
             <Flex direction="row">
-              <Text>{seatsAvailableText}</Text>
+              <Text>{getSeatsAvailableText()}</Text>
             </Flex>
           )}
 
           {instanceLanguage && (
             <Flex direction="row">
-              <Text>{languageText}</Text>
+              <Text>{getLanguageText()}</Text>
             </Flex>
           )}
 
@@ -331,7 +286,7 @@ const PrimeInstanceCardMobile = (props: any) => {
               UNSAFE_className={styles.extensionLabel}
               onPress={event => extensionClickHandler(instanceId, event)}
             >
-              {extensionLocalizedMetadata?.label}
+              {getExtensionLocalizedMetadata?.label}
             </Link>
           )}
         </Flex>

@@ -23,6 +23,7 @@ import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
 import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
 import { ALMImage } from "../../Common/ALMImage";
+import { useIntl } from "react-intl";
 
 const PrimeDiscussionItem: React.FC<{
   training: PrimeLearningObject;
@@ -30,6 +31,7 @@ const PrimeDiscussionItem: React.FC<{
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
 }> = (props: any) => {
   const { training, discussion, deleteDiscussion } = props;
+  const { formatMessage } = useIntl();
 
   const user = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -75,6 +77,9 @@ const PrimeDiscussionItem: React.FC<{
                 onClick={() => deleteHandler(discussion.id)}
                 className={styles.removeItem}
                 disabled={isDeleting}
+                aria-label={formatMessage({
+                  id: "alm.text.deleteComment",
+                })}
               >
                 <DeleteOutline></DeleteOutline>
               </button>

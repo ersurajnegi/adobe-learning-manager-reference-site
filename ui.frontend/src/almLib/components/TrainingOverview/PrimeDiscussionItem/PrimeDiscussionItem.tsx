@@ -58,9 +58,8 @@ const PrimeDiscussionItem: React.FC<{
           <span className={styles.discussProfileImage}>
             <ALMImage
               data-automationid={"discussions-comment-user-avatar-" + discussion.learner.id}
-              src={discussion.learner.avatarUrl}
+              src={discussion.learner.avatarUrl || DEFAULT_USER_AVATAR}
               altText={IMG_PROFILE}
-              defaultImageSrc={DEFAULT_USER_AVATAR}
             />
           </span>
           <span

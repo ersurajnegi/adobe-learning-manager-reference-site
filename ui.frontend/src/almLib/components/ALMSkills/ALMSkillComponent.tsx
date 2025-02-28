@@ -812,6 +812,14 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const isPrlAndHasSkillInterest = () => {
+    return isPrlEnabled && items.length > 0;
+  };
+
+  const showSkillsSection = () => {
+    return !isPrlEnabled || isPrlAndHasSkillInterest();
+  };
+
   return (
     <>
       <ALMErrorBoundary>
@@ -822,12 +830,12 @@ const ALMSkillComponent = () => {
             <PrlPreferenceSection />
             <section id="interests-section" className={styles.interestsArea}>
               {!isPrlEnabled && getHeaderSection()}
-              {isPrlEnabled && showInterestHeader()}
-              {showTabs && getTabMenu()}
-              {!showTabs && isViewMode() && getViewModeSection()}
+              {isPrlAndHasSkillInterest() && showInterestHeader()}
+              {showTabs && showSkillsSection() && getTabMenu()}
+              {!showTabs && isViewMode() && showSkillsSection() && getViewModeSection()}
               {!showTabs && !isViewMode() && getInternalSkillUpdateSection()}
               {errorMsg && <span className={styles.errorMsg}>{errorMsg}</span>}
-              {getActionButtons()}
+              {showSkillsSection() && getActionButtons()}
             </section>
           </section>
         </Provider>

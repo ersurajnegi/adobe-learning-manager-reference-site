@@ -37,7 +37,6 @@
 .showFiltersButton {
   color: var(--prime-color-primary);
   height: 24px;
-  padding: 4px 10px;
   font-size: var(--prime-font-size-12);
   border: 1.5px solid var(--prime-color-primary);
   border-radius: 4px;
@@ -48,12 +47,12 @@
 
 @media screen and (max-width: 1024px) {
   .selectedFiltersContainer {
-    display: none;
+    margin-bottom: 0;
   }
 }
 
 @media screen and (max-width: 450px) {
   .selectedFiltersContainer {
-    display: none;
+    margin-bottom: 0;
   }
 }

@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useDialog } from "../../contextProviders/ALMDialogContextProvider";
-import { Heading, Content, Button, Flex } from "@adobe/react-spectrum";
+import { Content, Flex, View } from "@adobe/react-spectrum";
 import styles from "./ALMDialog.module.css";
 import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
-import Close from "@spectrum-icons/workflow/Close";
 import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from "./ALMDialogHelper";
 
 interface ALMDialogProps {
@@ -14,11 +13,6 @@ interface ALMDialogProps {
   overlayClose?: boolean;
   borderRadius?: "top" | "bottom" | "left" | "right" | "all";
   children: React.ReactNode;
-}
-
-interface ALMDialogHeaderProps {
-  title?: string;
-  showCloseButton?: boolean;
 }
 
 interface ALMDialogFooterProps {
@@ -84,35 +78,12 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   );
 };
 
-export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
-  title,
-  showCloseButton = true,
-}) => {
-  const { closeDialog, currentOpenDialogId } = useDialog();
-
+export const ALMDialogHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <Flex
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      UNSAFE_className={styles.almDialogHeader}
-    >
+    <View UNSAFE_className={styles.almDialogHeader}>
       <div className={styles.almDialogNotch}></div>
-      {title && (
-        <Heading level={2} UNSAFE_className={styles.almDialogTitle}>
-          {title}
-        </Heading>
-      )}
-      {showCloseButton && (
-        <Button
-          UNSAFE_className={styles.almDialogClose}
-          variant="primary"
-          onPress={() => closeDialog(currentOpenDialogId || "")}
-        >
-          <Close size="S" />
-        </Button>
-      )}
-    </Flex>
+      {children}
+    </View>
   );
 };
 

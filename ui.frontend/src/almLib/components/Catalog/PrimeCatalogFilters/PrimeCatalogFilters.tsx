@@ -135,6 +135,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         resetFilterList(filterType);
       }
     });
+
     dispatch(clearAllFilters());
   };
 
@@ -283,6 +284,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             clearFilterSearch={clearFilterSearch}
             showFilterLists={showFilterLists}
             updateFilterList={updateFilterList}
+            showClearFiltersButton={showClearFiltersButton}
           />
         ) : null
       ) : (

@@ -394,7 +394,11 @@ const PrimeCatalogContainer = (props: any) => {
                         overlayClose={true}
                         borderRadius={deviceContext.isMobile ? "top" : "all"}
                       >
-                        <ALMDialogHeader title="Sort by" showCloseButton={false} />
+                        <ALMDialogHeader>
+                          <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+                            {GetTranslation("alm.community.board.sortBy")}
+                          </Heading>
+                        </ALMDialogHeader>
                         {renderSortPickerHTML()}
                       </ALMDialog>
                     )}
@@ -417,7 +421,9 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={isOpen("alm-filters-dialog") ? "true" : "false"}
               data-automationid="catalogTrainingsContainer"
             >
-              <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+              {deviceContext.isDesktop && (
+                <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+              )}
               {user && view && (
                 <PrimeTrainingsContainer
                   trainings={trainings}

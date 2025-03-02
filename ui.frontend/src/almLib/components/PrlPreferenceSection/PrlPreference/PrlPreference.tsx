@@ -114,11 +114,13 @@ const PrlPreference = (props: any) => {
             />
           )}
           {props.isLevelsEnabled && (!showMobileView() || (showMobileView() && isLevelsScreen)) && (
-            <PrlLevelSelector
-              options={updatedSelectedCriteria}
-              levels={props.levels}
-              onChangeHandler={updateLevel}
-            />
+            <div className={styles.levelSelectorContainer}>
+              <PrlLevelSelector
+                options={updatedSelectedCriteria}
+                levels={props.levels}
+                onChangeHandler={updateLevel}
+              />
+            </div>
           )}
         </div>
       </>

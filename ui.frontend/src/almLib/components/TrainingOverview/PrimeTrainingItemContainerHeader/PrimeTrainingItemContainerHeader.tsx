@@ -50,6 +50,7 @@ import {
   shouldShowOnlyExternalAuthor,
 } from "../../../utils/lo-utils";
 import { pushToBreadcrumbPath } from "../../../utils/breadcrumbUtils";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -137,6 +138,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
+  const user = useUserContext() || {};
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
+
   const handleDisabledLoClick = () => {
     if (training.loType !== COURSE) {
       return;
@@ -209,7 +213,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         id: "alm.overview.label.inProgress",
         defaultMessage: "In Progress",
       });
-    } else if (state === COMPLETED || hasPassed) {
+    } else if (isTrainingCompleted(primaryEnrollment) && (!shouldConsiderPassStatus || hasPassed)) {
       showCompletionMark = true;
       statusText = formatMessage({
         id: "alm.overview.label.completed",
@@ -253,7 +257,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     );
   };
 
-  const displayedAuthorName =   shouldShowOnlyExternalAuthor(training)
+  const displayedAuthorName = shouldShowOnlyExternalAuthor(training)
     ? GetTranslation("alm.text.externalAuthor")
     : authorNames;
 
@@ -280,7 +284,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           ) : authorNames.length ? (
             <>
               {getSeparatorDot()}
-              <div className={styles.authorNames} data-automationid={`${name}-author-names`} title={displayedAuthorName}>
+              <div
+                className={styles.authorNames}
+                data-automationid={`${name}-author-names`}
+                title={displayedAuthorName}
+              >
                 {displayedAuthorName}
               </div>
             </>

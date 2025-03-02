@@ -1,6 +1,6 @@
 import React from "react";
 import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "../../ALMDialog";
-import { Button, Flex, View } from "@adobe/react-spectrum";
+import { Button, Flex, Heading, View } from "@adobe/react-spectrum";
 import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import styles from "./PrimeCatalogFilters.module.css";
@@ -10,11 +10,12 @@ import { GetTranslation } from "../../../utils/translationService";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import { FILTER } from "../../../utils/constants";
 import { useIntl } from "react-intl";
+import PrimeSelectedFiltersList from "./PrimeSelectedFiltersList";
 
 const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const dispatch = useDispatch();
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, currentOpenDialogId } = useDialog();
+  const { openDialog, closeDialog, currentOpenDialogId } = useDialog();
   const { formatMessage } = useIntl();
   const {
     filterOrder,
@@ -27,15 +28,16 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
     clearFilterSearch,
     showFilterLists,
     updateFilterList,
+    showClearFiltersButton,
   } = props;
 
   const cancelButtonAction = () => {
-    setIsOpen(currentOpenDialogId || "", false);
+    closeDialog(currentOpenDialogId || "");
   };
 
   const applyButtonAction = () => {
     updateFilterList();
-    setIsOpen(currentOpenDialogId || "", false);
+    closeDialog(currentOpenDialogId || "");
   };
 
   return (
@@ -46,7 +48,17 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       overlayClose={true}
       borderRadius={deviceContext.isMobile ? "top" : "all"}
     >
-      <ALMDialogHeader title="Filters" showCloseButton={false} />
+      <ALMDialogHeader>
+        <Flex direction="column" width={"100%"}>
+          <Flex direction="row" alignItems="center" justifyContent="space-between" width={"100%"}>
+            <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+              {GetTranslation("alm.catalog.filters")}
+            </Heading>
+            <div>{showClearFiltersButton()}</div>
+          </Flex>
+          <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+        </Flex>
+      </ALMDialogHeader>
       <ALMDialogContent>
         <Flex justifyContent={"space-between"} direction="row" gap={20}>
           <View

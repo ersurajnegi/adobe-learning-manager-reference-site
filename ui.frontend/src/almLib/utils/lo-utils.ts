@@ -603,10 +603,10 @@ const mapCourseInstances = (
   });
 };
 
-export function hideBody(){
+export function hideBody() {
   document.body.style.overflow = "hidden";
 }
 
-export function showBody(){
+export function showBody() {
   document.body.style.overflow = "";
 }

@@ -105,7 +105,6 @@ import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { useAccount } from "../../../hooks";
 import { getTrainingLink } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
@@ -193,7 +192,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const user = useUserContext() || {};
-  const { account } = useAccount();
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);

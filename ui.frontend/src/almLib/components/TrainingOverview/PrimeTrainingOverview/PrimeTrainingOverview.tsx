@@ -20,6 +20,7 @@ import { getCoursesInsideFlexLP, hasFlexibleChildLP } from "../../../utils/hooks
 import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
 import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
 import { checkIsTrainingLocked } from "../../../utils/overview";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 const COURSE = "course";
 const LEARNING_PROGRAM = "learningProgram";
@@ -110,6 +111,9 @@ const PrimeTrainingOverview: React.FC<{
     courseInstanceMap,
   } = props;
 
+  const user = useUserContext() || {};
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
+
   const areAllCoursesSelected = (training: PrimeLearningObject) => {
     const courseIdList = Object.keys(selectedLoList);
     if (courseIdList.length === 0) {
@@ -126,7 +130,11 @@ const PrimeTrainingOverview: React.FC<{
         const loType = training.loType;
 
         // Enforced subLOs inside flex lp not handled
-        const isTrainingLocked = checkIsTrainingLocked(parentLO, training);
+        const isTrainingLocked = checkIsTrainingLocked(
+          parentLO,
+          training,
+          shouldConsiderPassStatus
+        );
 
         const isPartOfFirstChildTraining = firstChildId === training.id;
 

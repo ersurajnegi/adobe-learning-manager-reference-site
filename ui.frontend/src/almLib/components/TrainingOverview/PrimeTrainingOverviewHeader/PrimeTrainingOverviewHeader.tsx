@@ -56,7 +56,6 @@ import {
   hasSingleActiveInstance,
   useCanShowRating,
 } from "../../../utils/hooks";
-import { useAccount } from "../../../hooks/account/useAccount";
 import { GetFormattedDate } from "../../../utils/dateTime";
 import {
   getCertificationProofPendingMessage,
@@ -96,10 +95,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     isCourseEnrollable,
     isCourseEnrolled,
   } = props;
-  const { account } = useAccount();
   const { formatMessage } = useIntl();
   const { locale } = useIntl();
   const user = useUserContext() || {};
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
@@ -483,6 +482,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 className={styles.breadcrumbLink}
                 onClick={() => getALMObject().navigateToTrainingOverviewPage(loId, loInstanceId)}
                 title={getSentenceCaseOfString(loName)}
+                data-automationid={`breadcrumb-${loName}`}
               >
                 {loName}
               </button>
@@ -500,6 +500,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             onClick={() => {
               getALMObject().navigateToInstancePage(training.id);
             }}
+            data-automationid={`breadcrumb-all-instances`}
           >
             {GetTranslation("alm.breadcrumb.all.instances", true)}
           </button>

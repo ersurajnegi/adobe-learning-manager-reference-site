@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useDialog } from "../../contextProviders/ALMDialogContextProvider";
-import { Heading, Content, Button, Flex } from "@adobe/react-spectrum";
+import { Content, Flex, View } from "@adobe/react-spectrum";
 import styles from "./ALMDialog.module.css";
 import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
-import Close from "@spectrum-icons/workflow/Close";
 import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from "./ALMDialogHelper";
 
 interface ALMDialogProps {
@@ -16,11 +15,6 @@ interface ALMDialogProps {
   children: React.ReactNode;
 }
 
-interface ALMDialogHeaderProps {
-  title?: string;
-  showCloseButton?: boolean;
-}
-
 interface ALMDialogFooterProps {
   align?: "left" | "center" | "right";
 }
@@ -28,14 +22,14 @@ interface ALMDialogFooterProps {
 export const ALMDialog: React.FC<ALMDialogProps> = ({
   id,
   direction,
-  height = 50,
+  height,
   stickyPosition = false,
   overlayClose = true,
   borderRadius = "all",
   children,
 }) => {
   const deviceContext = useDeviceTypeContext();
-  const { isOpen, setIsOpen } = useDialog();
+  const { isOpen, closeDialog } = useDialog();
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
@@ -56,7 +50,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (overlayClose) {
-      setIsOpen(id, false);
+      closeDialog(id);
       setTimeout(() => {
         document.body.classList.remove("no-scroll");
       }, 300);
@@ -72,8 +66,8 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
       <div
         className={`${styles.almDialog} ${directionClass} ${borderRadiusClass} ${animationClass}`}
         style={{
-          minHeight: `${height}vh`,
-          maxHeight: `${height}vh`,
+          minHeight: `${height ? height : ""}vh`,
+          maxHeight: `${height ? height : 50}vh`,
           position: stickyPosition ? "sticky" : "relative",
         }}
         onClick={e => e.stopPropagation()}
@@ -84,35 +78,12 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   );
 };
 
-export const ALMDialogHeader: React.FC<ALMDialogHeaderProps> = ({
-  title,
-  showCloseButton = true,
-}) => {
-  const { setIsOpen, currentOpenDialogId } = useDialog();
-
+export const ALMDialogHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <Flex
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      UNSAFE_className={styles.almDialogHeader}
-    >
+    <View UNSAFE_className={styles.almDialogHeader}>
       <div className={styles.almDialogNotch}></div>
-      {title && (
-        <Heading level={2} UNSAFE_className={styles.almDialogTitle}>
-          {title}
-        </Heading>
-      )}
-      {showCloseButton && (
-        <Button
-          UNSAFE_className={styles.almDialogClose}
-          variant="primary"
-          onPress={() => setIsOpen(currentOpenDialogId || "", false)}
-        >
-          <Close size="S" />
-        </Button>
-      )}
-    </Flex>
+      {children}
+    </View>
   );
 };
 

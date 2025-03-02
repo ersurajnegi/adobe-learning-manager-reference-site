@@ -74,7 +74,8 @@
   justify-content: flex-end;
 }
 @media (max-width: 768px) {
-  .prlPCriteriaSection, .prlRCriteriaSection {
+  .prlPCriteriaSection,
+  .prlRCriteriaSection {
     height: 100%;
     overflow: scroll;
     padding: 7px 10px;

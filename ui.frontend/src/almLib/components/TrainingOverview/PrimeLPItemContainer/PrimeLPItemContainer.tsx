@@ -116,6 +116,7 @@ const PrimeLPItemContainer: React.FC<{
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { formatMessage, locale } = useIntl();
   const user = useUserContext() || {};
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const trainingInstance = filterTrainingInstance(training);
@@ -208,7 +209,8 @@ const PrimeLPItemContainer: React.FC<{
               return ``;
             }
 
-            const isLocked = isTrainingLocked || checkIsTrainingLocked(training, subLo);
+            const isLocked =
+              isTrainingLocked || checkIsTrainingLocked(training, subLo, shouldConsiderPassStatus);
 
             return (
               <div key={subLo.id} className={styles.lpListItemContainer}>

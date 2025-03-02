@@ -146,12 +146,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 20px;
+  padding: 0px 20px;
   border-bottom: 1px solid var(--prime-color-lightgray);
   position: sticky;
   top: 0;
   background: white;
   z-index: 1;
+  width: 100%;
 }
 
 .almDialogNotch {

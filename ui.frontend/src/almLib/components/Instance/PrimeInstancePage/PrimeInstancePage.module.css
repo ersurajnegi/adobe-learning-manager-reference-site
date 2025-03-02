@@ -209,6 +209,18 @@ governing permissions and limitations under the License.
   .courseDetailsContainer {
     flex-direction: column;
   }
+  .card {
+    width: 200px;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .band {
+    display: none;
+  }
 }
 @media screen and (max-width: 450px) {
   .pageContainerBackground {
@@ -270,6 +282,18 @@ governing permissions and limitations under the License.
   .instancePageHeading {
     margin: 20px !important;
     display: inline !important;
+  }
+  .card {
+    width: 200px;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .band {
+    display: none;
   }
 }
 
@@ -430,7 +454,7 @@ governing permissions and limitations under the License.
 .instancesMobileContainer {
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: left;
   gap: 20px;
   row-gap: 20px;
   flex-wrap: wrap;

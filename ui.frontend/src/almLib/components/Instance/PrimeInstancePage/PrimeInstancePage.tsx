@@ -716,46 +716,44 @@ const PrimeInstancePage = () => {
                     </ul>
                   </div>
                 )
-              ) : (
-                filteredList!.length && (
-                  <div className={styles.instancesMobileContainer}>
-                    {filteredList!.map((item: any) => (
-                      <PrimeInstanceCardMobile
-                        key={item.id}
-                        id={item.id}
-                        instanceId={item.id}
-                        name={item.name}
-                        showCompletionDateColumn={showColumn(COMPLETION_DATE)}
-                        format={item.format}
-                        enrollByDate={item.enrollByDate}
-                        completionDate={item.completionDate}
-                        locale={locale}
-                        price={getPrice()}
-                        selectInstanceHandler={selectInstanceHandler}
-                        enrollment={item.enrollment}
-                        showProgressBar={item.enrollment}
-                        extension={loInstanceExtension}
-                        extensionClickHandler={extensionClickHandler}
-                        instanceLanguage={languageDropdownObject[item.locale]}
-                        extensionLocalizedMetadata={extensionLocalizedMetadata}
-                        loFormat={loFormat}
-                        instanceName={instanceName}
-                        languageText={languageText}
-                        seatsAvailableText={seatsAvailableText}
-                        showStartDateAndInstructor={showStartDateAndInstructor ? true : false}
-                        showLocation={showStartDateAndInstructor ? showColumn(LOCATION) : false}
-                        startDate={showStartDateAndInstructor ? item.startDate : null}
-                        location={showStartDateAndInstructor ? item.location : null}
-                        instructorsName={showStartDateAndInstructor ? item.instructorsName : null}
-                        seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
-                        seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
-                        hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
-                        waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
-                      />
-                    ))}
-                  </div>
-                )
-              )}
+              ) : filteredList!.length ? (
+                <div className={styles.instancesMobileContainer}>
+                  {filteredList!.map((item: any) => (
+                    <PrimeInstanceCardMobile
+                      key={item.id}
+                      id={item.id}
+                      instanceId={item.id}
+                      name={item.name}
+                      showCompletionDateColumn={showColumn(COMPLETION_DATE)}
+                      format={item.format}
+                      enrollByDate={item.enrollByDate}
+                      completionDate={item.completionDate}
+                      locale={locale}
+                      price={getPrice()}
+                      selectInstanceHandler={selectInstanceHandler}
+                      enrollment={item.enrollment}
+                      showProgressBar={item.enrollment}
+                      extension={loInstanceExtension}
+                      extensionClickHandler={extensionClickHandler}
+                      instanceLanguage={languageDropdownObject[item.locale]}
+                      extensionLocalizedMetadata={extensionLocalizedMetadata}
+                      loFormat={loFormat}
+                      instanceName={instanceName}
+                      languageText={languageText}
+                      seatsAvailableText={seatsAvailableText}
+                      showStartDateAndInstructor={showStartDateAndInstructor ? true : false}
+                      showLocation={showStartDateAndInstructor ? showColumn(LOCATION) : false}
+                      startDate={showStartDateAndInstructor ? item.startDate : null}
+                      location={showStartDateAndInstructor ? item.location : null}
+                      instructorsName={showStartDateAndInstructor ? item.instructorsName : null}
+                      seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                      seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
+                      hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
+                      waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
+                    />
+                  ))}
+                </div>
+              ) : null}
             </section>
           </section>
         </div>

@@ -69,6 +69,10 @@
 .dialogActionButton {
   display: none;
 }
+.levelSelectorContainer {
+  display: flex;
+  justify-content: flex-end;
+}
 @media (max-width: 768px) {
   .prlPCriteriaSection,
   .prlRCriteriaSection {
@@ -78,5 +82,8 @@
   }
   .updateActionsButton {
     padding: 7px 10px;
+  }
+  .levelSelectorContainer {
+    width: 100%;
   }
 }

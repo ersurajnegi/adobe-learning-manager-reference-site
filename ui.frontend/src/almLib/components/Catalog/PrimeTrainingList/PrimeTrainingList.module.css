@@ -34,7 +34,6 @@ governing permissions and limitations under the License.
 }
 
 .imageContainer {
-  width: 27%;
   aspect-ratio: 16/9;
   height: 0;
   border-radius: 8px;

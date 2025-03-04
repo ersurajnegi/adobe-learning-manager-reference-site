@@ -37,26 +37,26 @@ governing permissions and limitations under the License.
 }
 .previewButton {
   width: 100%;
-  display: flex !important;
-  justify-content: center !important;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding: 0px !important;
+  padding: 0px;
 }
 
 .bookmarkButton {
   width: 100%;
-  display: flex !important;
-  justify-content: center !important;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding: 0px !important;
+  padding: 0px;
 }
 
 .shareButton {
   width: 100%;
-  display: flex !important;
-  justify-content: center !important;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding: 0px !important;
+  padding: 0px;
 }
 
 .preBmSeperator {
@@ -522,50 +522,47 @@ governing permissions and limitations under the License.
   .noPadding {
     padding: 0;
   }
-  .almButton {
-    padding: 0 !important;
-  }
   .bookmarkButton {
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 2rem;
+    height: 2rem;
     border-radius: 2rem;
   }
   .previewButton {
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 2rem;
+    height: 2rem;
     border-radius: 2rem;
   }
   .shareButton {
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 2rem;
+    height: 2rem;
     border-radius: 2rem;
   }
   .bookmarkIcon svg {
     width: 16px;
     height: 16px;
-    margin-top: 5px;
+    margin-top: 0;
     border-radius: 3rem;
     border-radius: 0.1rem solid var(--prime-color-neutral-1);
   }
   .previewIcon svg {
     width: 16px;
     height: 16px;
-    margin-top: 5px;
+    margin-top: 0;
     border-radius: 3rem;
     border-radius: 0.1rem solid var(--prime-color-neutral-1);
   }
   .shareIcon svg {
     width: 16px;
     height: 16px;
-    margin-top: 5px;
+    margin-top: 0;
     border-radius: 3rem;
     border-radius: 0.1rem solid var(--prime-color-neutral-1);
   }
   .previewButton {
-    display: flex !important;
-    justify-content: center !important;
+    display: flex;
+    justify-content: center;
     align-items: center;
-    padding: 0px !important;
+    padding: 0px;
   }
   .actionContainer {
     margin-bottom: 0;

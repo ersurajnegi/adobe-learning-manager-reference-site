@@ -65,6 +65,7 @@ import {
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -392,67 +393,70 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
   const ratingAndEnrollmentLabel = getAriaLabelForRatingsAndEnrollments;
+  const { isDesktop, isTablet } = useDeviceTypeContext();
 
   const shareButtonDisplay = () => {
     return (
-      <div title={GetTranslation("alm.sharebutton.tooltip")}>
-        <button
-          className={`${styles.shareButton}`}
-          onClick={shareHandler}
-          aria-label={formatMessage({
-            id: "alm.header.text.sharePop",
-            defaultMessage: "share, menu pop-up",
-          })}
-        >
-          <span aria-hidden="true">{SHARE_ICON()}</span>
-          <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
-        </button>
-        {!showShareMenu && (
+      (isDesktop || isTablet) && (
+        <div title={GetTranslation("alm.sharebutton.tooltip")}>
           <button
-            className={
-              getALMConfig().handleShareExternally
-                ? `${styles.disableShareInTeamsMobile}`
-                : `${styles.share}`
-            }
+            className={`${styles.shareButton}`}
             onClick={shareHandler}
+            aria-label={formatMessage({
+              id: "alm.header.text.sharePop",
+              defaultMessage: "share, menu pop-up",
+            })}
           >
-            <span aria-hidden="true" className={styles.xshareIcon}>
-              {SHARE_ICON()}
-            </span>
+            <span aria-hidden="true">{SHARE_ICON()}</span>
+            <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
           </button>
-        )}
-        {showShareMenu && (
-          <div>
-            <button className={styles.boxButton} onClick={copyURL} role="link">
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Link />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
-            </button>
-            <button className={styles.boxButton} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Email />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
-            </button>
-            <button className={`${styles.share}`} onClick={shareHandler}>
+          {!showShareMenu && (
+            <button
+              className={
+                getALMConfig().handleShareExternally
+                  ? `${styles.disableShareInTeamsMobile}`
+                  : `${styles.share}`
+              }
+              onClick={shareHandler}
+            >
               <span aria-hidden="true" className={styles.xshareIcon}>
-                <Close />
+                {SHARE_ICON()}
               </span>
             </button>
-            <button className={styles.box} onClick={copyURL}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Link />
-              </span>
-            </button>
-            <button className={styles.box} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Email />
-              </span>
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+          {showShareMenu && (
+            <div>
+              <button className={styles.boxButton} onClick={copyURL} role="link">
+                <span aria-hidden="true" className={styles.urlIcon}>
+                  <Link />
+                </span>
+                <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
+              </button>
+              <button className={styles.boxButton} onClick={sendEmail}>
+                <span aria-hidden="true" className={styles.urlIcon}>
+                  <Email />
+                </span>
+                <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
+              </button>
+              <button className={`${styles.share}`} onClick={shareHandler}>
+                <span aria-hidden="true" className={styles.xshareIcon}>
+                  <Close />
+                </span>
+              </button>
+              <button className={styles.box} onClick={copyURL}>
+                <span aria-hidden="true" className={styles.xurlIcon}>
+                  <Link />
+                </span>
+              </button>
+              <button className={styles.box} onClick={sendEmail}>
+                <span aria-hidden="true" className={styles.xurlIcon}>
+                  <Email />
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
+      )
     );
   };
 
@@ -589,12 +593,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 </div>
               </div>
             )}
-            {!isCourseNotEnrollable && (
-              <button className={styles.bookMark} onClick={toggle}>
-                {getBookMarkIcon}
-              </button>
-            )}
-
             <div ref={menuRef} className={`${styles.xshare}`}>
               {shareButtonDisplay()}
             </div>

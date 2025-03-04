@@ -144,12 +144,10 @@ img {
 
 @media screen and (max-width: 450px) {
   .left {
-    order: 2;
     width: 100%;
     padding: 20px;
   }
   .right {
-    order: 1;
     width: 100%;
     padding: 20px 20px 0 20px;
   }

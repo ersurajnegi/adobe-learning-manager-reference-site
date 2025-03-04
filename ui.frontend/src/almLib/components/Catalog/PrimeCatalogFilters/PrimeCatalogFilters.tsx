@@ -135,8 +135,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         resetFilterList(filterType);
       }
     });
-
-    dispatch(clearAllFilters());
+    if (deviceContext.isDesktop) {
+      dispatch(clearAllFilters());
+    }
   };
 
   const showClearFiltersButton = () => {

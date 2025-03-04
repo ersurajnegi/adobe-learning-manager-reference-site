@@ -24,7 +24,7 @@ governing permissions and limitations under the License.
 }
 .left {
   float: left;
-  margin-right: 50px;
+  flex: 1;
 }
 .right {
   width: 280px;
@@ -144,10 +144,9 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   position: relative;
-  width: 660px;
 }
 .progressContainer {
-  width: 80%;
+  width: 100%;
   display: flex;
   align-items: flex-start;
   padding-top: 12px;
@@ -200,6 +199,8 @@ governing permissions and limitations under the License.
   display: flex;
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
+  justify-content: space-between;
+  gap: 1rem;
 }
 .share,
 .disableShareInTeamsMobile {
@@ -313,9 +314,6 @@ governing permissions and limitations under the License.
     bottom: 10px;
     font-size: var(--prime-font-size-14);
   }
-  .shareButton {
-    display: none;
-  }
   .share,
   .disableShareInTeamsMobile {
     display: block;
@@ -328,6 +326,9 @@ governing permissions and limitations under the License.
     float: right;
     margin-bottom: 0.5rem;
   }
+  .ratingAndEnrollment {
+    display: none;
+  }
   /*CPRIME-64683*/
   .disableShareInTeamsMobile {
     pointer-events: none;
@@ -337,6 +338,7 @@ governing permissions and limitations under the License.
   .boxButton {
     display: none;
   }
+
   .box {
     display: block;
     height: 3rem;
@@ -348,7 +350,7 @@ governing permissions and limitations under the License.
   }
 
   .xshare {
-    display: flex;
+    display: none;
     flex-direction: column;
     width: 3rem;
     position: absolute;
@@ -377,13 +379,10 @@ governing permissions and limitations under the License.
   .avgRatingOverviewMobile {
     display: block;
     margin-bottom: 5px;
+    order: 2;
   }
 
   .avgRatingOverview {
-    display: none;
-  }
-
-  .shareButton {
     display: none;
   }
 
@@ -394,7 +393,7 @@ governing permissions and limitations under the License.
   .titleBlock {
     flex-direction: column;
     align-items: flex-start;
-    margin: 2rem 0 1rem 0;
+    margin: 0 0 1rem 0;
   }
 
   .title {
@@ -466,8 +465,16 @@ governing permissions and limitations under the License.
   .breadcrumbLink {
     color: var(--prime-color-black);
   }
-
   .enrollmentCountButtonGroup {
     display: none;
+  }
+  .right {
+    display: none;
+  }
+  .averageRatingCount {
+    color: var(--prime-color-white);
+  }
+  .ratingContainer {
+    color: var(--prime-color-white);
   }
 }

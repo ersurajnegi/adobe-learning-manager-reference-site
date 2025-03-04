@@ -125,6 +125,7 @@ import {
   getConflictingSessions,
   isValidSubLoForFlexLpToLaunch,
   isEnrolledInstanceAutoInstance,
+  getTrainingUrl,
 } from "../../../utils/hooks";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -168,6 +169,7 @@ import {
   getInstanceIdToLaunch,
   getModuleIdToLaunch,
   getSectionLOsOrder,
+  getTrainingLink,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -177,6 +179,17 @@ import { downloadFile } from "../../../utils/widgets/utils";
 import { useProfile } from "../../../hooks";
 import { PrimeEvent } from "../../../utils/widgets/common";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import { ALMPopup } from "../../ALMPopup";
+import { ALMPopupContent } from "../../ALMPopup/ALMPopup";
+import { Flex } from "@adobe/react-spectrum";
+import Visibility from "@spectrum-icons/workflow/Visibility";
+import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
+import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
+import ShareAndroid from "@spectrum-icons/workflow/ShareAndroid";
+import Link from "@spectrum-icons/workflow/Link";
+import Email from "@spectrum-icons/workflow/Email";
+import Close from "@spectrum-icons/workflow/Close";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -313,6 +326,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isInstanceRetired = useMemo(() => {
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
+  const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
   useEffect(() => {
@@ -377,19 +391,22 @@ const PrimeTrainingPageMetaData: React.FC<{
   const bookmarkTitle = isBookMarked
     ? GetTranslation("alm.text.remove.from.list")
     : GetTranslation("alm.text.add.to.list");
+
   const getBookMarkStatus = () => {
-    const bookMarkIcon = isBookMarked ? BOOKMARKED_ICON() : BOOKMARK_ICON();
+    const bookmarkIcon = isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />;
     const bookMarkStatus = isBookMarked
       ? GetTranslation("alm.text.saved")
       : GetTranslation("alm.text.save");
     return (
       <>
-        <span className={styles.bookMarkIcon} data-automationid="bookmark">
-          {bookMarkIcon}
+        <span className={styles.bookmarkIcon} data-automationid="bookmark">
+          {bookmarkIcon}
         </span>
-        <span className={styles.bookMarkText} data-automationid="bookmark-status">
-          {bookMarkStatus}
-        </span>
+        {(isDesktop || isTablet) && (
+          <span className={styles.bookMarkText} data-automationid="bookmark-status">
+            {bookMarkStatus}
+          </span>
+        )}
       </>
     );
   };
@@ -1970,7 +1987,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           ) : (
             <>
               {enrollmentDeadlinePassedText}
-              {seatsAvailableText}
+              {(isDesktop || isTablet) && seatsAvailableText}
             </>
           )}
         </div>
@@ -2773,126 +2790,96 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showLoActionButton = !isExternalCertification && (action === START || action === CONTINUE);
   const showRevistButton = !isExternalCertification && action === REVISIT;
-  return (
-    <section>
-      {enrollButtonNotAvailableText ? (
-        <div className={styles.actionContainer}>
-          <p>{enrollButtonNotAvailableText}</p>
-        </div>
-      ) : (
-        <div className={styles.actionContainer}>
-          {action === REGISTER_INTEREST && (
+
+  const showLoActionHTML = () => {
+    return enrollButtonNotAvailableText ? (
+      <div className={styles.actionContainer}>
+        <p>{enrollButtonNotAvailableText}</p>
+      </div>
+    ) : (
+      <div className={styles.actionContainer}>
+        {action === REGISTER_INTEREST && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            data-automationid={REGISTER_INTEREST}
+            onClick={() =>
+              handleRegisterInterest(
+                POST_REQUEST,
+                GetTranslation("learner.registerInterestSuccessMessage", true),
+                GetTranslation("learner.registerInterestErrorMessage", true)
+              )
+            }
+          >
+            {actionText}
+          </button>
+        )}
+        {action === UNREGISTER_INTEREST && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            data-automationid={UNREGISTER_INTEREST}
+            onClick={() =>
+              handleRegisterInterest(
+                DELETE_REQUEST,
+                GetTranslation("learner.unregisterInterestSuccessMessage", true),
+                GetTranslation("learner.unregisterInterestErrorMessage", true)
+              )
+            }
+          >
+            {actionText}
+          </button>
+        )}
+        {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={checkConflictingSessions}
+            disabled={isEnrollButtonDisabled || false}
+            data-automationid={actionText}
+            id={actionButtonId}
+          >
+            {actionText}
+          </button>
+        )}
+        {showLoActionButton && (
+          <>
             <button
               className={`almButton primary ${styles.commonButton}`}
-              data-automationid={REGISTER_INTEREST}
-              onClick={() =>
-                handleRegisterInterest(
-                  POST_REQUEST,
-                  GetTranslation("learner.registerInterestSuccessMessage", true),
-                  GetTranslation("learner.registerInterestErrorMessage", true)
-                )
-              }
-            >
-              {actionText}
-            </button>
-          )}
-          {action === UNREGISTER_INTEREST && (
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              data-automationid={UNREGISTER_INTEREST}
-              onClick={() =>
-                handleRegisterInterest(
-                  DELETE_REQUEST,
-                  GetTranslation("learner.unregisterInterestSuccessMessage", true),
-                  GetTranslation("learner.unregisterInterestErrorMessage", true)
-                )
-              }
-            >
-              {actionText}
-            </button>
-          )}
-          {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={checkConflictingSessions}
-              disabled={isEnrollButtonDisabled || false}
-              data-automationid={actionText}
-              id={actionButtonId}
-            >
-              {actionText}
-            </button>
-          )}
-          {showLoActionButton && (
-            <>
-              <button
-                className={`almButton primary ${styles.commonButton}`}
-                onClick={() => playerHandler()}
-                disabled={isButtonDisabled()}
-                data-automationid={actionText}
-                id={actionButtonId}
-              >
-                {actionText}
-              </button>
-              {waitListText}
-              {prerequisiteCompletionText}
-            </>
-          )}
-          {showRevistButton && (
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={() => launchPlayerForNewEnrollmentOrRevisit()}
+              onClick={() => playerHandler()}
               disabled={isButtonDisabled()}
               data-automationid={actionText}
               id={actionButtonId}
             >
               {actionText}
             </button>
-          )}
-          {showCartButton && (
-            <>
-              <button
-                className={`almButton primary ${styles.commonButton}`}
-                onClick={handleCartAction}
-                disabled={!isTrainingSynced || !isSeatAvailable || hasEnrollmentDeadlinePassed}
-                data-automationid={actionText}
-              >
-                {actionText}
-              </button>
-              {trainingNotAvailableForPurchaseText}
-            </>
-          )}
-          {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
-            <>
-              <button
-                className={`almButton secondary ${styles.commonButton}`}
-                disabled={true}
-                data-automationid={actionText}
-              >
-                {actionText}
-              </button>
-              <div className={styles.mangerPendingApprovalText} data-automationid={actionText}>
-                {formatMessage({
-                  id: pendingApprovalMssgId(),
-                })}
-              </div>
-              {seatsAvailableText}
-            </>
-          )}
-
-          {action === PENDING_ACCEPTANCE_ACTION && (
-            <>
-              <button
-                className={`almButton primary ${styles.commonButton}`}
-                disabled={true}
-                data-automationid={actionText}
-              >
-                {actionText}
-              </button>
-
-              {seatsAvailableText}
-            </>
-          )}
-          {action === WAITING_ACTION && (
+            {waitListText}
+            {prerequisiteCompletionText}
+          </>
+        )}
+        {showRevistButton && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={() => launchPlayerForNewEnrollmentOrRevisit()}
+            disabled={isButtonDisabled()}
+            data-automationid={actionText}
+            id={actionButtonId}
+          >
+            {actionText}
+          </button>
+        )}
+        {showCartButton && (
+          <>
+            <button
+              className={`almButton primary ${styles.commonButton}`}
+              onClick={handleCartAction}
+              disabled={!isTrainingSynced || !isSeatAvailable || hasEnrollmentDeadlinePassed}
+              data-automationid={actionText}
+            >
+              {actionText}
+            </button>
+            {trainingNotAvailableForPurchaseText}
+          </>
+        )}
+        {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
+          <>
             <button
               className={`almButton secondary ${styles.commonButton}`}
               disabled={true}
@@ -2900,42 +2887,224 @@ const PrimeTrainingPageMetaData: React.FC<{
             >
               {actionText}
             </button>
+            <div className={styles.mangerPendingApprovalText} data-automationid={actionText}>
+              {formatMessage({
+                id: pendingApprovalMssgId(),
+              })}
+            </div>
+            {seatsAvailableText}
+          </>
+        )}
+
+        {action === PENDING_ACCEPTANCE_ACTION && (
+          <>
+            <button
+              className={`almButton primary ${styles.commonButton}`}
+              disabled={true}
+              data-automationid={actionText}
+            >
+              {actionText}
+            </button>
+
+            {seatsAvailableText}
+          </>
+        )}
+        {action === WAITING_ACTION && (
+          <button
+            className={`almButton secondary ${styles.commonButton}`}
+            disabled={true}
+            data-automationid={actionText}
+          >
+            {actionText}
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const showBookmarkButtonHTML = () => {
+    return !isCourseNotEnrollable ? (
+      <div className={`${styles.backgroundButton}`}>
+        <button
+          className={`almButton secondary ${styles.bookmarkButton}`}
+          onClick={toggle}
+          data-automationid="bookmark"
+          title={bookmarkTitle}
+        >
+          {getBookMarkStatus()}
+        </button>
+      </div>
+    ) : null;
+  };
+
+  const showPreviewButtonHTML = () => {
+    return (
+      <div
+        className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ""}`}
+      >
+        <button
+          className={`almButton secondary ${styles.previewButton}`}
+          disabled={!areAllInstancesSelected()}
+          onClick={previewHandler}
+          data-automationid="preview"
+        >
+          <span className={styles.previewIcon} data-automationid="preview">
+            <Visibility aria-hidden="true" />
+          </span>
+          {(isDesktop || isTablet) && (
+            <span className={styles.previewText} data-automationid="preview">
+              {formatMessage({
+                id: `alm.overview.button.preview`,
+              })}
+            </span>
           )}
-        </div>
-      )}
+        </button>
+      </div>
+    );
+  };
+
+  const { name, description } = useMemo((): PrimeLocalizationMetadata => {
+    return getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale);
+  }, [training.localizedMetadata, contentLocale]);
+
+  const almTrainingShareInTeams = () => {
+    const shareEvent = {
+      eventType: "shareLoInTeams",
+      data: {
+        url: getTrainingUrl(window.location.href),
+        name: name,
+        description: description,
+      },
+    };
+    console.log(shareEvent);
+    window.parent.postMessage(shareEvent, "*");
+  };
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
+  const shareHandler = () => {
+    if (getALMConfig().handleShareExternally) {
+      return almTrainingShareInTeams();
+    }
+    setShowShareMenu(prevState => !prevState);
+  };
+
+  const copyURL = () => {
+    const url = getTrainingLink(training.id, account.id);
+    navigator.clipboard.writeText(url);
+    setShowCopiedUrlMsg(true);
+    setShowShareMenu(false);
+    setTimeout(() => {
+      setShowCopiedUrlMsg(false);
+    }, 2000);
+  };
+
+  const sendEmail = () => {
+    // const learnerAppOrigin = getALMConfig().almBaseURL;
+    const shareUrlLink = getTrainingLink(training.id, account.id);
+
+    //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
+    const subject = "";
+    window.location.href = `mailto:?subject= ${formatMessage(
+      {
+        id: "alm.text.training",
+        defaultMessage: "Training",
+      },
+      {
+        training: GetTranslation(`alm.training.${training.loType}`, true),
+        subject: subject,
+      }
+    )}&body=${formatMessage(
+      {
+        id: "alm.text.trainingLink",
+        defaultMessage: "Training Link - ",
+      },
+      {
+        training: GetTranslation(`alm.training.${training.loType}`, true),
+        shareUrlLink: shareUrlLink,
+      }
+    )}`;
+    setShowShareMenu(false);
+  };
+
+  const shareButtonHTML = () => {
+    return (
+      <div
+        title={GetTranslation("alm.sharebutton.tooltip")}
+        className={`${styles.backgroundButton}`}
+      >
+        <button
+          className={`almButton secondary ${styles.shareButton}`}
+          onClick={shareHandler}
+          aria-label={formatMessage({
+            id: "alm.header.text.sharePop",
+            defaultMessage: "share, menu pop-up",
+          })}
+        >
+          <span className={styles.shareIcon} aria-hidden="true" data-automationid="share">
+            <ShareAndroid />
+          </span>
+          {(isDesktop || isTablet) && (
+            <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
+          )}
+        </button>
+        {/* {!showShareMenu && (
+          <button
+            className={
+              getALMConfig().handleShareExternally
+                ? `${styles.disableShareInTeamsMobile}`
+                : `${styles.share}`
+            }
+            onClick={shareHandler}
+          >
+            <span aria-hidden="true" className={styles.xshareIcon}>
+              <ShareAndroid />
+            </span>
+          </button>
+        )} */}
+        {showShareMenu && (
+          <div>
+            <button className={styles.boxButton} onClick={copyURL} role="link">
+              <span aria-hidden="true" className={styles.urlIcon}>
+                <Link />
+              </span>
+              <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
+            </button>
+            <button className={styles.boxButton} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.urlIcon}>
+                <Email />
+              </span>
+              <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
+            </button>
+            <button className={`${styles.share}`} onClick={shareHandler}>
+              <span aria-hidden="true" className={styles.xshareIcon}>
+                <Close />
+              </span>
+            </button>
+            <button className={styles.box} onClick={copyURL}>
+              <span aria-hidden="true" className={styles.xurlIcon}>
+                <Link />
+              </span>
+            </button>
+            <button className={styles.box} onClick={sendEmail}>
+              <span aria-hidden="true" className={styles.xurlIcon}>
+                <Email />
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <section>
+      {(isDesktop || isTablet) && showLoActionHTML()}
       {/* Enrollment information */}
       {!isCertification && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
-          {!isCourseNotEnrollable ? (
-            <>
-              <div className={`${styles.backgroundButton} ${styles.bookmarkContainer}`}>
-                <button
-                  className={`${styles.previewButton} almButton secondary`}
-                  onClick={toggle}
-                  data-automationid="bookmark"
-                  title={bookmarkTitle}
-                >
-                  {getBookMarkStatus()}
-                </button>
-              </div>
-              <div className={styles.preBmSeperator}></div>
-            </>
-          ) : null}
-          <div
-            className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ""}`}
-          >
-            <button
-              className={`${styles.previewButton} almButton secondary`}
-              disabled={!areAllInstancesSelected()}
-              onClick={previewHandler}
-              data-automationid="preview"
-            >
-              {formatMessage({
-                id: `alm.overview.button.preview`,
-              })}
-            </button>
-          </div>
+          {(isDesktop || isTablet) && showBookmarkButtonHTML()}
+          {(isDesktop || isTablet) && showPreviewButtonHTML()}
         </div>
       )}
       {primaryEnrollment &&
@@ -2945,7 +3114,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ""}
-      {!showPreviewButton && !isCourseNotEnrollable && (
+      {!showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
             {getBookMarkStatus()}
@@ -3073,6 +3242,30 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       {/* Related Courses */}
       {getRelatedLos(relatedCoursesList, GetTranslation("alm.related.Los", true))}
+      {/* create a floating div at the bottom (bottom sticky) */}
+      {isMobile && (
+        <ALMPopup id="alm-enroll-popup" height={13} direction="bottom" borderRadius={"all"}>
+          <ALMPopupContent>
+            <Flex direction="column" justifyContent="space-between" gap="size-100">
+              <Flex
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                gap="size-100"
+              >
+                {showLoActionHTML()}
+                {showBookmarkButtonHTML()}
+                {showPreviewButtonHTML()}
+                {shareButtonHTML()}
+              </Flex>
+              <div>
+                <hr />
+              </div>
+              <div>{seatsAvailableText}</div>
+            </Flex>
+          </ALMPopupContent>
+        </ALMPopup>
+      )}
     </section>
   );
 };

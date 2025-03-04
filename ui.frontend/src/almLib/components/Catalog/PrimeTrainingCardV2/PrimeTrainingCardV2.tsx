@@ -824,6 +824,39 @@ const PrimeTrainingCardV2: React.FC<{
     setExtraActions(value => !value);
   };
 
+  const showBookmarkHTML = () => {
+    <div className={styles.saveUnsaveContainer}>
+      {loadingType === LOADING_TYPE.saveUnsave && getLoadingIconTemplate(styles.smallLoader)}
+      {training.isBookmarked ? (
+        <button
+          className={`${styles.buttonTransparent} ${
+            loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+          }`}
+          onClick={removeBookmarkHandler}
+          data-automationid={`${name}-unsave`}
+          aria-label={unSaveLabel}
+          title={unSaveLabel}
+          disabled={showExtraActions}
+        >
+          {BOOKMARKED_ICON()}
+        </button>
+      ) : (
+        <button
+          className={`${styles.buttonTransparent} ${
+            loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+          }`}
+          onClick={() => addBookmarkHandler(false)}
+          data-automationid={`${name}-save`}
+          aria-label={saveLabel}
+          title={saveLabel}
+          disabled={showExtraActions}
+        >
+          {BOOKMARK_ICON()}
+        </button>
+      )}
+    </div>;
+  };
+
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);
   const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
   const trainingTypeLabel = useMemo(() => {
@@ -920,39 +953,7 @@ const PrimeTrainingCardV2: React.FC<{
             </a>
             {isJobAid && jobAidIconTemplate()}
             {!isJobAid && !enrollment && getIconTemplate()}
-            {showBookmark && (
-              <div className={styles.saveUnsaveContainer}>
-                {loadingType === LOADING_TYPE.saveUnsave &&
-                  getLoadingIconTemplate(styles.smallLoader)}
-                {training.isBookmarked ? (
-                  <button
-                    className={`${styles.buttonTransparent} ${
-                      loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-                    }`}
-                    onClick={removeBookmarkHandler}
-                    data-automationid={`${name}-unsave`}
-                    aria-label={unSaveLabel}
-                    title={unSaveLabel}
-                    disabled={showExtraActions}
-                  >
-                    {BOOKMARKED_ICON()}
-                  </button>
-                ) : (
-                  <button
-                    className={`${styles.buttonTransparent} ${
-                      loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-                    }`}
-                    onClick={() => addBookmarkHandler(false)}
-                    data-automationid={`${name}-save`}
-                    aria-label={saveLabel}
-                    title={saveLabel}
-                    disabled={showExtraActions}
-                  >
-                    {BOOKMARK_ICON()}
-                  </button>
-                )}
-              </div>
-            )}
+            {showBookmark && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}

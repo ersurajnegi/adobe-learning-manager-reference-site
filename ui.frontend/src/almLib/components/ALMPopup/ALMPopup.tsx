@@ -22,10 +22,6 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
 }) => {
   const deviceContext = useDeviceTypeContext();
 
-  useEffect(() => {
-    // Logic to control visibility can be added here
-  }, []);
-
   const directionClasses: {
     [key: string]: string;
   } = {

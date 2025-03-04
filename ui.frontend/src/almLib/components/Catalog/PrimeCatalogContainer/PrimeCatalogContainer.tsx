@@ -276,27 +276,8 @@ const PrimeCatalogContainer = (props: any) => {
   const renderSearchResultsDescription = () => (
     <>
       <div>
-        {contentMarketPlaceResultsCount > 0 && (
-          <span className={styles.searchLink}>
-            <a
-              href="#"
-              onClick={() =>
-                getALMObject().navigateToContentMarketplace(`tab=SEARCH&keyword=${query}`)
-              }
-              data-automationid="search-content-marketplace-link"
-            >
-              {GetTranslationReplaced(
-                "alm.search.contentMarketPlace.results",
-                contentMarketPlaceResultsCount,
-                true
-              )}
-            </a>
-          </span>
-        )}
-
         {socialLearningResultsCount > 0 && (
           <>
-            <span className={styles.andText}>{GetTranslation("alm.and.text")}</span>
             <span className={styles.searchLink}>
               <a
                 href="#"

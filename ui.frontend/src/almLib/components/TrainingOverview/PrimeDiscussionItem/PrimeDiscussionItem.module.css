@@ -8,7 +8,8 @@
 
 .discussProfileImage img {
   border-radius: 50%;
-  max-width: fit-content;
+  max-width: inherit;
+  width: 30px;
 }
 
 .discussCommentContainer {

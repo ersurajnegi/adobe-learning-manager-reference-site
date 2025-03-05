@@ -181,7 +181,7 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["mode"] = "advanceSearch";
     requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
 
-    const response = RestAdapter.post({
+    const response = await RestAdapter.post({
       url,
       params,
       body: JSON.stringify(requestBody),

@@ -88,6 +88,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   background: var(--prime-color-white);
   position: relative;
+  max-width: 100%;
 }
 
 .skillBoxSelectable {
@@ -104,8 +105,11 @@ governing permissions and limitations under the License.
 .skillNameSelectable {
   color: var(--prime-color-black);
   font-size: var(--prime-font-size-14);
-  display: flex;
-  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  line-height: 100%;
   padding: 7px 10px;
 }
 

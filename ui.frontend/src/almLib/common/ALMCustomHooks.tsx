@@ -104,12 +104,10 @@ class ALMCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
       parsedResponse = JsonApiParse(searchResponse.response);
-      const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
       parsedResponse.meta = {
         formalCount: 0,
         informalCount: 0,
         ...parsedResponse.meta,
-        contentMarketPlaceCount: parsedMarketPlaceCount.count,
       };
     } else {
       response = await this.handleNonSearchRequest(params, requestBody);
@@ -183,25 +181,17 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["mode"] = "advanceSearch";
     requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
 
-    const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
-    const [contentMarketPlaceResponse, response]: any = await Promise.all([
-      RestAdapter.get({
-        url: contentMarketPlaceUrl,
-        params: {},
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
-      }),
-      RestAdapter.post({
-        url,
-        params,
-        body: JSON.stringify(requestBody),
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
-        method: "POST",
-        headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
-        },
-      }),
-    ]);
-    return { contentMarketPlaceResponse, response };
+    const response = await RestAdapter.post({
+      url,
+      params,
+      body: JSON.stringify(requestBody),
+      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+      },
+    });
+    return { response };
   }
 
   async handleNonSearchRequest(params: QueryParams, requestBody: any) {

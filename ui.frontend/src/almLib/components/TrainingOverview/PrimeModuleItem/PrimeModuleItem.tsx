@@ -954,11 +954,32 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
+  const getAttemptInfo = () => {
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-maxAttemptCount`}
+          >
+            {maxAttemptCount}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
+  };
+
   const attemptDescription = () => {
     if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 
+    if (!loResourceGrade.dateStarted) {
+      return getAttemptInfo();
+    }
     if (gradeHasPassed() && stopAttemptOnCompletion) {
       return (
         <>
@@ -1050,21 +1071,7 @@ const PrimeModuleItem: React.FC<{
         </>
       );
     }
-    return (
-      <>
-        {getSeparatorDot()}
-        <span className={styles.attemptDescriptionContainer}>
-          {getAttemptText()}
-          <span
-            className={styles.initialAttempts}
-            data-automationid={`${name}-mqa-maxAttemptCount`}
-          >
-            {maxAttemptCount}
-          </span>
-          {getAttemptDuration()}
-        </span>
-      </>
-    );
+    return getAttemptInfo();
   };
 
   const showLtiBanner =

@@ -348,7 +348,7 @@ export function getCertificationProofPendingMessage(training: PrimeLearningObjec
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
   data.supplementaryLOs?.forEach(item => {
-    item.instances[0].loResources?.forEach(loResource => {
+    item.instances && item.instances[0].loResources?.forEach(loResource => {
       loResource.resources?.forEach(resource => {
         resources.push({ resource, item });
       });

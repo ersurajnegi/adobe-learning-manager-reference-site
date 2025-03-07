@@ -51,6 +51,7 @@
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   padding-left: 3px;
+  word-break: break-word;
 }
 .bookMark {
   background: var(--prime-color-neutral-5);

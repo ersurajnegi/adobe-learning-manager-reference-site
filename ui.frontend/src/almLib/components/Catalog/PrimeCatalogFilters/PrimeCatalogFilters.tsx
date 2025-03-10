@@ -94,7 +94,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [priceRange?.maxPrice]);
+  }, [priceRange?.maxPrice, JSON.stringify(priceRange?.list)]);
 
   const priceChangeHandler = (data: any) => {
     updatePriceRangeFilter({
@@ -286,6 +286,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             showFilterLists={showFilterLists}
             updateFilterList={updateFilterList}
             showClearFiltersButton={showClearFiltersButton}
+            updatePriceRangeFilter={updatePriceRangeFilter}
           />
         ) : null
       ) : (

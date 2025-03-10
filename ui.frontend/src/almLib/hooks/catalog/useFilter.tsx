@@ -194,7 +194,8 @@ export const useFilter = (props?: any) => {
 
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
-    let payload = `${data.data.start}-${data.data.end}`;
+    let payload =
+      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;

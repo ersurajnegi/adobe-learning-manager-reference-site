@@ -422,7 +422,11 @@ const PrimeCatalogContainer = (props: any) => {
               data-automationid="catalogTrainingsContainer"
             >
               {deviceContext.isDesktop && (
-                <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+                <PrimeSelectedFiltersList
+                  filterState={filterState}
+                  updateFilters={updateFilters}
+                  updatePriceRangeFilter={updatePriceRangeFilter}
+                />
               )}
               {user && view && (
                 <PrimeTrainingsContainer

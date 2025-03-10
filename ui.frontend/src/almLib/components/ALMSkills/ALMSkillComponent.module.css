@@ -130,6 +130,7 @@ governing permissions and limitations under the License.
 .actionButton,
 .editActionButton {
   min-width: 122px;
+  padding: 0 15px;
   cursor: pointer;
   font-weight: 700;
   font-size: var(--prime-font-size-13);

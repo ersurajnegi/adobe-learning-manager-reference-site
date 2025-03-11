@@ -35,6 +35,7 @@ import {
   SKILL_NAME,
   ALM_BUTTON,
   PRIMARY,
+  ACTIVE,
 } from "../../utils/constants";
 import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
 import { ALMLoader } from "../Common/ALMLoader";
@@ -266,11 +267,16 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const getFilteredSkills = () => {
+    return filteredSkills.filter(skill => {
+      return (
+        skill.name.toLowerCase() !== GENERAL && skill.state.toLowerCase() === ACTIVE.toLowerCase()
+      );
+    });
+  };
+
   const noSkillPresent = () => {
-    return (
-      filteredSkills?.length === 0 ||
-      (filteredSkills?.length === 1 && filteredSkills[0].name.toLowerCase() === GENERAL)
-    );
+    return getFilteredSkills()?.length === 0;
   };
 
   const removeSkillInterest = async (skillId: string) => {
@@ -677,33 +683,31 @@ const ALMSkillComponent = () => {
         {filteredSkills?.length > 0 && (
           <>
             <div className={styles.skillsContainer}>
-              {filteredSkills
-                .filter(skill => skill.name.toLowerCase() !== GENERAL)
-                .map((skill: PrimeSkill, index: number) => (
-                  <button
-                    key={skill.id}
-                    className={styles.skillBoxSelectable}
-                    tabIndex={0}
-                    id={`${SKILL.toLowerCase()}-${skill.id}`}
-                    aria-labelledby={`${SKILL_NAME}-${skill.id}`}
-                    onClick={(event: any) => {
-                      toggleSkillSelection(index);
-                    }}
-                    onMouseLeave={(event: any) => {
-                      removeFocus(event);
-                    }}
-                    ref={addToSkillsRef}
-                    aria-pressed={false}
+              {getFilteredSkills().map((skill: PrimeSkill, index: number) => (
+                <button
+                  key={skill.id}
+                  className={styles.skillBoxSelectable}
+                  tabIndex={0}
+                  id={`${SKILL.toLowerCase()}-${skill.id}`}
+                  aria-labelledby={`${SKILL_NAME}-${skill.id}`}
+                  onClick={(event: any) => {
+                    toggleSkillSelection(index);
+                  }}
+                  onMouseLeave={(event: any) => {
+                    removeFocus(event);
+                  }}
+                  ref={addToSkillsRef}
+                  aria-pressed={false}
+                >
+                  <span className={styles.skillNameSelectable}>{skill.name}</span>
+                  <span
+                    id={`${SKILL.toLowerCase()}-${skill.id}-tick`}
+                    className={styles.selectedTick}
                   >
-                    <span className={styles.skillNameSelectable}>{skill.name}</span>
-                    <span
-                      id={`${SKILL.toLowerCase()}-${skill.id}-tick`}
-                      className={styles.selectedTick}
-                    >
-                      <CheckmarkCircle />
-                    </span>
-                  </button>
-                ))}
+                    <CheckmarkCircle />
+                  </span>
+                </button>
+              ))}
             </div>
           </>
         )}

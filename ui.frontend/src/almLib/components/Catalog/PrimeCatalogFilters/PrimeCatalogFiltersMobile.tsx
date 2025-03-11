@@ -29,6 +29,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
     showFilterLists,
     updateFilterList,
     showClearFiltersButton,
+    updatePriceRangeFilter,
   } = props;
 
   const cancelButtonAction = () => {
@@ -56,7 +57,11 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
             </Heading>
             <div>{showClearFiltersButton()}</div>
           </Flex>
-          <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+          <PrimeSelectedFiltersList
+            filterState={filterState}
+            updateFilters={updateFilters}
+            updatePriceRangeFilter={updatePriceRangeFilter}
+          />
         </Flex>
       </ALMDialogHeader>
       <ALMDialogContent>

@@ -531,7 +531,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       >
         <div className={styles.headingContainer}>
           <div className={styles.left}>
-            <div className={styles.formatMobile}>{formatLabel}</div>
             <div className={styles.titleBlock}>
               <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
                 {displayAvgStarRating()}

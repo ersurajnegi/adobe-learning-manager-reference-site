@@ -2926,7 +2926,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return !isCourseNotEnrollable ? (
       <div className={`${styles.backgroundButton}`}>
         <button
-          className={`almButton secondary ${styles.bookmarkButton}`}
+          className={`almButton mobile secondary ${styles.bookmarkButton}`}
           onClick={toggle}
           data-automationid="bookmark"
           title={bookmarkTitle}
@@ -2943,7 +2943,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ""}`}
       >
         <button
-          className={`almButton secondary ${styles.previewButton}`}
+          className={`almButton mobile secondary ${styles.previewButton}`}
           disabled={!areAllInstancesSelected()}
           onClick={previewHandler}
           data-automationid="preview"
@@ -3033,7 +3033,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         className={`${styles.backgroundButton}`}
       >
         <button
-          className={`almButton secondary ${styles.shareButton}`}
+          className={`almButton mobile secondary ${styles.shareButton}`}
           onClick={shareHandler}
           aria-label={formatMessage({
             id: "alm.header.text.sharePop",
@@ -3252,6 +3252,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 justifyContent="space-between"
                 alignItems="center"
                 gap="size-100"
+                wrap
               >
                 {showLoActionHTML()}
                 {showBookmarkButtonHTML()}

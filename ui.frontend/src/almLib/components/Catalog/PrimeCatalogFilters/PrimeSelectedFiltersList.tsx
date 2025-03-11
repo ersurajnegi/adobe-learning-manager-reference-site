@@ -22,7 +22,7 @@ import { FILTER } from "../../../utils/constants";
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
-  const { filterState, updateFilters } = props;
+  const { filterState, updateFilters, updatePriceRangeFilter } = props;
   const queryParams = getQueryParamsFromUrl();
   const [selectedFilters, setSelectedFilters] = useState<any[]>([]);
 
@@ -60,6 +60,21 @@ const PrimeSelectedFiltersList = (props: any) => {
                 });
               }
             });
+          } else if (filterType.type === FILTER.PRICE_RANGE) {
+            const labelObj = getFilterLabel(filters, filterType);
+            const priceArr = filters.split("-");
+            if (labelObj.label || labelObj.labelToShow) {
+              selectedFilters.push({
+                checked: true,
+                filterType: qp,
+                labelToShow: labelObj.labelToShow,
+                label: labelObj.label,
+                data: {
+                  start: priceArr[0],
+                  end: priceArr[1],
+                },
+              });
+            }
           } else if (filtersArr?.length) {
             for (let filter of filtersArr) {
               const labelObj = getFilterLabel(filter, filterType);
@@ -80,8 +95,14 @@ const PrimeSelectedFiltersList = (props: any) => {
   };
 
   const removeFilter = (filter: any) => {
-    filter.checked = false;
-    updateFilters(filter);
+    if (filter.filterType === FILTER.PRICE_RANGE) {
+      filter.data.start = 0;
+      filter.data.end = 0;
+      updatePriceRangeFilter(filter);
+    } else {
+      filter.checked = false;
+      updateFilters(filter);
+    }
   };
 
   // Render the selected filters

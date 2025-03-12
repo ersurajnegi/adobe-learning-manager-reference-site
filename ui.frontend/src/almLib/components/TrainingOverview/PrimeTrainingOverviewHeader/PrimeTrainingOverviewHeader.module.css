@@ -199,13 +199,11 @@ governing permissions and limitations under the License.
   width: var(--prime-container-width);
   margin: 0 auto;
 }
-.share,
+
 .disableShareInTeamsMobile {
   display: none;
 }
-.box {
-  display: none;
-}
+
 .avgRatingOverviewMobile {
   display: none;
 }
@@ -306,7 +304,6 @@ governing permissions and limitations under the License.
     bottom: 10px;
     font-size: var(--prime-font-size-14);
   }
-  .share,
   .disableShareInTeamsMobile {
     display: block;
     height: 3rem;
@@ -329,16 +326,6 @@ governing permissions and limitations under the License.
 
   .boxButton {
     display: none;
-  }
-
-  .box {
-    display: block;
-    height: 3rem;
-    width: 3rem;
-    border-radius: 3rem;
-    margin-top: 0.5rem;
-    background-color: var(--prime-color-white);
-    border: 0.1rem solid var(--prime-color-primary);
   }
 
   .xshare {

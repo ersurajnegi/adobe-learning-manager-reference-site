@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useAlert } from "../../../common/Alert/useAlert";
@@ -182,14 +182,13 @@ import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import { ALMPopup } from "../../ALMPopup";
 import { ALMPopupContent } from "../../ALMPopup/ALMPopup";
-import { Flex } from "@adobe/react-spectrum";
+import { Flex, ActionButton, Divider } from "@adobe/react-spectrum";
 import Visibility from "@spectrum-icons/workflow/Visibility";
 import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
 import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
 import ShareAndroid from "@spectrum-icons/workflow/ShareAndroid";
 import Link from "@spectrum-icons/workflow/Link";
 import Email from "@spectrum-icons/workflow/Email";
-import Close from "@spectrum-icons/workflow/Close";
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -2875,7 +2874,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             >
               {actionText}
             </button>
-            {trainingNotAvailableForPurchaseText}
+            {(isDesktop || isTablet) && trainingNotAvailableForPurchaseText}
           </>
         )}
         {!isExternalCertification && action === PENDING_APPROVAL_ACTION && (
@@ -3026,6 +3025,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     setShowShareMenu(false);
   };
 
+  const shareButtonRef = useRef(null);
+
   const shareButtonHTML = () => {
     return (
       <div
@@ -3039,57 +3040,40 @@ const PrimeTrainingPageMetaData: React.FC<{
             id: "alm.header.text.sharePop",
             defaultMessage: "share, menu pop-up",
           })}
+          ref={shareButtonRef}
         >
           <span className={styles.shareIcon} aria-hidden="true" data-automationid="share">
             <ShareAndroid />
           </span>
-          {(isDesktop || isTablet) && (
-            <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
-          )}
         </button>
-        {/* {!showShareMenu && (
-          <button
-            className={
-              getALMConfig().handleShareExternally
-                ? `${styles.disableShareInTeamsMobile}`
-                : `${styles.share}`
-            }
-            onClick={shareHandler}
-          >
-            <span aria-hidden="true" className={styles.xshareIcon}>
-              <ShareAndroid />
-            </span>
-          </button>
-        )} */}
         {showShareMenu && (
           <div>
-            <button className={styles.boxButton} onClick={copyURL} role="link">
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Link />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
-            </button>
-            <button className={styles.boxButton} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Email />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
-            </button>
-            <button className={`${styles.share}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.xshareIcon}>
-                <Close />
-              </span>
-            </button>
-            <button className={styles.box} onClick={copyURL}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Link />
-              </span>
-            </button>
-            <button className={styles.box} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Email />
-              </span>
-            </button>
+            <ALMPopup
+              id="share-popup"
+              direction="top"
+              position="right"
+              triggerRef={shareButtonRef}
+              isOpen={showShareMenu}
+              onClose={() => setShowShareMenu(false)}
+            >
+              <ALMPopupContent>
+                <Flex direction={"column"} justifyContent={"space-between"} alignItems={"start"}>
+                  <ActionButton onPress={sendEmail} isQuiet>
+                    <Flex direction={"row"} gap={"size-100"} alignItems={"center"}>
+                      <Email size={"S"} />
+                      <span>{GetTranslation("alm.text.shareViaEmail")}</span>
+                    </Flex>
+                  </ActionButton>
+                  <Divider size="S" />
+                  <ActionButton onPress={copyURL} isQuiet>
+                    <Flex direction={"row"} gap={"size-100"} alignItems={"center"}>
+                      <Link size={"S"} />
+                      <span>{GetTranslation("alm.text.shareLink")}</span>
+                    </Flex>
+                  </ActionButton>
+                </Flex>
+              </ALMPopupContent>
+            </ALMPopup>
           </div>
         )}
       </div>
@@ -3244,25 +3228,33 @@ const PrimeTrainingPageMetaData: React.FC<{
       {getRelatedLos(relatedCoursesList, GetTranslation("alm.related.Los", true))}
       {/* create a floating div at the bottom (bottom sticky) */}
       {isMobile && (
-        <ALMPopup id="alm-enroll-popup" height={13} direction="bottom" borderRadius={"all"}>
+        <ALMPopup
+          id="alm-enroll-popup"
+          direction="bottom"
+          borderRadius={"all"}
+          closeOnClickOutside={false}
+          isOpen={true}
+        >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-100">
               <Flex
                 direction="row"
                 justifyContent="space-between"
                 alignItems="center"
-                gap="size-100"
-                wrap
+                gap="size-200"
               >
                 {showLoActionHTML()}
                 {showBookmarkButtonHTML()}
                 {showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>
-              <div>
-                <hr />
-              </div>
-              <div>{seatsAvailableText}</div>
+              {showCartButton && <>{trainingNotAvailableForPurchaseText}</>}
+              {seatsAvailableText && (
+                <>
+                  <Divider size="S" />
+                  <div>{seatsAvailableText}</div>
+                </>
+              )}
             </Flex>
           </ALMPopupContent>
         </ALMPopup>

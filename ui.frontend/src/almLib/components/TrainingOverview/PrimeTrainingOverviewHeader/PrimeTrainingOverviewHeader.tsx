@@ -410,20 +410,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <span aria-hidden="true">{SHARE_ICON()}</span>
             <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
           </button>
-          {!showShareMenu && (
-            <button
-              className={
-                getALMConfig().handleShareExternally
-                  ? `${styles.disableShareInTeamsMobile}`
-                  : `${styles.share}`
-              }
-              onClick={shareHandler}
-            >
-              <span aria-hidden="true" className={styles.xshareIcon}>
-                {SHARE_ICON()}
-              </span>
-            </button>
-          )}
           {showShareMenu && (
             <div>
               <button className={styles.boxButton} onClick={copyURL} role="link">
@@ -437,21 +423,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                   <Email />
                 </span>
                 <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
-              </button>
-              <button className={`${styles.share}`} onClick={shareHandler}>
-                <span aria-hidden="true" className={styles.xshareIcon}>
-                  <Close />
-                </span>
-              </button>
-              <button className={styles.box} onClick={copyURL}>
-                <span aria-hidden="true" className={styles.xurlIcon}>
-                  <Link />
-                </span>
-              </button>
-              <button className={styles.box} onClick={sendEmail}>
-                <span aria-hidden="true" className={styles.xurlIcon}>
-                  <Email />
-                </span>
               </button>
             </div>
           )}

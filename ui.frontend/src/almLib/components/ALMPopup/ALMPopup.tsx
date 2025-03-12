@@ -74,6 +74,35 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
   const borderRadiusClass = getBorderRadiusClass(borderRadius);
   const directionClass = getDirectionClass(direction, deviceContext);
 
+  const CENTER_POSITION = "25%";
+  const POPUP_OFFSET = 24;
+
+  const getPositionStyles = (
+    position: string | undefined,
+    direction: string | undefined,
+    triggerRect: DOMRect,
+    popupHeight: number
+  ) => {
+    const baseStyles = {
+      right: position === "right" ? "0px" : "auto",
+      left: position === "left" ? "0px" : position === "center" ? CENTER_POSITION : "auto",
+    };
+
+    if (direction === "top") {
+      return {
+        ...baseStyles,
+        top: `${triggerRect.top - popupHeight - POPUP_OFFSET}px`,
+        bottom: "auto",
+      };
+    }
+
+    return {
+      ...baseStyles,
+      bottom: `${triggerRect.bottom + popupHeight + POPUP_OFFSET}px`,
+      top: "auto",
+    };
+  };
+
   useEffect(() => {
     // Position the popup relative to the trigger element when it opens
     if (isOpen && triggerRef?.current) {
@@ -83,42 +112,10 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
         trigger.closest(".alm-popup-almPopupContent")?.getBoundingClientRect() ||
         trigger.getBoundingClientRect();
 
-      if (popup) {
-        if (direction === "top") {
-          const topPosition = triggerRect.top - popup.offsetHeight - 24;
-          popup.style.top = `${topPosition}px`;
-          if (position === "right") {
-            popup.style.right = "0px";
-            popup.style.left = "auto";
-            popup.style.bottom = "auto";
-          } else if (position === "left") {
-            popup.style.left = "0px";
-            popup.style.right = "auto";
-            popup.style.bottom = "auto";
-          } else if (position === "center") {
-            popup.style.left = "25%";
-            popup.style.right = "auto";
-            popup.style.bottom = "auto";
-          }
-        }
-        if (direction === "bottom") {
-          const bottomPosition = triggerRect.bottom + popup.offsetHeight + 24;
-          popup.style.bottom = `${bottomPosition}px`;
-          if (position === "right") {
-            popup.style.right = "0px";
-            popup.style.left = "auto";
-            popup.style.top = "auto";
-          } else if (position === "left") {
-            popup.style.left = "0px";
-            popup.style.right = "auto";
-            popup.style.top = "auto";
-          } else if (position === "center") {
-            popup.style.left = "25%";
-            popup.style.right = "auto";
-            popup.style.top = "auto";
-          }
-        }
-      }
+      if (!popup) return;
+
+      const styles = getPositionStyles(position, direction, triggerRect, popup.offsetHeight);
+      Object.assign(popup.style, styles);
     }
   }, [isOpen, id, direction, triggerRef]);
 

@@ -426,7 +426,6 @@
   "alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage": "Note that in case you are changing already enrolled ||INSTANCE||, your progress of completed |||MODULE||| will be transferred to the new ||INSTANCE||.",
   "alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage": "|||INSTANCE||| for the pending |||COURSE||| can be selected later.",
   "alm.training.flexlp.instanceChooseMessage": "Choose an ||INSTANCE||",
-  "alm.training.flexlp.refreshArialLabel": "Update Course List",
   "alm.training.flexlp.switch.instance": "To switch to the selected ||INSTANCE||, click <b>Update</b> on top",
   "alm.training.flexlp.select.instance": "Select ||COURSE|| ||INSTANCE|| to start.",
   "alm.training.flexlp.no.instance": "Scroll to each ||COURSE|| to select an ||INSTANCE||.",

@@ -39,19 +39,22 @@ export function ALMLikertQuestionComponent({
           aria-labelledby={question.id}
           onChange={handleAnswerChange}
         >
-          <Radio UNSAFE_className={isMobile ? "" : styles.radio_label} value="2">
+          <Radio
+            UNSAFE_className={isMobile ? "" : styles.radio_label}
+            value={GetTranslation("text.strongly.agree")}
+          >
             {GetTranslation("alm.feedback.text.stronglyagree")}
           </Radio>
-          <Radio {...radioLabelProps} value="1">
+          <Radio {...radioLabelProps} value={GetTranslation("text.agree")}>
             {GetTranslation("alm.feedback.text.agree")}
           </Radio>
-          <Radio {...radioLabelProps} value="0">
+          <Radio {...radioLabelProps} value={GetTranslation("text.ok")}>
             {GetTranslation("alm.feedback.text.neutral")}
           </Radio>
-          <Radio {...radioLabelProps} value="-1">
+          <Radio {...radioLabelProps} value={GetTranslation("text.disagree")}>
             {GetTranslation("alm.feedback.text.disagree")}
           </Radio>
-          <Radio {...radioLabelProps} value="-2">
+          <Radio {...radioLabelProps} value={GetTranslation("text.strongly.disagree")}>
             {GetTranslation("alm.feedback.text.stronglydisagree")}
           </Radio>
         </RadioGroup>

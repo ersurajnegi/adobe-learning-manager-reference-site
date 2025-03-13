@@ -11,7 +11,16 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Divider, Item, Key, lightTheme, Picker, Provider } from "@adobe/react-spectrum";
+import {
+  Divider,
+  Heading,
+  Item,
+  Key,
+  lightTheme,
+  ListBox,
+  Picker,
+  Provider,
+} from "@adobe/react-spectrum";
 import Alert from "@spectrum-icons/workflow/Alert";
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
@@ -83,6 +92,9 @@ import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import { PrimeInstanceCardMobile } from "../PrimeInstanceCardMobile";
 import { getInitialView } from "../../../utils/catalog";
+import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
+import SortOrderDown from "@spectrum-icons/workflow/SortOrderDown";
+import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = "trainingId";
@@ -177,6 +189,18 @@ const PrimeInstancePage = () => {
       areCrVcrModulesOnly(activeInstances[0].loResources));
 
   const { isDesktop, isMobile, isTablet } = useDeviceTypeContext();
+  const { openDialog, closeDialog, isOpen } = useDialog();
+  const instanceSortOptions = [
+    { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
+    { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
+    { id: "startDate", name: GetTranslation("alm.picker.sort.startDateNewest") },
+    { id: "-startDate", name: GetTranslation("alm.picker.sort.startDateOldest") },
+    { id: "completionDate", name: GetTranslation("alm.picker.sort.completionDateNewest") },
+    { id: "-completionDate", name: GetTranslation("alm.picker.sort.completionDateOldest") },
+    { id: "location", name: GetTranslation("alm.picker.sort.locationAZ") },
+    { id: "-location", name: GetTranslation("alm.picker.sort.locationZA") },
+  ];
+  const [currentSelectedSort, setCurrentSelectedSort] = useState<string>(instanceSortOptions[0].id);
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -407,6 +431,39 @@ const PrimeInstancePage = () => {
     return;
   };
 
+  const handleOptionSelected = (selectedOption: string) => {
+    setCurrentSelectedSort(selectedOption);
+    let isAscending = true;
+    if (selectedOption[0] === "-") {
+      isAscending = false;
+      selectedOption = selectedOption.slice(1);
+    }
+    const sortedList = sortList(list, selectedOption, isAscending);
+    setList(sortedList as any[]);
+    applySort(selectedOption);
+    closeDialog("alm-sort-instance-dialog");
+  };
+
+  const renderInstanceSortPickerHTML = () => {
+    return (
+      <ListBox
+        selectionMode="single"
+        items={instanceSortOptions}
+        selectedKeys={new Set([currentSelectedSort])}
+        onSelectionChange={selected => {
+          const selectedSort = Array.from(selected);
+          if (selectedSort.length === 0) {
+            closeDialog("alm-sort-instance-dialog");
+            return;
+          }
+          handleOptionSelected(selectedSort[0].toString());
+        }}
+      >
+        {item => <Item key={item.id}>{item.name}</Item>}
+      </ListBox>
+    );
+  };
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={"light"}>
@@ -492,6 +549,7 @@ const PrimeInstancePage = () => {
               <div className={styles.languageFilterWrapper}>
                 {showLanguageDropdown && (
                   <Picker
+                    isQuiet={isMobile || isTablet ? true : false}
                     label={
                       <span className={styles.languageFilter}>
                         {GetTranslation("alm.text.language")}
@@ -502,12 +560,43 @@ const PrimeInstancePage = () => {
                     items={Object.entries(languageDropdownObject)}
                     defaultSelectedKey="all"
                     onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage)}
+                    UNSAFE_style={{ alignItems: "baseline" }}
                   >
                     {languageDropdownObj => (
                       <Item key={languageDropdownObj[0]}>{languageDropdownObj[1]}</Item>
                     )}
                   </Picker>
                 )}
+                {
+                  <div className={styles.sortContainer}>
+                    {
+                      <button
+                        className={styles.instanceSortButton}
+                        onClick={() => openDialog("alm-sort-instance-dialog")}
+                        data-automationid="applySortOnInstance"
+                        aria-label={GetTranslation("alm.picker.sortBy")}
+                      >
+                        <SortOrderDown />
+                      </button>
+                    }
+                    {isOpen("alm-sort-instance-dialog") && (
+                      <ALMDialog
+                        id="alm-sort-instance-dialog"
+                        height={30}
+                        stickyPosition={true}
+                        overlayClose={true}
+                        borderRadius={isMobile ? "top" : "all"}
+                      >
+                        <ALMDialogHeader>
+                          <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+                            {GetTranslation("alm.community.board.sortBy")}
+                          </Heading>
+                        </ALMDialogHeader>
+                        {renderInstanceSortPickerHTML()}
+                      </ALMDialog>
+                    )}
+                  </div>
+                }
                 {!showNoActiveInstanceMessage && isDesktop && (
                   <div className={styles.viewButtonBox}>
                     <button

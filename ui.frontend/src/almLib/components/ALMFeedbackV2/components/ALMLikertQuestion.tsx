@@ -32,6 +32,12 @@ export function ALMLikertQuestionComponent({
     return (
       <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
         <RadioGroup
+          errorMessage={error => {
+            if (error.isInvalid) {
+              return GetTranslation("alm.feedback.text.likert.required");
+            }
+            return null;
+          }}
           isDisabled={disabled}
           isRequired={question.required}
           orientation={isMobile ? "vertical" : "horizontal"}
@@ -63,7 +69,11 @@ export function ALMLikertQuestionComponent({
   }, [onAnswerChange]);
   return (
     <>
-      <label id={question.id} lang={locale}>
+      <label
+        id={question.id}
+        lang={locale}
+        className={question.required ? styles.feedback_mandatory : ""}
+      >
         {questionText}
       </label>
       {likertScale}

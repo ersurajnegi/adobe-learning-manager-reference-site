@@ -825,36 +825,38 @@ const PrimeTrainingCardV2: React.FC<{
   };
 
   const showBookmarkHTML = () => {
-    <div className={styles.saveUnsaveContainer}>
-      {loadingType === LOADING_TYPE.saveUnsave && getLoadingIconTemplate(styles.smallLoader)}
-      {training.isBookmarked ? (
-        <button
-          className={`${styles.buttonTransparent} ${
-            loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-          }`}
-          onClick={removeBookmarkHandler}
-          data-automationid={`${name}-unsave`}
-          aria-label={unSaveLabel}
-          title={unSaveLabel}
-          disabled={showExtraActions}
-        >
-          {BOOKMARKED_ICON()}
-        </button>
-      ) : (
-        <button
-          className={`${styles.buttonTransparent} ${
-            loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
-          }`}
-          onClick={() => addBookmarkHandler(false)}
-          data-automationid={`${name}-save`}
-          aria-label={saveLabel}
-          title={saveLabel}
-          disabled={showExtraActions}
-        >
-          {BOOKMARK_ICON()}
-        </button>
-      )}
-    </div>;
+    return (
+      <div className={styles.saveUnsaveContainer}>
+        {loadingType === LOADING_TYPE.saveUnsave && getLoadingIconTemplate(styles.smallLoader)}
+        {training.isBookmarked ? (
+          <button
+            className={`${styles.buttonTransparent} ${
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+            }`}
+            onClick={removeBookmarkHandler}
+            data-automationid={`${name}-unsave`}
+            aria-label={unSaveLabel}
+            title={unSaveLabel}
+            disabled={showExtraActions}
+          >
+            {BOOKMARKED_ICON()}
+          </button>
+        ) : (
+          <button
+            className={`${styles.buttonTransparent} ${
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+            }`}
+            onClick={() => addBookmarkHandler(false)}
+            data-automationid={`${name}-save`}
+            aria-label={saveLabel}
+            title={saveLabel}
+            disabled={showExtraActions}
+          >
+            {BOOKMARK_ICON()}
+          </button>
+        )}
+      </div>
+    );
   };
 
   const saveLabel = useMemo(() => GetTranslation("text.save"), []);

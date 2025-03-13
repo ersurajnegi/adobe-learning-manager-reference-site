@@ -264,7 +264,12 @@ const PrimeCatalogContainer = (props: any) => {
         items={sortOptions.availableSortOptions}
         selectedKeys={new Set([currentSelectedSortFromStore])}
         onSelectionChange={selected => {
-          handleSelectedOption(Array.from(selected)[0].toString());
+          const selectedSort = Array.from(selected);
+          if (selectedSort.length === 0) {
+            closeDialog("alm-sort-dialog");
+            return;
+          }
+          handleSelectedOption(selectedSort[0].toString());
           closeDialog("alm-sort-dialog");
         }}
       >

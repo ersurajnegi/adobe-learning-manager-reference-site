@@ -196,8 +196,13 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-size: var(--prime-font-size-14);
+  font-size: var(--prime-font-size-16);
   color: var(--prime-color-neutral-2);
+}
+
+.instanceSortButton {
+  display: none;
+  border: none;
 }
 
 @media screen and (max-width: 1024px) {
@@ -220,6 +225,33 @@ governing permissions and limitations under the License.
   }
   .band {
     display: none;
+  }
+  .sortContainer {
+    display: flex;
+  }
+  .instanceSortButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px 6px;
+    cursor: pointer;
+    background: none;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .instanceSortButton:hover,
+  .instanceSortButton:focus,
+  .instanceSortButton:focus-visible {
+    border: 1.5px solid var(--prime-color-primary);
+    color: var(--prime-color-primary);
+    border-radius: 4px;
+  }
+  .loDetails {
+    max-width: 100%;
   }
 }
 @media screen and (max-width: 450px) {
@@ -294,6 +326,33 @@ governing permissions and limitations under the License.
   }
   .band {
     display: none;
+  }
+  .instanceSortButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px 6px;
+    cursor: pointer;
+    background: none;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .instanceSortButton:hover,
+  .instanceSortButton:focus,
+  .instanceSortButton:focus-visible {
+    border: 1.5px solid var(--prime-color-primary);
+    color: var(--prime-color-primary);
+    border-radius: 4px;
+  }
+  .loDetails {
+    max-width: 100%;
+  }
+  .sortContainer {
+    display: flex;
   }
 }
 
@@ -454,7 +513,7 @@ governing permissions and limitations under the License.
 .instancesMobileContainer {
   display: flex;
   flex-direction: row;
-  justify-content: left;
+  justify-content: center;
   gap: 20px;
   row-gap: 20px;
   flex-wrap: wrap;

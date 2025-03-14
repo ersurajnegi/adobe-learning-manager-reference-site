@@ -7,7 +7,7 @@
 .radio_label span:nth-of-type(2) {
   margin-left: 0 !important;
   margin-top: -2px;
-  font-weight: 400 !important;
+  font-weight: var(--prime-font-weight-400) !important;
 }
 
 .prevent-override input {
@@ -15,7 +15,7 @@
 }
 
 .prevent-override span:nth-of-type(2) {
-  font-weight: 400 !important;
+  font-weight: var(--prime-font-weight-400) !important;
 }
 
 .nps_radio_button input {
@@ -36,7 +36,7 @@
   align-items: center;
   margin: 0px;
   box-sizing: border-box;
-  font-weight: 400;
+  font-weight: var(--prime-font-weight-400);
   position: relative;
   border-left: 0;
 }
@@ -45,14 +45,13 @@
 }
 
 .nps_radio_button_light > input:checked ~ span {
-  background-color: black;
-  color: white;
-  /* color: rgb(213, 21, 21); */
+  color: var(--prime-color-neutral-5);
+  background: var(--prime-color-primary);
 }
 
 .nps_radio_button_dark > input:checked ~ span {
-  background-color: white;
-  color: black;
+  color: var(--prime-color-neutral-5);
+  background: var(--prime-color-primary);
 }
 
 .nps_radio_button > input:focus-within ~ span:nth-of-type(2) {
@@ -77,7 +76,7 @@
 }
 
 .feedback_mandatory:after {
-  color: #e32;
+  color: var(--prime-color-error);
   content: " *";
   display: inline;
 }

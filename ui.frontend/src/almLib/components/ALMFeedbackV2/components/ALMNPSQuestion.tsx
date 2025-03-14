@@ -1,8 +1,8 @@
 import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { NpsQuestion } from "../../../models/FeedbackModel";
+import { NpsQuestion, QuestionType } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import styles from "./index.module.css";
@@ -41,12 +41,7 @@ export function ALMNPSQuestionComponent({
       <Flex direction={"column"}>
         <Flex width={"100%"}>
           <RadioGroup
-            errorMessage={error => {
-              if (error.isInvalid) {
-                return GetTranslation("alm.feedback.text.likert.required");
-              }
-              return null;
-            }}
+            errorMessage={getErrorMessagehandler(QuestionType.NPS)}
             width={"100%"}
             isDisabled={disabled}
             isRequired={question.required}
@@ -59,6 +54,7 @@ export function ALMNPSQuestionComponent({
               <Radio
                 UNSAFE_className={`${styles.nps_radio_button} ${radioButtonColor}`}
                 value={i + ""}
+                key={i}
               >
                 {i}
               </Radio>

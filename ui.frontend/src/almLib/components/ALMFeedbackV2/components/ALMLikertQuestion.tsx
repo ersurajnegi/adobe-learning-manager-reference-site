@@ -1,8 +1,8 @@
 import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { LikertQuestion } from "../../../models/FeedbackModel";
+import { LikertQuestion, QuestionType } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./index.module.css";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
@@ -32,12 +32,7 @@ export function ALMLikertQuestionComponent({
     return (
       <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
         <RadioGroup
-          errorMessage={error => {
-            if (error.isInvalid) {
-              return GetTranslation("alm.feedback.text.likert.required");
-            }
-            return null;
-          }}
+          errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
           orientation={isMobile ? "vertical" : "horizontal"}

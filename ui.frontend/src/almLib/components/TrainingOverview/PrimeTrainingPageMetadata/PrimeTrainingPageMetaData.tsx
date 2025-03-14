@@ -170,6 +170,8 @@ import {
   getModuleIdToLaunch,
   getSectionLOsOrder,
   getTrainingLink,
+  isReattemptAllowed,
+  isRevisitAllowed,
   shouldResetAttempt,
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
@@ -2115,6 +2117,27 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  const shouldDisableRevisit = () => {
+    if (!lastPlayedloResource) {
+      return false;
+    }
+    const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
+      loResourceGrade => loResourceGrade.id.search(lastPlayedloResource.id) !== -1
+    );
+
+    if (
+      lastPlayedloResource.multipleAttemptEnabled &&
+      filteredResourceGrades[0].dateStarted &&
+      lastPlayedloResource.multipleAttempt
+    ) {
+      return (
+        !isReattemptAllowed(lastPlayedloResource, filteredResourceGrades[0]) &&
+        !isRevisitAllowed(lastPlayedloResource, filteredResourceGrades[0])
+      );
+    }
+    return false;
+  };
+
   const extensionLocalizedMetadata = useMemo(() => {
     if (!overviewExtension) {
       return {} as any;
@@ -2857,7 +2880,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <button
             className={`almButton primary ${styles.commonButton}`}
             onClick={() => launchPlayerForNewEnrollmentOrRevisit()}
-            disabled={isButtonDisabled()}
+            disabled={isButtonDisabled() || shouldDisableRevisit()}
             data-automationid={actionText}
             id={actionButtonId}
           >

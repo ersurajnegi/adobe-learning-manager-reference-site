@@ -482,14 +482,6 @@ const PrimeTrainingPage = (props: any) => {
     return areAllCoursesSelected;
   };
 
-  function resetCourseList() {
-    const unselectedButton = document.getElementById(
-      "flexLPShowUnselectedCourses"
-    ) as HTMLInputElement;
-    if (unselectedButton?.checked) {
-      setSelectedLoList(courseInstanceMapping);
-    }
-  }
 
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
@@ -965,16 +957,6 @@ const PrimeTrainingPage = (props: any) => {
           </div>
         </div>
 
-        <button
-          className={styles.refreshDiv}
-          aria-label={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-          onClick={resetCourseList}
-          title={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-        >
-          <span className={styles.refresh}>
-            <Refresh />
-          </span>
-        </button>
       </section>
     );
   };

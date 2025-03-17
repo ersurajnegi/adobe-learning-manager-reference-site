@@ -427,22 +427,6 @@ img {
   margin-left: 2px;
 }
 
-.refreshDiv {
-  position: absolute;
-  border: none;
-  background-color: transparent;
-  right: 0px;
-  bottom: 0px;
-  cursor: pointer;
-}
-
-.refresh svg {
-  stroke: var(--prime-color-neutral-1);
-  width: 15px;
-  height: 15px;
-  fill: var(--prime-color-neutral-1);
-}
-
 .radioGroup {
   position: relative;
   margin-top: 8px;

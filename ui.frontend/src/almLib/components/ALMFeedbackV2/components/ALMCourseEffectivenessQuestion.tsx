@@ -1,11 +1,12 @@
 import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { CourseEffectivenessQuestion } from "../../../models/FeedbackModel";
+import { CourseEffectivenessQuestion, QuestionType } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import styles from "./index.module.css";
 interface CourseEffectivenessQuestionProps extends QuestionRendererProps {
   question: CourseEffectivenessQuestion;
   questionText: string;
@@ -28,7 +29,7 @@ export function ALMCourseEffectivenessQuestionComponent({
 
   return (
     <>
-      <label id={question.id} lang={locale}>
+      <label id={question.id} lang={locale} className={styles.feedback_mandatory}>
         {questionText}
       </label>
       <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
@@ -40,6 +41,7 @@ export function ALMCourseEffectivenessQuestionComponent({
           aria-label={questionText}
           orientation={isMobile ? "vertical" : "horizontal"}
           onChange={handleAnswerChange}
+          errorMessage={getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)}
         >
           {Array.from({ length: MAX - MIN + 1 }, (_, i) => i + MIN).map(i => (
             <Radio UNSAFE_className={"nps_radio_button"} value={i + ""} key={i}>

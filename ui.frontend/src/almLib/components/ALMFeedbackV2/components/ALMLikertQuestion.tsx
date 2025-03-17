@@ -1,8 +1,8 @@
 import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { LikertQuestion } from "../../../models/FeedbackModel";
+import { LikertQuestion, QuestionType } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import styles from "./index.module.css";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
@@ -32,6 +32,7 @@ export function ALMLikertQuestionComponent({
     return (
       <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
         <RadioGroup
+          errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
           orientation={isMobile ? "vertical" : "horizontal"}
@@ -39,19 +40,22 @@ export function ALMLikertQuestionComponent({
           aria-labelledby={question.id}
           onChange={handleAnswerChange}
         >
-          <Radio UNSAFE_className={isMobile ? "" : styles.radio_label} value="2">
+          <Radio
+            UNSAFE_className={isMobile ? "" : styles.radio_label}
+            value={GetTranslation("text.strongly.agree")}
+          >
             {GetTranslation("alm.feedback.text.stronglyagree")}
           </Radio>
-          <Radio {...radioLabelProps} value="1">
+          <Radio {...radioLabelProps} value={GetTranslation("text.agree")}>
             {GetTranslation("alm.feedback.text.agree")}
           </Radio>
-          <Radio {...radioLabelProps} value="0">
+          <Radio {...radioLabelProps} value={GetTranslation("text.ok")}>
             {GetTranslation("alm.feedback.text.neutral")}
           </Radio>
-          <Radio {...radioLabelProps} value="-1">
+          <Radio {...radioLabelProps} value={GetTranslation("text.disagree")}>
             {GetTranslation("alm.feedback.text.disagree")}
           </Radio>
-          <Radio {...radioLabelProps} value="-2">
+          <Radio {...radioLabelProps} value={GetTranslation("text.strongly.disagree")}>
             {GetTranslation("alm.feedback.text.stronglydisagree")}
           </Radio>
         </RadioGroup>
@@ -60,7 +64,11 @@ export function ALMLikertQuestionComponent({
   }, [onAnswerChange]);
   return (
     <>
-      <label id={question.id} lang={locale}>
+      <label
+        id={question.id}
+        lang={locale}
+        className={question.required ? styles.feedback_mandatory : ""}
+      >
         {questionText}
       </label>
       {likertScale}

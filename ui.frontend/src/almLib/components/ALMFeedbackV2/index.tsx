@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import styles from "./index.module.css";
 import { Form, Divider, Flex, Provider, darkTheme, lightTheme } from "@adobe/react-spectrum";
 import { ALMQuestionRenderer } from "./components/ALMQuestionRenderer";
 import { FeedbackForm } from "../../models/FeedbackModel";
 import { GetTranslation } from "../../utils/translationService";
 import { getALMConfig, getModalTheme } from "../../utils/global";
+import { DOMRefValue } from "@react-types/shared";
 
 interface FormRendererProps {
   feedbackForm: FeedbackForm;
@@ -14,12 +15,33 @@ interface FormRendererProps {
 }
 export function FormRenderer(props: FormRendererProps) {
   const [response, setResponse] = React.useState<Record<string, any>>({});
-
+  const formRef = useRef<DOMRefValue<HTMLFormElement>>(null);
   const { feedbackForm } = props;
 
   const handleAnswerChange = (questionId: string, value: any) => {
     setResponse({ ...response, [questionId]: value });
   };
+
+  // focus on the first question
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (formRef.current?.UNSAFE_getDOMNode()) {
+        // find first input element and focus on it
+        const firstInput = formRef.current.UNSAFE_getDOMNode()?.querySelector("input");
+        if (firstInput) {
+          firstInput.focus();
+        } else {
+          // find first textarea element and focus on it
+          const firstTextarea = formRef.current.UNSAFE_getDOMNode()?.querySelector("textarea");
+          if (firstTextarea) {
+            firstTextarea.focus();
+          }
+        }
+      }
+    }, 100);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
   return (
     <Provider
       locale={props.locale}
@@ -28,6 +50,7 @@ export function FormRenderer(props: FormRendererProps) {
     >
       <div className="form-container" style={{ backgroundColor: "transparent" }}>
         <Form
+          ref={formRef}
           validationBehavior="native"
           onSubmit={e => {
             e.preventDefault();
@@ -44,7 +67,9 @@ export function FormRenderer(props: FormRendererProps) {
                   onAnswerChange={handleAnswerChange}
                   order={index + 1}
                 />
-                {index < feedbackForm.questions.length - 1 && <Divider size="S" />}
+                {index < feedbackForm.questions.length - 1 && (
+                  <Divider size="S" marginTop={"size-250"} marginBottom={"size-150"} />
+                )}
               </React.Fragment>
             ))}
           </>

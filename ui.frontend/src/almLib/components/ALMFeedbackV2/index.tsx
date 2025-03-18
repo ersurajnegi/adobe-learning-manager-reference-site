@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import styles from "./index.module.css";
 import { Form, Divider, Flex, Provider, darkTheme, lightTheme } from "@adobe/react-spectrum";
 import { ALMQuestionRenderer } from "./components/ALMQuestionRenderer";
-import { FeedbackForm } from "../../models/FeedbackModel";
+import { FeedbackForm, QuestionType } from "../../models/FeedbackModel";
 import { GetTranslation } from "../../utils/translationService";
 import { getALMConfig, getModalTheme } from "../../utils/global";
 import { DOMRefValue } from "@react-types/shared";
@@ -25,22 +25,22 @@ export function FormRenderer(props: FormRendererProps) {
   // focus on the first question
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      if (formRef.current?.UNSAFE_getDOMNode()) {
-        // find first input element and focus on it
-        const firstInput = formRef.current.UNSAFE_getDOMNode()?.querySelector("input");
-        if (firstInput) {
-          firstInput.focus();
+      if (formRef.current?.UNSAFE_getDOMNode()?.children) {
+        if (feedbackForm.questions[0].type == QuestionType.TEXT) {
+          const textQuestion = formRef.current?.UNSAFE_getDOMNode()?.querySelector("textarea");
+          if (textQuestion) {
+            textQuestion.focus();
+          }
         } else {
-          // find first textarea element and focus on it
-          const firstTextarea = formRef.current.UNSAFE_getDOMNode()?.querySelector("textarea");
-          if (firstTextarea) {
-            firstTextarea.focus();
+          const firstInput = formRef.current?.UNSAFE_getDOMNode()?.querySelector("input");
+          if (firstInput) {
+            firstInput.focus();
           }
         }
       }
     }, 100);
     return () => clearTimeout(timeoutId);
-  }, []);
+  }, [feedbackForm]);
 
   return (
     <Provider

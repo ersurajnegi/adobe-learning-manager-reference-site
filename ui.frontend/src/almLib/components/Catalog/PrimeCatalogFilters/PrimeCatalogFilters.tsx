@@ -260,7 +260,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         </h3>
         <PrimeCatalogFilterListItem
           filter={filter}
-          searchFiltes={searchFilters}
+          searchFilters={searchFilters}
           updateFilters={updateFilters}
           clearFilterSearch={clearFilterSearch}
           showNoResultsFound={isFilterListEmpty}

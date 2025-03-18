@@ -108,7 +108,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
             ) : (
               <PrimeCatalogFilterListItem
                 filter={selectedFilter}
-                searchFiltes={searchFilters}
+                searchFilters={searchFilters}
                 updateFilters={updateFilters}
                 clearFilterSearch={clearFilterSearch}
                 showNoResultsFound={false}

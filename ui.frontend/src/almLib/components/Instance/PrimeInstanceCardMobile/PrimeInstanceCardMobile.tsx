@@ -92,7 +92,7 @@ const PrimeInstanceCardMobile = (props: any) => {
   };
 
   const getLanguageText = () => {
-    languageText(instanceLanguage, styles);
+    return languageText(instanceLanguage, styles);
   };
 
   return (

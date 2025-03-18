@@ -3244,8 +3244,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                 gap="size-200"
               >
                 {showLoActionHTML()}
-                {showBookmarkButtonHTML()}
-                {showPreviewButtonHTML()}
+                {showPreviewButton && showBookmarkButtonHTML()}
+                {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>
               {showCartButton && <>{trainingNotAvailableForPurchaseText}</>}

@@ -105,6 +105,8 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
+  isReattemptAllowed,
+  isRevisitAllowed,
   shouldResetAttempt,
 } from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
@@ -261,8 +263,6 @@ const PrimeModuleItem: React.FC<{
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  const isModuleNotClickable: boolean = !isEnrolled && isParentFlexLP;
-
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
   const isElearning = loResource.resourceType === ELEARNING;
@@ -281,6 +281,14 @@ const PrimeModuleItem: React.FC<{
     filteredResourceGrades?.length > 0
       ? filteredResourceGrades[0]
       : ({} as PrimeLearningObjectResourceGrade);
+
+  const allowLaunch =
+    loResource.multipleAttemptEnabled && loResourceGrade.dateStarted && loResource.multipleAttempt
+      ? isReattemptAllowed(loResource, loResourceGrade) ||
+        isRevisitAllowed(loResource, loResourceGrade)
+      : true;
+
+  const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
   useEffect(() => {
     if (attemptsDone === undefined) {
@@ -873,7 +881,8 @@ const PrimeModuleItem: React.FC<{
         loResource.multipleAttemptEnabled &&
         loResource.learnerAttemptInfo &&
         moduleLockedBetweenAttempt()
-      )
+      ) &&
+      allowLaunch
     ) {
       itemClickHandler(event);
     } else {

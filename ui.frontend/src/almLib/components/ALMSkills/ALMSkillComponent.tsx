@@ -36,6 +36,7 @@ import {
   ALM_BUTTON,
   PRIMARY,
   ACTIVE,
+  CPE,
 } from "../../utils/constants";
 import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
 import { ALMLoader } from "../Common/ALMLoader";
@@ -98,7 +99,9 @@ const ALMSkillComponent = () => {
       if (account) {
         setIsPrlEnabled(account.prlCriteria?.enabled);
         setShowTabs(
-          account.prlCriteria?.enabled || account.recommendationAccountType === CPENEW
+          account.prlCriteria?.enabled ||
+            account.recommendationAccountType === CPENEW ||
+            account.recommendationAccountType === CPE
             ? false
             : account.enableExternalSkills
         );

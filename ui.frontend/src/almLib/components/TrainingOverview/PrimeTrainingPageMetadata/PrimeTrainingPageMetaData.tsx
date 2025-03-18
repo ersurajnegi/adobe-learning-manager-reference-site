@@ -3267,7 +3267,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 gap="size-200"
               >
                 {showLoActionHTML()}
-                {showPreviewButton && showBookmarkButtonHTML()}
+                {!showPreviewButton && !isCourseNotEnrollable && showBookmarkButtonHTML()}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>

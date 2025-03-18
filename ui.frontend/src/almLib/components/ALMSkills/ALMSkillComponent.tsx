@@ -98,13 +98,13 @@ const ALMSkillComponent = () => {
       const account = await getALMAccount();
       if (account) {
         setIsPrlEnabled(account.prlCriteria?.enabled);
-        setShowTabs(
+        const shouldShowTabs =
           account.prlCriteria?.enabled ||
-            account.recommendationAccountType === CPENEW ||
-            account.recommendationAccountType === CPE
+          account.recommendationAccountType === CPENEW ||
+          account.recommendationAccountType === CPE
             ? false
-            : account.enableExternalSkills
-        );
+            : account.enableExternalSkills;
+        setShowTabs(shouldShowTabs);
       }
     };
     getAccount();

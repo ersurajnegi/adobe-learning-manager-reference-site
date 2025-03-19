@@ -174,7 +174,7 @@ const PrimeCourseItemContainer: React.FC<{
 
     let instanceName = "";
     let instanceId = "";
-    let isCollapsed = training.id !==lastPlayingCourseId;
+    let isCollapsed = training.id !== lastPlayingCourseId;
 
     if (selectedInstanceDetails) {
       instanceName = selectedInstanceDetails.instanceName;

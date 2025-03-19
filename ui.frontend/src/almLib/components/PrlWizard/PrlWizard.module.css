@@ -31,7 +31,7 @@
   -o-box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   background: var(--prime-color-white);
-  border: 0 solid var(--prime-color-neutral-7);;
+  border: 0 solid var(--prime-color-neutral-2);
   border-radius: 12px;
   font-size: var(--prime-font-size-14);
   margin: auto;
@@ -93,7 +93,7 @@
 }
 
 .primePrlStepCurrent {
-  border: 1px solid var(--prime-color-primary);;
+  border: 1px solid var(--prime-color-primary);
   color: var(--prime-color-primary);
 }
 .primePrlArrowRight {
@@ -107,7 +107,7 @@
 }
 .primePrlStepHeading h3 {
   margin: 30px 0 0 0;
-  color: var(--prime-color-neutral-1);;
+  color: var(--prime-color-neutral-1);
   opacity: 1;
   font-size: var(--prime-font-size-18);
   word-break: break-word;
@@ -165,6 +165,7 @@
 .primeButtonsLabel {
   padding-right: 10px;
   word-break: break-word;
+  color: var(--prime-color-neutral-1);
 }
 .primeButtonsChild {
   display: flex;
@@ -198,8 +199,8 @@
   word-spacing: normal;
 }
 .primePrlDoneButton[disabled] {
-  color: var(--prime-color-neutral-2);
-  background: var(--prime-color-neutral-7);
+  color: var(--prime-color-neutral-3);
+  background: var(--prime-color-neutral-2);
   pointer-events: none;
 }
 .primePrlSecondaryButton {
@@ -487,7 +488,7 @@
   stroke: var(--prime-color-neutral-5);
 }
 .primelxp-prl-svg-cls-7 {
-  fill: var(--prime-color-neutral-7);
+  fill: var(--prime-color-neutral-2);
 }
 .primelxp-prl-svg-cls-8 {
   fill: none;

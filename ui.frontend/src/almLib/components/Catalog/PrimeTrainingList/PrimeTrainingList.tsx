@@ -43,6 +43,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useRatingsTemplate } from "../../../utils/hooks";
 import { canShowPrice } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 
 interface SnippetTranslations {
   note: string;
@@ -149,6 +150,7 @@ const PrimeTrainingList: React.FC<{
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
   const [almAlert] = useAlert();
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
+  const { isMobile, isTablet, isDesktop } = useDeviceTypeContext();
   const renderSnippets = () => {
     const snippetsArr = training.snippets;
     return snippetsArr.map((snippet: PrimeSearchSnippet) => {
@@ -327,23 +329,25 @@ const PrimeTrainingList: React.FC<{
     return (
       <>
         {/* Due Date starts */}
-        <div className={styles.dueDateContainer}>
-          {dueDate.translationKey && (
-            <>
-              <span
-                className={styles.dueDateLabel}
-                id={dueDate.id}
-                data-automationid={`${name}-${dueDate.id}`}
-              >
-                {formatMessage({ id: dueDate.translationKey })}
-                <span className={styles.separator} aria-hidden="true">
-                  :
+        {((isMobile && dueDate.value) || isTablet || isDesktop) && (
+          <div className={styles.dueDateContainer}>
+            {dueDate.translationKey && (
+              <>
+                <span
+                  className={styles.dueDateLabel}
+                  id={dueDate.id}
+                  data-automationid={`${name}-${dueDate.id}`}
+                >
+                  {formatMessage({ id: dueDate.translationKey })}
+                  <span className={styles.separator} aria-hidden="true">
+                    :
+                  </span>
                 </span>
-              </span>
-              <span title={dueDate.value}>{dueDate.value}</span>
-            </>
-          )}
-        </div>
+                <span title={dueDate.value}>{dueDate.value}</span>
+              </>
+            )}
+          </div>
+        )}
         {/* Due Date ends */}
         {/* Progess Bar starts */}
         <div className={styles.progressContainer}>
@@ -455,7 +459,7 @@ const PrimeTrainingList: React.FC<{
     <>
       <li className={styles.listItem}>
         <div className={styles.detailsContainer}>
-        <a
+          <a
             className={styles.imageContainer}
             style={{ ...listThumbnailBgStyle }}
             href="javascript:void(0)"
@@ -505,7 +509,6 @@ const PrimeTrainingList: React.FC<{
                 {descriptionValue}
               </p>
             )}
-
             <div className={styles.skillsContainer}>
               <div className={styles.loSkillsData}>
                 {
@@ -522,6 +525,21 @@ const PrimeTrainingList: React.FC<{
               {getMetadataTemplate()}
             </div>
           </div>
+        </div>
+        <div className={styles.skillsContainerMobile}>
+          <div className={styles.loSkillsData}>
+            {
+              <>
+                <span className={styles.skillsLabel}>
+                  {GetTranslation("alm.catalog.card.skills.label", true)}:
+                </span>
+                <span className={styles.skills} title={skillValue}>
+                  {skillValue}
+                </span>
+              </>
+            }
+          </div>
+          {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
           {showRating && ratingTemplate && (

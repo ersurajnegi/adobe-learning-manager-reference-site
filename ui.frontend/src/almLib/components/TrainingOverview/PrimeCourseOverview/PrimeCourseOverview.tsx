@@ -28,6 +28,7 @@ import {
   TESTOUT,
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
+  EXTERNAL_STR,
 } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
@@ -41,7 +42,6 @@ import { Content, InlineAlert } from "@adobe/react-spectrum";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { GetTranslationsReplaced } from "../../../utils/translationService";
 import { PrimeDiscussionList } from "../PrimeDiscussionList";
-import { getALMAccount } from "../../../utils/global";
 import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeCourseOverview: React.FC<{
@@ -157,7 +157,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
-  const showDiscussionTab = user?.account?.enableSocialLearning;
+  const showDiscussionTab = user.userType === EXTERNAL_STR ? false : training.enableSocial;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO
@@ -317,7 +317,9 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
-        {showDiscussionTab && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
+        {showDiscussionTab && (
+          <Item key="Discussion">{GetTranslation("alm.text.discussions")}</Item>
+        )}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
@@ -505,7 +507,7 @@ const PrimeCourseOverview: React.FC<{
             <ALMLoader />
           ) : (
             <div>
-              {
+              {training.enrollment && (
                 <div>
                   <div className={styles.commentAreaLabel}>
                     {GetTranslation("alm.text.comments", true)}
@@ -517,6 +519,7 @@ const PrimeCourseOverview: React.FC<{
                       value={commentText}
                       className={styles.postTextBox}
                       placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
+                      maxLength={MAX_DISCUSSION_COMMENT_LENGTH}
                     />
                   </div>
                   <div className={styles.metaCommentContainer}>
@@ -556,7 +559,7 @@ const PrimeCourseOverview: React.FC<{
                     </span>
                   </div>
                 </div>
-              }
+              )}
               <PrimeDiscussionList
                 training={training}
                 discussionList={discussionUtils.discussions}

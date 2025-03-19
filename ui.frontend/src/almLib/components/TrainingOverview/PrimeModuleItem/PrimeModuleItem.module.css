@@ -167,7 +167,8 @@ a.details {
 }
 
 .moduleLocked,
-.modulePassed {
+.modulePassed,
+.moduleInProgress {
   background-size: contain;
   border-radius: 30px;
   position: absolute;
@@ -185,6 +186,12 @@ a.details {
 
 .modulePassed svg {
   fill: var(--prime-success-color);
+  width: 14px;
+  height: 14px;
+}
+
+.moduleInProgress svg {
+  fill: var(--prime-progress-color);
   width: 14px;
   height: 14px;
 }

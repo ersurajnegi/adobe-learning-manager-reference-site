@@ -90,10 +90,9 @@ export const useFilter = (props?: any) => {
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
   };
 
-  const dispatchFilters = (data: UpdateFiltersEvent) => {
+  const dispatchFilters = (data: UpdateFiltersEvent, payload: any) => {
     const action = ACTION_MAP[data.filterType as keyof ActionMap];
-    const payload = { [data.filterType]: filterPayload[data.filterType] };
-    if (action && action instanceof Function) dispatch(action(payload as any));
+    if (action && action instanceof Function) dispatch(action(payload));
   };
 
   const setFiltersAndDispatch = (
@@ -104,7 +103,7 @@ export const useFilter = (props?: any) => {
     isResetFilter?: boolean
   ) => {
     setFilters(data, filters, payload, urlParams, isResetFilter);
-    dispatchFilters(data);
+    dispatchFilters(data, payload);
   };
 
   const selectUserSkills = async (
@@ -195,12 +194,17 @@ export const useFilter = (props?: any) => {
 
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
-    let payload = `${data.data.start}-${data.data.end}`;
+    let payload =
+      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;
     }
-    setFiltersAndDispatch(data, filters, payload);
+    if (deviceContext.isDesktop) {
+      setFiltersAndDispatch(data, filters, payload);
+    } else {
+      setFilters(data, filters, payload);
+    }
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {

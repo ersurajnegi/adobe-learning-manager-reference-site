@@ -18,12 +18,11 @@ governing permissions and limitations under the License.
   gap: 24px;
   display: flex;
   flex-direction: column;
-  min-width: 0px;
 }
 
 .right {
   width: 280px;
-  padding: 20px 0;
+  background-color: var(--prime-color-neutral-5);
 }
 .trainingOverviewContainer {
   gap: 14px;
@@ -134,30 +133,22 @@ img {
 .completionDateInfoIcon {
   display: flex;
 }
-@media screen and (max-width: 1024px) {
-  .headingContainer {
-    max-width: var(--prime-container-max-width-tablet);
-    width: var(--prime-container-width);
-    padding: 0;
-  }
-}
 
 @media screen and (max-width: 450px) {
   .left {
-    order: 2;
     width: 100%;
     padding: 20px;
   }
   .right {
-    order: 1;
     width: 100%;
-    padding: 20px 20px 0 20px;
+    padding: 20px;
   }
   .pageContainer {
     flex-direction: column;
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
     background-color: var(--prime-color-neutral-3);
+    gap: 0;
   }
   .trainingOverviewContainer {
     border: none;
@@ -434,22 +425,6 @@ img {
   position: relative;
   bottom: 17px;
   margin-left: 2px;
-}
-
-.refreshDiv {
-  position: absolute;
-  border: none;
-  background-color: transparent;
-  right: 0px;
-  bottom: 0px;
-  cursor: pointer;
-}
-
-.refresh svg {
-  stroke: var(--prime-color-neutral-1);
-  width: 15px;
-  height: 15px;
-  fill: var(--prime-color-neutral-1);
 }
 
 .radioGroup {

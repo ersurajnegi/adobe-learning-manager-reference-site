@@ -23,6 +23,8 @@ import loadingImage from "../../../assets/images/LoadingButton.gif";
 import { RESET_ICON_SVG } from "../../../utils/inline_svg";
 import { EXTERNAL_SKILL_IFRAME_ID } from "../../../utils/constants";
 const TWEEN = require("@tweenjs/tween.js").default;
+import Close from "@spectrum-icons/workflow/Close";
+import ReactDOMServer from "react-dom/server";
 
 const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const currentDocument = (document.querySelector(`#${EXTERNAL_SKILL_IFRAME_ID}`) as any)
@@ -31,7 +33,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const MAX_SEARCH_OPTIONS_TO_SHOW = 5;
   const textLimit = 20;
   const getWidth = () => {
-    return currentDocument.documentElement.clientWidth - 20;
+    return currentDocument.documentElement.clientWidth;
   };
   const width = getWidth();
   const height = 450;
@@ -294,16 +296,22 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
 
     animate = function () {
       tween.update();
-      frameId = requestAnimationFrame(animate);
-      if (rotationEnabled) {
-        rotate();
-      } else {
-        stationary();
+      try {
+        frameId = requestAnimationFrame(animate);
+        if (rotationEnabled) {
+          rotate();
+        } else {
+          stationary();
+        }
+        camera.lookAt(scene.position);
+        renderer.render(scene, camera);
+        controls.update();
+        TWEEN.update();
+      } catch (e) {
+        cancelAnimationFrame(frameId);
+        stopIntervalTimer();
+        removeObserver();
       }
-      camera.lookAt(scene.position);
-      renderer.render(scene, camera);
-      controls.update();
-      TWEEN.update();
     };
     animate();
     addListenerForCanvasRotation();
@@ -724,9 +732,9 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     closeButton.className = styles.closeButton;
     closeButton.id = "remove-" + node.id;
     closeButton.setAttribute("automationid", `remove-${node.name}`);
-    closeButton.innerHTML = "&times";
-    skillBox.appendChild(closeButton);
+    closeButton.innerHTML = ReactDOMServer.renderToStaticMarkup(<Close />);
     skillBox.appendChild(currentDocument.createTextNode(truncatedName));
+    skillBox.appendChild(closeButton);
     element?.appendChild(skillBox);
   }
 
@@ -812,6 +820,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     selectedNodes = [];
     updateSelectedSkillCount();
     showNoInterestSelectedMessage();
+    setSelectedSkillsToParentFrame();
   }
 
   function setNodeColor(element: any, color: string) {
@@ -834,7 +843,11 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   }
 
   function handleClickOnSkillsArea(event: any) {
-    let nodeId = isEmptyString(event.target.id) ? getNodeId(event) : event.target.id;
+    if (!event.target.closest("button") && !event.target.id) {
+      return;
+    }
+    const nodeId =
+      event.target.tagName === "SPAN" ? event.target.id : event.target.closest("button").id;
     if (nodeId.includes("remove-")) {
       let node = getNode(nodeId.split("remove-")[1]);
       removeNodeFromSelectionList(node);

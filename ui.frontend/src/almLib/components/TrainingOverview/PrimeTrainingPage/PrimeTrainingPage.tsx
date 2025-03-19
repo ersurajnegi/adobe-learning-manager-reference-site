@@ -105,7 +105,6 @@ import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { useAccount } from "../../../hooks";
 import { getTrainingLink } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
@@ -193,7 +192,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const user = useUserContext() || {};
-  const { account } = useAccount();
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -483,14 +482,6 @@ const PrimeTrainingPage = (props: any) => {
     return areAllCoursesSelected;
   };
 
-  function resetCourseList() {
-    const unselectedButton = document.getElementById(
-      "flexLPShowUnselectedCourses"
-    ) as HTMLInputElement;
-    if (unselectedButton?.checked) {
-      setSelectedLoList(courseInstanceMapping);
-    }
-  }
 
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
@@ -966,16 +957,6 @@ const PrimeTrainingPage = (props: any) => {
           </div>
         </div>
 
-        <button
-          className={styles.refreshDiv}
-          aria-label={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-          onClick={resetCourseList}
-          title={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-        >
-          <span className={styles.refresh}>
-            <Refresh />
-          </span>
-        </button>
       </section>
     );
   };

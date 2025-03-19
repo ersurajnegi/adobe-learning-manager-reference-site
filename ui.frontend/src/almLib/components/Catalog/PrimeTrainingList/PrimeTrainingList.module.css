@@ -34,7 +34,6 @@ governing permissions and limitations under the License.
 }
 
 .imageContainer {
-  width: 27%;
   aspect-ratio: 16/9;
   height: 0;
   border-radius: 8px;
@@ -125,21 +124,25 @@ governing permissions and limitations under the License.
 .skillsContainer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.skillsContainerMobile {
+  display: none;
 }
 
 .loSkillsData {
-  width: 33%;
+  flex: 1;
   font-family: var(--prime-font-family);
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-700);
-  line-height: 17.53px;
   text-align: left;
   color: var(--prime-color-black);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 5px 0;
-  padding-right: 5px;
 }
 .skillsLabel {
   font-weight: var(--prime-font-weight-700);
@@ -151,19 +154,14 @@ governing permissions and limitations under the License.
 }
 
 .dueDateContainer {
-  width: 33%;
-  padding: 5px 0;
-  padding-right: 5px;
-  position: relative;
+  flex: 1;
   font-family: var(--prime-font-family);
   font-size: var(--prime-font-size-14);
-  line-height: 18.2px;
   text-align: left;
   color: var(--prime-color-neutral-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding-left: 5px;
 }
 .dueDateLabel {
   display: inline-block;
@@ -175,13 +173,12 @@ governing permissions and limitations under the License.
   right: 3px;
 }
 .progressContainer {
-  width: 33%;
+  flex: 1;
   display: flex;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 5px 0;
-  padding-left: 5px;
 }
 .iconActionButton {
   display: flex;
@@ -206,7 +203,7 @@ governing permissions and limitations under the License.
   top: 2px;
 }
 .progressBar {
-  width: 55px !important;
+  width: 55px;
 }
 .progressValueText {
   font-family: var(--prime-font-family);
@@ -417,5 +414,19 @@ governing permissions and limitations under the License.
     & button {
       width: 100%;
     }
+  }
+
+  .skillsContainer {
+    display: none;
+  }
+  .skillsContainerMobile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .progressBar {
+    width: 50%;
   }
 }

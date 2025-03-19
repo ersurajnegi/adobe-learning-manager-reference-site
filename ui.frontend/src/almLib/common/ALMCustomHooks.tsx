@@ -83,7 +83,7 @@ class ALMCustomHooks implements ICustomHooks {
     const snippetType = getSnippetTypes(catalogState, user.account);
 
     const catalogAttributes = getALMAttribute("catalogAttributes");
-    const requestBody = await getParamsForCatalogApi(filterState, user.account);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const params: QueryParams = {};
     params["page[limit]"] = DEFAULT_PAGE_LIMIT;
     params["sort"] = sort;
@@ -104,12 +104,10 @@ class ALMCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
       parsedResponse = JsonApiParse(searchResponse.response);
-      const parsedMarketPlaceCount = JSON.parse(searchResponse.contentMarketPlaceResponse);
       parsedResponse.meta = {
         formalCount: 0,
         informalCount: 0,
         ...parsedResponse.meta,
-        contentMarketPlaceCount: parsedMarketPlaceCount.count,
       };
     } else {
       response = await this.handleNonSearchRequest(params, requestBody);
@@ -183,25 +181,17 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody["mode"] = "advanceSearch";
     requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
 
-    const contentMarketPlaceUrl = `${this.primeApiURL}search/marketplace/count?query=${searchText}`;
-    const [contentMarketPlaceResponse, response]: any = await Promise.all([
-      RestAdapter.get({
-        url: contentMarketPlaceUrl,
-        params: {},
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_CONTENT_MARKEPLACE_COUNT,
-      }),
-      RestAdapter.post({
-        url,
-        params,
-        body: JSON.stringify(requestBody),
-        cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
-        method: "POST",
-        headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
-        },
-      }),
-    ]);
-    return { contentMarketPlaceResponse, response };
+    const response = await RestAdapter.post({
+      url,
+      params,
+      body: JSON.stringify(requestBody),
+      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+      },
+    });
+    return { response };
   }
 
   async handleNonSearchRequest(params: QueryParams, requestBody: any) {
@@ -228,7 +218,7 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     const userResponse = await getALMUser();
     const user = userResponse?.user || ({} as PrimeUser);
-    const requestBody = await getParamsForCatalogApi(filterState, user?.account!);
+    const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
     const headers = {
       "Content-Type": "application/vnd.api+json;charset=UTF-8",
@@ -239,7 +229,6 @@ class ALMCustomHooks implements ICustomHooks {
       const storeState = store.getState();
       const catalogState = storeState.catalog;
       const snippetType = getSnippetTypes(catalogState, user?.account);
-
       requestBody["language"] = getLocalesForSearch(user);
       requestBody["matchType"] = "phrase_and_match";
       requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");

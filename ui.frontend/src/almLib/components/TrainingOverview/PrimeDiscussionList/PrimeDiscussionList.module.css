@@ -1,8 +1,8 @@
 .noDiscussionContainer {
   width: 660px;
   height: 200px;
-  background-color: var(--prime-author-color); /* Adjust this color as needed */
-  border: 1px solid var(--prime-color-white);
+  border: 1px solid var(--prime-color-neutral-3);
+  border-radius: 12px;
   display: flex;
   margin-top: 60px;
   justify-content: center;

@@ -17,18 +17,19 @@ governing permissions and limitations under the License.
   -moz-transition: height 0.2s;
   -o-transition: height 0.2s;
   transition: height 0.2s;
-  height: 140px;
-  width: 100%;
   background-image: linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
   background-size: cover !important;
+  width: 100%;
 }
 .left {
+  flex: 1;
+  padding: 0.25rem 0 0.75rem;
   float: left;
-  margin-right: 50px;
+  gap: 0.125rem;
 }
 .right {
   width: 280px;
-  padding: 29px 0;
+  padding: 1.75rem 0;
   float: right;
 }
 .tbInfo {
@@ -127,8 +128,7 @@ governing permissions and limitations under the License.
 }
 
 .title {
-  margin-top: 29px;
-  margin-bottom: 0px;
+  margin: 0;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
@@ -144,10 +144,9 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   position: relative;
-  width: 660px;
 }
 .progressContainer {
-  width: 80%;
+  width: 100%;
   display: flex;
   align-items: flex-start;
   padding-top: 12px;
@@ -196,18 +195,17 @@ governing permissions and limitations under the License.
 }
 
 .headingContainer {
-  margin: 0 auto;
   display: flex;
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
+  margin: 0 auto;
+  gap: 50px;
 }
-.share,
+
 .disableShareInTeamsMobile {
   display: none;
 }
-.box {
-  display: none;
-}
+
 .avgRatingOverviewMobile {
   display: none;
 }
@@ -219,7 +217,6 @@ governing permissions and limitations under the License.
 }
 .breadcrumbParent {
   display: flex;
-  position: absolute;
   margin-top: 5px;
 }
 .breadcrumbLink {
@@ -284,11 +281,6 @@ governing permissions and limitations under the License.
 }
 
 @media screen and (max-width: 1024px) {
-  .headingContainer {
-    max-width: var(--prime-container-max-width-tablet);
-    width: var(--prime-container-width);
-    padding: 0;
-  }
   .title {
     font-size: var(--prime-font-size-20);
   }
@@ -313,10 +305,6 @@ governing permissions and limitations under the License.
     bottom: 10px;
     font-size: var(--prime-font-size-14);
   }
-  .shareButton {
-    display: none;
-  }
-  .share,
   .disableShareInTeamsMobile {
     display: block;
     height: 3rem;
@@ -328,6 +316,9 @@ governing permissions and limitations under the License.
     float: right;
     margin-bottom: 0.5rem;
   }
+  .ratingAndEnrollment {
+    display: none;
+  }
   /*CPRIME-64683*/
   .disableShareInTeamsMobile {
     pointer-events: none;
@@ -337,18 +328,9 @@ governing permissions and limitations under the License.
   .boxButton {
     display: none;
   }
-  .box {
-    display: block;
-    height: 3rem;
-    width: 3rem;
-    border-radius: 3rem;
-    margin-top: 0.5rem;
-    background-color: var(--prime-color-white);
-    border: 0.1rem solid var(--prime-color-primary);
-  }
 
   .xshare {
-    display: flex;
+    display: none;
     flex-direction: column;
     width: 3rem;
     position: absolute;
@@ -377,13 +359,10 @@ governing permissions and limitations under the License.
   .avgRatingOverviewMobile {
     display: block;
     margin-bottom: 5px;
+    order: 2;
   }
 
   .avgRatingOverview {
-    display: none;
-  }
-
-  .shareButton {
     display: none;
   }
 
@@ -394,7 +373,7 @@ governing permissions and limitations under the License.
   .titleBlock {
     flex-direction: column;
     align-items: flex-start;
-    margin: 2rem 0 1rem 0;
+    margin: 0 0 1rem 0;
   }
 
   .title {
@@ -406,18 +385,6 @@ governing permissions and limitations under the License.
     width: 100%;
   }
 
-  .format {
-    display: none;
-  }
-
-  .formatMobile {
-    display: flex;
-    letter-spacing: 1px;
-    color: var(--prime-color-white);
-    line-height: 1.42857;
-    font-size: var(--prime-font-size-14);
-    margin-top: 10px;
-  }
   .bookMark {
     display: inline-block;
     width: 3rem;
@@ -466,8 +433,16 @@ governing permissions and limitations under the License.
   .breadcrumbLink {
     color: var(--prime-color-black);
   }
-
   .enrollmentCountButtonGroup {
     display: none;
+  }
+  .right {
+    display: none;
+  }
+  .averageRatingCount {
+    color: var(--prime-color-white);
+  }
+  .ratingContainer {
+    color: var(--prime-color-white);
   }
 }

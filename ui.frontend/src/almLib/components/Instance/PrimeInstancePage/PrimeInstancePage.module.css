@@ -156,9 +156,6 @@ governing permissions and limitations under the License.
   width: 16px;
   height: 16px;
 }
-.selectInstanceContainer {
-  display: none;
-}
 
 .pageContainer {
   max-width: var(--prime-container-max-width-desktop);
@@ -199,8 +196,13 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-size: var(--prime-font-size-14);
+  font-size: var(--prime-font-size-16);
   color: var(--prime-color-neutral-2);
+}
+
+.instanceSortButton {
+  display: none;
+  border: none;
 }
 
 @media screen and (max-width: 1024px) {
@@ -209,24 +211,55 @@ governing permissions and limitations under the License.
     width: var(--prime-container-width);
     padding: 0;
   }
+  .courseDetailsContainer {
+    flex-direction: column;
+  }
+  .card {
+    width: 200px;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .band {
+    display: none;
+  }
+  .sortContainer {
+    display: flex;
+  }
+  .instanceSortButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px 6px;
+    cursor: pointer;
+    background: none;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .instanceSortButton:hover,
+  .instanceSortButton:focus,
+  .instanceSortButton:focus-visible {
+    border: 1.5px solid var(--prime-color-primary);
+    color: var(--prime-color-primary);
+    border-radius: 4px;
+  }
+  .loDetails {
+    max-width: 100%;
+  }
 }
 @media screen and (max-width: 450px) {
   .pageContainerBackground {
     width: 100% !important;
   }
-  .courseInfoHeader {
-    margin: 30px 20px 20px 20px;
-    line-height: 20px;
-  }
   .courseDetailsContainer {
-    display: none;
-  }
-  .selectInstanceContainer {
-    display: block;
-    padding: 20px 20px 10px 20px;
-    background: var(--prime-color-nc4);
-    letter-spacing: 0px;
-    margin-bottom: 3px;
+    flex-direction: column;
   }
   .selectInstance {
     color: var(--prime-color-black);
@@ -240,8 +273,9 @@ governing permissions and limitations under the License.
     display: none;
   }
   .pageContainer {
-    width: 100%;
     max-width: var(--prime-container-max-width-mobile);
+    width: var(--prime-container-width);
+    padding: 0;
   }
   .breadcrumbMobile {
     display: block;
@@ -280,6 +314,45 @@ governing permissions and limitations under the License.
   .instancePageHeading {
     margin: 20px !important;
     display: inline !important;
+  }
+  .card {
+    width: 200px;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .band {
+    display: none;
+  }
+  .instanceSortButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px 6px;
+    cursor: pointer;
+    background: none;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .instanceSortButton:hover,
+  .instanceSortButton:focus,
+  .instanceSortButton:focus-visible {
+    border: 1.5px solid var(--prime-color-primary);
+    color: var(--prime-color-primary);
+    border-radius: 4px;
+  }
+  .loDetails {
+    max-width: 100%;
+  }
+  .sortContainer {
+    display: flex;
   }
 }
 
@@ -435,4 +508,13 @@ governing permissions and limitations under the License.
   height: 18px;
   width: 18px;
   fill: var(--prime-error-color);
+}
+
+.instancesMobileContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 20px;
+  row-gap: 20px;
+  flex-wrap: wrap;
 }

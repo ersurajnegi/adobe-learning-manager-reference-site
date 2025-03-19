@@ -6,6 +6,12 @@
   margin-right: 10px;
 }
 
+.discussProfileImage img {
+  border-radius: 50%;
+  max-width: inherit;
+  width: 30px;
+}
+
 .discussCommentContainer {
   position: relative;
   padding-bottom: 10px;
@@ -41,6 +47,7 @@
   padding-bottom: 5px;
   padding-top: 5px;
   padding-left: 45px;
+  word-wrap: break-word;
 }
 
 .discussionsCommentTime {

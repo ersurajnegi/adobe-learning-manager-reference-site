@@ -94,7 +94,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [priceRange?.maxPrice]);
+  }, [priceRange?.maxPrice, JSON.stringify(priceRange?.list)]);
 
   const priceChangeHandler = (data: any) => {
     updatePriceRangeFilter({
@@ -135,7 +135,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         resetFilterList(filterType);
       }
     });
-    dispatch(clearAllFilters());
+    if (deviceContext.isDesktop) {
+      dispatch(clearAllFilters());
+    }
   };
 
   const showClearFiltersButton = () => {
@@ -258,7 +260,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         </h3>
         <PrimeCatalogFilterListItem
           filter={filter}
-          searchFiltes={searchFilters}
+          searchFilters={searchFilters}
           updateFilters={updateFilters}
           clearFilterSearch={clearFilterSearch}
           showNoResultsFound={isFilterListEmpty}
@@ -283,6 +285,8 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             clearFilterSearch={clearFilterSearch}
             showFilterLists={showFilterLists}
             updateFilterList={updateFilterList}
+            showClearFiltersButton={showClearFiltersButton}
+            updatePriceRangeFilter={updatePriceRangeFilter}
           />
         ) : null
       ) : (

@@ -190,6 +190,12 @@ a.details {
   height: 14px;
 }
 
+.moduleInProgress svg {
+  fill: var(--prime-progress-color);
+  width: 14px;
+  height: 14px;
+}
+
 .previewable {
   display: flex;
   align-items: center;

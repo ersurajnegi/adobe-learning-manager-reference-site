@@ -32,6 +32,7 @@ export function ALMTextQuestionComponent({
       <TextArea
         errorMessage={getErrorMessagehandler(QuestionType.TEXT)}
         UNSAFE_className={styles.alm_feedback_textarea}
+        placeholder={GetTranslation("feedback.text.placeholder")}
         minHeight={100}
         width={"100%"}
         name={question.id}

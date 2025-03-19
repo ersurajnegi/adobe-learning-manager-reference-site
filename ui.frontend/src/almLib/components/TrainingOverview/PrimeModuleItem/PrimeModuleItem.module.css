@@ -167,7 +167,8 @@ a.details {
 }
 
 .moduleLocked,
-.modulePassed {
+.modulePassed,
+.moduleInProgress {
   background-size: contain;
   border-radius: 30px;
   position: absolute;

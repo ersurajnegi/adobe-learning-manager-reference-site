@@ -81,7 +81,11 @@ export function FormRenderer(props: FormRendererProps) {
             marginTop="size-300"
             marginBottom={"size-115"}
           >
-            <button className={styles.feedback_cancel_button} onClick={props.onCancel}>
+            <button
+              className={styles.feedback_cancel_button}
+              type="button"
+              onClick={props.onCancel}
+            >
               {GetTranslation("alm.feedback.text.cancel")}
             </button>
             <button className={styles.feedback_submit_button} type="submit">

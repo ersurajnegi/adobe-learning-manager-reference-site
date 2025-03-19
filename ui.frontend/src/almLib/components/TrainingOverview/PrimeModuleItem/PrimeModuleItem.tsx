@@ -86,6 +86,9 @@ import {
   ERROR_ICON_SVG,
   LTI_ICON,
   NOTICE_ICON,
+  MODULE_PASSED_ICON,
+  MODULE_FAILED_ICON,
+  MODULE_IN_PROGRESS,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -512,6 +515,13 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
+  const moduleInProgress = (): boolean => {
+   if(loResourceGrade?.dateStarted && !loResourceGrade?.completed){
+      return true;
+    }
+    return false;
+  };
+
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -630,6 +640,22 @@ const PrimeModuleItem: React.FC<{
       </>
     );
   };
+
+const showModuleCompletionStatus = () => {
+  if (!loResourceGrade?.completed) return;
+
+  const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
+
+  return loResourceGrade.hasPassed !== null ? (
+    <>
+      {getSeparatorDot()}
+      <span data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}>
+        {icon}
+      </span>
+    </>
+  ) : null;
+};
+
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
@@ -1132,6 +1158,16 @@ const PrimeModuleItem: React.FC<{
               ) : (
                 ""
               )}
+              {isParentEnrollmentValid &&
+                !gradeHasPassed() &&
+                !isModuleLocked &&
+                moduleInProgress() && (
+                  <span
+                    className={styles.moduleInProgress}
+                  >
+                    {MODULE_IN_PROGRESS()}
+                  </span>
+                )}
             </div>
           </div>
           <div className={styles.headerWrapper}>
@@ -1191,6 +1227,7 @@ const PrimeModuleItem: React.FC<{
                       </button>
                     </div>
                   )}
+                  {showModuleCompletionStatus()}
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

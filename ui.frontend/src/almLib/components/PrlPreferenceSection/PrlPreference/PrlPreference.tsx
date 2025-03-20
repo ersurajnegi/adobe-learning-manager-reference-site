@@ -236,7 +236,7 @@ const PrlPreference = (props: any) => {
     return (
       <>
         {isOpen(DIALOG_ID) && (
-          <ALMDialog id={DIALOG_ID}>
+          <ALMDialog id={DIALOG_ID} overlayClose={false}>
             <ALMDialogHeader>
               <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
                 {getHeading()}

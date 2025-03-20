@@ -176,7 +176,6 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     FILTER.ANNOUNCEMENT_GROUPS,
     FILTER.CATALOGS,
     FILTER.PRODUCTS,
-    FILTER.LEVELS,
     FILTER.ROLES,
     FILTER.LEVELS,
     FILTER.LO_TYPES,
@@ -270,6 +269,54 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     ) : null;
   };
 
+  const renderAllFilters = () => {
+    return filterOrder.map((filterType: string) => {
+      const filter = filterState[filterType];
+      if (!filter) {
+        return null;
+      }
+      if (filterType === FILTER.CATALOGS) {
+        return renderFilterList(filter, 2);
+      }
+      if (filterType === FILTER.LEVELS) {
+        if (canShowLevelsForProducts(account, filterState)) {
+          return renderFilterList(filter);
+        }
+        if (canShowLevelsForRoles(account, filterState)) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.SKILL_NAME) {
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, 1, isFilterListEmpty);
+      }
+      if (filterType === FILTER.TAG_NAME) {
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, 1, isFilterListEmpty);
+      }
+      if (filterType === FILTER.LEARNER_STATE) {
+        if (isLoggedIn) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.PRICE) {
+        if (canShowPriceFilter(account)) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.PRICE_RANGE) {
+        if (canShowPriceFilter(account)) {
+          return renderPriceRangeFilter(filter);
+        }
+        return null;
+      }
+      return renderFilterList(filter);
+    });
+  };
+
   return (
     <div className={styles.primeFilterContainer}>
       {deviceContext.isMobile || deviceContext.isTablet ? (
@@ -297,51 +344,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             </h3>
             {showClearFiltersButton()}
           </div>
-          {filterOrder.map((filterType: string) => {
-            const filter = filterState[filterType];
-            if (!filter) {
-              return null;
-            }
-            if (filterType === FILTER.CATALOGS) {
-              return renderFilterList(filter, 2);
-            }
-            if (filterType === FILTER.LEVELS) {
-              if (canShowLevelsForProducts(account, filterState)) {
-                return renderFilterList(filter);
-              }
-              if (canShowLevelsForRoles(account, filterState)) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.SKILL_NAME) {
-              const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-              return renderFilterList(filter, 1, isFilterListEmpty);
-            }
-            if (filterType === FILTER.TAG_NAME) {
-              const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-              return renderFilterList(filter, 1, isFilterListEmpty);
-            }
-            if (filterType === FILTER.LEARNER_STATE) {
-              if (isLoggedIn) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.PRICE) {
-              if (canShowPriceFilter(account)) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.PRICE_RANGE) {
-              if (canShowPriceFilter(account)) {
-                return renderPriceRangeFilter(filter);
-              }
-              return null;
-            }
-            return renderFilterList(filter);
-          })}
+          {renderAllFilters()}
         </>
       )}
     </div>

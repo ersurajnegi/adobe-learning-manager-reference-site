@@ -80,6 +80,7 @@ const ALMSkillComponent = () => {
   const [isPrlEnabled, setIsPrlEnabled] = useState(false);
   const [showTabs, setShowTabs] = useState(false);
   const [selectedTab, setSelectedTab] = useState<Key>(INTERNAL);
+  const [showAddInterest, setShowAddInterest] = useState(false);
   const [selectedExternalInterest, setSelectedExternalInterest] = useState([]);
   const [showLoader, setShowLoader] = useState(false);
   const [internalSkillInterestIds, setInternalSkillInterestIds] = useState([] as string[]);
@@ -105,6 +106,7 @@ const ALMSkillComponent = () => {
             ? false
             : account.enableExternalSkills;
         setShowTabs(shouldShowTabs);
+        setShowAddInterest(account.exploreSkills);
       }
     };
     getAccount();
@@ -768,6 +770,10 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const showAddInterestButton = () => {
+    return !isPrlEnabled && showAddInterest;
+  };
+
   const getActionButtons = () => {
     return (
       <>
@@ -780,7 +786,7 @@ const ALMSkillComponent = () => {
                 "Go to Home",
                 goToHomeHandler
               )}
-              {!isPrlEnabled &&
+              {showAddInterestButton() &&
                 getButton(
                   `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
                   "alm.profile.skills.addInterest",

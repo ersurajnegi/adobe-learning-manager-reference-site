@@ -3020,6 +3020,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     }, 2000);
   };
 
+  useEffect(() => {
+    if (showCopiedUrlMsg) {
+      almAlert(
+        true,
+        formatMessage({
+          id: "alm.copyUrlSuccess",
+          defaultMessage: "URL copied successfully",
+        }),
+        AlertType.success
+      );
+    }
+  }, [showCopiedUrlMsg, almAlert, formatMessage]);
+
   const sendEmail = () => {
     // const learnerAppOrigin = getALMConfig().almBaseURL;
     const shareUrlLink = getTrainingLink(training.id, account.id);

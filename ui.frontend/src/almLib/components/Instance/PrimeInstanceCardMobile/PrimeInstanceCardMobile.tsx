@@ -59,6 +59,8 @@ const PrimeInstanceCardMobile = (props: any) => {
 
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
+  const SEPARATOR = ", ";
+
   const selectHandler = () => {
     selectInstanceHandler(id);
   };
@@ -156,7 +158,7 @@ const PrimeInstanceCardMobile = (props: any) => {
                 {instructorsName.length > 1 && (
                   <>
                     <span>, </span>
-                    <span style={{ textDecoration: "underline" }}>
+                    <span className={styles.tooltip} data-title={instructorsName.join(SEPARATOR)}>
                       +{instructorsName.length - 1}
                     </span>
                   </>
@@ -224,9 +226,12 @@ const PrimeInstanceCardMobile = (props: any) => {
                   <span>
                     <span style={{ fontWeight: "bold" }}>{location[0]}</span>
                     {location.length > 1 && (
-                      <span style={{ textDecoration: "underline" }}>
-                        +{location.length - 1} more
-                      </span>
+                      <>
+                        <span>, </span>
+                        <span data-title={location.join(SEPARATOR)} className={styles.tooltip}>
+                          +{location.length - 1} more
+                        </span>
+                      </>
                     )}
                   </span>
                 </Text>

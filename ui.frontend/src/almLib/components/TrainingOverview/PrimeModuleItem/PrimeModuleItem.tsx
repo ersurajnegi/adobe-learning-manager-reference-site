@@ -50,6 +50,7 @@ import {
   REJECTED,
   RETIRED,
   VIRTUAL_CLASSROOM,
+  QUIZ
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
@@ -515,8 +516,13 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const moduleInProgress = (): boolean => {
-   if(loResourceGrade?.dateStarted && !loResourceGrade?.completed){
+  const quizModuleInProgress = (): boolean => {
+    if (
+      resource.hasQuiz &&
+      loResourceGrade?.dateStarted &&
+      !loResourceGrade?.completed &&
+      resource.contentType == QUIZ
+    ) {
       return true;
     }
     return false;
@@ -1161,12 +1167,8 @@ const showModuleCompletionStatus = () => {
               {isParentEnrollmentValid &&
                 !gradeHasPassed() &&
                 !isModuleLocked &&
-                moduleInProgress() && (
-                  <span
-                    className={styles.moduleInProgress}
-                  >
-                    {MODULE_IN_PROGRESS()}
-                  </span>
+                quizModuleInProgress() && (
+                  <span className={styles.moduleInProgress}>{MODULE_IN_PROGRESS()}</span>
                 )}
             </div>
           </div>
@@ -1227,7 +1229,8 @@ const showModuleCompletionStatus = () => {
                       </button>
                     </div>
                   )}
-                  {showModuleCompletionStatus()}
+                  {resource.hasQuiz && resource.contentType == QUIZ && showModuleCompletionStatus()}
+
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

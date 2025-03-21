@@ -50,6 +50,7 @@ import {
   REJECTED,
   RETIRED,
   VIRTUAL_CLASSROOM,
+  QUIZ
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
@@ -520,7 +521,7 @@ const PrimeModuleItem: React.FC<{
       resource.hasQuiz &&
       loResourceGrade?.dateStarted &&
       !loResourceGrade?.completed &&
-      resource.contentType == "QUIZ"
+      resource.contentType == QUIZ
     ) {
       return true;
     }
@@ -1228,9 +1229,7 @@ const showModuleCompletionStatus = () => {
                       </button>
                     </div>
                   )}
-                  {resource.hasQuiz &&
-                    resource.contentType == "QUIZ" &&
-                    showModuleCompletionStatus()}
+                  {resource.hasQuiz && resource.contentType == QUIZ && showModuleCompletionStatus()}
 
                   {isParentEnrollmentValid && (
                     <>

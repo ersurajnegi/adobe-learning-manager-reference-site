@@ -515,8 +515,8 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const moduleInProgress = (): boolean => {
-   if(loResourceGrade?.dateStarted && !loResourceGrade?.completed){
+  const QuizModuleInProgress = (): boolean => {
+   if(resource.hasQuiz && loResourceGrade?.dateStarted && !loResourceGrade?.completed && resource.contentType == "QUIZ") {
       return true;
     }
     return false;
@@ -1161,7 +1161,7 @@ const showModuleCompletionStatus = () => {
               {isParentEnrollmentValid &&
                 !gradeHasPassed() &&
                 !isModuleLocked &&
-                moduleInProgress() && (
+                QuizModuleInProgress() && (
                   <span
                     className={styles.moduleInProgress}
                   >
@@ -1227,7 +1227,10 @@ const showModuleCompletionStatus = () => {
                       </button>
                     </div>
                   )}
-                  {showModuleCompletionStatus()}
+                  {resource.hasQuiz && resource.contentType == "QUIZ" && (
+                    showModuleCompletionStatus()
+                  )}
+                  
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

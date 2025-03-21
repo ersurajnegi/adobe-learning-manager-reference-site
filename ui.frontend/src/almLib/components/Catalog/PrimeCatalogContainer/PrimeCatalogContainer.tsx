@@ -10,7 +10,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Divider, Heading, Item, lightTheme, ListBox, Provider } from "@adobe/react-spectrum";
+import { Divider, Heading, Item, lightTheme, ListBox, Provider, View } from "@adobe/react-spectrum";
 import Filter from "@spectrum-icons/workflow/Filter";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -39,7 +39,7 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
-import { JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { FILTER, JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -54,7 +54,8 @@ import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getInitialView } from "../../../utils/catalog";
+import { getInitialView, splitStringIntoArray } from "../../../utils/catalog";
+import { getFilterLabel } from "../../../utils/filters";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -141,6 +142,67 @@ const PrimeCatalogContainer = (props: any) => {
 
   const filtersCss = `${styles.filtersContainer} ${hideSearchInput ? styles.teamsExtraTopMargin : ""}`;
 
+  const queryParams = getQueryParamsFromUrl();
+
+  const getSelectedFilters = useMemo(() => {
+    return (filterState: any) => {
+      const selectedFilters = [];
+      for (let qp in queryParams) {
+        if (Object.hasOwnProperty.call(filterState, qp)) {
+          const filterType = filterState[qp];
+          if (filterType) {
+            const filters = queryParams[qp];
+            const filtersArr = splitStringIntoArray(filters);
+            if (filterType.canSearch) {
+              const filterStateFromStore: { [key: string]: boolean } =
+                store.getState().catalog.filterState[filterType.type as never];
+              let selectedFilterFromState = { ...filterStateFromStore };
+
+              Object.entries(selectedFilterFromState).forEach(([key, value]) => {
+                if (value && key) {
+                  selectedFilters.push({
+                    labelToShow: key,
+                    label: key,
+                    filterType: qp,
+                    checked: value,
+                  });
+                }
+              });
+            } else if (filterType.type === FILTER.PRICE_RANGE) {
+              const labelObj = getFilterLabel(filters, filterType);
+              const priceArr = filters.split("-");
+              if (labelObj.label || labelObj.labelToShow) {
+                selectedFilters.push({
+                  checked: true,
+                  filterType: qp,
+                  labelToShow: labelObj.labelToShow,
+                  label: labelObj.label,
+                  data: {
+                    start: priceArr[0],
+                    end: priceArr[1],
+                  },
+                });
+              }
+            } else if (filtersArr?.length) {
+              for (let filter of filtersArr) {
+                const labelObj = getFilterLabel(filter, filterType);
+                if (labelObj.label || labelObj.labelToShow) {
+                  selectedFilters.push({
+                    checked: true,
+                    filterType: qp,
+                    labelToShow: filterType.isListDynamic ? labelObj.label : labelObj.labelToShow,
+                    label: labelObj.label,
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+      return selectedFilters;
+    };
+  }, [queryParams]);
+
   const filtersHtml =
     catalogAttributes?.showFilters === "true" && account ? (
       <div className={filtersCss} id="alm-catalog-filters">
@@ -156,6 +218,7 @@ const PrimeCatalogContainer = (props: any) => {
           searchFilters={searchFilters}
           clearFilterSearch={clearFilterSearch}
           updateFilterList={updateFilterList}
+          selectedFilters={getSelectedFilters(filterState)}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -164,17 +227,26 @@ const PrimeCatalogContainer = (props: any) => {
 
   const filtersButtonForMobileHTML =
     catalogAttributes?.showFilters === "true" ? (
-      <button
-        className={styles.filterAndSortButton}
-        onClick={() => openDialog("alm-filters-dialog")}
-        data-automationid="applyFiltersOnMobile"
-        aria-label={formatMessage({
-          id: "alm.catalog.filter",
-          defaultMessage: "Filters",
-        })}
-      >
-        <Filter />
-      </button>
+      <>
+        <button
+          className={styles.filterAndSortButton}
+          onClick={() => openDialog("alm-filters-dialog")}
+          data-automationid="applyFiltersOnMobile"
+          aria-label={formatMessage({
+            id: "alm.catalog.filter",
+            defaultMessage: "Filters",
+          })}
+        >
+          <>
+            <Filter />
+            {getSelectedFilters(filterState).length > 0 && (
+              <View UNSAFE_className={styles.filterCount}>
+                {getSelectedFilters(filterState).length}
+              </View>
+            )}
+          </>
+        </button>
+      </>
     ) : null;
 
   const sortButtonForMobileHTML = useMemo(() => {
@@ -390,7 +462,7 @@ const PrimeCatalogContainer = (props: any) => {
                 <div className={styles.mobileButtonsContainer}>
                   {renderChangeLayoutHTML()}
                   <div className={styles.filterAndSortContainer}>
-                    {filtersButtonForMobileHTML} {sortButtonForMobileHTML}
+                    {sortButtonForMobileHTML} {filtersButtonForMobileHTML}
                     {isOpen("alm-sort-dialog") && (
                       <ALMDialog
                         id="alm-sort-dialog"
@@ -428,9 +500,9 @@ const PrimeCatalogContainer = (props: any) => {
             >
               {deviceContext.isDesktop && (
                 <PrimeSelectedFiltersList
-                  filterState={filterState}
                   updateFilters={updateFilters}
                   updatePriceRangeFilter={updatePriceRangeFilter}
+                  selectedFilters={getSelectedFilters(filterState)}
                 />
               )}
               {user && view && (

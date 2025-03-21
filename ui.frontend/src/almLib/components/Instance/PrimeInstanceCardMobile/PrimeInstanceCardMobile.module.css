@@ -1,3 +1,31 @@
+@import "../../../styles/variables.css";
+
 .instanceName {
   cursor: pointer;
+}
+
+.tooltip {
+  position: relative;
+  text-decoration: underline;
+}
+
+.tooltip::after {
+  content: attr(data-title);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--prime-color-black);
+  color: var(--prime-color-white);
+  padding: 6px 8px;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s ease;
+}
+
+.tooltip:focus::after,
+.tooltip:active::after,
+.tooltip:hover::after {
+  opacity: 1;
 }

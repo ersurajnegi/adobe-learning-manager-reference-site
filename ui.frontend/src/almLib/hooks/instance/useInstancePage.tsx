@@ -161,7 +161,7 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
     hasCrVcModule: any,
     styles: any
   ) => {
-    seatLimit ? (
+    return seatLimit ? (
       <>
         {seatsAvailable > 0 ? (
           <span className={styles.label}>

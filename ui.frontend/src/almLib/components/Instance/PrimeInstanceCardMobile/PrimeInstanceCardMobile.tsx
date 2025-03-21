@@ -157,7 +157,7 @@ const PrimeInstanceCardMobile = (props: any) => {
                 {instructorsName[0]}
                 {instructorsName.length > 1 && (
                   <>
-                    <span>, </span>
+                    <span>{SEPARATOR}</span>
                     <span className={styles.tooltip} data-title={instructorsName.join(SEPARATOR)}>
                       +{instructorsName.length - 1}
                     </span>
@@ -227,7 +227,7 @@ const PrimeInstanceCardMobile = (props: any) => {
                     <span style={{ fontWeight: "bold" }}>{location[0]}</span>
                     {location.length > 1 && (
                       <>
-                        <span>, </span>
+                        <span>{SEPARATOR}</span>
                         <span data-title={location.join(SEPARATOR)} className={styles.tooltip}>
                           +{location.length - 1} more
                         </span>

@@ -2849,8 +2849,12 @@ const PrimeTrainingPageMetaData: React.FC<{
             >
               {actionText}
             </button>
-            {(isDesktop || isTablet) && waitListText}
-            {(isDesktop || isTablet) && prerequisiteCompletionText}
+            {(isDesktop || isTablet) && (
+              <>
+                {waitListText}
+                {prerequisiteCompletionText}
+              </>
+            )}
           </>
         )}
         {showRevistButton && (

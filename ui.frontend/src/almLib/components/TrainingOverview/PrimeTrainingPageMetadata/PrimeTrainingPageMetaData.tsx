@@ -1986,7 +1986,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           ) : (
             <>
               {enrollmentDeadlinePassedText}
-              {(isDesktop || isTablet) && seatsAvailableText}
+              {seatsAvailableText}
             </>
           )}
         </div>
@@ -2849,8 +2849,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             >
               {actionText}
             </button>
-            {waitListText}
-            {prerequisiteCompletionText}
+            {(isDesktop || isTablet) && waitListText}
+            {(isDesktop || isTablet) && prerequisiteCompletionText}
           </>
         )}
         {showRevistButton && (
@@ -2891,7 +2891,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 id: pendingApprovalMssgId(),
               })}
             </div>
-            {seatsAvailableText}
+            {(isDesktop || isTablet) && seatsAvailableText}
           </>
         )}
 
@@ -2905,7 +2905,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               {actionText}
             </button>
 
-            {seatsAvailableText}
+            {(isDesktop || isTablet) && seatsAvailableText}
           </>
         )}
         {action === WAITING_ACTION && (
@@ -3249,11 +3249,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           isOpen={true}
         >
           <ALMPopupContent>
-            <Flex direction="column" justifyContent="space-between" gap="size-100">
+            <Flex direction="column" justifyContent="space-between" gap="size-125">
               <Flex
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+                justifyContent={"space-between"}
+                alignItems={"center"}
                 gap="size-200"
               >
                 {showLoActionHTML()}
@@ -3261,13 +3261,22 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>
-              {showCartButton && <>{trainingNotAvailableForPurchaseText}</>}
-              {seatsAvailableText && (
-                <>
-                  <Divider size="S" />
-                  <div>{seatsAvailableText}</div>
-                </>
-              )}
+              <Flex
+                direction="column"
+                justifyContent={"space-between"}
+                alignItems={"center"}
+                gap="size-75"
+                UNSAFE_className={styles.almEnrollPopupText}
+              >
+                {!isCertification && showEnrollmentInfoText()}
+                {showLoActionButton && waitListText}
+                {showLoActionButton && prerequisiteCompletionText}
+                {showCartButton && trainingNotAvailableForPurchaseText}
+                {!isExternalCertification &&
+                  action === PENDING_APPROVAL_ACTION &&
+                  seatsAvailableText}
+                {action === PENDING_ACCEPTANCE_ACTION && seatsAvailableText}
+              </Flex>
             </Flex>
           </ALMPopupContent>
         </ALMPopup>

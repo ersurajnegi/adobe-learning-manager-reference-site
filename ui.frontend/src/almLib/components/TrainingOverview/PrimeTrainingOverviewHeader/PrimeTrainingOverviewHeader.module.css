@@ -220,6 +220,7 @@ governing permissions and limitations under the License.
 .breadcrumbParent {
   display: flex;
   margin-top: 5px;
+  position: absolute;
 }
 .breadcrumbLink {
   color: var(--prime-color-white);

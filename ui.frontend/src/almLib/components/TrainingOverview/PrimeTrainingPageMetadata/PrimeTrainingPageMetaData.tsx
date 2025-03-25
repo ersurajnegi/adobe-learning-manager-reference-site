@@ -3124,7 +3124,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     <section>
       {(isDesktop || isTablet) && showLoActionHTML()}
       {/* Enrollment information */}
-      {!isCertification && <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>}
+      {!isCertification && !isMobile && (
+        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
+      )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           {(isDesktop || isTablet) && showBookmarkButtonHTML()}

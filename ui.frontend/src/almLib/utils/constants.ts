@@ -336,3 +336,4 @@ export const BREAKPOINTS = {
   TABLET: 1024,
 };
 export const JOB_AID_ID = "jobAidId";
+export const SEPARATOR = ", ";

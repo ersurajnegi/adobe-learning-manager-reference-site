@@ -53,6 +53,8 @@ governing permissions and limitations under the License.
   --prime-container-width: 90%;
 
   --prime-background: var(--prime-color-white);
+  --prime-layout-gutter-space: 20px;
+  --prime-layout-container-width: 1520px;
 }
 
 body {

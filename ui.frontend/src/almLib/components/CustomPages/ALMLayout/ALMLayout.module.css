@@ -1,41 +1,35 @@
-:root {
-}
-
-.almLayoutConfigure {
-  padding-bottom: 20px;
-  min-height: 80vh;
-  background-color: var(--prime-color-neutral-5);
-}
-.almLayoutActions {
-  padding: 20px;
-}
-
-/* Container Styles */
 .almLayoutContainer {
   max-width: 100%;
   width: 100%;
+  margin: var(--prime-layout-gutter-space, 10px) auto;
+  padding: 0 10px;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  row-gap: var(--prime-layout-gutter-space, 10px);
-  margin-bottom: 50px;
-
+  row-gap: calc(var(--prime-layout-gutter-space, 10px) * 2);
 }
 
 .almLayoutRow {
   max-width: var(--prime-layout-container-width);
   width: 100%;
-  margin: 0 auto;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: var(--prime-layout-gutter-space);
+  margin: 0 auto;
 }
-.almLayoutContainer > .almLayoutRow {
-  padding: 0 10px;
+.almLayoutRowFullWidth {
+  max-width: 100%;
+  width: 100%;
+  padding: 0!important;
+}
+.almLayoutRowFullWidth .almLayoutRow {
+  max-width: 100%;
+  width: 100%;
 }
 
-.almLayoutColumn {
-  box-sizing: border-box;
+
+.almLayoutColumn .almLayoutRow{
+  gap: 0;
 }
 
 /* Column Sizes */
@@ -64,263 +58,16 @@
   grid-column: span 12;
 }
 
-/* Box Styles */
-.box {
-  display: flex;
-  border-radius: 4px;
-  height: 100%;
-  flex-direction: column;
-}
-
-.almWidgetContainer {
-  padding: 0 var(--prime-layout-gutter-space, 10px);
-}
 /* Custom Media Query for Responsiveness */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .almLayoutContainer,
   .almLayoutRow {
     grid-template-columns: 1fr;
     row-gap: var(--prime-layout-gutter-space, 10px);
   }
 
-  .almLayoutRow{
-    margin: 0;
-  }
   .almLayoutColumn {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    /* Testing for mobile */
     grid-column: span 12;
   }
-
-  .stripContainer {
-    margin: 0 calc(-1 * var(--prime-layout-gutter-space, 10px));
-  }
-}
-
-/* Utility Styles */
-.img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.bg-img {
-  display: block;
-  padding: 50% 0 0;
-  height: 100%;
-  background: no-repeat center;
-  background-size: cover;
-  position: relative;
-  background-image: url("https://picsum.photos/id/235/1350/400");
-}
-
-.stripContainer {
-  margin: 0 calc(-1 * calc(var(--prime-layout-gutter-space, 10px) / 2));
-}
-
-.layoutTabs {
-  display: flex;
-  gap: 20px;
-  padding-bottom: 20px;
-}
-
-.saveButton {
-  background-color: var(--prime-success-color);
-  border: none;
-}
-
-.editColumnButton {
-  margin: 50px 0px 10px 0px;
-}
-
-.configPopup {
-  padding: 30px;
-}
-
-.configPopup div {
-  display: flex !important;
-  flex-direction: column;
-}
-
-.configPopup div[class*="spectrum-Stepper-container"] {
-  flex-direction: row !important;
-  align-items: baseline;
-}
-
-.configPopup div[class*="spectrum-Stepper-container"] div[class*="spectrum-Field-field"] {
-  flex-direction: row !important;
-  padding: 0px 5px;
-}
-
-.configPopup
-  div[class*="spectrum-Stepper-container"]
-  div[class*="spectrum-Field-field"]
-  div[class*="spectrum-Stepper-button"] {
-  height: 30px !important;
-  width: 50px !important;
-  border: 1px solid #c7c7c7;
-}
-
-.addWiget {
-  border: none;
-  cursor: pointer;
-  background: none;
-}
-
-.addWiget svg {
-  height: 30px;
-  width: 30px;
-  fill: white !important;
-}
-
-.widgetItem {
-  color: white;
-  font-weight: bold;
-  font-size: 24px;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-}
-
-.configModal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.configModalContent {
-  background: #fff;
-  padding: 20px;
-  border-radius: 10px;
-  width: 300px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  text-align: center;
-}
-
-.configModalContent h3 {
-  margin-bottom: 15px;
-}
-
-.configModalContent button {
-  margin-right: 10px;
-}
-
-.nestedColumn {
-  margin-top: 10px;
-  background: rgb(123 168 199);
-  align-items: center;
-  display: flex;
-  justify-content: center;
-  border-radius: 8px;
-  min-height: 160px;
-}
-
-.nestedColumn div {
-  background: none;
-}
-
-.nestedSections {
-  display: grid;
-  flex: 1;
-}
-
-/* Row Styles */
-.row {
-  margin: 0 auto;
-  padding: 15px;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 1400px;
-  min-height: 220px;
-}
-
-.rowHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 1rem;
-  font-weight: 500;
-  width: 1400px;
-  margin: 0 auto;
-}
-
-.pastelBackground {
-  background-color: #e0edf0;
-}
-
-.styledLink {
-  color: #239200;
-  cursor: pointer;
-  padding: 15px 0 8px 0;
-  font-family: none;
-}
-
-/* Columns */
-.columns {
-  display: flex;
-  gap: 15px;
-  flex: 1;
-}
-
-.column {
-  display: flex;
-  flex-direction: column;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-
-.configButtons {
-  flex-direction: row !important;
-}
-.widgetTitle {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-}
-
-.addWidget,
-.editTitle,
-.deleteWidget {
-  border: none;
-  cursor: pointer;
-  background: none;
-}
-
-.editTitle svg,
-.deleteWidget svg {
-  width: 20px;
-  height: 20px;
-  fill: var(--prime-color-neutral-5) !important;
-}
-
-.addWidget svg {
-  width: 30px;
-  height: 30px;
-  fill: var(--prime-color-neutral-5) !important;
-}
-
-.almLayoutRowFullWidth {
-  max-width: 100%;
-  width: 100%;
-  padding: 0 !important;
-}
-.almLayoutRowFullWidth .almLayoutRow {
-  max-width: 100%;
-  width: 100%;
 }

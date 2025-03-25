@@ -6,6 +6,7 @@ import ALMLayout from "../ALMLayout/ALMLayout";
 import { CustomPageProvider, RenderWidget } from "../../../contextProviders/ALMCustomPageProvider";
 import ALMCustomWidgetRenderer from "../ALMCustomWidgetRenderer";
 
+
 interface ALMCustomPageProps {
   config: CustomPage;
 }

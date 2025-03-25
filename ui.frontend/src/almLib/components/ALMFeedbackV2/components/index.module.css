@@ -80,3 +80,7 @@
   content: " *";
   display: inline;
 }
+
+.aria_hidden {
+  display: none;
+}

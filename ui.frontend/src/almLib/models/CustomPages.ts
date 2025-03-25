@@ -67,3 +67,52 @@ export type WidgetLayoutAttributes = HTMLWidgetAttributes |
     CategoryWidgetAttributes |
     CoursesAndPathWidgetAttributes |
     CustomContentBoxWidgetAttributes;
+
+
+
+
+interface AssetValue {
+    sourceUrl?: string;
+    contentUrl: string;
+}
+
+interface Assets {
+    [widgetId: string]: {
+        [key: string]: AssetValue;
+    };
+}
+
+interface WidgetMap {
+    [key: string]: {
+        id: string;
+        attributes: WidgetLayoutAttributes;
+    };
+}
+
+interface Translation {
+    [key: string]: string; 
+}
+
+interface Translations {
+    [key: string]: Record<string, Translation>;
+}
+export interface Row {
+    id: string;
+    fullWidth?: boolean;
+    columns: Column[];
+}
+
+export interface Column {
+    id: string;
+    colSpan: number;
+    rows?: Row[];
+    componentToLoad?: string;
+}
+export interface CustomPage{
+    pageId: number;
+    assets?: Assets;
+    translations?: Translations;
+    desktop?: Row[];
+    mobile?: Row[];
+    widgets?: WidgetMap;
+}

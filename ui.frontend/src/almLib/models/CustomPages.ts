@@ -82,9 +82,10 @@ interface Assets {
     };
 }
 
-interface WidgetMap {
+export interface WidgetMap {
     [key: string]: {
         id: string;
+        widgetRef: string;
         attributes: WidgetLayoutAttributes;
     };
 }

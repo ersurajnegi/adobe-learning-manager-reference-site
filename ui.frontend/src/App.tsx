@@ -29,6 +29,7 @@ import {
   ALMNavigationBar,
   ALMFooter,
   PrlPreferenceSection,
+  CustomPage,
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -37,6 +38,7 @@ import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrim
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
 import { PrimeAuthorPage } from "./almLib/components/Author";
+import ALMCustomPage from "./almLib/components/CustomPages/ALMCustomPage/ALMCustomPage";
 const App = (props: any) => {
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>
@@ -92,8 +94,11 @@ const App = (props: any) => {
           <Portal selector={mountingPoints.userRecommendationsContainer}>
             <PrlPreferenceSection />
           </Portal>
-          <Portal selector={mountingPoints.layoutContainer}>
+          <Portal selector={mountingPoints.homePageWidgets}>
             <ALMPrimeWidgets />
+          </Portal>
+          <Portal selector={mountingPoints.layoutContainer}>
+            <ALMCustomPage config={{} as CustomPage}/>
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

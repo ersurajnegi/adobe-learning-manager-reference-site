@@ -1,0 +1,104 @@
+/* Container Styles */
+.almLayoutContainer {
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 10px; /* Padding to mimic Bootstrap container */
+}
+.almLayoutContainer > .almLayoutRow {
+  margin-top: calc(2 * var(--prime-layout-gutter-space, 10px));
+  margin-bottom: calc(2 * var(--prime-layout-gutter-space, 10px));
+}
+
+/* Row Styles */
+.almLayoutRow {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--prime-layout-gutter-space, 10px));
+  margin-right: calc(-1 * var(--prime-layout-gutter-space, 10px));
+  align-items: flex-start; /*remove if auto adjust height for columns not needed */
+}
+
+/* Column Styles */
+.almLayoutColumn {
+  padding-right: var(--prime-layout-gutter-space, 10px);
+  padding-left: var(--prime-layout-gutter-space, 10px);
+  box-sizing: border-box;
+  flex-direction: row;
+}
+.almLayoutColumn .almLayoutRow {
+  gap: calc(2 * var(--prime-layout-gutter-space, 10px));
+  height: 100%;
+}
+.almLayoutColumn2 {
+  flex: 0 0 auto;
+  width: 16.66667%;
+}
+.almLayoutColumn3 {
+  flex: 0 0 auto;
+  width: 25%;
+}
+.almLayoutColumn4 {
+  flex: 0 0 auto;
+  width: 33.33333%;
+}
+
+.almLayoutColumn6 {
+  flex: 0 0 auto;
+  width: 50%;
+}
+.almLayoutColumn8 {
+  width: 66.66667%;
+}
+.almLayoutColumn12 {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.box {
+  min-height: 100px;
+  display: flex;
+  border-radius: 4px;
+  height: 100%;
+  flex-direction: column;
+}
+.row-padding {
+  padding: 10px 0;
+  border: 1px dotted royalblue;
+}
+/* Custom Media Query for Responsiveness */
+@media (max-width: 768px) {
+  .almLayoutColumn2,
+  .almLayoutColumn3,
+  .almLayoutColumn6,
+  .almLayoutColumn4,
+  .almLayoutColumn8,
+  .almLayoutColumn12 {
+    width: 100%; /* On smaller screens, make all columns full-width */
+  }
+  .almLayoutContainer > .almLayoutrow {
+    gap: calc(2 * var(--prime-layout-gutter-space, 10px));
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.img {
+  width: 100%; /* or specific width */
+  height: 100%; /* or specific height */
+  object-fit: cover; /* or `contain` */
+}
+
+.bg-img {
+  /* background-image: url("https://picsum.photos/id/235/1350/400"); */
+  display: block;
+  padding: 50% 0 0;
+  height: 100%;
+  background: no-repeat center;
+  background-size: cover;
+  position: relative;
+  background-image: url("https://picsum.photos/id/235/1350/400");
+  /* filter: blur(1px); */
+}

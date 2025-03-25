@@ -4,7 +4,7 @@
 
 export interface BaseWidgetAttributes {
     //common Attributes can come Here
-    widgetRef:string; //com.adobe.captivateprime.html
+    //widgetRef:string; //com.adobe.captivateprime.html
 }
 
 
@@ -83,7 +83,7 @@ interface Assets {
 }
 
 export interface WidgetMap {
-    [key: string]: {
+    [widgetId: string]: {
         id: string;
         widgetRef: string;
         attributes: WidgetLayoutAttributes;

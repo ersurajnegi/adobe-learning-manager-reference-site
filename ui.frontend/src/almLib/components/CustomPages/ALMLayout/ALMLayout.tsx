@@ -1,16 +1,11 @@
 import React, { useEffect, useMemo, useRef, useCallback } from "react";
 import styles from "./ALMLayout.module.css";
 
-import {
-  LayoutContextProps,
-  LayoutProvider,
-  useLayoutContextProvider,
-  RenderWidget,
-} from "./ALMLayoutContextProvider";
 import { Column, CustomPage, Row } from "../../../models";
+import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
 
 const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => {
-  const context = useLayoutContextProvider();
+  const context = useCustomPageContextProvider();
   if (!context) return null;
 
   const {
@@ -29,7 +24,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
       return <>{renderWidget(column, widgets!)}</>;
     } catch (error) {
       console.error(`Error rendering widget for column ${column.id}:`, error);
-      return <div>Error rendering widget.</div>; // Fallback component
+      return null; // Fallback component
     }
   }, [column, widgets, renderWidget]); // Include column in dependencies
 
@@ -56,21 +51,17 @@ const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
 });
 
 interface ALMLayoutProps {
-  config: CustomPage;
   layout: Row[];
-  renderWidget: RenderWidget;
 }
-const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ config, renderWidget, layout }) => {
+const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
   if (!layout) return null;
 
   return (
-    <LayoutProvider value={{ config, renderWidget }}>
-      <div className={styles.almLayoutContainer}>
-        {layout.map((row: Row) => (
-          <RowRenderer key={row.id} row={row} />
-        ))}
-      </div>
-    </LayoutProvider>
+    <section className={styles.almLayoutContainer}>
+    {layout.map((row: Row) => (
+      <RowRenderer key={row.id} row={row} />
+    ))}
+  </section>
   );
 });
 

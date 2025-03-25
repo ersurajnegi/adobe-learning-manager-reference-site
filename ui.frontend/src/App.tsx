@@ -36,9 +36,8 @@ import "./almLib/utils/global";
 import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
-import { GetPrimeObj, WinInit } from "./almLib/utils/widgets/windowWrapper";
 import { PrimeAuthorPage } from "./almLib/components/Author";
-import ALMCustomPage from "./almLib/components/CustomPages/ALMCustomPage/ALMCustomPage";
+import ALMCustomPageWrapper from "./almLib/components/CustomPages/ALMCustomPageWrapper/ALMCustomPageWrapper";
 const App = (props: any) => {
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>
@@ -98,7 +97,7 @@ const App = (props: any) => {
             <ALMPrimeWidgets />
           </Portal>
           <Portal selector={mountingPoints.layoutContainer}>
-            <ALMCustomPage config={{} as CustomPage}/>
+            <ALMCustomPageWrapper />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

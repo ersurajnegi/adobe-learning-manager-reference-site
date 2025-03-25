@@ -3,7 +3,7 @@ import { getErrorMessagehandler, QuestionRendererProps } from "./question-render
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { CourseEffectivenessQuestion, QuestionType } from "../../../models/FeedbackModel";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import styles from "./index.module.css";
@@ -23,6 +23,7 @@ export function ALMCourseEffectivenessQuestionComponent({
   onAnswerChange,
   locale,
   disabled,
+  order,
 }: CourseEffectivenessQuestionProps) {
   const isMobile = useDeviceTypeContext().isMobile;
   const handleAnswerChange = (value: string) => {
@@ -38,14 +39,22 @@ export function ALMCourseEffectivenessQuestionComponent({
       <label id={question.id} lang={locale} className={styles.feedback_mandatory}>
         {questionText}
       </label>
+      <span id={`${question.id}-question-text`} className={styles.aria_hidden}>
+        {GetTranslationsReplaced("alm.feedback.text.question", { n: order })}. {questionText}
+      </span>
+      <span id={`${question.id}-info`} className={styles.aria_hidden}>
+        {GetTranslationsReplaced("alm.feedback.text.courseEffectiveness.description", {
+          min: MIN,
+          max: MAX,
+        })}
+      </span>
       <Flex direction={"column"}>
         <Flex width={"100%"}>
           <RadioGroup
             width={"100%"}
             isDisabled={disabled}
             isRequired={true}
-            aria-labelledby={question.id}
-            aria-label={questionText}
+            aria-labelledby={`${question.id}-question-text ${question.id}-info`}
             orientation={isMobile ? "vertical" : "horizontal"}
             onChange={handleAnswerChange}
             errorMessage={getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)}

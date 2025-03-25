@@ -88,6 +88,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   background: var(--prime-color-white);
   position: relative;
+  max-width: 100%;
 }
 
 .skillBoxSelectable {
@@ -104,8 +105,11 @@ governing permissions and limitations under the License.
 .skillNameSelectable {
   color: var(--prime-color-black);
   font-size: var(--prime-font-size-14);
-  display: flex;
-  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  line-height: 100%;
   padding: 7px 10px;
 }
 
@@ -126,6 +130,7 @@ governing permissions and limitations under the License.
 .actionButton,
 .editActionButton {
   min-width: 122px;
+  padding: 0 15px;
   cursor: pointer;
   font-weight: 700;
   font-size: var(--prime-font-size-13);
@@ -167,7 +172,7 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-neutral-1);
   color: var(--prime-color-white);
   z-index: 1;
-  padding: 9px 4px;
+  padding: 9px;
   font-size: var(--prime-font-size-12);
   position: absolute;
   min-width: 169px;
@@ -200,6 +205,7 @@ governing permissions and limitations under the License.
   padding: 0;
   display: flex;
   align-items: center;
+  font-size: var(--prime-font-size-13);
 }
 
 .showMoreButton:hover {

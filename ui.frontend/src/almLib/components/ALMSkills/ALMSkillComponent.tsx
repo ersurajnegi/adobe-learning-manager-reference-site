@@ -35,6 +35,8 @@ import {
   SKILL_NAME,
   ALM_BUTTON,
   PRIMARY,
+  ACTIVE,
+  CPE,
 } from "../../utils/constants";
 import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
 import { ALMLoader } from "../Common/ALMLoader";
@@ -78,6 +80,7 @@ const ALMSkillComponent = () => {
   const [isPrlEnabled, setIsPrlEnabled] = useState(false);
   const [showTabs, setShowTabs] = useState(false);
   const [selectedTab, setSelectedTab] = useState<Key>(INTERNAL);
+  const [showAddInterest, setShowAddInterest] = useState(false);
   const [selectedExternalInterest, setSelectedExternalInterest] = useState([]);
   const [showLoader, setShowLoader] = useState(false);
   const [internalSkillInterestIds, setInternalSkillInterestIds] = useState([] as string[]);
@@ -96,11 +99,14 @@ const ALMSkillComponent = () => {
       const account = await getALMAccount();
       if (account) {
         setIsPrlEnabled(account.prlCriteria?.enabled);
-        setShowTabs(
-          account.prlCriteria?.enabled || account.recommendationAccountType === CPENEW
+        const shouldShowTabs =
+          account.prlCriteria?.enabled ||
+          account.recommendationAccountType === CPENEW ||
+          account.recommendationAccountType === CPE
             ? false
-            : account.enableExternalSkills
-        );
+            : account.enableExternalSkills;
+        setShowTabs(shouldShowTabs);
+        setShowAddInterest(account.exploreSkills);
       }
     };
     getAccount();
@@ -266,11 +272,16 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const getFilteredSkills = () => {
+    return filteredSkills.filter(skill => {
+      return (
+        skill.name.toLowerCase() !== GENERAL && skill.state.toLowerCase() === ACTIVE.toLowerCase()
+      );
+    });
+  };
+
   const noSkillPresent = () => {
-    return (
-      filteredSkills?.length === 0 ||
-      (filteredSkills?.length === 1 && filteredSkills[0].name.toLowerCase() === GENERAL)
-    );
+    return getFilteredSkills()?.length === 0;
   };
 
   const removeSkillInterest = async (skillId: string) => {
@@ -677,33 +688,31 @@ const ALMSkillComponent = () => {
         {filteredSkills?.length > 0 && (
           <>
             <div className={styles.skillsContainer}>
-              {filteredSkills
-                .filter(skill => skill.name.toLowerCase() !== GENERAL)
-                .map((skill: PrimeSkill, index: number) => (
-                  <button
-                    key={skill.id}
-                    className={styles.skillBoxSelectable}
-                    tabIndex={0}
-                    id={`${SKILL.toLowerCase()}-${skill.id}`}
-                    aria-labelledby={`${SKILL_NAME}-${skill.id}`}
-                    onClick={(event: any) => {
-                      toggleSkillSelection(index);
-                    }}
-                    onMouseLeave={(event: any) => {
-                      removeFocus(event);
-                    }}
-                    ref={addToSkillsRef}
-                    aria-pressed={false}
+              {getFilteredSkills().map((skill: PrimeSkill, index: number) => (
+                <button
+                  key={skill.id}
+                  className={styles.skillBoxSelectable}
+                  tabIndex={0}
+                  id={`${SKILL.toLowerCase()}-${skill.id}`}
+                  aria-labelledby={`${SKILL_NAME}-${skill.id}`}
+                  onClick={(event: any) => {
+                    toggleSkillSelection(index);
+                  }}
+                  onMouseLeave={(event: any) => {
+                    removeFocus(event);
+                  }}
+                  ref={addToSkillsRef}
+                  aria-pressed={false}
+                >
+                  <span className={styles.skillNameSelectable}>{skill.name}</span>
+                  <span
+                    id={`${SKILL.toLowerCase()}-${skill.id}-tick`}
+                    className={styles.selectedTick}
                   >
-                    <span className={styles.skillNameSelectable}>{skill.name}</span>
-                    <span
-                      id={`${SKILL.toLowerCase()}-${skill.id}-tick`}
-                      className={styles.selectedTick}
-                    >
-                      <CheckmarkCircle />
-                    </span>
-                  </button>
-                ))}
+                    <CheckmarkCircle />
+                  </span>
+                </button>
+              ))}
             </div>
           </>
         )}
@@ -761,6 +770,10 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const showAddInterestButton = () => {
+    return !isPrlEnabled && showAddInterest;
+  };
+
   const getActionButtons = () => {
     return (
       <>
@@ -773,7 +786,7 @@ const ALMSkillComponent = () => {
                 "Go to Home",
                 goToHomeHandler
               )}
-              {!isPrlEnabled &&
+              {showAddInterestButton() &&
                 getButton(
                   `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
                   "alm.profile.skills.addInterest",
@@ -812,6 +825,14 @@ const ALMSkillComponent = () => {
     );
   };
 
+  const isPrlAndHasSkillInterest = () => {
+    return isPrlEnabled && items.length > 0;
+  };
+
+  const showSkillsSection = () => {
+    return !isPrlEnabled || isPrlAndHasSkillInterest();
+  };
+
   return (
     <>
       <ALMErrorBoundary>
@@ -822,12 +843,12 @@ const ALMSkillComponent = () => {
             <PrlPreferenceSection />
             <section id="interests-section" className={styles.interestsArea}>
               {!isPrlEnabled && getHeaderSection()}
-              {isPrlEnabled && showInterestHeader()}
-              {showTabs && getTabMenu()}
-              {!showTabs && isViewMode() && getViewModeSection()}
+              {isPrlAndHasSkillInterest() && showInterestHeader()}
+              {showTabs && showSkillsSection() && getTabMenu()}
+              {!showTabs && isViewMode() && showSkillsSection() && getViewModeSection()}
               {!showTabs && !isViewMode() && getInternalSkillUpdateSection()}
               {errorMsg && <span className={styles.errorMsg}>{errorMsg}</span>}
-              {getActionButtons()}
+              {showSkillsSection() && getActionButtons()}
             </section>
           </section>
         </Provider>

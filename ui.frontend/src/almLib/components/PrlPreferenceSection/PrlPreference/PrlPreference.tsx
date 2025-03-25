@@ -123,11 +123,13 @@ const PrlPreference = (props: any) => {
             />
           )}
           {props.isLevelsEnabled && (!showMobileView() || (showMobileView() && isLevelsScreen)) && (
-            <PrlLevelSelector
-              options={updatedSelectedCriteria}
-              levels={props.levels}
-              onChangeHandler={updateLevel}
-            />
+            <div className={styles.levelSelectorContainer}>
+              <PrlLevelSelector
+                options={updatedSelectedCriteria}
+                levels={props.levels}
+                onChangeHandler={updateLevel}
+              />
+            </div>
           )}
         </div>
       </>
@@ -234,7 +236,7 @@ const PrlPreference = (props: any) => {
     return (
       <>
         {isOpen(DIALOG_ID) && (
-          <ALMDialog id={DIALOG_ID}>
+          <ALMDialog id={DIALOG_ID} overlayClose={false}>
             <ALMDialogHeader>
               <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
                 {getHeading()}

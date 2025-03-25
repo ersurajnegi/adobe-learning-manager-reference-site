@@ -28,7 +28,7 @@ import {
   TESTOUT,
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
-  INTERNAL,
+  EXTERNAL_STR,
 } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
@@ -157,7 +157,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
-  const showDiscussionTab = user.userType === INTERNAL ? training.enableSocial : false;
+  const showDiscussionTab = user.userType === EXTERNAL_STR ? false : training.enableSocial;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO

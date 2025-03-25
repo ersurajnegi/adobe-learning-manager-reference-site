@@ -133,7 +133,8 @@ governing permissions and limitations under the License.
 }
 
 .title {
-  margin: 0;
+  margin-top: 29px;
+  margin-bottom: 0px;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
@@ -227,6 +228,7 @@ governing permissions and limitations under the License.
 .breadcrumbParent {
   display: flex;
   margin-top: 5px;
+  position: absolute;
 }
 .breadcrumbLink {
   color: var(--prime-color-white);

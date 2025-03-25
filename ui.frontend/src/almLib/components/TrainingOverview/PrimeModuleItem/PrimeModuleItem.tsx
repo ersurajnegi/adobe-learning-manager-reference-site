@@ -50,6 +50,7 @@ import {
   REJECTED,
   RETIRED,
   VIRTUAL_CLASSROOM,
+  QUIZ
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
@@ -86,6 +87,9 @@ import {
   ERROR_ICON_SVG,
   LTI_ICON,
   NOTICE_ICON,
+  MODULE_PASSED_ICON,
+  MODULE_FAILED_ICON,
+  MODULE_IN_PROGRESS,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -105,6 +109,8 @@ import { ALMTooltip } from "../../Common/ALMTooltip";
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
+  isReattemptAllowed,
+  isRevisitAllowed,
   shouldResetAttempt,
 } from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
@@ -261,8 +267,6 @@ const PrimeModuleItem: React.FC<{
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  const isModuleNotClickable: boolean = !isEnrolled && isParentFlexLP;
-
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
   const isElearning = loResource.resourceType === ELEARNING;
@@ -281,6 +285,14 @@ const PrimeModuleItem: React.FC<{
     filteredResourceGrades?.length > 0
       ? filteredResourceGrades[0]
       : ({} as PrimeLearningObjectResourceGrade);
+
+  const allowLaunch =
+    loResource.multipleAttemptEnabled && loResourceGrade.dateStarted && loResource.multipleAttempt
+      ? isReattemptAllowed(loResource, loResourceGrade) ||
+        isRevisitAllowed(loResource, loResourceGrade)
+      : true;
+
+  const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
   useEffect(() => {
     if (attemptsDone === undefined) {
@@ -504,6 +516,18 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
+  const quizModuleInProgress = (): boolean => {
+    if (
+      resource.hasQuiz &&
+      loResourceGrade?.dateStarted &&
+      !loResourceGrade?.completed &&
+      resource.contentType == QUIZ
+    ) {
+      return true;
+    }
+    return false;
+  };
+
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -622,6 +646,22 @@ const PrimeModuleItem: React.FC<{
       </>
     );
   };
+
+const showModuleCompletionStatus = () => {
+  if (!loResourceGrade?.completed) return;
+
+  const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
+
+  return loResourceGrade.hasPassed !== null ? (
+    <>
+      {getSeparatorDot()}
+      <span data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}>
+        {icon}
+      </span>
+    </>
+  ) : null;
+};
+
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
@@ -873,7 +913,8 @@ const PrimeModuleItem: React.FC<{
         loResource.multipleAttemptEnabled &&
         loResource.learnerAttemptInfo &&
         moduleLockedBetweenAttempt()
-      )
+      ) &&
+      allowLaunch
     ) {
       itemClickHandler(event);
     } else {
@@ -954,11 +995,32 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
+  const getAttemptInfo = () => {
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-maxAttemptCount`}
+          >
+            {maxAttemptCount}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
+  };
+
   const attemptDescription = () => {
     if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 
+    if (!loResourceGrade.dateStarted) {
+      return getAttemptInfo();
+    }
     if (gradeHasPassed() && stopAttemptOnCompletion) {
       return (
         <>
@@ -1050,21 +1112,7 @@ const PrimeModuleItem: React.FC<{
         </>
       );
     }
-    return (
-      <>
-        {getSeparatorDot()}
-        <span className={styles.attemptDescriptionContainer}>
-          {getAttemptText()}
-          <span
-            className={styles.initialAttempts}
-            data-automationid={`${name}-mqa-maxAttemptCount`}
-          >
-            {maxAttemptCount}
-          </span>
-          {getAttemptDuration()}
-        </span>
-      </>
-    );
+    return getAttemptInfo();
   };
 
   const showLtiBanner =
@@ -1116,6 +1164,12 @@ const PrimeModuleItem: React.FC<{
               ) : (
                 ""
               )}
+              {isParentEnrollmentValid &&
+                !gradeHasPassed() &&
+                !isModuleLocked &&
+                quizModuleInProgress() && (
+                  <span className={styles.moduleInProgress}>{MODULE_IN_PROGRESS()}</span>
+                )}
             </div>
           </div>
           <div className={styles.headerWrapper}>
@@ -1175,6 +1229,8 @@ const PrimeModuleItem: React.FC<{
                       </button>
                     </div>
                   )}
+                  {resource.hasQuiz && resource.contentType == QUIZ && showModuleCompletionStatus()}
+
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

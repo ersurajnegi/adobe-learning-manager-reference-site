@@ -1,11 +1,14 @@
 import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { CourseEffectivenessQuestion } from "../../../models/FeedbackModel";
+import { CourseEffectivenessQuestion, QuestionType } from "../../../models/FeedbackModel";
 import { GetTranslation } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import styles from "./index.module.css";
+import { useProvider } from "@react-spectrum/provider";
+import { lightTheme } from "@adobe/react-spectrum";
 interface CourseEffectivenessQuestionProps extends QuestionRendererProps {
   question: CourseEffectivenessQuestion;
   questionText: string;
@@ -25,29 +28,43 @@ export function ALMCourseEffectivenessQuestionComponent({
   const handleAnswerChange = (value: string) => {
     onAnswerChange(question.id, value);
   };
+  const { theme } = useProvider();
+
+  const radioButtonColor =
+    theme == lightTheme ? styles.nps_radio_button_light : styles.nps_radio_button_dark;
 
   return (
     <>
-      <label id={question.id} lang={locale}>
+      <label id={question.id} lang={locale} className={styles.feedback_mandatory}>
         {questionText}
       </label>
-      <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
-        <Text marginEnd={"size-160"}> {GetTranslation("alm.feedback.text.notAtAllLikely")}</Text>
-        <RadioGroup
-          isDisabled={disabled}
-          isRequired={true}
-          aria-labelledby={question.id}
-          aria-label={questionText}
-          orientation={isMobile ? "vertical" : "horizontal"}
-          onChange={handleAnswerChange}
-        >
-          {Array.from({ length: MAX - MIN + 1 }, (_, i) => i + MIN).map(i => (
-            <Radio UNSAFE_className={"nps_radio_button"} value={i + ""} key={i}>
-              {i}
-            </Radio>
-          ))}
-        </RadioGroup>
-        <Text> {GetTranslation("alm.feedback.text.extremelyLikely")}</Text>
+      <Flex direction={"column"}>
+        <Flex width={"100%"}>
+          <RadioGroup
+            width={"100%"}
+            isDisabled={disabled}
+            isRequired={true}
+            aria-labelledby={question.id}
+            aria-label={questionText}
+            orientation={isMobile ? "vertical" : "horizontal"}
+            onChange={handleAnswerChange}
+            errorMessage={getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)}
+          >
+            {Array.from({ length: MAX - MIN + 1 }, (_, i) => i + MIN).map(i => (
+              <Radio
+                UNSAFE_className={`${styles.nps_radio_button} ${radioButtonColor}`}
+                value={i + ""}
+                key={i}
+              >
+                {i}
+              </Radio>
+            ))}
+          </RadioGroup>
+        </Flex>
+        <Flex justifyContent={"space-between"} marginTop={"size-50"}>
+          <Text>{GetTranslation("alm.feedback.text.notAtAllLikely")}</Text>
+          <Text>{GetTranslation("alm.feedback.text.extremelyLikely")}</Text>
+        </Flex>
       </Flex>
     </>
   );

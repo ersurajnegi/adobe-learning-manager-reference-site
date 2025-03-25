@@ -8,7 +8,8 @@
 
 .discussProfileImage img {
   border-radius: 50%;
-  max-width: fit-content;
+  max-width: inherit;
+  width: 30px;
 }
 
 .discussCommentContainer {
@@ -46,6 +47,7 @@
   padding-bottom: 5px;
   padding-top: 5px;
   padding-left: 45px;
+  word-wrap: break-word;
 }
 
 .discussionsCommentTime {

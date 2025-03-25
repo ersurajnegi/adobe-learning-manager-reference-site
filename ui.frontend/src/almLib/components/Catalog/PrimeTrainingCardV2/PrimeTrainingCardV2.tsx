@@ -470,7 +470,10 @@ const PrimeTrainingCardV2: React.FC<{
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
         let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
-        if (widget?.type === WidgetTypeNew.DISCOVERY_RECO) {
+        if (
+          widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
+          widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
+        ) {
           skill = recommendationListById.get(firstParameterId)?.name;
         } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
           skill = widget.attributes.recommendationConfig.skills[0].name;

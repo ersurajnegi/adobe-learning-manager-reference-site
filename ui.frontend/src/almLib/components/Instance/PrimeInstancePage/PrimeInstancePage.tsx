@@ -344,7 +344,7 @@ const PrimeInstancePage = () => {
     return (
       <div className={styles.breadcrumbParent}>
         {parentPath.map((loDetails: string, index: number) => {
-          const loName = decodeURI(getLoName(loDetails));
+          const loName = getLoName(loDetails);
           let loId = getLoId(loDetails);
           let loInstanceId = "";
           const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;

@@ -521,7 +521,7 @@ const PrimeModuleItem: React.FC<{
       resource.hasQuiz &&
       loResourceGrade?.dateStarted &&
       !loResourceGrade?.completed &&
-      resource.contentType == QUIZ
+      loResourceGrade?.progressPercent > 0
     ) {
       return true;
     }
@@ -1229,7 +1229,7 @@ const showModuleCompletionStatus = () => {
                       </button>
                     </div>
                   )}
-                  {resource.hasQuiz && resource.contentType == QUIZ && showModuleCompletionStatus()}
+                  {resource.hasQuiz && showModuleCompletionStatus()}
 
                   {isParentEnrollmentValid && (
                     <>

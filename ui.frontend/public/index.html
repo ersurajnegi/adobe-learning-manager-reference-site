@@ -291,8 +291,11 @@
         }
         window.location = url;
       };
-      const navigateToCatalogPage = () => {
-        const { catalogPath } = getALMConfig();
+      const navigateToCatalogPage = (queryParams=null) => {
+        let { catalogPath } = getALMConfig();
+        if(queryParams){
+          catalogPath += queryParams
+        }
         window.location = catalogPath;
       };
 

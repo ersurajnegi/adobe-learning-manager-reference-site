@@ -1,4 +1,4 @@
-import { PrimeCatalog } from "../../models";
+import { CategorySource, CategoryWidgetAttributes, PrimeCatalog } from "../../models";
 import { getALMObject } from "../../utils/global";
 import { GetTileColor } from "../../utils/themes";
 import { Widget } from "../../utils/widgets/common";
@@ -21,26 +21,38 @@ export default function ALMCategoryCard({
   user: any;
   index: number;
 }) {
-
+  const widgetAttributes =  widget.attributes as CategoryWidgetAttributes;
   const alm = getALMObject();
-  
   let IMAGE_HEIGHT = 129;
   let IMAGE_HIDDEN_HEIGHT = 8;
   let title = item.name
   let description = item.description;
   let id = item.id;
-  console.log(id)
   let imageHeight = hideImage ? IMAGE_HIDDEN_HEIGHT : IMAGE_HEIGHT;
   
   const color = GetTileColor(id);
-
+  
+  const navigateToCatalog = () => {
+    let catalogPath = alm.getALMConfig().catalogPath;
+    let searchParams = "?";
+    const source =widgetAttributes?.source;
+    if (source == CategorySource.CATALOGS){
+      searchParams += `catalogs=${id}`
+    }
+    else if (source == CategorySource.ROLES){
+      searchParams += `roles=${title}`
+    }
+    else if (source == CategorySource.PRODUCTS){
+      searchParams += `products=${title}`
+    }
+    else{
+      console.log("Unknown source type", source);
+    }
+    console.log(`${searchParams}`);
+    alm.navigateToCatalogPage(`${searchParams}`);
+  };
   const onClickAction = () => {
-    // console.log("Clicked on category card");
-    // let queryParams = "?"
-    // if (widget?.layoutAttributes?.source){
-    //   queryParams += `catalogs&`
-    // }
-    // alm.navigateToCatalogPage(id);
+    navigateToCatalog();
   }
 
   return (

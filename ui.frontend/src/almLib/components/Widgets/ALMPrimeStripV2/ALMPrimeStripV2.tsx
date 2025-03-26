@@ -154,7 +154,6 @@ const ALMPrimeStripV2: React.FC<{
     submitL1Feedback,
     closeFeedbackWrapper,
   } = useFeedback();
-  console.log(widget)
   const cardWidth = useMemo(() => {
     console.log(
       "INSIDE USEMEMO : mwidget.layoutAttributes?.widthInNumber",

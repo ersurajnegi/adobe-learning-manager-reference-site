@@ -136,7 +136,7 @@ governing permissions and limitations under the License.
 }
 
 .title {
-  margin:0;
+  margin: 0;
   text-align: left;
   color: var(--prime-color-white);
   line-height: 120%;
@@ -302,6 +302,7 @@ governing permissions and limitations under the License.
 @media screen and (max-width: 450px) {
   .header {
     padding: 0 20px;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85));
     height: 100%;
   }
 

@@ -29,3 +29,19 @@
 .tooltip:hover::after {
   opacity: 1;
 }
+
+.progressContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.completed {
+  flex: 1;
+  display: flex;
+}
+
+.progressPercentLabel {
+  white-space: nowrap;
+}

@@ -36,6 +36,7 @@ import {
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
   HUNDERED_PERCENT,
+  EXPIRED,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -1080,6 +1081,10 @@ const PrimeTrainingPage = (props: any) => {
                 ""
               )}
               {prerequisiteLOs?.map((prerequisiteLO, index) => {
+                const state = prerequisiteLO.state;
+                if (state === EXPIRED) {
+                  return null;
+                }
                 const { name, description, overview, richTextOverview } =
                   getPreferredLocalizedMetadata(prerequisiteLO.localizedMetadata, contentLocale);
 

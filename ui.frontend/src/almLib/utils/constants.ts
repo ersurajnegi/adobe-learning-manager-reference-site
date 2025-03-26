@@ -87,6 +87,7 @@ export const POPULAR_SUGGESTIONS = "POPULARSSUGGESTIONS";
 export const ENGLISH_LOCALE = "en-US";
 export const MANAGER_APPROVAL = "Manager Approval";
 export const RETIRED = "Retired";
+export const EXPIRED = "Expired";
 
 export const PR = "PR";
 export const CP = "CP";

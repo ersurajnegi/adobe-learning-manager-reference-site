@@ -520,8 +520,7 @@ const PrimeModuleItem: React.FC<{
     if (
       resource.hasQuiz &&
       loResourceGrade?.dateStarted &&
-      !loResourceGrade?.completed &&
-      loResourceGrade?.progressPercent > 0
+      !loResourceGrade?.completed 
     ) {
       return true;
     }

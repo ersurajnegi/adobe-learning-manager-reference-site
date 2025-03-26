@@ -3,6 +3,7 @@
 
 
 export interface BaseWidgetAttributes {
+    title?: string;
     //common Attributes can come Here
     //widgetRef:string; //com.adobe.captivateprime.html
 }
@@ -19,7 +20,7 @@ export interface CategoryWidgetAttributes extends BaseWidgetAttributes {
     showDescription?: boolean;
     source?: CategorySource;
     fetchAll?: boolean; 
-    sourceIds?: string[]; // If fetchAll is true, ignore this
+    sourceIds?: string[] | undefined; // If fetchAll is true, ignore this
 }
 
 

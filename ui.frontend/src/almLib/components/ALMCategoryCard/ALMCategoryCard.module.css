@@ -1,0 +1,57 @@
+.cardContainer {
+  max-width: 308px; /* max-w-md */
+  max-height: 304px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.card {
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+  height: 129px;
+  background-color: #9370ff;
+}
+
+.content {
+  background-color: white;
+  padding: 16px 20px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+  padding-bottom: 4px;
+
+  /* top: 854px;
+    left: 284px; */
+}
+
+.description {
+  font-size: 14px;
+  font-weight: 400;
+  color: #374151;
+  line-height: 1.625;
+  text-wrap: balance;
+  min-height: 63px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.pageContainer {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background-color: #f9fafb;
+}

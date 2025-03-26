@@ -1,0 +1,1 @@
+export {default as ALMCategoryCard} from './ALMCategoryCardCard';

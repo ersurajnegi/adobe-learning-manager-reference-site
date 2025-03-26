@@ -1153,7 +1153,7 @@ const showModuleCompletionStatus = () => {
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isParentEnrollmentValid && (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>

@@ -11,15 +11,25 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Button, Divider, Flex, Heading, Link, View, Text } from "@adobe/react-spectrum";
+import {
+  Button,
+  Divider,
+  Flex,
+  Heading,
+  Link,
+  View,
+  Text,
+  ProgressBar,
+} from "@adobe/react-spectrum";
 import { INSTANCE_CARD_WIDTH } from "../../../utils/widgets/common";
 import styles from "./PrimeInstanceCardMobile.module.css";
-import { ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
+import { COMPLETED, ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
 import { useIntl } from "react-intl";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
 import { getFormattedPrice } from "../../../utils/price";
 import { useMemo } from "react";
+import { checkIsEnrolled } from "../../../utils/overview";
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -165,6 +175,37 @@ const PrimeInstanceCardMobile = (props: any) => {
                 )}
               </Text>
             </Flex>
+          )}
+          {showProgressBar && enrollment && checkIsEnrolled(enrollment) && (
+            <div className={styles.progressContainer}>
+              {enrollment.state === COMPLETED ? (
+                <>
+                  <p className={styles.completed}>
+                    {formatMessage({
+                      id: "alm.catalog.filter.completed",
+                      defaultMessage: "Completed",
+                    })}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <ProgressBar
+                    showValueLabel={false}
+                    value={enrollment.progressPercent}
+                    UNSAFE_className={styles.progressBar}
+                  />
+                  <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
+                    {formatMessage(
+                      {
+                        id: "alm.catalog.card.progress.percent",
+                        defaultMessage: `${enrollment?.progressPercent}% complete`,
+                      },
+                      { "0": enrollment?.progressPercent }
+                    )}
+                  </span>
+                </>
+              )}
+            </div>
           )}
         </Flex>
         <Flex direction="column" gap="size-100" marginTop="size-200">

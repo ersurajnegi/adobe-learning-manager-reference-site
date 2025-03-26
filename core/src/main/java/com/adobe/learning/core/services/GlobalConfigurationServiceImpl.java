@@ -17,7 +17,6 @@ import com.day.cq.commons.inherit.HierarchyNodeInheritanceValueMap;
 import com.day.cq.commons.inherit.InheritanceValueMap;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.JsonObject;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

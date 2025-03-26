@@ -6,7 +6,6 @@ import static org.junit.Assert.assertTrue;
 import com.adobe.granite.ui.components.ExpressionResolver;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -49,13 +48,15 @@ public class ConfigurationColumnPreviewTest {
     context.registerService(ExpressionResolver.class, expressionResolver);
     context.addModelsForClasses(ConfigurationColumnPreview.class);
 
-    Map<String, Object> columnPreviewProps = Collections.unmodifiableMap(
-    	            new HashMap<String, Object>() {{
-    	                put("sling:resourceType", "learning/configuration/columnpreview");
-    	                put("path", "CONFIGURATION_PATH");
-    	            }}
-    	        );
-    
+    Map<String, Object> columnPreviewProps =
+        Collections.unmodifiableMap(
+            new HashMap<String, Object>() {
+              {
+                put("sling:resourceType", "learning/configuration/columnpreview");
+                put("path", "CONFIGURATION_PATH");
+              }
+            });
+
     columnPreview = context.create().resource("/libs/something/columnpreview", columnPreviewProps);
   }
 

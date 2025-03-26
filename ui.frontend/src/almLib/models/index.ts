@@ -11,3 +11,4 @@ governing permissions and limitations under the License.
 */
 export * from "./custom";
 export * from "./PrimeModels";
+export * from "./CustomPages";

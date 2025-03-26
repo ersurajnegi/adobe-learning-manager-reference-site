@@ -63,3 +63,4 @@ export * from "./UserProfile";
 
 export * from "./Widgets";
 export * from "./ALMGoToTop";
+export * from "./CustomPages";

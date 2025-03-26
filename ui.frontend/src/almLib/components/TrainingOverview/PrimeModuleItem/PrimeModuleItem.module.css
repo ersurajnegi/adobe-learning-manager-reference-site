@@ -57,7 +57,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 .headerWrapper {
-  width: 100%;
+  width: 90%;
   line-height: 1.25rem;
 }
 .resourceType {
@@ -275,15 +275,6 @@ a.details {
   max-width: 52px;
 }
 
-@media screen and (max-width: 750px) {
-  .headerWrapper {
-    width: 85%;
-  }
-  .moduleIconContainer {
-    width: 15%;
-  }
-}
-
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
@@ -340,6 +331,10 @@ a.details {
 
   .attemptDescriptionContainer {
     display: block;
+  }
+
+  .headerWrapper {
+    padding-right: 1rem;
   }
 }
 

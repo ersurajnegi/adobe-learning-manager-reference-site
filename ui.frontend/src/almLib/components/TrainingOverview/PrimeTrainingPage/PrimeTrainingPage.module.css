@@ -126,7 +126,7 @@ img {
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
   margin: 0 auto;
-  margin-top: 15px;
+  margin-top: 30px;
   background-color: var(--prime-color-neutral-5);
   gap: 50px;
   position: relative;

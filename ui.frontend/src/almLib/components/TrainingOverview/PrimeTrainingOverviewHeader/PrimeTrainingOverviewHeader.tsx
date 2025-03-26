@@ -411,7 +411,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
           </button>
           {showShareMenu && (
-            <div>
+            <div className={styles.shareMenu}>
               <button className={styles.boxButton} onClick={copyURL} role="link">
                 <span aria-hidden="true" className={styles.urlIcon}>
                   <Link />

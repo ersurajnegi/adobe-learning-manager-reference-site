@@ -92,6 +92,9 @@ governing permissions and limitations under the License.
   color: var(--prime-color-primary);
   padding-left: 2px;
 }
+.shareMenu {
+  position: relative;
+}
 .enrollmentCountButton {
   border: 0.1rem solid var(--prime-color-nc4);
   background-color: var(--prime-color-white);

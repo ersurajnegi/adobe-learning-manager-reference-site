@@ -33,7 +33,7 @@ import {
   formatMap,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingList.module.css";
-import { canAddSnippet } from "../../../utils/lo-utils";
+import { canAddSnippet, getTrainingLink } from "../../../utils/lo-utils";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON } from "../../../utils/inline_svg";
@@ -470,7 +470,11 @@ const PrimeTrainingList: React.FC<{
             {priceHtml}
           </a>
           <div className={styles.loDetailsContainer}>
-            <a className={styles.title} href="javascript:void(0)" onClick={redirectActionHandler}>
+            <a
+              className={styles.title}
+              href={getTrainingLink(training.id, account.id)}
+              onClick={redirectActionHandler}
+            >
               {name}
             </a>
             <div className={styles.extraDetails}>

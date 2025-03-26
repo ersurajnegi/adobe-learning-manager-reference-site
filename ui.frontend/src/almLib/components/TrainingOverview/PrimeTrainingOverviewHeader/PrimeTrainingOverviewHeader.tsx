@@ -393,7 +393,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
   const ratingAndEnrollmentLabel = getAriaLabelForRatingsAndEnrollments;
-  const { isDesktop, isTablet } = useDeviceTypeContext();
+  const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const shareButtonDisplay = () => {
     return (
@@ -495,7 +495,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         style={
           bannerUrl
             ? {
-                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}")  no-repeat `,
+                background: `linear-gradient(to right, ${isMobile ? "rgba(0, 0, 0, 0.85)" : "rgba(0,0,0,1)"}, ${isMobile ? "rgba(0, 0, 0, 0.85)" : "rgba(0,0,0,0)"} ),url("${bannerUrl}")  no-repeat `,
               }
             : { backgroundColor: color }
         }

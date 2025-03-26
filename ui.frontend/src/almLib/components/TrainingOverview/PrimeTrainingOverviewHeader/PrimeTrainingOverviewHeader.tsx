@@ -411,7 +411,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
           </button>
           {showShareMenu && (
-            <div>
+            <div className={styles.shareMenu}>
               <button className={styles.boxButton} onClick={copyURL} role="link">
                 <span aria-hidden="true" className={styles.urlIcon}>
                   <Link />
@@ -487,6 +487,17 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const isCourseNotEnrollable =
     training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
 
+  const getEnrollmentCount = () => {
+    return (
+      <>
+        {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+        <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+          {enrollmentDisplay}
+        </div>
+      </>
+    );
+  };
+
   return (
     <>
       <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
@@ -504,9 +515,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       <div className={styles.headingContainer}>
           <div className={styles.left}>
             <div className={styles.titleBlock}>
-              <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
-                {displayAvgStarRating()}
-              </div>
+              {(avgRatingDisplay || enrollmentDisplay) && (
+                <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
+                  {displayAvgStarRating()}
+                  {getEnrollmentCount()}
+                </div>
+              )}
               <div className={styles.breadcrumbDesktop}>{showParentBreadCrumbs()}</div>
               <h1
                 className={styles.title}
@@ -557,10 +571,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                   {showRating && avgRating !== 0 && (
                     <div data-automationid="avgRating">{avgRatingDisplay}</div>
                   )}
-                  {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
-                  <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
-                    {enrollmentDisplay}
-                  </div>
+                {getEnrollmentCount()}
                 </div>
               </div>
             )}

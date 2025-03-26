@@ -81,7 +81,4 @@ input[type="radio"].starInputHidden {
     font-size: var(--prime-font-size-14);
     padding-bottom: 20px;
   }
-  .averageRatingCount {
-    color: var(--prime-color-white);
-  }
 }

@@ -484,6 +484,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const getBannerUrlGradient = () => {
+    if(isMobile) {
+      return `linear-gradient(to right, rgba(0,0,0,0.85), rgba(0,0,0,0.85)),url("${bannerUrl}") no-repeat`
+    } else {
+      return `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}") no-repeat`
+    }
+  };
+
   const isCourseNotEnrollable =
     training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
 
@@ -495,7 +503,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         style={
           bannerUrl
             ? {
-                background: `linear-gradient(to right, ${isMobile ? "rgba(0, 0, 0, 0.85)" : "rgba(0,0,0,1)"}, ${isMobile ? "rgba(0, 0, 0, 0.85)" : "rgba(0,0,0,0)"} ),url("${bannerUrl}")  no-repeat `,
+                background: getBannerUrlGradient(),
               }
             : { backgroundColor: color }
         }

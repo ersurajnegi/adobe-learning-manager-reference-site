@@ -219,6 +219,7 @@ const PrimeTrainingPage = (props: any) => {
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
   const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -481,7 +482,6 @@ const PrimeTrainingPage = (props: any) => {
     }
     return areAllCoursesSelected;
   };
-
 
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
@@ -790,7 +790,8 @@ const PrimeTrainingPage = (props: any) => {
     return training.subLOs ? training.subLOs[0].id : "";
   };
 
-  const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
+  const hasEnforcedPrerequisites =
+    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -956,7 +957,6 @@ const PrimeTrainingPage = (props: any) => {
             </div>
           </div>
         </div>
-
       </section>
     );
   };

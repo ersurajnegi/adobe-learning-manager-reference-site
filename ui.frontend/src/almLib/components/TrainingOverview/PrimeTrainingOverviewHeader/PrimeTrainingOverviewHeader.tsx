@@ -499,8 +499,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               }
             : { backgroundColor: color }
         }
-      >
-        <div className={styles.headingContainer}>
+      >        
+      </div>
+      <div className={styles.headingContainer}>
           <div className={styles.left}>
             <div className={styles.titleBlock}>
               <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
@@ -568,7 +569,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </div>
           </div>
         </div>
-      </div>
     </>
   );
 };

@@ -3,7 +3,7 @@ import { getErrorMessagehandler, QuestionRendererProps } from "./question-render
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { NpsQuestion, QuestionType } from "../../../models/FeedbackModel";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
 import { Text } from "@react-spectrum/text";
 import styles from "./index.module.css";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
@@ -20,6 +20,7 @@ export function ALMNPSQuestionComponent({
   onAnswerChange,
   locale,
   disabled,
+  order,
 }: NPSQuestionProps) {
   const { max: max, min: min } = question;
   const handleAnswerChange = (value: string) => {
@@ -38,6 +39,15 @@ export function ALMNPSQuestionComponent({
       >
         {questionText}
       </label>
+      <span id={`${question.id}-question-text`} className={styles.aria_hidden}>
+        {GetTranslationsReplaced("alm.feedback.text.question", { n: order })}. {questionText}
+      </span>
+      <span id={`${question.id}-info`} className={styles.aria_hidden}>
+        {GetTranslationsReplaced("alm.feedback.text.nps.description", {
+          min: min,
+          max: max,
+        })}
+      </span>
       <Flex direction={"column"}>
         <Flex width={"100%"}>
           <RadioGroup
@@ -45,8 +55,7 @@ export function ALMNPSQuestionComponent({
             width={"100%"}
             isDisabled={disabled}
             isRequired={question.required}
-            aria-labelledby={question.id}
-            aria-label={questionText}
+            aria-labelledby={`${question.id}-question-text ${question.id}-info`}
             orientation={"horizontal"}
             onChange={handleAnswerChange}
           >

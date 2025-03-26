@@ -3,9 +3,10 @@ import { getErrorMessagehandler, QuestionRendererProps } from "./question-render
 import { Flex } from "@react-spectrum/layout";
 import { Radio, RadioGroup } from "@react-spectrum/radio";
 import { LikertQuestion, QuestionType } from "../../../models/FeedbackModel";
-import { GetTranslation } from "../../../utils/translationService";
+import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
 import styles from "./index.module.css";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import { Text } from "@react-spectrum/text";
 interface LikertQuestionProps extends QuestionRendererProps {
   question: LikertQuestion;
   questionText: string;
@@ -17,6 +18,7 @@ export function ALMLikertQuestionComponent({
   onAnswerChange,
   locale,
   disabled,
+  order,
 }: LikertQuestionProps) {
   const handleAnswerChange = (value: string) => {
     onAnswerChange(question.id, value);
@@ -37,7 +39,7 @@ export function ALMLikertQuestionComponent({
           isRequired={question.required}
           orientation={isMobile ? "vertical" : "horizontal"}
           labelPosition={isMobile ? "side" : "top"}
-          aria-labelledby={question.id}
+          aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >
           <Radio
@@ -71,6 +73,9 @@ export function ALMLikertQuestionComponent({
       >
         {questionText}
       </label>
+      <span id={`${question.id}-question-text`} className={styles.aria_hidden}>
+        {GetTranslationsReplaced("alm.feedback.text.question", { n: order })}. {questionText}
+      </span>
       {likertScale}
     </>
   );

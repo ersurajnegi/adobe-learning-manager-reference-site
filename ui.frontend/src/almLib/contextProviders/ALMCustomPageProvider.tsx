@@ -1,9 +1,8 @@
 import React, { useContext } from "react";
-import { CustomPage, Column, WidgetMap } from "../models";
-
+import { CustomPageConfig, Column, WidgetMap } from "../models";
 
 type CustomPageContextProps = {
-  config: CustomPage;
+  config: CustomPageConfig;
   renderWidget: RenderWidget;
 };
 
@@ -15,7 +14,7 @@ const CustomPageProvider: React.FC<{ value: CustomPageContextProps }> = ({ value
   <CustomPageContext.Provider value={value}>{children}</CustomPageContext.Provider>
 );
 export const useCustomPageContextProvider = () => {
-  const context =  useContext(CustomPageContext);
+  const context = useContext(CustomPageContext);
   if (context === undefined) {
     throw new Error("useCustomPageContextProvider must be used within a CustomPageContextProvider");
   }

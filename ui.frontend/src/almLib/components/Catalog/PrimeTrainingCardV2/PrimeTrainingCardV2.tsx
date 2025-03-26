@@ -73,7 +73,7 @@ import {
   showToast,
 } from "./PrimeTrainingCardV2.helper";
 import { getALMObject, getWidgetConfig } from "../../../utils/global";
-import { fetchJobAidResource } from "../../../utils/lo-utils";
+import { fetchJobAidResource, getTrainingLink } from "../../../utils/lo-utils";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { getFormattedPrice } from "../../../utils/price";
@@ -948,7 +948,7 @@ const PrimeTrainingCardV2: React.FC<{
             <a
               tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
               id="title"
-              href="javascript:void(0)"
+              href={getTrainingLink(training.id, account.id)}
               className={styles.title}
               data-automationid={`${name}-title`}
               onClick={cardClickHandler}

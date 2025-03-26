@@ -520,8 +520,7 @@ const PrimeModuleItem: React.FC<{
     if (
       resource.hasQuiz &&
       loResourceGrade?.dateStarted &&
-      !loResourceGrade?.completed &&
-      resource.contentType == QUIZ
+      !loResourceGrade?.completed 
     ) {
       return true;
     }
@@ -1137,7 +1136,7 @@ const showModuleCompletionStatus = () => {
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div>
+          <div className={isMobileScreen ? styles.moduleIconContainer : ""}>
             <div
               className={styles.icon}
               aria-hidden="true"
@@ -1153,7 +1152,7 @@ const showModuleCompletionStatus = () => {
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isParentEnrollmentValid && (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1229,7 +1228,7 @@ const showModuleCompletionStatus = () => {
                       </button>
                     </div>
                   )}
-                  {resource.hasQuiz && resource.contentType == QUIZ && showModuleCompletionStatus()}
+                  {resource.hasQuiz && showModuleCompletionStatus()}
 
                   {isParentEnrollmentValid && (
                     <>

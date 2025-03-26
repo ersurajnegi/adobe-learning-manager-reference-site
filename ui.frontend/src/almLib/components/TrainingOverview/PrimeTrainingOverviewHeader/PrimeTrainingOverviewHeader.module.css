@@ -92,6 +92,9 @@ governing permissions and limitations under the License.
   color: var(--prime-color-primary);
   padding-left: 2px;
 }
+.shareMenu {
+  position: relative;
+}
 .enrollmentCountButton {
   border: 0.1rem solid var(--prime-color-nc4);
   background-color: var(--prime-color-white);
@@ -300,6 +303,7 @@ governing permissions and limitations under the License.
   .header {
     padding: 0 20px;
     background-image: linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85));
+    height: 100%;
   }
 
   .progressBar {
@@ -311,6 +315,7 @@ governing permissions and limitations under the License.
   .headingContainer {
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
+    height: 100%;
   }
   .percent {
     bottom: 10px;
@@ -379,7 +384,7 @@ governing permissions and limitations under the License.
 
   .left {
     width: 100%;
-    padding: 0.75rem 20px 1rem;
+    padding: 0.75rem 20px 0 1rem;
   }
 
   .titleBlock {
@@ -423,10 +428,13 @@ governing permissions and limitations under the License.
   .right {
     display: none;
   }
-  .averageRatingCount {
-    color: var(--prime-color-white);
-  }
-  .ratingContainer {
-    color: var(--prime-color-white);
+  .avgRatingOverviewMobile {
+    align-items: center;
+    background: var(--prime-color-white);
+    border-radius: 15px;
+    height: 30px;
+    padding: 4px 11px 6px 16px;
+    margin: 16px 0 8px 0;
+    display: flex;
   }
 }

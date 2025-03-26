@@ -434,6 +434,7 @@ governing permissions and limitations under the License.
   width: 16px;
   height: 16px;
   margin-top: 5px;
+  color: var(--prime-color-primary);
 }
 
 .previewIcon svg {

@@ -1039,6 +1039,7 @@
   "alm.feedback.text.likert.required": "Please select one of the options",
   "alm.feedback.text.required": "This field is required",
   "alm.feedback.text.placeholder": "Your answer",
+  "alm.text.more": "more",
   "alm.feedback.text.question.type.nps": "Net Promoter Score",
   "alm.feedback.text.question.type.likert": "Likert Scale",
   "alm.feedback.text.question.type.text": "Free text question",

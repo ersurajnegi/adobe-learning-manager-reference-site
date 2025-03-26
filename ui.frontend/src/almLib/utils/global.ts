@@ -31,6 +31,7 @@ import {
   CPENEW,
   DEFAULT_THEME,
   PEBBLES_THEME,
+  SEPARATOR,
   TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
@@ -676,4 +677,8 @@ export const isStringAnArray = (str: string) => {
 
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
+};
+
+export const getFormattedDataFromIndex = (arr: [], index: number) => {
+  return arr.slice(index).join(SEPARATOR);
 };

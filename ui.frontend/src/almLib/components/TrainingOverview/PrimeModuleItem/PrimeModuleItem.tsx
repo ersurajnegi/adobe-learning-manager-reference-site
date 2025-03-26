@@ -1137,7 +1137,7 @@ const showModuleCompletionStatus = () => {
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div>
+          <div className={isMobileScreen ? styles.moduleIconContainer : ""}>
             <div
               className={styles.icon}
               aria-hidden="true"

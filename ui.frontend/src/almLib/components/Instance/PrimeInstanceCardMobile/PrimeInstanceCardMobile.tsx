@@ -14,12 +14,13 @@ governing permissions and limitations under the License.
 import { Button, Divider, Flex, Heading, Link, View, Text } from "@adobe/react-spectrum";
 import { INSTANCE_CARD_WIDTH } from "../../../utils/widgets/common";
 import styles from "./PrimeInstanceCardMobile.module.css";
-import { ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
+import { ENGLISH_LOCALE, SEPARATOR, WAITING } from "../../../utils/constants";
 import { useIntl } from "react-intl";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
 import { getFormattedPrice } from "../../../utils/price";
 import { useMemo } from "react";
+import { getFormattedDataFromIndex } from "../../../utils/global";
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -58,8 +59,6 @@ const PrimeInstanceCardMobile = (props: any) => {
   const user = useUserContext() || {};
 
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
-
-  const SEPARATOR = ", ";
 
   const selectHandler = () => {
     selectInstanceHandler(id);
@@ -158,8 +157,15 @@ const PrimeInstanceCardMobile = (props: any) => {
                 {instructorsName.length > 1 && (
                   <>
                     <span>{SEPARATOR}</span>
-                    <span className={styles.tooltip} data-title={instructorsName.join(SEPARATOR)}>
-                      +{instructorsName.length - 1}
+                    <span
+                      className={styles.tooltip}
+                      data-title={getFormattedDataFromIndex(instructorsName, 1)}
+                    >
+                      +{instructorsName.length - 1}{" "}
+                      {formatMessage({
+                        id: "alm.text.more",
+                        defaultMessage: "more",
+                      })}
                     </span>
                   </>
                 )}
@@ -228,8 +234,15 @@ const PrimeInstanceCardMobile = (props: any) => {
                     {location.length > 1 && (
                       <>
                         <span>{SEPARATOR}</span>
-                        <span data-title={location.join(SEPARATOR)} className={styles.tooltip}>
-                          +{location.length - 1} more
+                        <span
+                          data-title={getFormattedDataFromIndex(location, 1)}
+                          className={styles.tooltip}
+                        >
+                          +{location.length - 1}{" "}
+                          {formatMessage({
+                            id: "alm.text.more",
+                            defaultMessage: "more",
+                          })}
                         </span>
                       </>
                     )}

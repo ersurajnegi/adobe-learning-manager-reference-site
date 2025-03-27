@@ -1,14 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
-import { CalendarWidget } from "../../CalendarWidget";
-import { Column, CustomPage, Row, WidgetMap } from "../../../models";
-import { withSuspense } from "../../Portal/portal";
+import { useState } from "react";
+import { Column, CustomPageConfig, Row, WidgetMap } from "../../../models";
 import ALMLayout from "../ALMLayout/ALMLayout";
-import { CustomPageProvider, RenderWidget } from "../../../contextProviders/ALMCustomPageProvider";
+import { CustomPageProvider } from "../../../contextProviders/ALMCustomPageProvider";
 import ALMCustomWidgetRenderer from "../ALMCustomWidgetRenderer";
 
-
 interface ALMCustomPageProps {
-  config: CustomPage;
+  config: CustomPageConfig;
 }
 
 const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ config }) => {

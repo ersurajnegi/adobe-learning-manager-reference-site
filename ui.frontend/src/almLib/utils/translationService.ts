@@ -10,8 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeAccountTerminology } from "../models/PrimeModels";
+import { CustomPageConfig, Translations } from "../models";
+import { PrimeAccountTerminology, PrimePage } from "../models/PrimeModels";
 import { ENGLISH_LOCALE } from "./constants";
+import { getALMConfig } from "./global";
 interface AccountTerminology {
   name_lxpv: string;
   pluralName_lxpv: string;
@@ -399,3 +401,42 @@ export const formatMap: any = {
   "Self Paced": "alm.catalog.card.self.paced",
   Checklist: "alm.catalog.card.checklistActivity",
 };
+
+export function setupCustomPageTranslations(
+  pageData: PrimePage,
+  pageConfig: CustomPageConfig
+): void {
+  const widgetIds = Object.keys(pageConfig.widgets || {});
+  //Order of locales: pagedefaultLocale, browserLocale, almConfig.locale(interface locale)
+  const locales = new Set<string>([
+    pageData.defaultLocale!,
+    getBrowserLocale(),
+    getALMConfig().locale || ENGLISH_LOCALE,
+  ]);
+  const pageTranslations = flattenTranslations(
+    pageConfig.translations || {},
+    widgetIds,
+    Array.from(locales)
+  );
+  _translations = { ..._translations, ...pageTranslations };
+}
+
+function flattenTranslations(
+  translations: Translations,
+  widgetIds: string[], 
+  languages: string[]
+) {
+  const result = {} as Record<string, string>;
+  widgetIds.forEach(widgetId => {
+    for (const lang of languages) {
+      const widgetTranslations = translations[lang]?.[widgetId];
+      if (widgetTranslations) {
+        for (const [key, value] of Object.entries(widgetTranslations)) {
+          result[`${widgetId}.${key}`] = value;
+        }
+      }
+    }
+  });
+
+  return result;
+}

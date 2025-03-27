@@ -1,8 +1,9 @@
-
 import React, { useMemo } from "react";
-import { Column, WidgetMap } from "../../models";
+import { Column, CustomWidget, WidgetMap } from "../../models";
 import { withSuspense } from "../Portal/portal";
 import { CalendarWidget } from "../CalendarWidget";
+import { ALMCustomContentBox } from "../Widgets/ALMCustomContentBox";
+import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPageProvider";
 import ALMStripRenderer from "./ALMStripRenderer";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
@@ -14,9 +15,11 @@ interface ALMCustomWidgetRendererProps {
 }
 
 const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ column, widgets }) => {
+  const { config } = useCustomPageContextProvider();
   const WidgetComponents = useMemo(() => {
     return {
       "com.adobe.captivateprime.calendar": CalendarWidget,
+      "com.adobe.captivateprime.custom.content.box": ALMCustomContentBox,
       "com.adobe.captivateprime.category" : ALMStripRenderer({
         WrappedComponent: ALMPrimeStripV2,
       }),
@@ -45,7 +48,9 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   }
 
   try {
-    return withSuspense(component)({ widget: componentProps as any, user, account: user.account });
+    // Extract assets if available
+    const assets = config.assets?.[componentProps.id] || {};
+    return withSuspense(component)({ widget: componentProps as CustomWidget, assets, user, account: user.account });
   } catch (error) {
     console.error(`Error rendering component ${componentToLoad}:`, error);
     return null;

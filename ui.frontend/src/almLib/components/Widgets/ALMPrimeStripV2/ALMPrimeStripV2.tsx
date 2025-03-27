@@ -31,7 +31,7 @@ import {
   SEARCH_ICON_SVG,
   CLOSE_SVG,
 } from "../../../utils/inline_svg";
-import { BaseWidgetAttributes, CategoryWidgetAttributes, PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
+import { BaseWidgetAttributes, CategorySource, CategoryWidgetAttributes, PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
 import {
   GetSkillsPageLink,
   PrimeDispatchEvent,
@@ -453,7 +453,6 @@ const ALMPrimeStripV2: React.FC<{
       const numItems = Math.round(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
-      //console.log("getFirstVisibleItemAfterSwipe offsetLeftToUse: ", offsetLeftToUse, "numItems: ", numItems, " firstVisibleReturned:", retval);
       return retval;
     },
     [itemsPerPage, numRows, cardWidth]
@@ -547,7 +546,7 @@ const ALMPrimeStripV2: React.FC<{
             disableLeftNavIcon,
           };
         });
-      }, 500);
+      }, 100);
     },
     [
       itemsPerPage,
@@ -870,11 +869,9 @@ const ALMPrimeStripV2: React.FC<{
       const hideDescription = !(attributes?.showDescription)
       return (
         <ALMCategoryCard 
-        widget={widget}
         item={item}
-        account={account}
-        user={user}
         index={index}
+        source={attributes?.source as CategorySource}
         hideDescription={hideDescription} 
         hideImage={hideImage} 
         />

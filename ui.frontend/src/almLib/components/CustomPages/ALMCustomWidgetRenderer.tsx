@@ -4,6 +4,8 @@ import { withSuspense } from "../Portal/portal";
 import { CalendarWidget } from "../CalendarWidget";
 import { ALMCustomContentBox } from "../Widgets/ALMCustomContentBox";
 import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPageProvider";
+import { WidgetType } from "../../utils/widgets/common";
+import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
@@ -14,9 +16,8 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   const { config,disableLinks } = useCustomPageContextProvider();
   const WidgetComponents = useMemo(() => {
     return {
-      "com.adobe.captivateprime.calendar": CalendarWidget,
-      "com.adobe.captivateprime.custom.content.box": ALMCustomContentBox,
-      // Add other widget components here
+      [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
+      [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
     };
   }, []);
 

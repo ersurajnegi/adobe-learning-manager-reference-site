@@ -34,7 +34,7 @@ const PrimeDiscussionItem: React.FC<{
   const { formatMessage } = useIntl();
 
   const user = useUserContext() || {};
-  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const interfaceLocale = user?.uiLocale || ENGLISH_LOCALE;
   const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 
   const [isDeleting, setisDeleting] = useState(false);
@@ -93,7 +93,7 @@ const PrimeDiscussionItem: React.FC<{
         </div>
         <div className={styles.discussionsCommentTime}>
           <span data-automationid={"discussions-comment-time-" + discussion.dateCreated}>
-            {modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}
+            {modifyTimeFor24hourCycle(discussion.dateCreated, interfaceLocale)}
           </span>
         </div>
       </div>

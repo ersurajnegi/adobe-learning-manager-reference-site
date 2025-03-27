@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useCallback } from "react";
 import styles from "./ALMLayout.module.css";
 
-import { Column, CustomPage, Row } from "../../../models";
+import { Column, Row } from "../../../models";
 import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
 
 const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => {
@@ -58,10 +58,10 @@ const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
 
   return (
     <section className={styles.almLayoutContainer}>
-    {layout.map((row: Row) => (
-      <RowRenderer key={row.id} row={row} />
-    ))}
-  </section>
+      {layout.map((row: Row) => (
+        <RowRenderer key={row.id} row={row} />
+      ))}
+    </section>
   );
 });
 

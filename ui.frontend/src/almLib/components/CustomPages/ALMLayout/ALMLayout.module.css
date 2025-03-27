@@ -2,7 +2,6 @@
   max-width: 100%;
   width: 100%;
   margin: var(--prime-layout-gutter-space, 10px) auto;
-  padding: 0 10px;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   row-gap: calc(var(--prime-layout-gutter-space, 10px) * 2);
@@ -10,7 +9,7 @@
 
 .almLayoutRow {
   max-width: var(--prime-layout-container-width);
-  width: 100%;
+  width: 90%;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -20,18 +19,19 @@
 .almLayoutRowFullWidth {
   max-width: 100%;
   width: 100%;
-  padding: 0!important;
+  padding: 0 !important;
 }
 .almLayoutRowFullWidth .almLayoutRow {
   max-width: 100%;
   width: 100%;
+  padding: 0;
 }
 
-
-.almLayoutColumn .almLayoutRow{
+.almLayoutColumn .almLayoutRow {
   gap: 0;
+  max-width: 100%;
+  width: 100%;
 }
-
 /* Column Sizes */
 .almLayoutColumn2 {
   grid-column: span 2;

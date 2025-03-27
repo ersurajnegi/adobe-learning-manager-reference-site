@@ -1370,3 +1370,28 @@ export interface loEnrollmentMeta {
   enrollable: boolean;
   enrolled: boolean;
 }
+
+export interface PrimeMenu {
+  id: string;
+  _transient: any;
+  description: string;
+  iconName: string;
+  isDefault: string;
+  pageType: string;
+  name: string;
+  order: string[];
+  Pages: PrimePage[];
+  localizedMetadata: PrimeLocalizationMetadata[];
+}
+
+export interface PrimePage {
+  id?: string;
+  _transient?: any;
+  config?: string;
+  contentUrl?: string;
+  isDefault?: string;
+  isHidden?: string;
+  pathName?: string;
+  widgetCount?: number;
+  defaultLocale?: string;
+}

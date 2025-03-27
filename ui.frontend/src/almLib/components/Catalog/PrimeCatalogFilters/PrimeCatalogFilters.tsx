@@ -68,6 +68,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const filterStateFromStore = store.getState().catalog.filterState || {};
   const showFilterLists = filterStateFromStore.showFilterLists;
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
 
   const [trainingPrice, setTrainingPrice] = useState<TrainingPrice>({
     start: INITIAL_START,
@@ -191,8 +192,12 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     FILTER.PRICE_RANGE,
   ];
 
+  const showPriceRangeFilter = (filter: any) => {
+    return catalogAttributes[FILTER.PRICE_RANGE] === "true" && filter && filter.maxPrice;
+  };
+
   const renderPriceRangeFilter = (filter: any) => {
-    return catalogAttributes[FILTER.PRICE_RANGE] === "true" && filter && filter.maxPrice ? (
+    return showPriceRangeFilter(filter) ? (
       <div key={FILTER.PRICE_RANGE} className={styles.container}>
         <h3
           className={`${styles.typeLabel} ${styles.price}`}
@@ -254,19 +259,23 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       return null;
     }
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type}>
-        <h3 className={styles.typeLabel} data-automationid="filtersText" id={filterContainerId}>
-          {GetTranslation(filter?.label, true)}
-        </h3>
-        <PrimeCatalogFilterListItem
-          filter={filter}
-          searchFilters={searchFilters}
-          updateFilters={updateFilters}
-          clearFilterSearch={clearFilterSearch}
-          showNoResultsFound={isFilterListEmpty}
-          showFilterLists={showFilterLists}
-        />
-      </div>
+      isMobileOrTablet ? (
+        filter.type
+      ) : (
+        <div key={filter.type}>
+          <h3 className={styles.typeLabel} data-automationid="filtersText" id={filterContainerId}>
+            {GetTranslation(filter?.label, true)}
+          </h3>
+          <PrimeCatalogFilterListItem
+            filter={filter}
+            searchFilters={searchFilters}
+            updateFilters={updateFilters}
+            clearFilterSearch={clearFilterSearch}
+            showNoResultsFound={isFilterListEmpty}
+            showFilterLists={showFilterLists}
+          />
+        </div>
+      )
     ) : null;
   };
 
@@ -310,7 +319,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       }
       if (filterType === FILTER.PRICE_RANGE) {
         if (canShowPriceFilter(account)) {
-          return renderPriceRangeFilter(filter);
+          return isMobileOrTablet
+            ? (showPriceRangeFilter(filter) ? filter.type : null)
+            : renderPriceRangeFilter(filter);
         }
         return null;
       }
@@ -318,13 +329,19 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     });
   };
 
+  const getEnabledFilters = () => {
+    return renderAllFilters().filter((type: string) => {
+      return type !== null;
+    });
+  }
+  
   return (
     <div className={styles.primeFilterContainer}>
       {deviceContext.isMobile || deviceContext.isTablet ? (
         isOpen("alm-filters-dialog") ? (
           <PrimeCatalogFiltersMobile
             filterState={filterState}
-            filterOrder={filterOrder}
+            filterOrder={getEnabledFilters()}
             selectedFilter={selectedFilter}
             updateShowFilterLists={updateShowFilterLists}
             renderPriceRangeFilter={renderPriceRangeFilter}

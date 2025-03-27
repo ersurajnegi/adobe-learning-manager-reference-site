@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { CustomPageConfig, PrimePage } from "../../../models";
-
+import { CustomPageConfig, ElementAlignmentValues, PrimePage } from "../../../models";
+import styles from './ALMCustomPageWrapper.module.css';
 import ALMCustomPage from "../ALMCustomPage/ALMCustomPage";
 import { ALMLoader } from "../../Common/ALMLoader";
 import { setupCustomPageTranslations } from "../../../utils/translationService";
@@ -9,7 +9,7 @@ interface ALMCustomPageWrapperProps {
   pageData?: PrimePage;
 }
 //this is the main component that will get the layout configuration and render the layout
-const ALMCustomPageWrapper: React.FC<ALMCustomPageWrapperProps> = ({ pageData }) => {
+const ALMCustomPageWrapper: React.FC<ALMCustomPageWrapperProps> = ({ pageData}) => {
   const [pageConfig, setPageConfig] = useState<CustomPageConfig | null>(null);
   useEffect(() => {
     setTimeout(() => {
@@ -26,7 +26,7 @@ const ALMCustomPageWrapper: React.FC<ALMCustomPageWrapperProps> = ({ pageData })
 
   if (!pageConfig) {
     return (
-      <div className="almLoaderContainer">
+      <div className={styles.almLoaderContainer}>
         <ALMLoader />
       </div>
     );

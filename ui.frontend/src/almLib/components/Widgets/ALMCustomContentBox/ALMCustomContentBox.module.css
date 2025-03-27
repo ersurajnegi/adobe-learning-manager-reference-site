@@ -85,3 +85,7 @@ governing permissions and limitations under the License.
   text-decoration: none;
   font-weight: var(--prime-font-weight-700);
 }
+
+.disabled{
+  pointer-events: none;
+}

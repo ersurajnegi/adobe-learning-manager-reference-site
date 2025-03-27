@@ -6,9 +6,10 @@ import ALMCustomWidgetRenderer from "../ALMCustomWidgetRenderer";
 
 interface ALMCustomPageProps {
   config: CustomPageConfig;
+  disableLinks?: boolean;
 }
 
-const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ config }) => {
+const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ config, disableLinks = false }) => {
   const [layout, setLayout] = useState<Row[]>(config.desktop || []);
   //Negi TODO: need to switch between layouts based on screen size
   const renderWidget = (column: Column, widgets: WidgetMap) => {
@@ -16,7 +17,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ config }) => {
   };
 
   return (
-    <CustomPageProvider value={{ config, renderWidget }}>
+    <CustomPageProvider value={{ config, renderWidget, disableLinks }}>
       <ALMLayout layout={layout} />;
     </CustomPageProvider>
   );

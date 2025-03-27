@@ -11,7 +11,7 @@ interface ALMCustomWidgetRendererProps {
 }
 
 const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ column, widgets }) => {
-  const { config } = useCustomPageContextProvider();
+  const { config,disableLinks } = useCustomPageContextProvider();
   const WidgetComponents = useMemo(() => {
     return {
       "com.adobe.captivateprime.calendar": CalendarWidget,
@@ -42,7 +42,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   try {
     // Extract assets if available
     const assets = config.assets?.[componentProps.id] || {};
-    return withSuspense(component)({ widget: componentProps as CustomWidget, assets });
+    return withSuspense(component)({ widget: componentProps as CustomWidget, assets, disableLinks });
   } catch (error) {
     console.error(`Error rendering component ${componentToLoad}:`, error);
     return null;

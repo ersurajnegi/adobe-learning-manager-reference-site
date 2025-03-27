@@ -12,8 +12,9 @@ interface ALMCustomContentBoxProps {
   assets?: {
     [key: string]: AssetValue;
   };
+  disableLinks?: boolean;
 }
-const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, assets = {} }) => {
+const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, assets = {}, disableLinks = false }) => {
   const { attributes } = widget;
   const {
     pageUrl,
@@ -41,7 +42,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, asset
         {title && <h1 className={styles.title}>{title}</h1>}
         {description && <p className={styles.description}>{description}</p>}
         {actionText && (
-          <a href={pageUrl} target="_blank" className={`almButton primary ${styles.buttonLink}`}>
+          <a href={pageUrl} target="_blank" className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ""}`}>
             {actionText}
           </a>
         )}

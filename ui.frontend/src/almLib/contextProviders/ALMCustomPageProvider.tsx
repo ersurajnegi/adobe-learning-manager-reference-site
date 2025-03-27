@@ -4,6 +4,7 @@ import { CustomPageConfig, Column, WidgetMap } from "../models";
 type CustomPageContextProps = {
   config: CustomPageConfig;
   renderWidget: RenderWidget;
+  disableLinks:boolean;
 };
 
 type RenderWidget = (col: Column, config: WidgetMap) => React.ReactNode;

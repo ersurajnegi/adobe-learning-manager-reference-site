@@ -229,6 +229,7 @@ governing permissions and limitations under the License.
 }
 .breadcrumbParent {
   display: flex;
+  flex-wrap: wrap;
   margin-top: 5px;
 }
 .breadcrumbLink {

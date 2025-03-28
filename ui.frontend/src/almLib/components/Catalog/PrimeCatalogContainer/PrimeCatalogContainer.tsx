@@ -56,6 +56,8 @@ import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getInitialView, splitStringIntoArray } from "../../../utils/catalog";
 import { getFilterLabel } from "../../../utils/filters";
+import { useJobAids } from "../../../hooks/useJobAids";
+import { PrimeEvent } from "../../../utils/widgets/common";
 
 const PrimeCatalogContainer = (props: any) => {
   const user = useUserContext() || {};
@@ -90,6 +92,10 @@ const PrimeCatalogContainer = (props: any) => {
   const dispatch = useDispatch();
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
+  const params = getQueryParamsFromUrl();
+
+  const { launchJobAid } = useJobAids({} as PrimeLearningObject);
+
   const deviceContext = useDeviceTypeContext();
   const { openDialog, closeDialog, isOpen } = useDialog();
 
@@ -129,7 +135,15 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
+    if (params && params[JOB_AID_ID]) {
+      document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
+    }
   }, []);
+
+  const handleJobAidParam = () => {
+    launchJobAid(`${JOBAID}:${params[JOB_AID_ID]}`);
+    document.removeEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
+  };
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);

@@ -68,3 +68,13 @@
   align-items: center;
   justify-content: flex-start;
 }
+@media screen and (max-width: 450px) {
+  .loImage {
+    min-width: 72px;
+  }
+  .detailsContainer,
+  .loDetails,
+  .skillsText {
+    width: 100%;
+  }
+}

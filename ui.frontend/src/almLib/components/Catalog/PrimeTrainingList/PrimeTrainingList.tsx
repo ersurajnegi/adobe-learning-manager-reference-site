@@ -448,7 +448,8 @@ const PrimeTrainingList: React.FC<{
     return null;
   };
 
-  const redirectActionHandler = () => {
+  const redirectActionHandler = (event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>) => {
+    event.preventDefault();
     type === JOBAID ? exploreClickHandler() : handleNavigation();
   };
 

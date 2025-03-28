@@ -360,6 +360,8 @@ export const enum WidgetType {
   RECOMMENDATIONS = "com.adobe.captivateprime.lostrip.test",
   RECOMMENDATIONS_STRIP = "com.adobe.captivateprime.lostrip.reco",
   DISCOVERY_RECO = "com.adobe.captivateprime.lostrip.discovery",
+  HTML_WIDGET = "com.adobe.captivateprime.html",
+  CUSTOM_CONTENT_BOX = "com.adobe.captivateprime.custom.content.box"
 }
 
 export const enum WidgetTypeNew {

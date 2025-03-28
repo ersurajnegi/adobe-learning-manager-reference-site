@@ -63,7 +63,7 @@ governing permissions and limitations under the License.
   line-height: 130%;
   letter-spacing: 0%;
   padding: 0;
-  margin: 0 0 8px 0;
+  margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -75,7 +75,7 @@ governing permissions and limitations under the License.
   line-height: 130%;
   letter-spacing: 0%;
   padding: 0;
-  margin: 0 0 16px 0;
+  margin: 8px 0 0 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -84,6 +84,7 @@ governing permissions and limitations under the License.
 .contents .buttonLink {
   text-decoration: none;
   font-weight: var(--prime-font-weight-700);
+  margin: 16px 0 0 0;
 }
 
 .disabled{

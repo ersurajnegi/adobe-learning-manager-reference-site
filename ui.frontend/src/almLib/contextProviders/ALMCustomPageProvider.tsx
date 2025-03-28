@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { CustomPageConfig, Column, WidgetMap } from "../models";
 
 type CustomPageContextProps = {
-  config: CustomPageConfig;
+  pageConfig: CustomPageConfig;
   renderWidget: RenderWidget;
   disableLinks:boolean;
 };

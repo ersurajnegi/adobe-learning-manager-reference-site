@@ -446,40 +446,44 @@ const PrimeCourseOverview: React.FC<{
           <Item key="Notes">
             {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
-                <div className={styles.notesActions}>
-                  <p onClick={handleNotesDownload}>
-                    <span aria-hidden="true" className={styles.downloadIcon}>
-                      {DOWNLOAD_ICON_ROUNDED()}
-                    </span>
-                    <span>{GetTranslation("alm.text.download", true)}</span>
-                  </p>
-                  <p onClick={handleNotesMailing}>
-                    <span aria-hidden="true" className={styles.mailIcon}>
-                      <EmailOutline />
-                    </span>
-                    <span>{GetTranslation("alm.text.email", true)}</span>
-                  </p>
-                </div>
-                {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName) => (
+              {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName, index: number) => (
                   <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div
-                      className={styles.moduleContainer}
-                      data-automationid={`${item.moduleName}`}
-                    >
-                      <p className={styles.moduleName}>
-                        {item.moduleName ? (
-                          <>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: GetTranslation("alm.text.moduleName", true),
-                              }}
-                            />
-                          </>
-                        ) : (
-                          GetTranslation("alm.text.notesWithoutModule", true)
-                        )}
-                        {item.moduleName}
-                      </p>
+                    <div className={styles.notesActionContainer}>
+                      <div
+                        className={styles.moduleContainer}
+                        data-automationid={`${item.moduleName}`}
+                      >
+                        <p className={styles.moduleName}>
+                          {item.moduleName ? (
+                            <>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: GetTranslation("alm.text.moduleName", true),
+                                }}
+                              />
+                            </>
+                          ) : (
+                            GetTranslation("alm.text.notesWithoutModule", true)
+                          )}
+                          {item.moduleName}
+                        </p>
+                      </div>
+                      {index === 0 && (
+                        <div className={styles.notesActions}>
+                          <p onClick={handleNotesDownload}>
+                            <span aria-hidden="true" className={styles.downloadIcon}>
+                              {DOWNLOAD_ICON_ROUNDED()}
+                            </span>
+                            <span>{GetTranslation("alm.text.download", true)}</span>
+                          </p>
+                          <p onClick={handleNotesMailing}>
+                            <span aria-hidden="true" className={styles.mailIcon}>
+                              <EmailOutline />
+                            </span>
+                            <span>{GetTranslation("alm.text.email", true)}</span>
+                          </p>
+                        </div>
+                      )}
                     </div>
                     <PrimeNoteList
                       training={training}

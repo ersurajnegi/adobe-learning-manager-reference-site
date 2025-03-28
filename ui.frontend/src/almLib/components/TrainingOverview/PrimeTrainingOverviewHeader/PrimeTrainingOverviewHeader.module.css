@@ -308,8 +308,6 @@ governing permissions and limitations under the License.
 
   .progressBar {
     width: 100%;
-    background-color: var(--prime-color-white);
-    opacity: 0.2;
     border-radius: 2px;
   }
   .headingContainer {

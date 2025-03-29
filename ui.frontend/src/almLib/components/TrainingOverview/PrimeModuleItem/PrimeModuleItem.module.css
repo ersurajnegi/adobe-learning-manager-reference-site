@@ -62,6 +62,7 @@ governing permissions and limitations under the License.
 }
 .resourceType {
   display: flex;
+  flex-wrap: wrap;
   align-items: inherit;
 }
 .headerIcon {
@@ -160,6 +161,7 @@ a.details {
 }
 .resourceAndDuration {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-12);
@@ -275,6 +277,11 @@ a.details {
   max-width: 52px;
 }
 
+.fileSubmissionParent {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
@@ -300,10 +307,6 @@ a.details {
   }
   .title {
     width: 50%;
-  }
-
-  .resourceType {
-    display: block;
   }
 
   .attemptsDuration {
@@ -342,6 +345,7 @@ a.details {
 .fileSubmissionContainer {
   text-transform: none;
   display: flex;
+  margin-right: 4px;
 }
 
 .fileSubmissionContainer:hover {
@@ -372,7 +376,6 @@ a.details {
   color: var(--prime-color-link);
   text-decoration: none;
   display: initial;
-  padding-left: 4px;
 }
 
 .fileApproved {

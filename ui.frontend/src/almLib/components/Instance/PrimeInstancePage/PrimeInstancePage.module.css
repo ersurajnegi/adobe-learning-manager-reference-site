@@ -475,6 +475,7 @@ governing permissions and limitations under the License.
   border-color: transparent;
   position: relative;
   align-items: center;
+  color: inherit;
 }
 
 .instancePageHeading {

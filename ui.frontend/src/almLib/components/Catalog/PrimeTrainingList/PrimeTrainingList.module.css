@@ -79,6 +79,7 @@ governing permissions and limitations under the License.
 }
 .extraDetails {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
@@ -92,7 +93,6 @@ governing permissions and limitations under the License.
   text-align: left;
   color: var(--prime-color-neutral-1);
   display: inline-block;
-  max-width: 33%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

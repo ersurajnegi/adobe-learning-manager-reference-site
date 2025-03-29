@@ -820,17 +820,19 @@ const showModuleCompletionStatus = () => {
   const getUploadedFileSection = (hasSession: Boolean, changeAllowed: Boolean) => {
     return (
       <>
-        <a
-          className={styles.submissionLink}
-          href={submissionUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}
-          data-automationid={`${name}-submission-url`}
-        >
-          {getSubmissionFileName(submissionUrl)}
-        </a>
-        {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
+        <div>
+          <a
+            className={styles.submissionLink}
+            href={submissionUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event: any) => stopClickPropagation(event)}
+            data-automationid={`${name}-submission-url`}
+            >
+            {getSubmissionFileName(submissionUrl)}
+          </a>
+          {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
+        </div>
       </>
     );
   };
@@ -1235,7 +1237,9 @@ const showModuleCompletionStatus = () => {
                       {!isUploading && showFileSubmission() && (
                         <>
                           {getSeparatorDot()}
-                          {getFileUploadSection(isClassroomOrVC, submissionState)}
+                          <div className={styles.fileSubmissionParent}>
+                            {getFileUploadSection(isClassroomOrVC, submissionState)}
+                          </div>
                         </>
                       )}
                       {attemptDescription()}

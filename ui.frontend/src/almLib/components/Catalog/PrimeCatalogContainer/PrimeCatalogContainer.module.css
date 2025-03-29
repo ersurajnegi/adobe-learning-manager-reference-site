@@ -155,6 +155,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   border: 1.5px solid transparent;
   background: none;
+  color: inherit;
   svg {
     width: 18px;
     height: 18px;
@@ -219,6 +220,7 @@ governing permissions and limitations under the License.
     padding: 6px 6px;
     cursor: pointer;
     background: none;
+    color: inherit;
     svg {
       width: 18px;
       height: 18px;
@@ -303,6 +305,7 @@ governing permissions and limitations under the License.
     padding: 6px 6px;
     cursor: pointer;
     background: none;
+    color: inherit;
     svg {
       width: 18px;
       height: 18px;

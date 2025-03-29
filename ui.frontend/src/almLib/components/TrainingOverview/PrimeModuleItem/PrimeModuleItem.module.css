@@ -292,6 +292,7 @@ a.details {
 
   .progressArea {
     width: 175px;
+    margin-left: 0px;
   }
 
   .primeStatusSvg {

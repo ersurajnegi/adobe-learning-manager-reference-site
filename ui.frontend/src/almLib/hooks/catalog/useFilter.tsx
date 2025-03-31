@@ -36,6 +36,7 @@ import {
   updateURLParams,
   getALMAttribute,
   getDefaultFilterValues,
+  getSelectedOptionsForMobile,
 } from "../../utils/global";
 import { convertToReactParams } from "../../utils/urlConv";
 import {
@@ -355,17 +356,6 @@ export const useFilter = (props?: any) => {
       },
     });
   });
-
-  const getSelectedOptionsForMobile = (filterType: string) => {
-    const qp = { ...getQueryParamsFromUrl() };
-    switch (filterType) {
-      case FILTER.SKILL_NAME:
-        return qp.skillName ? convertStringToObject(qp.skillName) : {};
-      case FILTER.TAG_NAME:
-        return qp.tagName ? convertStringToObject(qp.tagName) : {};
-    }
-    return {};
-  };
 
   const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;

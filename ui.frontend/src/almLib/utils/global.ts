@@ -30,6 +30,7 @@ import {
   CART_DATA,
   CPENEW,
   DEFAULT_THEME,
+  FILTER,
   PEBBLES_THEME,
   SEPARATOR,
   TILE_VIEW,
@@ -42,6 +43,7 @@ import { ApplyInjectables } from "./widgets/utils";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
 import { CatalogFilterState } from "../store/reducers/catalog";
+import { convertStringToObject } from "./catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -702,4 +704,15 @@ export const getDefaultFilterValues = () => {
     levels: "",
     announcedGroups: "",
   } as CatalogFilterState;
+};
+
+export const getSelectedOptionsForMobile = (filterType: string) => {
+  const qp = { ...getQueryParamsFromUrl() };
+  switch (filterType) {
+    case FILTER.SKILL_NAME:
+      return qp.skillName ? convertStringToObject(qp.skillName) : {};
+    case FILTER.TAG_NAME:
+      return qp.tagName ? convertStringToObject(qp.tagName) : {};
+  }
+  return {};
 };

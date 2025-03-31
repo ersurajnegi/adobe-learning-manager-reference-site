@@ -20,6 +20,7 @@ import {
   getALMObject,
   getALMUser,
   getQueryParamsFromUrl,
+  getSelectedOptionsForMobile,
   setTrainingsLayout,
   updateURLParams,
 } from "../../../utils/global";
@@ -170,8 +171,14 @@ const PrimeCatalogContainer = (props: any) => {
             if (filterType.canSearch) {
               const filterStateFromStore: { [key: string]: boolean } =
                 store.getState().catalog.filterState[filterType.type as never];
-              let selectedFilterFromState = { ...filterStateFromStore };
-
+              let selectedFilterFromState = deviceContext.isDesktop
+                ? { ...filterStateFromStore }
+                : {
+                    ...filterStateFromStore,
+                    ...getSelectedOptionsForMobile(
+                      filterType.type === FILTER.SKILL_NAME ? FILTER.SKILL_NAME : FILTER.TAG_NAME
+                    ),
+                  };
               Object.entries(selectedFilterFromState).forEach(([key, value]) => {
                 if (value && key) {
                   selectedFilters.push({

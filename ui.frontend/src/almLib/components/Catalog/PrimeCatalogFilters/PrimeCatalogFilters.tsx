@@ -131,7 +131,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     });
   };
 
-  const resetAllFilters = () => {
+  const resetFilters = (filtersToExclude?: any) => {
     Object.keys(filterState).forEach((filterType: string) => {
       if (filterState[filterType]) {
         resetFilterList(filterType);
@@ -139,6 +139,11 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     });
     if (deviceContext.isDesktop) {
       dispatch(clearAllFilters());
+    }
+    if (filtersToExclude && filtersToExclude.length > 0) {
+      filtersToExclude.forEach((filter: any) => {
+        updateFilters(filter);
+      });
     }
   };
 
@@ -148,7 +153,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       const filterType = filterState[qp];
       if (filterType) {
         return (
-          <button className={styles.clearAllFiltersBtn} onClick={() => resetAllFilters()}>
+          <button className={styles.clearAllFiltersBtn} onClick={() => resetFilters()}>
             {GetTranslation("alm.filter.clearAll")}
           </button>
         );
@@ -253,9 +258,14 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     isFilterListEmpty = false
   ) => {
     const filterContainerId = `filterContainer${filter.type}`;
+    const noResultsFound =
+      filter &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME) &&
+      isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-    if (isFilterInvalid) {
+    const showFilters = noResultsFound || !isFilterInvalid;
+    if (isFilterInvalid && !showFilters) {
       return null;
     }
     return catalogAttributes[filter.type] === "true" ? (
@@ -334,7 +344,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       return type !== null;
     });
   }
-  
+
   return (
     <div className={styles.primeFilterContainer}>
       {deviceContext.isMobile || deviceContext.isTablet ? (
@@ -353,6 +363,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             showClearFiltersButton={showClearFiltersButton}
             updatePriceRangeFilter={updatePriceRangeFilter}
             selectedFilters={selectedFilters}
+            resetFilters={resetFilters}
           />
         ) : null
       ) : (

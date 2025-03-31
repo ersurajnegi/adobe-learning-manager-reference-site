@@ -54,5 +54,9 @@
 @media screen and (max-width: 450px) {
   .selectedFiltersContainer {
     margin-bottom: 0;
+    max-height: 160px;
+    overflow-y: scroll;
+    scrollbar-color: var(--prime-color-neutral-2) transparent;
+    scrollbar-width: thin;
   }
 }

@@ -35,6 +35,7 @@ import {
   needsLearnerDesktopUrlChange,
   updateURLParams,
   getALMAttribute,
+  getDefaultFilterValues,
 } from "../../utils/global";
 import { convertToReactParams } from "../../utils/urlConv";
 import {
@@ -117,7 +118,9 @@ export const useFilter = (props?: any) => {
     const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
     let payloadForSearchableFilters;
     if (isMySkillChecked) {
-      payloadForSearchableFilters = { ...userSkills, ...selectedSkills };
+      payloadForSearchableFilters = deviceContext.isDesktop
+        ? { ...userSkills, ...selectedSkills }
+        : { ...userSkills };
     } else {
       Object.keys(userSkills).forEach(key => {
         selectedSkills[key] = false;
@@ -171,8 +174,9 @@ export const useFilter = (props?: any) => {
     });
 
     if (filters.canSearch) {
-      const selectedItems: { [key: string]: boolean } =
-        store.getState().catalog.filterState?.[data.filterType as never];
+      const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
+        ? store.getState().catalog.filterState?.[data.filterType as never]
+        : getSelectedOptionsForMobile(data.filterType);
       payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };
       payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
       tempPayload = getTruePropertiesAsString(payloadForSearchableFilters);
@@ -262,7 +266,9 @@ export const useFilter = (props?: any) => {
 
   const updateFilterList = () => {
     queryParams = getQueryParamsFromUrl(); // get updated query params
-    const updatedFilters = { ...filtersFromState, ...filterPayload, ...queryParams };
+    const updatedFilters = deviceContext.isDesktop
+      ? { ...filtersFromState, ...filterPayload, ...queryParams }
+      : { ...getDefaultFilterValues(), ...queryParams };
     if (
       updatedFilters.skillName &&
       hasKeys(updatedFilters.skillName) &&
@@ -326,8 +332,9 @@ export const useFilter = (props?: any) => {
         isLoading: true,
       },
     });
-    const selectedItemsFromStore: { [key: string]: boolean } =
-      store.getState().catalog.filterState[type as never];
+    const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
+      ? store.getState().catalog.filterState[type as never]
+      : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
     const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
     const list = response
@@ -348,6 +355,18 @@ export const useFilter = (props?: any) => {
       },
     });
   });
+
+  const getSelectedOptionsForMobile = (filterType: string) => {
+    const qp = { ...getQueryParamsFromUrl() };
+    switch (filterType) {
+      case FILTER.SKILL_NAME:
+        return qp.skillName ? convertStringToObject(qp.skillName) : {};
+      case FILTER.TAG_NAME:
+        return qp.tagName ? convertStringToObject(qp.tagName) : {};
+    }
+    return {};
+  };
+
   const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;
     setFilterState({
@@ -371,8 +390,9 @@ export const useFilter = (props?: any) => {
     }
 
     let optionsList: any[] = [];
-    const selectedOptions: { [key: string]: boolean } =
-      store.getState().catalog.filterState[filterType as never];
+    const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
+      ? store.getState().catalog.filterState[filterType as never]
+      : getSelectedOptionsForMobile(filterType);
     if (filterType === FILTER.SKILL_NAME) {
       optionsList = [
         {

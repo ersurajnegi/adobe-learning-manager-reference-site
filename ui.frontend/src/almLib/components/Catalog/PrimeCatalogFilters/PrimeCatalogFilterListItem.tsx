@@ -37,10 +37,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (filter.canSearch) {
       isItemChecked = selectedItems[filterItem.value] || false;
-      if (
-        filterType === FILTER.SKILL_NAME &&
-        filterItem.label === GetTranslation("alm.text.mySkills", true)
-      ) {
+      if (filterType === FILTER.SKILL_NAME || filterType === FILTER.TAG_NAME) {
         isItemChecked = filterItem.checked;
       }
     }
@@ -96,7 +93,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
         />
       </div>
     );
-  }, []);
+  }, [filter.type]);
   return (
     <div
       key={filter.type}

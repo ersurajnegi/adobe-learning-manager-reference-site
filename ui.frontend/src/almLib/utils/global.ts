@@ -41,6 +41,7 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
+import { CatalogFilterState } from "../store/reducers/catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -681,4 +682,24 @@ export const isEmptyArrString = (val: string) => {
 
 export const getFormattedDataFromIndex = (arr: [], index: number) => {
   return arr.slice(index).join(SEPARATOR);
+};
+
+export const getDefaultFilterValues = () => {
+  return {
+    loTypes: "course,learningProgram,certification,jobAid",
+    skillName: {},
+    tagName: {},
+    catalogs: "",
+    duration: "",
+    learnerState: "",
+    loFormat: "",
+    price: "",
+    skillLevel: "",
+    cities: "",
+    priceRange: "",
+    products: "",
+    roles: "",
+    levels: "",
+    announcedGroups: "",
+  } as CatalogFilterState;
 };

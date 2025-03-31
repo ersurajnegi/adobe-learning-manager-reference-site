@@ -332,8 +332,9 @@ export const useFilter = (props?: any) => {
         isLoading: true,
       },
     });
-    const selectedItemsFromStore: { [key: string]: boolean } =
-      store.getState().catalog.filterState[type as never];
+    const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
+      ? store.getState().catalog.filterState[type as never]
+      : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
     const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
     const list = response

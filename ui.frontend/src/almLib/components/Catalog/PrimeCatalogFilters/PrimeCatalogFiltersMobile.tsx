@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "../../ALMDialog";
 import { Button, Flex, Heading, View } from "@adobe/react-spectrum";
 import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
@@ -31,15 +31,39 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
     showClearFiltersButton,
     updatePriceRangeFilter,
     selectedFilters,
+    resetFilters,
   } = props;
 
+  const [initialFilters, setInitialFilters] = useState({});
+
+  const resetSearchResults = async () => {
+    await clearFilterSearch(FILTER.SKILL_NAME);
+    await clearFilterSearch(FILTER.TAG_NAME);
+  };
+
   const cancelButtonAction = () => {
+    resetFilters(initialFilters);
     closeDialog(currentOpenDialogId || "");
   };
 
   const applyButtonAction = () => {
     updateFilterList();
     closeDialog(currentOpenDialogId || "");
+  };
+
+  useEffect(() => {
+    setInitialFilters(selectedFilters);
+    return () => {
+      resetSearchResults();
+    };
+  }, []);
+
+  const showNoResultsFound = (filter: any) => {
+    return (
+      filter &&
+      (filter?.type === FILTER.SKILL_NAME || filter?.type === FILTER.TAG_NAME) &&
+      (!filter?.list || filter.list?.length === 0)
+    );
   };
 
   return (
@@ -85,7 +109,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
                   !filter ||
                   !filter.list ||
                   (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-                if (isFilterInvalid) {
+                if (isFilterInvalid && !showNoResultsFound(filter)) {
                   return null;
                 }
                 return (
@@ -112,7 +136,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
                 searchFilters={searchFilters}
                 updateFilters={updateFilters}
                 clearFilterSearch={clearFilterSearch}
-                showNoResultsFound={false}
+                showNoResultsFound={showNoResultsFound(selectedFilter)}
                 showFilterLists={showFilterLists}
               />
             )}

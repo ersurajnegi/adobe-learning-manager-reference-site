@@ -28,7 +28,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
 
   return (
     <div key={column.id} className={classes}>
-      <div className={styles.box}>{renderContent}</div>
+      {renderContent}
     </div>
   );
 });

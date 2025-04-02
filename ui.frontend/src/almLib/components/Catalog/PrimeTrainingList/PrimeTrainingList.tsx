@@ -24,7 +24,7 @@ import {
 } from "../../../models/PrimeModels";
 import { JOBAID, LEARNING_PROGRAM, OTHER } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { navigateToLogin } from "../../../utils/global";
+import { getALMObject, navigateToLogin } from "../../../utils/global";
 import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
@@ -449,6 +449,11 @@ const PrimeTrainingList: React.FC<{
   };
 
   const redirectActionHandler = (event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>) => {
+    //getTrainingUrl is provided by the wrapper app then only check for ctrlKey or metaKey
+    if (getALMObject().getTrainingUrl && (event.ctrlKey || event.metaKey)) {
+      // Let the default behavior happen (open in new tab)
+      return;
+  }
     event.preventDefault();
     type === JOBAID ? exploreClickHandler() : handleNavigation();
   };

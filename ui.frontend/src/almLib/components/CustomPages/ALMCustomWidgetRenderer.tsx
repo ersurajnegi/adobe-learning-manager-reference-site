@@ -21,14 +21,14 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     };
   }, []);
 
-  const { componentToLoad, id } = column;
+  const { widgetId, id } = column;
 
-  if (!componentToLoad || !widgets) {
-    console.error(`Error: componentToLoad or widgets is undefined for column: ${id}`);
+  if (!widgetId || !widgets) {
+    console.error(`Error: widgetId or widgets is undefined for column: ${id}`);
     return null;
   }
 
-  const componentProps = widgets[componentToLoad];
+  const componentProps = widgets[widgetId];
   if (!componentProps) {
     console.error(`Error: No component props found for column: ${id}`);
     return null;
@@ -36,7 +36,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
 
   const component = WidgetComponents[componentProps.widgetRef as keyof typeof WidgetComponents];
   if (!component) {
-    console.error(`Error: Unsupported component(${componentToLoad}) : ${componentProps.widgetRef}`);
+    console.error(`Error: Unsupported component(${widgetId}) : ${componentProps.widgetRef}`);
     return null;
   }
 
@@ -45,7 +45,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     const assets = pageConfig.assets?.[componentProps.id] || {};
     return withSuspense(component)({ widget: componentProps as CustomWidget, assets, disableLinks });
   } catch (error) {
-    console.error(`Error rendering component ${componentToLoad}:`, error);
+    console.error(`Error rendering component ${widgetId}:`, error);
     return null;
   }
 };

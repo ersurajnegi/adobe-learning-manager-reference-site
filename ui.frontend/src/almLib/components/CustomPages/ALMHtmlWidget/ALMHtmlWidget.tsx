@@ -40,9 +40,7 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
   }, [javascript, widget.id]);
 
   return (
-    <div ref={hostRef} id={widget.id}>
-      <div dangerouslySetInnerHTML={{ __html: html }}></div>
-    </div>
+      <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: html }}></div>
   );
 };
 

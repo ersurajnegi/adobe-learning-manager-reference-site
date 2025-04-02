@@ -258,7 +258,6 @@ a.details {
 .progressArea {
   display: flex;
   width: 200px;
-  margin-left: 20px;
 }
 
 .primeStatusSvg {
@@ -299,7 +298,6 @@ a.details {
 
   .progressArea {
     width: 175px;
-    margin-left: 0px;
   }
 
   .primeStatusSvg {

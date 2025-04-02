@@ -1209,27 +1209,6 @@ const showModuleCompletionStatus = () => {
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
-                  {isUploading && (
-                    <div className={styles.progressArea}>
-                      <ProgressBar
-                        label={formatMessage({
-                          id: "alm.uploading.label",
-                          defaultMessage: "Uploading...",
-                        })}
-                        value={fileUploadProgress}
-                      />
-                      <button
-                        className={styles.primeStatusSvg}
-                        title={formatMessage({
-                          id: "alm.removeUpload.label",
-                          defaultMessage: "Remove upload",
-                        })}
-                        onClick={cancelClickHandler}
-                      >
-                        {SOCIAL_CANCEL_SVG()}
-                      </button>
-                    </div>
-                  )}
                   {resource.hasQuiz && showModuleCompletionStatus()}
 
                   {isParentEnrollmentValid && (
@@ -1265,6 +1244,27 @@ const showModuleCompletionStatus = () => {
               </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
+            {isUploading && (
+              <div className={styles.progressArea}>
+                <ProgressBar
+                  label={formatMessage({
+                    id: "alm.uploading.label",
+                    defaultMessage: "Uploading...",
+                  })}
+                  value={fileUploadProgress}
+                />
+                <button
+                  className={styles.primeStatusSvg}
+                  title={formatMessage({
+                    id: "alm.removeUpload.label",
+                    defaultMessage: "Remove upload",
+                  })}
+                  onClick={cancelClickHandler}
+                >
+                  {SOCIAL_CANCEL_SVG()}
+                </button>
+              </div>
+            )}
             {showLtiBanner ? (
               <div className={styles.ltiBanner}>
                 <div className={styles.header}>

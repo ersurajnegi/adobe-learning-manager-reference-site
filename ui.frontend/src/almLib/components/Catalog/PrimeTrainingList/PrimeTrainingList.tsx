@@ -515,9 +515,11 @@ const PrimeTrainingList: React.FC<{
             {training.snippets?.length ? (
               <p className={styles.description}>{renderSnippets()}</p>
             ) : (
-              <p className={styles.description} title={descriptionValue}>
-                {descriptionValue}
-              </p>
+              descriptionValue && (
+                <p className={styles.description} title={descriptionValue}>
+                  {descriptionValue}
+                </p>
+              )
             )}
             <div className={styles.skillsContainer}>
               <div className={styles.loSkillsData}>

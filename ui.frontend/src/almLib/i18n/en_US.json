@@ -918,6 +918,7 @@
   "alm.text.discussion": "Discussion",
   "alm.text.discussions": "Discussions",
   "alm.text.deleteComment": "Delete Comment",
+  "alm.text.unknown": "Unknown",
   "author.avatar.text": "Author Avatar",
   "alm.search.social.results": "{{socialLearningResultsCount}} more results in ||SOCIAL|| Learning",
   "alm.search.contentMarketPlace.results": "{{contentMarketPlaceResultsCount}} more results in Content Marketplace",

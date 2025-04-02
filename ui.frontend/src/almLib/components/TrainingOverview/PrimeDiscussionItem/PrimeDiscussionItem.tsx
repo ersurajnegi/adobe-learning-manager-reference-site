@@ -40,7 +40,9 @@ const PrimeDiscussionItem: React.FC<{
 
   const [isDeleting, setisDeleting] = useState(false);
   const learner = discussion.learner || {
-    name: UNKNOWN,
+    name: formatMessage({
+      id: "alm.text.unknown",
+    }),
     id: UNKNOWN,
   };
 

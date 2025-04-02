@@ -338,3 +338,4 @@ export const BREAKPOINTS = {
 };
 export const JOB_AID_ID = "jobAidId";
 export const SEPARATOR = ", ";
+export const UNKNOWN = "Unknown";

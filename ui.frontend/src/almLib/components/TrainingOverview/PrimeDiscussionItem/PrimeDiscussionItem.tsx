@@ -17,6 +17,7 @@ import {
   DEFAULT_USER_AVATAR,
   USER_ADMIN,
   IMG_PROFILE,
+  UNKNOWN,
 } from "../../../utils/constants";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
@@ -38,6 +39,10 @@ const PrimeDiscussionItem: React.FC<{
   const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 
   const [isDeleting, setisDeleting] = useState(false);
+  const learner = discussion.learner || {
+    name: UNKNOWN,
+    id: UNKNOWN,
+  };
 
   const deleteHandler = async (discussionId: string) => {
     if (isDeleting) {
@@ -59,19 +64,19 @@ const PrimeDiscussionItem: React.FC<{
         <div className={styles.discussCommentHeader}>
           <span className={styles.discussProfileImage}>
             <ALMImage
-              data-automationid={"discussions-comment-user-avatar-" + discussion.learner.id}
-              src={discussion.learner.avatarUrl || DEFAULT_USER_AVATAR}
+              data-automationid={"discussions-comment-user-avatar-" + learner.id}
+              src={learner.avatarUrl || DEFAULT_USER_AVATAR}
               altText={IMG_PROFILE}
             />
           </span>
           <span
-            data-automationid={"discussions-comment-author-name-" + discussion.learner.name}
+            data-automationid={"discussions-comment-author-name-" + learner.name}
             className={styles.discussLearnerName}
           >
-            {discussion.learner.name}
+            {learner.name}
           </span>
           <span className={styles.deleteDiscussContainer}>
-            {(discussion.learner.id === user.id || isUserAdmin) && (
+            {(learner.id === user.id || isUserAdmin) && (
               <button
                 data-automationid={"discussions-comment-delete-comment-" + discussion.id}
                 onClick={() => deleteHandler(discussion.id)}

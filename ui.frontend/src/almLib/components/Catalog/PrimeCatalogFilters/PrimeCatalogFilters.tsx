@@ -180,7 +180,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     }) || (filters[0] as FilterType);
 
   const filterOrder = [
-    FILTER.ANNOUNCEMENT_GROUPS,
+    FILTER.ANNOUNCED_GROUPS,
     FILTER.CATALOGS,
     FILTER.PRODUCTS,
     FILTER.ROLES,

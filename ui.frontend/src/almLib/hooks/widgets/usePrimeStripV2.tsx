@@ -301,7 +301,7 @@ export const usePrimeStripV2 = (widget: Widget, account: PrimeAccount) => {
       items = [...shuffleResults(items)];
     }
     //Need extra item to show the emtry card with action at the end of the strip
-    if (tempFetchedAll && showActionElement(widget, account)) {
+    if (tempFetchedAll && showActionElement(widget, account) && widget.widgetRef !== WidgetType.CATEGORY) {
       items.push({ actionElement: true } as never);
     }
     setState(prevState => ({

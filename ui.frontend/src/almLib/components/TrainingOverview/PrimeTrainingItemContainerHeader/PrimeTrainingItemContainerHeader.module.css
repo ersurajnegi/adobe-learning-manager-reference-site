@@ -198,4 +198,14 @@ governing permissions and limitations under the License.
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .metadata {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .starRating {
+    margin-left: 0;
+  }
+  .metadataContents {
+    margin-right: 1rem;
+  }
 }

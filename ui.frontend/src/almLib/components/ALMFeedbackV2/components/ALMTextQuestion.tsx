@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
 import { TextArea } from "@react-spectrum/textfield";
 import { Text } from "@react-spectrum/text";
 import { TextQuestion, QuestionType } from "../../../models/FeedbackModel";
 import styles from "./index.module.css";
-import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+  GetTranslationsReplaced,
+} from "../../../utils/translationService";
 interface TextQuestionProps extends QuestionRendererProps {
   question: TextQuestion;
   questionText: string;
@@ -19,7 +23,9 @@ export function ALMTextQuestionComponent({
   order,
 }: TextQuestionProps) {
   const { maxLength } = question;
+  const [value, setValue] = useState("");
   const handleAnswerChange = (value: string) => {
+    setValue(value);
     onAnswerChange(question.id, value);
   };
   return (
@@ -51,6 +57,13 @@ export function ALMTextQuestionComponent({
         onChange={handleAnswerChange}
         isDisabled={disabled}
       />
+      <Text UNSAFE_style={{ color: "var(--spectrum-global-color-gray-500)" }}>
+        <span aria-live={"polite"}>
+          {GetTranslationsReplaced("alm.feedback.text.textarea.counter", {
+            count: maxLength - value.length,
+          })}
+        </span>
+      </Text>
     </>
   );
 }

@@ -1045,7 +1045,7 @@
   "alm.feedback.text.question.type.text": "Free text question",
   "alm.feedback.text.courseEffectiveness.description": "||COURSE|| ||EFFECTIVENESS||. with a scale from ${min} to ${max}. With ${min} being the least likely and ${max} being the most likely",
   "alm.feedback.text.nps.description": "Net Promoter Score. with a scale from ${min} to ${max}. With ${min} being the least likely and ${max} being the most likely",
-  "alm.feedback.text.textarea.counter": "{count} characters remaining"
+  "alm.feedback.text.textarea.counter": "${count} characters remaining"
 }
 
 

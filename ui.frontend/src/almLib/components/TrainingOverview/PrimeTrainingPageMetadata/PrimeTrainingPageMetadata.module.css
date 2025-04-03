@@ -357,6 +357,7 @@ governing permissions and limitations under the License.
   display: flex;
   width: 100%;
   border-bottom: 1px solid var(--prime-color-nc4);
+  margin-top: 48px;
 }
 
 .ratingSubmitButton {

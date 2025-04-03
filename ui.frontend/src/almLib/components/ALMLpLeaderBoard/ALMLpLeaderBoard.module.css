@@ -6,7 +6,7 @@
   min-width: 280px;
 }
 .paddingSeperatorForBorderContainer {
-  margin: 48px 0px;
+  margin-top: 48px;
 }
 .leaderBoardText {
   font-size: var(--prime-font-size-16);

@@ -20,7 +20,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     return {
       "com.adobe.captivateprime.calendar": CalendarWidget,
       "com.adobe.captivateprime.custom.content.box": ALMCustomContentBox,
-      "com.adobe.captivateprime.category" : ALMStripRenderer({
+      "com.adobe.captivateprime.lostrip.category" : ALMStripRenderer({
         WrappedComponent: ALMPrimeStripV2,
       }),
       // Add other widget components here

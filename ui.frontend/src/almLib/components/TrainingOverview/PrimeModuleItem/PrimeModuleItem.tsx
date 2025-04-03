@@ -50,7 +50,6 @@ import {
   REJECTED,
   RETIRED,
   VIRTUAL_CLASSROOM,
-  QUIZ
 } from "../../../utils/constants";
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
 import { getALMObject } from "../../../utils/global";
@@ -517,11 +516,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const quizModuleInProgress = (): boolean => {
-    if (
-      resource.hasQuiz &&
-      loResourceGrade?.dateStarted &&
-      !loResourceGrade?.completed 
-    ) {
+    if (resource.hasQuiz && loResourceGrade?.dateStarted && !loResourceGrade?.completed) {
       return true;
     }
     return false;
@@ -646,21 +641,22 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
-const showModuleCompletionStatus = () => {
-  if (!loResourceGrade?.completed) return;
+  const showModuleCompletionStatus = () => {
+    if (!loResourceGrade?.completed) return;
 
-  const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
+    const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
 
-  return loResourceGrade.hasPassed !== null ? (
-    <>
-      {getSeparatorDot()}
-      <span data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}>
-        {icon}
-      </span>
-    </>
-  ) : null;
-};
-
+    return loResourceGrade.hasPassed !== null ? (
+      <>
+        {getSeparatorDot()}
+        <span
+          data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}
+        >
+          {icon}
+        </span>
+      </>
+    ) : null;
+  };
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
@@ -828,7 +824,7 @@ const showModuleCompletionStatus = () => {
             rel="noreferrer"
             onClick={(event: any) => stopClickPropagation(event)}
             data-automationid={`${name}-submission-url`}
-            >
+          >
             {getSubmissionFileName(submissionUrl)}
           </a>
           {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
@@ -1014,13 +1010,31 @@ const showModuleCompletionStatus = () => {
     );
   };
 
+  const displayNoLimitAttempt = () => {
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-infiniteAttempt`}
+          >
+            {GetTranslation("alm.mqa.infiniteAttempt")}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
+  };
+
   const attemptDescription = () => {
     if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 
     if (!loResourceGrade.dateStarted) {
-      return getAttemptInfo();
+      return infiniteAttempts ? displayNoLimitAttempt() : getAttemptInfo();
     }
     if (gradeHasPassed() && stopAttemptOnCompletion) {
       return (
@@ -1040,33 +1054,17 @@ const showModuleCompletionStatus = () => {
       );
     }
     if (infiniteAttempts) {
-      if (!loResource.learnerAttemptInfo || !loResourceGrade.dateStarted) {
-        return (
-          <>
-            {getSeparatorDot()}
-            <span className={styles.attemptDescriptionContainer}>
-              {getAttemptText()}
-              <span
-                className={styles.initialAttempts}
-                data-automationid={`${name}-mqa-infiniteAttempt`}
-              >
-                {GetTranslation("alm.mqa.infiniteAttempt")}
-              </span>
-              {getAttemptDuration()}
-            </span>
-          </>
-        );
-      } else {
-        return (
-          <>
-            {getSeparatorDot()}
-            <span className={styles.attemptDescriptionContainer}>
-              {showReattemptButton()}
-              {getAttemptDuration()}
-            </span>
-          </>
-        );
-      }
+      return loResource.learnerAttemptInfo ? (
+        <>
+          {getSeparatorDot()}
+          <span className={styles.attemptDescriptionContainer}>
+            {showReattemptButton()}
+            {getAttemptDuration()}
+          </span>
+        </>
+      ) : (
+        displayNoLimitAttempt()
+      );
     } else if (loResource.learnerAttemptInfo) {
       return (
         <>
@@ -1154,7 +1152,8 @@ const showModuleCompletionStatus = () => {
               )}
               {moduleIcon}
 
-              {isParentEnrollmentValid && (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
+              {isParentEnrollmentValid &&
+              (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>

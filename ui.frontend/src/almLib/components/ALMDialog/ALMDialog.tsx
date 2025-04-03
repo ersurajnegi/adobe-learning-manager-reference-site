@@ -40,9 +40,9 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   }, [isOpen(id)]);
 
   useEffect(() => {
-    document.body.classList.add("no-scroll");
+    document.body.classList.add(styles.noScroll);
     return () => {
-      document.body.classList.remove("no-scroll");
+      document.body.classList.remove(styles.noScroll);
     };
   }, []);
 
@@ -52,7 +52,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
     if (overlayClose) {
       closeDialog(id);
       setTimeout(() => {
-        document.body.classList.remove("no-scroll");
+        document.body.classList.remove(styles.noScroll);
       }, 300);
     }
   };

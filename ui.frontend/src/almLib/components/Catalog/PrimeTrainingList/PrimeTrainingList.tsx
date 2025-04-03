@@ -461,6 +461,15 @@ const PrimeTrainingList: React.FC<{
   const publishedDateLabel = publishedDate.translationKey
     ? formatMessage({ id: publishedDate.translationKey })
     : "";
+  
+  const getDescription = () => {
+    return (
+      <p className={styles.description} title={descriptionValue}>
+        {descriptionValue}
+      </p>
+    );
+  }
+
   return (
     <>
       <li className={styles.listItem}>
@@ -515,11 +524,7 @@ const PrimeTrainingList: React.FC<{
             {training.snippets?.length ? (
               <p className={styles.description}>{renderSnippets()}</p>
             ) : (
-              descriptionValue && (
-                <p className={styles.description} title={descriptionValue}>
-                  {descriptionValue}
-                </p>
-              )
+              !isMobile && getDescription()
             )}
             <div className={styles.skillsContainer}>
               <div className={styles.loSkillsData}>
@@ -538,6 +543,7 @@ const PrimeTrainingList: React.FC<{
             </div>
           </div>
         </div>
+        {isMobile && descriptionValue && getDescription()}
         <div className={styles.skillsContainerMobile}>
           <div className={styles.loSkillsData}>
             {

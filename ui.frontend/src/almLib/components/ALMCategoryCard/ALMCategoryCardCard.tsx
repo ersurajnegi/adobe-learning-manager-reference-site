@@ -46,7 +46,6 @@ export default function ALMCategoryCard({
     alm.navigateToCatalogPage(`${searchParams}`);
   };
   const onClickAction = () => {
-    return
     navigateToCatalog();
   }
 

@@ -1,3 +1,5 @@
+@import "../../styles/variables.css";
+
 .cardContainer {
   max-width: 288px; /* max-w-md */
   max-height: 286px;
@@ -18,30 +20,28 @@
 }
 .header {
   height: 160px;
-  background-color: #9370ff;
+  background-color: var(--prime-color-primary);
 }
 
 .content {
-  background-color: white;
+  background-color: var(--prime-background);
   padding: 20px;
   padding-top: 16px;
   max-height: 126px;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1f2937;
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-black);
   height: 23px;
-  /* top: 854px;
-    left: 284px; */
 }
 
 .description {
   margin-top: 4px;
-  font-size: 14px;
-  font-weight: 400;
-  color: #374151;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-black);
   line-height: 150%;
   text-wrap: balance;
   height: 63px;
@@ -52,11 +52,4 @@
   -webkit-box-orient: vertical;
 }
 
-.pageContainer {
-  display: flex;
-  min-height: 100vh;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  background-color: #f9fafb;
-}
+

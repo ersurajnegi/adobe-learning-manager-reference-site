@@ -1,9 +1,9 @@
-import { CategorySource, CategoryWidgetAttributes, PrimeCatalog } from "../../models";
+import { CategorySource, PrimeCatalog } from "../../models";
 import { getALMObject } from "../../utils/global";
 import { GetTileColor } from "../../utils/themes";
 import styles from "./ALMCategoryCard.module.css";
 
-export default function ALMCategoryCard({
+const ALMCategoryCard = ({
   item,
   index,
   source,
@@ -15,8 +15,7 @@ export default function ALMCategoryCard({
   source : CategorySource;
   item: PrimeCatalog | any;
   index: number;
-}) {
- 
+}) => {
 
   const alm = getALMObject();
   let IMAGE_HEIGHT = 160;
@@ -83,3 +82,4 @@ export default function ALMCategoryCard({
     </a>
   );
 }
+export default ALMCategoryCard;

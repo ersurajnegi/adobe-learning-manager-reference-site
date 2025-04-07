@@ -229,7 +229,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 onChange={value => changeTrainingPriceHandle(START, value)}
                 minValue={0}
                 maxValue={priceRange.maxPrice}
-                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
+                width={"size-1200"}
                 onKeyUp={event => inputEnterKeyHandler(event, START)}
                 data-automationid={`input::startprice:::${trainingPrice.start}`}
               ></NumberField>
@@ -242,7 +242,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 minValue={0}
                 maxValue={priceRange.maxPrice}
                 onKeyUp={event => inputEnterKeyHandler(event, END)}
-                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
+                width={"size-1200"}
                 data-automationid={`input::endprice:::${trainingPrice.end}`}
               ></NumberField>
             </div>
@@ -330,7 +330,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       if (filterType === FILTER.PRICE_RANGE) {
         if (canShowPriceFilter(account)) {
           return isMobileOrTablet
-            ? (showPriceRangeFilter(filter) ? filter.type : null)
+            ? showPriceRangeFilter(filter)
+              ? filter.type
+              : null
             : renderPriceRangeFilter(filter);
         }
         return null;
@@ -343,7 +345,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     return renderAllFilters().filter((type: string) => {
       return type !== null;
     });
-  }
+  };
 
   return (
     <div className={styles.primeFilterContainer}>

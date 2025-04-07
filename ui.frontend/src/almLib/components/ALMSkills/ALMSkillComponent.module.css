@@ -87,6 +87,7 @@ governing permissions and limitations under the License.
   flex-direction: row;
   font-size: var(--prime-font-size-14);
   background: var(--prime-color-white);
+  position: relative;
 }
 
 .skillBoxSelectable {
@@ -152,12 +153,10 @@ governing permissions and limitations under the License.
   z-index: 10;
   width: 0;
   height: 0;
-  margin-left: 70px;
   border-left: 10px solid transparent;
   border-right: 10px solid transparent;
   border-bottom: 10px solid;
   border-bottom-color: var(--prime-color-neutral-1);
-  margin-top: 40px;
 }
 
 .skillDataTooltip {
@@ -165,7 +164,7 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-neutral-1);
   color: var(--prime-color-white);
   z-index: 1;
-  padding: 10px 7px;
+  padding: 9px 4px;
   font-size: var(--prime-font-size-12);
   position: absolute;
   min-width: 169px;
@@ -307,8 +306,31 @@ governing permissions and limitations under the License.
   padding: 0;
 }
 
+.externalFrame {
+  display: block;
+  border: none;
+  width: 100%;
+  max-width: 950px;
+  height: 750px;
+}
+
 @media(max-width: 767px) {
   .actionButton, .editActionButton {
     min-width: 72px;
+  }
+  .arrowUp {
+    margin: 40px 0 0 70px;
+  }
+}
+
+@media(min-width: 767px) {
+  .arrowUp {
+    left: 50%;
+    top: 130%;
+    transform: translate(-50%);
+  }
+  .skillDataTooltip {
+    left: 50%;
+    transform: translateX(-50%);
   }
 }

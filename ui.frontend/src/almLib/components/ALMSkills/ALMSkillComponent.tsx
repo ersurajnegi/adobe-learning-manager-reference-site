@@ -88,6 +88,7 @@ const ALMSkillComponent = () => {
 
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState("");
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -256,6 +257,7 @@ const ALMSkillComponent = () => {
     setSearchString("");
     setShowLoader(false);
     setErrorMsg("");
+    updateFrameLoaded(false);
   };
 
   const noSkillInterestPresent = () => {
@@ -372,6 +374,10 @@ const ALMSkillComponent = () => {
     setErrorMsg("");
   }, [selectedTab]);
 
+  const updateFrameLoaded = (value: boolean) => {
+    setTimeout(() => setIframeLoaded(value), 300);
+  };
+
   const handleClickOnTab = async (tab: string) => {
     setShowLoader(true);
     if (!isViewMode()) {
@@ -384,6 +390,7 @@ const ALMSkillComponent = () => {
             highlightAllSelectedSkills();
           }, 0);
         }
+        updateFrameLoaded(false);
       } else {
         clearSkillRefs();
       }
@@ -412,12 +419,10 @@ const ALMSkillComponent = () => {
           </TabList>
           <TabPanels>
             <Item key={INTERNAL}>
-              {loadViewMode()}
-              {!isViewMode() && getInternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : isInternalTab() && getInternalSkillUpdateSection()}
             </Item>
             <Item key={EXTERNAL}>
-              {loadViewMode()}
-              {!isViewMode() && getExternalSkillUpdateSection()}
+              {isViewMode() ? loadViewMode() : !isInternalTab() && getExternalSkillUpdateSection()}
             </Item>
           </TabPanels>
         </Tabs>
@@ -621,6 +626,7 @@ const ALMSkillComponent = () => {
   };
 
   const loadExternalSkillFrame = () => {
+    if (!iframeRef.current) return;
     const iframeDoc = getNewIframe();
     addBodyStyles(iframeDoc);
     addExternalFontLink(iframeDoc);
@@ -714,15 +720,21 @@ const ALMSkillComponent = () => {
     );
   };
 
+  useEffect(() => {
+    if (iframeLoaded && iframeRef.current) {
+      loadExternalSkillFrame();
+    }
+  }, [iframeLoaded]);
+
   const getExternalSkillUpdateSection = () => {
+    updateFrameLoaded(true);
     return (
       <iframe
         id={EXTERNAL_SKILL_IFRAME_ID}
+        className={styles.externalFrame}
         ref={iframeRef}
         title="iframe-component"
-        height="750px"
-        onLoad={loadExternalSkillFrame}
-        style={{ border: "none", width: "100%", maxWidth: "950px" }}
+        src="about:blank"
       ></iframe>
     );
   };

@@ -5,6 +5,7 @@
   flex-wrap: wrap;
   padding-right: 34px;
   align-content: flex-start;
+  width: 100%;
 }
 .prlChipsContainer input {
   display: none;

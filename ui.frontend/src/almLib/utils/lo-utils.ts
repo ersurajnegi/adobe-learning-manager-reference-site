@@ -72,16 +72,19 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
   const headers = { "content-type": "application/json" };
-  const body = {
-    verb: {
-      id: "completed",
+
+  const body = [
+    {
+      verb: {
+        id: "completed",
+      },
+      timestamp: new Date().toISOString(),
+      result: {
+        completed: true,
+      },
+      locale: null,
     },
-    timestamp: new Date().toISOString(),
-    result: {
-      completed: true,
-    },
-    locale: null,
-  };
+  ];
   try {
     await RestAdapter.ajax({
       url: `${getALMConfig().primeApiURL}/users/${userId}/playerStatement?loId=${loId}&loResourceId=${loResourceId}`,

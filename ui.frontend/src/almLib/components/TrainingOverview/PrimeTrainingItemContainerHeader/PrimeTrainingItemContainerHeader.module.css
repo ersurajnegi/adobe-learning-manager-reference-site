@@ -207,5 +207,7 @@ governing permissions and limitations under the License.
   }
   .metadataContents {
     margin-right: 1rem;
+    flex-wrap: wrap;
+    row-gap: 5px;
   }
 }

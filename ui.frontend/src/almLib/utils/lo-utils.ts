@@ -33,7 +33,7 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from "./constants";
-import { getALMConfig, getALMObject } from "./global";
+import { getALMConfig, getALMObject, getALMUser } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
@@ -68,6 +68,35 @@ export const getTraining = async (loId: string): Promise<PrimeLearningObject | u
   return await APIServiceInstance.getTraining(loId, queryParam);
 };
 
+const markJobAidCompleted = async (loId: string, loResourceId: string) => {
+  const userResponse = await getALMUser();
+  const userId = userResponse?.user?.id;
+  const headers = { "content-type": "application/json" };
+
+  const body = [
+    {
+      verb: {
+        id: "completed",
+      },
+      timestamp: new Date().toISOString(),
+      result: {
+        completed: true,
+      },
+      locale: null,
+    },
+  ];
+  try {
+    await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/users/${userId}/playerStatement?loId=${loId}&loResourceId=${loResourceId}`,
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: headers,
+    });
+  } catch (e) {
+    console.log(e);
+  }
+};
+
 export const fetchJobAidResource = async (training: PrimeLearningObject) => {
   if (!training || training.loType !== JOBAID) {
     return "";
@@ -80,8 +109,10 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources?.[0];
+    const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
+    const resource = loResource?.resources?.[0];
     if (resource?.contentType === OTHER) {
+      markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
     return "";
@@ -437,11 +468,12 @@ export function getCertificationProofPendingMessage(training: PrimeLearningObjec
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
   data.supplementaryLOs?.forEach(item => {
-    item.instances && item.instances[0].loResources?.forEach(loResource => {
-      loResource.resources?.forEach(resource => {
-        resources.push({ resource, item });
+    item.instances &&
+      item.instances[0].loResources?.forEach(loResource => {
+        loResource.resources?.forEach(resource => {
+          resources.push({ resource, item });
+        });
       });
-    });
   });
   const uniqueJobAids = Array.from(
     new Map(resources.map(resource => [resource.resource.id, resource])).values()

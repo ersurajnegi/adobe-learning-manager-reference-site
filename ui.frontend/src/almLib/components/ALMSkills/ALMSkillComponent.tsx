@@ -508,6 +508,31 @@ const ALMSkillComponent = () => {
     setShowLoader(false);
   };
 
+  const getSkillToolTip = (skillInterest: PrimeUserSkillInterest) => {
+    return (
+      <>
+        <div className={styles.arrowUp} aria-hidden={true}></div>
+        <div className={styles.skillDataTooltip}>
+          {skillInterest.skill.name}
+          <br />
+          {skillInterest.source !== "USER_SELECTED"  && <div>{getFormattedSourceString(skillInterest.source)}</div>}
+          {populateUserSkillInterestLevelData(skillInterest).map((level: any) => {
+            return (
+              <div key={`${level.levelId}_${skillInterest.skill.id}`}>
+                <strong>{getSkillLevelName(level.levelId)}</strong>:
+                {getCreditsPercent(level.pointsAchieved, level.totalPoints)}%
+                {formatMessage({
+                  id: "alm.profile.skills.achieved",
+                  defaultMessage: " Achieved",
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
   const getViewModeSection = () => {
     return (
       <>
@@ -529,7 +554,12 @@ const ALMSkillComponent = () => {
                       removeFocus(event);
                     }}
                   >
-                    <div className={styles.skillName}>{skillInterest.skill.name}</div>
+                    <div className={styles.skillName} aria-hidden={true}>
+                      {skillInterest.skill.name}
+                    </div>
+                    <div className={styles.srOnly} id={"skillName-" + id}>
+                      {getSkillToolTip(skillInterest)}
+                    </div>
                     <div className={styles.removeSkillContainer}>
                       <button
                         onClick={() => {
@@ -548,28 +578,7 @@ const ALMSkillComponent = () => {
                         <Close />
                       </button>
                     </div>
-                    <div className={styles.arrowUp}></div>
-                    <div className={styles.skillDataTooltip} aria-hidden="true">
-                      {skillInterest.skill.name}
-                      <br />
-                      {skillInterest.source === "USER_SELECTED" ? (
-                        ``
-                      ) : (
-                        <div>{getFormattedSourceString(skillInterest.source)}</div>
-                      )}
-                      {populateUserSkillInterestLevelData(skillInterest).map((level: any) => {
-                        return (
-                          <div key={`${level.levelId}_${skillInterest.skill.id}`}>
-                            <strong>{getSkillLevelName(level.levelId)}</strong>:
-                            {getCreditsPercent(level.pointsAchieved, level.totalPoints)}%
-                            {formatMessage({
-                              id: "alm.profile.skills.achieved",
-                              defaultMessage: " Achieved",
-                            })}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {getSkillToolTip(skillInterest)}
                   </div>
                 );
               })}
@@ -657,12 +666,7 @@ const ALMSkillComponent = () => {
   const getSkillSearchSection = () => {
     return (
       <>
-        <span
-          className={styles.searchBox}
-          id="searchBox"
-          role="search"
-          aria-label={GetTranslation("alm.skillSearchPlaceholder", true)}
-        >
+        <span className={styles.searchBox} id="searchBox" role="search">
           <input
             id={SKILL_INPUT}
             automation-id={SKILL_INPUT}
@@ -671,6 +675,7 @@ const ALMSkillComponent = () => {
             onKeyUp={handleSearchInput}
             onChange={onChangeHandler}
             placeholder={GetTranslation("alm.skillSearchPlaceholder", true)}
+            aria-label={GetTranslation("alm.skillSearchPlaceholder", true)}
             value={searchString}
           />
           <span className={styles.searchIcon}>

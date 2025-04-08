@@ -4,6 +4,8 @@ import { withSuspense } from "../Portal/portal";
 import { CalendarWidget } from "../CalendarWidget";
 import { ALMCustomContentBox } from "../Widgets/ALMCustomContentBox";
 import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPageProvider";
+import { WidgetType } from "../../utils/widgets/common";
+import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
 import ALMStripRenderer from "./ALMStripRenderer";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
@@ -15,27 +17,28 @@ interface ALMCustomWidgetRendererProps {
 }
 
 const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ column, widgets }) => {
-  const { config } = useCustomPageContextProvider();
+  const { pageConfig,disableLinks } = useCustomPageContextProvider();
   const WidgetComponents = useMemo(() => {
     return {
-      "com.adobe.captivateprime.calendar": CalendarWidget,
-      "com.adobe.captivateprime.custom.content.box": ALMCustomContentBox,
-      "com.adobe.captivateprime.lostrip.category" : ALMStripRenderer({
+      [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
+      [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
+      "com.adobe.captivateprime.category" : ALMStripRenderer({
         WrappedComponent: ALMPrimeStripV2,
       }),
-      // Add other widget components here
       
     };
   }, []);
 
-  const { componentToLoad, id } = column;
+  const { widgetId, id } = column;
+
+
   let user = useUserContext();
-  if (!componentToLoad || !widgets) {
+  if (!widgetId || !widgets) {
     console.error(`Error: componentToLoad or widgets is undefined for column: ${id}`);
     return null;
   }
 
-  const componentProps = widgets[componentToLoad];
+  const componentProps = widgets[widgetId];
   if (!componentProps) {
     console.error(`Error: No component props found for column: ${id}`);
     return null;
@@ -43,16 +46,16 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
 
   const component = WidgetComponents[componentProps.widgetRef as keyof typeof WidgetComponents];
   if (!component) {
-    console.error(`Error: Unsupported component(${componentToLoad}) : ${componentProps.widgetRef}`);
+    console.error(`Error: Unsupported component(${widgetId}) : ${componentProps.widgetRef}`);
     return null;
   }
 
   try {
     // Extract assets if available
-    const assets = config.assets?.[componentProps.id] || {};
-    return withSuspense(component)({ widget: componentProps as CustomWidget, assets, user, account: user.account });
+    const assets = pageConfig.assets?.[componentProps.id] || {};
+    return withSuspense(component)({ widget: componentProps as CustomWidget, assets, disableLinks });
   } catch (error) {
-    console.error(`Error rendering component ${componentToLoad}:`, error);
+    console.error(`Error rendering component ${widgetId}:`, error);
     return null;
   }
 };

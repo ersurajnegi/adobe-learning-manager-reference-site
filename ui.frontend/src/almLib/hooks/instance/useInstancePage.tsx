@@ -30,7 +30,7 @@ const DEFAULT_INCLUDE_LO_OVERVIEW =
 
 export const useInstancePage = (trainingId: string, params: QueryParams = {}) => {
   const { locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [currentState, setCurrentState] = useState({
     training: {} as PrimeLearningObject,

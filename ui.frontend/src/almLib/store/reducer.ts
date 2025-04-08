@@ -24,6 +24,7 @@ import {
   search,
   badge,
   authorTrainings,
+  appState,
 } from "./reducers";
 
 const reducer = combineReducers({
@@ -40,5 +41,6 @@ const reducer = combineReducers({
   search,
   badge,
   authorTrainings,
+  appState,
 });
 export default reducer;

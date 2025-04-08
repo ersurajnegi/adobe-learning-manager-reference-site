@@ -115,7 +115,7 @@ const PrimeLPItemContainer: React.FC<{
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { formatMessage, locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 

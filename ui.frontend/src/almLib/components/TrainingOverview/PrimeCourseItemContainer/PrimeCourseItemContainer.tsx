@@ -138,7 +138,7 @@ const PrimeCourseItemContainer: React.FC<{
     courseInstanceMap,
   } = props;
   const { locale, formatMessage } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const trainingId = training.id;
   const mappedInstanceId = courseInstanceMap[trainingId] || "";

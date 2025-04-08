@@ -94,7 +94,7 @@ export interface Column {
   id: string;
   colSpan: number;
   rows?: Row[];
-  componentToLoad?: string;
+  widgetId?: string;
 }
 export interface CustomPageConfig {
   pageId: number;

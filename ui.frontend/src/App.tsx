@@ -36,7 +36,8 @@ import "./App.css";
 import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { PrimeAuthorPage } from "./almLib/components/Author";
-import ALMCustomPageWrapper from "./almLib/components/CustomPages/ALMCustomPageWrapper/ALMCustomPageWrapper";
+
+
 const App = (props: any) => {
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>
@@ -94,9 +95,6 @@ const App = (props: any) => {
           </Portal>
           <Portal selector={mountingPoints.homePageWidgets}>
             <ALMPrimeWidgets />
-          </Portal>
-          <Portal selector={mountingPoints.layoutContainer}>
-            <ALMCustomPageWrapper />
           </Portal>
         </AppContextProvider>
       </CommerceContextProvider>

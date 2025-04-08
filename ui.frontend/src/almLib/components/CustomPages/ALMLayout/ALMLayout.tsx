@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useRef, useMemo } from "react";
 import styles from "./ALMLayout.module.css";
 
 import { Column, Row } from "../../../models";
@@ -6,10 +6,8 @@ import { useCustomPageContextProvider } from "../../../contextProviders/ALMCusto
 
 const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => {
   const context = useCustomPageContextProvider();
-  if (!context) return null;
-
   const {
-    config: { widgets },
+    pageConfig: { widgets },
     renderWidget,
   } = context;
 
@@ -30,7 +28,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
 
   return (
     <div key={column.id} className={classes}>
-      <div className={styles.box}>{renderContent}</div>
+      {renderContent}
     </div>
   );
 });

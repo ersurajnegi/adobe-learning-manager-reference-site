@@ -133,7 +133,13 @@ const getApiOptions = async (query: string, widget: Widget) => {
       let source = widgetInfo?.source;
       let showAllIds = widgetInfo?.fetchAll
         if (showAllIds == false){
-          params["ids"] = widgetInfo?.sourceIds as any
+          let sourceIds = widgetInfo?.sourceIds as string[];
+          if (source === CategorySource.PRODUCTS) {
+            sourceIds = sourceIds.map(id => `recommendationProduct:${id}`);
+          } else if (source === CategorySource.ROLES) {
+            sourceIds = sourceIds?.map(id => `recommendationRole:${id}`);
+          }
+          params["ids"] = sourceIds;
         }
       if (source == CategorySource.CATALOGS){
         endpoint = catalogEndPoint;
@@ -296,7 +302,6 @@ export const usePrimeStripV2 = (widget: Widget, account: PrimeAccount) => {
       parsedResponse.recommendationProductList ||
       parsedResponse.catalogList?.filter(item => !item.isDefault) ||
       [];
-
     if (shouldShuffleResults(widget, account)) {
       items = [...shuffleResults(items)];
     }

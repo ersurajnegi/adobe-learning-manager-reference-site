@@ -90,7 +90,7 @@ export const useTrainingPage = (
   );
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [currentState, setCurrentState] = useState({

@@ -9,8 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { getALMConfig, getALMObject, redirectToLoginAndAbort } from "./global";
+import {
+  getALMConfig,
+  getALMObject,
+  getQueryParamsFromUrl,
+  redirectToLoginAndAbort,
+} from "./global";
 export type QueryParams = Record<string, string | number | boolean | Array<any>>;
+import store from "../../store/APIStore";
+import { AppMode, NetworkStatus } from "./mobileAppUtils/appConstants";
 
 export interface IRestAdapterGetOptions {
   url: string;
@@ -75,6 +82,20 @@ export class RestAdapter {
       //cancel the previous call, if any
       context.currentRequest[options.cancelToken]?.abort();
       context.currentRequest[options.cancelToken] = xhr;
+    }
+    if (store.getState().appState.appMode === AppMode.INSIDEAPP) {
+      const isOnline = store.getState().appState.isOnline;
+      const { networkStatus } = getQueryParamsFromUrl();
+      const isOnlineFromQueryParams = !networkStatus || networkStatus === NetworkStatus.ONLINE;
+      if (!isOnline && isOnlineFromQueryParams) {
+        // TODO: Remove any loaders
+
+        return new Promise(() => {
+          console.log("API Intercepted to Load Offline Page");
+          console.log("No Network... Redirecting to Offline Page");
+          getALMObject().navigateToOfflinePage?.();
+        });
+      }
     }
     return new Promise(function (resolve, reject) {
       if (getALMObject().isPrimeUserLoggedIn()) {

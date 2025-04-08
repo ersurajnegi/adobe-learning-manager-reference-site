@@ -232,6 +232,65 @@ export interface LabelValueDetails {
   loIds: string[];
 }
 
+export interface DownloadProgress {
+  loId: string;
+  downloadProgressValue?: number;
+  downloadStatus?: string;
+}
+
+export interface ContentToBeUpdated {
+  loId: string;
+  loName: string;
+  update: boolean;
+}
+export interface OfflineResource {
+  id: string;
+  resourceLink: string;
+  contentType: string;
+  contentZipUrl?: string;
+  contentStructureInfoUrl?: string;
+}
+export interface OfflineLink {
+  id: string;
+  overviewLink?: string;
+  playerLinks?: Array<string>;
+  loLinks?: Array<string>;
+  resources?: Array<OfflineResource>;
+  imageLinks?: Array<string>;
+}
+
+export interface NativeAppEventBody {
+  url?: string;
+  progressText?: string;
+  completedText?: string;
+  extraText?: string;
+  userLocales?: {
+    uiLocale: string;
+    contentLocale: string;
+    accountLocale: string;
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  downloadLinks?: any;
+  offlineLinks?: Array<OfflineLink>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  offlinePlayerUrl?: any;
+  loadDownloadsPage?: boolean;
+  networkStatus?: string;
+  offlineSyncLinks?: Array<string>;
+  resourcesWithAuth?: Array<string>;
+  resourcesWithoutAuth?: Array<string>;
+  urlsWithAuth?: Array<string>;
+  urlsWithoutAuth?: Array<string>;
+  loOverviewLink?: string;
+  subLoOverviewLinks?: Array<string>;
+  // TODO: appRating
+  //   appRatingInfo?: AppRatingInfo;
+  currentUrl?: string;
+  playerUrl?: string;
+  initialHeight?: number;
+  initialWidth?: number;
+}
+
 // export interface CatalogLearningObject {
 //   id: string;
 //   authorNames: string[];

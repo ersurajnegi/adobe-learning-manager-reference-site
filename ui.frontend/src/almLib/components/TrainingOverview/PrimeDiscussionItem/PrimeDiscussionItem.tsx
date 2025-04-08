@@ -31,7 +31,7 @@ const PrimeDiscussionItem: React.FC<{
 }> = (props: any) => {
   const { training, discussion, deleteDiscussion } = props;
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 

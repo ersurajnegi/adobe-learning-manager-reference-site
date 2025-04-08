@@ -268,7 +268,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isCourseEnrollable,
   isCourseEnrolled,
 }) => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();

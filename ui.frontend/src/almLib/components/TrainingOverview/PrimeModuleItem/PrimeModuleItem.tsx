@@ -187,7 +187,7 @@ const PrimeModuleItem: React.FC<{
     setEnrollViaModuleClick,
   } = props;
   const { formatMessage, locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [almAlert] = useAlert();

@@ -89,7 +89,7 @@ const VIRTUAL_CLASSROOM = "Virtual Classroom";
 const BLENDED = "Blended";
 
 const PrimeInstancePage = () => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const [trainingId] = useState(() => {
     let { instancePath } = getALMConfig();

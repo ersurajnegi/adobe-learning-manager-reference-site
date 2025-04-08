@@ -46,6 +46,8 @@ import {
   UPDATE_ALL_FILTERS,
 } from "../actions/catalog/actionTypes";
 import { ALL } from "../../utils/constants";
+import { AppEvents } from "../actions/appState";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -116,6 +118,7 @@ export interface CatalogFilterState {
 
 export interface CatalogState {
   trainings: PrimeLearningObject[] | null;
+  offlineTrainings: PrimeLearningObject[] | null;
   filterState: CatalogFilterState;
   sort: "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate";
   next: string;
@@ -139,6 +142,30 @@ const trainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
       return action.payload?.trainings || [];
     default:
       return state || [];
+  }
+};
+
+const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
+  state: PrimeLearningObject[] | null | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case AppEvents.LOAD_OFFLINE_CATALOGS:
+      return action.data.reduce((result: PrimeLearningObject[], item: any) => {
+        const lo = JsonApiParse(item.loOverviewAPIResponse).learningObject;
+        result.push(lo as PrimeLearningObject); // Add the PrimeLearningObject to the array
+        return result;
+      }, []);
+    case AppEvents.UPDATE_OFFLINE_CATALOGS:
+      return state
+        ? [...state, action.data.loOverviewAPIResponse.data as PrimeLearningObject]
+        : [action.data.loOverviewAPIResponse.data as PrimeLearningObject];
+    case AppEvents.DELETE_DOWNLOAD:
+      return state
+        ? state.filter((item: PrimeLearningObject) => item.id !== action.value.loId)
+        : null;
+    default:
+      return state || null;
   }
 };
 
@@ -510,6 +537,7 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   trainings,
+  offlineTrainings,
   sort,
   filterState,
   next,

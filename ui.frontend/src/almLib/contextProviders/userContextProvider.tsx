@@ -31,10 +31,19 @@ const Provider = (props: any) => {
   };
 
   return (
-    <UserContext.Provider value={user}>{user && user.id ? children : null}</UserContext.Provider>
+    <UserContext.Provider value={{ user, setUser }}>
+      {user && user.id ? children : null}
+    </UserContext.Provider>
   );
 };
 
-const useUserContext = () => useContext(UserContext);
+// const useUserContext = () => useContext(UserContext);
+const useUserContext = () => {
+  const context = useContext(UserContext);
+  if (!context) {
+    throw new Error("useUserContext must be used within a UserContextProvider");
+  }
+  return context;
+};
 
 export { Provider as UserContextProvider, useUserContext };

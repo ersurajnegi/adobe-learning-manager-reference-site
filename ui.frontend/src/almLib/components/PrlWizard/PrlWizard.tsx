@@ -54,7 +54,7 @@ const PrlWizard = () => {
   });
   const [currentView, setCurrentView] = useState(POPUP_VIEW.START);
   const [isSubmitInProgress, setIsSubmitInProgress] = useState(false);
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user.account;
 
   useEffect(() => {

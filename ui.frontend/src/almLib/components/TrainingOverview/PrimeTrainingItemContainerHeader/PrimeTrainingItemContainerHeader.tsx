@@ -138,7 +138,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const handleDisabledLoClick = () => {

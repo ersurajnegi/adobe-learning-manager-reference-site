@@ -120,7 +120,7 @@ const PrimeCourseOverview: React.FC<{
   } = props;
 
   const { locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   interface INotesbyModuleName {
     moduleName: string;

@@ -44,3 +44,4 @@ const Portal = (props: any) => {
 };
 
 export default withSuspense(Portal);
+export { withSuspense };

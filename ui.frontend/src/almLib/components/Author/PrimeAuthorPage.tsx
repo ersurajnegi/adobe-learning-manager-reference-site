@@ -86,7 +86,7 @@ const PrimeAuthorPage = (props: any) => {
     callback: loadMoreTraining,
     elementRef,
   });
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const { formatMessage } = useIntl();
   const isAuthorExternal = authorType === EXTERNAL_STR;

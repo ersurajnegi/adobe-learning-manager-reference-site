@@ -47,7 +47,7 @@ interface CardIconDetials {
 }
 
 const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const { account } = user;
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
@@ -233,7 +233,7 @@ const filterLoReourcesBasedOnResourceType = (
 };
 
 const useCanShowRating = (training: PrimeLearningObject) => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const { account } = user;
   return (
     (training.loType === LEARNING_PROGRAM || training.loType === COURSE) && account?.showRating

@@ -361,6 +361,8 @@ export const enum WidgetType {
   RECOMMENDATIONS = "com.adobe.captivateprime.lostrip.test",
   RECOMMENDATIONS_STRIP = "com.adobe.captivateprime.lostrip.reco",
   DISCOVERY_RECO = "com.adobe.captivateprime.lostrip.discovery",
+  HTML_WIDGET = "com.adobe.captivateprime.html",
+  CUSTOM_CONTENT_BOX = "com.adobe.captivateprime.custom.content.box"
 }
 
 export const enum WidgetTypeNew {
@@ -391,6 +393,10 @@ export const enum WidgetTypeNew {
   RECOMMENDATIONS,
   RECOMMENDATIONS_STRIP,
   DISCOVERY_RECO,
+  CATEGORY,
+  COURSES_AND_PATHS,
+  HTML,
+  CUSTOM_CONTENT_BOX
 }
 export const WIDGET_REF_TO_TYPE = {
   "com.adobe.captivateprime.calendar": WidgetTypeNew.CALENDAR,
@@ -426,4 +432,10 @@ export const WIDGET_REF_TO_TYPE = {
   "com.adobe.captivateprime.prlWizard": WidgetTypeNew.PRL_WIZARD,
   "com.adobe.captivateprime.recommendations": WidgetTypeNew.RECOMMENDATIONS,
   "com.adobe.captivateprime.social": WidgetTypeNew.SOCIAL,
+  "com.adobe.captivateprime.category": WidgetTypeNew.CATEGORY,
+  "com.adobe.captivateprime.courses.and.paths": WidgetTypeNew.COURSES_AND_PATHS,
+  "com.adobe.captivateprime.html": WidgetTypeNew.HTML,
+  "com.adobe.captivateprime.custom.content.box": WidgetTypeNew.CUSTOM_CONTENT_BOX,
 };
+
+

@@ -10,7 +10,7 @@ governing permissions and limitations under the License.
 */
 :root {
   --prime-color-black: #000000;
-  --prime-color-white: #fff;
+  --prime-color-white: #ffffff;
   --prime-color-lightgray: #ddd;
   --prime-color-body: #222222;
   --prime-icon-color: #eb5e00;
@@ -53,6 +53,8 @@ governing permissions and limitations under the License.
   --prime-container-width: 90%;
 
   --prime-background: var(--prime-color-white);
+  --prime-layout-gutter-space: 20px;
+  --prime-layout-container-width: 1252px;
 }
 
 body {

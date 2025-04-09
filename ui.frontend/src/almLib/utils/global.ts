@@ -203,6 +203,8 @@ export interface ALM {
   isExtensionAllowed: Function;
   getWidgetConfig: Function;
   playerLaunchTimeStamp?: number;
+  navigateToOfflinePage?: Function;
+  navigateToDownloadsPage?: Function;
 }
 
 export function getWindowObject() {

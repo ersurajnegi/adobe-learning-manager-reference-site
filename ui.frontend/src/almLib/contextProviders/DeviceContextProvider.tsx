@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from "react";
 import { BREAKPOINTS } from "../utils/constants";
+import { debounce } from "../utils/catalog";
 
 // Define the shape of the device type context
 export interface DeviceTypeContextType {
@@ -43,8 +44,8 @@ export const DeviceTypeProvider: React.FC<DeviceTypeProviderProps> = ({
 
       setDeviceType({
         isMobile: width < mobileBreakpoint,
-        isTablet: width >= mobileBreakpoint && width < tabletBreakpoint,
-        isDesktop: width >= tabletBreakpoint,
+        isTablet: width >= mobileBreakpoint && width <= tabletBreakpoint,
+        isDesktop: width > tabletBreakpoint,
         screenWidth: width,
       });
     };
@@ -53,11 +54,12 @@ export const DeviceTypeProvider: React.FC<DeviceTypeProviderProps> = ({
     checkDeviceType();
 
     // Add event listener for window resize
-    window.addEventListener("resize", checkDeviceType);
+    const debouncedCheckDeviceType = debounce(checkDeviceType, 100);
+    window.addEventListener("resize", debouncedCheckDeviceType);
 
     // Cleanup event listener
     return () => {
-      window.removeEventListener("resize", checkDeviceType);
+      window.removeEventListener("resize", debouncedCheckDeviceType);
     };
   }, [mobileBreakpoint, tabletBreakpoint]);
 

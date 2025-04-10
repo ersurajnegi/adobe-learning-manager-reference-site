@@ -65,6 +65,7 @@ import {
 import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import store from "../../../../store/APIStore";
 import {
   getDownloadLinks,
@@ -399,67 +400,41 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const avgRatingDisplay = displayAvgStarRating();
   const enrollmentDisplay = enrollmentCountButtonDisplay();
   const ratingAndEnrollmentLabel = getAriaLabelForRatingsAndEnrollments;
+  const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const shareButtonDisplay = () => {
     return (
-      <div title={GetTranslation("alm.sharebutton.tooltip")}>
-        <button
-          className={`${styles.shareButton}`}
-          onClick={shareHandler}
-          aria-label={formatMessage({
-            id: "alm.header.text.sharePop",
-            defaultMessage: "share, menu pop-up",
-          })}
-        >
-          <span aria-hidden="true">{SHARE_ICON()}</span>
-          <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
-        </button>
-        {!showShareMenu && (
+      (isDesktop || isTablet) && (
+        <div title={GetTranslation("alm.sharebutton.tooltip")}>
           <button
-            className={
-              getALMConfig().handleShareExternally
-                ? `${styles.disableShareInTeamsMobile}`
-                : `${styles.share}`
-            }
+            className={`${styles.shareButton}`}
             onClick={shareHandler}
+            aria-label={formatMessage({
+              id: "alm.header.text.sharePop",
+              defaultMessage: "share, menu pop-up",
+            })}
           >
-            <span aria-hidden="true" className={styles.xshareIcon}>
-              {SHARE_ICON()}
-            </span>
+            <span aria-hidden="true">{SHARE_ICON()}</span>
+            <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
           </button>
-        )}
-        {showShareMenu && (
-          <div>
-            <button className={styles.boxButton} onClick={copyURL} role="link">
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Link />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
-            </button>
-            <button className={styles.boxButton} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.urlIcon}>
-                <Email />
-              </span>
-              <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
-            </button>
-            <button className={`${styles.share}`} onClick={shareHandler}>
-              <span aria-hidden="true" className={styles.xshareIcon}>
-                <Close />
-              </span>
-            </button>
-            <button className={styles.box} onClick={copyURL}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Link />
-              </span>
-            </button>
-            <button className={styles.box} onClick={sendEmail}>
-              <span aria-hidden="true" className={styles.xurlIcon}>
-                <Email />
-              </span>
-            </button>
-          </div>
-        )}
-      </div>
+          {showShareMenu && (
+            <div className={styles.shareMenu}>
+              <button className={styles.boxButton} onClick={copyURL} role="link">
+                <span aria-hidden="true" className={styles.urlIcon}>
+                  <Link />
+                </span>
+                <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
+              </button>
+              <button className={styles.boxButton} onClick={sendEmail}>
+                <span aria-hidden="true" className={styles.urlIcon}>
+                  <Email />
+                </span>
+                <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )
     );
   };
 
@@ -553,7 +528,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     return (
       <div className={styles.breadcrumbParent}>
         {parentPath.map((loDetails: string, index: number) => {
-          const loName = decodeURI(getLoName(loDetails));
+          const loName = getLoName(loDetails);
           let loId = getLoId(loDetails);
           let loInstanceId = "";
           const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
@@ -595,8 +570,27 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
+  const getBannerUrlGradient = () => {
+    if(isMobile) {
+      return `linear-gradient(to right, rgba(0,0,0,0.85), rgba(0,0,0,0.85)),url("${bannerUrl}") no-repeat`
+    } else {
+      return `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}") no-repeat`
+    }
+  };
+
   const isCourseNotEnrollable =
     training.loType === COURSE && !isCourseEnrollable && !isCourseEnrolled;
+
+  const getEnrollmentCount = () => {
+    return (
+      <>
+        {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+        <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
+          {enrollmentDisplay}
+        </div>
+      </>
+    );
+  };
 
   return (
     <>
@@ -606,18 +600,21 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         style={
           bannerUrl
             ? {
-                background: `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}")  no-repeat `,
+                background: getBannerUrlGradient(),
               }
             : { backgroundColor: color }
         }
-      >
-        <div className={styles.headingContainer}>
+      >        
+      </div>
+      <div className={styles.headingContainer}>
           <div className={styles.left}>
-            <div className={styles.formatMobile}>{formatLabel}</div>
             <div className={styles.titleBlock}>
-              <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
-                {displayAvgStarRating()}
-              </div>
+              {(avgRatingDisplay || enrollmentDisplay) && (
+                <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
+                  {displayAvgStarRating()}
+                  {getEnrollmentCount()}
+                </div>
+              )}
               <div className={styles.breadcrumbDesktop}>{showParentBreadCrumbs()}</div>
               <h1
                 className={styles.title}
@@ -668,10 +665,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                   {showRating && avgRating !== 0 && (
                     <div data-automationid="avgRating">{avgRatingDisplay}</div>
                   )}
-                  {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
-                  <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
-                    {enrollmentDisplay}
-                  </div>
+                {getEnrollmentCount()}
                 </div>
               </div>
             )}
@@ -686,7 +680,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             </div>
           </div>
         </div>
-      </div>
     </>
   );
 };

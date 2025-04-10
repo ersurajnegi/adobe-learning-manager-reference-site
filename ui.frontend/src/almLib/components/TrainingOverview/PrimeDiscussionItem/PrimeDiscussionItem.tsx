@@ -17,12 +17,14 @@ import {
   DEFAULT_USER_AVATAR,
   USER_ADMIN,
   IMG_PROFILE,
+  UNKNOWN,
 } from "../../../utils/constants";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
 import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
 import styles from "./PrimeDiscussionItem.module.css";
 import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
 import { ALMImage } from "../../Common/ALMImage";
+import { useIntl } from "react-intl";
 
 const PrimeDiscussionItem: React.FC<{
   training: PrimeLearningObject;
@@ -30,12 +32,21 @@ const PrimeDiscussionItem: React.FC<{
   deleteDiscussion: (loId: string, discussionPostId: string) => Promise<void | undefined>;
 }> = (props: any) => {
   const { training, discussion, deleteDiscussion } = props;
+  const { formatMessage } = useIntl();
+
 
   const { user } = useUserContext() || {};
+  const interfaceLocale = user?.uiLocale || ENGLISH_LOCALE;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 
   const [isDeleting, setisDeleting] = useState(false);
+  const learner = discussion.learner || {
+    name: formatMessage({
+      id: "alm.text.unknown",
+    }),
+    id: UNKNOWN,
+  };
 
   const deleteHandler = async (discussionId: string) => {
     if (isDeleting) {
@@ -57,25 +68,27 @@ const PrimeDiscussionItem: React.FC<{
         <div className={styles.discussCommentHeader}>
           <span className={styles.discussProfileImage}>
             <ALMImage
-              data-automationid={"discussions-comment-user-avatar-" + discussion.learner.id}
-              src={discussion.learner.avatarUrl}
+              data-automationid={"discussions-comment-user-avatar-" + learner.id}
+              src={learner.avatarUrl || DEFAULT_USER_AVATAR}
               altText={IMG_PROFILE}
-              defaultImageSrc={DEFAULT_USER_AVATAR}
             />
           </span>
           <span
-            data-automationid={"discussions-comment-author-name-" + discussion.learner.name}
+            data-automationid={"discussions-comment-author-name-" + learner.name}
             className={styles.discussLearnerName}
           >
-            {discussion.learner.name}
+            {learner.name}
           </span>
           <span className={styles.deleteDiscussContainer}>
-            {(discussion.learner.id === user.id || isUserAdmin) && (
+            {(learner.id === user.id || isUserAdmin) && (
               <button
                 data-automationid={"discussions-comment-delete-comment-" + discussion.id}
                 onClick={() => deleteHandler(discussion.id)}
                 className={styles.removeItem}
                 disabled={isDeleting}
+                aria-label={formatMessage({
+                  id: "alm.text.deleteComment",
+                })}
               >
                 <DeleteOutline></DeleteOutline>
               </button>
@@ -89,7 +102,7 @@ const PrimeDiscussionItem: React.FC<{
         </div>
         <div className={styles.discussionsCommentTime}>
           <span data-automationid={"discussions-comment-time-" + discussion.dateCreated}>
-            {modifyTimeFor24hourCycle(discussion.dateCreated, contentLocale)}
+            {modifyTimeFor24hourCycle(discussion.dateCreated, interfaceLocale)}
           </span>
         </div>
       </div>

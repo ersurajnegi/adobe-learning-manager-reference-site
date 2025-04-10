@@ -52,6 +52,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     searchFilters,
     clearFilterSearch,
     updateFilterList,
+    selectedFilters,
   } = props;
 
   const { priceRange } = filterState;
@@ -67,6 +68,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const filterStateFromStore = store.getState().catalog.filterState || {};
   const showFilterLists = filterStateFromStore.showFilterLists;
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
 
   const [trainingPrice, setTrainingPrice] = useState<TrainingPrice>({
     start: INITIAL_START,
@@ -94,7 +96,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [priceRange?.maxPrice]);
+  }, [priceRange?.maxPrice, JSON.stringify(priceRange?.list)]);
 
   const priceChangeHandler = (data: any) => {
     updatePriceRangeFilter({
@@ -129,13 +131,20 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     });
   };
 
-  const resetAllFilters = () => {
+  const resetFilters = (filtersToExclude?: any) => {
     Object.keys(filterState).forEach((filterType: string) => {
       if (filterState[filterType]) {
         resetFilterList(filterType);
       }
     });
-    dispatch(clearAllFilters());
+    if (deviceContext.isDesktop) {
+      dispatch(clearAllFilters());
+    }
+    if (filtersToExclude && filtersToExclude.length > 0) {
+      filtersToExclude.forEach((filter: any) => {
+        updateFilters(filter);
+      });
+    }
   };
 
   const showClearFiltersButton = () => {
@@ -144,7 +153,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       const filterType = filterState[qp];
       if (filterType) {
         return (
-          <button className={styles.clearAllFiltersBtn} onClick={() => resetAllFilters()}>
+          <button className={styles.clearAllFiltersBtn} onClick={() => resetFilters()}>
             {GetTranslation("alm.filter.clearAll")}
           </button>
         );
@@ -171,10 +180,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     }) || (filters[0] as FilterType);
 
   const filterOrder = [
-    FILTER.ANNOUNCEMENT_GROUPS,
+    FILTER.ANNOUNCED_GROUPS,
     FILTER.CATALOGS,
     FILTER.PRODUCTS,
-    FILTER.LEVELS,
     FILTER.ROLES,
     FILTER.LEVELS,
     FILTER.LO_TYPES,
@@ -189,8 +197,12 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     FILTER.PRICE_RANGE,
   ];
 
+  const showPriceRangeFilter = (filter: any) => {
+    return catalogAttributes[FILTER.PRICE_RANGE] === "true" && filter && filter.maxPrice;
+  };
+
   const renderPriceRangeFilter = (filter: any) => {
-    return catalogAttributes[FILTER.PRICE_RANGE] === "true" && filter && filter.maxPrice ? (
+    return showPriceRangeFilter(filter) ? (
       <div key={FILTER.PRICE_RANGE} className={styles.container}>
         <h3
           className={`${styles.typeLabel} ${styles.price}`}
@@ -217,7 +229,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 onChange={value => changeTrainingPriceHandle(START, value)}
                 minValue={0}
                 maxValue={priceRange.maxPrice}
-                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
+                width={"size-1200"}
                 onKeyUp={event => inputEnterKeyHandler(event, START)}
                 data-automationid={`input::startprice:::${trainingPrice.start}`}
               ></NumberField>
@@ -230,7 +242,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
                 minValue={0}
                 maxValue={priceRange.maxPrice}
                 onKeyUp={event => inputEnterKeyHandler(event, END)}
-                width={deviceContext.isDesktop ? "size-1200" : "size-800"}
+                width={"size-1200"}
                 data-automationid={`input::endprice:::${trainingPrice.end}`}
               ></NumberField>
             </div>
@@ -246,26 +258,93 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     isFilterListEmpty = false
   ) => {
     const filterContainerId = `filterContainer${filter.type}`;
+    const noResultsFound =
+      filter &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME) &&
+      isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-    if (isFilterInvalid) {
+    const showFilters = noResultsFound || !isFilterInvalid;
+    if (isFilterInvalid && !showFilters) {
       return null;
     }
     return catalogAttributes[filter.type] === "true" ? (
-      <div key={filter.type}>
-        <h3 className={styles.typeLabel} data-automationid="filtersText" id={filterContainerId}>
-          {GetTranslation(filter?.label, true)}
-        </h3>
-        <PrimeCatalogFilterListItem
-          filter={filter}
-          searchFiltes={searchFilters}
-          updateFilters={updateFilters}
-          clearFilterSearch={clearFilterSearch}
-          showNoResultsFound={isFilterListEmpty}
-          showFilterLists={showFilterLists}
-        />
-      </div>
+      isMobileOrTablet ? (
+        filter.type
+      ) : (
+        <div key={filter.type}>
+          <h3 className={styles.typeLabel} data-automationid="filtersText" id={filterContainerId}>
+            {GetTranslation(filter?.label, true)}
+          </h3>
+          <PrimeCatalogFilterListItem
+            filter={filter}
+            searchFilters={searchFilters}
+            updateFilters={updateFilters}
+            clearFilterSearch={clearFilterSearch}
+            showNoResultsFound={isFilterListEmpty}
+            showFilterLists={showFilterLists}
+          />
+        </div>
+      )
     ) : null;
+  };
+
+  const renderAllFilters = () => {
+    return filterOrder.map((filterType: string) => {
+      const filter = filterState[filterType];
+      if (!filter) {
+        return null;
+      }
+      if (filterType === FILTER.CATALOGS) {
+        return renderFilterList(filter, 2);
+      }
+      if (filterType === FILTER.LEVELS) {
+        if (canShowLevelsForProducts(account, filterState)) {
+          return renderFilterList(filter);
+        }
+        if (canShowLevelsForRoles(account, filterState)) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.SKILL_NAME) {
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, 1, isFilterListEmpty);
+      }
+      if (filterType === FILTER.TAG_NAME) {
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, 1, isFilterListEmpty);
+      }
+      if (filterType === FILTER.LEARNER_STATE) {
+        if (isLoggedIn) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.PRICE) {
+        if (canShowPriceFilter(account)) {
+          return renderFilterList(filter);
+        }
+        return null;
+      }
+      if (filterType === FILTER.PRICE_RANGE) {
+        if (canShowPriceFilter(account)) {
+          return isMobileOrTablet
+            ? showPriceRangeFilter(filter)
+              ? filter.type
+              : null
+            : renderPriceRangeFilter(filter);
+        }
+        return null;
+      }
+      return renderFilterList(filter);
+    });
+  };
+
+  const getEnabledFilters = () => {
+    return renderAllFilters().filter((type: string) => {
+      return type !== null;
+    });
   };
 
   return (
@@ -274,7 +353,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         isOpen("alm-filters-dialog") ? (
           <PrimeCatalogFiltersMobile
             filterState={filterState}
-            filterOrder={filterOrder}
+            filterOrder={getEnabledFilters()}
             selectedFilter={selectedFilter}
             updateShowFilterLists={updateShowFilterLists}
             renderPriceRangeFilter={renderPriceRangeFilter}
@@ -283,6 +362,10 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             clearFilterSearch={clearFilterSearch}
             showFilterLists={showFilterLists}
             updateFilterList={updateFilterList}
+            showClearFiltersButton={showClearFiltersButton}
+            updatePriceRangeFilter={updatePriceRangeFilter}
+            selectedFilters={selectedFilters}
+            resetFilters={resetFilters}
           />
         ) : null
       ) : (
@@ -293,51 +376,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             </h3>
             {showClearFiltersButton()}
           </div>
-          {filterOrder.map((filterType: string) => {
-            const filter = filterState[filterType];
-            if (!filter) {
-              return null;
-            }
-            if (filterType === FILTER.CATALOGS) {
-              return renderFilterList(filter, 2);
-            }
-            if (filterType === FILTER.LEVELS) {
-              if (canShowLevelsForProducts(account, filterState)) {
-                return renderFilterList(filter);
-              }
-              if (canShowLevelsForRoles(account, filterState)) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.SKILL_NAME) {
-              const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-              return renderFilterList(filter, 1, isFilterListEmpty);
-            }
-            if (filterType === FILTER.TAG_NAME) {
-              const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-              return renderFilterList(filter, 1, isFilterListEmpty);
-            }
-            if (filterType === FILTER.LEARNER_STATE) {
-              if (isLoggedIn) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.PRICE) {
-              if (canShowPriceFilter(account)) {
-                return renderFilterList(filter);
-              }
-              return null;
-            }
-            if (filterType === FILTER.PRICE_RANGE) {
-              if (canShowPriceFilter(account)) {
-                return renderPriceRangeFilter(filter);
-              }
-              return null;
-            }
-            return renderFilterList(filter);
-          })}
+          {renderAllFilters()}
         </>
       )}
     </div>

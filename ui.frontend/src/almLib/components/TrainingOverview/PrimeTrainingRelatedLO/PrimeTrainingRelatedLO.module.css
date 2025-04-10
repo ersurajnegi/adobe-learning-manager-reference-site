@@ -51,6 +51,7 @@
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   padding-left: 3px;
+  word-break: break-word;
 }
 .bookMark {
   background: var(--prime-color-neutral-5);
@@ -66,4 +67,14 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
+}
+@media screen and (max-width: 450px) {
+  .loImage {
+    min-width: 72px;
+  }
+  .detailsContainer,
+  .loDetails,
+  .skillsText {
+    width: 100%;
+  }
 }

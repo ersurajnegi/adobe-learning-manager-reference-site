@@ -55,7 +55,6 @@ export const useSkills = () => {
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
         params["filter.loTypes"] = "skill";
-        params["state"] = "active";
         params["sort"] = "name";
         params["type"] = "skill";
         params["filter.skill.type"] = "internal";

@@ -95,6 +95,7 @@ export const PDF = "PDF";
 export const DOC = "DOC";
 export const PPT = "PPT";
 export const XLS = "XLS";
+export const QUIZ = "QUIZ";
 
 export const SKILLS = "skills";
 export const FOLLOW = "follow";
@@ -152,6 +153,7 @@ export const DELETED = "DELETED";
 export const SCALE_TEN = "scaleTen";
 export const LIKEABILITY = "likeability";
 export const L1_QUALITATIVE = "l1Qualitative";
+export const NPS = "nps";
 
 export const ALM_PLAYER_LAUNCH = "ALM_PLAYER_LAUNCH";
 export const ALM_PLAYER_CLOSE = "ALM_PLAYER_CLOSE";
@@ -332,7 +334,9 @@ export const SECONDARY = "secondary";
 export const SKILL_NAME = "skillName";
 export const SKILL_INPUT = "skillInput";
 export const BREAKPOINTS = {
-  MOBILE: 768,
+  MOBILE: 450,
   TABLET: 1024,
 };
 export const JOB_AID_ID = "jobAidId";
+export const SEPARATOR = ", ";
+export const UNKNOWN = "Unknown";

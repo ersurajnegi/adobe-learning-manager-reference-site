@@ -19,13 +19,14 @@ import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 
 import styles from "./PrlPreference.module.css";
+import { Heading } from "@adobe/react-spectrum";
 
 const PrlPreference = (props: any) => {
   const { formatMessage } = useIntl();
   const [isEditMode, setIsEditMode] = useState(false);
   const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([props.selectedCriteria]);
   const [isLevelsScreen, setIsLevelsScreen] = useState(false);
-  const { isOpen, setIsOpen } = useDialog();
+  const { isOpen, openDialog, closeDialog } = useDialog();
   const DIALOG_ID = "alm-prl-dialog";
 
   useEffect(() => {
@@ -58,13 +59,21 @@ const PrlPreference = (props: any) => {
     const currentMode = isEditMode;
     setIsEditMode(isEditMode => {
       if (showMobileView()) {
-        setIsOpen(DIALOG_ID, !isEditMode);
+        if (isEditMode) {
+          closeDialog(DIALOG_ID);
+        } else {
+          openDialog(DIALOG_ID);
+        }
       }
       return !isEditMode;
     });
     setUpdatedSelectedCriteria(props.selectedCriteria);
     if (showMobileView()) {
-      setIsOpen(DIALOG_ID, !currentMode);
+      if (currentMode) {
+        closeDialog(DIALOG_ID);
+      } else {
+        openDialog(DIALOG_ID);
+      }
       setIsLevelsScreen(false);
     }
   };
@@ -114,11 +123,13 @@ const PrlPreference = (props: any) => {
             />
           )}
           {props.isLevelsEnabled && (!showMobileView() || (showMobileView() && isLevelsScreen)) && (
-            <PrlLevelSelector
-              options={updatedSelectedCriteria}
-              levels={props.levels}
-              onChangeHandler={updateLevel}
-            />
+            <div className={styles.levelSelectorContainer}>
+              <PrlLevelSelector
+                options={updatedSelectedCriteria}
+                levels={props.levels}
+                onChangeHandler={updateLevel}
+              />
+            </div>
           )}
         </div>
       </>
@@ -225,8 +236,12 @@ const PrlPreference = (props: any) => {
     return (
       <>
         {isOpen(DIALOG_ID) && (
-          <ALMDialog id={DIALOG_ID}>
-            <ALMDialogHeader title={getHeading()} showCloseButton={false} />
+          <ALMDialog id={DIALOG_ID} overlayClose={false}>
+            <ALMDialogHeader>
+              <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+                {getHeading()}
+              </Heading>
+            </ALMDialogHeader>
             {isEditMode && getPrlChips()}
             {isEditMode && getUpdateActionButtons()}
           </ALMDialog>

@@ -57,11 +57,12 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 .headerWrapper {
-  width: 100%;
+  width: 90%;
   line-height: 1.25rem;
 }
 .resourceType {
   display: flex;
+  flex-wrap: wrap;
   align-items: inherit;
 }
 .headerIcon {
@@ -160,6 +161,7 @@ a.details {
 }
 .resourceAndDuration {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-12);
@@ -167,7 +169,8 @@ a.details {
 }
 
 .moduleLocked,
-.modulePassed {
+.modulePassed,
+.moduleInProgress {
   background-size: contain;
   border-radius: 30px;
   position: absolute;
@@ -185,6 +188,12 @@ a.details {
 
 .modulePassed svg {
   fill: var(--prime-success-color);
+  width: 14px;
+  height: 14px;
+}
+
+.moduleInProgress svg {
+  fill: var(--prime-progress-color);
   width: 14px;
   height: 14px;
 }
@@ -249,7 +258,6 @@ a.details {
 .progressArea {
   display: flex;
   width: 200px;
-  margin-left: 20px;
 }
 
 .primeStatusSvg {
@@ -262,6 +270,15 @@ a.details {
 
 .uploadFileSubmission {
   display: none;
+}
+
+.moduleIconContainer { 
+  max-width: 52px;
+}
+
+.fileSubmissionParent {
+  display: flex;
+  flex-wrap: wrap;
 }
 
 @media screen and (max-width: 450px) {
@@ -288,10 +305,6 @@ a.details {
   }
   .title {
     width: 50%;
-  }
-
-  .resourceType {
-    display: block;
   }
 
   .attemptsDuration {
@@ -321,11 +334,16 @@ a.details {
   .attemptDescriptionContainer {
     display: block;
   }
+
+  .headerWrapper {
+    padding-right: 1rem;
+  }
 }
 
 .fileSubmissionContainer {
   text-transform: none;
   display: flex;
+  margin-right: 4px;
 }
 
 .fileSubmissionContainer:hover {
@@ -356,7 +374,6 @@ a.details {
   color: var(--prime-color-link);
   text-decoration: none;
   display: initial;
-  padding-left: 4px;
 }
 
 .fileApproved {

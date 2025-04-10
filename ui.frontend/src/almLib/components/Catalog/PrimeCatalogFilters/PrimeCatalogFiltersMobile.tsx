@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "../../ALMDialog";
-import { Button, Flex, View } from "@adobe/react-spectrum";
+import { Button, Flex, Heading, View } from "@adobe/react-spectrum";
 import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import styles from "./PrimeCatalogFilters.module.css";
@@ -10,11 +10,12 @@ import { GetTranslation } from "../../../utils/translationService";
 import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
 import { FILTER } from "../../../utils/constants";
 import { useIntl } from "react-intl";
+import PrimeSelectedFiltersList from "./PrimeSelectedFiltersList";
 
 const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const dispatch = useDispatch();
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, currentOpenDialogId } = useDialog();
+  const { openDialog, closeDialog, currentOpenDialogId } = useDialog();
   const { formatMessage } = useIntl();
   const {
     filterOrder,
@@ -27,15 +28,42 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
     clearFilterSearch,
     showFilterLists,
     updateFilterList,
+    showClearFiltersButton,
+    updatePriceRangeFilter,
+    selectedFilters,
+    resetFilters,
   } = props;
 
+  const [initialFilters, setInitialFilters] = useState({});
+
+  const resetSearchResults = async () => {
+    await clearFilterSearch(FILTER.SKILL_NAME);
+    await clearFilterSearch(FILTER.TAG_NAME);
+  };
+
   const cancelButtonAction = () => {
-    setIsOpen(currentOpenDialogId || "", false);
+    resetFilters(initialFilters);
+    closeDialog(currentOpenDialogId || "");
   };
 
   const applyButtonAction = () => {
     updateFilterList();
-    setIsOpen(currentOpenDialogId || "", false);
+    closeDialog(currentOpenDialogId || "");
+  };
+
+  useEffect(() => {
+    setInitialFilters(selectedFilters);
+    return () => {
+      resetSearchResults();
+    };
+  }, []);
+
+  const showNoResultsFound = (filter: any) => {
+    return (
+      filter &&
+      (filter?.type === FILTER.SKILL_NAME || filter?.type === FILTER.TAG_NAME) &&
+      (!filter?.list || filter.list?.length === 0)
+    );
   };
 
   return (
@@ -46,7 +74,21 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       overlayClose={true}
       borderRadius={deviceContext.isMobile ? "top" : "all"}
     >
-      <ALMDialogHeader title="Filters" showCloseButton={false} />
+      <ALMDialogHeader>
+        <Flex direction="column" width={"100%"}>
+          <Flex direction="row" alignItems="center" justifyContent="space-between" width={"100%"}>
+            <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+              {GetTranslation("alm.catalog.filters")}
+            </Heading>
+            <div>{showClearFiltersButton()}</div>
+          </Flex>
+          <PrimeSelectedFiltersList
+            updateFilters={updateFilters}
+            updatePriceRangeFilter={updatePriceRangeFilter}
+            selectedFilters={selectedFilters}
+          />
+        </Flex>
+      </ALMDialogHeader>
       <ALMDialogContent>
         <Flex justifyContent={"space-between"} direction="row" gap={20}>
           <View
@@ -67,7 +109,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
                   !filter ||
                   !filter.list ||
                   (filter.list && filter.list.length < minimumValuesToDisplayFilter);
-                if (isFilterInvalid) {
+                if (isFilterInvalid && !showNoResultsFound(filter)) {
                   return null;
                 }
                 return (
@@ -91,10 +133,10 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
             ) : (
               <PrimeCatalogFilterListItem
                 filter={selectedFilter}
-                searchFiltes={searchFilters}
+                searchFilters={searchFilters}
                 updateFilters={updateFilters}
                 clearFilterSearch={clearFilterSearch}
-                showNoResultsFound={false}
+                showNoResultsFound={showNoResultsFound(selectedFilter)}
                 showFilterLists={showFilterLists}
               />
             )}

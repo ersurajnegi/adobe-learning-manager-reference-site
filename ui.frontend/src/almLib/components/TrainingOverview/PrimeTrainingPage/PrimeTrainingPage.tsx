@@ -36,6 +36,7 @@ import {
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
   HUNDERED_PERCENT,
+  EXPIRED,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -219,6 +220,7 @@ const PrimeTrainingPage = (props: any) => {
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
   const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -481,15 +483,6 @@ const PrimeTrainingPage = (props: any) => {
     }
     return areAllCoursesSelected;
   };
-
-  function resetCourseList() {
-    const unselectedButton = document.getElementById(
-      "flexLPShowUnselectedCourses"
-    ) as HTMLInputElement;
-    if (unselectedButton?.checked) {
-      setSelectedLoList(courseInstanceMapping);
-    }
-  }
 
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
@@ -798,7 +791,8 @@ const PrimeTrainingPage = (props: any) => {
     return training.subLOs ? training.subLOs[0].id : "";
   };
 
-  const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
+  const hasEnforcedPrerequisites =
+    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -964,17 +958,6 @@ const PrimeTrainingPage = (props: any) => {
             </div>
           </div>
         </div>
-
-        <button
-          className={styles.refreshDiv}
-          aria-label={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-          onClick={resetCourseList}
-          title={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-        >
-          <span className={styles.refresh}>
-            <Refresh />
-          </span>
-        </button>
       </section>
     );
   };
@@ -1098,6 +1081,10 @@ const PrimeTrainingPage = (props: any) => {
                 ""
               )}
               {prerequisiteLOs?.map((prerequisiteLO, index) => {
+                const state = prerequisiteLO.state;
+                if (state === EXPIRED) {
+                  return null;
+                }
                 const { name, description, overview, richTextOverview } =
                   getPreferredLocalizedMetadata(prerequisiteLO.localizedMetadata, contentLocale);
 

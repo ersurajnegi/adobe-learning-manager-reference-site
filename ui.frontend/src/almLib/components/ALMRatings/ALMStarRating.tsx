@@ -147,7 +147,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
         const index = i + 1;
         const isChecked = ratingGiven == index;
         return (
-          <>
+          <span key={index}>
             <input
               onChange={() => {
                 setHover(index);
@@ -169,7 +169,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
             >
               {index <= hover ? FULL_STAR_SVG() : EMPTY_STAR_SVG()}
             </label>
-          </>
+          </span>
         );
       });
     }

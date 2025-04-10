@@ -251,6 +251,7 @@ export const usePrimeStripV2 = (widget: Widget, account: PrimeAccount) => {
 
     runningPromise
       .then(response => {
+        
         parseResponse(response, tempOptions, fetchNewSearchResults);
       })
       .catch(reason => {

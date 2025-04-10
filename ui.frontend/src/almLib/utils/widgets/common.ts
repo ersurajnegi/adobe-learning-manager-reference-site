@@ -433,7 +433,7 @@ export const WIDGET_REF_TO_TYPE = {
   "com.adobe.captivateprime.prlWizard": WidgetTypeNew.PRL_WIZARD,
   "com.adobe.captivateprime.recommendations": WidgetTypeNew.RECOMMENDATIONS,
   "com.adobe.captivateprime.social": WidgetTypeNew.SOCIAL,
-  "com.adobe.captivateprime.lostrip.category": WidgetTypeNew.CATEGORY,
+  "com.adobe.captivateprime.category": WidgetTypeNew.CATEGORY,
   "com.adobe.captivateprime.courses.and.paths": WidgetTypeNew.COURSES_AND_PATHS,
   "com.adobe.captivateprime.html": WidgetTypeNew.HTML,
   "com.adobe.captivateprime.custom.content.box": WidgetTypeNew.CUSTOM_CONTENT_BOX,

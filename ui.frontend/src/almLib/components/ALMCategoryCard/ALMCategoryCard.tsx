@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { CategorySource, PrimeCatalog } from "../../models";
 import { getALMObject } from "../../utils/global";
 import { GetTileColor } from "../../utils/themes";
@@ -26,7 +27,8 @@ const ALMCategoryCard = ({
   let imageHeight = hideImage ? IMAGE_HIDDEN_HEIGHT : IMAGE_HEIGHT;
   let imageUrl = item.imageUrl;
   const color = GetTileColor(id);
-
+  useEffect (() => {}
+  , []);
   const navigateToCatalog = () => {
     let searchParams = "?";
     if (source == CategorySource.CATALOGS){

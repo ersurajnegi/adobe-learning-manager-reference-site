@@ -1,76 +1,36 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CARD_HEIGHT,
   CARD_WIDTH,
-  CATALOG_CARD_HEIGHT,
-  DEFAULT_MAX_CARDS,
-  PrimeEvent,
-  Widget,
   WidgetType,
-  WidgetTypeNew,
 } from "../../../utils/widgets/common";
 import {
-  BASE_AOI_STRIP_COUNT,
-  IPrimeStripHeading,
-  MAX_AOI_STRIP_COUNT,
-  getHeading,
-  handleKeyDownEvent,
   handleLinkClick,
-  isPrimeLearningObject,
-  isSkillInterestViewUpdate,
   sliceArrayIntoChunks,
 } from "../../../utils/widgets/utils";
 
 import { usePrimeStripV2 } from "../../../hooks/widgets/usePrimeStripV2";
 
 import {
-  DOWN_ARROW_FILLED,
-  EMPTY_CARD_SVG,
   LEFT_ARROW_SVG,
-  SEARCH_ICON_SVG,
-  CLOSE_SVG,
 } from "../../../utils/inline_svg";
-import { BaseWidgetAttributes, CategorySource, CategoryWidgetAttributes, PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
+import {CategorySource, CategoryWidgetAttributes, CustomWidget, PrimeAccount, PrimeLearningObject } from "../../../models";
+
 import {
-  GetSkillsPageLink,
-  PrimeDispatchEvent,
-} from "../../../utils/widgets/base/EventHandlingBase";
-import {
-  IsFlexibleWidth,
   getALMConfig,
-  getALMObject,
+
   getWidgetConfig,
-  getWindowObject,
+
 } from "../../../utils/global";
 import styles from "./ALMPrimeStripV2.module.css";
 import { GetTranslation } from "../../../utils/translationService";
-import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
-import {
-  getEmptyActionCardDetails,
-  isAnnouncementRecoUGWLinkEnable,
-  showAuthorInfo,
-  showBookmark,
-  showDontRecommend,
-  showEffectivenessIndex,
-  showPRLInfo,
-  showProgressBar,
-  showRating,
-  showRecommendedReason,
-  showSkills,
-} from "./ALMPrimeStrip.helper";
-import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from "../../../utils/constants";
-import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
-import {
-  handleLinkCLick,
-  canShowPrice,
-  launchPlayerHandler,
-  openJobAid,
-} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+
+
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useFeedback } from "../../../hooks/feedback";
 import { debounce } from "../../../utils/catalog";
 import { ALMCategoryCard } from "../../ALMCategoryCard";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -87,32 +47,20 @@ const rightArrowId = "cb-rightNav";
 const cardContainerId = "cb-cardHolder";
 
 const ALMPrimeStripV2: React.FC<{
-  widget: Widget;
-  doRefresh: boolean;
-  aoiStripCount?: number;
-  account: PrimeAccount;
-  user: PrimeUser;
-}> = ({ widget, doRefresh, aoiStripCount, account, user }) => {
+  widget: CustomWidget;
+}> = ({ widget }) => {
+  const { user } = useUserContext() || {};
+  const account = user.account as PrimeAccount;
+  console.log("ALMPrimeStripV2", user);
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
     fetchedAll,
     fetchingData,
     items,
-    maxStripCount,
-    skillName,
     fetchMore,
     firstFetchDone,
-    addBookmarkHandler,
-    removeBookmarkHandler,
-    removeItemFromList,
-    blockLORecommendationHandler,
-    unblockLORecommendationHandler,
-    enrollmentHandler,
-    updateLearningObject,
-    numberOfResults,
-  } = usePrimeStripV2(widget, account);
+  } = usePrimeStripV2(widget as any, account);
   const [state, setState] = useState({
-    heading: undefined as IPrimeStripHeading | undefined,
     // containerWidth: "",
     containerHeight: "",
     numRows: 1,
@@ -130,13 +78,9 @@ const ALMPrimeStripV2: React.FC<{
     disableLeftNavIcon: false,
   });
   const {
-    heading,
-    // containerWidth,
     containerHeight,
     numRows,
     itemsPerPage,
-    enableArrows,
-    // cardContainerWidth,
     searchString,
     firstVisibleItemPosition,
     hideList,
@@ -154,13 +98,9 @@ const ALMPrimeStripV2: React.FC<{
     submitL1Feedback,
     closeFeedbackWrapper,
   } = useFeedback();
-  const cardWidth = useMemo(() => {
-    console.log(
-      "INSIDE USEMEMO : mwidget.layoutAttributes?.widthInNumber",
-      widget.layoutAttributes?.widthInNumber
-    );
-    return widget.layoutAttributes?.widthInNumber || CARD_WIDTH;
-  }, [widget.layoutAttributes?.widthInNumber]);
+  const cardWidth = CARD_WIDTH;
+
+  const heading = GetTranslation(`${widget.id}.title`);
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
@@ -170,104 +110,15 @@ const ALMPrimeStripV2: React.FC<{
     if (
       firstFetchDone &&
       items.length === 0 &&
-      (widget.type == WidgetTypeNew.ADMIN_RECO ||
-        widget.type == WidgetTypeNew.RECOMMENDATIONS_STRIP ||
-        widget.type == WidgetTypeNew.BOOKMARKS ||
-        widget.type == WidgetTypeNew.AOI_RECO ||
-        widget.type === WidgetTypeNew.CATALOG_BROWSER ||
-        widget.type === WidgetTypeNew.CATALOG ||
-        widget.type === WidgetTypeNew.CATEGORY ||
-        widget.type === WidgetTypeNew.SEARCH)
-    ) {
+      (
+        widget.widgetRef === WidgetType.CATEGORY
+    ) ){
       setState(prevState => {
         return { ...prevState, hideList: true };
       });
-      widget.attributes!.isStripHidden = true;
     }
   }, [firstFetchDone, items.length]);
 
-  const updateHeading = useCallback(
-    (searchInput?: string, numResultsFound?: number) => {
-      if (!account) {
-        return;
-      }
-      let stripMetaInfo: any;
-      if (!heading || skillName || widget.widgetRef === WidgetType.SEARCH) {
-        searchInput = searchInput || searchString || "";
-        numResultsFound = numResultsFound || (fetchingData ? 0 : numberOfResults);
-        stripMetaInfo = getHeading(widget, account, searchInput, {
-          skillName: skillName,
-          numberOfResults: numResultsFound,
-        });
-        if (stripMetaInfo && widget.attributes!.disableLinks) {
-          stripMetaInfo.link = undefined;
-          stripMetaInfo.seeAllLink = undefined;
-        }
-      } else {
-        stripMetaInfo = heading;
-      }
-      const lastUpdated = new Date();
-      widget.attributes!.heading = stripMetaInfo?.name;
-      if ((widget?.attributes as BaseWidgetAttributes)?.title) {
-        stripMetaInfo.name = (widget?.attributes as BaseWidgetAttributes)?.title;
-      }
-      setState(prevState => ({
-        ...prevState,
-        heading: stripMetaInfo,
-        lastUpdated: lastUpdated,
-      }));
-    },
-    [widget, skillName, account, fetchingData, numberOfResults]
-  );
-
-  useEffect(() => {
-    updateHeading();
-  }, [widget, account, skillName, numberOfResults]);
-
-  const onResizeInternal = useCallback(() => {
-    //for now taking the entire width, but this should change
-    const stripMetaInfo = getStripMetaInfo(widget);
-    const numRows = stripMetaInfo.numRows || 1;
-
-    // let numCardsToConsider = (widget?.layoutAttributes as any)?.cardsToShow || DEFAULT_MAX_CARDS;
-    let numCardsToConsider = Math.floor(parseInt(widget?.layoutAttributes?.parentContainerWidth || "0") / cardWidth )|| DEFAULT_MAX_CARDS;
-
-    if (IsFlexibleWidth()) {
-      const isMobile = getWidgetConfig()?.isMobile;
-      if (isMobile && widget?.layoutAttributes?.isFullRow) {
-        numCardsToConsider = 2;
-      }
-    }
-    const itemsPerPage = numCardsToConsider * numRows;
-
-    // const containerWidth =
-    //   Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + "px";
-    // const cardContainerWidth = numCardsToConsider * CARD_WIDTH + "px";
-    const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
-
-    setState(prevState => ({
-      ...prevState,
-      numRows,
-      itemsPerPage,
-      //   containerWidth,
-      //   cardContainerWidth,
-      containerHeight: containerHeightPx,
-      enableArrows,
-    }));
-    // updateTotalItems();
-  }, [
-    numRows,
-    itemsPerPage,
-    // containerWidth,
-    // cardContainerWidth,
-    containerHeight,
-    enableArrows,
-    widget?.layoutAttributes?.parentContainerWidth,
-  ]);
-  useEffect(() => {
-    onResizeInternal();
-  }, [doRefresh, widget?.layoutAttributes?.parentContainerWidth]);
 
   const debouncedFetchSearchResults = useCallback(
     debounce((newSearchString: string) => fetchMore(newSearchString)),
@@ -283,7 +134,6 @@ const ALMPrimeStripV2: React.FC<{
         searchString: searchInput,
       }));
       debouncedFetchSearchResults(searchInput);
-      updateHeading(searchInput, 0);
     },
     [debouncedFetchSearchResults]
   );
@@ -329,60 +179,35 @@ const ALMPrimeStripV2: React.FC<{
       );
     });
   }, [itemsPerPage, numRows]);
-  const pageTemplate = useCallback(
-    (rowsArrByPage: any[][], _pageIdx: number, widgetType: WidgetTypeNew) => {
-      const isCategoryWidget = widget.type === WidgetTypeNew.CATEGORY;
-      return (
-        <div
-          className={styles.stripCardContainerPage}
-          style={{
-            // width: cardContainerWidth,
-            height: containerHeight,
-          }}
-          data-page-index={_pageIdx}
-          key={_pageIdx}
-        >
-          {rowsArrByPage.map((rowArr, _rowIdx) => {
-            return (
+
+  const rowTemplate =useCallback((items :any) =>{
+    return (
+        
               <div
                 className={styles.stripCardContainerPageRow}
-                style={{ paddingTop: `${_rowIdx > 0 ? EXTRA_PADDING : 0}px` }}
-                key={_pageIdx + "_" + _rowIdx}
+                // style={{ paddingTop: `${_card_index > 0 ? EXTRA_PADDING : 0}px` }}
               >
-                <ul>
-                  {rowArr.map((element, idx) => {
-                    const item = isPrimeLearningObject(element.learningObject)
-                      ? (element.learningObject as PrimeLearningObject)
-                      : element;
+                <ul className={styles.cardRow}>
+                  {items.map((item:any, idx: number) => {
                     return (
                       <li
-                        key={`${item.id}_${widgetType}`}
-                        data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
+                        key={`${item.id}_${widget.widgetRef}`}
+                        data-index={idx}
                       >
-                        <div
-                          className={`${styles.loCard} ${
-                            isCategoryWidget ? styles.catalogCard : ""
-                          }`}
-                        >
-                          {getItemTemplate(widget, item, idx, element)}
+                        <div className={`${styles.loCard} ${styles.catalogCard }`}>
+                          {getItemTemplate(item, idx)}
                         </div>
                       </li>
                     );
                   })}
                 </ul>
               </div>
-            );
-          })}
-        </div>
-      );
-    },
-    [
-      items.length,
-      // cardContainerWidth,
-      containerHeight,
-      widget?.layoutAttributes?.cardsToShow,
-    ]
-  );
+
+    )
+
+  }, [])
+
+
   const getRowArrsByPageArr = useCallback(
     items => {
       const rowArrsByPageArr: any[][][] = [];
@@ -400,31 +225,6 @@ const ALMPrimeStripV2: React.FC<{
     [itemsPerPage, numRows, items.length]
   );
 
-  const getStripMetaInfo = (widget: Widget): IPrimeStripElementMeta => {
-    let numRows = widget.attributes?.numStrips;
-    if (!numRows) {
-      if (
-        widget.widgetRef == WidgetType.TRENDING_RECO ||
-        widget.widgetRef == WidgetType.DISCOVERY_RECO
-      )
-        numRows = 2;
-      else numRows = 1;
-
-      numRows = 1;
-    }
-
-    const retval: IPrimeStripElementMeta = {
-      numRows: numRows,
-      itemsPerRow:
-        widget.attributes?.numCards || widget.layoutAttributes?.cardsToShow || DEFAULT_MAX_CARDS,
-      heightPerRow:
-        WidgetTypeNew.CATALOG_BROWSER === widget.type
-          ? CATALOG_CARD_HEIGHT
-          : getALMConfig()?._cardProperties?.height || CARD_HEIGHT,
-    };
-    return retval;
-  };
-
   const fetchIfNeeded = useCallback(
     (firstVisibleItemPosition: number) => {
       if (
@@ -441,9 +241,7 @@ const ALMPrimeStripV2: React.FC<{
   useEffect(() => {
     fetchIfNeeded(firstVisibleItemPosition);
   }, [items.length, firstVisibleItemPosition]);
-  const resetSearch = () => {
-    setState(prevState => ({ ...prevState, searchString: "" }));
-  };
+
 
   const getFirstVisibleItemAfterSwipe = useCallback(
     (offsetLeftToUse: number): number => {
@@ -576,102 +374,34 @@ const ALMPrimeStripV2: React.FC<{
     itemsPerPage,
     numRows,
     disableRightNavIcon,
-    doRefresh,
   ]);
 
-  const getStripLink = (
-    id: string,
-    automationdid: string,
-    classToApply: string,
-    labelKey: string,
-    link: string
-  ) => {
-    return (
-      <a
-        className={classToApply}
-        tabIndex={0}
-        id={id}
-        data-automationdid={automationdid}
-        aria-label={GetTranslation(labelKey)}
-        onClick={event => handleLinkClick(event, link)}
-        onKeyDown={event => handleKeyDownEvent(event, link)}
-      >
-        {GetTranslation(labelKey)}
-      </a>
-    );
-  };
 
   const containerHeadWithIconsHtml = () => {
-    const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
     return (
       <>
         {/* This is for Search */}
-        {heading?.automationid === "primelxp-search" ? (
-          <div className={styles.searchField}>
-            <span className={styles.searchIcon}>{SEARCH_ICON_SVG()}</span>
-            <input
-              className={styles.searchInput}
-              id="search-input"
-              data-automationid="search-input"
-              placeholder={GetTranslation("catalog.search", true)}
-              value={searchString}
-              onChange={handleSearchInput}
-            />
-            <button className={styles.searchClear} onClick={resetSearch}>
-              {CLOSE_SVG()}
-            </button>
-          </div>
-        ) : null}
-        {heading?.name ? (
+        {heading ? (
           <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
               <h2>
                 <a
                   href="#"
-                  className={`${styles.stripContainerName} ${heading?.headingClass}`}
+                  className={`${styles.stripContainerName} ${heading}`}
                   role="heading"
                   id={nameId}
-                  data-automationid={headerAriaLabel}
-                  title={headerAriaLabel}
+                  data-automationid={heading}
+                  title={heading}
                   style={{
-                    cursor: heading?.link ? "pointer" : "",
+                    cursor: heading ? "pointer" : "",
                   }}
-                  dangerouslySetInnerHTML={{ __html: heading?.name! }}
-                  onClick={event => handleLinkClick(event, heading?.link)}
-                  data-skip-link-target={widget.layoutAttributes?.id}
+                  dangerouslySetInnerHTML={{ __html: heading }}
+                  onClick={event => handleLinkClick(event, heading)}
+                  data-skip-link-target={widget.id}
                 />
               </h2>
             </div>
             <div className={styles.stripHeaderRight}>
-              {heading?.showAOIExploreLinks &&
-                isSkillInterestViewUpdate() &&
-                (!widget.attributes?.view || widget.attributes?.view !== INDIVIDUAL) && (
-                  <>
-                    {getStripLink(
-                      "primelxp-view-skills",
-                      "primelxp-view-skills",
-                      `${styles.seeAll} ${styles.view}`,
-                      "lo.strip.view",
-                      `${GetSkillsPageLink()}?${MODE}=${VIEW}`
-                    )}
-                    <span className={`${styles.seeAll} ${styles.view}`}>/</span>
-                    {getStripLink(
-                      "primelxp-update-skills",
-                      "primelxp-update-skills",
-                      styles.seeAll,
-                      "lo.strip.update",
-                      `${GetSkillsPageLink()}?${MODE}=${update}`
-                    )}
-                  </>
-                )}
-              {heading?.seeAllLink &&
-                getStripLink(
-                  `${nameId}-see-all`,
-                  `${nameId}-see-all`,
-                  styles.seeAll,
-                  "text.viewAll",
-                  heading?.seeAllLink
-                )}
               {getNavIcons()}
             </div>
           </div>
@@ -712,157 +442,8 @@ const ALMPrimeStripV2: React.FC<{
     );
   };
 
-  const getFooterTemplate = useCallback(() => {
-    const stripNum = widget.attributes?.stripNum;
-    const stipCount = maxStripCount;
-    const config = getALMObject();
-    if (
-      stripNum &&
-      (stripNum == BASE_AOI_STRIP_COUNT || (stripNum == 1 && stipCount == 1)) &&
-      aoiStripCount === 0
-    ) {
-      return (
-        <div id="primelxp-container-footer-strip2" className={styles.extraActionContainer}>
-          {heading?.showAOIExploreLinks && isSkillInterestViewUpdate() ? (
-            <span>
-              <a
-                href="javascript:void(0)"
-                data-automationid="primelxp-view-skills"
-                onClick={() => {
-                  config.navigateToSkillsPage(VIEW);
-                }}
-                className={styles.skillLinkReco}
-              >
-                {GetTranslation("lo.strip.view")}
-              </a>
-              /
-              <a
-                href="javascript:void(0)"
-                data-automationid="primelxp-update-skills"
-                onClick={() => {
-                  config.navigateToSkillsPage(update);
-                }}
-                className={styles.skillLinkReco}
-              >
-                {GetTranslation("lo.strip.update")}
-              </a>
-            </span>
-          ) : (
-            ""
-          )}
-          {stipCount > 2 ? (
-            <div className={styles.loadMoreButtonContainer}>
-              <button
-                className={styles.loadMoreButton}
-                id="primelxp-aoi-strip-showmore-button"
-                data-automationid="primelxp-aoi-strip-showmore-button"
-                onClick={loadMoreAoiStrips}
-              >
-                <span>{GetTranslation("viewMore")}</span>
-                {DOWN_ARROW_FILLED()}
-              </button>
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
-      );
-    }
-    if (
-      stripNum &&
-      stripNum > 2 &&
-      (stripNum == stipCount || stripNum == MAX_AOI_STRIP_COUNT) &&
-      aoiStripCount &&
-      aoiStripCount > 0
-    ) {
-      return (
-        <div className={styles.extraActionContainer}>
-          {isSkillInterestViewUpdate() ? (
-            <span>
-              <a
-                href="javascript:void(0)"
-                data-automationid="primelxp-view-skills"
-                className={styles.skillLinkReco}
-                onClick={() => {
-                  config.navigateToSkillsPage(VIEW);
-                }}
-              >
-                {GetTranslation("lo.strip.view")}
-              </a>
-              /
-              <a
-                href="javascript:void(0)"
-                data-automationid="primelxp-update-skills"
-                // data-reflink={`${GetSkillsPageLink()}?mode=update`}
-                className={styles.skillLinkReco}
-                onClick={() => {
-                  config.navigateToSkillsPage(update);
-                }}
-              >
-                {GetTranslation("lo.strip.update")}
-              </a>
-            </span>
-          ) : (
-            ""
-          )}
-        </div>
-      );
-    }
-  }, [maxStripCount, heading, aoiStripCount]);
-
-  const loadMoreAoiStrips = useCallback(() => {
-    const stripCount = maxStripCount || 0;
-    const eventDetail = {
-      maxStripCount: stripCount,
-    };
-    PrimeDispatchEvent(document, PrimeEvent.LOAD_EXTRA_STRIPS, false, eventDetail);
-  }, [maxStripCount]);
-
-  const handleAddBookmark = async (loId: string) => {
-    return addBookmarkHandler && (await addBookmarkHandler(loId));
-  };
-  const handleRemoveBookmark = async (loId: string) => {
-    return removeBookmarkHandler && (await removeBookmarkHandler(loId));
-  };
-
-  const handleBlockLORecommendation = async (loId: string) => {
-    return blockLORecommendationHandler && (await blockLORecommendationHandler(loId));
-  };
-  const handleUnblockLORecommendation = async (loId: string) => {
-    return unblockLORecommendationHandler && (await unblockLORecommendationHandler(loId));
-  };
-  const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
-    return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
-  };
-
-  const getEmptyCardTemplate = useCallback(() => {
-    const { actionLink, actionHelpText, actionText, actionLinkHeading } = getEmptyActionCardDetails(
-      widget,
-      items
-    );
-    return (
-      <div className={styles.emptyCard}>
-        <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
-        <div className={styles.emptyCardMessageContainer}>
-          <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
-          <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
-          <a
-            className={`${styles.emptyCardLink} ${styles.ellipsis}`}
-            data-automationid="primelxp-lo-link"
-            href="javascript:void(0)"
-            onClick={event => handleLinkClick(event, actionLink)}
-          >
-            {actionText}
-          </a>
-        </div>
-      </div>
-    );
-  }, [items.length, widget, account]);
-  const getItemTemplate = (widget: Widget, item: any, index: number, arrayItem: any) => {
-    const isCategoryWidget = widget.type == WidgetTypeNew.CATEGORY;
-    if (item.actionElement) {
-      return getEmptyCardTemplate();
-    }
+  const getItemTemplate = (item: any, index: number) => {
+    const isCategoryWidget = widget.widgetRef === "com.adobe.captivateprime.category";
     if (isCategoryWidget) {
       const attributes = widget.attributes as CategoryWidgetAttributes;
       const hideImage = !(attributes?.showImage);
@@ -877,51 +458,8 @@ const ALMPrimeStripV2: React.FC<{
         />
       );
     }
-    
-    return (  
-      <PrimeTrainingCardV2
-        widget={widget}
-        training={item}
-        showProgressBar={showProgressBar(item)}
-        showDontRecommend={showDontRecommend(widget, account)}
-        showBookmark={showBookmark(widget)}
-        showSkills={showSkills(widget)}
-        showPRLInfo={showPRLInfo(widget)}
-        showRating={showRating(item, account)}
-        showEffectivenessIndex={showEffectivenessIndex(item, account)}
-        showRecommendedReason={showRecommendedReason(widget, item)}
-        showAuthorInfo={showAuthorInfo(item)}
-        showPrice={canShowPrice(item, account)}
-        enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
-        recoReason={arrayItem?.reason}
-        recoReasonModel={arrayItem?.reasonModel}
-        account={account}
-        user={user}
-        handleAddBookmark={handleAddBookmark}
-        handleRemoveBookmark={handleRemoveBookmark}
-        removeItemFromList={removeItemFromList}
-        handleBlockLORecommendation={handleBlockLORecommendation}
-        handleUnblockLORecommendation={handleUnblockLORecommendation}
-        handleLoEnrollment={handleLoEnrollment}
-        updateLearningObject={updateLearningObject}
-        handleLoNameClick={handleLoNameClick}
-        handleActionClick={handleActionClick}
-        handlePlayerLaunch={launchPlayerHandler}
-        handleL1FeedbackLaunch={handleL1FeedbackLaunch}
-      ></PrimeTrainingCardV2>
-    );
   };
 
-  const handleLoNameClick = (training: PrimeLearningObject, resourceLocation?: string) => {
-    if (training.loType === JOBAID) {
-      openJobAid(training, resourceLocation);
-      return;
-    }
-    handleLinkCLick(training, widget);
-  };
-  const handleActionClick = (training: PrimeLearningObject) => {
-    handleLinkCLick(training, widget);
-  };
   return (
     <>
       {shouldLaunchFeedback && (
@@ -954,12 +492,11 @@ const ALMPrimeStripV2: React.FC<{
             height: containerHeight,
           }}
         >
-          {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
-            pageTemplate(rowArrs, _pageIdx, widget.type!)
-          )}
+
+          {rowTemplate(items)}
+
           {fetchingData && getLoadingCards()}
         </div>
-        {getFooterTemplate()}
       </section>
     </>
   );

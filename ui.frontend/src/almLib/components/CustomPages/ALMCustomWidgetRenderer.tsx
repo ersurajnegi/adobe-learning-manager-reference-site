@@ -22,7 +22,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     return {
       [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
       [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
-      "com.adobe.captivateprime.category" : ALMStripRenderer({
+      [WidgetType.CATEGORY]: ALMStripRenderer({
         WrappedComponent: ALMPrimeStripV2,
       }),
       

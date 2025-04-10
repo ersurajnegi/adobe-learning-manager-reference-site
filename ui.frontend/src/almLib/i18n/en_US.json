@@ -1059,5 +1059,17 @@
   "app.goToDownloads": "Go to Downloads",
   "app.downloadsPage": "Downloads Page",
   "app.noDownloadsAvailable": "No downloads are available currently",
-  "app.retry": "Retry"
+  "app.retry": "Retry",
+  "alm.custom.page.not.found":"Page not found",
+  "alm.custom.page.not.found.message":"You may not have access to this page.",
+  "alm.custom.page.not.found.action": "Go to ${pageName} page",
+  "alm.default.page.HOME": "Home",
+  "alm.default.page.MYLEARNING": "||MY_LEARNING||",
+  "alm.default.page.CATALOG": "||CATALOG||",
+  "alm.default.page.SOCIAL": "||SOCIAL_LEARNING||",
+  "alm.default.page.SKILLS": "|||SKILL|||",
+  "alm.default.page.RECOMMENDATION": "Recommendation",
+  "alm.default.page.BADGES": "|||BADGE|||",
+  "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
+  "alm.default.page.CONTENTHUB": "Content Hub"
 }

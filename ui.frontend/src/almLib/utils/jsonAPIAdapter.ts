@@ -267,95 +267,7 @@ export function JsonApiRelationshipUpdate(
   obj["relationships"][relName] = { data: relationRefToUpdate };
 }
 
-// export interface IJsonApiPaginatee {
-//     consumeResults(results: JsonApiResponse): void;
-// }
-// export class JsonApiPaginator {
-//     private options_lxpv: IRestAdapterGetOptions;
-//     private currentOffset_lxpv: number | null = null;
-//     private currentCursor_lxpv: string | null = null;
-//     private pageLimit_lxpv: number;
-//     private cursorBased_lxpv: boolean | undefined = undefined;
-//     private ALMStore: WidgetType;
-//     private fetchedAll_lxpv = false;
-//     private callFailed_lxpv = false;
-//     private callee_lxpv: IJsonApiPaginatee;
 
-//     private runningPromise_lxpv: Promise<unknown> | null = null;
-//     constructor(options: IRestAdapterGetOptions, pageLimit: number, storeToUse: WidgetType, callee: IJsonApiPaginatee) {
-//         this.options_lxpv = options;
-//         this.pageLimit_lxpv = pageLimit;
-//         this.ALMStore = storeToUse;
-//         this.callee_lxpv = callee;
-//     }
-
-//     public fetchMore(): void {
-//         if (!this.hasMoreResults() || this.isFetching()) {
-//             return;
-//         }
-//         this.options_lxpv.params = this.options_lxpv.params || {};
-//         if (this.currentCursor_lxpv) {
-//             this.options_lxpv.params["page[cursor]"] = this.currentCursor_lxpv;
-//         } else if (this.currentOffset_lxpv) {
-//             this.options_lxpv.params["page[offset]"] = this.currentOffset_lxpv;
-//         }
-
-//         this.options_lxpv.params["page[limit]"] = this.pageLimit_lxpv;
-
-//         const options = this.options_lxpv;
-//         // //TODO:r temp
-//         // this.runningPromise = SleepPromise(1000).then(function() {
-//         // 	return RestAdapter.get(options);
-//         // })
-//         this.runningPromise_lxpv = RestAdapter.get(options);
-//         const that = this;
-//         this.runningPromise_lxpv
-//             .then(function (response: unknown) {
-//                 that.parseResonse_lxpv(response);
-//             })
-//             .catch(function (reason: any) {
-//                 console.log("Result fetching failed", reason);
-//                 that.callFailed_lxpv = true; //failure case, end further fetching
-//                 const dummResponse = { data: [] };
-//                 that.parseResonse_lxpv(dummResponse);
-//             });
-//     }
-
-//     private parseResonse_lxpv(response: any) {
-//         this.runningPromise_lxpv = null;
-//         const parsedResponse = JsonApiParse(response, this.ALMStore);
-//         const links = parsedResponse.links;
-//         const nextLink = links?.next;
-//         if (!nextLink) {
-//             this.fetchedAll_lxpv = true;
-//         } else {
-//             const url = new URL(nextLink);
-
-//             if (this.cursorBased_lxpv === undefined) {
-//                 this.cursorBased_lxpv = url.searchParams.get("page[cursor]") ? true : false;
-//             }
-
-//             if (this.cursorBased_lxpv) {
-//                 this.currentCursor_lxpv = url.searchParams.get("page[cursor]");
-//             } else {
-//                 this.currentOffset_lxpv = <any>url.searchParams.get("page[offset]");
-//             }
-//         }
-//         return this.callee_lxpv.consumeResults(parsedResponse);
-//     }
-
-//     public hasMoreResults(): boolean {
-//         return !this.fetchedAll_lxpv;
-//     }
-
-//     public isFetching(): boolean {
-//         return this.runningPromise_lxpv != null;
-//     }
-
-//     public hasCallFailed(): boolean {
-//         return this.callFailed_lxpv;
-//     }
-// }
 
 export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearningObject[] {
   let loResponse: PrimeLearningObject[] = [];
@@ -519,4 +431,4 @@ export function parseCommerceResponse(
   });
   return loResponse;
 }
-export {};
+

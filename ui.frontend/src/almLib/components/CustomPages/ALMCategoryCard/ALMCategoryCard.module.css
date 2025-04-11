@@ -1,7 +1,7 @@
-@import "../../styles/variables.css";
+@import "../../../styles/variables.css";
 
 .cardContainer {
-  max-width: 288px; /* max-w-md */
+  max-width: 288px;
   max-height: 286px;
   margin-left: auto;
   margin-right: auto;

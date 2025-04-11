@@ -5,4 +5,3 @@ export * from "./ALMPrimeRecommendations";
 export * from "./ALMComplianceWidget";
 export * from "./ALMComplianceWidget";
 export * from "./ALMSocialLearningWidget";
-export * from "./ALMPrimeStripV2";

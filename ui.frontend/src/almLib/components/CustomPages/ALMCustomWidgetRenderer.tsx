@@ -6,10 +6,9 @@ import { ALMCustomContentBox } from "../Widgets/ALMCustomContentBox";
 import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPageProvider";
 import { WidgetType } from "../../utils/widgets/common";
 import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
-import ALMStripRenderer from "./ALMStripRenderer";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
-import { ALMPrimeStripV2 } from "../Widgets";
+import ALMCategoryWidget from "./ALMCategoryWidget";
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
@@ -22,9 +21,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     return {
       [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
       [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
-      [WidgetType.CATEGORY]: ALMStripRenderer({
-        WrappedComponent: ALMPrimeStripV2,
-      }),
+      [WidgetType.CATEGORY]: ALMCategoryWidget,
       
     };
   }, []);

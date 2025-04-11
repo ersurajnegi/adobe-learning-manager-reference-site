@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 
 interface UseStripScrollProps {
   itemsPerPage: number;
-  numRows: number;
   cardWidth: number;
   items: any[];
   fetchingData: boolean;
@@ -12,7 +11,6 @@ interface UseStripScrollProps {
 
 export const useStripScroll = ({
   itemsPerPage,
-  numRows,
   cardWidth,
   items,
   fetchingData,
@@ -44,14 +42,14 @@ export const useStripScroll = ({
 
   const getFirstVisibleItemAfterSwipe = useCallback(
     (offsetLeftToUse: number): number => {
-      const itemsPerRow = itemsPerPage / numRows;
+      const itemsPerRow = itemsPerPage;
       const oneItemWidth = cardWidth;
       const numItems = Math.round(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
       return retval;
     },
-    [itemsPerPage, numRows, cardWidth]
+    [itemsPerPage, cardWidth]
   );
 
   const getItemOffsetLeft = useCallback(
@@ -59,9 +57,8 @@ export const useStripScroll = ({
       firstVisibleItemPosition: number,
       smoothScrolling: boolean,
       itemsPerPage: number,
-      numRows: number
     ): number => {
-      const itemsPerRow = itemsPerPage / numRows;
+      const itemsPerRow = itemsPerPage;
       const pageIdx = firstVisibleItemPosition / itemsPerPage;
       let smoothScrollingPartialCards = 0;
       if (smoothScrolling) {
@@ -77,8 +74,7 @@ export const useStripScroll = ({
       const positionToUse = getItemOffsetLeft(
         firstVisibleItemPosition,
         smoothScrolling,
-        itemsPerPage,
-        numRows
+        itemsPerPage
       );
       if (positionToUse != rollContainer.current?.scrollLeft) {
         rollContainer.current?.scrollTo({
@@ -91,7 +87,7 @@ export const useStripScroll = ({
         firstVisibleItemPosition,
       }));
     },
-    [itemsPerPage, numRows, getItemOffsetLeft]
+    [itemsPerPage, getItemOffsetLeft]
   );
 
   const rollAPage = useCallback(
@@ -99,11 +95,11 @@ export const useStripScroll = ({
       let firstVisibleItemPosition_local = firstVisibleItemPosition;
       if (right) {
         firstVisibleItemPosition_local += itemsPerPage;
-        fetchIfNeeded(firstVisibleItemPosition);
+        fetchIfNeeded(firstVisibleItemPosition_local);
       } else {
         firstVisibleItemPosition_local -= itemsPerPage;
       }
-      if (firstVisibleItemPosition < 0) {
+      if (firstVisibleItemPosition_local < 0) {
         firstVisibleItemPosition_local = 0;
       }
       scrollTo(firstVisibleItemPosition_local, false, 1000);

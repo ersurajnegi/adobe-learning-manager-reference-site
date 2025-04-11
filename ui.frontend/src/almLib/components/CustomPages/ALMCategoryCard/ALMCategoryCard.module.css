@@ -5,6 +5,7 @@
   max-height: 286px;
   margin-left: auto;
   margin-right: auto;
+  cursor: pointer;
 }
 
 .card {

@@ -17,6 +17,14 @@ governing permissions and limitations under the License.
   align-items: center;
   justify-content: space-between;
 }
+.stripDescription {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 130%;
+  color: var(--prime-color-body);
+  margin-bottom: 10px;
+}
+
 
 .stripHeader h2 {
   padding: 0;
@@ -56,6 +64,7 @@ governing permissions and limitations under the License.
   -webkit-box-orient: vertical;
   display: -webkit-inline-box;
   word-break: break-word;
+  cursor: unset;
   color: var(--prime-color-body);
 }
 

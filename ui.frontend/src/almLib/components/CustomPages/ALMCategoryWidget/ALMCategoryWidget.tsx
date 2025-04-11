@@ -28,7 +28,6 @@ const ALMCategoryWidget: React.FC<{
   
   const [state, setState] = useState({
     containerHeight: "",
-    numRows: 1,
     itemsPerPage: 1,
     enableArrows: true,
     searchString: "",
@@ -37,7 +36,6 @@ const ALMCategoryWidget: React.FC<{
 
   const {
     containerHeight,
-    numRows,
     itemsPerPage,
     searchString,
     hideList,
@@ -55,7 +53,6 @@ const ALMCategoryWidget: React.FC<{
     isRightNavIconDisabled,
   } = useStripScroll({
     itemsPerPage,
-    numRows,
     cardWidth,
     items,
     fetchingData,
@@ -106,7 +103,7 @@ const ALMCategoryWidget: React.FC<{
                 </ul>
               </div>
         </div>
-  }, [itemsPerPage, numRows]);
+  }, [itemsPerPage]);
 
   const rowTemplate = useCallback((items: any) => {
     return (
@@ -157,13 +154,11 @@ const ALMCategoryWidget: React.FC<{
       <StripHeader 
         heading={heading}
         widgetId={widget.id}
+        widgetDescription={widgetDescription}
         isLeftNavIconDisabled={isLeftNavIconDisabled()}
         isRightNavIconDisabled={isRightNavIconDisabled()}
         rollAPage={rollAPage}
       />
-      <div className={styles.stripDescription}>
-        {widgetDescription && widgetDescription}
-      </div>
       <div
         id={cardContainerId}
         data-automationid={cardContainerId}

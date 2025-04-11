@@ -1,3 +1,1 @@
-import ALMCategoryWidget from './ALMCategoryWidget';
-
-export default ALMCategoryWidget; 
+export { default as ALMCategoryWidget } from "./ALMCategoryWidget";

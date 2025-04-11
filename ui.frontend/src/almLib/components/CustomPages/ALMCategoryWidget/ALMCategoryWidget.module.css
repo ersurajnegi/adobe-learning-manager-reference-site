@@ -42,14 +42,6 @@ governing permissions and limitations under the License.
   margin-bottom: 20px;
 }
 
-.stripDescription {
-  font-size: var(--prime-font-size-14);
-  font-weight: var(--prime-font-weight-400);
-  line-height: 130%;
-  color: var(--prime-color-body);
-  margin-bottom: 10px;
-}
-
 .stripCardContainer {
   padding: 0px;
   margin: 0px;

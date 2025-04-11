@@ -8,7 +8,8 @@ import { WidgetType } from "../../utils/widgets/common";
 import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
 
 import { useUserContext } from "../../contextProviders/userContextProvider";
-import ALMCategoryWidget from "./ALMCategoryWidget";
+import { ALMCategoryWidget } from "./ALMCategoryWidget";
+
 
 interface ALMCustomWidgetRendererProps {
   column: Column;

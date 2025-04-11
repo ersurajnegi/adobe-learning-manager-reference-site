@@ -11,6 +11,7 @@ const rightArrowId = "cb-rightNav";
 interface StripHeaderProps {
   heading: string;
   widgetId: string;
+  widgetDescription?: string;
   isLeftNavIconDisabled: boolean;
   isRightNavIconDisabled: boolean;
   rollAPage: (right: boolean) => void;
@@ -19,6 +20,7 @@ interface StripHeaderProps {
 const StripHeader: React.FC<StripHeaderProps> = ({
   heading,
   widgetId,
+  widgetDescription,
   isLeftNavIconDisabled,
   isRightNavIconDisabled,
   rollAPage,
@@ -56,19 +58,17 @@ const StripHeader: React.FC<StripHeaderProps> = ({
   if (!heading) return null;
 
   return (
+    <>
     <div className={styles.stripHeader}>
       <div className={styles.stripHeaderLeft}>
         <h2>
           <a
-            href="#"
+            href="javascript:void(0)"
             className={`${styles.stripContainerName} ${heading}`}
             role="heading"
             id={nameId}
             data-automationid={heading}
             title={heading}
-            style={{
-              cursor: heading ? "pointer" : "",
-            }}
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
           />
@@ -78,6 +78,12 @@ const StripHeader: React.FC<StripHeaderProps> = ({
         {getNavIcons()}
       </div>
     </div>
+    {widgetDescription && (
+      <div className={styles.stripDescription}>
+        {widgetDescription}
+      </div>
+    )}
+    </>
   );
 };
 

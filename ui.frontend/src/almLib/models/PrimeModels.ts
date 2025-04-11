@@ -1287,6 +1287,7 @@ export interface JsonApiResponse {
   loInterest: PrimeUserRegisterInterest;
   tagList: any;
   loEnrollmentMeta: loEnrollmentMeta;
+  menuList: PrimeMenu[];
 }
 
 export interface JsonApiResponseLinks {
@@ -1385,18 +1386,22 @@ export interface PrimeMenu {
   pageType: string;
   name: string;
   order: string[];
-  Pages: PrimePage[];
+  pages: PrimePage[];
   localizedMetadata: PrimeLocalizationMetadata[];
 }
 
 export interface PrimePage {
-  id?: string;
+  id: string;
   _transient?: any;
   config?: string;
   contentUrl?: string;
-  isDefault?: string;
-  isHidden?: string;
   pathName?: string;
   widgetCount?: number;
   defaultLocale?: string;
+  pageType?:string;
+  type?:string;
+  isDefault?: boolean;
+  isHidden?: boolean;
+  isLandingEntity?: boolean;
+  localizedMetadata?: PrimeLocalizationMetadata[];
 }

@@ -30,24 +30,22 @@ const ALMCategoryCard = ({
   useEffect (() => {}
   , []);
   const navigateToCatalog = () => {
-    let searchParams = "?";
+    let params = {};
     if (item.pageId){
       console.log("Page ID", item.pageId);
+      alm.navigateToCustomPage(item.pageId);
       return;
     }
     if (source == CategorySource.CATALOGS){
-      searchParams += `catalogs=${id}`
+      params = { selectedListableCatalogIds: id };
     }
     else if (source == CategorySource.ROLES){
-      searchParams += `roles=${title}`
+      params = { selectedRecommendationRoles: title };
     }
     else if (source == CategorySource.PRODUCTS){
-      searchParams += `products=${title}`
+      params = { selectedRecommendationProducts: title };
     }
-    else{
-      console.log("Unknown source type", source);
-    }
-    alm.navigateToCatalogPage(`${searchParams}`);
+    alm.navigateToCatalogPage(params);
   };
   const onClickAction = () => {
     navigateToCatalog();

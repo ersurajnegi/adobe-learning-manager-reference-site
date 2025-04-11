@@ -408,11 +408,12 @@ export function setupCustomPageTranslations(
 ): void {
   const widgetIds = Object.keys(pageConfig.widgets || {});
   //Order of locales: pagedefaultLocale, browserLocale, almConfig.locale(interface locale)
-  const locales = new Set<string>([
-    pageData.defaultLocale!,
-    getBrowserLocale(),
-    getALMConfig().locale || ENGLISH_LOCALE,
-  ]);
+  const locales = new Set<string>()
+  if(pageData.defaultLocale) {
+    locales.add(pageData.defaultLocale.replace("-", "_"));
+  }
+  locales.add(getBrowserLocale());
+  locales.add(getALMConfig().locale || ENGLISH_LOCALE);
   const pageTranslations = flattenTranslations(
     pageConfig.translations || {},
     widgetIds,
@@ -429,7 +430,7 @@ function flattenTranslations(
   const result = {} as Record<string, string>;
   widgetIds.forEach(widgetId => {
     for (const lang of languages) {
-      const widgetTranslations = translations[lang]?.[widgetId];
+      const widgetTranslations = translations[lang.replace("-", "_")]?.[widgetId];
       if (widgetTranslations) {
         for (const [key, value] of Object.entries(widgetTranslations)) {
           result[`${widgetId}.${key}`] = value;

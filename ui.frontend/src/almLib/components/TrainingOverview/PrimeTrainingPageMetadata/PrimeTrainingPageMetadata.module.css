@@ -26,7 +26,7 @@ governing permissions and limitations under the License.
 }
 .crsStsButtonPreBookSection {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-between !important;
   align-items: center;
   margin-top: 20px;
 }
@@ -37,10 +37,26 @@ governing permissions and limitations under the License.
 }
 .previewButton {
   width: 100%;
-  display: flex !important;
-  justify-content: center !important;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding: 0px !important;
+  padding: 0px;
+}
+
+.bookmarkButton {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+}
+
+.shareButton {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
 }
 
 .preBmSeperator {
@@ -51,6 +67,7 @@ governing permissions and limitations under the License.
   display: flex;
   width: 100%;
 }
+
 .icon,
 .altLangIcon {
   margin-right: 10px;
@@ -406,7 +423,22 @@ governing permissions and limitations under the License.
   color: var(--prime-color-primary);
 }
 
-.bookMarkIcon svg {
+.previewText {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 2px;
+  color: var(--prime-color-primary);
+}
+
+.bookmarkIcon svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 5px;
+  color: var(--prime-color-primary);
+}
+
+.previewIcon svg {
   width: 16px;
   height: 16px;
   margin-top: 5px;
@@ -485,28 +517,69 @@ governing permissions and limitations under the License.
   .container .commonContainer:last-child {
     padding-bottom: 0;
   }
-  .bookMark {
-    display: none;
-  }
-  .bookMarkText {
-    display: none;
-  }
-  .bookMarkIcon {
-    display: none;
-  }
-  .preBmSeperator {
-    display: none;
-  }
-  .bookmarkContainer {
-    display: none;
-  }
-  .previewButton {
-    display: none;
-  }
   .noMargin {
     margin: 0;
   }
   .noPadding {
     padding: 0;
+  }
+  .bookmarkButton {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 2rem;
+  }
+  .previewButton {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 2rem;
+  }
+  .shareButton {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 2rem;
+  }
+  .bookmarkIcon svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    border-radius: 3rem;
+    border-radius: 0.1rem solid var(--prime-color-neutral-1);
+  }
+  .previewIcon svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    border-radius: 3rem;
+    border-radius: 0.1rem solid var(--prime-color-neutral-1);
+  }
+  .shareIcon svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    border-radius: 3rem;
+    border-radius: 0.1rem solid var(--prime-color-neutral-1);
+  }
+  .previewButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0px;
+  }
+  .actionContainer {
+    margin-bottom: 0;
+    min-width: 140px;
+    flex: 1;
+  }
+  .backgroundButton {
+    width: 32px;
+  }
+  .almEnrollPopupText {
+    overflow: hidden;
+  }
+  .almEnrollPopupText p {
+    border-top: 1px solid var(--prime-color-lightgray);
+    margin-top: -1px;
+    width: 100%;
+    text-align: center;
   }
 }

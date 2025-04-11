@@ -37,10 +37,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (filter.canSearch) {
       isItemChecked = selectedItems[filterItem.value] || false;
-      if (
-        filterType === FILTER.SKILL_NAME &&
-        filterItem.label === GetTranslation("alm.text.mySkills", true)
-      ) {
+      if (filterType === FILTER.SKILL_NAME || filterType === FILTER.TAG_NAME) {
         isItemChecked = filterItem.checked;
       }
     }
@@ -57,7 +54,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
     );
   };
 
-  const renderFilterListItems = useMemo(() => {
+  const renderFilterListItems = () => {
     if (
       filter.isLoading &&
       (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
@@ -77,7 +74,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
         <FilterListItem filterItem={filterItem} />
       </li>
     ));
-  }, [filter, selectedItems, showFilterLists]);
+  };
 
   const renderFilterSearch = useMemo(() => {
     return (
@@ -96,7 +93,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
         />
       </div>
     );
-  }, []);
+  }, [filter.type]);
   return (
     <div
       key={filter.type}
@@ -107,7 +104,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
       {(deviceContext.isDesktop || showFilterLists === ALL || showFilterLists === filter.type) && (
         <>
           {filter.canSearch && renderFilterSearch}
-          <ul className={styles.listContainer}>{renderFilterListItems}</ul>
+          <ul className={styles.listContainer}>{renderFilterListItems()}</ul>
         </>
       )}
     </div>

@@ -24,7 +24,7 @@ import {
 } from "../../../models/PrimeModels";
 import { JOBAID, LEARNING_PROGRAM, OTHER } from "../../../utils/constants";
 import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { navigateToLogin } from "../../../utils/global";
+import { getALMObject, navigateToLogin } from "../../../utils/global";
 import { getFormattedPrice } from "../../../utils/price";
 import {
   GetTranslation,
@@ -33,7 +33,7 @@ import {
   formatMap,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingList.module.css";
-import { canAddSnippet } from "../../../utils/lo-utils";
+import { canAddSnippet, getTrainingLink } from "../../../utils/lo-utils";
 import { splitStringIntoArray } from "../../../utils/catalog";
 import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
 import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON } from "../../../utils/inline_svg";
@@ -43,6 +43,7 @@ import { useAlert } from "../../../common/Alert/useAlert";
 import { AlertType } from "../../../common/Alert/AlertDialog";
 import { useRatingsTemplate } from "../../../utils/hooks";
 import { canShowPrice } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 
 interface SnippetTranslations {
   note: string;
@@ -149,6 +150,7 @@ const PrimeTrainingList: React.FC<{
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
   const [almAlert] = useAlert();
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
+  const { isMobile, isTablet, isDesktop } = useDeviceTypeContext();
   const renderSnippets = () => {
     const snippetsArr = training.snippets;
     return snippetsArr.map((snippet: PrimeSearchSnippet) => {
@@ -327,23 +329,25 @@ const PrimeTrainingList: React.FC<{
     return (
       <>
         {/* Due Date starts */}
-        <div className={styles.dueDateContainer}>
-          {dueDate.translationKey && (
-            <>
-              <span
-                className={styles.dueDateLabel}
-                id={dueDate.id}
-                data-automationid={`${name}-${dueDate.id}`}
-              >
-                {formatMessage({ id: dueDate.translationKey })}
-                <span className={styles.separator} aria-hidden="true">
-                  :
+        {((isMobile && dueDate.value) || isTablet || isDesktop) && (
+          <div className={styles.dueDateContainer}>
+            {dueDate.translationKey && (
+              <>
+                <span
+                  className={styles.dueDateLabel}
+                  id={dueDate.id}
+                  data-automationid={`${name}-${dueDate.id}`}
+                >
+                  {formatMessage({ id: dueDate.translationKey })}
+                  <span className={styles.separator} aria-hidden="true">
+                    :
+                  </span>
                 </span>
-              </span>
-              <span title={dueDate.value}>{dueDate.value}</span>
-            </>
-          )}
-        </div>
+                <span title={dueDate.value}>{dueDate.value}</span>
+              </>
+            )}
+          </div>
+        )}
         {/* Due Date ends */}
         {/* Progess Bar starts */}
         <div className={styles.progressContainer}>
@@ -444,18 +448,33 @@ const PrimeTrainingList: React.FC<{
     return null;
   };
 
-  const redirectActionHandler = () => {
+  const redirectActionHandler = (event: React.MouseEvent<HTMLAnchorElement | HTMLDivElement>) => {
+    //getTrainingUrl is provided by the wrapper app then only check for ctrlKey or metaKey
+    if (getALMObject().getTrainingUrl && (event.ctrlKey || event.metaKey)) {
+      // Let the default behavior happen (open in new tab)
+      return;
+  }
+    event.preventDefault();
     type === JOBAID ? exploreClickHandler() : handleNavigation();
   };
 
   const publishedDateLabel = publishedDate.translationKey
     ? formatMessage({ id: publishedDate.translationKey })
     : "";
+  
+  const getDescription = () => {
+    return (
+      <p className={styles.description} title={descriptionValue}>
+        {descriptionValue}
+      </p>
+    );
+  }
+
   return (
     <>
       <li className={styles.listItem}>
         <div className={styles.detailsContainer}>
-        <a
+          <a
             className={styles.imageContainer}
             style={{ ...listThumbnailBgStyle }}
             href="javascript:void(0)"
@@ -466,7 +485,11 @@ const PrimeTrainingList: React.FC<{
             {priceHtml}
           </a>
           <div className={styles.loDetailsContainer}>
-            <a className={styles.title} href="javascript:void(0)" onClick={redirectActionHandler}>
+            <a
+              className={styles.title}
+              href={getTrainingLink(training.id, account.id)}
+              onClick={redirectActionHandler}
+            >
               {name}
             </a>
             <div className={styles.extraDetails}>
@@ -501,11 +524,8 @@ const PrimeTrainingList: React.FC<{
             {training.snippets?.length ? (
               <p className={styles.description}>{renderSnippets()}</p>
             ) : (
-              <p className={styles.description} title={descriptionValue}>
-                {descriptionValue}
-              </p>
+              !isMobile && getDescription()
             )}
-
             <div className={styles.skillsContainer}>
               <div className={styles.loSkillsData}>
                 {
@@ -522,6 +542,22 @@ const PrimeTrainingList: React.FC<{
               {getMetadataTemplate()}
             </div>
           </div>
+        </div>
+        {isMobile && descriptionValue && getDescription()}
+        <div className={styles.skillsContainerMobile}>
+          <div className={styles.loSkillsData}>
+            {
+              <>
+                <span className={styles.skillsLabel}>
+                  {GetTranslation("alm.catalog.card.skills.label", true)}:
+                </span>
+                <span className={styles.skills} title={skillValue}>
+                  {skillValue}
+                </span>
+              </>
+            }
+          </div>
+          {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
           {showRating && ratingTemplate && (

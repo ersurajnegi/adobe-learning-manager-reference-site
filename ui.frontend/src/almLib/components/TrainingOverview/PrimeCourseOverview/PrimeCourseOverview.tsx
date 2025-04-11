@@ -28,6 +28,7 @@ import {
   TESTOUT,
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
+  EXTERNAL_STR,
 } from "../../../utils/constants";
 import { calculateSecondsToTime } from "../../../utils/dateTime";
 import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
@@ -156,7 +157,7 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
-  const showDiscussionTab = user?.account?.enableSocialLearning;
+  const showDiscussionTab = user.userType === EXTERNAL_STR ? false : training.enableSocial;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? "" : styles.tablistInsideParentLO
@@ -316,7 +317,9 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
-        {showDiscussionTab && <Item key="Discussion">{GetTranslation("alm.text.discussion")}</Item>}
+        {showDiscussionTab && (
+          <Item key="Discussion">{GetTranslation("alm.text.discussions")}</Item>
+        )}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
@@ -443,40 +446,44 @@ const PrimeCourseOverview: React.FC<{
           <Item key="Notes">
             {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
-                <div className={styles.notesActions}>
-                  <p onClick={handleNotesDownload}>
-                    <span aria-hidden="true" className={styles.downloadIcon}>
-                      {DOWNLOAD_ICON_ROUNDED()}
-                    </span>
-                    <span>{GetTranslation("alm.text.download", true)}</span>
-                  </p>
-                  <p onClick={handleNotesMailing}>
-                    <span aria-hidden="true" className={styles.mailIcon}>
-                      <EmailOutline />
-                    </span>
-                    <span>{GetTranslation("alm.text.email", true)}</span>
-                  </p>
-                </div>
-                {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName) => (
+              {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName, index: number) => (
                   <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div
-                      className={styles.moduleContainer}
-                      data-automationid={`${item.moduleName}`}
-                    >
-                      <p className={styles.moduleName}>
-                        {item.moduleName ? (
-                          <>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: GetTranslation("alm.text.moduleName", true),
-                              }}
-                            />
-                          </>
-                        ) : (
-                          GetTranslation("alm.text.notesWithoutModule", true)
-                        )}
-                        {item.moduleName}
-                      </p>
+                    <div className={styles.notesActionContainer}>
+                      <div
+                        className={styles.moduleContainer}
+                        data-automationid={`${item.moduleName}`}
+                      >
+                        <p className={styles.moduleName}>
+                          {item.moduleName ? (
+                            <>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: GetTranslation("alm.text.moduleName", true),
+                                }}
+                              />
+                            </>
+                          ) : (
+                            GetTranslation("alm.text.notesWithoutModule", true)
+                          )}
+                          {item.moduleName}
+                        </p>
+                      </div>
+                      {index === 0 && (
+                        <div className={styles.notesActions}>
+                          <p onClick={handleNotesDownload}>
+                            <span aria-hidden="true" className={styles.downloadIcon}>
+                              {DOWNLOAD_ICON_ROUNDED()}
+                            </span>
+                            <span>{GetTranslation("alm.text.download", true)}</span>
+                          </p>
+                          <p onClick={handleNotesMailing}>
+                            <span aria-hidden="true" className={styles.mailIcon}>
+                              <EmailOutline />
+                            </span>
+                            <span>{GetTranslation("alm.text.email", true)}</span>
+                          </p>
+                        </div>
+                      )}
                     </div>
                     <PrimeNoteList
                       training={training}
@@ -516,6 +523,7 @@ const PrimeCourseOverview: React.FC<{
                       value={commentText}
                       className={styles.postTextBox}
                       placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
+                      maxLength={MAX_DISCUSSION_COMMENT_LENGTH}
                     />
                   </div>
                   <div className={styles.metaCommentContainer}>

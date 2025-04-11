@@ -30,6 +30,7 @@ import {
 import styles from "./PrimeInstanceItem.module.css";
 import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
+import { getFormattedDataFromIndex } from "../../../utils/global";
 
 const PrimeInstanceItem = (props: any) => {
   const {
@@ -145,16 +146,6 @@ const PrimeInstanceItem = (props: any) => {
     </p>
   ) : null;
 
-  const otherInstructorNames = () => {
-    const names = instructorsName.slice(1).join(", ");
-    return names;
-  };
-
-  const otherLocations = () => {
-    const names = location.join(", ");
-    return names;
-  };
-
   return (
     <div className={styles.instanceListItem} role="row">
       <div role="cell" className={styles.instanceNameWrapper}>
@@ -166,7 +157,10 @@ const PrimeInstanceItem = (props: any) => {
         {languageText}
         {/* Instructors List */}
         {showStartDateAndInstructor && instructorsName.length > 0 && (
-          <p className={styles.instructorsName} title={otherInstructorNames()}>
+          <p
+            className={styles.instructorsName}
+            title={getFormattedDataFromIndex(instructorsName, 1)}
+          >
             <span className={styles.aboveMobile}>
               {formatMessage({
                 id: "alm.instance.instructors",
@@ -181,7 +175,13 @@ const PrimeInstanceItem = (props: any) => {
             {instructorsName.length > 1 && (
               <>
                 <span>, </span>
-                <span style={{ textDecoration: "underline" }}>+{instructorsName.length - 1}</span>
+                <span style={{ textDecoration: "underline" }}>
+                  +{instructorsName.length - 1}{" "}
+                  {formatMessage({
+                    id: "alm.text.more",
+                    defaultMessage: "more",
+                  })}
+                </span>
               </>
             )}
           </p>
@@ -260,7 +260,11 @@ const PrimeInstanceItem = (props: any) => {
 
         {/* List of CR/VCR locations */}
         {showLocation && (
-          <div role="cell" className={styles.locationWrapper} title={otherLocations()}>
+          <div
+            role="cell"
+            className={styles.locationWrapper}
+            title={getFormattedDataFromIndex(location, 1)}
+          >
             {location.length > 0 && (
               <p className={styles.startDate}>
                 <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
@@ -270,7 +274,13 @@ const PrimeInstanceItem = (props: any) => {
                 {location.length > 1 && (
                   <>
                     <span> </span>
-                    <span style={{ textDecoration: "underline" }}>+{location.length - 1} more</span>
+                    <span style={{ textDecoration: "underline" }}>
+                      +{location.length - 1}{" "}
+                      {formatMessage({
+                        id: "alm.text.more",
+                        defaultMessage: "more",
+                      })}
+                    </span>
                   </>
                 )}
               </p>

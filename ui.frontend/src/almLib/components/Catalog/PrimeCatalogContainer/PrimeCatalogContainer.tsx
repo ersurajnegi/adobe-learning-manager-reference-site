@@ -10,7 +10,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Divider, Heading, Item, lightTheme, ListBox, Provider } from "@adobe/react-spectrum";
+import { Divider, Heading, Item, lightTheme, ListBox, Provider, View } from "@adobe/react-spectrum";
 import Filter from "@spectrum-icons/workflow/Filter";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -20,6 +20,7 @@ import {
   getALMObject,
   getALMUser,
   getQueryParamsFromUrl,
+  getSelectedOptionsForMobile,
   setTrainingsLayout,
   updateURLParams,
 } from "../../../utils/global";
@@ -39,7 +40,7 @@ import styles from "./PrimeCatalogContainer.module.css";
 import { closeSuggestionsList } from "../../../store/actions/search/actions";
 import { useDispatch } from "react-redux";
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
-import { JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
+import { FILTER, JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from "../../../utils/constants";
 
 import ViewList from "@spectrum-icons/workflow/ViewList";
 import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
@@ -54,7 +55,8 @@ import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
 import store from "../../../../store/APIStore";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getInitialView } from "../../../utils/catalog";
+import { getInitialView, splitStringIntoArray } from "../../../utils/catalog";
+import { getFilterLabel } from "../../../utils/filters";
 import { useJobAids } from "../../../hooks/useJobAids";
 import { PrimeEvent } from "../../../utils/widgets/common";
 
@@ -91,8 +93,12 @@ const PrimeCatalogContainer = (props: any) => {
   const dispatch = useDispatch();
   const almConfig = getALMConfig();
   const hideSearchInput = almConfig.hideSearchInput;
+  const params = getQueryParamsFromUrl();
+
+  const { launchJobAid } = useJobAids({} as PrimeLearningObject);
+
   const deviceContext = useDeviceTypeContext();
-  const { setIsOpen, isOpen } = useDialog();
+  const { openDialog, closeDialog, isOpen } = useDialog();
 
   const [view, setView] = useState(getInitialView(account?.viewType || LIST_VIEW));
 
@@ -130,8 +136,15 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
+    if (params && params[JOB_AID_ID]) {
+      document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
+    }
   }, []);
 
+  const handleJobAidParam = () => {
+    launchJobAid(`${JOBAID}:${params[JOB_AID_ID]}`);
+    document.removeEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
+  };
 
   const defaultCatalogDescription = useMemo(() => {
     const catalogSummary = GetTranslation("alm.text.catalog.summary", true);
@@ -143,6 +156,73 @@ const PrimeCatalogContainer = (props: any) => {
   } `;
 
   const filtersCss = `${styles.filtersContainer} ${hideSearchInput ? styles.teamsExtraTopMargin : ""}`;
+
+  const queryParams = getQueryParamsFromUrl();
+
+  const getSelectedFilters = useMemo(() => {
+    return (filterState: any) => {
+      const selectedFilters = [];
+      for (let qp in queryParams) {
+        if (Object.hasOwnProperty.call(filterState, qp)) {
+          const filterType = filterState[qp];
+          if (filterType) {
+            const filters = queryParams[qp];
+            const filtersArr = splitStringIntoArray(filters);
+            if (filterType.canSearch) {
+              const filterStateFromStore: { [key: string]: boolean } =
+                store.getState().catalog.filterState[filterType.type as never];
+              let selectedFilterFromState = deviceContext.isDesktop
+                ? { ...filterStateFromStore }
+                : {
+                    ...filterStateFromStore,
+                    ...getSelectedOptionsForMobile(
+                      filterType.type === FILTER.SKILL_NAME ? FILTER.SKILL_NAME : FILTER.TAG_NAME
+                    ),
+                  };
+              Object.entries(selectedFilterFromState).forEach(([key, value]) => {
+                if (value && key) {
+                  selectedFilters.push({
+                    labelToShow: key,
+                    label: key,
+                    filterType: qp,
+                    checked: value,
+                  });
+                }
+              });
+            } else if (filterType.type === FILTER.PRICE_RANGE) {
+              const labelObj = getFilterLabel(filters, filterType);
+              const priceArr = filters.split("-");
+              if (labelObj.label || labelObj.labelToShow) {
+                selectedFilters.push({
+                  checked: true,
+                  filterType: qp,
+                  labelToShow: labelObj.labelToShow,
+                  label: labelObj.label,
+                  data: {
+                    start: priceArr[0],
+                    end: priceArr[1],
+                  },
+                });
+              }
+            } else if (filtersArr?.length) {
+              for (let filter of filtersArr) {
+                const labelObj = getFilterLabel(filter, filterType);
+                if (labelObj.label || labelObj.labelToShow) {
+                  selectedFilters.push({
+                    checked: true,
+                    filterType: qp,
+                    labelToShow: filterType.isListDynamic ? labelObj.label : labelObj.labelToShow,
+                    label: labelObj.label,
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+      return selectedFilters;
+    };
+  }, [queryParams]);
 
   const filtersHtml =
     catalogAttributes?.showFilters === "true" && account ? (
@@ -159,6 +239,7 @@ const PrimeCatalogContainer = (props: any) => {
           searchFilters={searchFilters}
           clearFilterSearch={clearFilterSearch}
           updateFilterList={updateFilterList}
+          selectedFilters={getSelectedFilters(filterState)}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -167,24 +248,33 @@ const PrimeCatalogContainer = (props: any) => {
 
   const filtersButtonForMobileHTML =
     catalogAttributes?.showFilters === "true" ? (
-      <button
-        className={styles.filterAndSortButton}
-        onClick={() => setIsOpen("alm-filters-dialog", true)}
-        data-automationid="applyFiltersOnMobile"
-        aria-label={formatMessage({
-          id: "alm.catalog.filter",
-          defaultMessage: "Filters",
-        })}
-      >
-        <Filter />
-      </button>
+      <>
+        <button
+          className={styles.filterAndSortButton}
+          onClick={() => openDialog("alm-filters-dialog")}
+          data-automationid="applyFiltersOnMobile"
+          aria-label={formatMessage({
+            id: "alm.catalog.filter",
+            defaultMessage: "Filters",
+          })}
+        >
+          <>
+            <Filter />
+            {getSelectedFilters(filterState).length > 0 && (
+              <View UNSAFE_className={styles.filterCount}>
+                {getSelectedFilters(filterState).length}
+              </View>
+            )}
+          </>
+        </button>
+      </>
     ) : null;
 
   const sortButtonForMobileHTML = useMemo(() => {
     return (
       <button
         className={styles.filterAndSortButton}
-        onClick={() => setIsOpen("alm-sort-dialog", true)}
+        onClick={() => openDialog("alm-sort-dialog")}
         data-automationid="applyFiltersOnMobile"
         aria-label={GetTranslation("alm.picker.sortBy")}
       >
@@ -267,8 +357,13 @@ const PrimeCatalogContainer = (props: any) => {
         items={sortOptions.availableSortOptions}
         selectedKeys={new Set([currentSelectedSortFromStore])}
         onSelectionChange={selected => {
-          handleSelectedOption(Array.from(selected)[0].toString());
-          setIsOpen("alm-sort-dialog", false);
+          const selectedSort = Array.from(selected);
+          if (selectedSort.length === 0) {
+            closeDialog("alm-sort-dialog");
+            return;
+          }
+          handleSelectedOption(selectedSort[0].toString());
+          closeDialog("alm-sort-dialog");
         }}
       >
         {item => <Item key={item.id}>{item.name}</Item>}
@@ -279,27 +374,8 @@ const PrimeCatalogContainer = (props: any) => {
   const renderSearchResultsDescription = () => (
     <>
       <div>
-        {contentMarketPlaceResultsCount > 0 && (
-          <span className={styles.searchLink}>
-            <a
-              href="#"
-              onClick={() =>
-                getALMObject().navigateToContentMarketplace(`tab=SEARCH&keyword=${query}`)
-              }
-              data-automationid="search-content-marketplace-link"
-            >
-              {GetTranslationReplaced(
-                "alm.search.contentMarketPlace.results",
-                contentMarketPlaceResultsCount,
-                true
-              )}
-            </a>
-          </span>
-        )}
-
         {socialLearningResultsCount > 0 && (
           <>
-            <span className={styles.andText}>{GetTranslation("alm.and.text")}</span>
             <span className={styles.searchLink}>
               <a
                 href="#"
@@ -388,7 +464,7 @@ const PrimeCatalogContainer = (props: any) => {
                 <div className={styles.mobileButtonsContainer}>
                   {renderChangeLayoutHTML()}
                   <div className={styles.filterAndSortContainer}>
-                    {filtersButtonForMobileHTML} {sortButtonForMobileHTML}
+                    {sortButtonForMobileHTML} {filtersButtonForMobileHTML}
                     {isOpen("alm-sort-dialog") && (
                       <ALMDialog
                         id="alm-sort-dialog"
@@ -397,7 +473,11 @@ const PrimeCatalogContainer = (props: any) => {
                         overlayClose={true}
                         borderRadius={deviceContext.isMobile ? "top" : "all"}
                       >
-                        <ALMDialogHeader title="Sort by" showCloseButton={false} />
+                        <ALMDialogHeader>
+                          <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
+                            {GetTranslation("alm.community.board.sortBy")}
+                          </Heading>
+                        </ALMDialogHeader>
                         {renderSortPickerHTML()}
                       </ALMDialog>
                     )}
@@ -420,7 +500,13 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={isOpen("alm-filters-dialog") ? "true" : "false"}
               data-automationid="catalogTrainingsContainer"
             >
-              <PrimeSelectedFiltersList filterState={filterState} updateFilters={updateFilters} />
+              {deviceContext.isDesktop && (
+                <PrimeSelectedFiltersList
+                  updateFilters={updateFilters}
+                  updatePriceRangeFilter={updatePriceRangeFilter}
+                  selectedFilters={getSelectedFilters(filterState)}
+                />
+              )}
               {user && view && (
                 <PrimeTrainingsContainer
                   trainings={trainings}

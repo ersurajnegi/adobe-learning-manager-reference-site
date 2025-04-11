@@ -48,6 +48,7 @@
 .prlPCriteria {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-neutral-1);
+  word-break: break-word;
 }
 .prlPCriteriaSection {
   display: flex;
@@ -69,13 +70,21 @@
 .dialogActionButton {
   display: none;
 }
+.levelSelectorContainer {
+  display: flex;
+  justify-content: flex-end;
+}
 @media (max-width: 768px) {
-  .prlPCriteriaSection, .prlRCriteriaSection {
+  .prlPCriteriaSection,
+  .prlRCriteriaSection {
     height: 100%;
     overflow: scroll;
     padding: 7px 10px;
   }
   .updateActionsButton {
     padding: 7px 10px;
+  }
+  .levelSelectorContainer {
+    width: 100%;
   }
 }

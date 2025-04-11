@@ -30,7 +30,9 @@ import {
   CART_DATA,
   CPENEW,
   DEFAULT_THEME,
+  FILTER,
   PEBBLES_THEME,
+  SEPARATOR,
   TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
@@ -40,6 +42,8 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
+import { CatalogFilterState } from "../store/reducers/catalog";
+import { convertStringToObject } from "./catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -175,7 +179,6 @@ export interface ALM {
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
-  navigateToContentMarketplace: Function;
   handleLpLeaderBoardSeeAllModal: Function;
   handleInstanceNavigationAfterEnroll: Function;
   getTrainingUrl: Function;
@@ -679,4 +682,39 @@ export const isStringAnArray = (str: string) => {
 
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
+};
+
+export const getFormattedDataFromIndex = (arr: [], index: number) => {
+  return arr.slice(index).join(SEPARATOR);
+};
+
+export const getDefaultFilterValues = () => {
+  return {
+    loTypes: "course,learningProgram,certification,jobAid",
+    skillName: {},
+    tagName: {},
+    catalogs: "",
+    duration: "",
+    learnerState: "",
+    loFormat: "",
+    price: "",
+    skillLevel: "",
+    cities: "",
+    priceRange: "",
+    products: "",
+    roles: "",
+    levels: "",
+    announcedGroups: "",
+  } as CatalogFilterState;
+};
+
+export const getSelectedOptionsForMobile = (filterType: string) => {
+  const qp = { ...getQueryParamsFromUrl() };
+  switch (filterType) {
+    case FILTER.SKILL_NAME:
+      return qp.skillName ? convertStringToObject(qp.skillName) : {};
+    case FILTER.TAG_NAME:
+      return qp.tagName ? convertStringToObject(qp.tagName) : {};
+  }
+  return {};
 };

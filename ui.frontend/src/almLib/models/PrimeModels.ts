@@ -65,6 +65,7 @@ export interface PrimeAccount {
   learnerCustomInjections: string;
   multiItemCartEnabled: boolean;
   viewType: string;
+  newFeedbackFormEnabled: boolean;
   shouldPreReqConsiderPassStatus: boolean;
 }
 
@@ -333,6 +334,9 @@ export interface PrimeFeedbackQuestion {
   questionType: string;
   localizedMetadata: PrimeLocalizationMetadata[];
   userResponseLocale: string;
+  rangeStart?: number;
+  rangeEnd?: number;
+  order?: number;
 }
 
 export interface PrimeFilterPanelSetting {

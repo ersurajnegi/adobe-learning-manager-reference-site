@@ -19,13 +19,16 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   display: inline-flex;
   width: 100%;
-  border-bottom: 1px solid var(--prime-color-neutral-1);
+  margin-right: 10px;
 }
 .notesActions {
-  display: inline-flex;
-  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
   right: 0;
   gap: 24px;
+  flex-wrap: wrap;
+  width: 100%;
 }
 .notesActions p {
   cursor: pointer;
@@ -255,6 +258,11 @@ governing permissions and limitations under the License.
   font-style: italic;
 }
 
+.notesActionContainer {
+  display: flex;
+  border-bottom: 1px solid var(--prime-color-neutral-1);
+}
+
 @media (max-width: 900px) {
   .metaCommentContainer {
     font-size: var(--prime-font-size-14);
@@ -277,6 +285,12 @@ governing permissions and limitations under the License.
   .minTextField {
     color: var(--prime-color-body);
     width: 100%;
+  }
+}
+
+@media (max-width:450px) {
+  .isPartOfParentLO {
+    padding-left: 0px;
   }
 }
 

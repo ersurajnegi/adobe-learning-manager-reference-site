@@ -820,6 +820,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     selectedNodes = [];
     updateSelectedSkillCount();
     showNoInterestSelectedMessage();
+    setSelectedSkillsToParentFrame();
   }
 
   function setNodeColor(element: any, color: string) {

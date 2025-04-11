@@ -31,6 +31,10 @@ const ALMCategoryCard = ({
   , []);
   const navigateToCatalog = () => {
     let searchParams = "?";
+    if (item.pageId){
+      console.log("Page ID", item.pageId);
+      return;
+    }
     if (source == CategorySource.CATALOGS){
       searchParams += `catalogs=${id}`
     }
@@ -43,7 +47,6 @@ const ALMCategoryCard = ({
     else{
       console.log("Unknown source type", source);
     }
-    console.log(`${searchParams}`);
     alm.navigateToCatalogPage(`${searchParams}`);
   };
   const onClickAction = () => {

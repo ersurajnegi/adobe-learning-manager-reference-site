@@ -59,7 +59,6 @@ const ALMStripRenderer: React.FC<ALMStripRendererProps> = ({ WrappedComponent })
         resizeObserver.disconnect();
       };
     }, [state.containerWidth]);
-    console.log("state.widgetConfig", state.widgetConfig, state.containerWidth);
     return (
       <section ref={containerRef} className={styles.stripContainer}>
         <WrappedComponent {...props} widget={state.widgetConfig} />

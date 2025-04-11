@@ -267,6 +267,15 @@ export const usePrimeStripV2 = (widget: Widget, account: PrimeAccount) => {
     options: IRestAdapterAjaxOptions,
     fetchNewSearchResults: boolean = false
   ) => {
+    let tempResponse = JSON.parse(response);
+    if (tempResponse?.data && widget.widgetRef === WidgetType.CATEGORY) {
+      tempResponse.data.forEach((item: any) => {
+      if (item.relationships) {
+        item.attributes.pageId = item.relationships.pages?.data[0]?.id;
+      }
+      });
+    }
+    response = JSON.stringify(tempResponse);
     const parsedResponse: JsonApiResponse = JsonApiParse(response);
     const links = parsedResponse.links;
     const nextLink = links?.next;
@@ -333,131 +342,8 @@ export const usePrimeStripV2 = (widget: Widget, account: PrimeAccount) => {
     return !fetchedAll;
   };
 
-  const addBookmarkHandler = useCallback(
-    async (loId: string) => {
-      try {
-        await RestAdapter.post({
-          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: "POST",
-        });
-        const list = updateLOBookmark([...items], loId, true, isPrimeLearningObjectList);
-
-        setState(prevState => {
-          return { ...prevState, items: list };
-        });
-      } catch {
-        throw new Error();
-      }
-    },
-    [items.length]
-  );
-
-  const removeBookmarkHandler = useCallback(
-    async (loId: string) => {
-      try {
-        await RestAdapter.delete({
-          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: "DELETE",
-        });
-        const list = updateLOBookmark([...items], loId, false, isPrimeLearningObjectList);
-
-        setState(prevState => {
-          return { ...prevState, items: list };
-        });
-      } catch {
-        throw new Error();
-      }
-    },
-    [items.length]
-  );
-
-  const removeItemFromList = useCallback(
-    (id: string) => {
-      setState((prevState: any) => {
-        return {
-          ...prevState,
-          items: prevState.items.filter((item: PrimeLearningObject) => item.id !== id),
-        };
-      });
-    },
-    [items.length]
-  );
-
-  const blockLORecommendationHandler = async (loId: string) => {
-    try {
-      await RestAdapter.post({
-        url: `${
-          getALMConfig().primeApiURL
-        }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: "POST",
-      });
-    } catch {
-      throw new Error();
-    }
-  };
-  const unblockLORecommendationHandler = async (loId: string) => {
-    try {
-      await RestAdapter.delete({
-        url: `${
-          getALMConfig().primeApiURL
-        }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: "DELETE",
-      });
-    } catch {
-      throw new Error();
-    }
-  };
-
-  const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
-    try {
-      const response = await getTraining(loId);
-      setState(prevState => {
-        const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
-        const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
-        if (isPrimeLearningObjectList) {
-          (list[index] as PrimeLearningObject) = response!;
-        } else {
-          //if it a recommnedations object then update the relationship for LO enrollment
-          const training = (list[index] as PrimeRecommendation).learningObject;
-          JsonApiRelationshipUpdate(
-            new JsonApiDataRef("learningObject", training.id),
-            new JsonApiDataRef("learningObjectInstanceEnrollment", response?.enrollment?.id!),
-            "enrollment"
-          );
-        }
-        return {
-          ...prevState,
-          items: list,
-        };
-      });
-      return response!;
-    } catch (error) {
-      throw new Error();
-    }
-  };
-
-  const enrollmentHandler = useCallback(
-    async (loId, loInstanceId, headers = {}): Promise<PrimeLearningObject | Error> => {
-      try {
-        await enrollTraining(loId, loInstanceId, headers);
-        return updateLearningObject(loId);
-      } catch (error: any) {
-        throw new Error(GetTranslation("alm.enrollment.error"));
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items]
-  );
   return {
     ...state,
     fetchMore,
-    hasMoreResults,
-    addBookmarkHandler,
-    removeBookmarkHandler,
-    removeItemFromList,
-    blockLORecommendationHandler,
-    unblockLORecommendationHandler,
-    enrollmentHandler,
-    updateLearningObject,
   };
 };

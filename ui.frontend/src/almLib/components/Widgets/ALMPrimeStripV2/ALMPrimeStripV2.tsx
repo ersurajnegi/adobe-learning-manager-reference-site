@@ -51,7 +51,6 @@ const ALMPrimeStripV2: React.FC<{
 }> = ({ widget }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  console.log("ALMPrimeStripV2", user);
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
     fetchedAll,
@@ -101,6 +100,8 @@ const ALMPrimeStripV2: React.FC<{
   const cardWidth = CARD_WIDTH;
 
   const heading = GetTranslation(`${widget.id}.title`);
+  const widgetDescription = GetTranslation(`${widget.id}.description`);
+
 
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
@@ -482,6 +483,9 @@ const ALMPrimeStripV2: React.FC<{
         className={styles.stripContainer}
       >
         {containerHeadWithIconsHtml()}
+        <div className={styles.stripDescription}>
+          {widgetDescription && widgetDescription}
+        </div>
         <div
           id={cardContainerId}
           data-automationid={cardContainerId}

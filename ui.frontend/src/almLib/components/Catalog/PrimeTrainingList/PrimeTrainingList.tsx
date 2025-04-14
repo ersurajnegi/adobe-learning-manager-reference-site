@@ -453,7 +453,7 @@ const PrimeTrainingList: React.FC<{
     if (getALMObject().getTrainingUrl && (event.ctrlKey || event.metaKey)) {
       // Let the default behavior happen (open in new tab)
       return;
-  }
+    }
     event.preventDefault();
     type === JOBAID ? exploreClickHandler() : handleNavigation();
   };
@@ -461,14 +461,14 @@ const PrimeTrainingList: React.FC<{
   const publishedDateLabel = publishedDate.translationKey
     ? formatMessage({ id: publishedDate.translationKey })
     : "";
-  
+
   const getDescription = () => {
     return (
       <p className={styles.description} title={descriptionValue}>
         {descriptionValue}
       </p>
     );
-  }
+  };
 
   return (
     <>
@@ -560,12 +560,10 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
-          {showRating && ratingTemplate && (
-            <div className={styles.scoreContainer}>
-              {ratingTemplate}
-              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-            </div>
-          )}
+          <div className={styles.scoreContainer}>
+            {showRating && ratingTemplate}
+            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+          </div>
           <div>{showStateButton()}</div>
         </div>
       </li>

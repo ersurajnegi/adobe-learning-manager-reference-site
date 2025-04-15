@@ -823,13 +823,15 @@ const PrimeTrainingPage = (props: any) => {
             >
               <Info />
             </span>
-            {formatMessage({
-              id: "alm.overview.certCompletiondDate",
-              defaultMessage: "Enter Completion Date",
-            })}
-          </span>
-          <span className={styles.mandatoryModule}>
-            <Asterisk />
+            <span>
+              {formatMessage({
+                id: "alm.overview.certCompletiondDate",
+                defaultMessage: "Enter Completion Date",
+              })}
+            </span>
+            <span className={styles.mandatoryModule}>
+              <Asterisk />
+            </span>
           </span>
         </div>
         <DatePicker

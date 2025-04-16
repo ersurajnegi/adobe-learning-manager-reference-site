@@ -6,10 +6,7 @@ import { ALMCustomContentBox } from "../Widgets/ALMCustomContentBox";
 import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPageProvider";
 import { WidgetType } from "../../utils/widgets/common";
 import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
-
-import { useUserContext } from "../../contextProviders/userContextProvider";
 import { ALMCategoryWidget } from "./ALMCategoryWidget";
-
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
@@ -17,20 +14,17 @@ interface ALMCustomWidgetRendererProps {
 }
 
 const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ column, widgets }) => {
-  const { pageConfig,disableLinks } = useCustomPageContextProvider();
+  const { pageConfig, disableLinks } = useCustomPageContextProvider();
   const WidgetComponents = useMemo(() => {
     return {
       [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
       [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
       [WidgetType.CATEGORY]: ALMCategoryWidget,
-      
     };
   }, []);
 
   const { widgetId, id } = column;
 
-
-  let user = useUserContext();
   if (!widgetId || !widgets) {
     console.error(`Error: componentToLoad or widgets is undefined for column: ${id}`);
     return null;
@@ -51,7 +45,11 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   try {
     // Extract assets if available
     const assets = pageConfig.assets?.[componentProps.id] || {};
-    return withSuspense(component)({ widget: componentProps as CustomWidget, assets, disableLinks });
+    return withSuspense(component)({
+      widget: componentProps as CustomWidget,
+      assets,
+      disableLinks,
+    });
   } catch (error) {
     console.error(`Error rendering component ${widgetId}:`, error);
     return null;

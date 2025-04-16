@@ -109,8 +109,6 @@ img {
 .mandatoryModule {
   background-size: contain;
   border-radius: 30px;
-  margin-top: 5px;
-  margin-left: 3px;
   line-height: 40%;
   background-color: var(--prime-color-white);
 }
@@ -254,6 +252,7 @@ img {
   display: flex;
   padding-top: 24px;
   font-weight: var(--prime-font-weight-700);
+  align-items: center;
 }
 
 .uploadFileBox {
@@ -265,12 +264,7 @@ img {
 .enterCompletionDate {
   display: flex;
   flex-direction: column;
-  width: 22%;
-}
-
-.enterCompletionDate [class$="spectrum-Field-field"] {
-  width: 85%;
-  margin-left: 5px;
+  width: 30%;
 }
 
 .enterCompletionDate [class$="spectrum-InputGroup-input"] {
@@ -333,7 +327,7 @@ img {
 
 .completionDateInfo {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
 }
 
@@ -450,6 +444,7 @@ img {
   .fileSubmissionContainer {
     flex-direction: column;
     flex-wrap: wrap;
+    align-items: flex-start;
   }
   .uploadFileBox {
     width: 100%;
@@ -470,6 +465,7 @@ img {
   .fileSubmissionContainer {
     flex-direction: column;
     flex-wrap: wrap;
+    align-items: flex-start;
   }
   .uploadFileBox {
     width: 100%;

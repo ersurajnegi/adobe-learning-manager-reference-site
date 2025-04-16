@@ -28,7 +28,7 @@ const ALMCategoryWidget: React.FC<{
   
   const [state, setState] = useState({
     containerHeight: "",
-    itemsPerPage: 1,
+    itemsPerPage: 4,
     enableArrows: true,
     searchString: "",
     hideList: false,
@@ -44,7 +44,7 @@ const ALMCategoryWidget: React.FC<{
   const cardWidth = CARD_WIDTH;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
-
+  
   const {
     rollContainer,
     onScroll,
@@ -59,6 +59,15 @@ const ALMCategoryWidget: React.FC<{
     fetchMore,
     searchString,
   });
+
+  const categoryWidgetWidth = rollContainer.current?.clientWidth;
+
+  useEffect(() => {
+    setState(prevState => {
+      const perPage = rollContainer.current?.clientWidth ? Math.floor(rollContainer.current?.clientWidth / 288) : 0;
+      return { ...prevState, itemsPerPage: perPage };
+    });
+  }, [categoryWidgetWidth ? categoryWidgetWidth >= 1152 : false]);
 
   useEffect(() => {
     fetchMore(searchString);

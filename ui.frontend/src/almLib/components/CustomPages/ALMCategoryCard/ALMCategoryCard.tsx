@@ -1,5 +1,3 @@
-
-import { useEffect } from "react";
 import { useCategoryCard } from "../../../hooks/customPages";
 import { CategorySource, PrimeCatalog } from "../../../models";
 import styles from "./ALMCategoryCard.module.css";

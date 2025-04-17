@@ -61,6 +61,7 @@ export const useCatalog = () => {
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
+    updateFilterList,
   } = useFilter();
   const dispatch = useDispatch();
   //Not there in ember app anymore
@@ -281,5 +282,6 @@ export const useCatalog = () => {
     clearFilterSearch,
     autoCorrectMode,
     removeTrainingFromListById,
+    updateFilterList,
   };
 };

@@ -34,11 +34,19 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
-export const arePrerequisitesEnforcedAndCompleted = (training: PrimeLearningObject) => {
+export const arePrerequisitesEnforcedAndCompleted = (
+  training: PrimeLearningObject,
+  shouldConsiderPassStatus = false
+) => {
   if (
     training.prerequisiteLOs &&
     training.isPrerequisiteEnforced &&
-    training.prerequisiteLOs.some(l => !l.enrollment || l.enrollment.state !== COMPLETED)
+    training.prerequisiteLOs.some(
+      l =>
+        !l.enrollment ||
+        l.enrollment.state !== COMPLETED ||
+        (shouldConsiderPassStatus && !l.enrollment.hasPassed)
+    )
   ) {
     // prerequisite enforced and not completed
     return false;
@@ -118,6 +126,19 @@ export const checkIsTrainingLocked = (
   const { sections, subLOs, enrollment, isSubLoOrderEnforced } = parentLO;
 
   if (!enrollment) {
+    if (isSubLoOrderEnforced) {
+      let subLoIndex = subLOs.findIndex(item => item.id === training.id);
+
+      if (sections?.length > 0) {
+        const loSectionIndex = sections.findIndex(item => item.loIds.includes(training.id));
+        subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);
+      }
+
+      if (subLoIndex > 0) {
+        // CPRIME-83034 - isCourseNotEnrollable
+        return true;
+      }
+    }
     return false;
   }
   if (!arePrerequisitesEnforcedAndCompleted(parentLO)) {

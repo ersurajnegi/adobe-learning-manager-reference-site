@@ -34,6 +34,7 @@ import styles from "./PrimeCourseItemContainer.module.css";
 import { COMPLETED, CONTENT, ENGLISH_LOCALE, RETIRED } from "../../../utils/constants";
 import { useEffect } from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -83,6 +84,7 @@ const PrimeCourseItemContainer: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   parentHasEnforcedPrerequisites: boolean;
   parentHasSubLoOrderEnforced: boolean;
@@ -94,6 +96,7 @@ const PrimeCourseItemContainer: React.FC<{
   isRootLoCompleted: boolean;
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining: boolean;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -119,6 +122,7 @@ const PrimeCourseItemContainer: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     parentHasEnforcedPrerequisites,
     parentHasSubLoOrderEnforced,
@@ -130,6 +134,7 @@ const PrimeCourseItemContainer: React.FC<{
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining,
+    discussionUtils,
     courseInstanceMap,
   } = props;
   const { locale, formatMessage } = useIntl();
@@ -169,7 +174,7 @@ const PrimeCourseItemContainer: React.FC<{
 
     let instanceName = "";
     let instanceId = "";
-    let isCollapsed = true;
+    let isCollapsed = training.id !== lastPlayingCourseId;
 
     if (selectedInstanceDetails) {
       instanceName = selectedInstanceDetails.instanceName;
@@ -628,6 +633,7 @@ const PrimeCourseItemContainer: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
             />
           ) : null}
         </li>

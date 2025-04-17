@@ -3,8 +3,8 @@
 .header {
   height: 58px;
   width: 100%;
-  position: relative;
-  z-index: 10;
+  position: absolute;
+  z-index: -1;
   background: var(--prime-color-nc1);
   height: 70px;
 }

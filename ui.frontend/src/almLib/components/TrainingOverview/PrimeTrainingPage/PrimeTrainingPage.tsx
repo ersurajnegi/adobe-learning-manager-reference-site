@@ -36,6 +36,7 @@ import {
   TRAINING_ID_STR,
   TRAINING_INSTANCE_ID_STR,
   HUNDERED_PERCENT,
+  EXPIRED,
 } from "../../../utils/constants";
 import {
   getALMConfig,
@@ -105,7 +106,6 @@ import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
 import { useFeedback } from "../../../hooks/feedback/useFeedback";
 import { PrimeFeedbackWrapper } from "../../ALMFeedback";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { useAccount } from "../../../hooks";
 import { getTrainingLink } from "../../../utils/lo-utils";
 
 const PrimeTrainingPage = (props: any) => {
@@ -176,6 +176,7 @@ const PrimeTrainingPage = (props: any) => {
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    discussionUtils,
     courseInstanceMap,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
@@ -192,7 +193,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const user = useUserContext() || {};
-  const { account } = useAccount();
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -219,6 +220,7 @@ const PrimeTrainingPage = (props: any) => {
   const [trainingDuration, setTrainingDuration] = useState("");
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
   const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
+  const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -381,17 +383,16 @@ const PrimeTrainingPage = (props: any) => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     // document.addEventListener(PrimeEvent.ALM_SHOW_FEEDBACK, handleEmailFeedbackLaunch);
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
-    try{
+    try {
       const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-      if(!feedbackData){
+      if (!feedbackData) {
         return;
       }
       const parsedData = JSON.parse(feedbackData);
       const notificationId = parsedData.notificationId;
       handleEmailFeedbackLaunch(notificationId);
       removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-    }
-    catch(e){
+    } catch (e) {
       console.error("Error in handleEmailFeedbackLaunch", e);
     }
     return () => {
@@ -417,7 +418,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const handleEmailFeedbackLaunch = (notificationId: any) => {
-    console.log("handle email function inside training page")
+    console.log("handle email function inside training page");
     try {
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
     } catch (e) {
@@ -482,15 +483,6 @@ const PrimeTrainingPage = (props: any) => {
     }
     return areAllCoursesSelected;
   };
-
-  function resetCourseList() {
-    const unselectedButton = document.getElementById(
-      "flexLPShowUnselectedCourses"
-    ) as HTMLInputElement;
-    if (unselectedButton?.checked) {
-      setSelectedLoList(courseInstanceMapping);
-    }
-  }
 
   function clearInstanceSelected() {
     setShowUnselectedLOs(false);
@@ -799,7 +791,8 @@ const PrimeTrainingPage = (props: any) => {
     return training.subLOs ? training.subLOs[0].id : "";
   };
 
-  const hasEnforcedPrerequisites = !arePrerequisitesEnforcedAndCompleted(training) && isEnrolled;
+  const hasEnforcedPrerequisites =
+    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -830,13 +823,15 @@ const PrimeTrainingPage = (props: any) => {
             >
               <Info />
             </span>
-            {formatMessage({
-              id: "alm.overview.certCompletiondDate",
-              defaultMessage: "Enter Completion Date",
-            })}
-          </span>
-          <span className={styles.mandatoryModule}>
-            <Asterisk />
+            <span>
+              {formatMessage({
+                id: "alm.overview.certCompletiondDate",
+                defaultMessage: "Enter Completion Date",
+              })}
+            </span>
+            <span className={styles.mandatoryModule}>
+              <Asterisk />
+            </span>
           </span>
         </div>
         <DatePicker
@@ -965,17 +960,6 @@ const PrimeTrainingPage = (props: any) => {
             </div>
           </div>
         </div>
-
-        <button
-          className={styles.refreshDiv}
-          aria-label={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-          onClick={resetCourseList}
-          title={GetTranslation("alm.training.flexlp.refreshArialLabel", true)}
-        >
-          <span className={styles.refresh}>
-            <Refresh />
-          </span>
-        </button>
       </section>
     );
   };
@@ -1099,6 +1083,10 @@ const PrimeTrainingPage = (props: any) => {
                 ""
               )}
               {prerequisiteLOs?.map((prerequisiteLO, index) => {
+                const state = prerequisiteLO.state;
+                if (state === EXPIRED) {
+                  return null;
+                }
                 const { name, description, overview, richTextOverview } =
                   getPreferredLocalizedMetadata(prerequisiteLO.localizedMetadata, contentLocale);
 
@@ -1163,6 +1151,7 @@ const PrimeTrainingPage = (props: any) => {
                   updatePlayerLoState={updatePlayerLoState}
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
+                  discussionUtils={discussionUtils}
                 />
               )}
               {loType === CERTIFICATION && (
@@ -1187,6 +1176,7 @@ const PrimeTrainingPage = (props: any) => {
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
                   sendNotesOnMail={sendNotesOnMail}
+                  lastPlayingCourseId={lastPlayingCourseId}
                   lastPlayingLoResourceId={lastPlayingLoResourceId}
                   selectedLoList={selectedLoList}
                   showUnselectedLOs={showUnselectedLOs}
@@ -1197,6 +1187,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   firstChildId={getFirstChildId()}
+                  discussionUtils={discussionUtils}
                   courseInstanceMap={courseInstanceMap}
                 />
               )}
@@ -1256,6 +1247,7 @@ const PrimeTrainingPage = (props: any) => {
                           deleteNote={deleteNote}
                           downloadNotes={downloadNotes}
                           sendNotesOnMail={sendNotesOnMail}
+                          lastPlayingCourseId={lastPlayingCourseId}
                           lastPlayingLoResourceId={lastPlayingLoResourceId}
                           selectedLoList={selectedLoList}
                           showUnselectedLOs={showUnselectedLOs}
@@ -1265,6 +1257,7 @@ const PrimeTrainingPage = (props: any) => {
                           parentHasSubLoOrderEnforced={hasSubLoOrderEnforced}
                           setEnrollViaModuleClick={setEnrollViaModuleClick}
                           firstChildId={getFirstChildId()}
+                          discussionUtils={discussionUtils}
                           courseInstanceMap={courseInstanceMap}
                         />
                       </section>

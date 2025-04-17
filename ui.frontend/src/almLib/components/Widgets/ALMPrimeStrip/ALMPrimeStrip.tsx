@@ -165,6 +165,7 @@ const ALMPrimeStrip: React.FC<{
       WidgetTypeNew.BOOKMARKS,
       WidgetTypeNew.AOI_RECO,
       WidgetTypeNew.CATALOG_BROWSER,
+      WidgetTypeNew.CATALOG,
     ].includes(type as WidgetTypeNew);
 
     if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {

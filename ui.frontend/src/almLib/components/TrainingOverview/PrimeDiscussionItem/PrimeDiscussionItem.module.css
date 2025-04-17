@@ -1,0 +1,66 @@
+.discussProfileImage {
+  display: flex;
+  width: 60px;
+  height: 30px;
+  margin-left: 5px;
+  margin-right: 10px;
+}
+
+.discussProfileImage img {
+  border-radius: 50%;
+  max-width: inherit;
+  width: 30px;
+}
+
+.discussCommentContainer {
+  position: relative;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--prime-author-color);
+  align-items: left;
+}
+
+.discussCommentHeader {
+  padding-bottom: 5px;
+  padding-top: 10px;
+  display: flex;
+}
+
+.discussLearnerName {
+  display: flex;
+  font-weight: var(--prime-font-weight-600);
+  width: 100%;
+  padding-top: 5px;
+}
+
+.removeItem {
+  display: flex;
+  justify-content: flex-end;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+}
+
+.discussionsCommentBody {
+  position: relative;
+  padding-bottom: 5px;
+  padding-top: 5px;
+  padding-left: 45px;
+  word-wrap: break-word;
+}
+
+.discussionsCommentTime {
+  position: relative;
+  padding-bottom: 10px;
+  padding-top: 8px;
+  padding-left: 45px;
+  font-size: var(--prime-font-size-12);
+}
+
+.deleteDiscussContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-self: right;
+  width: 100%;
+}

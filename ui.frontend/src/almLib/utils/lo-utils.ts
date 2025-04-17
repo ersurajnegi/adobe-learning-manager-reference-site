@@ -1,5 +1,7 @@
 import {
   JsonApiResponse,
+  LearnerAttemptInfo,
+  MultipleAttempt,
   PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -14,6 +16,7 @@ import {
   ACTIVITY,
   CERTIFICATION,
   COMPLETED,
+  COMPLETION,
   CONTENT,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
@@ -30,7 +33,7 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from "./constants";
-import { getALMConfig, getALMObject } from "./global";
+import { getALMConfig, getALMObject, getALMUser } from "./global";
 import { JsonApiParse } from "./jsonAPIAdapter";
 import { GetTranslation, GetTranslationReplaced } from "./translationService";
 import { AlertType } from "../common/Alert/AlertDialog";
@@ -65,6 +68,35 @@ export const getTraining = async (loId: string): Promise<PrimeLearningObject | u
   return await APIServiceInstance.getTraining(loId, queryParam);
 };
 
+const markJobAidCompleted = async (loId: string, loResourceId: string) => {
+  const userResponse = await getALMUser();
+  const userId = userResponse?.user?.id;
+  const headers = { "content-type": "application/json" };
+
+  const body = [
+    {
+      verb: {
+        id: "completed",
+      },
+      timestamp: new Date().toISOString(),
+      result: {
+        completed: true,
+      },
+      locale: null,
+    },
+  ];
+  try {
+    await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/users/${userId}/playerStatement?loId=${loId}&loResourceId=${loResourceId}`,
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: headers,
+    });
+  } catch (e) {
+    console.log(e);
+  }
+};
+
 export const fetchJobAidResource = async (training: PrimeLearningObject) => {
   if (!training || training.loType !== JOBAID) {
     return "";
@@ -77,8 +109,10 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const resource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0]?.resources?.[0];
+    const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
+    const resource = loResource?.resources?.[0];
     if (resource?.contentType === OTHER) {
+      markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
     return "";
@@ -228,6 +262,92 @@ export const isRevisitAllowed = (
   return attemptEndCriteria !== PLAYER_CLOSE;
 };
 
+export const isSuccessfullyCompleted = (loResourceGrade: PrimeLearningObjectResourceGrade) => {
+  return loResourceGrade.completed && loResourceGrade.dateSuccess;
+};
+
+export const remainingAttempts = (
+  moduleMQAInfo: MultipleAttempt,
+  maxAttemptInfo: LearnerAttemptInfo
+) => {
+  const maxAttempts = moduleMQAInfo.maxAttemptCount;
+  const attemptsFinished = maxAttemptInfo.attemptsFinishedCount;
+  const attemptEndCriteria = moduleMQAInfo.attemptEndCriteria;
+  const currentAttemptNum = maxAttemptInfo.currentAttemptNumber;
+  const remainingCount = currentAttemptNum
+    ? maxAttempts - currentAttemptNum
+    : maxAttempts - attemptsFinished;
+  if (remainingCount >= 0) {
+    return remainingCount;
+  } else {
+    return (attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) ||
+      (maxAttemptInfo != null &&
+        maxAttemptInfo.currentAttemptStartTime &&
+        !maxAttemptInfo.currentAttemptEndTime)
+      ? 1
+      : 0;
+  }
+};
+
+export const areAllAttemptsDone = (
+  moduleMQAInfo: MultipleAttempt,
+  maxAttemptInfo: LearnerAttemptInfo
+) => {
+  return moduleMQAInfo.infiniteAttempts
+    ? false
+    : remainingAttempts(moduleMQAInfo, maxAttemptInfo) === 0;
+};
+
+export const remainingTime = (coolOffPeriod: number, attemptEndTime: string): number => {
+  const now = new Date();
+  const attemptEndDate = new Date(attemptEndTime);
+  const coolOffTimeStamp = new Date(attemptEndDate.getTime() + coolOffPeriod * 60000);
+  return Math.floor((coolOffTimeStamp.getTime() - now.getTime()) / 1000);
+};
+
+export const isLockTimeOver = (lockPeriod: number, attemptEndTime: string) => {
+  if (!attemptEndTime) {
+    return true;
+  }
+  const diffOfTime = remainingTime(lockPeriod, attemptEndTime);
+  if (attemptEndTime && diffOfTime <= 0) {
+    return true;
+  }
+  return false;
+};
+
+export const isReattemptAllowed = (
+  loResource: PrimeLearningObjectResource,
+  loResourceGrade: PrimeLearningObjectResourceGrade
+) => {
+  const moduleMQAInfo = loResource?.multipleAttempt;
+  const lockPeriod = moduleMQAInfo.timeBetweenAttempts;
+  const attemptEndCriteria = moduleMQAInfo.attemptEndCriteria;
+  const attemptEndTime = loResource.learnerAttemptInfo?.lastAttemptEndTime;
+  const currentAttemptNum = loResource.learnerAttemptInfo?.currentAttemptNumber;
+  if (!loResourceGrade.dateStarted) {
+    return false;
+  }
+  if (
+    (moduleMQAInfo.stopAttemptOnSuccessfulComplete && isSuccessfullyCompleted(loResourceGrade)) ||
+    areAllAttemptsDone(moduleMQAInfo, loResource.learnerAttemptInfo)
+  ) {
+    return false;
+  } else {
+    if (lockPeriod && attemptEndCriteria === PLAYER_CLOSE) {
+      return isLockTimeOver(lockPeriod, attemptEndTime);
+    } else if (lockPeriod && attemptEndCriteria === COMPLETION) {
+      if (!currentAttemptNum) {
+        return isLockTimeOver(lockPeriod, attemptEndTime);
+      } else {
+        return false;
+      }
+    } else {
+      return true;
+    }
+  }
+};
+
 export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
   const multipleAttempt = loResource?.multipleAttempt;
   const attemptInfo = loResource?.learnerAttemptInfo;
@@ -348,11 +468,12 @@ export function getCertificationProofPendingMessage(training: PrimeLearningObjec
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
   data.supplementaryLOs?.forEach(item => {
-    item.instances[0].loResources?.forEach(loResource => {
-      loResource.resources?.forEach(resource => {
-        resources.push({ resource, item });
+    item.instances &&
+      item.instances[0].loResources?.forEach(loResource => {
+        loResource.resources?.forEach(resource => {
+          resources.push({ resource, item });
+        });
       });
-    });
   });
   const uniqueJobAids = Array.from(
     new Map(resources.map(resource => [resource.resource.id, resource])).values()
@@ -602,3 +723,11 @@ const mapCourseInstances = (
     }
   });
 };
+
+export function hideBody() {
+  document.body.style.overflow = "hidden";
+}
+
+export function showBody() {
+  document.body.style.overflow = "";
+}

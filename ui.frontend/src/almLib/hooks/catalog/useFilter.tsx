@@ -12,7 +12,11 @@ governing permissions and limitations under the License.
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import APIServiceInstance from "../../common/APIService";
-import { loadUserSkills, updateFiltersOnLoad } from "../../store/actions/catalog/action";
+import {
+  loadUserSkills,
+  updateAllFilters,
+  updateFiltersOnLoad,
+} from "../../store/actions/catalog/action";
 import { State } from "../../store/state";
 import {
   ActionMap,
@@ -31,6 +35,8 @@ import {
   needsLearnerDesktopUrlChange,
   updateURLParams,
   getALMAttribute,
+  getDefaultFilterValues,
+  getSelectedOptionsForMobile,
 } from "../../utils/global";
 import { convertToReactParams } from "../../utils/urlConv";
 import {
@@ -45,6 +51,8 @@ import { RestAdapter } from "../../utils/restAdapter";
 import store from "../../../store/APIStore";
 import { GetTranslation } from "../../utils/translationService";
 import { FILTER } from "../../utils/constants";
+import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
+import { CatalogFilterState } from "../../store/reducers/catalog";
 
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
   skillName: "skill",
@@ -52,9 +60,11 @@ const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
 };
 
 export const useFilter = (props?: any) => {
+  const deviceContext = useDeviceTypeContext();
   const emptyFilterState = {} as FilterState;
   const [learnerDesktopParamsConverted, setLearnerDesktopParamsConverted] = useState(false);
   const [filterState, setFilterState] = useState(() => emptyFilterState);
+  const [filterPayload, setFilterPayload] = useState<{ [key: string]: string }>({});
   const filtersFromState = useSelector((state: State) => state.catalog.filterState);
   let selectedSkills = useSelector((state: State) => state.catalog.filterState.skillName);
   const isLearnerDesktopApp = getALMConfig().learnerDesktopApp;
@@ -68,7 +78,7 @@ export const useFilter = (props?: any) => {
   const [areFiltersLoading, setAreFiltersLoading] = useState(true);
   const dispatch = useDispatch();
 
-  const setFiltersAndDispatch = (
+  const setFilters = (
     data: UpdateFiltersEvent,
     filters: FilterType,
     payload: any,
@@ -80,9 +90,22 @@ export const useFilter = (props?: any) => {
       updateURLParams({ [data.filterType as string]: queryParams });
     }
     setFilterState({ ...filterState, [data.filterType]: { ...filters } });
-    const action = ACTION_MAP[data.filterType as keyof ActionMap];
+  };
 
+  const dispatchFilters = (data: UpdateFiltersEvent, payload: any) => {
+    const action = ACTION_MAP[data.filterType as keyof ActionMap];
     if (action && action instanceof Function) dispatch(action(payload));
+  };
+
+  const setFiltersAndDispatch = (
+    data: UpdateFiltersEvent,
+    filters: FilterType,
+    payload: any,
+    urlParams?: string,
+    isResetFilter?: boolean
+  ) => {
+    setFilters(data, filters, payload, urlParams, isResetFilter);
+    dispatchFilters(data, payload);
   };
 
   const selectUserSkills = async (
@@ -96,7 +119,9 @@ export const useFilter = (props?: any) => {
     const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
     let payloadForSearchableFilters;
     if (isMySkillChecked) {
-      payloadForSearchableFilters = { ...userSkills, ...selectedSkills };
+      payloadForSearchableFilters = deviceContext.isDesktop
+        ? { ...userSkills, ...selectedSkills }
+        : { ...userSkills };
     } else {
       Object.keys(userSkills).forEach(key => {
         selectedSkills[key] = false;
@@ -118,18 +143,22 @@ export const useFilter = (props?: any) => {
       };
     });
     filterState.skillName.list = updatedSkillList;
-    setFiltersAndDispatch(data, filterState.skillName, payloadForSearchableFilters, payload);
+    if (deviceContext.isDesktop) {
+      setFiltersAndDispatch(data, filterState.skillName, payloadForSearchableFilters, payload);
+    } else {
+      setFilters(data, filterState.skillName, payloadForSearchableFilters, payload);
+    }
   };
 
   const updateFilters = (data: UpdateFiltersEvent, setToFalse?: boolean, isResetFilter = false) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
-    let payload = "";
+    let tempPayload = "";
     let payloadForSearchableFilters: { [key: string]: boolean } = {};
 
     if (data.label === GetTranslation("alm.text.mySkills", true)) {
-      selectUserSkills(data, payload, data.checked!);
+      selectUserSkills(data, tempPayload, data.checked!);
       return;
     }
 
@@ -138,7 +167,7 @@ export const useFilter = (props?: any) => {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
-        payload = payload ? `${payload},${item.value}` : `${item.value}`;
+        tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;
         payloadForSearchableFilters[item.value] = true;
       } else if (filters.canSearch && item.value) {
         payloadForSearchableFilters[item.value] = false;
@@ -146,26 +175,41 @@ export const useFilter = (props?: any) => {
     });
 
     if (filters.canSearch) {
-      const selectedItems: { [key: string]: boolean } =
-        store.getState().catalog.filterState?.[data.filterType as never];
+      const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
+        ? store.getState().catalog.filterState?.[data.filterType as never]
+        : getSelectedOptionsForMobile(data.filterType);
       payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };
       payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
-      payload = getTruePropertiesAsString(payloadForSearchableFilters);
-      setFiltersAndDispatch(data, filters, payloadForSearchableFilters, payload);
+      tempPayload = getTruePropertiesAsString(payloadForSearchableFilters);
+      setFilterPayload({ [data.filterType]: tempPayload });
+      if (deviceContext.isDesktop) {
+        setFiltersAndDispatch(data, filters, payloadForSearchableFilters, tempPayload);
+      } else {
+        setFilters(data, filters, payloadForSearchableFilters, tempPayload);
+      }
       return;
     }
-
-    setFiltersAndDispatch(data, filters, payload, undefined, isResetFilter);
+    setFilterPayload({ [data.filterType]: tempPayload });
+    if (deviceContext.isDesktop) {
+      setFiltersAndDispatch(data, filters, tempPayload, undefined, isResetFilter);
+    } else {
+      setFilters(data, filters, tempPayload, undefined, isResetFilter);
+    }
   };
 
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
-    let payload = `${data.data.start}-${data.data.end}`;
+    let payload =
+      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;
     }
-    setFiltersAndDispatch(data, filters, payload);
+    if (deviceContext.isDesktop) {
+      setFiltersAndDispatch(data, filters, payload);
+    } else {
+      setFilters(data, filters, payload);
+    }
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {
@@ -177,30 +221,31 @@ export const useFilter = (props?: any) => {
     return userSkills;
   };
 
+  const getFilters = async () => {
+    try {
+      const filters = await APIServiceInstance.getFilters();
+      setFilterState(filters);
+      setAreFiltersLoading(false);
+      const isMyLearning = queryParams.myLearning === "true";
+      const userSkills = await getUserSkills(isMyLearning);
+      if (userSkills) {
+        const userSkillsObj = userSkills.reduce((obj: any, skill) => {
+          obj[skill] = true;
+          return obj;
+        }, {});
+        dispatch(loadUserSkills(userSkillsObj));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
     //props is only sent when useFilter hook is used to resetFilters
     if (!props || !props.isResetFilters) {
-      const getFilters = async () => {
-        try {
-          const filters = await APIServiceInstance.getFilters();
-          setFilterState(filters);
-          setAreFiltersLoading(false);
-          const isMyLearning = queryParams.myLearning === "true";
-          const userSkills = await getUserSkills(isMyLearning);
-          if (userSkills) {
-            const userSkillsObj = userSkills.reduce((obj: any, skill) => {
-              obj[skill] = true;
-              return obj;
-            }, {});
-            dispatch(loadUserSkills(userSkillsObj));
-          }
-        } catch (error) {
-          console.log(error);
-        }
-      };
       getFilters();
       queryParams = getQueryParamsFromUrl(); // get updated query params
-      const updatedFilters = { ...filtersFromState, ...queryParams };
+      const updatedFilters = { ...filtersFromState, ...filterPayload, ...queryParams };
       if (
         updatedFilters.skillName &&
         hasKeys(updatedFilters.skillName) &&
@@ -219,6 +264,28 @@ export const useFilter = (props?: any) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const updateFilterList = () => {
+    queryParams = getQueryParamsFromUrl(); // get updated query params
+    const updatedFilters = deviceContext.isDesktop
+      ? { ...filtersFromState, ...filterPayload, ...queryParams }
+      : { ...getDefaultFilterValues(), ...queryParams };
+    if (
+      updatedFilters.skillName &&
+      hasKeys(updatedFilters.skillName) &&
+      typeof updatedFilters.skillName === "string"
+    ) {
+      updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
+    }
+    if (
+      updatedFilters.tagName &&
+      hasKeys(updatedFilters.tagName) &&
+      typeof updatedFilters.tagName === "string"
+    ) {
+      updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
+    }
+    dispatch(updateAllFilters(updatedFilters));
+  };
 
   const resetFilterList = (filterType: string) => {
     updateURLParams({ [filterType as string]: "" });
@@ -266,8 +333,9 @@ export const useFilter = (props?: any) => {
         isLoading: true,
       },
     });
-    const selectedItemsFromStore: { [key: string]: boolean } =
-      store.getState().catalog.filterState[type as never];
+    const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
+      ? store.getState().catalog.filterState[type as never]
+      : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
     const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
     const list = response
@@ -288,6 +356,7 @@ export const useFilter = (props?: any) => {
       },
     });
   });
+
   const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;
     setFilterState({
@@ -311,8 +380,9 @@ export const useFilter = (props?: any) => {
     }
 
     let optionsList: any[] = [];
-    const selectedOptions: { [key: string]: boolean } =
-      store.getState().catalog.filterState[filterType as never];
+    const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
+      ? store.getState().catalog.filterState[filterType as never]
+      : getSelectedOptionsForMobile(filterType);
     if (filterType === FILTER.SKILL_NAME) {
       optionsList = [
         {
@@ -352,5 +422,6 @@ export const useFilter = (props?: any) => {
     resetFilterList,
     searchFilters,
     clearFilterSearch,
+    updateFilterList,
   };
 };

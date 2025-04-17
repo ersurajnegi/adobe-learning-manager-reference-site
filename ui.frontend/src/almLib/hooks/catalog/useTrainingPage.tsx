@@ -17,6 +17,7 @@ import { AlertType } from "../../common/Alert/AlertDialog";
 import { useAlert } from "../../common/Alert/useAlert";
 import APIServiceInstance from "../../common/APIService";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -110,12 +111,14 @@ export const useTrainingPage = (
   } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [discussions, setDiscussions] = useState([] as PrimeDiscussionPost[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState("");
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState("");
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState("");
   const [refreshNotes, setRefreshNotes] = useState(false);
+  const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState("");
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
   const [isRegisterInterestEnabled, setIsRegisterInterestEnabled] = useState(false);
@@ -475,6 +478,29 @@ export const useTrainingPage = (
     }
   };
 
+  const postDiscussion = useCallback(
+    async (loId: string, commentText: string) => {
+      const body = {
+        data: {
+          type: "discussionPost",
+          attributes: {
+            comment: commentText,
+          },
+        },
+      };
+      try {
+        const parsedResponse = await APIServiceInstance.postDiscussion(loId, body);
+        if (parsedResponse?.discussionPostList[0]) {
+          setDiscussions([parsedResponse.discussionPostList[0], ...discussions]);
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch, discussions]
+  );
+
   const updatePlayerLoState = async ({ body }: { body: any }) => {
     try {
       const userId = user.id;
@@ -768,6 +794,20 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
+
+  const deleteDiscussion = useCallback(
+    async (loId: string, discussionPostId: string) => {
+      try {
+        await APIServiceInstance.deleteDiscussion(loId, discussionPostId);
+        setDiscussions(discussions.filter(discussion => discussion.id !== discussionPostId));
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch, discussions]
+  );
+
   const downloadNotes = useCallback(
     async (loId: string, loInstanceId: string, loName: string, loInstanceName: string) => {
       const url = `${
@@ -857,15 +897,49 @@ export const useTrainingPage = (
     }
   }, [dispatch, instanceId, training]);
 
+  const getAllDiscussion = useCallback(
+    async (isAscending = false) => {
+      try {
+        const sortOption = isAscending ? "-dateCreated" : "dateCreated";
+        const params = {
+          sort: sortOption,
+          "page[offset]": 0,
+          "page[limit]": 10,
+          include: "learner",
+        } as QueryParams;
+
+        const parsedResponse = await APIServiceInstance.getAllDiscussions(params, trainingId);
+        setDiscussions(parsedResponse?.discussionPostList ?? []);
+        setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [dispatch, training]
+  );
+
   useEffect(() => {
     getRelatedLOs();
   }, [trainingId]);
+
+  const loadMoreDiscussion = async () => {
+    try {
+      if (!showMoreDiscussionLink) {
+        return;
+      }
+      const parsedResponse = await APIServiceInstance.loadMoreDiscussion(showMoreDiscussionLink);
+      setDiscussions([...discussions, ...(parsedResponse?.discussionPostList ?? [])]);
+      setShowMoreDiscussionLink(parsedResponse?.links?.next as string);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const getRelatedLOs = async () => {
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
     setRelatedCourses(getRelatedCourses || []);
     if (!isCertification) {
-      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS);
+      const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS, 10);
       setRelatedLPs(getRelatedLPs || []);
     }
     try {
@@ -930,9 +1004,9 @@ export const useTrainingPage = (
         });
         const parsedResponse = JsonApiParse(response);
         return parsedResponse.learningObject.enrollment.url || "";
-      } catch (error : any) {
+      } catch (error: any) {
         let errorMessage = GetTranslation("alm.enrollment.error");
-        if(error?.responseText){
+        if (error?.responseText) {
           const errorInfo = JSON.parse(error.responseText)?.source?.info || "";
           if (errorInfo.includes("Failed to upload file")) {
             errorMessage = GetTranslation("alm.enrollment.error.fileUpload");
@@ -1013,6 +1087,15 @@ export const useTrainingPage = (
     }
   }, [trainingId]);
 
+  const discussionUtils = {
+    discussions,
+    getAllDiscussion,
+    postDiscussion,
+    deleteDiscussion,
+    loadMoreDiscussion,
+    showMoreDiscussionLink,
+  };
+
   return {
     name,
     description,
@@ -1073,6 +1156,7 @@ export const useTrainingPage = (
     updateLearningObject,
     isCourseEnrollable,
     isCourseEnrolled,
+    discussionUtils,
     courseInstanceMap,
   };
   //date create, published, duration

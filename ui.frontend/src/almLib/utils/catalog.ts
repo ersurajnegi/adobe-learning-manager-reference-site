@@ -15,9 +15,19 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeUser,
+  PrimeUserGroup,
 } from "../models/PrimeModels";
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
-import { ACTIVE, DEFAULT_SEARCH_SNIPPETTYPE, ENGLISH_LOCALE, SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM } from "./constants";
+import {
+  ACTIVE,
+  DEFAULT_SEARCH_SNIPPETTYPE,
+  ENGLISH_LOCALE,
+  LIST_VIEW,
+  PROMISE_STATES,
+  SORT_A_TO_Z_PARAM,
+  SORT_Z_TO_A_PARAM,
+  TILE_VIEW,
+} from "./constants";
 import {
   getALMAttribute,
   getALMConfig,
@@ -79,7 +89,7 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
     });
     setItemToStorage(PRIME_CATALOG_FILTER, catalogPromise);
     return JsonApiParse(catalogPromise)?.catalogList || [];
-  } catch (e) { }
+  } catch (e) {}
 };
 
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
@@ -285,16 +295,6 @@ export function splitStringIntoArray(input: string, delimiter = ","): Array<stri
   return input.split(delimiter);
 }
 
-export async function fetchRecommendationData(recommendationCriteria: string, url: string) {
-  return await RestAdapter.get({
-    url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
-  });
-}
-
-export function getFilterNames(promise: any) {
-  return promise ? JsonApiParse(promise)?.data?.names : null;
-}
-
 export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, levels: string) {
   const levelsArray = isLevelsEnabled && levels ? splitStringIntoArray(levels) : [];
 
@@ -346,11 +346,7 @@ export function getLocalesForSearch(user: PrimeUser): Array<string> {
   return Array.from(localesForSearch);
 }
 
-
-export const getSnippetTypes = (
-  catalogState: CatalogState,
-  account: PrimeAccount
-): string => {
+export const getSnippetTypes = (catalogState: CatalogState, account: PrimeAccount): string => {
   if (catalogState?.snippetType) {
     return catalogState.snippetType;
   }
@@ -369,4 +365,48 @@ export const getSnippetTypes = (
   }
 
   return snippetType;
-}
+};
+
+export const fetchRecommendationData = async (recommendationCriteria: string, url: string) => {
+  return await RestAdapter.get({
+    url: `${url}?filter.recommendationCriteria=${recommendationCriteria}&filter.showAllRecommendationCriteria=true`,
+  });
+};
+
+export const getFilterNames = (promise: any) => {
+  return promise ? JsonApiParse(promise)?.data?.names : null;
+};
+export const getCatalogList = (catalogs: any) => {
+  if (!catalogs) {
+    return null;
+  }
+  return catalogs.map((item: any) => ({ id: item.id, name: item.name })) || null;
+};
+export const getAnnouncedGroupsList = (
+  announcedGroupsPromise: any
+): { id: string; name: string }[] | null => {
+  if (!announcedGroupsPromise) {
+    return null;
+  }
+
+  const parsedData = JsonApiParse(announcedGroupsPromise);
+  return (
+    parsedData?.userGroupList?.map((group: PrimeUserGroup) => ({
+      id: group.id,
+      name: group.name,
+    })) || null
+  );
+};
+export const getSettledValue = (result: any) => {
+  return result.status === PROMISE_STATES.FULFILLED ? result.value : null;
+};
+
+export const fetchFilterData = (condition: any, url: string) =>
+  condition ? RestAdapter.get({ url }) : null;
+
+export const getInitialView = (viewType: string) => {
+  if (viewType === "GRID") {
+    return TILE_VIEW;
+  }
+  return LIST_VIEW;
+};

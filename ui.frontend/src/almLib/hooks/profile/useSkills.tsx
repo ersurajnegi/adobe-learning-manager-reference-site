@@ -31,6 +31,7 @@ export const useSkills = () => {
       params["page[offset]"] = "0";
       params["page[limit]"] = "10";
       params["filter.excludeSkillInterest"] = true;
+      params["filter.activeSkillsOnly"] = true;
 
       const response = await RestAdapter.get({
         url: `${baseApiUrl}/skills?`,
@@ -54,7 +55,6 @@ export const useSkills = () => {
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
         params["filter.loTypes"] = "skill";
-        params["state"] = "active";
         params["sort"] = "name";
         params["type"] = "skill";
         params["filter.skill.type"] = "internal";

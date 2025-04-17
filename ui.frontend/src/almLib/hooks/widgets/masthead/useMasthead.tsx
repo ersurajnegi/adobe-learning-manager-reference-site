@@ -34,7 +34,6 @@ import banner_tr from "../../../assets/images/masthead/banner_tr.png";
 import banner_zh from "../../../assets/images/masthead/banner_zh.png";
 import banner_ca from "../../../assets/images/masthead/banner_ca.png";
 
-
 const mastheadImageMap = {
   "de-DE": banner_de,
   "en-US": banner_en,

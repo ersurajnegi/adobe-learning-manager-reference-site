@@ -42,7 +42,10 @@ import {
   CLEAR_ALL,
   UPDATE_TRAININGS,
   LOAD_USER_SKILLS,
+  UPDATE_SHOW_FILTER_LISTS,
+  UPDATE_ALL_FILTERS,
 } from "../actions/catalog/actionTypes";
+import { ALL } from "../../utils/constants";
 
 export const DEFUALT_FILTERS_VALUE = {
   loTypes: "course,learningProgram,certification,jobAid",
@@ -108,6 +111,7 @@ export interface CatalogFilterState {
   roles: string;
   levels: string;
   announcedGroups: string;
+  showFilterLists: string;
 }
 
 export interface CatalogState {
@@ -170,6 +174,7 @@ const skillName: Reducer<{ [key: string]: boolean }, AnyAction> = (
     case UPDATE_SKILLNAME_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.skillName;
     case CLEAR_ALL:
       return {};
@@ -198,6 +203,7 @@ const tagName: Reducer<{ [key: string]: boolean }, AnyAction> = (
     case UPDATE_TAGS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.tagName;
     case CLEAR_ALL:
       return {};
@@ -211,6 +217,7 @@ const cities: Reducer<string, AnyAction> = (state: string | undefined, action: A
     case UPDATE_CITIES_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.cities;
     case CLEAR_ALL:
       return "";
@@ -224,6 +231,7 @@ const products: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_PRODUCTS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.products;
     case CLEAR_ALL:
       return "";
@@ -237,6 +245,7 @@ const roles: Reducer<string, AnyAction> = (state: string | undefined, action: An
     case UPDATE_ROLES_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.roles;
     case CLEAR_ALL:
       return "";
@@ -250,6 +259,7 @@ const levels: Reducer<string, AnyAction> = (state: string | undefined, action: A
     case UPDATE_LEVELS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.levels;
     case CLEAR_ALL:
     case CLEAR_LEVELS:
@@ -268,6 +278,7 @@ const announcedGroups: Reducer<string, AnyAction> = (
     case UPDATE_ANNOUNCED_GROUPS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.announcedGroups;
     case CLEAR_ALL:
       return "";
@@ -281,6 +292,7 @@ const loTypes: Reducer<string, AnyAction> = (state: string | undefined, action: 
     case UPDATE_LOTYPES_FILTERS:
       return action.payload || DEFUALT_FILTERS_VALUE[lo_types];
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.loTypes;
     case CLEAR_ALL:
       return DEFUALT_FILTERS_VALUE[lo_types];
@@ -294,6 +306,7 @@ const learnerState: Reducer<string, AnyAction> = (state: string | undefined, act
     case UPDATE_LEARNERSTATE_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.learnerState;
     case CLEAR_ALL:
       return "";
@@ -307,6 +320,7 @@ const loFormat: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_LOFORMAT_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.loFormat;
     case CLEAR_ALL:
       return "";
@@ -320,6 +334,7 @@ const duration: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_DURATION_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.duration;
     case CLEAR_ALL:
       return "";
@@ -333,6 +348,7 @@ const priceRange: Reducer<string, AnyAction> = (state: string | undefined, actio
     case UPDATE_PRICE_RANGE_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.priceRange;
     case CLEAR_ALL:
       return "";
@@ -346,6 +362,7 @@ const price: Reducer<string, AnyAction> = (state: string | undefined, action: An
     case UPDATE_PRICE_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.price;
     case CLEAR_ALL:
       return "";
@@ -370,6 +387,7 @@ const autoCorrectMode: Reducer<boolean, AnyAction> = (
 ) => {
   switch (action.type) {
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.autoCorrectMode === "false" ? false : true;
     case UPDATE_SEARCH_TEXT:
       return action.payload.autoCorrectMode ?? true;
@@ -437,6 +455,7 @@ const skillLevel: Reducer<string, AnyAction> = (state: string | undefined, actio
     case UPDATE_SKILLLEVEL_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.skillLevel;
     case CLEAR_ALL:
       return "";
@@ -449,11 +468,24 @@ const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_CATALOGS_FILTERS:
       return action.payload;
     case UPDATE_FILTERS_ON_LOAD:
+    case UPDATE_ALL_FILTERS:
       return action.payload.catalogs;
     case CLEAR_ALL:
       return "";
     default:
       return state || "";
+  }
+};
+
+const showFilterLists: Reducer<string, AnyAction> = (
+  state: string | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_SHOW_FILTER_LISTS:
+      return action.payload || ALL;
+    default:
+      return state || ALL;
   }
 };
 
@@ -473,6 +505,7 @@ const filterState: Reducer<CatalogFilterState, AnyAction> = combineReducers({
   roles,
   levels,
   announcedGroups,
+  showFilterLists,
 });
 
 const catalog: Reducer<CatalogState, AnyAction> = combineReducers({

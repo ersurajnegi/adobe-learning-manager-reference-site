@@ -30,7 +30,9 @@ import {
   CART_DATA,
   CPENEW,
   DEFAULT_THEME,
+  FILTER,
   PEBBLES_THEME,
+  SEPARATOR,
   TILE_VIEW,
   VIVID_THEME,
   WINTER_SKY_THEME,
@@ -40,6 +42,8 @@ import { JsonApiParse } from "./jsonAPIAdapter";
 import { ApplyInjectables } from "./widgets/utils";
 import { getLoViewRefLink } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
 import { SendLinkEvent } from "./widgets/base/EventHandlingBase";
+import { CatalogFilterState } from "../store/reducers/catalog";
+import { convertStringToObject } from "./catalog";
 const _fontLoading = require("./fontLoading");
 
 export interface PrimeTheme {
@@ -175,7 +179,6 @@ export interface ALM {
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
   navigateToSkillsPage: Function;
-  navigateToContentMarketplace: Function;
   handleLpLeaderBoardSeeAllModal: Function;
   handleInstanceNavigationAfterEnroll: Function;
   getTrainingUrl: Function;
@@ -439,9 +442,9 @@ export const setItemToStorage = (key: string, data: any, ttl = 900) => {
   return getALMObject().storage.setItem(key, data, ttl);
 };
 
-export const removeItemFromStorage = (key :string) =>{
+export const removeItemFromStorage = (key: string) => {
   return getALMObject().storage.removeItem(key);
-}
+};
 
 export const getCommerceStoreName = () => {
   return getALMConfig().commerceStoreName;
@@ -605,9 +608,12 @@ export function isEmptyJson(json: any) {
   return json && JSON.stringify(json) === "{}";
 }
 
+export function isEmptyObject(obj: any) {
+  return obj && Object.keys(obj).length === 0 && obj.constructor === Object;
+}
+
 export const setTrainingsLayout = (view: string, setView: (view: string) => void) => {
   setView(view);
-  getALMObject().storage.setItem(TILE_VIEW, view);
 };
 
 export function getTrimmedText(text: string, lengthToShow: number) {
@@ -674,4 +680,39 @@ export const isStringAnArray = (str: string) => {
 
 export const isEmptyArrString = (val: string) => {
   return val === "[]";
+};
+
+export const getFormattedDataFromIndex = (arr: [], index: number) => {
+  return arr.slice(index).join(SEPARATOR);
+};
+
+export const getDefaultFilterValues = () => {
+  return {
+    loTypes: "course,learningProgram,certification,jobAid",
+    skillName: {},
+    tagName: {},
+    catalogs: "",
+    duration: "",
+    learnerState: "",
+    loFormat: "",
+    price: "",
+    skillLevel: "",
+    cities: "",
+    priceRange: "",
+    products: "",
+    roles: "",
+    levels: "",
+    announcedGroups: "",
+  } as CatalogFilterState;
+};
+
+export const getSelectedOptionsForMobile = (filterType: string) => {
+  const qp = { ...getQueryParamsFromUrl() };
+  switch (filterType) {
+    case FILTER.SKILL_NAME:
+      return qp.skillName ? convertStringToObject(qp.skillName) : {};
+    case FILTER.TAG_NAME:
+      return qp.tagName ? convertStringToObject(qp.tagName) : {};
+  }
+  return {};
 };

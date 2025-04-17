@@ -86,6 +86,9 @@ import {
   ERROR_ICON_SVG,
   LTI_ICON,
   NOTICE_ICON,
+  MODULE_PASSED_ICON,
+  MODULE_FAILED_ICON,
+  MODULE_IN_PROGRESS,
 } from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -102,10 +105,11 @@ import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uplo
 import styles from "./PrimeModuleItem.module.css";
 import Refresh from "@spectrum-icons/workflow/Refresh";
 import { ALMTooltip } from "../../Common/ALMTooltip";
-import { useAccount } from "../../../hooks";
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
+  isReattemptAllowed,
+  isRevisitAllowed,
   shouldResetAttempt,
 } from "../../../utils/lo-utils";
 import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
@@ -193,7 +197,7 @@ const PrimeModuleItem: React.FC<{
 
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
-  const { account } = useAccount();
+  const { account } = user;
   const [showDialog, setShowDialog] = useState(false);
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
@@ -262,8 +266,6 @@ const PrimeModuleItem: React.FC<{
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  const isModuleNotClickable: boolean = !isEnrolled && isParentFlexLP;
-
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
   const isElearning = loResource.resourceType === ELEARNING;
@@ -282,6 +284,14 @@ const PrimeModuleItem: React.FC<{
     filteredResourceGrades?.length > 0
       ? filteredResourceGrades[0]
       : ({} as PrimeLearningObjectResourceGrade);
+
+  const allowLaunch =
+    loResource.multipleAttemptEnabled && loResourceGrade.dateStarted && loResource.multipleAttempt
+      ? isReattemptAllowed(loResource, loResourceGrade) ||
+        isRevisitAllowed(loResource, loResourceGrade)
+      : true;
+
+  const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
   useEffect(() => {
     if (attemptsDone === undefined) {
@@ -505,6 +515,13 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
+  const quizModuleInProgress = (): boolean => {
+    if (resource.hasQuiz && loResourceGrade?.dateStarted && !loResourceGrade?.completed) {
+      return true;
+    }
+    return false;
+  };
+
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -622,6 +639,23 @@ const PrimeModuleItem: React.FC<{
         </span>
       </>
     );
+  };
+
+  const showModuleCompletionStatus = () => {
+    if (!loResourceGrade?.completed) return;
+
+    const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
+
+    return loResourceGrade.hasPassed !== null ? (
+      <>
+        {getSeparatorDot()}
+        <span
+          data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}
+        >
+          {icon}
+        </span>
+      </>
+    ) : null;
   };
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
@@ -782,17 +816,19 @@ const PrimeModuleItem: React.FC<{
   const getUploadedFileSection = (hasSession: Boolean, changeAllowed: Boolean) => {
     return (
       <>
-        <a
-          className={styles.submissionLink}
-          href={submissionUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event: any) => stopClickPropagation(event)}
-          data-automationid={`${name}-submission-url`}
-        >
-          {getSubmissionFileName(submissionUrl)}
-        </a>
-        {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
+        <div>
+          <a
+            className={styles.submissionLink}
+            href={submissionUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event: any) => stopClickPropagation(event)}
+            data-automationid={`${name}-submission-url`}
+          >
+            {getSubmissionFileName(submissionUrl)}
+          </a>
+          {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
+        </div>
       </>
     );
   };
@@ -874,7 +910,8 @@ const PrimeModuleItem: React.FC<{
         loResource.multipleAttemptEnabled &&
         loResource.learnerAttemptInfo &&
         moduleLockedBetweenAttempt()
-      )
+      ) &&
+      allowLaunch
     ) {
       itemClickHandler(event);
     } else {
@@ -955,11 +992,50 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
+  const getAttemptInfo = () => {
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-maxAttemptCount`}
+          >
+            {maxAttemptCount}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
+  };
+
+  const displayNoLimitAttempt = () => {
+    return (
+      <>
+        {getSeparatorDot()}
+        <span className={styles.attemptDescriptionContainer}>
+          {getAttemptText()}
+          <span
+            className={styles.initialAttempts}
+            data-automationid={`${name}-mqa-infiniteAttempt`}
+          >
+            {GetTranslation("alm.mqa.infiniteAttempt")}
+          </span>
+          {getAttemptDuration()}
+        </span>
+      </>
+    );
+  };
+
   const attemptDescription = () => {
     if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
       return;
     }
 
+    if (!loResourceGrade.dateStarted) {
+      return infiniteAttempts ? displayNoLimitAttempt() : getAttemptInfo();
+    }
     if (gradeHasPassed() && stopAttemptOnCompletion) {
       return (
         <>
@@ -978,33 +1054,17 @@ const PrimeModuleItem: React.FC<{
       );
     }
     if (infiniteAttempts) {
-      if (!loResource.learnerAttemptInfo || !loResourceGrade.dateStarted) {
-        return (
-          <>
-            {getSeparatorDot()}
-            <span className={styles.attemptDescriptionContainer}>
-              {getAttemptText()}
-              <span
-                className={styles.initialAttempts}
-                data-automationid={`${name}-mqa-infiniteAttempt`}
-              >
-                {GetTranslation("alm.mqa.infiniteAttempt")}
-              </span>
-              {getAttemptDuration()}
-            </span>
-          </>
-        );
-      } else {
-        return (
-          <>
-            {getSeparatorDot()}
-            <span className={styles.attemptDescriptionContainer}>
-              {showReattemptButton()}
-              {getAttemptDuration()}
-            </span>
-          </>
-        );
-      }
+      return loResource.learnerAttemptInfo ? (
+        <>
+          {getSeparatorDot()}
+          <span className={styles.attemptDescriptionContainer}>
+            {showReattemptButton()}
+            {getAttemptDuration()}
+          </span>
+        </>
+      ) : (
+        displayNoLimitAttempt()
+      );
     } else if (loResource.learnerAttemptInfo) {
       return (
         <>
@@ -1051,21 +1111,7 @@ const PrimeModuleItem: React.FC<{
         </>
       );
     }
-    return (
-      <>
-        {getSeparatorDot()}
-        <span className={styles.attemptDescriptionContainer}>
-          {getAttemptText()}
-          <span
-            className={styles.initialAttempts}
-            data-automationid={`${name}-mqa-maxAttemptCount`}
-          >
-            {maxAttemptCount}
-          </span>
-          {getAttemptDuration()}
-        </span>
-      </>
-    );
+    return getAttemptInfo();
   };
 
   const showLtiBanner =
@@ -1090,7 +1136,7 @@ const PrimeModuleItem: React.FC<{
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div>
+          <div className={isMobileScreen ? styles.moduleIconContainer : ""}>
             <div
               className={styles.icon}
               aria-hidden="true"
@@ -1106,7 +1152,8 @@ const PrimeModuleItem: React.FC<{
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isParentEnrollmentValid &&
+              (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1117,6 +1164,12 @@ const PrimeModuleItem: React.FC<{
               ) : (
                 ""
               )}
+              {isParentEnrollmentValid &&
+                !gradeHasPassed() &&
+                !isModuleLocked &&
+                quizModuleInProgress() && (
+                  <span className={styles.moduleInProgress}>{MODULE_IN_PROGRESS()}</span>
+                )}
             </div>
           </div>
           <div className={styles.headerWrapper}>
@@ -1155,33 +1208,16 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
-                  {isUploading && (
-                    <div className={styles.progressArea}>
-                      <ProgressBar
-                        label={formatMessage({
-                          id: "alm.uploading.label",
-                          defaultMessage: "Uploading...",
-                        })}
-                        value={fileUploadProgress}
-                      />
-                      <button
-                        className={styles.primeStatusSvg}
-                        title={formatMessage({
-                          id: "alm.removeUpload.label",
-                          defaultMessage: "Remove upload",
-                        })}
-                        onClick={cancelClickHandler}
-                      >
-                        {SOCIAL_CANCEL_SVG()}
-                      </button>
-                    </div>
-                  )}
+                  {resource.hasQuiz && showModuleCompletionStatus()}
+
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (
                         <>
                           {getSeparatorDot()}
-                          {getFileUploadSection(isClassroomOrVC, submissionState)}
+                          <div className={styles.fileSubmissionParent}>
+                            {getFileUploadSection(isClassroomOrVC, submissionState)}
+                          </div>
                         </>
                       )}
                       {attemptDescription()}
@@ -1207,6 +1243,27 @@ const PrimeModuleItem: React.FC<{
               </div>
               <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
             </div>
+            {isUploading && (
+              <div className={styles.progressArea}>
+                <ProgressBar
+                  label={formatMessage({
+                    id: "alm.uploading.label",
+                    defaultMessage: "Uploading...",
+                  })}
+                  value={fileUploadProgress}
+                />
+                <button
+                  className={styles.primeStatusSvg}
+                  title={formatMessage({
+                    id: "alm.removeUpload.label",
+                    defaultMessage: "Remove upload",
+                  })}
+                  onClick={cancelClickHandler}
+                >
+                  {SOCIAL_CANCEL_SVG()}
+                </button>
+              </div>
+            )}
             {showLtiBanner ? (
               <div className={styles.ltiBanner}>
                 <div className={styles.header}>

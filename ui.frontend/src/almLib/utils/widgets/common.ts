@@ -12,6 +12,7 @@ export const DOUBLE_CARD_WIDTH = 616;
 export const DOUBLE_CARD_WIDTH_EXCLUDING_PADDING = DOUBLE_CARD_WIDTH - 20;
 export const CATALOG_CARD_HEIGHT = 100;
 export const DEFAULT_MAX_CARDS = 5;
+export const INSTANCE_CARD_WIDTH = 328;
 
 export function APIStoreInit(): void {
   GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes
@@ -46,7 +47,7 @@ export class JsonApiDataRef {
   constructor(
     public type: string,
     public id: string
-  ) { }
+  ) {}
 }
 export interface EmptyPromise<T> extends Promise<T> {
   resolve(val?: unknown): void;
@@ -188,7 +189,6 @@ export interface WidgetLayoutAttributes {
   widthInNumber?: number;
   parentContainerWidth?: string;
   overrideCardsToShow?: boolean;
-
 }
 
 export interface Widget {
@@ -254,6 +254,10 @@ export enum PrimeEvent {
   ALM_SHOW_POST_CONFIRMATION = "ALM_SHOW_POST_CONFIRMATION",
   ALM_RESIZE_STRIP = "ALM_RESIZE_STRIP",
   ALM_REMOVE_EXTENSION_RESPONSE_TOKEN = "ALM_REMOVE_EXTENSION_RESPONSE_TOKEN",
+  ALM_RELOAD_SKILL_FRAME = "ALM_RELOAD_SKILL_FRAME",
+  ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH = "ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH",
+  ALM_RELOAD_PRL_FRAME = "ALM_RELOAD_PRL_FRAME",
+  ALM_HIDE_FOOTER = "ALM_HIDE_FOOTER",
   ALM_TRAININGS_LOADED = "ALM_TRAININGS_LOADED",
 }
 

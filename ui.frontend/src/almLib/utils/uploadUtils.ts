@@ -102,7 +102,7 @@ async function initEvaporate(config: any): Promise<any> {
 
 export async function uploadFile(name: string, file: File) {
   const state = store.getState();
-  const fileName = name.replace(/[^a-zA-Z0-9.]/g, '');
+  const fileName = name.replace(/[^a-zA-Z0-9.]/g, "");
   try {
     store.dispatch({ value: fileName, type: SET_UPLOAD_NAME });
     const result = await evaporateInstance.add({

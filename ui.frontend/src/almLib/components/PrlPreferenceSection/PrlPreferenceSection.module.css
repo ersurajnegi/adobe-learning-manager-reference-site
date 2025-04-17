@@ -5,25 +5,33 @@
   box-sizing: border-box;
 }
 .prlPsContainer {
-  width: 880px;
-  min-height: 321px;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px 1px rgba(0, 0, 0, 0.16);
-  margin-bottom: 30px;
-  padding: 30px;
+  max-width: 950px;
+  margin: 48px 0;
 }
 .prlPsHeading {
-  font-size: var(--prime-font-size-20);
-  font-weight: 500;
+  font-size: var(--prime-font-size-18);
+  font-weight: 700;
   font-stretch: normal;
   font-style: normal;
   line-height: 1.1;
   letter-spacing: normal;
-  color: var(--prime-color-neutral-1);
+  color: var(--prime-color-black);
   margin-bottom: 12px;
 }
 .prlPsSubHeading {
-  height: 22px;
-  font-size: 16px;
-  color: var(--prime-color-neutral-1);
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black);
+  font-weight: 400;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--prime-color-neutral-2);
+}
+.primeLoaderWrapper {
+  width: 100%;
+  max-width: 950px;
+  height: 50%;
+  position: absolute;
+  justify-content: center;
+  display: flex;
+  z-index: 100;
+  margin-top: 40px;
 }

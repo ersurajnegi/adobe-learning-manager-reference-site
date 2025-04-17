@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from "react";
 import {
+  PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
@@ -58,6 +59,7 @@ const PrimeTrainingOverview: React.FC<{
     loInstanceName: string
   ) => Promise<void | undefined>;
   sendNotesOnMail: (loId: string, loInstanceId: string) => Promise<void | undefined>;
+  lastPlayingCourseId: string;
   lastPlayingLoResourceId: string;
   selectedLoList: any;
   showUnselectedLOs: boolean;
@@ -67,6 +69,7 @@ const PrimeTrainingOverview: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   setEnrollViaModuleClick: Function;
   firstChildId: string;
+  discussionUtils: Object;
   courseInstanceMap: any;
 }> = props => {
   const {
@@ -94,6 +97,7 @@ const PrimeTrainingOverview: React.FC<{
     deleteNote,
     downloadNotes,
     sendNotesOnMail,
+    lastPlayingCourseId,
     lastPlayingLoResourceId,
     selectedLoList,
     showUnselectedLOs,
@@ -103,6 +107,7 @@ const PrimeTrainingOverview: React.FC<{
     parentHasSubLoOrderEnforced,
     setEnrollViaModuleClick,
     firstChildId,
+    discussionUtils,
     courseInstanceMap,
   } = props;
 
@@ -163,6 +168,7 @@ const PrimeTrainingOverview: React.FC<{
                 deleteNote={deleteNote}
                 downloadNotes={downloadNotes}
                 sendNotesOnMail={sendNotesOnMail}
+                lastPlayingCourseId={lastPlayingCourseId}
                 lastPlayingLoResourceId={lastPlayingLoResourceId}
                 parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
                 parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
@@ -173,6 +179,7 @@ const PrimeTrainingOverview: React.FC<{
                 isRootLoCompleted={isRootLoCompleted}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}
                 isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+                discussionUtils={discussionUtils}
                 courseInstanceMap={courseInstanceMap}
               ></PrimeCourseItemContainer>
             </React.Fragment>
@@ -207,6 +214,7 @@ const PrimeTrainingOverview: React.FC<{
               deleteNote={deleteNote}
               downloadNotes={downloadNotes}
               sendNotesOnMail={sendNotesOnMail}
+              lastPlayingCourseId={lastPlayingCourseId}
               lastPlayingLoResourceId={lastPlayingLoResourceId}
               showUnselectedLOs={showUnselectedLOs}
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
@@ -216,6 +224,7 @@ const PrimeTrainingOverview: React.FC<{
               isRootLoCompleted={isRootLoCompleted}
               setEnrollViaModuleClick={setEnrollViaModuleClick}
               isPartOfFirstChildTraining={isPartOfFirstChildTraining}
+              discussionUtils={discussionUtils}
               courseInstanceMap={courseInstanceMap}
             ></PrimeLPItemContainer>
           );

@@ -34,6 +34,16 @@ governing permissions and limitations under the License.
   width: 16px;
   height: 16px;
 }
+.searchItemSelected:hover {
+  background-color: var(--prime-color-neutral-3);
+}
+.searchItemSelected:focus {
+  background-color: var(--prime-color-neutral-3);
+}
+.searchItemSelected {
+  padding: 6px 6px 6px 40px;
+  line-height: 18.2px;
+}
 .searchItemNoPadding {
   padding: 0px;
 }
@@ -99,12 +109,12 @@ governing permissions and limitations under the License.
   color: inherit;
   text-decoration: inherit;
   padding: 6px 6px 6px 40px;
-    display: block;
+  display: block;
 }
-.searchDropdownContainer a:focus{
+.searchDropdownContainer a:focus {
   background: var(--prime-color-neutral-3);
 }
-.searchDropdownContainer a:hover{
+.searchDropdownContainer a:hover {
   background-color: var(--prime-color-neutral-3);
 }
 .searchDropdownContainer h4 {

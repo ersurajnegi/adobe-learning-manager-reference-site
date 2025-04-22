@@ -15,7 +15,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
 
   const renderContent = useMemo(() => {
     if (column.rows?.length) {
-      return column.rows.map((row: Row) => <RowRenderer key={row.id} row={row} />);
+      return column.rows.map((row: Row) => <RowRenderer key={row.id} row={row} />)
     }
 
     try {
@@ -45,7 +45,7 @@ const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
         <ColumnRenderer key={column.id} column={column} />
       ))}
     </div>
-  );
+  )
 });
 
 interface ALMLayoutProps {
@@ -60,7 +60,7 @@ const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
         <RowRenderer key={row.id} row={row} />
       ))}
     </section>
-  );
+  )
 });
 
 export default ALMLayout;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { CARD_WIDTH, WidgetType } from "../../../utils/widgets/common";
 import { CategorySource, CategoryWidgetAttributes, CustomWidget, PrimeAccount } from "../../../models";
 import { getALMConfig } from "../../../utils/global";
@@ -24,22 +24,13 @@ const ALMCategoryWidget: React.FC<{
     items,
     fetchMore,
     firstFetchDone,
-  } = useALMCategoryWidget(widget as any, account);
-  
-  const [state, setState] = useState({
-    containerHeight: "",
-    itemsPerPage: 4,
-    enableArrows: true,
-    searchString: "",
-    hideList: false,
-  });
-
-  const {
     containerHeight,
     itemsPerPage,
+    enableArrows,
     searchString,
     hideList,
-  } = state;
+    setState,
+  } = useALMCategoryWidget(widget as any, account);
 
   const cardWidth = CARD_WIDTH;
   const heading = GetTranslation(`${widget.id}.title`);
@@ -61,13 +52,6 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
-
-  useEffect(() => {
-    setState(prevState => {
-      const perPage = rollContainer.current?.clientWidth ? Math.floor(rollContainer.current?.clientWidth / 288) : 0;
-      return { ...prevState, itemsPerPage: perPage };
-    });
-  }, [categoryWidgetWidth ? categoryWidgetWidth >= 1152 : false]);
 
   useEffect(() => {
     fetchMore(searchString);
@@ -150,6 +134,13 @@ const ALMCategoryWidget: React.FC<{
       />
     );
   };
+
+  useEffect(() => {
+    setState(prevState => {
+      const perPage = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0;
+      return { ...prevState, itemsPerPage: perPage };
+    });
+  }, [categoryWidgetWidth]);
 
   return (
     <section

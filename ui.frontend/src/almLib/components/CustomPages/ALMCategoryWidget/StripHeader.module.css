@@ -16,6 +16,8 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 .stripDescription {
   font-size: var(--prime-font-size-14);
@@ -23,8 +25,8 @@ governing permissions and limitations under the License.
   line-height: 130%;
   color: var(--prime-color-body);
   margin-bottom: 10px;
+  padding-left: 10px;
 }
-
 
 .stripHeader h2 {
   padding: 0;

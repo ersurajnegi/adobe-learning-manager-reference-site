@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import { GetTranslation } from "../../../utils/translationService";
 import { handleLinkClick } from "../../../utils/widgets/utils";
 import { LEFT_ARROW_SVG } from "../../../utils/inline_svg";
@@ -26,7 +26,7 @@ const StripHeader: React.FC<StripHeaderProps> = ({
   rollAPage,
 }) => {
   const getNavIcons = () => {
-    if (isRightNavIconDisabled && isLeftNavIconDisabled) return null;
+    // if (isRightNavIconDisabled && isLeftNavIconDisabled) return null;
     return (
       <div>
         <button
@@ -59,32 +59,26 @@ const StripHeader: React.FC<StripHeaderProps> = ({
 
   return (
     <>
-    <div className={styles.stripHeader}>
-      <div className={styles.stripHeaderLeft}>
-        <h2>
-          <a
-            href="javascript:void(0)"
-            className={`${styles.stripContainerName} ${heading}`}
-            role="heading"
-            id={nameId}
-            data-automationid={heading}
-            title={heading}
-            dangerouslySetInnerHTML={{ __html: heading }}
-            data-skip-link-target={widgetId}
-          />
-        </h2>
+      <div className={styles.stripHeader}>
+        <div className={styles.stripHeaderLeft}>
+          <h2>
+            <a
+              href="javascript:void(0)"
+              className={`${styles.stripContainerName} ${heading}`}
+              role="heading"
+              id={nameId}
+              data-automationid={heading}
+              title={heading}
+              dangerouslySetInnerHTML={{ __html: heading }}
+              data-skip-link-target={widgetId}
+            />
+          </h2>
+        </div>
+        <div className={styles.stripHeaderRight}>{getNavIcons()}</div>
       </div>
-      <div className={styles.stripHeaderRight}>
-        {getNavIcons()}
-      </div>
-    </div>
-    {widgetDescription && (
-      <div className={styles.stripDescription}>
-        {widgetDescription}
-      </div>
-    )}
+      {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
     </>
   );
 };
 
-export default StripHeader; 
+export default StripHeader;

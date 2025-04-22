@@ -57,9 +57,6 @@
 .almLayoutColumn12 {
   grid-column: span 12;
 }
-.almLayoutContainer > .almLayoutRow {
-  padding: 0 10px;
-}
 /* Custom Media Query for Responsiveness */
 @media (max-width: 1024px) {
   .almLayoutContainer,
@@ -73,5 +70,3 @@
     grid-column: span 12;
   }
 }
-
-

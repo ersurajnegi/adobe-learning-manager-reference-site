@@ -8,6 +8,7 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/r
 import { getMaxItemsToFetchForWidget, getPageLimitForWidget } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
+  
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
     currentOffset: null as string | null,
@@ -22,6 +23,12 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     items: [] as PrimeRecommendation[],
     firstFetchDone: false,
     numberOfResults: 0,
+    callNumber: 0,
+    containerHeight: "",
+    itemsPerPage: 4,
+    enableArrows: true,
+    searchString: "",
+    hideList: false,
   });
 
   const {
@@ -37,7 +44,16 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     firstFetchDone,
     items,
     numberOfResults,
+    callNumber,
+    containerHeight,
+    itemsPerPage,
+    enableArrows,
+    searchString,
+    hideList,
   } = state;
+
+  const incrementCallNumber = 1;
+  const optionNumberLimit = 10;
 
   const getApiOptions = async (query: string, widget: Widget) => {
     let params: QueryParams = {};
@@ -52,19 +68,19 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     let pageLimit = 10;
     
     // Category widget specific logic
-    params = {};
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
     let source = widgetInfo?.source;
     let showAllIds = widgetInfo?.fetchAll;
-    
-    if (showAllIds == false) {
+    if (widgetInfo?.sourceIds && widgetInfo.sourceIds.length > 0) {
       let sourceIds = widgetInfo?.sourceIds as string[];
       if (source === CategorySource.PRODUCTS) {
         sourceIds = sourceIds.map(id => `recommendationProduct:${id}`);
       } else if (source === CategorySource.ROLES) {
         sourceIds = sourceIds?.map(id => `recommendationRole:${id}`);
-      }
-      params["ids"] = sourceIds;
+      }      // Get the next 10 sourceIds based on currentOffset
+      const startIndex = currentOffset ? parseInt(currentOffset) : 0;
+      const paginatedSourceIds = sourceIds.slice(pageLimit*callNumber, pageLimit*callNumber + pageLimit);
+      params["ids"] = paginatedSourceIds;
     }
     
     if (source == CategorySource.CATALOGS) {
@@ -92,6 +108,10 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
 
   const fetchMore = async (query: string = "") => {
     if ((!hasMoreResults()) || fetchingData) {
+      return;
+    }
+    let widgetInfo = widget.attributes as CategoryWidgetAttributes;
+    if(widgetInfo.sourceIds && widgetInfo.sourceIds.length < optionNumberLimit*callNumber){
       return;
     }
     
@@ -134,13 +154,21 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     response: any,
     options: IRestAdapterAjaxOptions
   ) => {
-    let tempResponse = JSON.parse(response);
+    let tempResponse;
+    if(response){
+      tempResponse = JSON.parse(response);
+    }
     if (tempResponse?.data) {
       tempResponse.data.forEach((item: any) => {
         if (item.relationships) {
           item.attributes.pageId = item.relationships.pages?.data[0]?.id;
         }
       });
+    }
+    else{
+      // increment call number
+      setState(prevState => ({ ...prevState, callNumber: prevState.callNumber + incrementCallNumber }));
+      fetchMore();
     }
     response = JSON.stringify(tempResponse);
     const parsedResponse = JsonApiParse(response);
@@ -153,7 +181,11 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     let tempCursorBased = cursorBased;
 
     if (!nextLink || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-      tempFetchedAll = true;
+      if(options?.params?.ids){
+        tempFetchedAll = false;
+      } else {
+        tempFetchedAll = true;
+      }
     } else {
       const url = new URL(nextLink);
 
@@ -177,7 +209,7 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
       parsedResponse.recommendationProductList ||
       parsedResponse.catalogList?.filter(item => !item.isDefault) ||
       [];
-    
+
     setState(prevState => ({
       ...prevState,
       fetchingData: false,
@@ -190,6 +222,7 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
       items: [...prevState.items, ...items],
       firstFetchDone: !firstFetchDone || true,
       numberOfResults: numberOfResults,
+      callNumber: prevState.callNumber + incrementCallNumber,
     }));
   };
 
@@ -200,5 +233,6 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
   return {
     ...state,
     fetchMore,
+    setState,
   };
 }; 

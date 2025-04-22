@@ -43,7 +43,8 @@ governing permissions and limitations under the License.
 }
 
 .stripCardContainer {
-  padding: 0px;
+  padding-right: 10px;
+  padding-left: 10px;
   margin: 0px;
   display: flex;
 }
@@ -149,4 +150,4 @@ governing permissions and limitations under the License.
 
 .catalogCard {
   background-color: var(--lxp-nc4);
-} 
+}

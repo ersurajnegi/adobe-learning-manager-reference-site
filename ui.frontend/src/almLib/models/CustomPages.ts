@@ -86,8 +86,10 @@ export interface Translations {
 }
 export interface Row {
   id: string;
-  fullWidth?: boolean;
   columns: Column[];
+  layoutKey?: string;
+  isFullStretchRow?: boolean;
+
 }
 
 export interface Column {

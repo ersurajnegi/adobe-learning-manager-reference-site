@@ -52,7 +52,6 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
-
   useEffect(() => {
     fetchMore(searchString);
   }, []);
@@ -147,7 +146,6 @@ const ALMCategoryWidget: React.FC<{
       style={{
         display: hideList ? "none" : "",
       }}
-      role="region"
       aria-labelledby={nameId}
       className={styles.stripContainer}
     >

@@ -19,7 +19,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
     }
 
     try {
-      return <>{renderWidget(column, widgets!)}</>;
+      return <div className={styles.widgetContainer}>{renderWidget(column, widgets!)}</div>
     } catch (error) {
       console.error(`Error rendering widget for column ${column.id}:`, error);
       return null; // Fallback component
@@ -34,10 +34,10 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
 });
 
 const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
-  const { columns, fullWidth } = row;
+  const { columns, isFullStretchRow } = row;
   const ref = useRef<HTMLDivElement>(null);
 
-  const rowClasses = `${styles.almLayoutRow} ${fullWidth ? styles.almLayoutRowFullWidth : ""}`;
+  const rowClasses = `${styles.almLayoutRow} ${isFullStretchRow ? styles.almLayoutRowFullWidth : ""}`;
 
   return (
     <div className={rowClasses} ref={ref}>

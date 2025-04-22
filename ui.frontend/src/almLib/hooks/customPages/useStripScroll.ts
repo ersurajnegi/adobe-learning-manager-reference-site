@@ -138,7 +138,6 @@ export const useStripScroll = ({
       itemsPerPage,
       items.length,
       fetchingData,
-      firstVisibleItemPosition,
       fetchMore,
       getFirstVisibleItemAfterSwipe,
       cardWidth,

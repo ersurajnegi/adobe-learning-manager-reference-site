@@ -48,7 +48,6 @@ import {
   getQueryParamsFromUrl,
   getTokenForNativeExtensions,
   sendEvent,
-  customEncode,
 } from "../../../utils/global";
 import {
   getCoursesInsideFlexLP,
@@ -117,8 +116,8 @@ const PrimeTrainingPage = (props: any) => {
     TRAINING_ID_STR,
     TRAINING_INSTANCE_ID_STR,
   ]);
-  const trainingId = customEncode(pathParams[TRAINING_ID_STR]);
-  const trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0]);
+  const trainingId = pathParams[TRAINING_ID_STR];
+  const trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
   const { formatMessage, locale } = useIntl();
 
   const {

@@ -33,7 +33,6 @@ import {
 import {
   containsElement,
   containsSubstr,
-  customEncode,
   getALMAccount,
   getALMConfig,
   getALMObject,
@@ -110,7 +109,7 @@ const PrimeInstancePage = () => {
     let { instancePath } = getALMConfig();
 
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);
-    return customEncode(pathParams[TRAINING_ID_STR]);
+    return pathParams[TRAINING_ID_STR];
   });
 
   const [viewType, setviewType] = useState(getInitialView(account?.viewType || LIST_VIEW));

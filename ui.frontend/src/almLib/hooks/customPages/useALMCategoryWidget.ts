@@ -4,6 +4,7 @@ import { Widget, WidgetType } from "../../utils/widgets/common";
 import { GetTrimmedValues } from "../../utils/widgets/utils";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { getALMConfig } from "../../utils/global";
+import { GET_REQUEST } from "../../utils/constants";
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { getMaxItemsToFetchForWidget, getPageLimitForWidget } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
@@ -42,23 +43,19 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     totalFetched,
     fetchingData,
     firstFetchDone,
-    items,
-    numberOfResults,
     callNumber,
-    containerHeight,
-    itemsPerPage,
-    enableArrows,
-    searchString,
-    hideList,
   } = state;
+
+  const updateState = (newState: Partial<typeof state>) => {
+    setState(prevState => ({ ...prevState, ...newState }));
+  };
 
   const incrementCallNumber = 1;
   const optionNumberLimit = 10;
 
-  const getApiOptions = async (query: string, widget: Widget) => {
+  const getApiOptions = (query: string, widget: Widget) => {
     let params: QueryParams = {};
     let body: QueryParams = {};
-    let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
     
     const catalogEndPoint = "/catalogs";
     const recommendationProductsEndPoint = "recommendationProducts";
@@ -70,15 +67,13 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     // Category widget specific logic
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
     let source = widgetInfo?.source;
-    let showAllIds = widgetInfo?.fetchAll;
     if (widgetInfo?.sourceIds && widgetInfo.sourceIds.length > 0) {
       let sourceIds = widgetInfo?.sourceIds as string[];
       if (source === CategorySource.PRODUCTS) {
         sourceIds = sourceIds.map(id => `recommendationProduct:${id}`);
       } else if (source === CategorySource.ROLES) {
         sourceIds = sourceIds?.map(id => `recommendationRole:${id}`);
-      }      // Get the next 10 sourceIds based on currentOffset
-      const startIndex = currentOffset ? parseInt(currentOffset) : 0;
+      }  
       const paginatedSourceIds = sourceIds.slice(pageLimit*callNumber, pageLimit*callNumber + pageLimit);
       params["ids"] = paginatedSourceIds;
     }
@@ -87,11 +82,11 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
       endpoint = catalogEndPoint;
       params["sort"] = "-dateCreated";
     }
-    if (source == CategorySource.PRODUCTS) {
+    else if (source == CategorySource.PRODUCTS) {
       endpoint = recommendationProductsEndPoint;
       params["filter.showAllRecommendationCriteria"] = false;
     }
-    if (source == CategorySource.ROLES) {
+    else if (source == CategorySource.ROLES) {
       endpoint = recommendationRolesEndPoint;
       params["filter.showAllRecommendationCriteria"] = false;
     }
@@ -100,7 +95,7 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
       url: `${getALMConfig().primeApiURL}${endpoint}`,
       params: params,
       body: JSON.stringify(body),
-      method,
+      GET_REQUEST,
       pageLimit,
       maxItemToFetch,
     };
@@ -125,18 +120,9 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     }
 
     tempOptions.params["page[limit]"] = tempOptions.pageLimit;
-
-    let runningPromise;
     setState(prevState => ({ ...prevState, fetchingData: true }));
     
-    if (tempOptions.method as any == "POST") {
-      runningPromise = RestAdapter.ajax({
-        ...tempOptions,
-        headers: { "content-type": "application/vnd.api+json" },
-      });
-    } else {
-      runningPromise = RestAdapter.get(tempOptions);
-    }
+    let runningPromise = RestAdapter.get(tempOptions);
 
     runningPromise
       .then(response => {
@@ -160,12 +146,12 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     }
     if (tempResponse?.data) {
       tempResponse.data.forEach((item: any) => {
-        if (item.relationships) {
-          item.attributes.pageId = item.relationships.pages?.data[0]?.id;
+        if (item?.relationships?.pages?.data?.[0]?.id && item.attributes) {
+          item.attributes.pageId = item.relationships.pages.data[0].id;
         }
       });
     }
-    else{
+    else {
       // increment call number
       setState(prevState => ({ ...prevState, callNumber: prevState.callNumber + incrementCallNumber }));
       fetchMore();
@@ -233,6 +219,6 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
   return {
     ...state,
     fetchMore,
-    setState,
+    updateState,
   };
 }; 

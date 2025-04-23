@@ -26,7 +26,6 @@ const StripHeader: React.FC<StripHeaderProps> = ({
   rollAPage,
 }) => {
   const getNavIcons = () => {
-    // if (isRightNavIconDisabled && isLeftNavIconDisabled) return null;
     return (
       <div>
         <button

@@ -23,11 +23,12 @@ const ALMCategoryCard = ({
     description,
     id,
     navigateToCatalog,
+    navigateToCustomPage,
   } = useCategoryCard({ item, source, hideImage });
 
   return (
     <a id={`category-card-${id}`} key={index}>
-      <div className={styles.cardContainer} onClick={navigateToCatalog}>
+      <div className={styles.cardContainer} onClick={item.pageId ? navigateToCustomPage : navigateToCatalog}>
         <div className={styles.card}>
           {imageUrl && !hideImage ? (
             <img

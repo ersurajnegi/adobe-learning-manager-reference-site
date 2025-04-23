@@ -26,10 +26,9 @@ const ALMCategoryWidget: React.FC<{
     firstFetchDone,
     containerHeight,
     itemsPerPage,
-    enableArrows,
     searchString,
     hideList,
-    setState,
+    updateState,
   } = useALMCategoryWidget(widget as any, account);
 
   const cardWidth = CARD_WIDTH;
@@ -61,41 +60,39 @@ const ALMCategoryWidget: React.FC<{
       firstFetchDone &&
       items.length === 0
     ) {
-      setState(prevState => {
-        return { ...prevState, hideList: true };
-      });
+      updateState({ hideList: true });
     }
   }, [firstFetchDone, items.length]);
 
-  const getLoadingCards = useCallback(() => {
-    const arr = [0,0,0,0];
-    return <div
-          className={styles.stripCardContainerPage}
-          style={{
-            height: containerHeight,
-          }}
-        >
-            <div
-                className={styles.stripCardContainerPageRow}
-                style={{ paddingTop: `${0}px` }}
-              >
-                <ul className={styles.cardRow}>
-                  {arr.map((element, idx) => {
-                    return (
-                      <li
-                        key={idx}
-                        data-index={idx}
-                      >
-                        <div className={styles.loadingCard}>
-                          {getALMConfig()._cardProperties.cardLoadingImage}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-        </div>
-  }, [itemsPerPage]);
+  // const getLoadingCards = useCallback(() => {
+  //   const arr = [0,0,0,0];
+  //   return <div
+  //         className={styles.stripCardContainerPage}
+  //         style={{
+  //           height: containerHeight,
+  //         }}
+  //       >
+  //           <div
+  //               className={styles.stripCardContainerPageRow}
+  //               style={{ paddingTop: `${0}px` }}
+  //             >
+  //               <ul className={styles.cardRow}>
+  //                 {arr.map((element, idx) => {
+  //                   return (
+  //                     <li
+  //                       key={idx}
+  //                       data-index={idx}
+  //                     >
+  //                       <div className={styles.loadingCard}>
+  //                         {getALMConfig()._cardProperties.cardLoadingImage}
+  //                       </div>
+  //                     </li>
+  //                   );
+  //                 })}
+  //               </ul>
+  //             </div>
+  //       </div>
+  // }, [itemsPerPage]);
 
   const rowTemplate = useCallback((items: any) => {
     return (
@@ -135,19 +132,13 @@ const ALMCategoryWidget: React.FC<{
   };
 
   useEffect(() => {
-    setState(prevState => {
-      const perPage = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0;
-      return { ...prevState, itemsPerPage: perPage };
-    });
+    updateState({ itemsPerPage: categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0 });
   }, [categoryWidgetWidth]);
 
   return (
     <section
-      style={{
-        display: hideList ? "none" : "",
-      }}
+      role="region"
       aria-labelledby={nameId}
-      className={styles.stripContainer}
     >
       <StripHeader 
         heading={heading}
@@ -168,7 +159,7 @@ const ALMCategoryWidget: React.FC<{
         }}
       >
         {rowTemplate(items)}
-        {fetchingData && getLoadingCards()}
+        {/* {fetchingData && getLoadingCards()} */}
       </div>
     </section>
   );

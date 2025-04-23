@@ -21,11 +21,6 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
 
   const navigateToCatalog = () => {
     let params = {};
-    if (item.pageId) {
-      console.log("Page ID", item.pageId);
-      alm.navigateToCustomPage(item.pageId);
-      return;
-    }
     if (source === CategorySource.CATALOGS) {
       params = { selectedListableCatalogIds: id };
     } else if (source === CategorySource.ROLES) {
@@ -36,6 +31,14 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
     alm.navigateToCatalogPage(params);
   };
 
+  const navigateToCustomPage = () => {
+    if (item.pageId) {
+      console.log("Page ID", item.pageId);
+      alm.navigateToCustomPage(item.pageId);
+      return;
+    }
+  };
+
   return {
     imageHeight,
     imageUrl,
@@ -44,5 +47,6 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
     description,
     id,
     navigateToCatalog,
+    navigateToCustomPage,
   };
 };

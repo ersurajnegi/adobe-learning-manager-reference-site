@@ -12,7 +12,6 @@ governing permissions and limitations under the License.
 @import "../../../styles/variables.css";
 
 .stripHeader {
-  position: sticky;
   display: flex;
   align-items: center;
   justify-content: space-between;

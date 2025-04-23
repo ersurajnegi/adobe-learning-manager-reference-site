@@ -166,6 +166,7 @@ export interface WidgetConfig {
 
 export interface ALM {
   getALMConfig: Function;
+  navigateToCustomPage: Function;
   navigateToTrainingOverviewPage: Function;
   navigateToInstancePage: Function;
   navigateToBoardDetailsPage: Function;

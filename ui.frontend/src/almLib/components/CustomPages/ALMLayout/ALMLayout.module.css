@@ -13,7 +13,6 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: var(--prime-layout-gutter-space);
   margin: 0 auto;
 }
 .almLayoutRowFullWidth {
@@ -57,17 +56,23 @@
 .almLayoutColumn12 {
   grid-column: span 12;
 }
-
 /* Custom Media Query for Responsiveness */
 @media (max-width: 1024px) {
   .almLayoutContainer,
   .almLayoutRow {
     grid-template-columns: 1fr;
-    row-gap: var(--prime-layout-gutter-space, 10px);
+    row-gap: calc(var(--prime-layout-gutter-space, 10px) * 2);
   }
 
   .almLayoutColumn {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     grid-column: span 12;
   }
+}
+.widgetContainer {
+  padding: 0 calc(var(--prime-layout-gutter-space) / 2);
+}
+
+.almLayoutRowFullWidth>.almLayoutColumn12 .widgetContainer {
+  padding: 0;
 }

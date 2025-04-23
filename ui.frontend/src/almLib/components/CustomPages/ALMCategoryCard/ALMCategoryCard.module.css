@@ -1,0 +1,56 @@
+@import "../../../styles/variables.css";
+
+.cardContainer {
+  max-width: 288px;
+  max-height: 286px;
+  margin-left: auto;
+  margin-right: auto;
+  cursor: pointer;
+}
+
+.card {
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0px 1px 4px 0px #00000040;
+}
+.centeredImage {
+  display: block;
+  margin: 0 auto;
+}
+.header {
+  height: 160px;
+  background-color: var(--prime-color-primary);
+}
+
+.content {
+  background-color: var(--prime-background);
+  padding: 20px;
+  padding-top: 16px;
+  max-height: 126px;
+}
+
+.title {
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-black);
+  height: 23px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.description {
+  margin-top: 4px;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-black);
+  line-height: 150%;
+  text-wrap: balance;
+  height: 63px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+

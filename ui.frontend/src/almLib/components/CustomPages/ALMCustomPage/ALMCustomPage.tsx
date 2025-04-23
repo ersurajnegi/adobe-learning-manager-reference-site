@@ -35,7 +35,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   }
   return (
     <CustomPageProvider value={{pageConfig, renderWidget, disableLinks}}>
-      <ALMLayout layout={layout} />;
+      <ALMLayout layout={layout} />
     </CustomPageProvider>
   );
 };

@@ -1,6 +1,7 @@
 export interface BaseWidgetAttributes {
-  //common Attributes can come Here
-  //widgetRef:string; //com.adobe.captivateprime.html
+    title?: string;
+    //common Attributes can come Here
+    //widgetRef:string; //com.adobe.captivateprime.html
 }
 
 export enum CategorySource {
@@ -85,8 +86,10 @@ export interface Translations {
 }
 export interface Row {
   id: string;
-  fullWidth?: boolean;
   columns: Column[];
+  layoutKey?: string;
+  isFullStretchRow?: boolean;
+
 }
 
 export interface Column {

@@ -56,9 +56,10 @@ governing permissions and limitations under the License.
 
   --prime-background: var(--prime-color-white);
   --prime-layout-gutter-space: 20px;
-  --prime-layout-container-width: 1252px;
-}
+  --prime-layout-container-width: 1238px;
 
+  --prime-card-v2-width: 288px
+}
 body {
   margin: 0;
   font-family: var(--prime-font-family) !important;

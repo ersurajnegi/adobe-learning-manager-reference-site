@@ -190,6 +190,7 @@ export interface PrimeCatalog {
   name: string;
   state: string;
   type: string;
+  pageId?: string;
 }
 
 export interface PrimeCatalogLables {

@@ -292,7 +292,10 @@ function GetCardProperties(): CardProperties {
   } as CardProperties;
 }
 export const getTileImageIndex = (id: string) => {
-  return id ? parseInt(id?.split(":")[1], 10) % 12 : 0;
+  if (!id) return 0;
+  const parts = id.split(":");
+  const numericId = parts.length > 1 ? parts[1] : parts[0]; // Handle both formats
+  return parseInt(numericId, 10) % 12 || 0;
 };
 
 export function GetTileImageFromId(id: string): string {

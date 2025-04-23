@@ -111,74 +111,66 @@
             },
           },
           layoutConfig: JSON.stringify({
-    "layoutMode": "row",
-    "widgets": [
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.masthead",
-                "attributes": {
-                    "size": "large"
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.mylearning"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.calendar",
-                "attributes": {
-                    "numCards": 1
-                }
-            },
-            {
-                "widgetRef": "com.adobe.captivateprime.compliance",
-                "attributes": {
-                    "numCards": 1
-                }
-            },
-            {
-                "widgetRef": "com.adobe.captivateprime.leaderboard"
-            },
-            {
-                "widgetRef": "com.adobe.captivateprime.social"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.recommendations",
-                "attributes": {
-                    "view": "individual"
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.discovery",
-                "attributes": {
-                    "numStrips": 2
-                }
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.adminreco"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.lostrip.browsecatalog"
-            }
-        ],
-        [
-            {
-                "widgetRef": "com.adobe.captivateprime.footer"
-            }
-        ]
-    ]
-}),
+            layoutMode: "row",
+            widgets: [
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.masthead",
+                  attributes: {
+                    size: "large",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.mylearning",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.calendar",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.compliance",
+                  attributes: {
+                    numCards: 1,
+                  },
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.social",
+                },
+                {
+                  widgetRef: "com.adobe.captivateprime.leaderboard",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.recommendations",
+                  attributes: {
+                    view: "individual",
+                  },
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.adminreco",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.lostrip.browsecatalog",
+                },
+              ],
+              [
+                {
+                  widgetRef: "com.adobe.captivateprime.footer",
+                },
+              ],
+            ],
+          }),
         },
       };
       const ALMConfig = {
@@ -299,8 +291,11 @@
         }
         window.location = url;
       };
-      const navigateToCatalogPage = () => {
-        const { catalogPath } = getALMConfig();
+      const navigateToCatalogPage = (queryParams=null) => {
+        let { catalogPath } = getALMConfig();
+        if(queryParams){
+          catalogPath += queryParams
+        }
         window.location = catalogPath;
       };
 
@@ -513,8 +508,8 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- <div class="instance__container"></div> -->
-    <!-- <div class="training__page__container" data-show-description="true" data-show-author-info="true"
-      data-show-enroll-deadline="true"></div> -->
+    <div class="training__page__container" data-show-description="true" data-show-author-info="true"
+      data-show-enroll-deadline="true"></div>
     <!-- <div
       class="catalog__container"
       data-show-filters="true"
@@ -555,7 +550,7 @@
       data-section2-active-fields="hobby, new location"
     ></div> */-->
 
-    <div class="prime-widgets__container"></div>
+    <!-- <div class="prime-widgets__container"></div> -->
     <!-- <div class="notification__container"></div> -->
 
     <!-- <div class="notification__container"></div> -->
@@ -567,7 +562,7 @@
 
     <!-- <div class="calendar_widget_container"></div> -->
     <!-- <div class="compliance__widget__container"></div> -->
-    <!-- <div class="layout__container"></div> -->
+
     <!--
      This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

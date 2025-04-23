@@ -407,13 +407,12 @@ export function setupCustomPageTranslations(
   pageConfig: CustomPageConfig
 ): void {
   const widgetIds = Object.keys(pageConfig.widgets || {});
-  //Order of locales: pagedefaultLocale, browserLocale, almConfig.locale(interface locale)
+  //Order of locales: almConfig.locale(interface locale), browserLocale, pagedefaultLocale, , 
   const locales = new Set<string>()
   if(pageData.defaultLocale) {
-    locales.add(pageData.defaultLocale.replace("-", "_"));
+    locales.add(pageData.defaultLocale.replace("_", "-"));
   }
   getALMConfig().locale && locales.add(getALMConfig().locale);
-  locales.add(getALMConfig().locale || ENGLISH_LOCALE);
   const pageTranslations = flattenTranslations(
     pageConfig.translations || {},
     widgetIds,

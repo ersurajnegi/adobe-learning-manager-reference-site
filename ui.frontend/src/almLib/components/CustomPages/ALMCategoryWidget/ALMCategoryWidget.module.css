@@ -45,7 +45,6 @@ governing permissions and limitations under the License.
 .stripCardContainer {
   margin: 0px;
   display: flex;
-  padding: 0 0 0 2px;
 }
 
 .stripCardContainer li {

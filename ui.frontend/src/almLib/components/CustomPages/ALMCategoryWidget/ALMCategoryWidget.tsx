@@ -15,7 +15,8 @@ const cardContainerId = "cb-cardHolder";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
-}> = ({ widget }) => {
+  disableLinks?: boolean;
+}> = ({ widget, disableLinks = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   
@@ -105,7 +106,7 @@ const ALMCategoryWidget: React.FC<{
                 data-index={idx}
               >
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item, idx)}
+                  {getItemTemplate(item, idx, disableLinks)}
                 </div>
               </li>
             );
@@ -115,7 +116,7 @@ const ALMCategoryWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any, index: number) => {
+  const getItemTemplate = (item: any, index: number, disableLinks: boolean) => {
     const attributes = widget.attributes as CategoryWidgetAttributes;
     const hideImage = !(attributes?.showImage);
     const hideDescription = !(attributes?.showDescription);
@@ -127,12 +128,13 @@ const ALMCategoryWidget: React.FC<{
         source={attributes?.source as CategorySource}
         hideDescription={hideDescription} 
         hideImage={hideImage} 
+        disableLinks={disableLinks}
       />
     );
   };
 
   useEffect(() => {
-    updateState({ itemsPerPage: categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0 });
+    updateState({ itemsPerPage: categoryWidgetWidth ? Math.floor((categoryWidgetWidth+14) / 308) : 0 });
   }, [categoryWidgetWidth]);
 
   return (

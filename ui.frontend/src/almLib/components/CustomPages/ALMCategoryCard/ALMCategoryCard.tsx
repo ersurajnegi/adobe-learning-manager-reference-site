@@ -8,12 +8,14 @@ const ALMCategoryCard = ({
   source,
   hideImage = false,
   hideDescription = false,
+  disableLinks = false,
 }: {
   hideImage?: boolean;
   hideDescription?: boolean;
   source: CategorySource;
   item: PrimeCatalog | any;
   index: number;
+  disableLinks?: boolean;
 }) => {
   const {
     imageHeight,
@@ -27,8 +29,15 @@ const ALMCategoryCard = ({
   } = useCategoryCard({ item, source, hideImage });
 
   return (
-    <a id={`category-card-${id}`} key={index}>
-      <div className={styles.cardContainer} onClick={item.pageId ? navigateToCustomPage : navigateToCatalog}>
+    <a 
+      id={`category-card-${id}`}  
+      key={index}
+      href="javascript:void(0)"
+      tabIndex={disableLinks ? -1 : 0}
+      className={styles.cardLink}
+      onClick={(disableLinks ? undefined : item.pageId ? navigateToCustomPage : navigateToCatalog)}
+    >
+      <div className={styles.cardContainer}>
         <div className={styles.card}>
           {imageUrl && !hideImage ? (
             <img

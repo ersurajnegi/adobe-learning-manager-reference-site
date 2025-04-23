@@ -412,7 +412,7 @@ export function setupCustomPageTranslations(
   if(pageData.defaultLocale) {
     locales.add(pageData.defaultLocale.replace("-", "_"));
   }
-  locales.add(getBrowserLocale());
+  getALMConfig().locale && locales.add(getALMConfig().locale);
   locales.add(getALMConfig().locale || ENGLISH_LOCALE);
   const pageTranslations = flattenTranslations(
     pageConfig.translations || {},
@@ -433,7 +433,7 @@ function flattenTranslations(
       const widgetTranslations = translations[lang.replace("-", "_")]?.[widgetId];
       if (widgetTranslations) {
         for (const [key, value] of Object.entries(widgetTranslations)) {
-          result[`${widgetId}.${key}`] = value;
+          result[`${widgetId}.${key}`] = value || result[`${widgetId}.${key}`];
         }
       }
     }

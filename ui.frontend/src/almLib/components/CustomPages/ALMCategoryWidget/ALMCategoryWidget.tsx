@@ -134,7 +134,9 @@ const ALMCategoryWidget: React.FC<{
   };
 
   useEffect(() => {
-    updateState({ itemsPerPage: categoryWidgetWidth ? Math.floor((categoryWidgetWidth+14) / 308) : 0 });
+    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0;
+    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*308) / 288) : 0;
+    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
   return (
@@ -154,6 +156,7 @@ const ALMCategoryWidget: React.FC<{
         id={cardContainerId}
         data-automationid={cardContainerId}
         className={styles.stripCardContainer}
+        tabIndex={-1}
         ref={rollContainer}
         onScroll={onScroll}
         style={{

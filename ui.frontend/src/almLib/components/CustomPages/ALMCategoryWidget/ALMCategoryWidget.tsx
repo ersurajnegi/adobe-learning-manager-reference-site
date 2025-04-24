@@ -137,8 +137,8 @@ const ALMCategoryWidget: React.FC<{
 
   return (
     <section
-      role="region"
       aria-labelledby={nameId}
+      id={widget.id}
     >
       <StripHeader 
         heading={heading}

@@ -68,6 +68,7 @@ governing permissions and limitations under the License.
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-all;
 }
 .description {
   font-weight: var(--prime-font-weight-400);
@@ -80,6 +81,7 @@ governing permissions and limitations under the License.
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-all;
 }
 .contents .buttonLink {
   text-decoration: none;

@@ -9,6 +9,7 @@ import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryW
 import { ALMCategoryCard } from "../ALMCategoryCard";
 import StripHeader from "./StripHeader";
 import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
+import ALMLearningObjectWidget from "../ALMLearningObjectWidget/ALMLearningObjectWidget";
 
 const nameId = "cb-name";
 const cardContainerId = "cb-cardHolder";
@@ -31,9 +32,11 @@ const ALMCategoryWidget: React.FC<{
     updateState,
   } = useALMCategoryWidget(widget as any, account);
 
+  const homePageLayoutConfig = getALMConfig();
   const cardWidth = CARD_WIDTH;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const config = homePageLayoutConfig as any;
   
   const {
     rollContainer,
@@ -137,6 +140,7 @@ const ALMCategoryWidget: React.FC<{
     updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
+
   return (
     <section
       role="region"
@@ -164,6 +168,7 @@ const ALMCategoryWidget: React.FC<{
         {rowTemplate(items)}
         {/* {fetchingData && getLoadingCards()} */}
       </div>
+      Hello World
     </section>
   );
 };

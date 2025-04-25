@@ -15,8 +15,7 @@ const cardContainerId = "cb-cardHolder";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
-  disableLinks?: boolean;
-}> = ({ widget, disableLinks = false }) => {
+}> = ({ widget }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   
@@ -106,7 +105,7 @@ const ALMCategoryWidget: React.FC<{
                 data-index={idx}
               >
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item, idx, disableLinks)}
+                  {getItemTemplate(item, idx)}
                 </div>
               </li>
             );
@@ -116,7 +115,7 @@ const ALMCategoryWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any, index: number, disableLinks: boolean) => {
+  const getItemTemplate = (item: any, index: number) => {
     const attributes = widget.attributes as CategoryWidgetAttributes;
     const hideImage = !(attributes?.showImage);
     const hideDescription = !(attributes?.showDescription);
@@ -128,7 +127,6 @@ const ALMCategoryWidget: React.FC<{
         source={attributes?.source as CategorySource}
         hideDescription={hideDescription} 
         hideImage={hideImage} 
-        disableLinks={disableLinks}
       />
     );
   };

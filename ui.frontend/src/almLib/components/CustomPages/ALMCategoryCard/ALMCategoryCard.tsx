@@ -1,6 +1,7 @@
 import { useCategoryCard } from "../../../hooks/customPages";
 import { CategorySource, PrimeCatalog } from "../../../models";
 import styles from "./ALMCategoryCard.module.css";
+import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
 
 const ALMCategoryCard = ({
   item,
@@ -8,15 +9,14 @@ const ALMCategoryCard = ({
   source,
   hideImage = false,
   hideDescription = false,
-  disableLinks = false,
 }: {
   hideImage?: boolean;
   hideDescription?: boolean;
   source: CategorySource;
   item: PrimeCatalog | any;
   index: number;
-  disableLinks?: boolean;
 }) => {
+  const { disableLinks } = useCustomPageContextProvider();
   const {
     imageHeight,
     imageUrl,
@@ -28,6 +28,16 @@ const ALMCategoryCard = ({
     navigateToCustomPage,
   } = useCategoryCard({ item, source, hideImage });
 
+  const handleCardClick = () => {
+    if (!disableLinks) {
+      if (item.pageId) {
+        navigateToCustomPage();
+      } else {
+        navigateToCatalog();
+      }
+    }
+  };
+
   return (
     <a 
       id={`category-card-${id}`}  
@@ -35,7 +45,7 @@ const ALMCategoryCard = ({
       href="javascript:void(0)"
       tabIndex={disableLinks ? -1 : 0}
       className={styles.cardLink}
-      onClick={(disableLinks ? undefined : item.pageId ? navigateToCustomPage : navigateToCatalog)}
+      onClick={handleCardClick}
     >
       <div className={styles.cardContainer}>
         <div className={styles.card}>

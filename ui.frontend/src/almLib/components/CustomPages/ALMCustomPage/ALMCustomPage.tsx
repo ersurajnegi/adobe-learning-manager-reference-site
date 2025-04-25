@@ -19,11 +19,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   const {isDesktop} = useDeviceTypeContext();
   const [layout, setLayout] = useState<Row[]>([]);
   useEffect(() => {
-    if(isDesktop){
-      setLayout(pageConfig.desktop || []);
-    } else{
-      setLayout(pageConfig.mobile || []);
-    }
+    setLayout(pageConfig.desktop || []);
   },[isDesktop,pageConfig])
   //Negi TODO: need to switch between layouts based on screen size
   const renderWidget = (column: Column, widgets: WidgetMap) => {

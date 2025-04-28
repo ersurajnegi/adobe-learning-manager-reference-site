@@ -1,6 +1,6 @@
-import { useCategoryCard } from "../../../hooks/customPages";
-import { CategorySource, PrimeCatalog } from "../../../models";
-import styles from "./ALMCategoryCard.module.css";
+import {useCategoryCard} from '../../../hooks/customPages';
+import {CategorySource, PrimeCatalog} from '../../../models';
+import styles from './ALMCategoryCard.module.css';
 
 const ALMCategoryCard = ({
   item,
@@ -24,33 +24,36 @@ const ALMCategoryCard = ({
     id,
     navigateToCatalog,
     navigateToCustomPage,
-  } = useCategoryCard({ item, source, hideImage });
+  } = useCategoryCard({item, source, hideImage});
 
   return (
     <a id={`category-card-${id}`} key={index}>
-      <div className={styles.cardContainer} onClick={item.pageId ? navigateToCustomPage : navigateToCatalog}>
+      <div
+        className={styles.cardContainer}
+        onClick={item.pageId ? navigateToCustomPage : navigateToCatalog}
+      >
         <div className={styles.card}>
           {imageUrl && !hideImage ? (
-            <img
-              src={imageUrl}
-              alt={name}
+            <div
+              role="img"
+              aria-label={name}
+              aria-hidden="true"
               className={`${styles.header} ${styles.centeredImage}`}
               style={{
                 height: `${imageHeight}px`,
                 backgroundColor: color,
+                backgroundImage: `url(${imageUrl})`,
               }}
-            />
+            ></div>
           ) : (
             <div
               className={`${styles.header}`}
-              style={{ height: `${imageHeight}px`, backgroundColor: color }}
+              style={{height: `${imageHeight}px`, backgroundColor: color}}
             ></div>
           )}
           <div className={styles.content}>
             <div className={styles.title}>{name}</div>
-            {!hideDescription && (
-              <p className={styles.description}>{description}</p>
-            )}
+            {!hideDescription && <p className={styles.description}>{description}</p>}
           </div>
         </div>
       </div>

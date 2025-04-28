@@ -9,14 +9,15 @@ const ALMCategoryCard = ({
   source,
   hideImage = false,
   hideDescription = false,
+  disableLinks = false,
 }: {
   hideImage?: boolean;
   hideDescription?: boolean;
   source: CategorySource;
   item: PrimeCatalog | any;
   index: number;
+  disableLinks?: boolean;
 }) => {
-  const { disableLinks } = useCustomPageContextProvider();
   const {
     imageHeight,
     imageUrl,

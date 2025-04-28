@@ -34,7 +34,7 @@ governing permissions and limitations under the License.
   left: 0;
   border-radius: 10px;
   z-index: 1;
-  background: linear-gradient(360deg, rgba(0, 0, 0, 0.75) 56.71%, rgba(102, 102, 102, 0) 175%);
+  background: linear-gradient(360deg, rgba(0, 0, 0, 0.75) 8.49%, rgba(102, 102, 102, 0) 81.6%)
 }
 .contents {
   display: flex;
@@ -68,6 +68,7 @@ governing permissions and limitations under the License.
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-all;
 }
 .description {
   font-weight: var(--prime-font-weight-400);
@@ -80,6 +81,7 @@ governing permissions and limitations under the License.
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-all;
 }
 .contents .buttonLink {
   text-decoration: none;

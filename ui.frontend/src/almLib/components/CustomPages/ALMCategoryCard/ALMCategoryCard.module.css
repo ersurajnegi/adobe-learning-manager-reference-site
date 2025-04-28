@@ -16,6 +16,9 @@
 .centeredImage {
   display: block;
   margin: 0 auto;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
 }
 .header {
   height: 160px;

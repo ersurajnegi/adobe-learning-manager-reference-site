@@ -1,6 +1,6 @@
-import {useCategoryCard} from '../../../hooks/customPages';
-import {CategorySource, PrimeCatalog} from '../../../models';
-import styles from './ALMCategoryCard.module.css';
+import { useCategoryCard } from "../../../hooks/customPages";
+import { CategorySource, PrimeCatalog } from "../../../models";
+import styles from "./ALMCategoryCard.module.css";
 
 const ALMCategoryCard = ({
   item,
@@ -8,12 +8,14 @@ const ALMCategoryCard = ({
   source,
   hideImage = false,
   hideDescription = false,
+  disableLinks = false,
 }: {
   hideImage?: boolean;
   hideDescription?: boolean;
   source: CategorySource;
   item: PrimeCatalog | any;
   index: number;
+  disableLinks?: boolean;
 }) => {
   const {
     imageHeight,
@@ -26,12 +28,26 @@ const ALMCategoryCard = ({
     navigateToCustomPage,
   } = useCategoryCard({item, source, hideImage});
 
+  const handleCardClick = () => {
+    if (!disableLinks) {
+      if (item.pageId) {
+        navigateToCustomPage();
+      } else {
+        navigateToCatalog();
+      }
+    }
+  };
+
   return (
-    <a id={`category-card-${id}`} key={index}>
-      <div
-        className={styles.cardContainer}
-        onClick={item.pageId ? navigateToCustomPage : navigateToCatalog}
-      >
+    <a 
+      id={`category-card-${id}`}  
+      key={index}
+      href="javascript:void(0)"
+      tabIndex={disableLinks ? -1 : 0}
+      className={styles.cardLink}
+      onClick={handleCardClick}
+    >
+      <div className={styles.cardContainer}>
         <div className={styles.card}>
           {imageUrl && !hideImage ? (
             <div

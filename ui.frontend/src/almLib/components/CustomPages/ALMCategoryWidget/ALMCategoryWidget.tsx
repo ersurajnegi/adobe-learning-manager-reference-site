@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { CARD_WIDTH, WidgetType } from "../../../utils/widgets/common";
+import { CARD_WIDTH, WidgetType, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
 import { CategorySource, CategoryWidgetAttributes, CustomWidget, PrimeAccount } from "../../../models";
 import { getALMConfig } from "../../../utils/global";
 import styles from "./ALMCategoryWidget.module.css";
@@ -132,7 +132,9 @@ const ALMCategoryWidget: React.FC<{
   };
 
   useEffect(() => {
-    updateState({ itemsPerPage: categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0 });
+    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / CARD_WIDTH) : ZERO;
+    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING) : ZERO;
+    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
   }, [categoryWidgetWidth]);
 
   return (
@@ -152,6 +154,7 @@ const ALMCategoryWidget: React.FC<{
         id={cardContainerId}
         data-automationid={cardContainerId}
         className={styles.stripCardContainer}
+        tabIndex={-1}
         ref={rollContainer}
         onScroll={onScroll}
         style={{

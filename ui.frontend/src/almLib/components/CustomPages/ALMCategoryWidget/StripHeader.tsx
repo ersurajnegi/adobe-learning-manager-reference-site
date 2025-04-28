@@ -57,26 +57,23 @@ const StripHeader: React.FC<StripHeaderProps> = ({
   if (!heading) return null;
 
   return (
-    <>
+    <div className={styles.stripHeaderContainer}>
       <div className={styles.stripHeader}>
         <div className={styles.stripHeaderLeft}>
-          <h2>
-            <a
-              href="javascript:void(0)"
-              className={`${styles.stripContainerName} ${heading}`}
-              role="heading"
-              id={nameId}
-              data-automationid={heading}
-              title={heading}
-              dangerouslySetInnerHTML={{ __html: heading }}
-              data-skip-link-target={widgetId}
-            />
-          </h2>
+          <h2
+            className={styles.stripContainerName}
+            role="heading"
+            id={nameId}
+            data-automationid={heading}
+            title={heading}
+            dangerouslySetInnerHTML={{ __html: heading }}
+            data-skip-link-target={widgetId}
+          />
         </div>
-        <div className={styles.stripHeaderRight}>{getNavIcons()}</div>
+        {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
       </div>
-      {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
-    </>
+      <div className={styles.stripHeaderRight}>{getNavIcons()}</div>
+    </div>
   );
 };
 

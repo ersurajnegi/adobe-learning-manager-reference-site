@@ -1,13 +1,6 @@
-<<<<<<< HEAD
 import { useCategoryCard } from "../../../hooks/customPages";
 import { CategorySource, PrimeCatalog } from "../../../models";
 import styles from "./ALMCategoryCard.module.css";
-import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
-=======
-import {useCategoryCard} from '../../../hooks/customPages';
-import {CategorySource, PrimeCatalog} from '../../../models';
-import styles from './ALMCategoryCard.module.css';
->>>>>>> develop
 
 const ALMCategoryCard = ({
   item,

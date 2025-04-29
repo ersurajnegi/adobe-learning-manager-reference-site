@@ -11,7 +11,7 @@ type RenderWidget = (col: Column, config: WidgetMap) => React.ReactNode;
 
 const CustomPageContext = React.createContext<CustomPageContextProps | undefined>(undefined);
 
-const CustomPageProvider: React.FC<{ value: CustomPageContextProps }> = ({ value, children }) => (
+const CustomPageProvider: React.FC<{ value: CustomPageContextProps; children: React.ReactNode }> = ({ value, children }) => (
   <CustomPageContext.Provider value={value}>{children}</CustomPageContext.Provider>
 );
 export const useCustomPageContextProvider = () => {

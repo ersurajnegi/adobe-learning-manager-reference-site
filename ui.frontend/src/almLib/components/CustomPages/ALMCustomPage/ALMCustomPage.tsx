@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Column, CustomPageConfig, PrimePage, Row, WidgetMap} from '../../../models';
 import ALMLayout from '../ALMLayout/ALMLayout';
 import {CustomPageProvider} from '../../../contextProviders/ALMCustomPageProvider';
-import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer';
+import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
 import {useDeviceTypeContext} from '../../../contextProviders/DeviceContextProvider';
 
 interface ALMCustomPageProps {

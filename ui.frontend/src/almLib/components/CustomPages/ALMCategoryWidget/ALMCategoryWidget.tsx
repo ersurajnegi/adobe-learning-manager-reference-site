@@ -15,6 +15,7 @@ const cardContainerId = "cb-cardHolder";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
+  disableLinks?: boolean;
 }> = ({ widget }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;

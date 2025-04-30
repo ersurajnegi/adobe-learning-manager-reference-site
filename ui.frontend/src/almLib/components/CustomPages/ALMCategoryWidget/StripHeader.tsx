@@ -62,7 +62,6 @@ const StripHeader: React.FC<StripHeaderProps> = ({
         <div className={styles.stripHeaderLeft}>
           <h2
             className={styles.stripContainerName}
-            role="heading"
             id={nameId}
             data-automationid={heading}
             title={heading}

@@ -42,7 +42,14 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, asset
         {title && <h1 className={styles.title}>{title}</h1>}
         {description && <p className={styles.description}>{description}</p>}
         {actionText && (
-          <a href={pageUrl} target="_blank" className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ""}`}>
+          <a 
+            href={pageUrl} 
+            target="_blank"
+            rel="noreferrer"
+            className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ""}`}
+            aria-disabled={disableLinks}
+            tabIndex={disableLinks ? -1 : 0}
+          >
             {actionText}
           </a>
         )}

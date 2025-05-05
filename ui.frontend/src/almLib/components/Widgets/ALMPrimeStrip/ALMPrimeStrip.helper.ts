@@ -45,6 +45,9 @@ export function showBookmark(widget: Widget): boolean {
 }
 
 export function showSkills(widget: Widget): boolean {
+  if (WidgetType.COURSES_AND_PATHS.includes(widget.widgetRef as any)!) {
+    return true;
+  }
   return [
     WidgetTypeNew.MYLEARNING,
     WidgetTypeNew.BOOKMARKS,

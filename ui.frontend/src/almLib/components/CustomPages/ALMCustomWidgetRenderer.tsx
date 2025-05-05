@@ -7,6 +7,7 @@ import { useCustomPageContextProvider } from "../../contextProviders/ALMCustomPa
 import { WidgetType } from "../../utils/widgets/common";
 import ALMHtmlWidget from "./ALMHtmlWidget/ALMHtmlWidget";
 import { ALMCategoryWidget } from "./ALMCategoryWidget";
+import ALMLearningObjectWidget from "./ALMLearningObjectWidget/ALMLearningObjectWidget";
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
@@ -20,6 +21,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
       [WidgetType.HTML_WIDGET]: ALMHtmlWidget,
       [WidgetType.CUSTOM_CONTENT_BOX]: ALMCustomContentBox,
       [WidgetType.CATEGORY]: ALMCategoryWidget,
+      [WidgetType.COURSES_AND_PATHS]: ALMLearningObjectWidget,
     };
   }, []);
 

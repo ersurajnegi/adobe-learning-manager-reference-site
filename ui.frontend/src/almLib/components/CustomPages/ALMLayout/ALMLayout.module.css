@@ -4,7 +4,7 @@
   margin: var(--prime-layout-gutter-space, 10px) auto;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  row-gap: calc(var(--prime-layout-gutter-space, 10px) * 2);
+  row-gap: calc(var(--prime-layout-gutter-space, 10px) * 4);
 }
 
 .almLayoutRow {

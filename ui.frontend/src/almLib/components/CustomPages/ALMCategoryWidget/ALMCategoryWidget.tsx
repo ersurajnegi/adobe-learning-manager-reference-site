@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { CARD_WIDTH, WidgetType } from "../../../utils/widgets/common";
+import { CARD_WIDTH, WidgetType, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
 import { CategorySource, CategoryWidgetAttributes, CustomWidget, PrimeAccount } from "../../../models";
 import { getALMConfig } from "../../../utils/global";
 import styles from "./ALMCategoryWidget.module.css";
@@ -16,6 +16,7 @@ const cardContainerId = "cb-cardHolder";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
+  disableLinks?: boolean;
 }> = ({ widget }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
@@ -135,16 +136,16 @@ const ALMCategoryWidget: React.FC<{
   };
 
   useEffect(() => {
-    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / 308) : 0;
-    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*308) / 288) : 0;
-    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : 0 });
+    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / CARD_WIDTH) : ZERO;
+    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING) : ZERO;
+    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
   }, [categoryWidgetWidth]);
 
 
   return (
     <section
-      role="region"
       aria-labelledby={nameId}
+      id={widget.id}
     >
       <StripHeader 
         heading={heading}

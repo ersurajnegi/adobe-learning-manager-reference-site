@@ -11,11 +11,13 @@
 .card {
   overflow: hidden;
   border-radius: 10px;
-  border: 1px solid var(--prime-color-neutral-3);
 }
 .centeredImage {
   display: block;
   margin: 0 auto;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
 }
 .header {
   height: 160px;
@@ -56,6 +58,15 @@
 .cardLink {
   text-decoration: none;
   color: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--prime-color-neutral-3);
+}
+.cardLink:hover,
+.cardLink:focus,
+.cardLink:focus-visible {
+  border: 1px solid var(--prime-color-link);
+  transition: border 0.3s ease;
+  outline-offset: inherit;
 }
 
 

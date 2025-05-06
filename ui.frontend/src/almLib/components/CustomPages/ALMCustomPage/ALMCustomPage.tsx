@@ -20,18 +20,22 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   const [layout, setLayout] = useState<Row[]>([]);
   useEffect(() => {
     setLayout(pageConfig.desktop || []);
-  },[isDesktop,pageConfig])
+  }, [isDesktop, pageConfig]);
   //Negi TODO: need to switch between layouts based on screen size
   const renderWidget = (column: Column, widgets: WidgetMap) => {
     return <ALMCustomWidgetRenderer column={column} widgets={widgets} />;
   };
 
-  if(layout.length === 0){
+  if (layout.length === 0) {
     return null;
   }
+
+  const pageId = `page-${pageConfig.pageId}`;
   return (
     <CustomPageProvider value={{pageConfig, renderWidget, disableLinks}}>
-      <ALMLayout layout={layout} />
+      <div id={pageId}>
+        <ALMLayout layout={layout} />
+      </div>
     </CustomPageProvider>
   );
 };

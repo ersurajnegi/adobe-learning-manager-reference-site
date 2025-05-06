@@ -26,6 +26,12 @@
   padding: 0;
 }
 
+.almLayoutColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--prime-layout-gutter-space, 10px);
+}
+
 .almLayoutColumn .almLayoutRow {
   gap: 0;
   max-width: 100%;

@@ -102,7 +102,6 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     maxStripCount: 5,
     skillName: '',
     firstFetchDone: false,
-    isPrimeLearningObjectList: false,
     callNumber: 0,
     containerHeight: '',
     itemsPerPage: 4,
@@ -123,7 +122,6 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     firstFetchDone,
     items,
     callNumber,
-    isPrimeLearningObjectList,
   } = state;
 
   const incrementCallNumber = 1;
@@ -238,7 +236,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       return;
     }
     let widgetInfo = widget.attributes as CoursesAndPathWidgetAttributes;
-    if (widgetInfo.loIds && widgetInfo.loIds.length < optionNumberLimit * callNumber) {
+    if (widgetInfo.loIds?.length && widgetInfo.loIds.length < optionNumberLimit * callNumber) {
       return;
     }
 
@@ -360,7 +358,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: 'POST',
         });
-        const list = updateLOBookmark([...items], loId, true, isPrimeLearningObjectList);
+        const list = updateLOBookmark([...items], loId, true, true);
 
         setState(prevState => {
           return {...prevState, items: list};
@@ -379,7 +377,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
           method: 'DELETE',
         });
-        const list = updateLOBookmark([...items], loId, false, isPrimeLearningObjectList);
+        const list = updateLOBookmark([...items], loId, false, true);
 
         setState(prevState => {
           return {...prevState, items: list};
@@ -433,18 +431,8 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       const response = await getTraining(loId);
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
-        const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);
-        if (isPrimeLearningObjectList) {
+        const index = getItemIndexFromList(list, loId, true);
           (list[index] as PrimeLearningObject) = response!;
-        } else {
-          //if it a recommnedations object then update the relationship for LO enrollment
-          const training = (list[index] as PrimeRecommendation).learningObject;
-          JsonApiRelationshipUpdate(
-            new JsonApiDataRef('learningObject', training.id),
-            new JsonApiDataRef('learningObjectInstanceEnrollment', response?.enrollment?.id!),
-            'enrollment'
-          );
-        }
         return {
           ...prevState,
           items: list,

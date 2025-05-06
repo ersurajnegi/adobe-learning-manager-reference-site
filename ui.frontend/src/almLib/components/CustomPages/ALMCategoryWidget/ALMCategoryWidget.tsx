@@ -169,7 +169,6 @@ const ALMCategoryWidget: React.FC<{
         {rowTemplate(items)}
         {/* {fetchingData && getLoadingCards()} */}
       </div>
-      Hello World
     </section>
   );
 };

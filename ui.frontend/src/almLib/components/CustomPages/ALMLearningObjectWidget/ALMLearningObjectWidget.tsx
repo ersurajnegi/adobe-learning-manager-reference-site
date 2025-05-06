@@ -51,7 +51,8 @@ const cardContainerId = "cb-cardHolder";
 
 const ALMLearningObjectWidget: React.FC<{
   widget: any;
-}> = ({ widget }) => {
+  disableLinks?: boolean;
+}> = ({ widget, disableLinks = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
 
@@ -256,17 +257,17 @@ const ALMLearningObjectWidget: React.FC<{
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
         account={account}
         user={user}
-        handleAddBookmark={handleAddBookmark}
-        handleRemoveBookmark={handleRemoveBookmark}
-        removeItemFromList={removeItemFromList}
-        handleBlockLORecommendation={handleBlockLORecommendation}
-        handleUnblockLORecommendation={handleUnblockLORecommendation}
-        handleLoEnrollment={handleLoEnrollment}
-        updateLearningObject={updateLearningObject}
-        handleLoNameClick={handleLoNameClick}
-        handleActionClick={handleActionClick}
-        handlePlayerLaunch={launchPlayerHandler}
-        handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        handleAddBookmark={disableLinks ? (() => {}) : handleAddBookmark}
+        handleRemoveBookmark={disableLinks ? (() => {}) : handleRemoveBookmark}
+        removeItemFromList={disableLinks ? (() => {}) : removeItemFromList}
+        handleBlockLORecommendation={disableLinks ? (() => {}) : handleBlockLORecommendation}
+        handleUnblockLORecommendation={disableLinks ? (() => {}) : handleUnblockLORecommendation}
+        handleLoEnrollment={disableLinks ? (() => {}) : handleLoEnrollment}
+        updateLearningObject={disableLinks ? (() => {}) : updateLearningObject}
+        handleLoNameClick={disableLinks ? (() => {}) : handleLoNameClick}
+        handleActionClick={disableLinks ? (() => {}) : handleActionClick}
+        handlePlayerLaunch={disableLinks ? (() => {}) : launchPlayerHandler}
+        handleL1FeedbackLaunch={disableLinks ? (() => {}) : handleL1FeedbackLaunch}
       ></PrimeTrainingCardV2>
     );
   };

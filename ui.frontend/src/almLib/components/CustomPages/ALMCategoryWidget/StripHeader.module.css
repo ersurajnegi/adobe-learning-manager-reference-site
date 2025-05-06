@@ -24,6 +24,11 @@ governing permissions and limitations under the License.
   line-height: 130%;
   color: var(--prime-color-body);
   margin-bottom: 20px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
 }
 
 .stripHeader h2 {
@@ -35,13 +40,12 @@ governing permissions and limitations under the License.
   line-height: 28.6px;
   text-align: left;
   color: var(--prime-color-body);
-  margin-bottom: 8px;
 }
 
 .stripHeaderLeft,
 .stripHeaderRight {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .stripHeaderLeft {
@@ -93,4 +97,11 @@ governing permissions and limitations under the License.
   flex-direction: row;
   justify-content: space-between;
   width: 100%;
+  margin-bottom: 16px;
+}
+
+.stripHeaderNavIcons {
+  display: flex;
+  flex-direction: row;
+  margin-top: 10px;
 }

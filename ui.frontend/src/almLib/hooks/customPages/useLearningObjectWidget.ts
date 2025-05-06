@@ -12,75 +12,70 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import {useCallback, useState} from 'react';
+import { useCallback, useState } from "react";
 
-import {JsonApiDataRef, Widget, WidgetType} from '../../utils/widgets/common';
+import { Widget, WidgetType } from "../../utils/widgets/common";
 import {
-  CategorySource,
-  CategoryWidgetAttributes,
   CoursesAndPathWidgetAttributes,
   JsonApiResponse,
   PrimeAccount,
   PrimeLearningObject,
   PrimeRecommendation,
-  PrimeRecommendations,
-  WidgetLayoutAttributes,
-} from '../../models';
-import {GetTrimmedValues} from '../../utils/widgets/utils';
-import {JsonApiParse, JsonApiRelationshipUpdate} from '../../utils/jsonAPIAdapter';
+} from "../../models";
+import { GetTrimmedValues } from "../../utils/widgets/utils";
+import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 
-import {getALMAccount, getALMConfig} from '../../utils/global';
-import {IRestAdapterAjaxOptions, QueryParams, RestAdapter} from '../../utils/restAdapter';
-import {CPENEW} from '../../utils/constants';
-import {enrollTraining, getTraining} from '../../utils/lo-utils';
-import {GetTranslation} from '../../utils/translationService';
+import { getALMConfig } from "../../utils/global";
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { enrollTraining, getTraining } from "../../utils/lo-utils";
+import { GetTranslation } from "../../utils/translationService";
 import {
   getItemIndexFromList,
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
   updateLOBookmark,
-} from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+} from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }
 function setCatalogParams(widget: any, params: any) {
   const catalogIds = widget.attributes!.catalogIds;
-  const sortToUse = widget.attributes?.sort || 'name';
+  const sortToUse = widget.attributes?.sort || "name";
   const skillName = widget.attributes?.skillName;
   const tagName = widget.attributes?.tagName;
   const loTypes = widget.attributes?.loTypes;
   const sortPartition = widget.attributes?.preferredSortPartitionOrder;
-  const learnerState = widget.attributes?.learnerState || ['enrolled', 'started', 'notenrolled'];
+  const learnerState = widget.attributes?.learnerState || ["enrolled", "started", "notenrolled"];
 
   if (catalogIds) {
-    params['filter.catalogIds'] = Array.isArray(catalogIds)
+    params["filter.catalogIds"] = Array.isArray(catalogIds)
       ? catalogIds.toString()
       : GetTrimmedValues(catalogIds);
   }
   if (skillName) {
-    params['filter.skillName'] = Array.isArray(skillName)
+    params["filter.skillName"] = Array.isArray(skillName)
       ? skillName.toString()
       : GetTrimmedValues(skillName);
   }
   if (tagName) {
-    params['filter.tagName'] = Array.isArray(tagName)
+    params["filter.tagName"] = Array.isArray(tagName)
       ? tagName.toString()
       : GetTrimmedValues(tagName);
   }
   if (loTypes) {
-    params['filter.loTypes'] = Array.isArray(loTypes)
+    params["filter.loTypes"] = Array.isArray(loTypes)
       ? loTypes.toString()
       : GetTrimmedValues(loTypes);
   }
-  if (sortToUse == 'progress' && sortPartition) {
-    params['preferredSortPartitionOrder'] = Array.isArray(sortPartition)
+  if (sortToUse == "progress" && sortPartition) {
+    params["preferredSortPartitionOrder"] = Array.isArray(sortPartition)
       ? sortPartition.toString()
       : GetTrimmedValues(sortPartition);
   } else {
-    params['sort'] = sortToUse;
+    params["sort"] = sortToUse;
   }
-  params['filter.learnerState'] = Array.isArray(learnerState)
+  params["filter.learnerState"] = Array.isArray(learnerState)
     ? learnerState.toString()
     : GetTrimmedValues(learnerState);
 }
@@ -100,13 +95,13 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     fetchingData: false,
     items: [] as PrimeLearningObject[] | PrimeRecommendation[],
     maxStripCount: 5,
-    skillName: '',
+    skillName: "",
     firstFetchDone: false,
     callNumber: 0,
-    containerHeight: '',
+    containerHeight: "",
     itemsPerPage: 4,
     enableArrows: true,
-    searchString: '',
+    searchString: "",
     hideList: false,
   });
   const {
@@ -128,24 +123,24 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
   const optionNumberLimit = 10;
 
   const updateState = (newState: Partial<typeof state>) => {
-    setState(prevState => ({...prevState, ...newState}));
+    setState(prevState => ({ ...prevState, ...newState }));
   };
 
   const fetchProducts = async (productId: string) => {
     try {
       let params: QueryParams = {};
-      params['ids'] = `recommendationProduct:${productId}`;
+      params["ids"] = `recommendationProduct:${productId}`;
       // params["filter.showAllRecommendationCriteria"]=false;
       const productsResponse = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/recommendationProducts`,
         params,
-        headers: {'content-type': 'application/vnd.api+json'},
+        headers: { "content-type": "application/vnd.api+json" },
       });
 
       const parsedResponse = JsonApiParse(productsResponse);
       return parsedResponse.recommendationProductList || [];
     } catch (error) {
-      console.error('Error fetching products:', error);
+      console.error("Error fetching products:", error);
       return [];
     }
   };
@@ -153,18 +148,18 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
   const fetchRoles = async (rolesId: string) => {
     try {
       let params: QueryParams = {};
-      params['ids'] = `recommendationRole:${rolesId}`;
+      params["ids"] = `recommendationRole:${rolesId}`;
       // params["filter.showAllRecommendationCriteria"]=false;
       const rolesResponse = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/recommendationRoles`,
         params,
-        headers: {'content-type': 'application/vnd.api+json'},
+        headers: { "content-type": "application/vnd.api+json" },
       });
 
       const parsedResponse = JsonApiParse(rolesResponse);
       return parsedResponse.recommendationRoleList || [];
     } catch (error) {
-      console.error('Error fetching roles:', error);
+      console.error("Error fetching roles:", error);
       return [];
     }
   };
@@ -173,52 +168,53 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     let params: QueryParams = {};
     let body: QueryParams = {};
 
-    let endpoint = '/recommendations';
+    let endpoint = "/recommendations";
     let maxItemToFetch = undefined;
     let pageLimit = 10;
-    let method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
+    let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
     // Category widget specific logic
     let widgetInfo = widget.attributes as CoursesAndPathWidgetAttributes;
     if (widgetInfo?.loIds && widgetInfo.loIds.length > 0) {
       let loIds = widgetInfo?.loIds as string[];
-      const paginatedLoIds = loIds.slice(pageLimit*callNumber, pageLimit*callNumber + pageLimit);
-      body['ids'] = paginatedLoIds;
+      const paginatedLoIds = loIds.slice(
+        pageLimit * callNumber,
+        pageLimit * callNumber + pageLimit
+      );
+      body["ids"] = paginatedLoIds;
     }
 
     if (widget.widgetRef === WidgetType.COURSES_AND_PATHS) {
-      endpoint = '/learningObjects/query';
+      endpoint = "/learningObjects/query";
       maxItemToFetch = undefined;
       params = {};
       const source = widget.attributes?.source;
-      if (source === 'PRODUCTS') {
-        const product = await fetchProducts(widget.attributes?.sourceId);
-        body['filter.recommendationProducts'] = product.map((product: any) => {
-          return {
-            name: product.name,
+      if (source === "PRODUCTS") {
+        body["filter.recommendationProducts"] = [
+          {
+            name: widget.attributes?.sourceDetails?.name,
             levels: [],
-          };
-        });
-      }
-      if (source === 'ROLES') {
-        const role = await fetchRoles(widget.attributes?.sourceId);
-        body['filter.recommendationRoles'] = role.map((role: any) => {
-          return {
-            name: role.name,
+          },
+        ];
+      } else if (source === "ROLES") {
+        body["filter.recommendationRoles"] = [
+          {
+            name: widget.attributes?.sourceDetails?.name,
             levels: [],
-          };
-        });
-      }
-      if (source === 'CATALOGS') {
-        const catalogIds = widget.attributes?.sourceId as string[];
-        body['filter.catalogIds'] = [catalogIds];
+          },
+        ];
+      } else if (source === "CATALOGS") {
+        const catalogIds = widget.attributes?.sourceDetails?.id as string[];
+        body["filter.catalogIds"] = [catalogIds];
       }
 
-      body['filter.loTypes'] = ['course', 'learningProgram', 'certification', 'jobAid'];
-      body['filter.ignoreEnhancedLP'] = false;
-      params['sort'] = '-recommendationScore';
-      params['enforcedFields[learningObject]'] = 'products,roles,extensionOverrides,effectivenessData',
-      params["include"] = 'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill'
-      method = 'POST';
+      body["filter.loTypes"] = ["course", "learningProgram", "certification", "jobAid"];
+      body["filter.ignoreEnhancedLP"] = false;
+      params["sort"] = "-recommendationScore";
+      (params["enforcedFields[learningObject]"] =
+        "products,roles,extensionOverrides,effectivenessData"),
+        (params["include"] =
+          "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill");
+      method = "POST";
     }
 
     return {
@@ -231,7 +227,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     };
   };
 
-  const fetchMore = async (query: string = '') => {
+  const fetchMore = async (query: string = "") => {
     if (!hasMoreResults() || fetchingData) {
       return;
     }
@@ -241,23 +237,23 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     }
 
     let apiOptions = await getApiOptions(query, widget);
-    let tempOptions = {...options, ...apiOptions};
+    let tempOptions = { ...options, ...apiOptions };
 
     if (currentCursor) {
-      tempOptions.params['page[cursor]'] = currentCursor;
+      tempOptions.params["page[cursor]"] = currentCursor;
     } else if (currentOffset) {
-      tempOptions.params['page[offset]'] = currentOffset;
+      tempOptions.params["page[offset]"] = currentOffset;
     }
 
-    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
-    setState(prevState => ({...prevState, fetchingData: true}));
+    tempOptions.params["page[limit]"] = tempOptions.pageLimit;
+    setState(prevState => ({ ...prevState, fetchingData: true }));
 
     let runningPromise;
-    setState(prevState => ({...prevState, fetchingData: true}));
-    if (tempOptions.method == 'POST') {
+    setState(prevState => ({ ...prevState, fetchingData: true }));
+    if (tempOptions.method == "POST") {
       runningPromise = RestAdapter.ajax({
         ...tempOptions,
-        headers: {'content-type': 'application/vnd.api+json'},
+        headers: { "content-type": "application/vnd.api+json" },
       });
     } else {
       runningPromise = RestAdapter.get(tempOptions);
@@ -268,9 +264,9 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
         parseResponse(response, tempOptions);
       })
       .catch(reason => {
-        console.log('Result fetching failed', reason);
-        setState(prevState => ({...prevState, callFailed: true}));
-        const dummyResponse = {data: []};
+        console.log("Result fetching failed", reason);
+        setState(prevState => ({ ...prevState, callFailed: true }));
+        const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions);
       });
   };
@@ -314,13 +310,13 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       const url = new URL(nextLink);
 
       if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
+        tempCursorBased = url.searchParams.get("page[cursor]") ? true : false;
       }
 
       if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get('page[cursor]');
+        tempCurrentCursor = url.searchParams.get("page[cursor]");
       } else {
-        tempCurrentOffset = url.searchParams.get('page[offset]')!;
+        tempCurrentOffset = url.searchParams.get("page[offset]")!;
       }
     }
 
@@ -335,7 +331,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
     setState(prevState => ({
       ...prevState,
       fetchingData: false,
-      options: {...options},
+      options: { ...options },
       totalFetched: tempTotalFetched,
       fetchedAll: tempFetchedAll,
       currentCursor: tempCurrentCursor,
@@ -356,12 +352,12 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       try {
         await RestAdapter.post({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: 'POST',
+          method: "POST",
         });
         const list = updateLOBookmark([...items], loId, true, true);
 
         setState(prevState => {
-          return {...prevState, items: list};
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
@@ -375,12 +371,12 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       try {
         await RestAdapter.delete({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: 'DELETE',
+          method: "DELETE",
         });
         const list = updateLOBookmark([...items], loId, false, true);
 
         setState(prevState => {
-          return {...prevState, items: list};
+          return { ...prevState, items: list };
         });
       } catch {
         throw new Error();
@@ -407,7 +403,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
         url: `${
           getALMConfig().primeApiURL
         }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: 'POST',
+        method: "POST",
       });
     } catch {
       throw new Error();
@@ -419,7 +415,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
         url: `${
           getALMConfig().primeApiURL
         }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: 'DELETE',
+        method: "DELETE",
       });
     } catch {
       throw new Error();
@@ -432,7 +428,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
         const index = getItemIndexFromList(list, loId, true);
-          (list[index] as PrimeLearningObject) = response!;
+        (list[index] as PrimeLearningObject) = response!;
         return {
           ...prevState,
           items: list,
@@ -450,7 +446,7 @@ export const useLearningObjectWidget = (widget: Widget, account: PrimeAccount) =
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(GetTranslation('alm.enrollment.error'));
+        throw new Error(GetTranslation("alm.enrollment.error"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

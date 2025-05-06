@@ -470,7 +470,11 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       downloadProgressValue = 100;
     }
     return (
-      <button onClick={() => downloadHandler(downloadCompleted)} disabled={isButtonDisabled}>
+      <button
+        onClick={() => downloadHandler(downloadCompleted)}
+        disabled={isButtonDisabled}
+        className={styles.shareButton}
+      >
         <span className={styles.xshareIcon}>Download Training</span>
       </button>
     );

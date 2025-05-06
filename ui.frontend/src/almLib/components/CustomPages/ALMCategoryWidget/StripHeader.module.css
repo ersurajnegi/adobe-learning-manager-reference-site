@@ -23,7 +23,6 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-400);
   line-height: 130%;
   color: var(--prime-color-body);
-  margin-bottom: 20px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -55,10 +54,6 @@ governing permissions and limitations under the License.
 .stripHeaderLeft .stripheaderLinks {
   position: relative;
   bottom: 3px;
-}
-
-.stripHeaderRight {
-  display: block;
 }
 
 .stripContainerName {
@@ -101,7 +96,6 @@ governing permissions and limitations under the License.
 }
 
 .stripHeaderNavIcons {
-  display: flex;
-  flex-direction: row;
-  margin-top: 10px;
+  display: block;
+  margin-top: auto;
 }

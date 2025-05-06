@@ -1,102 +1,60 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useCallback, useEffect, useState } from "react";
-import { CARD_WIDTH, PrimeEvent, WidgetTypeNew } from "../../../utils/widgets/common";
-import { getHeading } from "../../../utils/widgets/utils";
+import {useCallback, useEffect} from 'react';
+import {CARD_WIDTH} from '../../../utils/widgets/common';
 
-import { CategoryWidgetAttributes, PrimeAccount, PrimeLearningObject } from "../../../models";
-import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
-import { getWidgetConfig } from "../../../utils/global";
-import styles from "./ALMLearningObjectWidget.module.css";
-import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
+import {PrimeAccount, PrimeLearningObject} from '../../../models';
+import styles from './ALMLearningObjectWidget.module.css';
+import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   isAnnouncementRecoUGWLinkEnable,
   showAuthorInfo,
   showBookmark,
-  showDontRecommend,
   showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
   showRating,
   showRecommendedReason,
   showSkills,
-} from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
-import { JOBAID } from "../../../utils/constants";
+} from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import {JOBAID} from '../../../utils/constants';
 import {
   handleLinkCLick,
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
-} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { PrimeFeedbackWrapper } from "../../ALMFeedback";
-import { useFeedback } from "../../../hooks/feedback";
-import { useLearningObjectWidget } from "../../../hooks/customPages/useLearningObjectWidget";
-import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
-import StripHeader from "../ALMCategoryWidget/StripHeader";
-import { GetTranslation } from "../../../utils/translationService";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import {PrimeFeedbackWrapper} from '../../ALMFeedback';
+import {useFeedback} from '../../../hooks/feedback';
+import {useLearningObjectWidget} from '../../../hooks/customPages/useLearningObjectWidget';
+import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
+import StripHeader from '../ALMCategoryWidget/StripHeader';
+import {GetTranslation} from '../../../utils/translationService';
+import {useUserContext} from '../../../contextProviders/userContextProvider';
 
-export const EXTRA_PADDING = 36;
-const ROLL_SCROLL_TIME = 1000;
-
-export interface IPrimeStripElementMeta {
-  numRows?: number;
-  itemsPerRow: number;
-  heightPerRow: number;
-}
-
-const nameId = "cb-name";
-const leftArrowId = "cb-leftNav";
-const rightArrowId = "cb-rightNav";
-const cardContainerId = "cb-cardHolder";
+const nameId = 'cb-name';
+const cardContainerId = 'cb-cardHolder';
 
 const ALMLearningObjectWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({ widget, disableLinks = false }) => {
-  const { user } = useUserContext() || {};
+}> = ({widget, disableLinks = false}) => {
+  const {user} = useUserContext() || {};
   const account = user.account as PrimeAccount;
 
   const {
-    fetchedAll,
     fetchingData,
     items,
-    maxStripCount,
-    skillName,
     fetchMore,
-    firstFetchDone,
     containerHeight,
     itemsPerPage,
     searchString,
-    hideList,
     addBookmarkHandler,
     removeBookmarkHandler,
-    removeItemFromList,
-    blockLORecommendationHandler,
-    unblockLORecommendationHandler,
     enrollmentHandler,
     updateLearningObject,
     updateState,
   } = useLearningObjectWidget(widget, account);
-  const [state, setState] = useState({
-    numRows: 1,
-    enableArrows: true,
-    cardContainerWidth: "",
-    firstVisibleItemPosition: 0,
-    loadingItemsNeeded: 0, //at max = itemsPerPage
-    noResultsItemsNeeded: getWidgetConfig()?.isMobile ? 2 : 5,
-    isSmoothScrolling: false,
-    maxScrollWidthAvailable: Number.POSITIVE_INFINITY, //caching this instead of querying dom
-    disableRightNavIcon: false,
-    disableLeftNavIcon: false,
-  });
-  const {
-    numRows,
-    enableArrows,
-    cardContainerWidth,
-    firstVisibleItemPosition,
-    disableRightNavIcon,
-    disableLeftNavIcon,
-  } = state;
+
   const {
     feedbackTrainingId,
     trainingInstanceId,
@@ -113,7 +71,7 @@ const ALMLearningObjectWidget: React.FC<{
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
 
-  const { rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled } =
+  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled} =
     useStripScroll({
       itemsPerPage,
       cardWidth,
@@ -126,67 +84,6 @@ const ALMLearningObjectWidget: React.FC<{
   useEffect(() => {
     fetchMore();
   }, []);
-  useEffect(() => {
-    const { attributes, type, layoutAttributes } = widget;
-    const numberOfCardsLoaded = items.length || 0;
-    attributes!.numberOfCardsLoaded = numberOfCardsLoaded;
-    const canHideList = [
-      WidgetTypeNew.ADMIN_RECO,
-      WidgetTypeNew.RECOMMENDATIONS_STRIP,
-      WidgetTypeNew.BOOKMARKS,
-      WidgetTypeNew.AOI_RECO,
-      WidgetTypeNew.CATALOG_BROWSER,
-      WidgetTypeNew.CATALOG,
-    ].includes(type as WidgetTypeNew);
-
-    if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {
-      setState(prevState => ({ ...prevState, hideList: true }));
-      attributes!.isStripHidden = true;
-    }
-
-    if (
-      fetchedAll &&
-      type === WidgetTypeNew.MYLEARNING &&
-      layoutAttributes?.cardsToShow! >= numberOfCardsLoaded &&
-      layoutAttributes?.isFullRow === false
-    ) {
-      widget.layoutAttributes!.overrideCardsToShow = true;
-      PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, false);
-    }
-  }, [firstFetchDone, items.length, fetchedAll]);
-
-  useEffect(() => {
-    if (!account) {
-      return;
-    }
-    let stripMetaInfo: any;
-    if (!heading || skillName) {
-      stripMetaInfo = getHeading(widget, account, searchString, {
-        skillName: skillName,
-      });
-      if (stripMetaInfo && widget.attributes!.disableLinks) {
-        stripMetaInfo.link = undefined;
-        stripMetaInfo.seeAllLink = undefined;
-      }
-    }
-  }, [widget, skillName, account]);
-
-  const fetchIfNeeded = useCallback(
-    (firstVisibleItemPosition: number) => {
-      if (
-        !fetchingData &&
-        items.length &&
-        items.length - firstVisibleItemPosition < itemsPerPage * 2
-      ) {
-        fetchMore();
-      }
-    },
-    [itemsPerPage, items.length, fetchingData]
-  );
-
-  useEffect(() => {
-    fetchIfNeeded(firstVisibleItemPosition);
-  }, [items.length, firstVisibleItemPosition]);
 
   const handleAddBookmark = async (loId: string) => {
     return addBookmarkHandler && (await addBookmarkHandler(loId));
@@ -195,12 +92,6 @@ const ALMLearningObjectWidget: React.FC<{
     return removeBookmarkHandler && (await removeBookmarkHandler(loId));
   };
 
-  const handleBlockLORecommendation = async (loId: string) => {
-    return blockLORecommendationHandler && (await blockLORecommendationHandler(loId));
-  };
-  const handleUnblockLORecommendation = async (loId: string) => {
-    return unblockLORecommendationHandler && (await unblockLORecommendationHandler(loId));
-  };
   const handleLoEnrollment = async (loId: string, loInstanceId: string) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
@@ -237,9 +128,6 @@ const ALMLearningObjectWidget: React.FC<{
   }, []);
 
   const getItemTemplate = (item: any, index: number) => {
-    const attributes = widget.attributes as CategoryWidgetAttributes;
-    const hideImage = !attributes?.showImage;
-    const hideDescription = !attributes?.showDescription;
     return (
       <PrimeTrainingCardV2
         widget={widget}
@@ -256,18 +144,15 @@ const ALMLearningObjectWidget: React.FC<{
         showPrice={canShowPrice(item, account)}
         enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
         account={account}
-        user={user}
-        handleAddBookmark={disableLinks ? (() => {}) : handleAddBookmark}
-        handleRemoveBookmark={disableLinks ? (() => {}) : handleRemoveBookmark}
-        removeItemFromList={disableLinks ? (() => {}) : removeItemFromList}
-        handleBlockLORecommendation={disableLinks ? (() => {}) : handleBlockLORecommendation}
-        handleUnblockLORecommendation={disableLinks ? (() => {}) : handleUnblockLORecommendation}
-        handleLoEnrollment={disableLinks ? (() => {}) : handleLoEnrollment}
-        updateLearningObject={disableLinks ? (() => {}) : updateLearningObject}
-        handleLoNameClick={disableLinks ? (() => {}) : handleLoNameClick}
-        handleActionClick={disableLinks ? (() => {}) : handleActionClick}
-        handlePlayerLaunch={disableLinks ? (() => {}) : launchPlayerHandler}
-        handleL1FeedbackLaunch={disableLinks ? (() => {}) : handleL1FeedbackLaunch}
+        user={user}         
+        handleAddBookmark={handleAddBookmark}
+        handleRemoveBookmark={handleRemoveBookmark}
+        handleLoEnrollment={handleLoEnrollment}
+        updateLearningObject={updateLearningObject}
+        handleLoNameClick={handleLoNameClick}
+        handleActionClick={handleActionClick}
+        handlePlayerLaunch={launchPlayerHandler}
+        handleL1FeedbackLaunch={handleL1FeedbackLaunch}
       ></PrimeTrainingCardV2>
     );
   };
@@ -277,7 +162,7 @@ const ALMLearningObjectWidget: React.FC<{
     const cardWithoutGap = categoryWidgetWidth
       ? Math.floor((categoryWidgetWidth - noCardsWithGap * 308) / 288)
       : 0;
-    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
+    updateState({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
   }, [categoryWidgetWidth]);
 
   return (

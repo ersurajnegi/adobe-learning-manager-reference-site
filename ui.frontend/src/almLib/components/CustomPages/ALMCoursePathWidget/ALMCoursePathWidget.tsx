@@ -2,7 +2,7 @@
 import {useCallback, useEffect} from 'react';
 import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
 import {PrimeAccount, PrimeLearningObject} from '../../../models';
-import styles from './ALMLearningObjectWidget.module.css';
+import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   showAuthorInfo,
@@ -22,13 +22,13 @@ import {
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import {PrimeFeedbackWrapper} from '../../ALMFeedback';
 import {useFeedback} from '../../../hooks/feedback';
-import {useLearningObjectWidget} from '../../../hooks/customPages/useLearningObjectWidget';
+import {useCoursePathWidget} from '../../../hooks/customPages/useALMCoursePathWidget';
 import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
 import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
 
-const ALMLearningObjectWidget: React.FC<{
+const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
 }> = ({widget, disableLinks = false}) => {
@@ -44,7 +44,7 @@ const ALMLearningObjectWidget: React.FC<{
     removeBookmarkHandler,
     enrollmentHandler,
     updateLearningObject,
-  } = useLearningObjectWidget(widget);
+  } = useCoursePathWidget(widget);
 
   const {
     feedbackTrainingId,
@@ -191,4 +191,4 @@ const ALMLearningObjectWidget: React.FC<{
   );
 };
 
-export default ALMLearningObjectWidget;
+export default ALMCoursePathWidget;

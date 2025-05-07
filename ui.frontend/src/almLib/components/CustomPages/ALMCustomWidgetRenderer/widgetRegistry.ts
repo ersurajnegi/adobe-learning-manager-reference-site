@@ -4,6 +4,7 @@ import { WidgetType } from "../../../utils/widgets/common";
 import { ALMCustomContentBox } from "../../Widgets/ALMCustomContentBox";
 import { ALMCategoryWidget } from "../ALMCategoryWidget";
 import ALMHtmlWidget from "../ALMHtmlWidget/ALMHtmlWidget";
+import ALMLearningObjectWidget from "../ALMLearningObjectWidget/ALMLearningObjectWidget";
 
 /**
  * Props interface for widget components
@@ -69,5 +70,5 @@ const widgetRegistry = WidgetRegistryImpl.getInstance();
 widgetRegistry.registerWidget(WidgetType.HTML_WIDGET, ALMHtmlWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.CUSTOM_CONTENT_BOX, ALMCustomContentBox as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.CATEGORY, ALMCategoryWidget as WidgetComponentType);
-
+widgetRegistry.registerWidget(WidgetType.COURSES_AND_PATHS, ALMLearningObjectWidget as WidgetComponentType);
 export { widgetRegistry }; 

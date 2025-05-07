@@ -1,7 +1,6 @@
 import { useCallback, useEffect } from "react";
-import { CARD_WIDTH, WidgetType, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
-import { CategorySource, CategoryWidgetAttributes, CustomWidget, PrimeAccount } from "../../../models";
-import { getALMConfig } from "../../../utils/global";
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
+import { CategorySource, CategoryWidgetAttributes, CustomWidget } from "../../../models";
 import styles from "./ALMCategoryWidget.module.css";
 import { GetTranslation } from "../../../utils/translationService";
 import { useUserContext } from "../../../contextProviders/userContextProvider";
@@ -17,22 +16,17 @@ const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
 }> = ({ widget, disableLinks }) => {
-  const { user } = useUserContext() || {};
-  const account = user.account as PrimeAccount;
   
   const {
     fetchingData,
     items,
     fetchMore,
     firstFetchDone,
-    containerHeight,
-    itemsPerPage,
     searchString,
-    hideList,
     updateState,
-  } = useALMCategoryWidget(widget as any, account);
+  } = useALMCategoryWidget(widget as any);
 
-  const cardWidth = CARD_WIDTH;
+
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   
@@ -42,9 +36,9 @@ const ALMCategoryWidget: React.FC<{
     rollAPage,
     isLeftNavIconDisabled,
     isRightNavIconDisabled,
+    updateItemsPerPage,
   } = useStripScroll({
-    itemsPerPage,
-    cardWidth,
+    cardWidth: CARD_WIDTH,
     items,
     fetchingData,
     fetchMore,
@@ -136,7 +130,7 @@ const ALMCategoryWidget: React.FC<{
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / CARD_WIDTH) : ZERO;
     const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING) : ZERO;
-    updateState({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
+    updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
   }, [categoryWidgetWidth]);
 
   return (
@@ -159,9 +153,6 @@ const ALMCategoryWidget: React.FC<{
         tabIndex={-1}
         ref={rollContainer}
         onScroll={onScroll}
-        style={{
-          height: containerHeight,
-        }}
       >
         {rowTemplate(items)}
         {/* {fetchingData && getLoadingCards()} */}

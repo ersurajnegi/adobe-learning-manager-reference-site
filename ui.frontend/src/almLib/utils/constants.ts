@@ -251,6 +251,8 @@ export const FILTER = {
   LO_FORMAT: "loFormat",
   DURATION: "duration",
   LEARNER_STATE: "learnerState",
+  EFFECTIVENESS_DATA: "effectivenessData",
+  EXTENSION_OVERRIDES: "extensionOverrides",
 };
 
 export const PRODUCT = "product";
@@ -340,3 +342,9 @@ export const BREAKPOINTS = {
 export const JOB_AID_ID = "jobAidId";
 export const SEPARATOR = ", ";
 export const UNKNOWN = "Unknown";
+
+export const WIDGET_SOURCE = {
+  CATALOG_SOURCE: "CATALOGS",
+  PRODUCT_SOURCE: "PRODUCTS",
+  ROLE_SOURCE: "ROLES",
+};

@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
 interface UseStripScrollProps {
-  itemsPerPage: number;
   cardWidth: number;
   items: any[];
   fetchingData: boolean;
@@ -10,7 +9,6 @@ interface UseStripScrollProps {
 }
 
 export const useStripScroll = ({
-  itemsPerPage,
   cardWidth,
   items,
   fetchingData,
@@ -23,9 +21,14 @@ export const useStripScroll = ({
     firstVisibleItemPosition: 0,
     disableRightNavIcon: false,
     disableLeftNavIcon: false,
+    itemsPerPage: 4,
   });
 
-  const { firstVisibleItemPosition, disableRightNavIcon, disableLeftNavIcon } = state;
+  const { firstVisibleItemPosition, disableRightNavIcon, disableLeftNavIcon, itemsPerPage } = state;
+
+  const updateItemsPerPage = (newState: Partial<typeof state>) => {
+    setState(prevState => ({ ...prevState, ...newState }));
+  };
 
   const fetchIfNeeded = useCallback(
     (firstVisibleItemPosition: number) => {
@@ -171,5 +174,7 @@ export const useStripScroll = ({
     rollAPage,
     isLeftNavIconDisabled,
     isRightNavIconDisabled,
+    itemsPerPage,
+    updateItemsPerPage,
   };
 }; 

@@ -27,7 +27,7 @@ const StripHeader: React.FC<StripHeaderProps> = ({
 }) => {
   const getNavIcons = () => {
     return (
-      <div>
+      <div className={styles.stripHeaderNavIcons}>
         <button
           id={leftArrowId}
           data-automationid={leftArrowId}

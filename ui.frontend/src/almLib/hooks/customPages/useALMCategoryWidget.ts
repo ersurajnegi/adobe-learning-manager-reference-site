@@ -1,14 +1,13 @@
-import { useCallback, useState } from "react";
-import { CategorySource, CategoryWidgetAttributes, PrimeAccount, PrimeRecommendation } from "../../models";
-import { Widget, WidgetType } from "../../utils/widgets/common";
-import { GetTrimmedValues } from "../../utils/widgets/utils";
+import { useState } from "react";
+import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from "../../models";
+import { Widget } from "../../utils/widgets/common";
 import { JsonApiParse } from "../../utils/jsonAPIAdapter";
 import { getALMConfig } from "../../utils/global";
 import { GET_REQUEST } from "../../utils/constants";
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
 import { getMaxItemsToFetchForWidget, getPageLimitForWidget } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
 
-export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
+export const useALMCategoryWidget = (widget: Widget) => {
   
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
@@ -25,7 +24,6 @@ export const useALMCategoryWidget = (widget: Widget, account: PrimeAccount) => {
     firstFetchDone: false,
     numberOfResults: 0,
     callNumber: 0,
-    containerHeight: "",
     itemsPerPage: 4,
     enableArrows: true,
     searchString: "",

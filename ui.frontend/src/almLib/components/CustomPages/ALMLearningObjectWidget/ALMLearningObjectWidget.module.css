@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import '../../../styles/variables.css';
+@import "../../../styles/variables.css";
 
 .stripCardContainer {
   scroll-snap-type: x mandatory;
@@ -23,11 +23,6 @@ governing permissions and limitations under the License.
 
 .stripCardContainer::-webkit-scrollbar {
   display: none; /* Safari and Chrome */
-}
-
-.stripCardContainerPage {
-  display: inline-block;
-  position: relative;
 }
 
 .stripCardContainerRow {
@@ -56,77 +51,6 @@ governing permissions and limitations under the License.
   list-style: none;
   padding: 0px;
   margin: 0px;
-}
-
-.stripHeader {
-  position: sticky;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.stripHeader h2 {
-  padding: 0;
-  margin: 0;
-  font-weight: 700;
-  font-size: var(--prime-font-size-22);
-  font-weight: 700;
-  line-height: 28.6px;
-  text-align: left;
-  color: var(--prime-color-body);
-}
-
-.stripHeaderLeft,
-.stripHeaderRight {
-  display: flex;
-  align-items: center;
-}
-
-.stripHeaderLeft {
-  margin-right: 12px;
-}
-
-.stripHeaderLeft .stripheaderLinks {
-  position: relative;
-  bottom: 3px;
-}
-
-.stripHeaderRight {
-  flex-shrink: 0;
-}
-
-.navIcon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background: var(--prime-color-neutral-4);
-  cursor: pointer;
-}
-
-.left {
-  margin-right: 8px;
-  transform: rotate(180deg);
-}
-
-.navIcon:disabled {
-  background: var(--prime-color-neutral-3);
-  opacity: 0.5;
-}
-
-.loadingCard {
-  width: var(--prime-card-v2-width);
-  height: var(--prime-card-height);
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  position: relative;
-  border-radius: 4px;
-  background-color: var(--lxp-nc4);
-  padding: 0 10px;
 }
 
 .loCard {

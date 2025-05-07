@@ -1,19 +1,16 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import {useCallback, useEffect} from 'react';
-import {CARD_WIDTH} from '../../../utils/widgets/common';
-
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
 import {PrimeAccount, PrimeLearningObject} from '../../../models';
 import styles from './ALMLearningObjectWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
-  isAnnouncementRecoUGWLinkEnable,
   showAuthorInfo,
   showBookmark,
   showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
   showRating,
-  showRecommendedReason,
   showSkills,
 } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import {JOBAID} from '../../../utils/constants';
@@ -31,9 +28,6 @@ import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
 
-const nameId = 'cb-name';
-const cardContainerId = 'cb-cardHolder';
-
 const ALMLearningObjectWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
@@ -45,15 +39,12 @@ const ALMLearningObjectWidget: React.FC<{
     fetchingData,
     items,
     fetchMore,
-    containerHeight,
-    itemsPerPage,
     searchString,
     addBookmarkHandler,
     removeBookmarkHandler,
     enrollmentHandler,
     updateLearningObject,
-    updateState,
-  } = useLearningObjectWidget(widget, account);
+  } = useLearningObjectWidget(widget);
 
   const {
     feedbackTrainingId,
@@ -67,14 +58,14 @@ const ALMLearningObjectWidget: React.FC<{
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const cardWidth = CARD_WIDTH;
+  const nameId = `cb-name-${widget.id}`;
+  const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
 
-  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled} =
+  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage} =
     useStripScroll({
-      itemsPerPage,
-      cardWidth,
+      cardWidth: CARD_WIDTH,
       items,
       fetchingData,
       fetchMore,
@@ -139,10 +130,8 @@ const ALMLearningObjectWidget: React.FC<{
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}
         showEffectivenessIndex={showEffectivenessIndex(item, account)}
-        showRecommendedReason={showRecommendedReason(widget, item)}
         showAuthorInfo={showAuthorInfo(item)}
         showPrice={canShowPrice(item, account)}
-        enableAnnouncementRecoUGWLink={isAnnouncementRecoUGWLinkEnable(widget, account)}
         account={account}
         user={user}         
         handleAddBookmark={handleAddBookmark}
@@ -158,11 +147,11 @@ const ALMLearningObjectWidget: React.FC<{
   };
 
   useEffect(() => {
-    const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / 308) : 0;
+    const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / CARD_WIDTH) : 0;
     const cardWithoutGap = categoryWidgetWidth
-      ? Math.floor((categoryWidgetWidth - noCardsWithGap * 308) / 288)
+      ? Math.floor((categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING)
       : 0;
-    updateState({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
+      updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
   }, [categoryWidgetWidth]);
 
   return (
@@ -194,9 +183,6 @@ const ALMLearningObjectWidget: React.FC<{
           tabIndex={-1}
           ref={rollContainer}
           onScroll={onScroll}
-          style={{
-            height: containerHeight,
-          }}
         >
           {rowTemplate(items)}
         </div>

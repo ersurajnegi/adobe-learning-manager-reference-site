@@ -3,14 +3,11 @@ import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/w
 import { CategorySource, CategoryWidgetAttributes, CustomWidget } from "../../../models";
 import styles from "./ALMCategoryWidget.module.css";
 import { GetTranslation } from "../../../utils/translationService";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
 import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryWidget";
 import { ALMCategoryCard } from "../ALMCategoryCard";
 import StripHeader from "./StripHeader";
 import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
 
-const nameId = "cb-name";
-const cardContainerId = "cb-cardHolder";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -29,6 +26,8 @@ const ALMCategoryWidget: React.FC<{
 
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const nameId = `cb-name-${widget.id}`;
+  const cardContainerId = `cb-cardHolder-${widget.id}`;
   
   const {
     rollContainer,

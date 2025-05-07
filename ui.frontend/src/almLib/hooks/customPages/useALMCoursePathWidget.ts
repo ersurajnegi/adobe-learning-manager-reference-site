@@ -28,9 +28,9 @@ import {
   getPageLimitForWidget,
   updateLOBookmark,
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
-import { LO_TYPES, SORT_MOST_RECOMMENDED_PARAM, WIDGET_SOURCE } from '../../utils/constants';
+import {LO_TYPES, SORT_MOST_RECOMMENDED_PARAM, WIDGET_SOURCE} from '../../utils/constants';
 
-export const useLearningObjectWidget = (widget: Widget) => {
+export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
     currentOffset: null as string | null,
@@ -79,7 +79,7 @@ export const useLearningObjectWidget = (widget: Widget) => {
     let method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
     let endpoint = '/learningObjects/query';
 
-    const { source, sourceDetails, loIds } = widget?.attributes || {};
+    const {source, sourceDetails, loIds} = widget?.attributes || {};
 
     if (loIds && loIds.length > 0) {
       const paginatedLoIds = loIds.slice(
@@ -107,7 +107,12 @@ export const useLearningObjectWidget = (widget: Widget) => {
         body['filter.catalogIds'] = [catalogIds];
       }
     }
-    body['filter.loTypes'] = [LO_TYPES.COURSE, LO_TYPES.LEARNING_PROGRAM, LO_TYPES.CERTIFICATION, LO_TYPES.JOB_AID];
+    body['filter.loTypes'] = [
+      LO_TYPES.COURSE,
+      LO_TYPES.LEARNING_PROGRAM,
+      LO_TYPES.CERTIFICATION,
+      LO_TYPES.JOB_AID,
+    ];
     body['filter.ignoreEnhancedLP'] = false;
     params['sort'] = SORT_MOST_RECOMMENDED_PARAM;
     (params['enforcedFields[learningObject]'] =
@@ -176,13 +181,6 @@ export const useLearningObjectWidget = (widget: Widget) => {
       fetchMore();
       return;
     }
-
-    // Attach pageId to each item's attributes if available
-    tempResponse.data.forEach((item: any) => {
-      if (item?.relationships?.pages?.data?.[0]?.id && item.attributes) {
-        item.attributes.pageId = item.relationships.pages.data[0].id;
-      }
-    });
 
     // Continue with response processing
     const parsedResponse = JsonApiParse(JSON.stringify(tempResponse));

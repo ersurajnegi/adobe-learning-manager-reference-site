@@ -1071,5 +1071,6 @@
   "alm.default.page.RECOMMENDATION": "Recommendation",
   "alm.default.page.BADGES": "|||BADGE|||",
   "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
-  "alm.default.page.CONTENTHUB": "Content Hub"
+  "alm.default.page.CONTENTHUB": "Content Hub",
+  "alm.default.widget.NO_ACCESS": "You do not have access to this content."
 }

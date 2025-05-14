@@ -7,28 +7,20 @@ import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryW
 import { ALMCategoryCard } from "../ALMCategoryCard";
 import StripHeader from "./StripHeader";
 import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
-
+import Info from "@spectrum-icons/workflow/Info";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
 }> = ({ widget, disableLinks }) => {
-  
-  const {
-    fetchingData,
-    items,
-    fetchMore,
-    firstFetchDone,
-    searchString,
-    updateState,
-  } = useALMCategoryWidget(widget as any);
-
+  const { fetchingData, items, fetchMore, firstFetchDone, searchString, updateState } =
+    useALMCategoryWidget(widget as any);
 
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const nameId = `cb-name-${widget.id}`;
   const cardContainerId = `cb-cardHolder-${widget.id}`;
-  
+
   const {
     rollContainer,
     onScroll,
@@ -45,6 +37,8 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
+  const isNoItems = items?.length === 0;
+
   useEffect(() => {
     fetchMore(searchString);
   }, []);
@@ -58,6 +52,7 @@ const ALMCategoryWidget: React.FC<{
     }
   }, [firstFetchDone, items.length]);
 
+  
   // const getLoadingCards = useCallback(() => {
   //   const arr = [0,0,0,0];
   //   return <div
@@ -115,7 +110,7 @@ const ALMCategoryWidget: React.FC<{
     const hideDescription = !(attributes?.showDescription);
     
     return (
-      <ALMCategoryCard 
+      <ALMCategoryCard
         item={item}
         index={index}
         source={attributes?.source as CategorySource}
@@ -144,6 +139,7 @@ const ALMCategoryWidget: React.FC<{
         isLeftNavIconDisabled={isLeftNavIconDisabled()}
         isRightNavIconDisabled={isRightNavIconDisabled()}
         rollAPage={rollAPage}
+        isNoItems={isNoItems}
       />
       <div
         id={cardContainerId}
@@ -153,11 +149,22 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {rowTemplate(items)}
+        {isNoItems ? (
+          <div className={styles.noAccessSection}>
+            <div className={styles.noAccessContainer}>
+              <div className={styles.noAccessIcon}>
+                <Info />
+              </div>
+              <div className={styles.noAccessText}></div>
+            </div>
+          </div>
+        ) : (
+          rowTemplate(items)
+        )}
         {/* {fetchingData && getLoadingCards()} */}
       </div>
     </section>
   );
 };
 
-export default ALMCategoryWidget; 
+export default ALMCategoryWidget;

@@ -21,7 +21,7 @@
 }
 .header {
   height: 160px;
-  background-color: var(--prime-color-primary);
+  background-color: var(--prime-icon-color);
 }
 
 .content {
@@ -64,7 +64,7 @@
 .cardLink:hover,
 .cardLink:focus,
 .cardLink:focus-visible {
-  border: 1px solid var(--prime-color-link);
+  border: 1px solid var(--prime-icon-color);
   transition: border 0.3s ease;
   outline-offset: inherit;
 }

@@ -64,7 +64,7 @@ const ALMCategoryCard = ({
           ) : (
             <div
               className={`${styles.header}`}
-              style={{height: `${imageHeight}px`, backgroundColor: color}}
+              style={{height: `${imageHeight}px`, backgroundColor: `var(--prime-icon-color)`}}
             ></div>
           )}
           <div className={styles.content}>

@@ -27,6 +27,7 @@ import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
 import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
+import Info from "@spectrum-icons/workflow/Info";
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -62,6 +63,7 @@ const ALMCoursePathWidget: React.FC<{
   const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const isNoItems = items?.length === 0;
 
   const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage} =
     useStripScroll({
@@ -108,7 +110,7 @@ const ALMCoursePathWidget: React.FC<{
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item, idx)}
+                  {getItemTemplate(item)}
                 </div>
               </li>
             );
@@ -118,7 +120,7 @@ const ALMCoursePathWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any, index: number) => {
+  const getItemTemplate = (item: any) => {
     return (
       <PrimeTrainingCardV2
         widget={widget}
@@ -142,6 +144,7 @@ const ALMCoursePathWidget: React.FC<{
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        disableLinks={disableLinks}
       ></PrimeTrainingCardV2>
     );
   };
@@ -175,6 +178,7 @@ const ALMCoursePathWidget: React.FC<{
           isLeftNavIconDisabled={isLeftNavIconDisabled()}
           isRightNavIconDisabled={isRightNavIconDisabled()}
           rollAPage={rollAPage}
+          isNoItems={isNoItems}
         />
         <div
           id={cardContainerId}
@@ -184,8 +188,19 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-          {rowTemplate(items)}
+        {isNoItems ? (
+        <div className={styles.noAccessSection}>
+          <div className={styles.noAccessContainer}>
+            <div className={styles.noAccessIcon}>
+              <Info />
+            </div>
+            <div className={styles.noAccessText}>You do not have access to this content.</div>
+          </div>
         </div>
+      ) : (
+        rowTemplate(items)
+      )}
+      </div>
       </section>
     </>
   );

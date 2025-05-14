@@ -151,6 +151,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
     tempOptions.params['page[limit]'] = tempOptions.pageLimit;
     setState(prevState => ({...prevState, fetchingData: true}));
+    const isSelectedLoIds = widgetInfo?.loIds ? true : false; // check for loIds so to avoid fetching data again
 
     let runningPromise;
     setState(prevState => ({...prevState, fetchingData: true}));
@@ -159,20 +160,20 @@ export const useCoursePathWidget = (widget: Widget) => {
       headers: {'content-type': 'application/vnd.api+json'},
     })
       .then(response => {
-        parseResponse(response, tempOptions);
+        parseResponse(response, tempOptions, isSelectedLoIds);
       })
       .catch(reason => {
         console.log('Result fetching failed', reason);
         setState(prevState => ({...prevState, callFailed: true}));
         const dummyResponse = {data: []};
-        parseResponse(dummyResponse, tempOptions);
+        parseResponse(dummyResponse, tempOptions, isSelectedLoIds);
       });
   };
 
-  const parseResponse = (response: any, options: IRestAdapterAjaxOptions) => {
+  const parseResponse = (response: any, options: IRestAdapterAjaxOptions, isSelectedLoIds: boolean) => {
     const tempResponse = response ? JSON.parse(response) : undefined;
 
-    if (!tempResponse?.data) {
+    if (!tempResponse?.data && !isSelectedLoIds) {
       // If no data, increment call number and fetch more, then exit early
       setState(prevState => ({
         ...prevState,

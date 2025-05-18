@@ -15,11 +15,11 @@ interface StripHeaderProps {
   isLeftNavIconDisabled: boolean;
   isRightNavIconDisabled: boolean;
   rollAPage: (right: boolean) => void;
-  isNoItems: boolean;
+  hasNoWidgetItems: boolean;
 }
 
 const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
-  const { heading, widgetId, widgetDescription, isLeftNavIconDisabled, isRightNavIconDisabled, rollAPage, isNoItems } = StripHeaderProps;
+  const { heading, widgetId, widgetDescription, isLeftNavIconDisabled, isRightNavIconDisabled, rollAPage, hasNoWidgetItems } = StripHeaderProps;
   const getNavIcons = () => {
     return (
       <div className={styles.stripHeaderNavIcons}>
@@ -66,7 +66,7 @@ const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
         </div>
         {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
       </div>
-      {isNoItems ? null : (
+      {hasNoWidgetItems ? null : (
         <div className={styles.stripHeaderRight}>{getNavIcons()}</div>
       )}
     </div>

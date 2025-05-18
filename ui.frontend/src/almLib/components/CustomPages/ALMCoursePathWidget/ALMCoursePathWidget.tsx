@@ -28,6 +28,7 @@ import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
 import Info from "@spectrum-icons/workflow/Info";
+import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -63,7 +64,7 @@ const ALMCoursePathWidget: React.FC<{
   const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
-  const isNoItems = items?.length === 0;
+  const hasNoWidgetItems = items?.length === 0;
 
   const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage} =
     useStripScroll({
@@ -178,7 +179,7 @@ const ALMCoursePathWidget: React.FC<{
           isLeftNavIconDisabled={isLeftNavIconDisabled()}
           isRightNavIconDisabled={isRightNavIconDisabled()}
           rollAPage={rollAPage}
-          isNoItems={isNoItems}
+          hasNoWidgetItems={hasNoWidgetItems}
         />
         <div
           id={cardContainerId}
@@ -188,15 +189,8 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-        {isNoItems ? (
-        <div className={styles.noAccessSection}>
-          <div className={styles.noAccessContainer}>
-            <div className={styles.noAccessIcon}>
-              <Info />
-            </div>
-            <div className={styles.noAccessText}>You do not have access to this content.</div>
-          </div>
-        </div>
+        {hasNoWidgetItems ? (
+        <ALMNoAccessContainer />
       ) : (
         rowTemplate(items)
       )}

@@ -8,6 +8,7 @@ import { ALMCategoryCard } from "../ALMCategoryCard";
 import StripHeader from "./StripHeader";
 import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
 import Info from "@spectrum-icons/workflow/Info";
+import ALMNoAccessContainer from "../ALMNoAccessContainer/ALMNoAccessContainer";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -37,7 +38,7 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
-  const isNoItems = items?.length === 0;
+  const hasNoWidgetItems = items?.length === 0;
 
   useEffect(() => {
     fetchMore(searchString);
@@ -139,7 +140,7 @@ const ALMCategoryWidget: React.FC<{
         isLeftNavIconDisabled={isLeftNavIconDisabled()}
         isRightNavIconDisabled={isRightNavIconDisabled()}
         rollAPage={rollAPage}
-        isNoItems={isNoItems}
+        hasNoWidgetItems={hasNoWidgetItems}
       />
       <div
         id={cardContainerId}
@@ -149,15 +150,8 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {isNoItems ? (
-          <div className={styles.noAccessSection}>
-            <div className={styles.noAccessContainer}>
-              <div className={styles.noAccessIcon}>
-                <Info />
-              </div>
-              <div className={styles.noAccessText}></div>
-            </div>
-          </div>
+        {hasNoWidgetItems ? (
+          <ALMNoAccessContainer />
         ) : (
           rowTemplate(items)
         )}

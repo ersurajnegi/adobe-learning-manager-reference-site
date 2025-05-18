@@ -200,7 +200,7 @@ const PrimeTrainingCardV2: React.FC<{
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
-  const disableLinksForPreview = disableLinks || WidgetType?.COURSES_AND_PATHS?.includes((widget?.widgetRef as any)!);
+  const disableLinksForPreview = disableLinks;
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";

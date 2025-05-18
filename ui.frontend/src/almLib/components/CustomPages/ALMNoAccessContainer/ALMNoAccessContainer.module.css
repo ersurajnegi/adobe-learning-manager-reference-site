@@ -1,0 +1,39 @@
+
+.noAccessSection {
+    max-width: 1213px;
+    height: 220px; 
+    width: 100%;
+    background: var(--prime-color-lightgray);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .noAccessContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 16px;
+  }
+  
+  .noAccessIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+  }
+  
+  .noAccessIcon svg {
+    color: var(--prime-color-neutral-1);
+    width: 18px;
+    height: 18px;
+  }
+  
+  .noAccessText {
+    color: var(--prime-color-neutral-1);
+    font-size: var(--prime-font-size-14);
+    font-weight: var(--prime-font-weight-400);
+  }
+  

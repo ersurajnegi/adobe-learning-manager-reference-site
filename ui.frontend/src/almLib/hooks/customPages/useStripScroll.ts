@@ -47,7 +47,7 @@ export const useStripScroll = ({
     (offsetLeftToUse: number): number => {
       const itemsPerRow = itemsPerPage;
       const oneItemWidth = cardWidth;
-      const numItems = Math.round(offsetLeftToUse / oneItemWidth);
+      const numItems = offsetLeftToUse < oneItemWidth ? itemsPerPage : Math.round(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
       return retval;

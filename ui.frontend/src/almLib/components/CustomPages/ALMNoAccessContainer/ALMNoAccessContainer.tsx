@@ -13,7 +13,7 @@ const ALMNoAccessContainer = () => {
             <div className={styles.noAccessIcon}>
               <Info />
             </div>
-            <div className={styles.noAccessText}>{GetTranslation("alm.default.widget.NO_ACCESS")}</div>
+            <div className={styles.noAccessText}>{GetTranslation("alm.default.widget.noAccess")}</div>
           </div>
         </div>
     );

@@ -137,7 +137,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch?: Function;
   handleL1FeedbackLaunch: Function;
   removeTrainingFromListById?: Function;
-  disableLinks?: boolean;
+  disableLinksForPreview?: boolean;
 }> = ({
   widget,
   training,
@@ -168,7 +168,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
   removeTrainingFromListById,
-  disableLinks = false,
+  disableLinksForPreview = false,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
@@ -200,7 +200,6 @@ const PrimeTrainingCardV2: React.FC<{
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
-  const disableLinksForPreview = disableLinks;
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : "";

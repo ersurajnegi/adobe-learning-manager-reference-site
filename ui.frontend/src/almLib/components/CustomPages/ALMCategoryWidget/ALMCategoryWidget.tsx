@@ -29,6 +29,7 @@ const ALMCategoryWidget: React.FC<{
     isLeftNavIconDisabled,
     isRightNavIconDisabled,
     updateItemsPerPage,
+    itemsPerPage,
   } = useStripScroll({
     cardWidth: CARD_WIDTH,
     items,
@@ -39,6 +40,7 @@ const ALMCategoryWidget: React.FC<{
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
   const hasNoWidgetItems = items?.length === 0;
+  const showNavIcons = items?.length > itemsPerPage;
 
   useEffect(() => {
     fetchMore(searchString);
@@ -140,7 +142,7 @@ const ALMCategoryWidget: React.FC<{
         isLeftNavIconDisabled={isLeftNavIconDisabled()}
         isRightNavIconDisabled={isRightNavIconDisabled()}
         rollAPage={rollAPage}
-        hasNoWidgetItems={hasNoWidgetItems}
+        showNavIcons={showNavIcons}
       />
       <div
         id={cardContainerId}

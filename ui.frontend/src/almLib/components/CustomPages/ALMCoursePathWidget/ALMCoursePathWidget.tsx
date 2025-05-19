@@ -66,7 +66,7 @@ const ALMCoursePathWidget: React.FC<{
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const hasNoWidgetItems = items?.length === 0;
 
-  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage} =
+  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage, itemsPerPage} =
     useStripScroll({
       cardWidth: CARD_WIDTH,
       items,
@@ -78,6 +78,8 @@ const ALMCoursePathWidget: React.FC<{
   useEffect(() => {
     fetchMore();
   }, []);
+
+  const showNavIcons = items?.length > itemsPerPage;
 
   const handleAddBookmark = async (loId: string) => {
     return addBookmarkHandler && (await addBookmarkHandler(loId));
@@ -145,7 +147,7 @@ const ALMCoursePathWidget: React.FC<{
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
-        disableLinks={disableLinks}
+        disableLinksForPreview={disableLinks}
       ></PrimeTrainingCardV2>
     );
   };
@@ -179,7 +181,7 @@ const ALMCoursePathWidget: React.FC<{
           isLeftNavIconDisabled={isLeftNavIconDisabled()}
           isRightNavIconDisabled={isRightNavIconDisabled()}
           rollAPage={rollAPage}
-          hasNoWidgetItems={hasNoWidgetItems}
+          showNavIcons={showNavIcons}
         />
         <div
           id={cardContainerId}

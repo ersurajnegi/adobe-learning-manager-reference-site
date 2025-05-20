@@ -27,6 +27,8 @@ import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
 import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
+import Info from "@spectrum-icons/workflow/Info";
+import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -62,8 +64,9 @@ const ALMCoursePathWidget: React.FC<{
   const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const hasNoWidgetItems = items?.length === 0;
 
-  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage} =
+  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage, itemsPerPage} =
     useStripScroll({
       cardWidth: CARD_WIDTH,
       items,
@@ -75,6 +78,8 @@ const ALMCoursePathWidget: React.FC<{
   useEffect(() => {
     fetchMore();
   }, []);
+
+  const showNavIcons = items?.length > itemsPerPage;
 
   const handleAddBookmark = async (loId: string) => {
     return addBookmarkHandler && (await addBookmarkHandler(loId));
@@ -108,7 +113,7 @@ const ALMCoursePathWidget: React.FC<{
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item, idx)}
+                  {getItemTemplate(item)}
                 </div>
               </li>
             );
@@ -118,7 +123,7 @@ const ALMCoursePathWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any, index: number) => {
+  const getItemTemplate = (item: any) => {
     return (
       <PrimeTrainingCardV2
         widget={widget}
@@ -142,6 +147,7 @@ const ALMCoursePathWidget: React.FC<{
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        disableLinks={disableLinks}
       ></PrimeTrainingCardV2>
     );
   };
@@ -175,6 +181,7 @@ const ALMCoursePathWidget: React.FC<{
           isLeftNavIconDisabled={isLeftNavIconDisabled()}
           isRightNavIconDisabled={isRightNavIconDisabled()}
           rollAPage={rollAPage}
+          showNavIcons={showNavIcons}
         />
         <div
           id={cardContainerId}
@@ -184,8 +191,12 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-          {rowTemplate(items)}
-        </div>
+        {hasNoWidgetItems ? (
+        <ALMNoAccessContainer />
+      ) : (
+        rowTemplate(items)
+      )}
+      </div>
       </section>
     </>
   );

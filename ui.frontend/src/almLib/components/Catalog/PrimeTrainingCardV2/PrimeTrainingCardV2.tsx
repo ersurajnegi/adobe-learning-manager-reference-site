@@ -46,7 +46,7 @@ import {
   ReplaceAccountTerminology,
 } from "../../../utils/translationService";
 import styles from "./PrimeTrainingCardV2.module.css";
-import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
 import {
   CONTINUE,
   CPENEW,
@@ -137,6 +137,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch?: Function;
   handleL1FeedbackLaunch: Function;
   removeTrainingFromListById?: Function;
+  disableLinks?: boolean;
 }> = ({
   widget,
   training,
@@ -167,6 +168,7 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
   removeTrainingFromListById,
+  disableLinks = false,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
@@ -378,7 +380,7 @@ const PrimeTrainingCardV2: React.FC<{
     return (
       <div
         className={styles.ratingsContainer}
-        onClick={toggleEffectivenessDialog}
+        onClick={disableLinks ? () => {} : toggleEffectivenessDialog}
         aria-label={label}
         title={label}
       >
@@ -635,7 +637,7 @@ const PrimeTrainingCardV2: React.FC<{
         data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-        onClick={checkConflictingSessions}
+        onClick={disableLinks ? () => {} : checkConflictingSessions}
         disabled={showExtraActions}
       >
         {ADD_BUTTON_SVG()}
@@ -836,7 +838,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
             }`}
-            onClick={removeBookmarkHandler}
+            onClick={disableLinks ? () => {} : removeBookmarkHandler}
             data-automationid={`${name}-unsave`}
             aria-label={unSaveLabel}
             title={unSaveLabel}
@@ -849,7 +851,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
             }`}
-            onClick={() => addBookmarkHandler(false)}
+            onClick={disableLinks ? () => {} : () => addBookmarkHandler(false)}
             data-automationid={`${name}-save`}
             aria-label={saveLabel}
             title={saveLabel}
@@ -951,7 +953,7 @@ const PrimeTrainingCardV2: React.FC<{
               href={getTrainingLink(training.id, account.id)}
               className={styles.title}
               data-automationid={`${name}-title`}
-              onClick={cardClickHandler}
+              onClick={disableLinks ? () => {} : cardClickHandler}
               aria-label={`${trainingTypeLabel}, ${name}`}
             >
               {name}
@@ -986,7 +988,7 @@ const PrimeTrainingCardV2: React.FC<{
             {!isJobAid && actionText && (
               <button
                 className={styles.actionButton}
-                onClick={(event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
+                onClick={disableLinks ? () => {} : (event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
                 data-automationid={
                   widget?.type === WidgetTypeNew.MYLEARNING
                     ? `${name}-${CONTINUE}`

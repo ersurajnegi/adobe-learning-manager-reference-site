@@ -121,22 +121,24 @@ export const useALMCategoryWidget = (widget: Widget) => {
     setState(prevState => ({ ...prevState, fetchingData: true }));
     
     let runningPromise = RestAdapter.get(tempOptions);
+    const isSelectedSourceIds = widgetInfo?.sourceIds ? true : false; 
 
     runningPromise
       .then(response => {
-        parseResponse(response, tempOptions);
+        parseResponse(response, tempOptions, isSelectedSourceIds);
       })
       .catch(reason => {
         console.log("Result fetching failed", reason);
         setState(prevState => ({ ...prevState, callFailed: true }));
         const dummyResponse = { data: [] };
-        parseResponse(dummyResponse, tempOptions);
+        parseResponse(dummyResponse, tempOptions, isSelectedSourceIds);
       });
   };
 
   const parseResponse = (
     response: any,
-    options: IRestAdapterAjaxOptions
+    options: IRestAdapterAjaxOptions,
+    isSelectedSourceIds: boolean
   ) => {
     let tempResponse;
     if(response){
@@ -149,7 +151,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
         }
       });
     }
-    else {
+    else if (isSelectedSourceIds) {
       // increment call number
       setState(prevState => ({ ...prevState, callNumber: prevState.callNumber + incrementCallNumber }));
       fetchMore();

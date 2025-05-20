@@ -24,10 +24,9 @@ governing permissions and limitations under the License.
   line-height: 130%;
   color: var(--prime-color-body);
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
 }
 
 .stripHeader h2 {

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { ONE } from '../../utils/widgets/common';
 
 interface UseStripScrollProps {
   cardWidth: number;
@@ -47,7 +48,7 @@ export const useStripScroll = ({
     (offsetLeftToUse: number): number => {
       const itemsPerRow = itemsPerPage;
       const oneItemWidth = cardWidth;
-      const numItems = Math.round(offsetLeftToUse / oneItemWidth);
+      const numItems = offsetLeftToUse < itemsPerPage ? ONE : Math.ceil(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
       return retval;
@@ -150,7 +151,7 @@ export const useStripScroll = ({
 
   const isLeftNavIconDisabled = useCallback((): boolean => {
     return firstVisibleItemPosition === 0 || disableLeftNavIcon;
-  }, [firstVisibleItemPosition, disableLeftNavIcon]);
+  }, [firstVisibleItemPosition, disableLeftNavIcon, itemsPerPage]);
 
   const isRightNavIconDisabled = useCallback((): boolean => {
     return (
@@ -163,6 +164,7 @@ export const useStripScroll = ({
     items.length,
     itemsPerPage,
     disableRightNavIcon,
+    itemsPerPage
   ]);
 
   return {

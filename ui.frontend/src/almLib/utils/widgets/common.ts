@@ -14,6 +14,7 @@ export const CATALOG_CARD_HEIGHT = 100;
 export const DEFAULT_MAX_CARDS = 5;
 export const INSTANCE_CARD_WIDTH = 328;
 export const ZERO = 0;
+export const ONE = 1;
 
 export function APIStoreInit(): void {
   GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes

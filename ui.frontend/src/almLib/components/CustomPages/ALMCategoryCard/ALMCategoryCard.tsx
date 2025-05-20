@@ -57,14 +57,13 @@ const ALMCategoryCard = ({
               className={`${styles.header} ${styles.centeredImage}`}
               style={{
                 height: `${imageHeight}px`,
-                backgroundColor: color,
                 backgroundImage: `url(${imageUrl})`,
               }}
             ></div>
           ) : (
             <div
               className={`${styles.header}`}
-              style={{height: `${imageHeight}px`, backgroundColor: color}}
+              style={{height: `${imageHeight}px`}}
             ></div>
           )}
           <div className={styles.content}>

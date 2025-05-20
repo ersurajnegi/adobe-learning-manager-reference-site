@@ -147,7 +147,7 @@ const ALMCoursePathWidget: React.FC<{
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
-        disableLinksForPreview={disableLinks}
+        disableLinks={disableLinks}
       ></PrimeTrainingCardV2>
     );
   };

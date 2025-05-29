@@ -7,8 +7,8 @@ import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryW
 import { ALMCategoryCard } from "../ALMCategoryCard";
 import StripHeader from "./StripHeader";
 import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
-import Info from "@spectrum-icons/workflow/Info";
 import ALMNoAccessContainer from "../ALMNoAccessContainer/ALMNoAccessContainer";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -43,8 +43,10 @@ const ALMCategoryWidget: React.FC<{
   const showNavIcons = items?.length > itemsPerPage;
 
   useEffect(() => {
-    fetchMore(searchString);
-  }, []);
+    if(items.length < itemsPerPage*2){
+      fetchMore(searchString);
+    }
+  }, [items]);
 
   useEffect(() => {
     if (
@@ -152,8 +154,16 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems ? (
-          <ALMNoAccessContainer />
+        {hasNoWidgetItems? (
+          <>
+          {fetchingData ?
+            <div className={styles.loadingCard}>
+              <ALMLoader />
+            </div>
+            :
+            <ALMNoAccessContainer />
+          }
+          </>
         ) : (
           rowTemplate(items)
         )}

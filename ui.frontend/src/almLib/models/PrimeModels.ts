@@ -1378,7 +1378,6 @@ export interface loEnrollmentMeta {
 }
 
 export interface PrimeMenu {
-  subMenus: PrimeMenu[];
   id: string;
   _transient: any;
   description: string;
@@ -1389,7 +1388,6 @@ export interface PrimeMenu {
   order: string[];
   pages: PrimePage[];
   localizedMetadata: PrimeLocalizationMetadata[];
-  landingEntity: PrimePage;
 }
 
 export interface PrimePage {

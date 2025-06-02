@@ -154,16 +154,14 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems? (
-          <>
-          {fetchingData ?
+        {hasNoWidgetItems ? (
+          fetchingData ? (
             <div className={styles.loadingCard}>
               <ALMLoader />
             </div>
-            :
+          ) : (
             <ALMNoAccessContainer />
-          }
-          </>
+          )
         ) : (
           rowTemplate(items)
         )}

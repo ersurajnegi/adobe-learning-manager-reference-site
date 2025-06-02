@@ -586,7 +586,7 @@ const PrimeTrainingCardV2: React.FC<{
     });
   };
 
-  const handleClickWithDisableCheck = (handler: Function) => {
+  const handleClickWithDisableCheck = (handler: any) => {
     return (event: React.MouseEvent) => {
       if (disableLinks) {
         return;
@@ -861,7 +861,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
             }`}
-            onClick={handleClickWithDisableCheck(() => addBookmarkHandler(false))}
+            onClick={() => handleClickWithDisableCheck(addBookmarkHandler(false))}
             data-automationid={`${name}-save`}
             aria-label={saveLabel}
             title={saveLabel}

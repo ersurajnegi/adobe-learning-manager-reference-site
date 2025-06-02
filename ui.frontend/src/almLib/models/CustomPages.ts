@@ -56,11 +56,17 @@ export interface HTMLWidgetAttributes extends BaseWidgetAttributes {
   css?: string;
   javascript?: string;
 }
+
+export interface IframeWidgetAttributes extends BaseWidgetAttributes {
+  url?: string;
+  height?: string;
+}
 export type WidgetLayoutAttributes =
   | HTMLWidgetAttributes
   | CategoryWidgetAttributes
   | CoursesAndPathWidgetAttributes
-  | CustomContentBoxWidgetAttributes;
+  | CustomContentBoxWidgetAttributes
+  | IframeWidgetAttributes;
 
 export interface AssetValue {
   sourceUrl?: string;

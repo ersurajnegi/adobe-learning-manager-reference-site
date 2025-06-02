@@ -366,7 +366,8 @@ export const enum WidgetType {
   CATEGORY = "com.adobe.captivateprime.category",
   COURSES_AND_PATHS = "com.adobe.captivateprime.courses.and.paths",
   HTML_WIDGET = "com.adobe.captivateprime.html",
-  CUSTOM_CONTENT_BOX = "com.adobe.captivateprime.custom.content.box"
+  CUSTOM_CONTENT_BOX = "com.adobe.captivateprime.custom.content.box",
+  IFRAME = "com.adobe.captivateprime.iframe"
 }
 
 export const enum WidgetTypeNew {

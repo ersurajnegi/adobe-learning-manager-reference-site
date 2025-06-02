@@ -5,6 +5,8 @@ import { ALMCustomContentBox } from "../../Widgets/ALMCustomContentBox";
 import { ALMCategoryWidget } from "../ALMCategoryWidget";
 import ALMHtmlWidget from "../ALMHtmlWidget/ALMHtmlWidget";
 import ALMCoursePathWidget from "../ALMCoursePathWidget/ALMCoursePathWidget";
+import ALMIframeWidget from "../ALMIframeWidget/ALMIframeWidget";
+
 
 /**
  * Props interface for widget components
@@ -71,4 +73,5 @@ widgetRegistry.registerWidget(WidgetType.HTML_WIDGET, ALMHtmlWidget as WidgetCom
 widgetRegistry.registerWidget(WidgetType.CUSTOM_CONTENT_BOX, ALMCustomContentBox as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.CATEGORY, ALMCategoryWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.COURSES_AND_PATHS, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.IFRAME, ALMIframeWidget as WidgetComponentType);
 export { widgetRegistry }; 

@@ -193,7 +193,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const { user } = useUserContext() || {};
-  const { account } = user ;
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);

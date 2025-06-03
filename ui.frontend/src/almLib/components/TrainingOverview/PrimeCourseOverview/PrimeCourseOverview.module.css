@@ -288,7 +288,7 @@ governing permissions and limitations under the License.
   }
 }
 
-@media (max-width:450px) {
+@media (max-width: 450px) {
   .isPartOfParentLO {
     padding-left: 0px;
   }

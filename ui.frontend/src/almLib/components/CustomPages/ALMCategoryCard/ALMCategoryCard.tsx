@@ -26,7 +26,7 @@ const ALMCategoryCard = ({
     id,
     navigateToCatalog,
     navigateToCustomPage,
-  } = useCategoryCard({item, source, hideImage});
+  } = useCategoryCard({ item, source, hideImage });
 
   const handleCardClick = () => {
     if (!disableLinks) {
@@ -39,8 +39,8 @@ const ALMCategoryCard = ({
   };
 
   return (
-    <a 
-      id={`category-card-${id}`}  
+    <a
+      id={`category-card-${id}`}
       key={index}
       href="javascript:void(0)"
       tabIndex={disableLinks ? -1 : 0}
@@ -64,7 +64,11 @@ const ALMCategoryCard = ({
           ) : (
             <div
               className={`${styles.header}`}
-              style={hideImage ? {height: `${imageHeight}px`} : {height: `${imageHeight}px`, backgroundColor: color}}
+              style={
+                hideImage
+                  ? { height: `${imageHeight}px` }
+                  : { height: `${imageHeight}px`, backgroundColor: color }
+              }
             ></div>
           )}
           <div className={styles.content}>

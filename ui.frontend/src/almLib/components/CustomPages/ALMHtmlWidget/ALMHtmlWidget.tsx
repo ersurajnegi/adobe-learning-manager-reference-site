@@ -6,7 +6,11 @@ type ALMHtmlWidgetProps = {
 };
 
 const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
-  const { html = "", css = "", javascript = "" } = (widget.attributes || {}) as HTMLWidgetAttributes;
+  const {
+    html = "",
+    css = "",
+    javascript = "",
+  } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,9 +43,7 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
     }
   }, [javascript, widget.id]);
 
-  return (
-      <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: html }}></div>
-  );
+  return <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: html }}></div>;
 };
 
 export default ALMHtmlWidget;

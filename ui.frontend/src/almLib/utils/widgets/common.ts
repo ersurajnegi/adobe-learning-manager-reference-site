@@ -367,7 +367,7 @@ export const enum WidgetType {
   COURSES_AND_PATHS = "com.adobe.captivateprime.courses.and.paths",
   HTML_WIDGET = "com.adobe.captivateprime.html",
   CUSTOM_CONTENT_BOX = "com.adobe.captivateprime.custom.content.box",
-  IFRAME = "com.adobe.captivateprime.iframe"
+  IFRAME = "com.adobe.captivateprime.iframe",
 }
 
 export const enum WidgetTypeNew {
@@ -401,7 +401,7 @@ export const enum WidgetTypeNew {
   CATEGORY,
   COURSES_AND_PATHS,
   HTML,
-  CUSTOM_CONTENT_BOX
+  CUSTOM_CONTENT_BOX,
 }
 export const WIDGET_REF_TO_TYPE = {
   "com.adobe.captivateprime.calendar": WidgetTypeNew.CALENDAR,
@@ -442,5 +442,3 @@ export const WIDGET_REF_TO_TYPE = {
   "com.adobe.captivateprime.html": WidgetTypeNew.HTML,
   "com.adobe.captivateprime.custom.content.box": WidgetTypeNew.CUSTOM_CONTENT_BOX,
 };
-
-

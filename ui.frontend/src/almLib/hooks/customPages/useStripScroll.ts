@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
-import { ONE } from '../../utils/widgets/common';
+import { useCallback, useRef, useState } from "react";
+import { ONE } from "../../utils/widgets/common";
 
 interface UseStripScrollProps {
   cardWidth: number;
@@ -48,7 +48,8 @@ export const useStripScroll = ({
     (offsetLeftToUse: number): number => {
       const itemsPerRow = itemsPerPage;
       const oneItemWidth = cardWidth;
-      const numItems = offsetLeftToUse < itemsPerPage ? ONE : Math.ceil(offsetLeftToUse / oneItemWidth);
+      const numItems =
+        offsetLeftToUse < itemsPerPage ? ONE : Math.ceil(offsetLeftToUse / oneItemWidth);
       const numPages = Math.floor(numItems / itemsPerRow);
       const retval = numPages * itemsPerPage + (numItems % itemsPerRow);
       return retval;
@@ -57,11 +58,7 @@ export const useStripScroll = ({
   );
 
   const getItemOffsetLeft = useCallback(
-    (
-      firstVisibleItemPosition: number,
-      smoothScrolling: boolean,
-      itemsPerPage: number,
-    ): number => {
+    (firstVisibleItemPosition: number, smoothScrolling: boolean, itemsPerPage: number): number => {
       const itemsPerRow = itemsPerPage;
       const pageIdx = firstVisibleItemPosition / itemsPerPage;
       let smoothScrollingPartialCards = 0;
@@ -156,16 +153,10 @@ export const useStripScroll = ({
   const isRightNavIconDisabled = useCallback((): boolean => {
     return (
       items.length <= itemsPerPage ||
-      (firstVisibleItemPosition + itemsPerPage >= items.length) ||
+      firstVisibleItemPosition + itemsPerPage >= items.length ||
       disableRightNavIcon
     );
-  }, [
-    firstVisibleItemPosition,
-    items.length,
-    itemsPerPage,
-    disableRightNavIcon,
-    itemsPerPage
-  ]);
+  }, [firstVisibleItemPosition, items.length, itemsPerPage, disableRightNavIcon, itemsPerPage]);
 
   return {
     rollContainer,
@@ -179,4 +170,4 @@ export const useStripScroll = ({
     itemsPerPage,
     updateItemsPerPage,
   };
-}; 
+};

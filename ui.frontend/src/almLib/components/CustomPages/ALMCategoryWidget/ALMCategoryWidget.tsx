@@ -43,21 +43,17 @@ const ALMCategoryWidget: React.FC<{
   const showNavIcons = items?.length > itemsPerPage;
 
   useEffect(() => {
-    if(items.length < itemsPerPage*2){
+    if (items.length < itemsPerPage * 2) {
       fetchMore(searchString);
     }
   }, [items]);
 
   useEffect(() => {
-    if (
-      firstFetchDone &&
-      items.length === 0
-    ) {
+    if (firstFetchDone && items.length === 0) {
       updateState({ hideList: true });
     }
   }, [firstFetchDone, items.length]);
 
-  
   // const getLoadingCards = useCallback(() => {
   //   const arr = [0,0,0,0];
   //   return <div
@@ -94,10 +90,7 @@ const ALMCategoryWidget: React.FC<{
         <ul className={styles.cardRow}>
           {items.map((item: any, idx: number) => {
             return (
-              <li
-                key={`${item.id}_${widget.widgetRef}`}
-                data-index={idx}
-              >
+              <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
                   {getItemTemplate(item, idx)}
                 </div>
@@ -111,33 +104,38 @@ const ALMCategoryWidget: React.FC<{
 
   const getItemTemplate = (item: any, index: number) => {
     const attributes = widget.attributes as CategoryWidgetAttributes;
-    const hideImage = !(attributes?.showImage);
-    const hideDescription = !(attributes?.showDescription);
-    
+    const hideImage = !attributes?.showImage;
+    const hideDescription = !attributes?.showDescription;
+
     return (
       <ALMCategoryCard
         item={item}
         index={index}
         source={attributes?.source as CategorySource}
-        hideDescription={hideDescription} 
-        hideImage={hideImage} 
+        hideDescription={hideDescription}
+        hideImage={hideImage}
         disableLinks={disableLinks}
       />
     );
   };
 
   useEffect(() => {
-    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / CARD_WIDTH) : ZERO;
-    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING) : ZERO;
-    updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
+    const noCardsWithGap = categoryWidgetWidth
+      ? Math.floor(categoryWidgetWidth / CARD_WIDTH)
+      : ZERO;
+    const cardWithoutGap = categoryWidgetWidth
+      ? Math.floor(
+          (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
+        )
+      : ZERO;
+    updateItemsPerPage({
+      itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : ZERO,
+    });
   }, [categoryWidgetWidth]);
 
   return (
-    <section
-      aria-labelledby={nameId}
-      id={widget.id}
-    >
-      <StripHeader 
+    <section aria-labelledby={nameId} id={widget.id}>
+      <StripHeader
         heading={heading}
         widgetId={widget.id}
         widgetDescription={widgetDescription}

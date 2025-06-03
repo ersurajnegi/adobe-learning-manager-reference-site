@@ -515,7 +515,9 @@ const ALMSkillComponent = () => {
         <div className={styles.skillDataTooltip}>
           {skillInterest.skill.name}
           <br />
-          {skillInterest.source !== "USER_SELECTED"  && <div>{getFormattedSourceString(skillInterest.source)}</div>}
+          {skillInterest.source !== "USER_SELECTED" && (
+            <div>{getFormattedSourceString(skillInterest.source)}</div>
+          )}
           {populateUserSkillInterestLevelData(skillInterest).map((level: any) => {
             return (
               <div key={`${level.levelId}_${skillInterest.skill.id}`}>

@@ -34,7 +34,6 @@ const PrimeDiscussionItem: React.FC<{
   const { training, discussion, deleteDiscussion } = props;
   const { formatMessage } = useIntl();
 
-
   const { user } = useUserContext() || {};
   const interfaceLocale = user?.uiLocale || ENGLISH_LOCALE;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;

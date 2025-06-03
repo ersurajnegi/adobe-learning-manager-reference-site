@@ -1,9 +1,9 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import {useCallback, useEffect} from 'react';
+import { useCallback, useEffect } from "react";
 import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
-import {PrimeAccount, PrimeLearningObject} from '../../../models';
-import styles from './ALMCoursePathWidget.module.css';
-import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
+import { PrimeAccount, PrimeLearningObject } from "../../../models";
+import styles from "./ALMCoursePathWidget.module.css";
+import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
 import {
   showAuthorInfo,
   showBookmark,
@@ -12,29 +12,29 @@ import {
   showProgressBar,
   showRating,
   showSkills,
-} from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
-import {JOBAID} from '../../../utils/constants';
+} from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+import { JOBAID } from "../../../utils/constants";
 import {
   handleLinkCLick,
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
-} from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
-import {PrimeFeedbackWrapper} from '../../ALMFeedback';
-import {useFeedback} from '../../../hooks/feedback';
-import {useCoursePathWidget} from '../../../hooks/customPages/useALMCoursePathWidget';
-import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
-import StripHeader from '../ALMCategoryWidget/StripHeader';
-import {GetTranslation} from '../../../utils/translationService';
-import {useUserContext} from '../../../contextProviders/userContextProvider';
-import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { ALMLoader } from '../../Common/ALMLoader';
+} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { PrimeFeedbackWrapper } from "../../ALMFeedback";
+import { useFeedback } from "../../../hooks/feedback";
+import { useCoursePathWidget } from "../../../hooks/customPages/useALMCoursePathWidget";
+import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
+import StripHeader from "../ALMCategoryWidget/StripHeader";
+import { GetTranslation } from "../../../utils/translationService";
+import { useUserContext } from "../../../contextProviders/userContextProvider";
+import ALMNoAccessContainer from "../ALMNoAccessContainer/ALMNoAccessContainer";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({widget, disableLinks = false}) => {
-  const {user} = useUserContext() || {};
+}> = ({ widget, disableLinks = false }) => {
+  const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
 
   const {
@@ -66,17 +66,24 @@ const ALMCoursePathWidget: React.FC<{
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const hasNoWidgetItems = items?.length === 0;
 
-  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage, itemsPerPage} =
-    useStripScroll({
-      cardWidth: CARD_WIDTH,
-      items,
-      fetchingData,
-      fetchMore,
-      searchString,
-    });
+  const {
+    rollContainer,
+    onScroll,
+    rollAPage,
+    isLeftNavIconDisabled,
+    isRightNavIconDisabled,
+    updateItemsPerPage,
+    itemsPerPage,
+  } = useStripScroll({
+    cardWidth: CARD_WIDTH,
+    items,
+    fetchingData,
+    fetchMore,
+    searchString,
+  });
 
   useEffect(() => {
-    if(items.length < itemsPerPage*2){
+    if (items.length < itemsPerPage * 2) {
       fetchMore();
     }
   }, [items]);
@@ -140,7 +147,7 @@ const ALMCoursePathWidget: React.FC<{
         showAuthorInfo={showAuthorInfo(item)}
         showPrice={canShowPrice(item, account)}
         account={account}
-        user={user}         
+        user={user}
         handleAddBookmark={handleAddBookmark}
         handleRemoveBookmark={handleRemoveBookmark}
         handleLoEnrollment={handleLoEnrollment}
@@ -157,9 +164,11 @@ const ALMCoursePathWidget: React.FC<{
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / CARD_WIDTH) : 0;
     const cardWithoutGap = categoryWidgetWidth
-      ? Math.floor((categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING)
+      ? Math.floor(
+          (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
+        )
       : 0;
-      updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
+    updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
   return (
@@ -193,18 +202,18 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-        {hasNoWidgetItems ? (
-          fetchingData ? (
-            <div className={styles.loadingCard}>
-              <ALMLoader />
-            </div>
+          {hasNoWidgetItems ? (
+            fetchingData ? (
+              <div className={styles.loadingCard}>
+                <ALMLoader />
+              </div>
+            ) : (
+              <ALMNoAccessContainer />
+            )
           ) : (
-            <ALMNoAccessContainer />
-          )
-        ) : (
-          rowTemplate(items)
-        )}
-      </div>
+            rowTemplate(items)
+          )}
+        </div>
       </section>
     </>
   );

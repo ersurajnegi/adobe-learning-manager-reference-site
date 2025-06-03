@@ -27,8 +27,8 @@ import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
 import StripHeader from '../ALMCategoryWidget/StripHeader';
 import {GetTranslation} from '../../../utils/translationService';
 import {useUserContext} from '../../../contextProviders/userContextProvider';
-import Info from "@spectrum-icons/workflow/Info";
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
+import { ALMLoader } from '../../Common/ALMLoader';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -76,8 +76,10 @@ const ALMCoursePathWidget: React.FC<{
     });
 
   useEffect(() => {
-    fetchMore();
-  }, []);
+    if(items.length < itemsPerPage*2){
+      fetchMore();
+    }
+  }, [items]);
 
   const showNavIcons = items?.length > itemsPerPage;
 
@@ -192,10 +194,16 @@ const ALMCoursePathWidget: React.FC<{
           onScroll={onScroll}
         >
         {hasNoWidgetItems ? (
-        <ALMNoAccessContainer />
-      ) : (
-        rowTemplate(items)
-      )}
+          fetchingData ? (
+            <div className={styles.loadingCard}>
+              <ALMLoader />
+            </div>
+          ) : (
+            <ALMNoAccessContainer />
+          )
+        ) : (
+          rowTemplate(items)
+        )}
       </div>
       </section>
     </>

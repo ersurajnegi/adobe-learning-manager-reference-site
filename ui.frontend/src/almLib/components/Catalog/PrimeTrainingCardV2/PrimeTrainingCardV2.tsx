@@ -420,7 +420,7 @@ const PrimeTrainingCardV2: React.FC<{
                 href="javascript:void(0)"
                 title={groupName}
                 onClick={() => {
-                  getALMObject().navigateToCatalogPage({
+                  disableLinks ? () => {} : getALMObject().navigateToCatalogPage({
                     selectedGroups: modelId,
                   });
                 }}
@@ -585,13 +585,23 @@ const PrimeTrainingCardV2: React.FC<{
       delay: 0,
     });
   };
+
+  const handleClickWithDisableCheck = (handler: any) => {
+    return (event: React.MouseEvent) => {
+      if (disableLinks) {
+        return;
+      }
+      handler(event);
+    };
+  };
+
   const getJobAidDetails = (
     actionToPerform: () => void,
     titleForIcon: string,
     IconToDisplay: JSX.Element
   ) => {
     return (
-      <a href="javascript:void(0)" role="button" onClick={actionToPerform}>
+      <a href="javascript:void(0)" role="button" onClick={handleClickWithDisableCheck(actionToPerform)}>
         <div
           className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
           title={GetTranslation(titleForIcon)}
@@ -637,7 +647,7 @@ const PrimeTrainingCardV2: React.FC<{
         data-automationid={`${name}-enroll`}
         title={GetTranslation("locard.enroll", true)}
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-        onClick={disableLinks ? () => {} : checkConflictingSessions}
+        onClick={handleClickWithDisableCheck(checkConflictingSessions)}
         disabled={showExtraActions}
       >
         {ADD_BUTTON_SVG()}
@@ -838,7 +848,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
             }`}
-            onClick={disableLinks ? () => {} : removeBookmarkHandler}
+            onClick={handleClickWithDisableCheck(removeBookmarkHandler)}
             data-automationid={`${name}-unsave`}
             aria-label={unSaveLabel}
             title={unSaveLabel}
@@ -851,7 +861,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
             }`}
-            onClick={disableLinks ? () => {} : () => addBookmarkHandler(false)}
+            onClick={() => handleClickWithDisableCheck(addBookmarkHandler(false))}
             data-automationid={`${name}-save`}
             aria-label={saveLabel}
             title={saveLabel}
@@ -905,7 +915,7 @@ const PrimeTrainingCardV2: React.FC<{
               />
             )}
           </div>
-          <a className={styles.imageFlipContainer} role="anchor" onClick={cardClickHandler}>
+          <a className={styles.imageFlipContainer} role="anchor" onClick={handleClickWithDisableCheck(cardClickHandler)}>
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
             {/* Matching Parameters ends */}
@@ -953,7 +963,7 @@ const PrimeTrainingCardV2: React.FC<{
               href={getTrainingLink(training.id, account.id)}
               className={styles.title}
               data-automationid={`${name}-title`}
-              onClick={disableLinks ? () => {} : cardClickHandler}
+              onClick={handleClickWithDisableCheck(cardClickHandler)}
               aria-label={`${trainingTypeLabel}, ${name}`}
             >
               {name}
@@ -988,7 +998,7 @@ const PrimeTrainingCardV2: React.FC<{
             {!isJobAid && actionText && (
               <button
                 className={styles.actionButton}
-                onClick={disableLinks ? () => {} : (event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
+                onClick={handleClickWithDisableCheck(actionClickHandler)}
                 data-automationid={
                   widget?.type === WidgetTypeNew.MYLEARNING
                     ? `${name}-${CONTINUE}`
@@ -1004,7 +1014,7 @@ const PrimeTrainingCardV2: React.FC<{
             {isJobAid && (
               <button
                 className={styles.actionButton}
-                onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
+                onClick={handleClickWithDisableCheck(jobAidActionHandler)}
                 data-automationid={`jobAid- ${name}`}
                 id={actionButtonId}
                 disabled={showExtraActions}
@@ -1015,7 +1025,7 @@ const PrimeTrainingCardV2: React.FC<{
             {(showDownloadButtonForJobAid || showDontRecommend) && (
               <button
                 className={styles.showExtraOptions}
-                onClick={toggleExtraActions}
+                onClick={handleClickWithDisableCheck(toggleExtraActions)}
                 data-automationid={`${name}-extraOptions`}
                 disabled={showExtraActions}
               >
@@ -1033,7 +1043,7 @@ const PrimeTrainingCardV2: React.FC<{
               <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
                 {showDontRecommend && (
                   <button
-                    onClick={blockLORecommendationHandler}
+                    onClick={handleClickWithDisableCheck(blockLORecommendationHandler)}
                     data-automationid={`${name}-dontRecommend`}
                     className={styles.extraActions}
                   >
@@ -1046,7 +1056,7 @@ const PrimeTrainingCardV2: React.FC<{
                 {showDownloadButtonForJobAid && (
                   <button
                     title={downloadLabel}
-                    onClick={handleClickForJobAidDownload}
+                    onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
                     className={styles.extraActions}
                   >
                     {DOWNLOAD_ICON_ROUNDED()}
@@ -1058,7 +1068,7 @@ const PrimeTrainingCardV2: React.FC<{
               </div>
               <button
                 className={styles.showExtraOptions}
-                onClick={toggleExtraActions}
+                onClick={handleClickWithDisableCheck(toggleExtraActions)}
                 data-automationid={`${name}-extraOptions`}
               >
                 {<MoreVertical />}
@@ -1088,11 +1098,11 @@ const PrimeTrainingCardV2: React.FC<{
               <a
                 className={styles.undo}
                 tabIndex={0}
-                onClick={() => {
+                onClick={handleClickWithDisableCheck(() => {
                   undoContainerType === UNDO_ACTIONS.dontRecommend
                     ? unblockLORecommendationHandler()
                     : addBookmarkHandler(true);
-                }}
+                })}
               >
                 {formatMessage({ id: "action.undo" })}
               </a>

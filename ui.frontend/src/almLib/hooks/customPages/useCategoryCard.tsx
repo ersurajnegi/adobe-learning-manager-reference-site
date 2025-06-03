@@ -20,20 +20,16 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
   const color = GetTileColor(id);
 
   const navigateToCatalog = () => {
-    let params = {};
-    if (source === CategorySource.CATALOGS) {
-      params = { selectedListableCatalogIds: id };
-    } else if (source === CategorySource.ROLES) {
-      params = { selectedRecommendationRoles: name };
-    } else if (source === CategorySource.PRODUCTS) {
-      params = { selectedRecommendationProducts: name };
-    }
+    const params = {
+      selectedListableCatalogIds: source === CategorySource.CATALOGS ? id : "",
+      selectedRecommendationRoles: source === CategorySource.ROLES ? name : "",
+      selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : ""
+    };
     alm.navigateToCatalogPage(params);
   };
 
   const navigateToCustomPage = () => {
     if (item.pageId) {
-      console.log("Page ID", item.pageId);
       alm.navigateToCustomPage(item.pageId);
       return;
     }

@@ -1,9 +1,9 @@
-import {useEffect, useState} from 'react';
-import {Column, CustomPageConfig, PrimePage, Row, WidgetMap} from '../../../models';
-import ALMLayout from '../ALMLayout/ALMLayout';
-import {CustomPageProvider} from '../../../contextProviders/ALMCustomPageProvider';
-import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
-import {useDeviceTypeContext} from '../../../contextProviders/DeviceContextProvider';
+import { useEffect, useState } from "react";
+import { Column, CustomPageConfig, PrimePage, Row, WidgetMap } from "../../../models";
+import ALMLayout from "../ALMLayout/ALMLayout";
+import { CustomPageProvider } from "../../../contextProviders/ALMCustomPageProvider";
+import ALMCustomWidgetRenderer from "../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 
 interface ALMCustomPageProps {
   pageConfig: CustomPageConfig;
@@ -16,7 +16,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   pageData,
   disableLinks = false,
 }) => {
-  const {isDesktop} = useDeviceTypeContext();
+  const { isDesktop } = useDeviceTypeContext();
   const [layout, setLayout] = useState<Row[]>([]);
   useEffect(() => {
     setLayout(pageConfig.desktop || []);
@@ -32,7 +32,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
 
   const pageId = `page-${pageConfig.pageId}`;
   return (
-    <CustomPageProvider value={{pageConfig, renderWidget, disableLinks}}>
+    <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
       <div id={pageId}>
         <ALMLayout layout={layout} />
       </div>

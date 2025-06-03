@@ -407,9 +407,9 @@ export function setupCustomPageTranslations(
   pageConfig: CustomPageConfig
 ): void {
   const widgetIds = Object.keys(pageConfig.widgets || {});
-  //Order of locales: almConfig.locale(interface locale), browserLocale, pagedefaultLocale, , 
-  const locales = new Set<string>()
-  if(pageData.defaultLocale) {
+  //Order of locales: almConfig.locale(interface locale), browserLocale, pagedefaultLocale, ,
+  const locales = new Set<string>();
+  if (pageData.defaultLocale) {
     locales.add(pageData.defaultLocale.replace("_", "-"));
   }
   getALMConfig().locale && locales.add(getALMConfig().locale);
@@ -421,11 +421,7 @@ export function setupCustomPageTranslations(
   _translations = { ..._translations, ...pageTranslations };
 }
 
-function flattenTranslations(
-  translations: Translations,
-  widgetIds: string[], 
-  languages: string[]
-) {
+function flattenTranslations(translations: Translations, widgetIds: string[], languages: string[]) {
   const result = {} as Record<string, string>;
   widgetIds.forEach(widgetId => {
     for (const lang of languages) {

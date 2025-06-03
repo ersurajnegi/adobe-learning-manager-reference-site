@@ -34,7 +34,7 @@ governing permissions and limitations under the License.
   left: 0;
   border-radius: 10px;
   z-index: 1;
-  background: linear-gradient(360deg, rgba(0, 0, 0, 0.75) 8.49%, rgba(102, 102, 102, 0) 81.6%)
+  background: linear-gradient(360deg, rgba(0, 0, 0, 0.75) 8.49%, rgba(102, 102, 102, 0) 81.6%);
 }
 .contents {
   display: flex;
@@ -89,6 +89,6 @@ governing permissions and limitations under the License.
   margin: 16px 0 0 0;
 }
 
-.disabled{
+.disabled {
   pointer-events: none;
 }

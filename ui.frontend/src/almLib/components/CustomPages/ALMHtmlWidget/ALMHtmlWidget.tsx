@@ -10,11 +10,15 @@ type ALMHtmlWidgetProps = {
 };
 
 const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
-  const { html = "", css = "", javascript = "" } = (widget.attributes || {}) as HTMLWidgetAttributes;
+  const {
+    html = "",
+    css = "",
+    javascript = "",
+  } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
-  
+
   useStyleInjection(css, widget.id);
   useScriptExecution(javascript, widget.id);
 

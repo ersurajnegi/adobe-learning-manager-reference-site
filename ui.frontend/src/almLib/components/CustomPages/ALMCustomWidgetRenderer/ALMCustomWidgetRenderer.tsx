@@ -10,7 +10,6 @@ interface ALMCustomWidgetRendererProps {
   widgets: WidgetMap;
 }
 
-
 const handleError = (errorMessage: string, error?: unknown) => {
   console.error(errorMessage, error);
   return null;
@@ -20,14 +19,12 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   const { pageConfig, disableLinks } = useCustomPageContextProvider();
   const { widgetId, id } = column;
 
-
   const componentProps = useMemo(() => {
     if (!widgetId || !widgets) {
       return handleError(`Missing widgetId or widgets for column: ${id}`);
     }
     return widgets[widgetId];
   }, [widgetId, widgets, id]);
-
 
   const component = useMemo(() => {
     if (!componentProps) {
@@ -40,7 +37,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     return component;
   }, [componentProps, id]);
 
-  const assets = pageConfig.assets?.[componentProps?.id || ''] || {};
+  const assets = pageConfig.assets?.[componentProps?.id || ""] || {};
 
   try {
     if (!component) {

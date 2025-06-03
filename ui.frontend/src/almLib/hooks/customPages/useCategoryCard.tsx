@@ -2,7 +2,6 @@ import { CategorySource, PrimeCatalog } from "../../models";
 import { getALMObject } from "../../utils/global";
 import { GetTileColor } from "../../utils/themes";
 
-
 export const IMAGE_HEIGHT = 160;
 export const IMAGE_HIDDEN_HEIGHT = 8;
 
@@ -23,7 +22,7 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
     const params = {
       selectedListableCatalogIds: source === CategorySource.CATALOGS ? id : "",
       selectedRecommendationRoles: source === CategorySource.ROLES ? name : "",
-      selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : ""
+      selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : "",
     };
     alm.navigateToCatalogPage(params);
   };

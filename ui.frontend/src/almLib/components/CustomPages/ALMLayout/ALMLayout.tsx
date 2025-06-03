@@ -15,11 +15,11 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
 
   const renderContent = useMemo(() => {
     if (column.rows?.length) {
-      return column.rows.map((row: Row) => <RowRenderer key={row.id} row={row} />)
+      return column.rows.map((row: Row) => <RowRenderer key={row.id} row={row} />);
     }
 
     try {
-      return <div className={styles.widgetContainer}>{renderWidget(column, widgets!)}</div>
+      return <div className={styles.widgetContainer}>{renderWidget(column, widgets!)}</div>;
     } catch (error) {
       console.error(`Error rendering widget for column ${column.id}:`, error);
       return null; // Fallback component
@@ -45,7 +45,7 @@ const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
         <ColumnRenderer key={column.id} column={column} />
       ))}
     </div>
-  )
+  );
 });
 
 interface ALMLayoutProps {
@@ -60,7 +60,7 @@ const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
         <RowRenderer key={row.id} row={row} />
       ))}
     </section>
-  )
+  );
 });
 
 export default ALMLayout;

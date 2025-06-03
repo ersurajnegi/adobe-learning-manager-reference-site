@@ -1,6 +1,4 @@
-import {
-  FLUTTER_BRIDGE,
-} from "./appConstants";
+import { FLUTTER_BRIDGE } from "./appConstants";
 import { getWindowObject } from "../global";
 import { AppMode } from "./appConstants";
 import { NativeAppEventBody } from "../../models/custom";

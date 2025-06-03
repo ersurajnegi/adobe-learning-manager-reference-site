@@ -1400,8 +1400,8 @@ export interface PrimePage {
   pathName?: string;
   widgetCount?: number;
   defaultLocale?: string;
-  pageType?:string;
-  type?:string;
+  pageType?: string;
+  type?: string;
   isDefault?: boolean;
   isHidden?: boolean;
   isLandingEntity?: boolean;

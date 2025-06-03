@@ -1,15 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 export const useScriptExecution = (javascript: string, elementid: string): void => {
   useEffect(() => {
     if (!javascript) {
       console.warn(`No JavaScript code provided for widget ${elementid}`);
-    } 
+    }
 
     try {
       const scriptFunction = new Function(
-        'document',
-        'window',
+        "document",
+        "window",
         `
         try {
           ${javascript}
@@ -23,4 +23,4 @@ export const useScriptExecution = (javascript: string, elementid: string): void 
       console.error(`Error executing JavaScript for widget ${elementid}:`, error);
     }
   }, [javascript, elementid]);
-}; 
+};

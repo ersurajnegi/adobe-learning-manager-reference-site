@@ -18,8 +18,16 @@ interface StripHeaderProps {
   showNavIcons: boolean;
 }
 
-const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
-  const { heading, widgetId, widgetDescription, isLeftNavIconDisabled, isRightNavIconDisabled, rollAPage, showNavIcons } = StripHeaderProps;
+const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
+  const {
+    heading,
+    widgetId,
+    widgetDescription,
+    isLeftNavIconDisabled,
+    isRightNavIconDisabled,
+    rollAPage,
+    showNavIcons,
+  } = StripHeaderProps;
   const getNavIcons = () => {
     return (
       <div className={styles.stripHeaderNavIcons}>

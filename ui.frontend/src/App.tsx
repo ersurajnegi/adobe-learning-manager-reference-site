@@ -37,7 +37,6 @@ import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrim
 import { CalendarWidget } from "./almLib/components/CalendarWidget";
 import { PrimeAuthorPage } from "./almLib/components/Author";
 
-
 const App = (props: any) => {
   return (
     <IntlProvider locale={props.locale} messages={props.messages}>

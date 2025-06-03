@@ -575,10 +575,10 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   };
 
   const getBannerUrlGradient = () => {
-    if(isMobile) {
-      return `linear-gradient(to right, rgba(0,0,0,0.85), rgba(0,0,0,0.85)),url("${bannerUrl}") no-repeat`
+    if (isMobile) {
+      return `linear-gradient(to right, rgba(0,0,0,0.85), rgba(0,0,0,0.85)),url("${bannerUrl}") no-repeat`;
     } else {
-      return `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}") no-repeat`
+      return `linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0)),url("${bannerUrl}") no-repeat`;
     }
   };
 
@@ -608,82 +608,81 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               }
             : { backgroundColor: color }
         }
-      >        
-      </div>
+      ></div>
       <div className={styles.headingContainer}>
-          <div className={styles.left}>
-            <div className={styles.titleBlock}>
-              {(avgRatingDisplay || enrollmentDisplay) && (
-                <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
-                  {displayAvgStarRating()}
-                  {getEnrollmentCount()}
-                </div>
-              )}
-              <div className={styles.breadcrumbDesktop}>{showParentBreadCrumbs()}</div>
-              <h1
-                className={styles.title}
-                id={title}
-                aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${title}`}
-                title={title}
-                data-automationid={title}
-                data-skip="skip-target"
-                tabIndex={0}
-              >
-                {getSentenceCaseOfString(title)}
-              </h1>
-              <div className={styles.certificationStatus}>{certificationStatusMessage}</div>
-              <div className={styles.certificationStatus}>{internalCertificationStatusMessage}</div>
-              <div className={styles.format}>{formatLabel}</div>
-            </div>
-            {displayProgressBar && (
-              <div className={styles.progressContainer}>
-                <div className={styles.progressLabel}>
-                  {formatMessage({
-                    id: "alm.text.progress",
-                    defaultMessage: "Progress",
-                  })}
-                  :
-                </div>
-                <ProgressBar
-                  showValueLabel={false}
-                  value={progressPercent}
-                  UNSAFE_className={styles.progressBar}
-                />
-                <span
-                  className={styles.percent}
-                  data-automationid={`progress-value-${progressPercent}`}
-                >
-                  {progressPercent}%
-                </span>
-              </div>
-            )}
-          </div>
-          <div className={styles.right}>
+        <div className={styles.left}>
+          <div className={styles.titleBlock}>
             {(avgRatingDisplay || enrollmentDisplay) && (
-              <div
-                className={styles.ratingAndEnrollment}
-                aria-label={ratingAndEnrollmentLabel}
-                title={ratingAndEnrollmentLabel}
-              >
-                <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
-                  {showRating && avgRating !== 0 && (
-                    <div data-automationid="avgRating">{avgRatingDisplay}</div>
-                  )}
+              <div className={styles.avgRatingOverviewMobile} data-automationid="avgRating-mobile">
+                {displayAvgStarRating()}
                 {getEnrollmentCount()}
-                </div>
               </div>
             )}
-            {!isCourseNotEnrollable && (
-              <button className={styles.bookMark} onClick={toggle}>
-                {getBookMarkIcon}
-              </button>
-            )}
-            <div>{downloadIconDisplay()}</div>
-            <div ref={menuRef} className={`${styles.xshare}`}>
-              {shareButtonDisplay()}
+            <div className={styles.breadcrumbDesktop}>{showParentBreadCrumbs()}</div>
+            <h1
+              className={styles.title}
+              id={title}
+              aria-label={`${GetTranslation(`alm.training.${training.loType}`, true)} ${title}`}
+              title={title}
+              data-automationid={title}
+              data-skip="skip-target"
+              tabIndex={0}
+            >
+              {getSentenceCaseOfString(title)}
+            </h1>
+            <div className={styles.certificationStatus}>{certificationStatusMessage}</div>
+            <div className={styles.certificationStatus}>{internalCertificationStatusMessage}</div>
+            <div className={styles.format}>{formatLabel}</div>
+          </div>
+          {displayProgressBar && (
+            <div className={styles.progressContainer}>
+              <div className={styles.progressLabel}>
+                {formatMessage({
+                  id: "alm.text.progress",
+                  defaultMessage: "Progress",
+                })}
+                :
+              </div>
+              <ProgressBar
+                showValueLabel={false}
+                value={progressPercent}
+                UNSAFE_className={styles.progressBar}
+              />
+              <span
+                className={styles.percent}
+                data-automationid={`progress-value-${progressPercent}`}
+              >
+                {progressPercent}%
+              </span>
             </div>
+          )}
+        </div>
+        <div className={styles.right}>
+          {(avgRatingDisplay || enrollmentDisplay) && (
+            <div
+              className={styles.ratingAndEnrollment}
+              aria-label={ratingAndEnrollmentLabel}
+              title={ratingAndEnrollmentLabel}
+            >
+              <div className={styles.ratingAndEnrollmentText} aria-hidden="true">
+                {showRating && avgRating !== 0 && (
+                  <div data-automationid="avgRating">{avgRatingDisplay}</div>
+                )}
+                {getEnrollmentCount()}
+              </div>
+            </div>
+          )}
+          {!isCourseNotEnrollable && (
+            <button className={styles.bookMark} onClick={toggle}>
+              {getBookMarkIcon}
+            </button>
+          )}
+          <div>{downloadIconDisplay()}</div>
+          <div ref={menuRef} className={`${styles.xshare}`}>
+            {shareButtonDisplay()}
           </div>
         </div>
+      </div>
     </>
   );
 };

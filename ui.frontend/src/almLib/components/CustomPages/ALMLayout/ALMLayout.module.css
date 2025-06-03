@@ -79,6 +79,6 @@
   padding: 0 calc(var(--prime-layout-gutter-space) / 2);
 }
 
-.almLayoutRowFullWidth>.almLayoutColumn12 .widgetContainer {
+.almLayoutRowFullWidth > .almLayoutColumn12 .widgetContainer {
   padding: 0;
 }

@@ -267,8 +267,6 @@ export function JsonApiRelationshipUpdate(
   obj["relationships"][relName] = { data: relationRefToUpdate };
 }
 
-
-
 export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearningObject[] {
   let loResponse: PrimeLearningObject[] = [];
   response.forEach(item => {
@@ -431,4 +429,3 @@ export function parseCommerceResponse(
   });
   return loResponse;
 }
-

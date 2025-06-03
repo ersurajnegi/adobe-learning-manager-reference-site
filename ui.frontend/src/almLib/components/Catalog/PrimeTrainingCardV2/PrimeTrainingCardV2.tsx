@@ -420,9 +420,11 @@ const PrimeTrainingCardV2: React.FC<{
                 href="javascript:void(0)"
                 title={groupName}
                 onClick={() => {
-                  disableLinks ? () => {} : getALMObject().navigateToCatalogPage({
-                    selectedGroups: modelId,
-                  });
+                  disableLinks
+                    ? () => {}
+                    : getALMObject().navigateToCatalogPage({
+                        selectedGroups: modelId,
+                      });
                 }}
               >
                 {groupName}
@@ -601,7 +603,11 @@ const PrimeTrainingCardV2: React.FC<{
     IconToDisplay: JSX.Element
   ) => {
     return (
-      <a href="javascript:void(0)" role="button" onClick={handleClickWithDisableCheck(actionToPerform)}>
+      <a
+        href="javascript:void(0)"
+        role="button"
+        onClick={handleClickWithDisableCheck(actionToPerform)}
+      >
         <div
           className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
           title={GetTranslation(titleForIcon)}
@@ -915,7 +921,11 @@ const PrimeTrainingCardV2: React.FC<{
               />
             )}
           </div>
-          <a className={styles.imageFlipContainer} role="anchor" onClick={handleClickWithDisableCheck(cardClickHandler)}>
+          <a
+            className={styles.imageFlipContainer}
+            role="anchor"
+            onClick={handleClickWithDisableCheck(cardClickHandler)}
+          >
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
             {/* Matching Parameters ends */}

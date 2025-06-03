@@ -7,7 +7,6 @@ import ALMHtmlWidget from "../ALMHtmlWidget/ALMHtmlWidget";
 import ALMCoursePathWidget from "../ALMCoursePathWidget/ALMCoursePathWidget";
 import ALMIframeWidget from "../ALMIframeWidget/ALMIframeWidget";
 
-
 /**
  * Props interface for widget components
  */
@@ -34,9 +33,7 @@ class WidgetRegistryImpl implements WidgetRegistry {
   private static instance: WidgetRegistryImpl;
   private widgets: Map<WidgetType, WidgetComponentType> = new Map();
 
-  private constructor() {
-    
-  }
+  private constructor() {}
 
   /**
    * Get the singleton instance of the widget registry
@@ -52,8 +49,7 @@ class WidgetRegistryImpl implements WidgetRegistry {
     this.widgets.set(type, component);
   }
 
-
-  getWidget(type: WidgetType): WidgetComponentType| undefined {
+  getWidget(type: WidgetType): WidgetComponentType | undefined {
     const widget = this.widgets.get(type);
     if (!widget) {
       console.warn(`Widget type ${type} not found, using default widget`);
@@ -61,8 +57,6 @@ class WidgetRegistryImpl implements WidgetRegistry {
     }
     return widget;
   }
-
-
 }
 
 // Create and initialize the singleton instance
@@ -70,8 +64,14 @@ const widgetRegistry = WidgetRegistryImpl.getInstance();
 
 // Register default widgets
 widgetRegistry.registerWidget(WidgetType.HTML_WIDGET, ALMHtmlWidget as WidgetComponentType);
-widgetRegistry.registerWidget(WidgetType.CUSTOM_CONTENT_BOX, ALMCustomContentBox as WidgetComponentType);
+widgetRegistry.registerWidget(
+  WidgetType.CUSTOM_CONTENT_BOX,
+  ALMCustomContentBox as WidgetComponentType
+);
 widgetRegistry.registerWidget(WidgetType.CATEGORY, ALMCategoryWidget as WidgetComponentType);
-widgetRegistry.registerWidget(WidgetType.COURSES_AND_PATHS, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(
+  WidgetType.COURSES_AND_PATHS,
+  ALMCoursePathWidget as WidgetComponentType
+);
 widgetRegistry.registerWidget(WidgetType.IFRAME, ALMIframeWidget as WidgetComponentType);
-export { widgetRegistry }; 
+export { widgetRegistry };

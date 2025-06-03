@@ -60,7 +60,6 @@ const ALMCoursePathWidget: React.FC<{
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const nameId = `cb-name-${widget.id}`;
   const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
@@ -184,7 +183,7 @@ const ALMCoursePathWidget: React.FC<{
           closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
-      <section role="region" aria-labelledby={nameId}>
+      <section role="region" id={widget.id}>
         <StripHeader
           heading={heading}
           widgetId={widget.id}

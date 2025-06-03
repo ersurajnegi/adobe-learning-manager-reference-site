@@ -1,5 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useRef, useMemo } from "react";
 import { CustomWidget, HTMLWidgetAttributes } from "../../../models";
+import { useStyleInjection } from "../../../hooks/widgets/useStyleInjection";
+import { useScriptExecution } from "../../../hooks/widgets/useScriptExecution";
+// @ts-ignore
+import DOMPurify from "dompurify";
 
 type ALMHtmlWidgetProps = {
   widget: CustomWidget;
@@ -13,37 +17,14 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
   } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const styleId = `${widget.id}-style`;
+  const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
 
-    // Inject CSS
-    if (css) {
-      const styleTag = document.createElement("style");
-      styleTag.textContent = css;
-      styleTag.id = styleId;
-      document.head.appendChild(styleTag);
+  useStyleInjection(css, widget.id);
+  useScriptExecution(javascript, widget.id);
 
-      // Cleanup CSS on unmount
-      return () => {
-        const existingStyleTag = document.getElementById(styleId);
-        if (existingStyleTag) existingStyleTag.remove();
-      };
-    }
-  }, [css, widget.id]);
-
-  useEffect(() => {
-    // Inject and execute JavaScript
-    if (javascript) {
-      try {
-        const scriptFunction = new Function("document", javascript);
-        scriptFunction(document);
-      } catch (error) {
-        console.error(`Error executing JavaScript for widget ${widget.id}:`, error);
-      }
-    }
-  }, [javascript, widget.id]);
-
-  return <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: html }}></div>;
+  return (
+    <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: sanitizedHtml }}></div>
+  );
 };
 
 export default ALMHtmlWidget;

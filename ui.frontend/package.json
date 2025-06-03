@@ -93,7 +93,8 @@
     "sync": "aemsync -d -w ../ui.apps/src/main/content",
     "postinstall": "(cd alm-commerce && npm install)",
     "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
-    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
+    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\"",
+    "prepare": "husky"
   },
   "eslintConfig": {
     "extends": [

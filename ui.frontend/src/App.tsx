@@ -13,22 +13,22 @@ import { IntlProvider } from "react-intl";
 import { mountingPoints } from "./config/config";
 import { AppContextProvider } from "./contextProviders";
 import {
-  ActiveFieldsContainter,
-  ALMSkillComponent,
-  ALMUserProfile,
-  CommerceContextProvider,
-  Portal,
-  PrimeCatalogContainer,
-  PrimeCommunityBoardList,
-  PrimeCommunityBoardPage,
-  PrimeInstancePage,
-  PrimeNotificationContainer,
-  PrimeTrainingPage,
-  ALMMasthead,
-  ALMCategoryBrowser,
-  ALMNavigationBar,
-  ALMFooter,
-  PrlPreferenceSection,
+ActiveFieldsContainter,
+ALMSkillComponent,
+ALMUserProfile,
+CommerceContextProvider,
+Portal,
+PrimeCatalogContainer,
+PrimeCommunityBoardList,
+PrimeCommunityBoardPage,
+PrimeInstancePage,
+PrimeNotificationContainer,
+PrimeTrainingPage,
+ALMMasthead,
+ALMCategoryBrowser,
+ALMNavigationBar,
+ALMFooter,
+PrlPreferenceSection,
 } from "./almLib";
 
 import "./almLib/utils/global";
@@ -39,24 +39,24 @@ import { PrimeAuthorPage } from "./almLib/components/Author";
 
 const App = (props: any) => {
   return (
-    <IntlProvider locale={props.locale} messages={props.messages}>
-      <div id="alertDialog"></div>
-      <CommerceContextProvider>
-        <AppContextProvider>
-          <Portal selector={mountingPoints.notificationContainer}>
-            <PrimeNotificationContainer />
-          </Portal>
+<IntlProvider locale={props.locale} messages={props.messages}>
+  <div id="alertDialog"></div>
+  <CommerceContextProvider>
+    <AppContextProvider>
+      <Portal selector={mountingPoints.notificationContainer}>
+        <PrimeNotificationContainer />
+      </Portal>
 
-          <Portal selector={mountingPoints.catalogContainer}>
-            <PrimeCatalogContainer />
-          </Portal>
-          <Portal selector={mountingPoints.trainingOverviewPage}>
-            <PrimeTrainingPage />
-          </Portal>
-          <Portal selector={mountingPoints.instanceContainer}>
-            <PrimeInstancePage />
-          </Portal>
-          <Portal selector={mountingPoints.profilePageContainer}>
+<Portal selector={mountingPoints.catalogContainer}>
+  <PrimeCatalogContainer />
+</Portal>
+<Portal selector={mountingPoints.trainingOverviewPage}>
+  <PrimeTrainingPage />
+</Portal>
+<Portal selector={mountingPoints.instanceContainer}>
+  <PrimeInstancePage />
+</Portal>
+<Portal selector={mountingPoints.profilePageContainer}>
             <ALMUserProfile />
           </Portal>
           <Portal selector={mountingPoints.userSkillsContainer}>

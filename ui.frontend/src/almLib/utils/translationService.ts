@@ -407,28 +407,35 @@ export function setupCustomPageTranslations(
   pageConfig: CustomPageConfig
 ): void {
   const widgetIds = Object.keys(pageConfig.widgets || {});
-  //Order of locales: almConfig.locale(interface locale), browserLocale, pagedefaultLocale, ,
-  const locales = new Set<string>();
+  // Order of locales (lowest to highest priority): page default locale, browser locale, interface (config) locale
+  // Later locales override earlier ones if the same translation key exists.
+  const locales:string[] = [];
   if (pageData.defaultLocale) {
-    locales.add(pageData.defaultLocale.replace('_', '-'));
+   locales.push(pageData.defaultLocale);
   }
-  getALMConfig().locale && locales.add(getALMConfig().locale);
+  const browserLocale = getBrowserLocale();
+  locales.push(browserLocale);
+
+  const configLocale = getALMConfig().locale;
+  locales.push(configLocale);
+
   const pageTranslations = flattenTranslations(
     pageConfig.translations || {},
     widgetIds,
-    Array.from(locales)
+    locales
   );
   _translations = { ..._translations, ...pageTranslations };
 }
 
-function flattenTranslations(translations: Translations, widgetIds: string[], languages: string[]) {
-  const result = {} as Record<string, string>;
+function flattenTranslations(translations: Translations, widgetIds: string[], languages: string[]): Record<string, string> {
+  const result: Record<string, string> = {};
   widgetIds.forEach(widgetId => {
     for (const lang of languages) {
-      const widgetTranslations = translations[lang.replace('-', '_')]?.[widgetId];
+      const normalizedLang = lang.replace('-', '_');
+      const widgetTranslations = translations[normalizedLang]?.[widgetId];
       if (widgetTranslations) {
         for (const [key, value] of Object.entries(widgetTranslations)) {
-          result[`${widgetId}.${key}`] = value || result[`${widgetId}.${key}`];
+          result[`${widgetId}.${key}`] = value || result[`${widgetId}.${key}`] || '';
         }
       }
     }

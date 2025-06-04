@@ -98,13 +98,19 @@ export function getPreferredLocalizedMetadata<T>(localizedMetadata: T[], locale:
     localizedMetadata.find((item: any) => item.locale === ENGLISH_LOCALE)! ||
     localizedMetadata[0];
 
-  // In HTML, consecutive whitespace characters (including newlines) are collapsed into a single space
-  // Replacing it to <br> tag to maintain the newlines
+  // By default, HTML collapses consecutive whitespace characters (including newlines) into a single space.
+  // To preserve newlines for plain text content, we replace \n with <br> tags.
+  // If the string already contains HTML tags (i.e., is HTML content), we skip this replacement.
   if ((localizedData as any).richTextOverview) {
-    (localizedData as any).richTextOverview = (localizedData as any).richTextOverview.replace(
-      /\n/g,
-      `<br style="display: block; content: ''; margin-top: 0;"/>`
-    );
+    const richTextOverview = (localizedData as any).richTextOverview;
+    const containsHtmlTags = /<\/?[a-z][\s\S]*>/i.test(richTextOverview);
+
+    if (!containsHtmlTags) {
+      (localizedData as any).richTextOverview = richTextOverview.replace(
+        /\n/g,
+        `<br style="display: block; content: ''; margin-top: 0;"/>`
+      );
+    }
   }
 
   return localizedData;

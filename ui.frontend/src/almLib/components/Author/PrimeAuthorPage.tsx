@@ -22,6 +22,7 @@ import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
 import { useAuthor } from "../../hooks/author";
 import {
   containsSubstr,
+  customEncode,
   getALMConfig,
   getALMObject,
   getPathParams,
@@ -53,9 +54,11 @@ const PrimeAuthorPage = (props: any) => {
 
   const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
   const queryParam = getQueryParamsFromUrl();
-  const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], "?")
-    ? pathParams[AUTHOR_ID_STR].split("?")[0]
-    : pathParams[AUTHOR_ID_STR];
+  const authorId = customEncode(
+    containsSubstr(pathParams[AUTHOR_ID_STR], "?")
+      ? pathParams[AUTHOR_ID_STR].split("?")[0]
+      : pathParams[AUTHOR_ID_STR]
+  );
   const authorType = queryParam[IS_LEGACY_AUTHOR] ? EXTERNAL_STR : INTERNAL_STR;
   const authorName = queryParam[AUTHOR_NAME];
   const {

@@ -12,11 +12,11 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Widget } from "../../../utils/widgets/common";
-import { URLDecodeString, GetQueryParam, GetWinLocation } from "../../../utils/widgets/utils";
-import { RestAdapter } from "../../../utils/restAdapter";
-import { getALMConfig } from "../../../utils/global";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Widget } from '../../../utils/widgets/common';
+import { URLDecodeString, GetQueryParam, GetWinLocation } from '../../../utils/widgets/utils';
+import { RestAdapter } from '../../../utils/restAdapter';
+import { getALMConfig } from '../../../utils/global';
 export function useCalendar() {
   const [config, setConfig] = useState(null);
 
@@ -96,8 +96,8 @@ export function useCalendar() {
     let response: any = await RestAdapter.get({
       url: `${baseApiUrl}/users/${userId}/calendar`,
       params: {
-        include: "course,containerLO,course.enrollment,course.instances,room",
-        "filter.allSessions": true,
+        include: 'course,containerLO,course.enrollment,course.instances,room',
+        'filter.allSessions': true,
         omitDeprecated: true,
       },
     });
@@ -108,7 +108,7 @@ export function useCalendar() {
     const baseApiUrl = getALMConfig().primeApiURL;
     const response: any = await RestAdapter.get({
       url: `${baseApiUrl}/data`,
-      params: { "filter.cityName": true },
+      params: { 'filter.cityName': true },
     });
     const citiesResponse = JSON.parse(response);
 

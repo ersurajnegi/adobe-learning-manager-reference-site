@@ -9,22 +9,22 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useReplies } from "../../../hooks/community";
-import { PrimeCommunityReply } from "../PrimeCommunityReply";
-import styles from "./PrimeCommunityReplies.module.css";
-import { useIntl } from "react-intl";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
+import { useReplies } from '../../../hooks/community';
+import { PrimeCommunityReply } from '../PrimeCommunityReply';
+import styles from './PrimeCommunityReplies.module.css';
+import { useIntl } from 'react-intl';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { getAlmConfirmationBadwordParams } from '../../../utils/social-utils';
 
 const PrimeCommunityReplies = (props: any) => {
   const { formatMessage } = useIntl();
   const commentId = props.object.id;
   const { items, patchReply, loadMoreReplies, hasMoreItems } = useReplies(commentId);
   const [almConfirmationAlert] = useConfirmationAlert();
-  const EMPTY = "";
+  const EMPTY = '';
 
   const deleteReplyHandler = async () => {
-    if (typeof props.deleteReplyHandler === "function") {
+    if (typeof props.deleteReplyHandler === 'function') {
       props.deleteReplyHandler();
     }
   };
@@ -50,8 +50,8 @@ const PrimeCommunityReplies = (props: any) => {
           {hasMoreItems && (
             <button className={styles.showMoreRepliesButton} onClick={loadMoreReplies}>
               {formatMessage({
-                id: "alm.community.showMoreReplies",
-                defaultMessage: "Show more replies",
+                id: 'alm.community.showMoreReplies',
+                defaultMessage: 'Show more replies',
               })}
             </button>
           )}

@@ -20,7 +20,7 @@ export const isAfter = (date1: string | Date | number, date2: string | Date | nu
 export const add = (date: string | Date | number, timeToAdd: number, unit?: any) => {
   const dateInMs = new Date(date).getTime();
   switch (unit) {
-    case "d":
+    case 'd':
       timeToAdd = timeToAdd * ONE_DAY;
       break;
   }
@@ -37,9 +37,9 @@ export const diffBetweenDates = (
   date2 = new Date(date2);
   const diffInMs = date2.getTime() - date1.getTime();
   switch (diffUnit) {
-    case "h":
+    case 'h':
       return msToHours(diffInMs);
-    case "d":
+    case 'd':
       return msToDays(diffInMs);
     default:
       return diffInMs;

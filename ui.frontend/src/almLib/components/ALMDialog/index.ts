@@ -12,5 +12,5 @@ governing permissions and limitations under the License.
 // export { default as ALMMobilePopup } from "./ALMMobilePopup";
 // export { default as NewALMMobilePopup } from "./NewALMMobilePopup";
 
-import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "./ALMDialog";
+import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from './ALMDialog';
 export { ALMDialog, ALMDialogHeader, ALMDialogContent, ALMDialogFooter };

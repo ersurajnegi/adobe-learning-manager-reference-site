@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction } from "redux";
-import { AppEvents } from "./actionTypes";
-import { AppMode } from "../../../utils/mobileAppUtils/appConstants";
-import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject } from "../../../models";
+import { AnyAction } from 'redux';
+import { AppEvents } from './actionTypes';
+import { AppMode } from '../../../utils/mobileAppUtils/appConstants';
+import { ContentToBeUpdated, DownloadProgress, PrimeLearningObject } from '../../../models';
 
 export const changeNetworkStatus = (value: boolean): AnyAction => ({
   type: AppEvents.CHANGE_NETWORK_STATUS,

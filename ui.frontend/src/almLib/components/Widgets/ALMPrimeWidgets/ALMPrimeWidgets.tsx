@@ -9,16 +9,16 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { SetStateAction, useCallback, useEffect, useState } from "react";
-import styles from "./ALMPrimeWidgets.module.css";
-import { ToastContainer, ToastQueue } from "@react-spectrum/toast";
+import { SetStateAction, useCallback, useEffect, useState } from 'react';
+import styles from './ALMPrimeWidgets.module.css';
+import { ToastContainer, ToastQueue } from '@react-spectrum/toast';
 import {
   Widget,
   Dimensions,
   PrimeEvent,
   Attributes,
   WidgetTypeNew,
-} from "../../../utils/widgets/common";
+} from '../../../utils/widgets/common';
 import {
   randomIdGenerator,
   GetJsonParsedIfNeeded,
@@ -27,27 +27,27 @@ import {
   ApplyWidgetOverrides,
   fixWidgetAttributes,
   configureWidgetsForLayout,
-} from "../../../utils/widgets/utils";
-import { ALMSimpleRowLayoutEngine } from "../ALMSimpleRowLayoutEngine";
-import { debounce } from "../../../utils/catalog";
+} from '../../../utils/widgets/utils';
+import { ALMSimpleRowLayoutEngine } from '../ALMSimpleRowLayoutEngine';
+import { debounce } from '../../../utils/catalog';
 import {
   getALMConfig,
   getALMUser,
   getWidgetConfig,
   getWindowObject,
   setHomePageLayoutConfig,
-} from "../../../utils/global";
-import { PrimeAccount, PrimeUser } from "../../../models";
-import { Provider, lightTheme } from "@adobe/react-spectrum";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
+} from '../../../utils/global';
+import { PrimeAccount, PrimeUser } from '../../../models';
+import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
 
-export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
-const MYINTEREST_RECO_WIDGET_REF = "com.adobe.captivateprime.lostrip.myinterest";
-const AOI_VIEW_TYPE_INDIVIDUAL = "individual";
+export const PRIME_WIDGETS_LAYOUT_NAME = 'prime-widgets';
+const MYINTEREST_RECO_WIDGET_REF = 'com.adobe.captivateprime.lostrip.myinterest';
+const AOI_VIEW_TYPE_INDIVIDUAL = 'individual';
 export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
 
-const elementIdPrefix = "layout-" + randomIdGenerator() + "-";
+const elementIdPrefix = 'layout-' + randomIdGenerator() + '-';
 const ALMPrimeWidgets: React.FC<{
   widgetConfig?: Widget;
 }> = ({ widgetConfig }) => {
@@ -68,15 +68,15 @@ const ALMPrimeWidgets: React.FC<{
   useEffect(() => {
     // InitRootCssProps(this);
     const init = async () => {
-      document.addEventListener("keydown", keydownShortcuts_lxpv);
+      document.addEventListener('keydown', keydownShortcuts_lxpv);
       const response = await getALMUser();
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
       configureWidgets_lxpv(response?.user?.account);
       getWindowObject().addEventListener(
-        "resize",
+        'resize',
         debounce(() => {
-          console.log("resize called");
+          console.log('resize called');
           setTimeout(() => {
             updateLayoutConfig();
           }, 100);
@@ -107,9 +107,9 @@ const ALMPrimeWidgets: React.FC<{
 
     const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
 
-    let layoutWidgetConfig = layoutConfigObj["widgets"];
+    let layoutWidgetConfig = layoutConfigObj['widgets'];
     layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, account!);
-    layoutConfigObj["widgets"] = layoutWidgetConfig;
+    layoutConfigObj['widgets'] = layoutWidgetConfig;
 
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
 
@@ -133,7 +133,7 @@ const ALMPrimeWidgets: React.FC<{
       }
     }
     const homePageLayoutConfig = {
-      layoutMode: "",
+      layoutMode: '',
       widgets: [],
     };
     setHomePageLayoutConfig(homePageLayoutConfig);
@@ -251,7 +251,7 @@ const ALMPrimeWidgets: React.FC<{
 
   const onResize = (force?: boolean): Dimensions | undefined => {
     let addLeftPadding = true;
-    if (widget?.widgetRef == "com.adobe.captivateprime.lostrip.myinterestLayout") {
+    if (widget?.widgetRef == 'com.adobe.captivateprime.lostrip.myinterestLayout') {
       addLeftPadding = false;
     }
     const scrollX = window.scrollX;
@@ -277,14 +277,14 @@ const ALMPrimeWidgets: React.FC<{
 
   const addBookmarkswidget_lxpv = (widgets: Array<Array<{ widgetRef: string }>>) => {
     const bookmarkWidgetIndex = widgets.findIndex(wl =>
-      wl.find(w => w.widgetRef === "com.adobe.captivateprime.lostrip.mybookmarks")
+      wl.find(w => w.widgetRef === 'com.adobe.captivateprime.lostrip.mybookmarks')
     );
     if (bookmarkWidgetIndex >= 0) {
       return;
     }
     // find mylearning widget
     const myLearningWidetIndex = widgets.findIndex(wl =>
-      wl.find(w => w.widgetRef === "com.adobe.captivateprime.lostrip.mylearning")
+      wl.find(w => w.widgetRef === 'com.adobe.captivateprime.lostrip.mylearning')
     );
     if (myLearningWidetIndex < 0) {
       return;
@@ -293,19 +293,19 @@ const ALMPrimeWidgets: React.FC<{
     const rowWidgetsIndex = widgets.findIndex(wl =>
       wl.find(
         w =>
-          w.widgetRef === "com.adobe.captivateprime.calendar" ||
-          w.widgetRef === "com.adobe.captivateprime.leaderboard" ||
-          w.widgetRef === "com.adobe.captivateprime.social" ||
-          w.widgetRef === "com.adobe.captivateprime.compliance"
+          w.widgetRef === 'com.adobe.captivateprime.calendar' ||
+          w.widgetRef === 'com.adobe.captivateprime.leaderboard' ||
+          w.widgetRef === 'com.adobe.captivateprime.social' ||
+          w.widgetRef === 'com.adobe.captivateprime.compliance'
       )
     );
     if (rowWidgetsIndex >= 0) {
       widgets.splice(rowWidgetsIndex + 1, 0, [
-        { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+        { widgetRef: 'com.adobe.captivateprime.lostrip.mybookmarks' },
       ]);
     } else {
       widgets.splice(myLearningWidetIndex + 1, 0, [
-        { widgetRef: "com.adobe.captivateprime.lostrip.mybookmarks" },
+        { widgetRef: 'com.adobe.captivateprime.lostrip.mybookmarks' },
       ]);
     }
     return widgets;
@@ -314,7 +314,7 @@ const ALMPrimeWidgets: React.FC<{
   return (
     <>
       <ALMErrorBoundary>
-        <Provider theme={lightTheme} colorScheme={"light"}>
+        <Provider theme={lightTheme} colorScheme={'light'}>
           {initDone_lxpv && (
             <div className={styles.container}>
               <ALMSimpleRowLayoutEngine

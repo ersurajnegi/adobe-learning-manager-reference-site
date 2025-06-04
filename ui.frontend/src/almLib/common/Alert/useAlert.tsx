@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { render } from "react-dom";
-import { AlertDialog, AlertType } from "./AlertDialog";
+import { useEffect, useState } from 'react';
+import { render } from 'react-dom';
+import { AlertDialog, AlertType } from './AlertDialog';
 
-let alertMesssage: string = "Unknown Error";
-let alertType: "success" | "error";
+let alertMesssage: string = 'Unknown Error';
+let alertType: 'success' | 'error';
 
 const useAlert = (): [
   (show: boolean, messsage: string, type: AlertType, timeOut?: number) => void,
@@ -22,7 +22,7 @@ const useAlert = (): [
   };
 
   useEffect(() => {
-    render(alertTemplate(), document.getElementById("alertDialog"));
+    render(alertTemplate(), document.getElementById('alertDialog'));
   }, [showAlert]);
   return [almAlert];
 };

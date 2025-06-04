@@ -16,9 +16,9 @@ import {
   PrimeUserBadge,
   PRLCriteria,
   PRLCriteriaAttributes,
-} from "..";
-import store from "../../store/APIStore";
-import { CatalogFilterState } from "../store/reducers/catalog";
+} from '..';
+import store from '../../store/APIStore';
+import { CatalogFilterState } from '../store/reducers/catalog';
 import {
   fetchFilterData,
   fetchRecommendationData,
@@ -31,7 +31,7 @@ import {
   getSettledValue,
   getSnippetTypes,
   isAttributeEnabled,
-} from "../utils/catalog";
+} from '../utils/catalog';
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
@@ -43,8 +43,8 @@ import {
   ROLE,
   COURSE,
   API_REQUEST_CANCEL_TOKEN,
-} from "../utils/constants";
-import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
+} from '../utils/constants';
+import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMAttribute,
   getALMConfig,
@@ -53,21 +53,21 @@ import {
   sendEvent,
   getSkuId,
   setALMAttribute,
-} from "../utils/global";
-import { JsonApiParse } from "../utils/jsonAPIAdapter";
-import { canShowPriceFilter } from "../utils/price";
-import { QueryParams, RestAdapter } from "../utils/restAdapter";
-import APIServiceInstance from "./APIService";
-import ICustomHooks from "./ICustomHooks";
-import { defaultCartValues } from "../utils/lo-utils";
-import { GetTranslation } from "../utils/translationService";
+} from '../utils/global';
+import { JsonApiParse } from '../utils/jsonAPIAdapter';
+import { canShowPriceFilter } from '../utils/price';
+import { QueryParams, RestAdapter } from '../utils/restAdapter';
+import APIServiceInstance from './APIService';
+import ICustomHooks from './ICustomHooks';
+import { defaultCartValues } from '../utils/lo-utils';
+import { GetTranslation } from '../utils/translationService';
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =
-  "instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill";
+  'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
-  "model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill";
-const includeParams = "products,roles,extensionOverrides,effectivenessData";
+  'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
+const includeParams = 'products,roles,extensionOverrides,effectivenessData';
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
   async getTrainings(
@@ -82,17 +82,17 @@ class ALMCustomHooks implements ICustomHooks {
     const catalogState = storeState.catalog;
     const snippetType = getSnippetTypes(catalogState, user.account);
 
-    const catalogAttributes = getALMAttribute("catalogAttributes");
+    const catalogAttributes = getALMAttribute('catalogAttributes');
     const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const params: QueryParams = {};
-    params["page[limit]"] = DEFAULT_PAGE_LIMIT;
-    params["sort"] = sort;
-    params["enforcedFields[learningObject]"] = includeParams;
-    params["include"] = DEFUALT_LO_INCLUDE;
+    params['page[limit]'] = DEFAULT_PAGE_LIMIT;
+    params['sort'] = sort;
+    params['enforcedFields[learningObject]'] = includeParams;
+    params['include'] = DEFUALT_LO_INCLUDE;
 
     let response;
     let parsedResponse;
-    if (searchText && catalogAttributes?.showSearch === "true") {
+    if (searchText && catalogAttributes?.showSearch === 'true') {
       const searchResponse = await this.handleSearchRequest(
         searchText,
         snippetType,
@@ -119,33 +119,33 @@ class ALMCustomHooks implements ICustomHooks {
     }
     return {
       trainings: parsedResponse.learningObjectList || [],
-      next: parsedResponse.links?.next || "",
+      next: parsedResponse.links?.next || '',
       meta: parsedResponse.meta,
     };
   }
 
   async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {
     const requestBody = {
-      "filter.authors": [
+      'filter.authors': [
         {
           authorId: parseInt(authorId),
           authorType: authorType,
         },
       ],
-      "filter.loTypes": [COURSE, LEARNING_PROGRAM, CERTIFICATION],
+      'filter.loTypes': [COURSE, LEARNING_PROGRAM, CERTIFICATION],
     };
     const params: QueryParams = {};
-    params["page[limit]"] = DEFAULT_PAGE_LIMIT;
-    params["sort"] = sort;
-    params["include"] = DEFUALT_LO_INCLUDE;
+    params['page[limit]'] = DEFAULT_PAGE_LIMIT;
+    params['sort'] = sort;
+    params['include'] = DEFUALT_LO_INCLUDE;
     let response;
     if (url) {
       response = await RestAdapter.post({
         url,
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify(requestBody),
         headers: {
-          "Content-Type": "application/vnd.api+json;charset=UTF-8",
+          'Content-Type': 'application/vnd.api+json;charset=UTF-8',
         },
       });
     } else {
@@ -154,7 +154,7 @@ class ALMCustomHooks implements ICustomHooks {
     const parsedResponse = JsonApiParse(response);
     return {
       trainings: parsedResponse.learningObjectList || [],
-      next: parsedResponse.links?.next || "",
+      next: parsedResponse.links?.next || '',
       meta: parsedResponse.meta,
     };
   }
@@ -170,25 +170,25 @@ class ALMCustomHooks implements ICustomHooks {
   ) {
     const url = `${this.primeApiURL}search/query`;
     const queryParams = getQueryParamsFromUrl();
-    params["include"] = DEFAULT_SEARCH_INCLUDE;
-    params["sort"] = sort;
-    const snippetsFromUrl = queryParams["filter.snippetTypes"];
-    requestBody["language"] = getLocalesForSearch(user);
-    requestBody["matchType"] = "phrase_and_match";
-    requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
-    requestBody["query"] = searchText;
-    requestBody["stemmed"] = true;
-    requestBody["mode"] = "advanceSearch";
-    requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
+    params['include'] = DEFAULT_SEARCH_INCLUDE;
+    params['sort'] = sort;
+    const snippetsFromUrl = queryParams['filter.snippetTypes'];
+    requestBody['language'] = getLocalesForSearch(user);
+    requestBody['matchType'] = 'phrase_and_match';
+    requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');
+    requestBody['query'] = searchText;
+    requestBody['stemmed'] = true;
+    requestBody['mode'] = 'advanceSearch';
+    requestBody['autoCorrectMode'] = autoCorrectMode ?? true;
 
     const response = await RestAdapter.post({
       url,
       params,
       body: JSON.stringify(requestBody),
       cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
       },
     });
     return { response };
@@ -200,9 +200,9 @@ class ALMCustomHooks implements ICustomHooks {
       url,
       params,
       body: JSON.stringify(requestBody),
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/vnd.api+json;charset=UTF-8",
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
       },
       cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,
     });
@@ -221,26 +221,26 @@ class ALMCustomHooks implements ICustomHooks {
     const requestBody = await getParamsForCatalogApi(filterState, user, sort);
     const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;
     const headers = {
-      "Content-Type": "application/vnd.api+json;charset=UTF-8",
+      'Content-Type': 'application/vnd.api+json;charset=UTF-8',
     };
     if (searchText) {
       const queryParams = getQueryParamsFromUrl();
-      const snippetsFromUrl = queryParams["filter.snippetTypes"];
+      const snippetsFromUrl = queryParams['filter.snippetTypes'];
       const storeState = store.getState();
       const catalogState = storeState.catalog;
       const snippetType = getSnippetTypes(catalogState, user?.account);
-      requestBody["language"] = getLocalesForSearch(user);
-      requestBody["matchType"] = "phrase_and_match";
-      requestBody["filter.snippetTypes"] = (snippetsFromUrl || snippetType)?.split(",");
-      requestBody["query"] = searchText;
-      requestBody["stemmed"] = true;
-      requestBody["autoCorrectMode"] = autoCorrectMode ?? true;
-      requestBody["mode"] = "advanceSearch";
+      requestBody['language'] = getLocalesForSearch(user);
+      requestBody['matchType'] = 'phrase_and_match';
+      requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');
+      requestBody['query'] = searchText;
+      requestBody['stemmed'] = true;
+      requestBody['autoCorrectMode'] = autoCorrectMode ?? true;
+      requestBody['mode'] = 'advanceSearch';
     }
     response = await RestAdapter.post({
       url,
       cancelToken,
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(requestBody),
       headers,
     });
@@ -249,7 +249,7 @@ class ALMCustomHooks implements ICustomHooks {
     return {
       learningObjectList: parsedResponse.learningObjectList || [],
       links: {
-        next: parsedResponse.links?.next || "",
+        next: parsedResponse.links?.next || '',
       },
     };
   }
@@ -262,18 +262,18 @@ class ALMCustomHooks implements ICustomHooks {
 
   //used in alm-teams
   sendLoNotFoundEvent = () => {
-    window.postMessage("almLoNotFound");
+    window.postMessage('almLoNotFound');
   };
 
   async getTraining(id: string, params: QueryParams): Promise<PrimeLearningObject> {
     let response;
     try {
-      params["enforcedFields[learningObject]"] = includeParams;
-      params["enforcedFields[sessionRecordingInfo]"] = "transcriptUrl";
-      params["enforcedFields[resource]"] = "isExternalUrl";
+      params['enforcedFields[learningObject]'] = includeParams;
+      params['enforcedFields[sessionRecordingInfo]'] = 'transcriptUrl';
+      params['enforcedFields[resource]'] = 'isExternalUrl';
       if (id.includes(CERTIFICATION)) {
-        params["enforcedFields[learningObjectInstanceEnrollment]"] =
-          "previousState,previousExpiryDate";
+        params['enforcedFields[learningObjectInstanceEnrollment]'] =
+          'previousState,previousExpiryDate';
       }
       response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${id}`,
@@ -300,16 +300,16 @@ class ALMCustomHooks implements ICustomHooks {
   async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     const response = await RestAdapter.post({
       url: `${this.primeApiURL}enrollments`,
-      method: "POST",
+      method: 'POST',
       params,
       headers,
     });
     return JsonApiParse(response);
   }
-  async unenrollFromTraining(enrollmentId = "") {
+  async unenrollFromTraining(enrollmentId = '') {
     const response = await RestAdapter.delete({
       url: `${this.primeApiURL}enrollments/${enrollmentId}`,
-      method: "DELETE",
+      method: 'DELETE',
     });
     return response;
   }
@@ -317,7 +317,7 @@ class ALMCustomHooks implements ICustomHooks {
   async getFilters() {
     const config = getALMConfig();
     const queryParams = getQueryParamsFromUrl();
-    const isMyLearning = queryParams.myLearning === "true";
+    const isMyLearning = queryParams.myLearning === 'true';
     const dataEndpoint = `${config.primeApiURL}data`;
 
     const response = await getALMUser();
@@ -327,7 +327,7 @@ class ALMCustomHooks implements ICustomHooks {
     const { products = {} as PRLCriteriaAttributes, roles = {} as PRLCriteriaAttributes } =
       account?.prlCriteria || ({} as PRLCriteria);
 
-    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     const showPrice = canShowPriceFilter(account);
     const promises = [
       fetchFilterData(
@@ -444,8 +444,8 @@ class ALMCustomHooks implements ICustomHooks {
 
       if (!notEnrolledFilterExists) {
         learnerStateList.push({
-          value: "notenrolled",
-          label: "alm.catalog.filter.notenrolled",
+          value: 'notenrolled',
+          label: 'alm.catalog.filter.notenrolled',
           checked: false,
         });
       }
@@ -453,8 +453,8 @@ class ALMCustomHooks implements ICustomHooks {
       defaultFiltersState.learnerState.list = learnerStateList;
 
       skillsList.unshift({
-        value: "",
-        label: GetTranslation("alm.text.mySkills", true),
+        value: '',
+        label: GetTranslation('alm.text.mySkills', true),
         checked: false,
       });
     }
@@ -520,7 +520,7 @@ class ALMCustomHooks implements ICustomHooks {
       };
       const response: any = await RestAdapter.post({
         url: `${this.primeApiURL}ecommerce/cart/items`,
-        method: "POST",
+        method: 'POST',
         params,
       });
       const redirectionUrl = response;
@@ -542,7 +542,7 @@ class ALMCustomHooks implements ICustomHooks {
       };
       const response: any = await RestAdapter.post({
         url: `${this.primeApiURL}ecommerce/orders`,
-        method: "POST",
+        method: 'POST',
         params,
       });
       const redirectionUrl = response;
@@ -572,7 +572,7 @@ class ALMCustomHooks implements ICustomHooks {
     return {
       badgeList: parsedResponse.userBadgeList || [],
       links: {
-        next: parsedResponse.links?.next || "",
+        next: parsedResponse.links?.next || '',
       },
     };
   }
@@ -586,7 +586,7 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       const response = await RestAdapter.get({
         url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts`,
-        headers: { "content-type": "application/json" },
+        headers: { 'content-type': 'application/json' },
         params: params,
       });
       return JsonApiParse(response);
@@ -598,7 +598,7 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       const response = await RestAdapter.get({
         url,
-        headers: { "content-type": "application/json" },
+        headers: { 'content-type': 'application/json' },
       });
       return JsonApiParse(response);
     } catch (e) {
@@ -609,10 +609,10 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       const response = await RestAdapter.post({
         url: `${this.primeApiURL}learningObjects/${trainingId}/discussionPosts?include=learner`,
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify(body),
         headers: {
-          "content-type": "application/json",
+          'content-type': 'application/json',
         },
       });
       return JsonApiParse(response);
@@ -624,9 +624,9 @@ class ALMCustomHooks implements ICustomHooks {
     try {
       await RestAdapter.delete({
         url: `${this.primeApiURL}learningObjects/${loId}/discussionPosts/${discussionPostId}`,
-        method: "DELETE",
+        method: 'DELETE',
         headers: {
-          "content-type": "application/json",
+          'content-type': 'application/json',
         },
       });
     } catch (e) {
@@ -637,5 +637,5 @@ class ALMCustomHooks implements ICustomHooks {
 
 const ALMCustomHooksInstance = new ALMCustomHooks();
 
-APIServiceInstance.registerServiceInstance("aem-sites", ALMCustomHooksInstance);
+APIServiceInstance.registerServiceInstance('aem-sites', ALMCustomHooksInstance);
 export default ALMCustomHooksInstance;

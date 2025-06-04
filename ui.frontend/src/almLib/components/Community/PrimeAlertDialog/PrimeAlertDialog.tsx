@@ -9,23 +9,23 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ActionButton, DialogTrigger, Provider, AlertDialog } from "@adobe/react-spectrum";
-import { useEffect, useRef } from "react";
-import styles from "./PrimeAlertDialog.module.css";
-import { getALMConfig, getModalColorScheme, getModalTheme, sendEvent } from "../../../utils/global";
-import { PrimeEvent } from "../../../utils/widgets/common";
+import { ActionButton, DialogTrigger, Provider, AlertDialog } from '@adobe/react-spectrum';
+import { useEffect, useRef } from 'react';
+import styles from './PrimeAlertDialog.module.css';
+import { getALMConfig, getModalColorScheme, getModalTheme, sendEvent } from '../../../utils/global';
+import { PrimeEvent } from '../../../utils/widgets/common';
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
   const themeName = getALMConfig().themeData?.name;
-  let classes = "";
+  let classes = '';
   if (props.classes) {
     classes = `${props.classes} ${styles.dialogButton} `;
   }
 
   useEffect(() => {
     if (!showDialog.current && props.show) {
-      const launchDialog = document.getElementById("showAlert") as HTMLElement;
+      const launchDialog = document.getElementById('showAlert') as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
       sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
@@ -38,14 +38,14 @@ const PrimeAlertDialog = (props: any) => {
   };
   const onPrimaryActionHandler = () => {
     hideDialog();
-    if (typeof props.onPrimaryAction === "function") {
+    if (typeof props.onPrimaryAction === 'function') {
       props.onPrimaryAction();
     }
   };
 
   const onSecondaryActionHandler = () => {
     hideDialog();
-    if (typeof props.onSecondaryAction === "function") {
+    if (typeof props.onSecondaryAction === 'function') {
       props.onSecondaryAction();
     }
   };

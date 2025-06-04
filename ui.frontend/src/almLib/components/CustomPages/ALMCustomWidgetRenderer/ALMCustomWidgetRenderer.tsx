@@ -1,9 +1,9 @@
-import React, { useMemo } from "react";
-import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
-import { Column, WidgetMap, CustomWidget } from "../../../models";
-import { withSuspense } from "../../Portal/portal";
-import { widgetRegistry } from "./widgetRegistry";
-import { WidgetType } from "../../../utils/widgets/common";
+import React, { useMemo } from 'react';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { Column, WidgetMap, CustomWidget } from '../../../models';
+import { withSuspense } from '../../Portal/portal';
+import { widgetRegistry } from './widgetRegistry';
+import { WidgetType } from '../../../utils/widgets/common';
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
@@ -37,7 +37,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
     return component;
   }, [componentProps, id]);
 
-  const assets = pageConfig.assets?.[componentProps?.id || ""] || {};
+  const assets = pageConfig.assets?.[componentProps?.id || ''] || {};
 
   try {
     if (!component) {

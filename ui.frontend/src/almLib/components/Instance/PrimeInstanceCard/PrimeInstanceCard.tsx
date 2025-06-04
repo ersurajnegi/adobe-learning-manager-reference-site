@@ -11,22 +11,22 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { ProgressBar } from "@adobe/react-spectrum";
-import Calendar from "@spectrum-icons/workflow/Calendar";
-import { useMemo, useState } from "react";
-import { useIntl } from "react-intl";
-import { COMPLETED, ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
-import { GetFormattedDate } from "../../../utils/dateTime";
-import { checkIsEnrolled } from "../../../utils/overview";
+import { ProgressBar } from '@adobe/react-spectrum';
+import Calendar from '@spectrum-icons/workflow/Calendar';
+import { useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { COMPLETED, ENGLISH_LOCALE, WAITING } from '../../../utils/constants';
+import { GetFormattedDate } from '../../../utils/dateTime';
+import { checkIsEnrolled } from '../../../utils/overview';
 import {
   GetTranslation,
   formatMap,
   getPreferredLocalizedMetadata,
-} from "../../../utils/translationService";
-import styles from "./PrimeInstanceCard.module.css";
-import { THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
-import { getFormattedPrice } from "../../../utils/price";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../../utils/translationService';
+import styles from './PrimeInstanceCard.module.css';
+import { THREE_DOTS_MENU_SVG } from '../../../utils/inline_svg';
+import { getFormattedPrice } from '../../../utils/price';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 const PrimeInstanceCard = (props: any) => {
   const {
@@ -81,7 +81,7 @@ const PrimeInstanceCard = (props: any) => {
       UNSAFE_className={styles.progressBar}
     />
   ) : (
-    ""
+    ''
   );
 
   const seatsAvailableText = seatLimit ? (
@@ -117,18 +117,18 @@ const PrimeInstanceCard = (props: any) => {
       })}
     </span>
   ) : (
-    ""
+    ''
   );
 
   const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+    return type ? GetTranslation(`alm.training.${type}`, true) : '';
   }, [type]);
 
   const fomatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
 
-  const cardClass = `${styles.card} ${isHovered ? styles.hover : ""}`;
+  const cardClass = `${styles.card} ${isHovered ? styles.hover : ''}`;
   const extraBlock = `${isHovered ? styles.hideBlock : styles.extra}`;
   const hoverBlock = `${isHovered ? styles.showOnHover : styles.hideBlock}`;
 
@@ -148,7 +148,7 @@ const PrimeInstanceCard = (props: any) => {
       >
         <div className={styles.thumbnail} style={{ ...cardBgStyle }}>
           <div className={styles.bottomBar} tabIndex={-1}>
-            <div className={!isHovered ? styles.loInfo : ""}>
+            <div className={!isHovered ? styles.loInfo : ''}>
               {price && <div className={styles.loPrice}> {getFormattedPrice(price)}</div>}
               <div className={styles.title}>{name}</div>
               <div className={!isHovered ? styles.format : styles.formatHover}>
@@ -179,8 +179,8 @@ const PrimeInstanceCard = (props: any) => {
                       <>
                         <p className={styles.completed}>
                           {formatMessage({
-                            id: "alm.catalog.filter.completed",
-                            defaultMessage: "Completed",
+                            id: 'alm.catalog.filter.completed',
+                            defaultMessage: 'Completed',
                           })}
                         </p>
                       </>
@@ -194,10 +194,10 @@ const PrimeInstanceCard = (props: any) => {
                         <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
                           {formatMessage(
                             {
-                              id: "alm.catalog.card.progress.percent",
+                              id: 'alm.catalog.card.progress.percent',
                               defaultMessage: `${enrollment?.progressPercent}% complete`,
                             },
-                            { "0": enrollment?.progressPercent }
+                            { '0': enrollment?.progressPercent }
                           )}
                         </span>
                         {extraIconHtml}
@@ -215,13 +215,13 @@ const PrimeInstanceCard = (props: any) => {
                   <>
                     <div className={styles.skillsContainer} tabIndex={-1}>
                       <span className={styles.skiillsLabel}>
-                        {GetTranslation("alm.catalog.card.skills.label", true)}
+                        {GetTranslation('alm.catalog.card.skills.label', true)}
                       </span>
                       <span className={styles.skillsValue}>{skillsAsString}</span>
                     </div>
                   </>
                 ) : (
-                  ""
+                  ''
                 )}
 
                 {enrollment ? (
@@ -231,23 +231,23 @@ const PrimeInstanceCard = (props: any) => {
                       <div className={styles.percentComplete}>
                         {formatMessage(
                           {
-                            id: "alm.catalog.card.progress.percent",
+                            id: 'alm.catalog.card.progress.percent',
                             defaultMessage: `${enrollment?.progressPercent}% completes`,
                           },
-                          { "0": enrollment?.progressPercent }
+                          { '0': enrollment?.progressPercent }
                         )}
                         <span className={styles.forLeftSpace}>|</span>
                         <span
                           className={styles.enrolledSelectButton}
                           onClick={selectHandler}
                           onKeyDownCapture={(event: any) => {
-                            if (event.key === "Enter") {
+                            if (event.key === 'Enter') {
                               return selectHandler();
                             }
                           }}
                           tabIndex={0}
                         >
-                          {GetTranslation("alm.instance.select", false)}
+                          {GetTranslation('alm.instance.select', false)}
                         </span>
                       </div>
                     </div>
@@ -258,13 +258,13 @@ const PrimeInstanceCard = (props: any) => {
                       className={styles.unenrolledSelectButton}
                       onClick={selectHandler}
                       onKeyDownCapture={(event: any) => {
-                        if (event.key === "Enter") {
+                        if (event.key === 'Enter') {
                           return selectHandler();
                         }
                       }}
                       tabIndex={0}
                     >
-                      {GetTranslation("alm.instance.select", true)}
+                      {GetTranslation('alm.instance.select', true)}
                     </span>
                   </div>
                 )}
@@ -296,7 +296,7 @@ const PrimeInstanceCard = (props: any) => {
                   {completionDateValue}
                 </p>
               ) : (
-                <p>{GetTranslation("alm.instance.noDeadLine", true)}</p>
+                <p>{GetTranslation('alm.instance.noDeadLine', true)}</p>
               )}
             </div>
           </div>

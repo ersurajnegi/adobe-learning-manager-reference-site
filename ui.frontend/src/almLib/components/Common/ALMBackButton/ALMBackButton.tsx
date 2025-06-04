@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
-import { Button } from "@adobe/react-spectrum";
+import { useIntl } from 'react-intl';
+import ChevronLeft from '@spectrum-icons/workflow/ChevronLeft';
+import { Button } from '@adobe/react-spectrum';
 
-import styles from "./ALMBackButton.module.css";
+import styles from './ALMBackButton.module.css';
 
 const ALMBackButton = () => {
   const { formatMessage } = useIntl();
@@ -28,8 +28,8 @@ const ALMBackButton = () => {
         <ChevronLeft></ChevronLeft>
         <span className={styles.buttonLabel}>
           {formatMessage({
-            id: "alm.community.back.label",
-            defaultMessage: "Back",
+            id: 'alm.community.back.label',
+            defaultMessage: 'Back',
           })}
         </span>
       </Button>

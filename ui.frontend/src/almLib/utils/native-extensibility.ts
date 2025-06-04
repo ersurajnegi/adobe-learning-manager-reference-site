@@ -3,18 +3,18 @@ import {
   PrimeExtensionOverride,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
-} from "../models";
-import { CERTIFICATION, COURSE, LEARNING_PROGRAM, SELF_ENROLL } from "./constants";
-import { getWindowObject } from "./global";
+} from '../models';
+import { CERTIFICATION, COURSE, LEARNING_PROGRAM, SELF_ENROLL } from './constants';
+import { getWindowObject } from './global';
 
 export enum EXTENSION_LAUNCH_TYPE {
-  NEW_TAB = "NEW_TAB",
-  IN_APP = "IN_APP",
-  SAME_TAB = "SAME_TAB",
+  NEW_TAB = 'NEW_TAB',
+  IN_APP = 'IN_APP',
+  SAME_TAB = 'SAME_TAB',
 }
 export enum EXTENSION_SCOPE_TYPE {
-  ALL = "ALL",
-  SELECTED = "SELECTED",
+  ALL = 'ALL',
+  SELECTED = 'SELECTED',
 }
 
 export function openLink(link: string, target: string) {
@@ -24,12 +24,12 @@ export function openLink(link: string, target: string) {
 
 export function openExtensionInSameTab(url: string, params: any = {}) {
   const appUrl = getExtensionAppUrl(url, params);
-  return openLink(appUrl.href, "_top");
+  return openLink(appUrl.href, '_top');
 }
 
 export function openExtensionInNewTab(url: string, params: any = {}) {
   const appUrl = getExtensionAppUrl(url, params);
-  return openLink(appUrl.href, "_blank");
+  return openLink(appUrl.href, '_blank');
 }
 
 export function getExtensionAppUrl(url: string, params: any = {}): URL {
@@ -41,32 +41,32 @@ export function getExtensionAppUrl(url: string, params: any = {}): URL {
 }
 export function removeExtraQPFromExtension() {
   let a = new URL(window.location.href);
-  a.searchParams.delete("extToken");
-  window.history.replaceState({}, "", a.href);
+  a.searchParams.delete('extToken');
+  window.history.replaceState({}, '', a.href);
   return;
 }
 
 export enum InvocationType {
-  LEARNER_ENROLL = "LEARNER_ENROLL",
-  LEARNER_OVERVIEW = "LEARNER_OVERVIEW",
-  LEARNER_INSTANCE_ROW = "LEARNER_INSTANCE_ROW",
-  LEARNER_MAIN_MENU = "LEARNER_MAIN_MENU",
-  LEARNER_FOOTER = "LEARNER_FOOTER",
-  ADMIN_AUTHOR_INSTANCE_ROW = "ADMIN_AUTHOR_INSTANCE_ROW",
-  PREVIEW_AS_LEARNER = "PREVIEW_AS_LEARNER",
-  SCHEDULING_ASSISTANT = "SCHEDULING_ASSISTANT",
-  ADMIN_MAIN_MENU = "ADMIN_MAIN_MENU",
-  ADMIN_REPORTS = "ADMIN_REPORTS",
-  ADMIN_USERS_ROW = "ADMIN_USERS_ROW",
-  AUTHOR_OVERVIEW = "AUTHOR_OVERVIEW",
-  AUTHOR_MAIN_MENU = "AUTHOR_MAIN_MENU",
-  MANAGER_MAIN_MENU = "MANAGER_MAIN_MENU",
-  INSTRUCTOR_MAIN_MENU = "INSTRUCTOR_MAIN_MENU",
+  LEARNER_ENROLL = 'LEARNER_ENROLL',
+  LEARNER_OVERVIEW = 'LEARNER_OVERVIEW',
+  LEARNER_INSTANCE_ROW = 'LEARNER_INSTANCE_ROW',
+  LEARNER_MAIN_MENU = 'LEARNER_MAIN_MENU',
+  LEARNER_FOOTER = 'LEARNER_FOOTER',
+  ADMIN_AUTHOR_INSTANCE_ROW = 'ADMIN_AUTHOR_INSTANCE_ROW',
+  PREVIEW_AS_LEARNER = 'PREVIEW_AS_LEARNER',
+  SCHEDULING_ASSISTANT = 'SCHEDULING_ASSISTANT',
+  ADMIN_MAIN_MENU = 'ADMIN_MAIN_MENU',
+  ADMIN_REPORTS = 'ADMIN_REPORTS',
+  ADMIN_USERS_ROW = 'ADMIN_USERS_ROW',
+  AUTHOR_OVERVIEW = 'AUTHOR_OVERVIEW',
+  AUTHOR_MAIN_MENU = 'AUTHOR_MAIN_MENU',
+  MANAGER_MAIN_MENU = 'MANAGER_MAIN_MENU',
+  INSTRUCTOR_MAIN_MENU = 'INSTRUCTOR_MAIN_MENU',
 }
 
 export function getParsedJwt(token: string) {
   try {
-    return JSON.parse(atob(token.split(".")[1]));
+    return JSON.parse(atob(token.split('.')[1]));
   } catch (error) {
     return undefined;
   }
@@ -115,7 +115,7 @@ export function getExtension(
   }
 
   const enabledExtensions = filteredOverrideExtensions.find(
-    (extension: PrimeExtensionOverride) => extension.enabled === "true"
+    (extension: PrimeExtensionOverride) => extension.enabled === 'true'
   );
 
   //LO override extenstion not present with scope as true, return nothing

@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeLearningObject } from "../../models";
+import { PrimeLearningObject } from '../../models';
 
-import { AnyAction, Reducer, combineReducers } from "redux";
+import { AnyAction, Reducer, combineReducers } from 'redux';
 import {
   LOAD_TRAININGS,
   PAGINATE_TRAININGS,
@@ -44,24 +44,24 @@ import {
   LOAD_USER_SKILLS,
   UPDATE_SHOW_FILTER_LISTS,
   UPDATE_ALL_FILTERS,
-} from "../actions/catalog/actionTypes";
-import { ALL } from "../../utils/constants";
-import { AppEvents } from "../actions/appState";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+} from '../actions/catalog/actionTypes';
+import { ALL } from '../../utils/constants';
+import { AppEvents } from '../actions/appState';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 export const DEFUALT_FILTERS_VALUE = {
-  loTypes: "course,learningProgram,certification,jobAid",
+  loTypes: 'course,learningProgram,certification,jobAid',
 };
 
 const COURSE_METADATA_SNIPPET =
-  "courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview";
-const NOTES_SNIPPET = "note";
-const SKILL_SNIPPET = "skillName,skillDescription";
-const BADGES_SNIPPET = "badgeName";
-const TAGS_SNIPPET = "courseTag,moduleTag,jobAidTag,lpTag,certificationTag";
-const DISCUSSION_SNIPPET = "discussion";
+  'courseName,courseOverview,courseDescription,moduleName,certificationName,certificationOverview,certificationDescription,jobAidName,jobAidDescription,lpName,lpDescription,lpOverview';
+const NOTES_SNIPPET = 'note';
+const SKILL_SNIPPET = 'skillName,skillDescription';
+const BADGES_SNIPPET = 'badgeName';
+const TAGS_SNIPPET = 'courseTag,moduleTag,jobAidTag,lpTag,certificationTag';
+const DISCUSSION_SNIPPET = 'discussion';
 
-const lo_types = "loTypes";
+const lo_types = 'loTypes';
 
 export interface SearchDropdownFilterItem {
   value: string;
@@ -72,27 +72,27 @@ export interface SearchDropdownFilterItem {
 export const defaultSearchInDropdownList = [
   {
     value: COURSE_METADATA_SNIPPET,
-    label: "alm.text.courseMetadata",
+    label: 'alm.text.courseMetadata',
     checked: true,
   },
   {
     value: NOTES_SNIPPET,
-    label: "alm.text.notes",
+    label: 'alm.text.notes',
     checked: true,
   },
   {
     value: SKILL_SNIPPET,
-    label: "alm.catalog.filter.skills.label",
+    label: 'alm.catalog.filter.skills.label',
     checked: true,
   },
   {
     value: BADGES_SNIPPET,
-    label: "alm.overview.badge",
+    label: 'alm.overview.badge',
     checked: true,
   },
   {
     value: TAGS_SNIPPET,
-    label: "alm.catalog.filter.tags.label",
+    label: 'alm.catalog.filter.tags.label',
     checked: true,
   },
 ];
@@ -120,7 +120,7 @@ export interface CatalogState {
   trainings: PrimeLearningObject[] | null;
   offlineTrainings: PrimeLearningObject[] | null;
   filterState: CatalogFilterState;
-  sort: "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate";
+  sort: 'name' | 'date' | '-name' | '-date' | 'effectiveness' | 'rating' | '-rating' | 'dueDate';
   next: string;
   query: string;
   snippetType: string;
@@ -170,18 +170,18 @@ const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
 };
 
 const sort: Reducer<
-  "name" | "date" | "-name" | "-date" | "effectiveness" | "rating" | "-rating" | "dueDate",
+  'name' | 'date' | '-name' | '-date' | 'effectiveness' | 'rating' | '-rating' | 'dueDate',
   AnyAction
 > = (
   state:
-    | "name"
-    | "date"
-    | "-name"
-    | "-date"
-    | "effectiveness"
-    | "rating"
-    | "-rating"
-    | "dueDate"
+    | 'name'
+    | 'date'
+    | '-name'
+    | '-date'
+    | 'effectiveness'
+    | 'rating'
+    | '-rating'
+    | 'dueDate'
     | undefined,
   action: AnyAction
 ) => {
@@ -189,7 +189,7 @@ const sort: Reducer<
     case UPDATE_SORT:
       return action.payload;
     default:
-      return state || "-date";
+      return state || '-date';
   }
 };
 
@@ -247,9 +247,9 @@ const cities: Reducer<string, AnyAction> = (state: string | undefined, action: A
     case UPDATE_ALL_FILTERS:
       return action.payload.cities;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -261,9 +261,9 @@ const products: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_ALL_FILTERS:
       return action.payload.products;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -275,9 +275,9 @@ const roles: Reducer<string, AnyAction> = (state: string | undefined, action: An
     case UPDATE_ALL_FILTERS:
       return action.payload.roles;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -291,9 +291,9 @@ const levels: Reducer<string, AnyAction> = (state: string | undefined, action: A
     case CLEAR_ALL:
     case CLEAR_LEVELS:
       // eslint-disable-next-line no-case-declarations
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -308,9 +308,9 @@ const announcedGroups: Reducer<string, AnyAction> = (
     case UPDATE_ALL_FILTERS:
       return action.payload.announcedGroups;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -336,9 +336,9 @@ const learnerState: Reducer<string, AnyAction> = (state: string | undefined, act
     case UPDATE_ALL_FILTERS:
       return action.payload.learnerState;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -350,9 +350,9 @@ const loFormat: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_ALL_FILTERS:
       return action.payload.loFormat;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -364,9 +364,9 @@ const duration: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_ALL_FILTERS:
       return action.payload.duration;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -378,9 +378,9 @@ const priceRange: Reducer<string, AnyAction> = (state: string | undefined, actio
     case UPDATE_ALL_FILTERS:
       return action.payload.priceRange;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -392,20 +392,20 @@ const price: Reducer<string, AnyAction> = (state: string | undefined, action: An
     case UPDATE_ALL_FILTERS:
       return action.payload.price;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
 const query: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_SEARCH_TEXT:
-      return action.payload.query || "";
+      return action.payload.query || '';
     case RESET_SEARCH_TEXT:
       return action.payload;
     default:
-      return state || "";
+      return state || '';
   }
 };
 const autoCorrectMode: Reducer<boolean, AnyAction> = (
@@ -415,7 +415,7 @@ const autoCorrectMode: Reducer<boolean, AnyAction> = (
   switch (action.type) {
     case UPDATE_FILTERS_ON_LOAD:
     case UPDATE_ALL_FILTERS:
-      return action.payload.autoCorrectMode === "false" ? false : true;
+      return action.payload.autoCorrectMode === 'false' ? false : true;
     case UPDATE_SEARCH_TEXT:
       return action.payload.autoCorrectMode ?? true;
     case RESET_SEARCH_TEXT:
@@ -435,7 +435,7 @@ const snippetType: Reducer<string, AnyAction> = (state: string | undefined, acti
     case UPDATE_SNIPPET_ON_LOAD:
       return action.payload;
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -467,13 +467,13 @@ const next: Reducer<string, AnyAction> = (state: string | undefined, action: Any
     case UPDATE_SKILLLEVEL_FILTERS:
     case UPDATE_SEARCH_TEXT:
     case RESET_SEARCH_TEXT:
-      return "";
+      return '';
 
     case LOAD_TRAININGS:
     case PAGINATE_TRAININGS:
-      return action.payload?.next || "";
+      return action.payload?.next || '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 
@@ -485,9 +485,9 @@ const skillLevel: Reducer<string, AnyAction> = (state: string | undefined, actio
     case UPDATE_ALL_FILTERS:
       return action.payload.skillLevel;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
@@ -498,9 +498,9 @@ const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action:
     case UPDATE_ALL_FILTERS:
       return action.payload.catalogs;
     case CLEAR_ALL:
-      return "";
+      return '';
     default:
-      return state || "";
+      return state || '';
   }
 };
 

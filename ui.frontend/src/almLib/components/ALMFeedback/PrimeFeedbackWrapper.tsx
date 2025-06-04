@@ -1,27 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeUserNotification,
-} from "../../models/PrimeModels";
-import PrimeFeedbackDialog from "./PrimeFeedbackDialog";
-import { PrimeEvent } from "../../utils/widgets/common";
-import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
+} from '../../models/PrimeModels';
+import PrimeFeedbackDialog from './PrimeFeedbackDialog';
+import { PrimeEvent } from '../../utils/widgets/common';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
 import {
   GetPrimeEmitEventLinks,
   getALMObject,
   getWidgetConfig,
   sendEvent,
-} from "../../utils/global";
-import { LEARNING_PROGRAM } from "../../utils/constants";
-import { AlmModalDialog } from "../Common/AlmModalDialog";
-import { QueryParams } from "../../utils/restAdapter";
-import { GetTranslation } from "../../utils/translationService";
-import styles from "./PrimeFeedback.module.css";
-import { ALMLoader } from "../Common/ALMLoader";
-import { useNotifications } from "../../hooks/notifications/useNotifications";
-import { hideBody, showBody } from "../../utils/lo-utils";
+} from '../../utils/global';
+import { LEARNING_PROGRAM } from '../../utils/constants';
+import { AlmModalDialog } from '../Common/AlmModalDialog';
+import { QueryParams } from '../../utils/restAdapter';
+import { GetTranslation } from '../../utils/translationService';
+import styles from './PrimeFeedback.module.css';
+import { ALMLoader } from '../Common/ALMLoader';
+import { useNotifications } from '../../hooks/notifications/useNotifications';
+import { hideBody, showBody } from '../../utils/lo-utils';
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
@@ -50,8 +50,8 @@ const PrimeFeedbackWrapper: React.FC<{
   emailNotificationId,
   closeFeedbackWrapper,
 }) => {
-  const COURSE_L1_FEEDBACK_CHANNEL = "course::l1FeedbackPrompt";
-  const LP_L1_FEEDBACK_CHANNEL = "learningProgram::l1Feedback";
+  const COURSE_L1_FEEDBACK_CHANNEL = 'course::l1FeedbackPrompt';
+  const LP_L1_FEEDBACK_CHANNEL = 'learningProgram::l1Feedback';
   const [notificationIds, setNotificationIds] = useState([] as string[]);
   const [learningObject, setLearningObject] = useState({} as PrimeLearningObject);
   const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
@@ -66,7 +66,7 @@ const PrimeFeedbackWrapper: React.FC<{
   const [launchFeedbackDialog, setLaunchFeedbackDialog] = useState(false);
   const [launchFromEmail, setLaunchFromEmail] = useState(false);
   const { getUserNotification } = useNotifications();
-  const feedbackTitle = GetTranslation("text.feedbackRequest");
+  const feedbackTitle = GetTranslation('text.feedbackRequest');
 
   const getFeedbackEnabledSubLOs_lxpv = async (
     playerLaunchTimeStamp: number,
@@ -133,7 +133,7 @@ const PrimeFeedbackWrapper: React.FC<{
     setIsFeedbackTakingLonger(false);
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
-    console.log("close feedback popup wrapper function");
+    console.log('close feedback popup wrapper function');
     setLaunchFeedbackDialog(false);
     if (launchFromEmail) {
       setLaunchFromEmail(false);
@@ -159,9 +159,9 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const fetchLoDetails = async () => {
-    console.log("Inside fetch lo details");
+    console.log('Inside fetch lo details');
     const notificationParams: QueryParams = {};
-    notificationParams["userSelectedChannels"] = COURSE_L1_FEEDBACK_CHANNEL;
+    notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
     setLearningObject(learningObject);
     const enrolledInstance = trainingInstanceId
@@ -186,7 +186,7 @@ const PrimeFeedbackWrapper: React.FC<{
         playerLaunchTimeStamp,
         learningObject.subLOs
       );
-      notificationParams["userSelectedChannels"] =
+      notificationParams['userSelectedChannels'] =
         `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
       await getNotificationsForLOs(feedbackEnabledSubLOs, notificationParams);
       return;
@@ -194,10 +194,10 @@ const PrimeFeedbackWrapper: React.FC<{
     const l1FeedbackInfo = enrolledInstance?.l1FeedbackInfo;
     let feedbackEnabledSubLos: PrimeLearningObject[] = [];
     if (learningObject.loType == LEARNING_PROGRAM) {
-      notificationParams["userSelectedChannels"] = LP_L1_FEEDBACK_CHANNEL;
+      notificationParams['userSelectedChannels'] = LP_L1_FEEDBACK_CHANNEL;
     }
     if (enrolledInstance && enrolledInstance.enabledL1FeedbackForEachCourse) {
-      notificationParams["userSelectedChannels"] =
+      notificationParams['userSelectedChannels'] =
         `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;
       const subLOs = learningObject.subLOs;
       feedbackEnabledSubLos = await getFeedbackEnabledSubLOs_lxpv(playerLaunchTimeStamp, subLOs);
@@ -238,7 +238,7 @@ const PrimeFeedbackWrapper: React.FC<{
     if (allNotificationsReceived) {
       notificationsReceived.current = true;
     }
-    console.log("Setting interval for LO");
+    console.log('Setting interval for LO');
 
     if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
       setGeneratingFeedback(false);
@@ -249,7 +249,7 @@ const PrimeFeedbackWrapper: React.FC<{
       if (numRetries.current === 2) {
         clearInterval(interval);
         setGeneratingFeedback(false);
-        console.log("Max retries done interval for LO");
+        console.log('Max retries done interval for LO');
         numRetries.current = 0;
         if (loNotificationMap.current.size > 0) {
           setLaunchFeedbackDialog(true);
@@ -307,7 +307,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
-    console.log("Inside email function");
+    console.log('Inside email function');
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
@@ -344,7 +344,7 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
-    console.log("onL1FeedbackClose function triggered");
+    console.log('onL1FeedbackClose function triggered');
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }
@@ -367,8 +367,8 @@ const PrimeFeedbackWrapper: React.FC<{
           false,
           modalDialogBody(
             true,
-            GetTranslation("text.provideFeedback"),
-            GetTranslation("text.generatingFeedback")
+            GetTranslation('text.provideFeedback'),
+            GetTranslation('text.generatingFeedback')
           )
         )}
       {isFeedbackTakingLonger &&
@@ -377,8 +377,8 @@ const PrimeFeedbackWrapper: React.FC<{
           true,
           modalDialogBody(
             false,
-            GetTranslation("text.feedbackTakingLonger"),
-            GetTranslation("text.sendNotification")
+            GetTranslation('text.feedbackTakingLonger'),
+            GetTranslation('text.sendNotification')
           )
         )}
       {launchFeedbackDialog && launchL1Feedback()}

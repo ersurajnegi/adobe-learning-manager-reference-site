@@ -1,11 +1,11 @@
-import { AnyAction } from "redux";
+import { AnyAction } from 'redux';
 import {
   CLOSE_AUTOCOMPLETE,
   CLOSE_SEARCH,
   OPEN_SEARCH,
   SET_SEARCH_SUGGESTIONS,
   SET_SEARCH_TERM,
-} from "./actionTypes";
+} from './actionTypes';
 
 export const onOpenSearch = (payload: { e: MouseEvent }): AnyAction => ({
   type: OPEN_SEARCH,
@@ -27,7 +27,7 @@ export const showSuggestionsList = (payload: {
 
 export const closeSuggestionsList = (): AnyAction => ({
   type: CLOSE_AUTOCOMPLETE,
-  payload: "",
+  payload: '',
 });
 
 export const searchInput = (payload: any): AnyAction => ({

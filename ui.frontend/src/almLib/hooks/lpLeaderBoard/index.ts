@@ -1,1 +1,1 @@
-export * from "./useLeaderBoard";
+export * from './useLeaderBoard';

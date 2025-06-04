@@ -6,18 +6,18 @@ import {
   Header,
   Provider,
   defaultTheme,
-} from "@adobe/react-spectrum";
-import { Dialog, DialogContainer } from "@react-spectrum/dialog";
-import { useState } from "react";
-import styles from "./PrimeAnnouncement.module.css";
-import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { useIntl } from "react-intl";
-import { Image, View, Grid } from "@adobe/react-spectrum";
-import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { getALMConfig, getAuthKey } from "../../../utils/global";
-import Apos from "../../../assets/images/aposInv.svg";
-import { VIDEO } from "../../../utils/constants";
+} from '@adobe/react-spectrum';
+import { Dialog, DialogContainer } from '@react-spectrum/dialog';
+import { useState } from 'react';
+import styles from './PrimeAnnouncement.module.css';
+import { modifyTimeDDMMYY } from '../../../utils/dateTime';
+import { useIntl } from 'react-intl';
+import { Image, View, Grid } from '@adobe/react-spectrum';
+import { PrimeAnnouncement, PrimeUserNotification } from '../../../models';
+import { ALMLoader } from '../../Common/ALMLoader';
+import { getALMConfig, getAuthKey } from '../../../utils/global';
+import Apos from '../../../assets/images/aposInv.svg';
+import { VIDEO } from '../../../utils/constants';
 
 /**
 Copyright 2021 Adobe. All rights reserved.
@@ -54,7 +54,7 @@ const PrimeAnnouncementContainer: React.FC<{
     props?.setAnnouncementOpen(false);
   };
   const handleKeyPress = (event: any) => {
-    if (event.code === "Enter") {
+    if (event.code === 'Enter') {
       clickHandler();
     }
   };
@@ -81,9 +81,9 @@ const PrimeAnnouncementContainer: React.FC<{
             <Content UNSAFE_className={styles.contentBody}>
               <Heading UNSAFE_className={styles.heading}>
                 <Grid
-                  areas={["first content second"]}
+                  areas={['first content second']}
                   justifyContent="center"
-                  columns={["1fr", "3fr", "auto"]}
+                  columns={['1fr', '3fr', 'auto']}
                 >
                   <View gridArea="first">
                     <Image src={Apos} UNSAFE_className={styles.apos}></Image>
@@ -93,7 +93,7 @@ const PrimeAnnouncementContainer: React.FC<{
                       <Text width={10} UNSAFE_className={styles.title}>
                         {formatMessage(
                           {
-                            id: "alm.announcement.descriptionText",
+                            id: 'alm.announcement.descriptionText',
                             defaultMessage: description,
                           },
                           { desc: description }
@@ -101,8 +101,8 @@ const PrimeAnnouncementContainer: React.FC<{
                       </Text>
                       <div className={styles.subTitle}>
                         {formatMessage({
-                          id: "alm.text.sentOn",
-                          defaultMessage: "Sent On ",
+                          id: 'alm.text.sentOn',
+                          defaultMessage: 'Sent On ',
                         })}
                         {modifyTimeDDMMYY(sentDate, locale)}
                       </div>

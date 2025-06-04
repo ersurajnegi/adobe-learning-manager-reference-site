@@ -10,10 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { AnyAction, Reducer, combineReducers } from "redux";
-import { AppEvents } from "../actions/appState";
-import { AppMode } from "../../utils/mobileAppUtils/appConstants";
-import { DownloadProgress, ContentToBeUpdated } from "../../models";
+import { AnyAction, Reducer, combineReducers } from 'redux';
+import { AppEvents } from '../actions/appState';
+import { AppMode } from '../../utils/mobileAppUtils/appConstants';
+import { DownloadProgress, ContentToBeUpdated } from '../../models';
 
 export interface AppState {
   // client: BrowserClient;

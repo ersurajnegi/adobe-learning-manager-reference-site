@@ -9,15 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useMemo, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
 import {
   loadUserSkills,
   updateAllFilters,
   updateFiltersOnLoad,
-} from "../../store/actions/catalog/action";
-import { State } from "../../store/state";
+} from '../../store/actions/catalog/action';
+import { State } from '../../store/state';
 import {
   ActionMap,
   ACTION_MAP,
@@ -27,7 +27,7 @@ import {
   UpdateFiltersEvent,
   userSkillsList,
   searchFilterValue,
-} from "../../utils/filters";
+} from '../../utils/filters';
 import {
   getALMConfig,
   getALMObject,
@@ -37,8 +37,8 @@ import {
   getALMAttribute,
   getDefaultFilterValues,
   getSelectedOptionsForMobile,
-} from "../../utils/global";
-import { convertToReactParams } from "../../utils/urlConv";
+} from '../../utils/global';
+import { convertToReactParams } from '../../utils/urlConv';
 import {
   convertStringToObject,
   debounce,
@@ -46,17 +46,17 @@ import {
   filterObjectByTruthyValues,
   getTruePropertiesAsString,
   hasKeys,
-} from "../../utils/catalog";
-import { RestAdapter } from "../../utils/restAdapter";
-import store from "../../../store/APIStore";
-import { GetTranslation } from "../../utils/translationService";
-import { FILTER } from "../../utils/constants";
-import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
-import { CatalogFilterState } from "../../store/reducers/catalog";
+} from '../../utils/catalog';
+import { RestAdapter } from '../../utils/restAdapter';
+import store from '../../../store/APIStore';
+import { GetTranslation } from '../../utils/translationService';
+import { FILTER } from '../../utils/constants';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { CatalogFilterState } from '../../store/reducers/catalog';
 
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
-  skillName: "skill",
-  tagName: "tag",
+  skillName: 'skill',
+  tagName: 'tag',
 };
 
 export const useFilter = (props?: any) => {
@@ -71,7 +71,7 @@ export const useFilter = (props?: any) => {
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
-    window.history.replaceState(null, "", "/catalog/index?");
+    window.history.replaceState(null, '', '/catalog/index?');
     getALMObject().navigateToInstancePage(queryParams.instancePage);
   }
   //----------------------------------------------
@@ -85,7 +85,7 @@ export const useFilter = (props?: any) => {
     urlParams?: string,
     isResetFilter?: boolean
   ) => {
-    const queryParams = urlParams || (hasKeys(payload) ? payload : "");
+    const queryParams = urlParams || (hasKeys(payload) ? payload : '');
     if (!isResetFilter) {
       updateURLParams({ [data.filterType as string]: queryParams });
     }
@@ -116,7 +116,7 @@ export const useFilter = (props?: any) => {
     const {
       catalog: { userSkills },
     } = store.getState();
-    const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
+    const mySkillsLabel = GetTranslation('alm.text.mySkills', true);
     let payloadForSearchableFilters;
     if (isMySkillChecked) {
       payloadForSearchableFilters = deviceContext.isDesktop
@@ -154,10 +154,10 @@ export const useFilter = (props?: any) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
-    let tempPayload = "";
+    let tempPayload = '';
     let payloadForSearchableFilters: { [key: string]: boolean } = {};
 
-    if (data.label === GetTranslation("alm.text.mySkills", true)) {
+    if (data.label === GetTranslation('alm.text.mySkills', true)) {
       selectUserSkills(data, tempPayload, data.checked!);
       return;
     }
@@ -200,7 +200,7 @@ export const useFilter = (props?: any) => {
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload =
-      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
+      data.data.start === 0 && data.data.end === 0 ? '' : `${data.data.start}-${data.data.end}`;
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;
@@ -213,7 +213,7 @@ export const useFilter = (props?: any) => {
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {
-    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     let userSkills: string[] | null = [];
     if (catalogAttributes?.skillName && !isMyLearning) {
       userSkills = await userSkillsList();
@@ -226,7 +226,7 @@ export const useFilter = (props?: any) => {
       const filters = await APIServiceInstance.getFilters();
       setFilterState(filters);
       setAreFiltersLoading(false);
-      const isMyLearning = queryParams.myLearning === "true";
+      const isMyLearning = queryParams.myLearning === 'true';
       const userSkills = await getUserSkills(isMyLearning);
       if (userSkills) {
         const userSkillsObj = userSkills.reduce((obj: any, skill) => {
@@ -249,14 +249,14 @@ export const useFilter = (props?: any) => {
       if (
         updatedFilters.skillName &&
         hasKeys(updatedFilters.skillName) &&
-        typeof updatedFilters.skillName === "string"
+        typeof updatedFilters.skillName === 'string'
       ) {
         updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
       }
       if (
         updatedFilters.tagName &&
         hasKeys(updatedFilters.tagName) &&
-        typeof updatedFilters.tagName === "string"
+        typeof updatedFilters.tagName === 'string'
       ) {
         updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
       }
@@ -273,14 +273,14 @@ export const useFilter = (props?: any) => {
     if (
       updatedFilters.skillName &&
       hasKeys(updatedFilters.skillName) &&
-      typeof updatedFilters.skillName === "string"
+      typeof updatedFilters.skillName === 'string'
     ) {
       updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
     }
     if (
       updatedFilters.tagName &&
       hasKeys(updatedFilters.tagName) &&
-      typeof updatedFilters.tagName === "string"
+      typeof updatedFilters.tagName === 'string'
     ) {
       updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
     }
@@ -288,7 +288,7 @@ export const useFilter = (props?: any) => {
   };
 
   const resetFilterList = (filterType: string) => {
-    updateURLParams({ [filterType as string]: "" });
+    updateURLParams({ [filterType as string]: '' });
     const filters = filterState[filterType as keyof FilterState]!;
     filters.list?.forEach(item => (item.checked = false));
     setFilterState({ ...filterState, [filterType]: { ...filters } });
@@ -337,7 +337,7 @@ export const useFilter = (props?: any) => {
       ? store.getState().catalog.filterState[type as never]
       : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
+    const listType = type === FILTER.SKILL_NAME ? 'skillList' : 'tagList';
     const list = response
       ? response[listType]?.map((item: any) => {
           return {
@@ -386,8 +386,8 @@ export const useFilter = (props?: any) => {
     if (filterType === FILTER.SKILL_NAME) {
       optionsList = [
         {
-          value: "",
-          label: GetTranslation("alm.text.mySkills", true),
+          value: '',
+          label: GetTranslation('alm.text.mySkills', true),
           checked: false,
         },
       ];

@@ -3,12 +3,12 @@
  * Please Do not use this Component.
  */
 
-import styles from "./BadgeElement.module.css";
-import { GetFormattedDate } from "../../../utils/dateTime";
-import { useIntl } from "react-intl";
-import { getALMObject } from "../../../utils/global";
-import { Checkbox } from "@adobe/react-spectrum";
-import { useState } from "react";
+import styles from './BadgeElement.module.css';
+import { GetFormattedDate } from '../../../utils/dateTime';
+import { useIntl } from 'react-intl';
+import { getALMObject } from '../../../utils/global';
+import { Checkbox } from '@adobe/react-spectrum';
+import { useState } from 'react';
 
 const BadgeElement = (props: any) => {
   const { locale, formatMessage } = useIntl();
@@ -36,7 +36,7 @@ const BadgeElement = (props: any) => {
       aria-label={
         status
           ? badgeTypeName
-          : formatMessage({ id: "alm.badge.type.notCompleted.label" }, { badgeTypeName })
+          : formatMessage({ id: 'alm.badge.type.notCompleted.label' }, { badgeTypeName })
       }
     >
       {badgeTypeName}
@@ -59,7 +59,7 @@ const BadgeElement = (props: any) => {
           UNSAFE_className={styles.checkbox}
           isDisabled={!status}
           excludeFromTabOrder={!status}
-          aria-label={formatMessage({ id: "alm.badge.checkbox" }, { badgeName: badge.name })}
+          aria-label={formatMessage({ id: 'alm.badge.checkbox' }, { badgeName: badge.name })}
           aria-hidden={status ? false : true}
           isSelected={selected}
           onChange={handleSelect}
@@ -70,21 +70,21 @@ const BadgeElement = (props: any) => {
         <div className={styles.containertext}>
           <div className={styles.badgename}>{badge.name}</div>
           <div className={styles.badgestatus}>
-            {formatMessage({ id: "alm.badge.status" })}
+            {formatMessage({ id: 'alm.badge.status' })}
             {status ? (
               <span className={styles.achieved}>
-                {formatMessage({ id: "alm.badge.status.achieved" })}
+                {formatMessage({ id: 'alm.badge.status.achieved' })}
               </span>
             ) : (
               <span className={styles.inprogress}>
-                {formatMessage({ id: "alm.badge.status.inProgress" })}
+                {formatMessage({ id: 'alm.badge.status.inProgress' })}
               </span>
             )}
           </div>
           <div className={styles.para}>
             {status
               ? formatMessage(
-                  { id: "alm.badge.type.completed" },
+                  { id: 'alm.badge.type.completed' },
                   {
                     badgeAquiredForType,
                     badgeTypeName: BadgeTypeName,
@@ -92,7 +92,7 @@ const BadgeElement = (props: any) => {
                   }
                 )
               : formatMessage(
-                  { id: "alm.badge.type.notCompleted" },
+                  { id: 'alm.badge.type.notCompleted' },
                   {
                     badgeAquiredForType,
                     badgeTypeName: BadgeTypeName,
@@ -108,12 +108,12 @@ const BadgeElement = (props: any) => {
                 tabIndex={status ? 0 : -1}
                 onClick={status ? () => handleDownloadPdfClick(id) : undefined}
                 aria-label={formatMessage(
-                  { id: "alm.badge.downloadPdf" },
+                  { id: 'alm.badge.downloadPdf' },
                   { badgeName: badge.name }
                 )}
                 aria-hidden={status ? false : true}
               >
-                {formatMessage({ id: "alm.text.pdf" })}
+                {formatMessage({ id: 'alm.text.pdf' })}
               </a>
             </div>
             <span>| </span>
@@ -121,10 +121,10 @@ const BadgeElement = (props: any) => {
               className={styles.margin}
               tabIndex={status ? 0 : -1}
               onClick={status ? () => handleDownloadImgClick(badge.imageUrl) : undefined}
-              aria-label={formatMessage({ id: "alm.badge.downloadImg" }, { badgeName: badge.name })}
+              aria-label={formatMessage({ id: 'alm.badge.downloadImg' }, { badgeName: badge.name })}
               aria-hidden={status ? false : true}
             >
-              {formatMessage({ id: "alm.text.badge" })}
+              {formatMessage({ id: 'alm.text.badge' })}
             </a>
           </div>
         </div>

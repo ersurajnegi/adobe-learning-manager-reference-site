@@ -1,1 +1,1 @@
-export * from "./useCategoryCard";
+export * from './useCategoryCard';

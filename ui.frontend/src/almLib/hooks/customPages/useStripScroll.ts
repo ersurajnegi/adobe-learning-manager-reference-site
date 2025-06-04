@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from "react";
-import { ONE } from "../../utils/widgets/common";
+import { useCallback, useRef, useState } from 'react';
+import { ONE } from '../../utils/widgets/common';
 
 interface UseStripScrollProps {
   cardWidth: number;
@@ -80,7 +80,7 @@ export const useStripScroll = ({
       if (positionToUse != rollContainer.current?.scrollLeft) {
         rollContainer.current?.scrollTo({
           left: positionToUse,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
       }
       setState(prevState => ({

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 export const useStyleInjection = (css: string, elementId: string): void => {
   useEffect(() => {
@@ -7,7 +7,7 @@ export const useStyleInjection = (css: string, elementId: string): void => {
     }
 
     const styleId = `${elementId}-style`;
-    const styleTag = document.createElement("style");
+    const styleTag = document.createElement('style');
     styleTag.textContent = css;
     styleTag.id = styleId;
     document.head.appendChild(styleTag);

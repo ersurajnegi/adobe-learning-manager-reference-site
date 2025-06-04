@@ -1,1 +1,1 @@
-export { default as PrimeAuthorPage } from "./PrimeAuthorPage";
+export { default as PrimeAuthorPage } from './PrimeAuthorPage';

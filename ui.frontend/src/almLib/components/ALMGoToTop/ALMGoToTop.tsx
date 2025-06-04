@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import styles from "./ALMGoToTop.module.css";
-import { getWindowObject } from "../../utils/global";
-import { debounce } from "../../utils/catalog";
-import { LEFT_ARROW_SVG } from "../../utils/inline_svg";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import styles from './ALMGoToTop.module.css';
+import { getWindowObject } from '../../utils/global';
+import { debounce } from '../../utils/catalog';
+import { LEFT_ARROW_SVG } from '../../utils/inline_svg';
 
 const scrollThreshold = 300;
 
@@ -17,16 +17,16 @@ const ALMGoToTop = () => {
   useEffect(() => {
     const almWindowObject = getWindowObject();
     const debouncedScroll = debounce(toggleVisible, 100);
-    almWindowObject.addEventListener("scroll", debouncedScroll);
+    almWindowObject.addEventListener('scroll', debouncedScroll);
     return () => {
-      almWindowObject.removeEventListener("scroll", debouncedScroll);
+      almWindowObject.removeEventListener('scroll', debouncedScroll);
     };
   }, [toggleVisible]);
 
   const scrollToTop = useCallback(() => {
     getWindowObject().scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: 'smooth',
     });
   }, []);
 

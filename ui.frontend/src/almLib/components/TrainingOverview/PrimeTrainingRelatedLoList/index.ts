@@ -1,1 +1,1 @@
-export { default as PrimeTrainingRelatedLoList } from "./PrimeTrainingRelatedLoList";
+export { default as PrimeTrainingRelatedLoList } from './PrimeTrainingRelatedLoList';

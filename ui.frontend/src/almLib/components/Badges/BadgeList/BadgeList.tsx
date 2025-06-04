@@ -2,13 +2,13 @@
  *
  * Please Do not use this Component.
  */
-import styles from "./BadgeList.module.css";
-import { BadgeElement } from "../BadgeElement";
-import { useIntl } from "react-intl";
-import { SKILL_LEVEL } from "../../../utils/constants";
-import { Badgr } from "../Badgr";
-import { useState } from "react";
-import { GetTranslation } from "../../../utils/translationService";
+import styles from './BadgeList.module.css';
+import { BadgeElement } from '../BadgeElement';
+import { useIntl } from 'react-intl';
+import { SKILL_LEVEL } from '../../../utils/constants';
+import { Badgr } from '../Badgr';
+import { useState } from 'react';
+import { GetTranslation } from '../../../utils/translationService';
 
 const BadgeList = (props: any) => {
   const { badges, handleDownloadPdfClick, handleDownloadImgClick } = props;
@@ -21,8 +21,8 @@ const BadgeList = (props: any) => {
         <Badgr />
         <div className={styles.downloadicons}>
           {!downloadNum
-            ? formatMessage({ id: "alm.text.downloadAll" })
-            : formatMessage({ id: "alm.text.download" })}
+            ? formatMessage({ id: 'alm.text.downloadAll' })
+            : formatMessage({ id: 'alm.text.download' })}
           :
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
@@ -31,13 +31,13 @@ const BadgeList = (props: any) => {
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage({ id: "alm.badge.downloadNumPdf" }, { downloadNum })
-                    : formatMessage({ id: "alm.badge.downloadAllPdf" })
+                    ? formatMessage({ id: 'alm.badge.downloadNumPdf' }, { downloadNum })
+                    : formatMessage({ id: 'alm.badge.downloadAllPdf' })
                 }
               >
                 {downloadNum
-                  ? formatMessage({ id: "alm.text.pdfNum" }, { num: downloadNum })
-                  : formatMessage({ id: "alm.text.pdf" })}
+                  ? formatMessage({ id: 'alm.text.pdfNum' }, { num: downloadNum })
+                  : formatMessage({ id: 'alm.text.pdf' })}
               </a>
             </div>
             <div className={styles.downloadlink}>
@@ -47,22 +47,22 @@ const BadgeList = (props: any) => {
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage({ id: "alm.badge.downloadNumImg" }, { downloadNum })
-                    : formatMessage({ id: "alm.badge.downloadAllImg" })
+                    ? formatMessage({ id: 'alm.badge.downloadNumImg' }, { downloadNum })
+                    : formatMessage({ id: 'alm.badge.downloadAllImg' })
                 }
               >
                 {downloadNum
-                  ? formatMessage({ id: "alm.text.badgeNum" }, { num: downloadNum })
-                  : formatMessage({ id: "alm.text.badge" })}
+                  ? formatMessage({ id: 'alm.text.badgeNum' }, { num: downloadNum })
+                  : formatMessage({ id: 'alm.text.badge' })}
               </a>
             </div>
             {downloadNum > 0 && (
               <a
                 className={styles.alignRight}
                 tabIndex={0}
-                aria-label={formatMessage({ id: "alm.badge.update" })}
+                aria-label={formatMessage({ id: 'alm.badge.update' })}
               >
-                {formatMessage({ id: "alm.text.update" })}
+                {formatMessage({ id: 'alm.text.update' })}
               </a>
             )}
           </div>
@@ -80,7 +80,7 @@ const BadgeList = (props: any) => {
               badgeAquiredForType={
                 el.model.loType
                   ? GetTranslation(`alm.text.${el.model.loType}`, true)
-                  : formatMessage({ id: "alm.text.skill" })
+                  : formatMessage({ id: 'alm.text.skill' })
               }
               badgeTypeName={
                 el.model.type === SKILL_LEVEL

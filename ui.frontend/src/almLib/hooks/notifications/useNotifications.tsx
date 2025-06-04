@@ -9,64 +9,64 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeUserNotification } from "../../models";
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeUserNotification } from '../../models';
 import {
   loadNotifications,
   paginateNotifications,
   loadAnnouncements,
-} from "../../store/actions/notification/action";
-import { State } from "../../store/state";
-import { getALMConfig, getALMObject, getALMUser } from "../../utils/global";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { clearBreadcrumbPathDetails } from "../../utils/breadcrumbUtils";
+} from '../../store/actions/notification/action';
+import { State } from '../../store/state';
+import { getALMConfig, getALMObject, getALMUser } from '../../utils/global';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { LaunchPlayer } from '../../utils/playback-utils';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { clearBreadcrumbPathDetails } from '../../utils/breadcrumbUtils';
 const channels = [
-  "jobAid::adminEnrollment",
-  "certification::adminEnrollment",
-  "certification::autoEnrollment",
-  "certification::completed",
-  "certification::badgeIssued",
-  "certification::completionReminder",
-  "certification::expired",
-  "certification::recurrenceEnrollment",
-  "certification::republished",
-  "certification::learnerCertificationApprovalRequestApproved",
-  "certification::learnerCertificationApprovalRequestDenied",
-  "certification::deadlineMissed",
-  "course::adminEnrollment",
-  "course::autoEnrollment",
-  "course::badgeIssued",
-  "course::l1FeedbackPrompt",
-  "course::deadlineMissed",
-  "course::completed",
-  "course::completionReminder",
-  "course::sessionReminder",
-  "course::republished",
-  "course::courseOpenForEnrollment",
-  "course::learnerEnrollmentRequestApproved",
-  "course::learnerEnrollmentRequestDenied",
-  "course::waitListCleared",
-  "course::learnerNominationRequest",
-  "learningProgram::adminEnrollment",
-  "learningProgram::autoEnrollment",
-  "learningProgram::badgeIssued",
-  "learningProgram::republished",
-  "learningProgram::deadlineMissed",
-  "learningProgram::completionReminder",
-  "learningProgram::completed",
-  "learningProgram::l1Feedback",
-  "competency::assigned",
-  "competency::badgeIssued",
-  "competency::achieved",
-  "manager::added",
-  "admin::added",
-  "author::added",
-  "integrationAdmin::added",
-  "announcement::received",
+  'jobAid::adminEnrollment',
+  'certification::adminEnrollment',
+  'certification::autoEnrollment',
+  'certification::completed',
+  'certification::badgeIssued',
+  'certification::completionReminder',
+  'certification::expired',
+  'certification::recurrenceEnrollment',
+  'certification::republished',
+  'certification::learnerCertificationApprovalRequestApproved',
+  'certification::learnerCertificationApprovalRequestDenied',
+  'certification::deadlineMissed',
+  'course::adminEnrollment',
+  'course::autoEnrollment',
+  'course::badgeIssued',
+  'course::l1FeedbackPrompt',
+  'course::deadlineMissed',
+  'course::completed',
+  'course::completionReminder',
+  'course::sessionReminder',
+  'course::republished',
+  'course::courseOpenForEnrollment',
+  'course::learnerEnrollmentRequestApproved',
+  'course::learnerEnrollmentRequestDenied',
+  'course::waitListCleared',
+  'course::learnerNominationRequest',
+  'learningProgram::adminEnrollment',
+  'learningProgram::autoEnrollment',
+  'learningProgram::badgeIssued',
+  'learningProgram::republished',
+  'learningProgram::deadlineMissed',
+  'learningProgram::completionReminder',
+  'learningProgram::completed',
+  'learningProgram::l1Feedback',
+  'competency::assigned',
+  'competency::badgeIssued',
+  'competency::achieved',
+  'manager::added',
+  'admin::added',
+  'author::added',
+  'integrationAdmin::added',
+  'announcement::received',
 ];
 export const useNotifications = () => {
   const { notifications, next, announcements } = useSelector((state: State) => state.notification);
@@ -92,23 +92,23 @@ export const useNotifications = () => {
       }
       setIsLoading(true);
       const params: QueryParams = {};
-      params["page[limit]"] = pageLimit;
-      params["announcementsOnly"] = false;
-      params["userSelectedChannels"] = channels;
+      params['page[limit]'] = pageLimit;
+      params['announcementsOnly'] = false;
+      params['userSelectedChannels'] = channels;
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
       });
       const parsedResponse = JsonApiParse(response);
       const notificationData: any = {};
-      notificationData["notifications"] = parsedResponse.userNotificationList || [];
-      notificationData["next"] = parsedResponse.links?.next || "";
+      notificationData['notifications'] = parsedResponse.userNotificationList || [];
+      notificationData['next'] = parsedResponse.links?.next || '';
       setUnreadCount(0);
       dispatch(loadNotifications(notificationData));
       setIsLoading(false);
     } catch (e) {
       dispatch(loadNotifications([] as PrimeUserNotification[]));
-      console.log("Error while loading notifications " + e);
+      console.log('Error while loading notifications ' + e);
       setIsLoading(false);
     }
   }, [config.primeApiURL, dispatch]);
@@ -120,10 +120,10 @@ export const useNotifications = () => {
         return;
       }
       const params: QueryParams = {};
-      params["page[limit]"] = pageLimit;
-      params["announcementsOnly"] = false;
-      params["userSelectedChannels"] = channels;
-      params["read"] = false;
+      params['page[limit]'] = pageLimit;
+      params['announcementsOnly'] = false;
+      params['userSelectedChannels'] = channels;
+      params['read'] = false;
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
@@ -135,7 +135,7 @@ export const useNotifications = () => {
 
       setUnreadCount(count);
     } catch (e) {
-      console.log("Error while loading notifications " + e);
+      console.log('Error while loading notifications ' + e);
     }
   }, [config.primeApiURL]);
 
@@ -150,7 +150,7 @@ export const useNotifications = () => {
     dispatch(
       paginateNotifications({
         notifications: parsedResponse!.userNotificationList || [],
-        next: parsedResponse!.links?.next || "",
+        next: parsedResponse!.links?.next || '',
       })
     );
   }, [dispatch, next]);
@@ -170,9 +170,9 @@ export const useNotifications = () => {
         if (unreadNotificationIds.length > 0) {
           await RestAdapter.put({
             url: `${config.primeApiURL}/users/${userId}/userNotificationsMarkRead`,
-            method: "PUT",
+            method: 'PUT',
             headers: {
-              "content-type": "application/json;charset=UTF-8",
+              'content-type': 'application/json;charset=UTF-8',
             },
             body: JSON.stringify(unreadNotificationIds),
           });
@@ -185,11 +185,11 @@ export const useNotifications = () => {
   const redirectOverviewPage = useCallback(notif => {
     let alm = getALMObject();
     let trainingId = notif.modelIds[0];
-    let trainingInstanceId = notif.metadata ? notif.metadata[0].id : "";
+    let trainingInstanceId = notif.metadata ? notif.metadata[0].id : '';
     let isJobAid = false;
-    if (notif.modelTypes[0] === "learningObject") {
+    if (notif.modelTypes[0] === 'learningObject') {
       notif.modelIds!.forEach((item: string) => {
-        if (item.toLowerCase().includes("jobaid")) {
+        if (item.toLowerCase().includes('jobaid')) {
           LaunchPlayer({ trainingId: trainingId });
           isJobAid = true;
         }
@@ -227,9 +227,9 @@ export const useNotifications = () => {
     try {
       await RestAdapter.patch({
         url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
-        method: "PATCH",
+        method: 'PATCH',
         body: JSON.stringify(requestBody),
-        headers: { "content-type": "application/vnd.api+json;charset=UTF-8" },
+        headers: { 'content-type': 'application/vnd.api+json;charset=UTF-8' },
       });
     } catch (e) {
       if (retryCount < 2) {
@@ -250,7 +250,7 @@ export const useNotifications = () => {
       const parsedNotification = JsonApiParse(notificationResponse);
       return parsedNotification?.userNotification;
     } catch (e) {
-      console.log("Error while fetching notification " + e);
+      console.log('Error while fetching notification ' + e);
     }
   };
 

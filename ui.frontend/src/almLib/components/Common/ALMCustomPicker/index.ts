@@ -1,1 +1,1 @@
-export { default as ALMCustomPicker } from "./ALMCustomPicker";
+export { default as ALMCustomPicker } from './ALMCustomPicker';

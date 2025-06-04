@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect } from "react";
+import { useEffect } from 'react';
 export interface Options {
   root?: null | Element;
   rootMargin?: string;
@@ -17,7 +17,7 @@ export interface Options {
 }
 let options: Options = {
   root: null,
-  rootMargin: "100px",
+  rootMargin: '100px',
   threshold: 1.0,
 };
 const useLoadMore = (props: any) => {

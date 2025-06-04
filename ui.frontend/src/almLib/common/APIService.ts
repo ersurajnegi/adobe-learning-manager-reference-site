@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { getALMConfig, getItemFromStorage } from "../utils/global";
-import { QueryParams } from "../utils/restAdapter";
+import { CatalogFilterState } from '../store/reducers/catalog';
+import { getALMConfig, getItemFromStorage } from '../utils/global';
+import { QueryParams } from '../utils/restAdapter';
 // import ALMCustomHooksInstance from "./ALMCustomHooks";
-import ICustomHooks from "./ICustomHooks";
-import { PrimeUserBadge } from "../models";
-import { CART_DATA, ERROR_ALREADY_ADDED } from "../utils/constants";
-import { defaultCartValues } from "../utils/lo-utils";
+import ICustomHooks from './ICustomHooks';
+import { PrimeUserBadge } from '../models';
+import { CART_DATA, ERROR_ALREADY_ADDED } from '../utils/constants';
+import { defaultCartValues } from '../utils/lo-utils';
 
 class APIService {
   customHooks: ICustomHooks | null;
@@ -69,7 +69,7 @@ class APIService {
   public async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     return this.customHooks?.enrollToTraining(params, headers);
   }
-  public async unenrollFromTraining(enrollmentId: string = "") {
+  public async unenrollFromTraining(enrollmentId: string = '') {
     return this.customHooks?.unenrollFromTraining(enrollmentId);
   }
   public async getFilters(): Promise<any> {
@@ -91,9 +91,9 @@ class APIService {
     // checking if training is already added in cart
     const cartItems = getItemFromStorage(CART_DATA);
     if (cartItems) {
-      const loId = trainingId.split(":")[1].split("_")[0];
+      const loId = trainingId.split(':')[1].split('_')[0];
       const trainingAlreadyAdded = cartItems.find((item: any) => {
-        let trainingIdAddedInCommerceCart = item.sku.split(":")[1];
+        let trainingIdAddedInCommerceCart = item.sku.split(':')[1];
         return trainingIdAddedInCommerceCart === loId;
       });
       if (trainingAlreadyAdded) {

@@ -12,15 +12,15 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { getALMConfig } from "../../../utils/global";
-import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "../../../utils/restAdapter";
+import { getALMConfig } from '../../../utils/global';
+import { JsonApiParse } from '../../../utils/jsonAPIAdapter';
+import { QueryParams, RestAdapter } from '../../../utils/restAdapter';
 
 export function useLeaderboard() {
   async function getCompetitors() {
     const params: QueryParams = {};
-    params["page[limit]"] = 5;
-    params["filter"] = "gamificationAll";
+    params['page[limit]'] = 5;
+    params['filter'] = 'gamificationAll';
     const response = await RestAdapter.get({
       url: `${getALMConfig().primeApiURL}/users`,
       params: params,

@@ -1,1 +1,1 @@
-export * from "./useAuthor";
+export * from './useAuthor';

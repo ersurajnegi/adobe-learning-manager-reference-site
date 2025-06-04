@@ -1,11 +1,11 @@
-import React from "react";
-import { CustomWidget } from "../../../models";
-import { WidgetType } from "../../../utils/widgets/common";
-import { ALMCustomContentBox } from "../../Widgets/ALMCustomContentBox";
-import { ALMCategoryWidget } from "../ALMCategoryWidget";
-import ALMHtmlWidget from "../ALMHtmlWidget/ALMHtmlWidget";
-import ALMCoursePathWidget from "../ALMCoursePathWidget/ALMCoursePathWidget";
-import ALMIframeWidget from "../ALMIframeWidget/ALMIframeWidget";
+import React from 'react';
+import { CustomWidget } from '../../../models';
+import { WidgetType } from '../../../utils/widgets/common';
+import { ALMCustomContentBox } from '../../Widgets/ALMCustomContentBox';
+import { ALMCategoryWidget } from '../ALMCategoryWidget';
+import ALMHtmlWidget from '../ALMHtmlWidget/ALMHtmlWidget';
+import ALMCoursePathWidget from '../ALMCoursePathWidget/ALMCoursePathWidget';
+import ALMIframeWidget from '../ALMIframeWidget/ALMIframeWidget';
 
 /**
  * Props interface for widget components

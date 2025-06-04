@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { IntlProvider } from "react-intl";
-import { mountingPoints } from "./config/config";
-import { AppContextProvider } from "./contextProviders";
+import { IntlProvider } from 'react-intl';
+import { mountingPoints } from './config/config';
+import { AppContextProvider } from './contextProviders';
 import {
   ActiveFieldsContainter,
   ALMSkillComponent,
@@ -29,13 +29,13 @@ import {
   ALMNavigationBar,
   ALMFooter,
   PrlPreferenceSection,
-} from "./almLib";
+} from './almLib';
 
-import "./almLib/utils/global";
-import "./App.css";
-import ALMPrimeWidgets from "./almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets";
-import { CalendarWidget } from "./almLib/components/CalendarWidget";
-import { PrimeAuthorPage } from "./almLib/components/Author";
+import './almLib/utils/global';
+import './App.css';
+import ALMPrimeWidgets from './almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
+import { CalendarWidget } from './almLib/components/CalendarWidget';
+import { PrimeAuthorPage } from './almLib/components/Author';
 
 const App = (props: any) => {
   return (

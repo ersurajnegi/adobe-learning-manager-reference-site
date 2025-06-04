@@ -77,7 +77,7 @@
 
 .feedback_mandatory:after {
   color: var(--prime-error-color);
-  content: " *";
+  content: ' *';
   display: inline;
 }
 

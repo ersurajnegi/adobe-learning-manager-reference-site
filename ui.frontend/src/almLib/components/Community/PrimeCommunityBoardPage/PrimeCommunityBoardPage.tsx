@@ -9,17 +9,17 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeCommunityBoard } from "../PrimeCommunityBoard";
-import { useBoard } from "../../../hooks/community";
-import styles from "./PrimeCommunityBoardPage.module.css";
-import { PrimeCommunityPosts } from "../PrimeCommunityPosts";
-import { PrimeCommunityMobileBackBanner } from "../PrimeCommunityMobileBackBanner";
-import { PrimeCommunityMobileScrollToTop } from "../PrimeCommunityMobileScrollToTop";
+import { PrimeCommunityBoard } from '../PrimeCommunityBoard';
+import { useBoard } from '../../../hooks/community';
+import styles from './PrimeCommunityBoardPage.module.css';
+import { PrimeCommunityPosts } from '../PrimeCommunityPosts';
+import { PrimeCommunityMobileBackBanner } from '../PrimeCommunityMobileBackBanner';
+import { PrimeCommunityMobileScrollToTop } from '../PrimeCommunityMobileScrollToTop';
 
-import { useState } from "react";
-import { getALMConfig, getPathParams } from "../../../utils/global";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-const BOARD_ID_STR = "boardId";
+import { useState } from 'react';
+import { getALMConfig, getPathParams } from '../../../utils/global';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+const BOARD_ID_STR = 'boardId';
 
 const PrimeCommunityBoardPage = () => {
   const [boardId] = useState(() => {

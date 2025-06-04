@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useState } from "react";
-import { getALMConfig, getALMUser } from "../../utils/global";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { useDispatch, useSelector } from "react-redux";
+import { useCallback, useState } from 'react';
+import { getALMConfig, getALMUser } from '../../utils/global';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { useDispatch, useSelector } from 'react-redux';
 
-import { State } from "../../store";
-import { loadFavouriteBoards } from "../../store/actions/social";
+import { State } from '../../store';
+import { loadFavouriteBoards } from '../../store/actions/social';
 
 export const useSocial = () => {
   const { userFavBoards } = useSelector((state: State) => state.social);
@@ -27,7 +27,7 @@ export const useSocial = () => {
 
   const fetchFollowers = useCallback(async () => {
     try {
-      console.log("-------- followers api called-------");
+      console.log('-------- followers api called-------');
       const user = await getALMUser();
       const params: QueryParams = {};
       const response = await RestAdapter.get({
@@ -45,9 +45,9 @@ export const useSocial = () => {
   const fetchFavouriteBoards = useCallback(async () => {
     try {
       setIsLoading(true);
-      console.log("-------- Favourite Boards api called-------");
+      console.log('-------- Favourite Boards api called-------');
       const params: QueryParams = {};
-      params["filter.boardType"] = "FavoriteBoards";
+      params['filter.boardType'] = 'FavoriteBoards';
 
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/boards`,

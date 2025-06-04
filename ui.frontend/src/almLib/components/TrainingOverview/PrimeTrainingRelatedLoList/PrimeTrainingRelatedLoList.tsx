@@ -1,7 +1,7 @@
-import { PrimeLearningObject } from "../../../models/PrimeModels";
-import styles from "./PrimeTrainingRelatedLoList.module.css";
-import { PrimeTrainingRelatedLO } from "../PrimeTrainingRelatedLO";
-import { Skill } from "../../../models";
+import { PrimeLearningObject } from '../../../models/PrimeModels';
+import styles from './PrimeTrainingRelatedLoList.module.css';
+import { PrimeTrainingRelatedLO } from '../PrimeTrainingRelatedLO';
+import { Skill } from '../../../models';
 const PrimeTrainingRelatedLoList: React.FC<{
   relatedLOs: PrimeLearningObject[];
   skills: Skill[];

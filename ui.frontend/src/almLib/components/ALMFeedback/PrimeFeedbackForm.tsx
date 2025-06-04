@@ -1,9 +1,9 @@
-import { useIntl } from "react-intl";
-import { PrimeFeedbackQuestion } from "../../models";
-import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
-import styles from "./PrimeFeedback.module.css";
-import { KeyboardEventHandler, useCallback } from "react";
-import { LIKEABILITY, SCALE_TEN } from "../../utils/constants";
+import { useIntl } from 'react-intl';
+import { PrimeFeedbackQuestion } from '../../models';
+import { GetTranslation, GetTranslationReplaced } from '../../utils/translationService';
+import styles from './PrimeFeedback.module.css';
+import { KeyboardEventHandler, useCallback } from 'react';
+import { LIKEABILITY, SCALE_TEN } from '../../utils/constants';
 const PrimeFeedbackForm: React.FC<{
   questionItem: PrimeFeedbackQuestion;
   isMandatory: boolean;
@@ -20,14 +20,14 @@ const PrimeFeedbackForm: React.FC<{
     (questionItem: PrimeFeedbackQuestion) => {
       let questionText = questionValue(questionItem, locale);
       if (!questionText) {
-        questionText = questionValue(questionItem, "en-US");
+        questionText = questionValue(questionItem, 'en-US');
       }
       return questionText;
     },
     [questionItem]
   );
-  const mandatoryClass = isMandatory ? styles.feedback_mandatory : "";
-  const isMandatoryQuestion = isMandatory ? "isMandatory-true" : "isMandatory-false";
+  const mandatoryClass = isMandatory ? styles.feedback_mandatory : '';
+  const isMandatoryQuestion = isMandatory ? 'isMandatory-true' : 'isMandatory-false';
   const isScaleTenQuestion = questionItem.questionType == SCALE_TEN;
   const isLikeabilityQuestion = questionItem.questionType == LIKEABILITY;
   const questionText = getQuestionText(questionItem);
@@ -59,10 +59,10 @@ const PrimeFeedbackForm: React.FC<{
       <>
         <div className={styles.feedback_l1_rating}>
           <span className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}>
-            {GetTranslation("text.notAtAllLikely")}
+            {GetTranslation('text.notAtAllLikely')}
           </span>
           <span className={` ${styles.feedback_l1_rating_text} ${styles.feedback_subtleText}`}>
-            {GetTranslation("text.extremelyLikely")}
+            {GetTranslation('text.extremelyLikely')}
           </span>
         </div>
         <form>
@@ -91,7 +91,7 @@ const PrimeFeedbackForm: React.FC<{
     const divElement = document.getElementById(`${id}-charCount`) as HTMLDivElement;
     if (divElement) {
       divElement.innerText = GetTranslationReplaced(
-        "text.numCharsLeft",
+        'text.numCharsLeft',
         (characterLimitValue - len).toString()
       );
     }
@@ -111,7 +111,7 @@ const PrimeFeedbackForm: React.FC<{
           id={`${questionItem.questionId}-charCount`}
           data-automationid={`${questionItem.questionId}-charCount`}
         >
-          {GetTranslationReplaced("text.numCharsLeft", characterLimitValue.toString())}
+          {GetTranslationReplaced('text.numCharsLeft', characterLimitValue.toString())}
         </div>
       </div>
     );
@@ -119,7 +119,7 @@ const PrimeFeedbackForm: React.FC<{
   return (
     <>
       <div className={`${styles.feedback_l1_question} ${mandatoryClass}`}>
-        {GetTranslationReplaced("text.sNo.fullstop", (index + 1).toString())}
+        {GetTranslationReplaced('text.sNo.fullstop', (index + 1).toString())}
         <span>
           <label data-automationid={`${questionText}- ${isMandatoryQuestion}`}>
             {questionText}

@@ -1,1 +1,1 @@
-export { default as PrimeLoLeaderBoard } from "./ALMLpLeaderBoard";
+export { default as PrimeLoLeaderBoard } from './ALMLpLeaderBoard';

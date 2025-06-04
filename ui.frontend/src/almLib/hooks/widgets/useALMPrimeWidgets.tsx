@@ -12,9 +12,9 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useState } from "react";
-import { useIntl } from "react-intl";
-export const PRIME_WIDGETS_LAYOUT_NAME = "prime-widgets";
+import { useState } from 'react';
+import { useIntl } from 'react-intl';
+export const PRIME_WIDGETS_LAYOUT_NAME = 'prime-widgets';
 
 export const useALMPrimeWidgets = () => {
   const { formatMessage } = useIntl();

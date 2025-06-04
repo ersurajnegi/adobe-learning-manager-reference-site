@@ -12,14 +12,14 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import styles from "./PrimeTrainingPageExtraDetailsJobAids.module.css";
-import { PrimeLearningObject, PrimeResource } from "../../../models/PrimeModels";
-import { useEffect } from "react";
-import { GetTranslation } from "../../../utils/translationService";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from "../../../utils/inline_svg";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { AlertType } from "../../../common/Alert/AlertDialog";
+import styles from './PrimeTrainingPageExtraDetailsJobAids.module.css';
+import { PrimeLearningObject, PrimeResource } from '../../../models/PrimeModels';
+import { useEffect } from 'react';
+import { GetTranslation } from '../../../utils/translationService';
+import { useJobAids } from '../../../hooks/useJobAids';
+import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from '../../../utils/inline_svg';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { AlertType } from '../../../common/Alert/AlertDialog';
 
 const PrimeTrainingPageExtraJobAid: React.FC<{
   resource: PrimeResource;
@@ -40,7 +40,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
   const [almAlert] = useAlert();
   useEffect(() => {
     if (showAlert) {
-      almAlert(true, GetTranslation("alm.overview.job.aid.not.in.list", true), AlertType.error);
+      almAlert(true, GetTranslation('alm.overview.job.aid.not.in.list', true), AlertType.error);
     }
   }, [showAlert]);
   return (

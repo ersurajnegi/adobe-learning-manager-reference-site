@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { JsonApiResponse, PrimeLearningObject, PrimeUserBadge } from "../models";
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { QueryParams } from "../utils/restAdapter";
+import { JsonApiResponse, PrimeLearningObject, PrimeUserBadge } from '../models';
+import { CatalogFilterState } from '../store/reducers/catalog';
+import { QueryParams } from '../utils/restAdapter';
 
 export default interface ICustomHooks {
   getTrainings(

@@ -1,5 +1,5 @@
-import React, { useContext, useMemo } from "react";
-import { CustomPageConfig, Column, WidgetMap } from "../models";
+import React, { useContext, useMemo } from 'react';
+import { CustomPageConfig, Column, WidgetMap } from '../models';
 
 /**
  * Props for the CustomPageContext
@@ -45,8 +45,8 @@ export const useCustomPageContextProvider = () => {
   const context = useContext(CustomPageContext);
   if (context === undefined) {
     throw new Error(
-      "useCustomPageContextProvider must be used within a CustomPageProvider. " +
-        "Please wrap your component with CustomPageProvider."
+      'useCustomPageContextProvider must be used within a CustomPageProvider. ' +
+        'Please wrap your component with CustomPageProvider.'
     );
   }
 

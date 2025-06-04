@@ -3,14 +3,14 @@
  * Please Do not use this Component.
  */
 
-import { useRef } from "react";
-import styles from "./Badges.module.css";
-import { useBadges } from "../../../hooks/badges";
-import { useLoadMore } from "../../../hooks/loadMore";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { BadgeList } from "../BadgeList";
-import { useIntl } from "react-intl";
-import { Provider, lightTheme } from "@adobe/react-spectrum";
+import { useRef } from 'react';
+import styles from './Badges.module.css';
+import { useBadges } from '../../../hooks/badges';
+import { useLoadMore } from '../../../hooks/loadMore';
+import { ALMLoader } from '../../Common/ALMLoader';
+import { BadgeList } from '../BadgeList';
+import { useIntl } from 'react-intl';
+import { Provider, lightTheme } from '@adobe/react-spectrum';
 
 const Badges = (props: any) => {
   const { badges, loadMoreBadge, isLoading, handleDownloadPdfClick, handleDownloadImgClick } =
@@ -20,7 +20,7 @@ const Badges = (props: any) => {
   useLoadMore({
     items: badges,
     callback: loadMoreBadge,
-    containerId: "badges",
+    containerId: 'badges',
     elementRef,
   });
 
@@ -29,8 +29,8 @@ const Badges = (props: any) => {
       <div className={styles.dashboardcontainer} id="badges">
         <div className={styles.pagecontainer}>
           <div className={styles.headingContainer}>
-            <h1 className={styles.heading}>{formatMessage({ id: "alm.text.badges.header" })}</h1>
-            <div className={styles.text}>{formatMessage({ id: "alm.text.badges.summary" })}</div>
+            <h1 className={styles.heading}>{formatMessage({ id: 'alm.text.badges.header' })}</h1>
+            <div className={styles.text}>{formatMessage({ id: 'alm.text.badges.summary' })}</div>
           </div>
 
           <div className={styles.badgebody}>

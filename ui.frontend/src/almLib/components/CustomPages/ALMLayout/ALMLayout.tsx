@@ -1,8 +1,8 @@
-import React, { useRef, useMemo } from "react";
-import styles from "./ALMLayout.module.css";
+import React, { useRef, useMemo } from 'react';
+import styles from './ALMLayout.module.css';
 
-import { Column, Row } from "../../../models";
-import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
+import { Column, Row } from '../../../models';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => {
   const context = useCustomPageContextProvider();
@@ -37,7 +37,7 @@ const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
   const { columns, isFullStretchRow } = row;
   const ref = useRef<HTMLDivElement>(null);
 
-  const rowClasses = `${styles.almLayoutRow} ${isFullStretchRow ? styles.almLayoutRowFullWidth : ""}`;
+  const rowClasses = `${styles.almLayoutRow} ${isFullStretchRow ? styles.almLayoutRowFullWidth : ''}`;
 
   return (
     <div className={rowClasses} ref={ref}>

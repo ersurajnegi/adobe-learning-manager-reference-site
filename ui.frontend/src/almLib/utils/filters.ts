@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction } from "redux";
-import { PRLCriteria, PrimeAccount, PrimeUser } from "../models";
+import { AnyAction } from 'redux';
+import { PRLCriteria, PrimeAccount, PrimeUser } from '../models';
 import {
   updateCatalogsFilter,
   updateDurationFilter,
@@ -27,90 +27,90 @@ import {
   updateLevelsFilter,
   updatePriceFilter,
   updateAnnouncedGroupsFilter,
-} from "../store/actions/catalog/action";
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { getFilterNames } from "./catalog";
-import { API_REQUEST_CANCEL_TOKEN, FILTER } from "./constants";
-import { getALMConfig, getQueryParamsFromUrl } from "./global";
-import { JsonApiParse } from "./jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "./restAdapter";
-import { GetTranslation } from "./translationService";
+} from '../store/actions/catalog/action';
+import { CatalogFilterState } from '../store/reducers/catalog';
+import { getFilterNames } from './catalog';
+import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
+import { getALMConfig, getQueryParamsFromUrl } from './global';
+import { JsonApiParse } from './jsonAPIAdapter';
+import { QueryParams, RestAdapter } from './restAdapter';
+import { GetTranslation } from './translationService';
 export const filtersDefaultState: FilterState = {
   loTypes: {
-    type: "loTypes",
-    label: "alm.catalog.filter.loType.label",
+    type: 'loTypes',
+    label: 'alm.catalog.filter.loType.label',
     list: [
       {
-        value: "course",
-        label: "alm.catalog.card.course.plural",
+        value: 'course',
+        label: 'alm.catalog.card.course.plural',
         checked: false,
       },
       {
-        value: "learningProgram",
-        label: "alm.catalog.card.learningProgram.plural",
+        value: 'learningProgram',
+        label: 'alm.catalog.card.learningProgram.plural',
         checked: false,
       },
       {
-        value: "jobAid",
-        label: "alm.catalog.card.jobAid.plural",
+        value: 'jobAid',
+        label: 'alm.catalog.card.jobAid.plural',
         checked: false,
       },
       {
-        value: "certification",
-        label: "alm.catalog.card.certification.plural",
+        value: 'certification',
+        label: 'alm.catalog.card.certification.plural',
         checked: false,
       },
     ],
   },
   learnerState: {
-    type: "learnerState",
-    label: "alm.catalog.filter.status.label",
+    type: 'learnerState',
+    label: 'alm.catalog.filter.status.label',
     list: [
       {
-        value: "enrolled",
-        label: "alm.catalog.filter.yetToStart",
+        value: 'enrolled',
+        label: 'alm.catalog.filter.yetToStart',
         checked: false,
       },
       {
-        value: "started",
-        label: "alm.catalog.filter.inProgress",
+        value: 'started',
+        label: 'alm.catalog.filter.inProgress',
         checked: false,
       },
       {
-        value: "completed",
-        label: "alm.catalog.filter.completed",
+        value: 'completed',
+        label: 'alm.catalog.filter.completed',
         checked: false,
       },
       {
-        value: "notenrolled",
-        label: "alm.catalog.filter.notenrolled",
+        value: 'notenrolled',
+        label: 'alm.catalog.filter.notenrolled',
         checked: false,
       },
     ],
   },
   loFormat: {
-    type: "loFormat",
-    label: "alm.catalog.filter.format.label",
+    type: 'loFormat',
+    label: 'alm.catalog.filter.format.label',
     list: [
       {
-        value: "Activity",
-        label: "alm.catalog.card.activity",
+        value: 'Activity',
+        label: 'alm.catalog.card.activity',
         checked: false,
       },
-      { value: "Blended", label: "alm.catalog.card.blended", checked: false },
+      { value: 'Blended', label: 'alm.catalog.card.blended', checked: false },
       {
-        value: "Self Paced",
-        label: "alm.catalog.card.self.paced",
-        checked: false,
-      },
-      {
-        value: "Virtual Classroom",
-        label: "alm.catalog.card.virtual.classroom",
+        value: 'Self Paced',
+        label: 'alm.catalog.card.self.paced',
         checked: false,
       },
       {
-        value: "Classroom",
-        label: "alm.catalog.card.classroom",
+        value: 'Virtual Classroom',
+        label: 'alm.catalog.card.virtual.classroom',
+        checked: false,
+      },
+      {
+        value: 'Classroom',
+        label: 'alm.catalog.card.classroom',
         checked: false,
       },
     ],
@@ -118,121 +118,121 @@ export const filtersDefaultState: FilterState = {
   //TO-DO : Add pagination for filters
   skillName: {
     type: FILTER.SKILL_NAME,
-    label: "alm.catalog.filter.skills.label",
+    label: 'alm.catalog.filter.skills.label',
     list: [],
     isListDynamic: true,
     canSearch: true,
-    searchText: "",
+    searchText: '',
     isLoading: false,
   },
   products: {
-    type: "products",
-    label: "alm.catalog.filter.products.label",
+    type: 'products',
+    label: 'alm.catalog.filter.products.label',
     list: [],
     isListDynamic: true,
   },
   roles: {
-    type: "roles",
-    label: "alm.catalog.filter.roles.label",
+    type: 'roles',
+    label: 'alm.catalog.filter.roles.label',
     list: [],
     isListDynamic: true,
   },
   levels: {
-    type: "levels",
-    label: "alm.catalog.filter.levels.label",
+    type: 'levels',
+    label: 'alm.catalog.filter.levels.label',
     list: [],
     isListDynamic: true,
   },
   announcedGroups: {
-    type: "announcedGroups",
-    label: "alm.catalog.filter.announcedGroups.label",
+    type: 'announcedGroups',
+    label: 'alm.catalog.filter.announcedGroups.label',
     list: [],
     isListDynamic: true,
   },
   tagName: {
     type: FILTER.TAG_NAME,
-    label: "alm.catalog.filter.tags.label",
+    label: 'alm.catalog.filter.tags.label',
     list: [],
     isListDynamic: true,
     canSearch: true,
-    searchText: "",
+    searchText: '',
     isLoading: false,
   },
   cities: {
-    type: "cities",
-    label: "alm.catalog.filter.cities.label",
+    type: 'cities',
+    label: 'alm.catalog.filter.cities.label',
     list: [],
     isListDynamic: true,
   },
 
   catalogs: {
-    type: "catalogs",
-    label: "alm.catalog.card.catalogs.label.plural",
+    type: 'catalogs',
+    label: 'alm.catalog.card.catalogs.label.plural',
     list: [],
     isListDynamic: true,
   },
   skillLevel: {
-    type: "skillLevel",
-    label: "alm.catalog.filter.skills.level.label",
+    type: 'skillLevel',
+    label: 'alm.catalog.filter.skills.level.label',
     list: [
-      { value: "1", label: "alm.catalog.filter.beginner", checked: false },
+      { value: '1', label: 'alm.catalog.filter.beginner', checked: false },
       {
-        value: "2",
-        label: "alm.catalog.filter.intermediate",
+        value: '2',
+        label: 'alm.catalog.filter.intermediate',
         checked: false,
       },
-      { value: "3", label: "alm.catalog.filter.advanced", checked: false },
+      { value: '3', label: 'alm.catalog.filter.advanced', checked: false },
     ],
   },
   duration: {
-    type: "duration",
-    label: "alm.catalog.filter.duration.label",
+    type: 'duration',
+    label: 'alm.catalog.filter.duration.label',
     list: [
       {
-        value: "0-1800",
-        label: "alm.catalog.filter.lessThan30Minutes",
+        value: '0-1800',
+        label: 'alm.catalog.filter.lessThan30Minutes',
         checked: false,
       },
       {
-        value: "1801-7200",
-        label: "alm.catalog.filter.30minutesTo2Hours",
+        value: '1801-7200',
+        label: 'alm.catalog.filter.30minutesTo2Hours',
         checked: false,
       },
       {
-        value: "7201-3600000",
-        label: "alm.catalog.filter.moreThan2Hours",
+        value: '7201-3600000',
+        label: 'alm.catalog.filter.moreThan2Hours',
         checked: false,
       },
     ],
   },
   priceRange: {
-    type: "priceRange",
-    label: "alm.catalog.filter.priceRange.label",
+    type: 'priceRange',
+    label: 'alm.catalog.filter.priceRange.label',
     list: [
       {
         value: 0,
-        label: "",
+        label: '',
         checked: false,
       },
       {
         value: 0,
-        label: "",
+        label: '',
         checked: false,
       },
     ],
   },
   price: {
-    type: "price",
-    label: "alm.catalog.filter.price.label",
+    type: 'price',
+    label: 'alm.catalog.filter.price.label',
     list: [
       {
-        value: "free",
-        label: "alm.catalog.filter.price.free",
+        value: 'free',
+        label: 'alm.catalog.filter.price.free',
         checked: false,
       },
       {
-        value: "paid",
-        label: "alm.catalog.filter.price.paid",
+        value: 'paid',
+        label: 'alm.catalog.filter.price.paid',
         checked: false,
       },
     ],
@@ -318,7 +318,7 @@ export interface FilterState {
 }
 
 export const updateFilterList = (list: any, filtersFromUrl: any, type: string) => {
-  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(",") : [];
+  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(',') : [];
 
   list?.forEach((item: any) => {
     if (filtersFromUrlTypeSplitArray?.includes(item.value)) {
@@ -329,7 +329,7 @@ export const updateFilterList = (list: any, filtersFromUrl: any, type: string) =
 };
 
 export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type: string) => {
-  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split("-") : [];
+  let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split('-') : [];
 
   if (list.length && filtersFromUrlTypeSplitArray.length) {
     list[0].value = filtersFromUrlTypeSplitArray[0];
@@ -344,35 +344,35 @@ export const getDefaultFiltersState = () => {
   filtersDefault.loTypes.list = updateFilterList(
     filtersDefault.loTypes.list,
     filtersFromUrl,
-    "loTypes"
+    'loTypes'
   );
   filtersDefault.learnerState.list = updateFilterList(
     filtersDefault.learnerState.list,
     filtersFromUrl,
-    "learnerState"
+    'learnerState'
   );
   filtersDefault.loFormat.list = updateFilterList(
     filtersDefault.loFormat.list,
     filtersFromUrl,
-    "loFormat"
+    'loFormat'
   );
 
   filtersDefault.skillLevel.list = updateFilterList(
     filtersDefault.skillLevel.list,
     filtersFromUrl,
-    "skillLevel"
+    'skillLevel'
   );
 
   filtersDefault.duration.list = updateFilterList(
     filtersDefault.duration.list,
     filtersFromUrl,
-    "duration"
+    'duration'
   );
 
   filtersDefault.priceRange.list = updatePriceRangeFilterList(
     filtersDefault.priceRange.list,
     filtersFromUrl,
-    "priceRange"
+    'priceRange'
   );
   return filtersDefault;
 };
@@ -390,7 +390,7 @@ export const getFilterLabel = (value: any, filter: FilterType) => {
         labelToShow: GetTranslation(item[0]?.label, true),
         label: item[0]?.label,
       }
-    : { label: "", labelToShow: "" };
+    : { label: '', labelToShow: '' };
 };
 
 export const canShowLevelsForProducts = (
@@ -442,11 +442,11 @@ const FILTER_SEARCH_PAGE_LIMIT = 10;
 export const searchFilterValue = async (query: string, type: string) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const params: QueryParams = {
-    "page[limit]": FILTER_SEARCH_PAGE_LIMIT,
+    'page[limit]': FILTER_SEARCH_PAGE_LIMIT,
     autoCompleteMode: true,
-    sort: "relevance",
-    "filter.loTypes": type,
-    matchType: "phrase",
+    sort: 'relevance',
+    'filter.loTypes': type,
+    matchType: 'phrase',
     persistSearchHistory: true,
     highlightResults: false,
   };

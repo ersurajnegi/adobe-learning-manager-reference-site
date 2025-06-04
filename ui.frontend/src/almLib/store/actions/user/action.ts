@@ -21,7 +21,7 @@ import {
   GET_RECOMMENDATION_PRODUCTS,
   GET_RECOMMENDATION_ROLES,
   GET_RECOMMENDATION_LEVELS,
-} from "./actionTypes";
+} from './actionTypes';
 
 export const loadUser = (payload: string) => {
   return {

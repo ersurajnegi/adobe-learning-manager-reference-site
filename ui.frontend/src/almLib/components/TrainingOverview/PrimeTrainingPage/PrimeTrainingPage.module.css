@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .left {
   width: 100%;
@@ -226,7 +226,7 @@ img {
   display: flex;
   justify-content: center;
   color: var(--prime-color-body);
-  content: "Browse";
+  content: 'Browse';
   background-color: var(--prime-color-neutral-4);
   border-left: inherit;
   border-radius: 0 100px 100px 0;
@@ -268,12 +268,12 @@ img {
   width: 22%;
 }
 
-.enterCompletionDate [class$="spectrum-Field-field"] {
+.enterCompletionDate [class$='spectrum-Field-field'] {
   width: 85%;
   margin-left: 5px;
 }
 
-.enterCompletionDate [class$="spectrum-InputGroup-input"] {
+.enterCompletionDate [class$='spectrum-InputGroup-input'] {
   border-bottom-left-radius: 100px;
   border-top-left-radius: 100px;
   height: 38px;
@@ -282,30 +282,30 @@ img {
   padding: 5px;
 }
 
-.enterCompletionDate [class$="spectrum-FieldButton"] {
+.enterCompletionDate [class$='spectrum-FieldButton'] {
   height: 38px;
   width: 25%;
 }
 
-.enterCompletionDate [class$="focus-ring"] {
+.enterCompletionDate [class$='focus-ring'] {
   height: 38px;
 }
 
-.enterCompletionDate [class$="spectrum-FieldButton"]:before {
+.enterCompletionDate [class$='spectrum-FieldButton']:before {
   border-bottom-right-radius: 100px !important;
   border-top-right-radius: 100px !important;
   border: 1px solid var(--prime-color-neutral-2);
 }
 
-.enterCompletionDate [class$="spectrum-Datepicker-segments"] {
+.enterCompletionDate [class$='spectrum-Datepicker-segments'] {
   font-weight: var(--prime-font-weight-500);
 }
 
-.enterCompletionDate [class$="spectrum-Datepicker-inputContents"] {
+.enterCompletionDate [class$='spectrum-Datepicker-inputContents'] {
   justify-content: center;
 }
 
-.enterCompletionDate [class$="spectrum-Icon"] {
+.enterCompletionDate [class$='spectrum-Icon'] {
   fill: var(--prime-color-neutral-1);
 }
 

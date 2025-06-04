@@ -5,22 +5,22 @@ import {
   Content,
   Provider,
   lightTheme,
-} from "@adobe/react-spectrum";
-import { DialogContainer, Dialog } from "@react-spectrum/dialog";
-import styles from "./ALMEffectivenessDialog.module.css";
-import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
-import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { PrimeLearningObject } from "../../../models";
+} from '@adobe/react-spectrum';
+import { DialogContainer, Dialog } from '@react-spectrum/dialog';
+import styles from './ALMEffectivenessDialog.module.css';
+import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
+import ChevronUp from '@spectrum-icons/workflow/ChevronUp';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { PrimeLearningObject } from '../../../models';
 import {
   GetTranslation,
   GetTranslationReplaced,
   getPreferredLocalizedMetadata,
-} from "../../../utils/translationService";
-import effectivenessImage from "../../../assets/images/effectiveness.png";
-import { sendEvent } from "../../../utils/global";
-import { PrimeEvent } from "../../../utils/widgets/common";
+} from '../../../utils/translationService';
+import effectivenessImage from '../../../assets/images/effectiveness.png';
+import { sendEvent } from '../../../utils/global';
+import { PrimeEvent } from '../../../utils/widgets/common';
 
 const ALMEffectivenessDialog: React.FC<{
   onClose: Function;
@@ -32,7 +32,7 @@ const ALMEffectivenessDialog: React.FC<{
   const { loType, effectivenessData } = training;
   useEffect(() => {
     if (!showDialog.current) {
-      const launchDialog = document.getElementById("showAlert") as HTMLElement;
+      const launchDialog = document.getElementById('showAlert') as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
       sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
@@ -70,7 +70,7 @@ const ALMEffectivenessDialog: React.FC<{
     showDialog.current = false;
     sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setTimeout(() => {
-      typeof onClose === "function" && onClose();
+      typeof onClose === 'function' && onClose();
     }, 0);
   };
   const headingKey = `effectiveness.heading.${loType}`;
@@ -81,7 +81,7 @@ const ALMEffectivenessDialog: React.FC<{
   const effectivenessDescriptionKey = `effectiveness.desc.${loType}`;
 
   return (
-    <Provider theme={lightTheme} colorScheme={"light"}>
+    <Provider theme={lightTheme} colorScheme={'light'}>
       <>
         <ActionButton
           id="showAlert"
@@ -93,10 +93,10 @@ const ALMEffectivenessDialog: React.FC<{
             <Divider />
             <Content>
               <p className={styles.effectivenessDetails}>
-                {name} | {GetTranslation(headingKey, true)}:{" "}
+                {name} | {GetTranslation(headingKey, true)}:{' '}
                 {isEffectivenessCalculated
                   ? training.effectivenessIndex
-                  : GetTranslation("text.notRated")}
+                  : GetTranslation('text.notRated')}
               </p>
               <p className={styles.effectivenessHelpText}>{helperText}</p>
               <div className={styles.flex}>
@@ -118,23 +118,23 @@ const ALMEffectivenessDialog: React.FC<{
                   <div className={styles.pieChartContainer}>
                     <img
                       className={styles.pieChart}
-                      alt={GetTranslation("alm.effectiveness.image.chart")}
+                      alt={GetTranslation('alm.effectiveness.image.chart')}
                       src={effectivenessImage}
                     />
                     <div className={styles.pieChartHelper}>
                       <p className={styles.pieChartHelpText}>
-                        {GetTranslation("effectiveness.type.L1", true)}
+                        {GetTranslation('effectiveness.type.L1', true)}
                       </p>
                       <p className={styles.pieChartHelpText}>
-                        {GetTranslation("effectiveness.type.L2")}
+                        {GetTranslation('effectiveness.type.L2')}
                       </p>
                       <p className={styles.pieChartHelpText}>
-                        {GetTranslation("effectiveness.type.L3")}
+                        {GetTranslation('effectiveness.type.L3')}
                       </p>
                     </div>
                   </div>
                   <p className={styles.effectivenessHelpText}>
-                    {GetTranslation("effectiveness.AllTypes", true)}
+                    {GetTranslation('effectiveness.AllTypes', true)}
                   </p>
                 </>
               )}

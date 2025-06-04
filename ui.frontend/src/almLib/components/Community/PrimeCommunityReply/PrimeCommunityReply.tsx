@@ -9,22 +9,22 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeCommunityObjectHeader } from "../PrimeCommunityObjectHeader";
-import { PrimeCommunityObjectBody } from "../PrimeCommunityObjectBody";
-import { PrimeCommunityObjectActions } from "../PrimeCommunityObjectActions";
-import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
-import { useReply } from "../../../hooks/community";
-import { useRef, useEffect, useState } from "react";
-import styles from "./PrimeCommunityReply.module.css";
-import { useIntl } from "react-intl";
-import { DOWN, DOWNVOTE, REPLY, UP, UPVOTE } from "../../../utils/constants";
+import { PrimeCommunityObjectHeader } from '../PrimeCommunityObjectHeader';
+import { PrimeCommunityObjectBody } from '../PrimeCommunityObjectBody';
+import { PrimeCommunityObjectActions } from '../PrimeCommunityObjectActions';
+import { PrimeCommunityObjectInput } from '../PrimeCommunityObjectInput';
+import { useReply } from '../../../hooks/community';
+import { useRef, useEffect, useState } from 'react';
+import styles from './PrimeCommunityReply.module.css';
+import { useIntl } from 'react-intl';
+import { DOWN, DOWNVOTE, REPLY, UP, UPVOTE } from '../../../utils/constants';
 
 const PrimeCommunityReply = (props: any) => {
   const { formatMessage } = useIntl();
   const ref = useRef<any>();
   const reply = props.reply;
   const { voteReply, deleteReplyVote } = useReply();
-  const myVoteStatus = reply.myVoteStatus ? reply.myVoteStatus : "";
+  const myVoteStatus = reply.myVoteStatus ? reply.myVoteStatus : '';
   const [myUpVoteStatus, setMyUpVoteStatus] = useState(myVoteStatus === UPVOTE);
   const [upVoteCount, setUpVoteCount] = useState(reply.upVote);
   const [myDownVoteStatus, setMyDownVoteStatus] = useState(myVoteStatus === DOWNVOTE);
@@ -71,13 +71,13 @@ const PrimeCommunityReply = (props: any) => {
   };
 
   const deleteReplyHandler = async () => {
-    if (typeof props.deleteReplyHandler === "function") {
+    if (typeof props.deleteReplyHandler === 'function') {
       props.deleteReplyHandler();
     }
   };
 
   const updateReply = async (value: any) => {
-    if (typeof props.updateReply === "function") {
+    if (typeof props.updateReply === 'function') {
       await props.updateReply(reply.id, value);
       setReplyText(value);
       setShowEditReplyView(false);
@@ -119,8 +119,8 @@ const PrimeCommunityReply = (props: any) => {
           ref={ref}
           object={reply}
           inputPlaceholder={formatMessage({
-            id: "alm.community.comment.replyHere",
-            defaultMessage: "Reply here",
+            id: 'alm.community.comment.replyHere',
+            defaultMessage: 'Reply here',
           })}
           defaultValue={reply.richText}
           primaryActionHandler={(value: any) => updateReply(value)}

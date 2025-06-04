@@ -1,10 +1,10 @@
-import { useEffect } from "react";
-import { GetPrimeEmitEventLinks } from "../../../utils/global";
-import { SendMessageToParent } from "../../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent } from "../../../utils/widgets/common";
-import styles from "./AlmModalDialog.module.css";
-import { GetTranslation } from "../../../utils/translationService";
-import { CROSS_ICON } from "../../../utils/inline_svg";
+import { useEffect } from 'react';
+import { GetPrimeEmitEventLinks } from '../../../utils/global';
+import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import styles from './AlmModalDialog.module.css';
+import { GetTranslation } from '../../../utils/translationService';
+import { CROSS_ICON } from '../../../utils/inline_svg';
 
 const AlmModalDialog: React.FC<{
   title: string;
@@ -47,7 +47,7 @@ const AlmModalDialog: React.FC<{
                     data-automationid="close"
                     onClick={closeDialog}
                   >
-                    <div>{GetTranslation("text.ok")}</div>
+                    <div>{GetTranslation('text.ok')}</div>
                   </button>
                 </div>
               </div>

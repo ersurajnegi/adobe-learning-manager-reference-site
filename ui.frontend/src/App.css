@@ -1,5 +1,5 @@
-@import "./almLib/styles/buttons.css";
-@import "./almLib/styles/variables.css";
+@import './almLib/styles/buttons.css';
+@import './almLib/styles/variables.css';
 
 ::-webkit-scrollbar {
   width: 5px;
@@ -51,7 +51,7 @@ html {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
-  overflow: "scroll hidden";
+  overflow: 'scroll hidden';
 }
 
 .primelxp-search-clear {
@@ -610,7 +610,7 @@ span.primelxp-calendar-day-double:hover {
 }
 .primelxp-dot::after {
   position: absolute;
-  content: " ";
+  content: ' ';
   height: 8px;
   width: 8px;
   border-radius: 50%;

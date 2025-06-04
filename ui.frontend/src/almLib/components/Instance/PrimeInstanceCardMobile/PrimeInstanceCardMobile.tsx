@@ -20,17 +20,17 @@ import {
   View,
   Text,
   ProgressBar,
-} from "@adobe/react-spectrum";
-import { INSTANCE_CARD_WIDTH } from "../../../utils/widgets/common";
-import styles from "./PrimeInstanceCardMobile.module.css";
-import { COMPLETED, ENGLISH_LOCALE, SEPARATOR, WAITING } from "../../../utils/constants";
-import { useIntl } from "react-intl";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
-import { getFormattedPrice } from "../../../utils/price";
-import { useMemo } from "react";
-import { checkIsEnrolled } from "../../../utils/overview";
-import { getFormattedDataFromIndex } from "../../../utils/global";
+} from '@adobe/react-spectrum';
+import { INSTANCE_CARD_WIDTH } from '../../../utils/widgets/common';
+import styles from './PrimeInstanceCardMobile.module.css';
+import { COMPLETED, ENGLISH_LOCALE, SEPARATOR, WAITING } from '../../../utils/constants';
+import { useIntl } from 'react-intl';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { formatTime, GetFormattedDate } from '../../../utils/dateTime';
+import { getFormattedPrice } from '../../../utils/price';
+import { useMemo } from 'react';
+import { checkIsEnrolled } from '../../../utils/overview';
+import { getFormattedDataFromIndex } from '../../../utils/global';
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -115,12 +115,12 @@ const PrimeInstanceCardMobile = (props: any) => {
       // maxWidth="500px"
       width={INSTANCE_CARD_WIDTH}
     >
-      <Flex direction={"column"} height={"100%"}>
+      <Flex direction={'column'} height={'100%'}>
         <Heading
           level={3}
           marginTop={0}
           marginBottom="size-100"
-          UNSAFE_style={{ color: "#1473E6" }}
+          UNSAFE_style={{ color: '#1473E6' }}
         >
           {getInstanceName()}
         </Heading>
@@ -142,12 +142,12 @@ const PrimeInstanceCardMobile = (props: any) => {
           {!enrollment && enrollByDateValue && (
             <Flex direction="row">
               <Text>
-                <span style={{ fontWeight: "bold" }}>
+                <span style={{ fontWeight: 'bold' }}>
                   {formatMessage({
-                    id: "alm.instance.enrolBy.label",
-                    defaultMessage: "Enroll by",
+                    id: 'alm.instance.enrolBy.label',
+                    defaultMessage: 'Enroll by',
                   })}
-                  {": "}
+                  {': '}
                 </span>
                 {enrollByDateValue}
               </Text>
@@ -156,12 +156,12 @@ const PrimeInstanceCardMobile = (props: any) => {
           {showStartDateAndInstructor && instructorsName.length > 0 && (
             <Flex direction="row">
               <Text>
-                <span style={{ fontWeight: "bold" }}>
+                <span style={{ fontWeight: 'bold' }}>
                   {formatMessage({
-                    id: "alm.instance.instructors",
-                    defaultMessage: "Instructors",
+                    id: 'alm.instance.instructors',
+                    defaultMessage: 'Instructors',
                   })}
-                  {": "}
+                  {': '}
                 </span>
                 {instructorsName[0]}
                 {instructorsName.length > 1 && (
@@ -171,10 +171,10 @@ const PrimeInstanceCardMobile = (props: any) => {
                       className={styles.tooltip}
                       data-title={getFormattedDataFromIndex(instructorsName, 1)}
                     >
-                      +{instructorsName.length - 1}{" "}
+                      +{instructorsName.length - 1}{' '}
                       {formatMessage({
-                        id: "alm.text.more",
-                        defaultMessage: "more",
+                        id: 'alm.text.more',
+                        defaultMessage: 'more',
                       })}
                     </span>
                   </>
@@ -188,8 +188,8 @@ const PrimeInstanceCardMobile = (props: any) => {
                 <>
                   <p className={styles.completed}>
                     {formatMessage({
-                      id: "alm.catalog.filter.completed",
-                      defaultMessage: "Completed",
+                      id: 'alm.catalog.filter.completed',
+                      defaultMessage: 'Completed',
                     })}
                   </p>
                 </>
@@ -203,10 +203,10 @@ const PrimeInstanceCardMobile = (props: any) => {
                   <span className={`${styles.completed} ${styles.progressPercentLabel}`}>
                     {formatMessage(
                       {
-                        id: "alm.catalog.card.progress.percent",
+                        id: 'alm.catalog.card.progress.percent',
                         defaultMessage: `${enrollment?.progressPercent}% complete`,
                       },
-                      { "0": enrollment?.progressPercent }
+                      { '0': enrollment?.progressPercent }
                     )}
                   </span>
                 </>
@@ -222,13 +222,13 @@ const PrimeInstanceCardMobile = (props: any) => {
                 <Text>
                   <span>
                     {formatMessage({
-                      id: "alm.instance.start.date",
-                      defaultMessage: "Starts On",
+                      id: 'alm.instance.start.date',
+                      defaultMessage: 'Starts On',
                     })}
                   </span>
                 </Text>
                 <Text>
-                  <span style={{ fontWeight: "bold" }}>
+                  <span style={{ fontWeight: 'bold' }}>
                     {startDateValue} {`(${startTimeValue})`}
                   </span>
                 </Text>
@@ -243,13 +243,13 @@ const PrimeInstanceCardMobile = (props: any) => {
                 <Text>
                   <span>
                     {formatMessage({
-                      id: "alm.instance.completeBy.label",
-                      defaultMessage: "Complete By",
+                      id: 'alm.instance.completeBy.label',
+                      defaultMessage: 'Complete By',
                     })}
                   </span>
                 </Text>
                 <Text>
-                  <span style={{ fontWeight: "bold" }}>
+                  <span style={{ fontWeight: 'bold' }}>
                     {completionDateValue} {`(${completionTimeValue})`}
                   </span>
                 </Text>
@@ -264,14 +264,14 @@ const PrimeInstanceCardMobile = (props: any) => {
                 <Text>
                   <span>
                     {formatMessage({
-                      id: "alm.instance.location",
-                      defaultMessage: "Location(s)",
+                      id: 'alm.instance.location',
+                      defaultMessage: 'Location(s)',
                     })}
                   </span>
                 </Text>
                 <Text>
                   <span>
-                    <span style={{ fontWeight: "bold" }}>{location[0]}</span>
+                    <span style={{ fontWeight: 'bold' }}>{location[0]}</span>
                     {location.length > 1 && (
                       <>
                         <span>{SEPARATOR}</span>
@@ -279,10 +279,10 @@ const PrimeInstanceCardMobile = (props: any) => {
                           data-title={getFormattedDataFromIndex(location, 1)}
                           className={styles.tooltip}
                         >
-                          +{location.length - 1}{" "}
+                          +{location.length - 1}{' '}
                           {formatMessage({
-                            id: "alm.text.more",
-                            defaultMessage: "more",
+                            id: 'alm.text.more',
+                            defaultMessage: 'more',
                           })}
                         </span>
                       </>
@@ -300,8 +300,8 @@ const PrimeInstanceCardMobile = (props: any) => {
                 <Text>
                   <span>
                     {formatMessage({
-                      id: "alm.instance.price",
-                      defaultMessage: "Price",
+                      id: 'alm.instance.price',
+                      defaultMessage: 'Price',
                     })}
                   </span>
                 </Text>
@@ -318,22 +318,22 @@ const PrimeInstanceCardMobile = (props: any) => {
           direction="row"
           gap="size-100"
           marginTop="size-300"
-          justifyContent={"space-between"}
-          alignItems={"self-end"}
+          justifyContent={'space-between'}
+          alignItems={'self-end'}
           flex="1"
         >
           <Button
             variant="accent"
             style="outline"
             width="50%"
-            UNSAFE_style={{ borderRadius: "50px" }}
+            UNSAFE_style={{ borderRadius: '50px' }}
             UNSAFE_className={`almButton secondary ${styles.buttonLabel}`}
             data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
             onPress={selectHandler}
           >
             {formatMessage({
-              id: "alm.instance.select",
-              defaultMessage: "Select",
+              id: 'alm.instance.select',
+              defaultMessage: 'Select',
             })}
           </Button>
           {extension && (

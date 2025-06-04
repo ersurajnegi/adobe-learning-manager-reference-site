@@ -1,6 +1,6 @@
-import { Item, Picker } from "@adobe/react-spectrum";
-import React, { useEffect, useState } from "react";
-import { GetTranslationsReplaced } from "../../../utils/translationService";
+import { Item, Picker } from '@adobe/react-spectrum';
+import React, { useEffect, useState } from 'react';
+import { GetTranslationsReplaced } from '../../../utils/translationService';
 
 interface Option {
   id: string;
@@ -17,7 +17,7 @@ const ALMCustomPicker: React.FC<{
   const defaulSelectedOption = options.find(option => option.id === defaultSelectedOptionId);
   const defaultSelectedOptionName = defaulSelectedOption?.name!;
   let selectedItemText = GetTranslationsReplaced(
-    "alm.sort.selectedOption",
+    'alm.sort.selectedOption',
     {
       selectedOption: defaultSelectedOptionName,
     },
@@ -26,7 +26,7 @@ const ALMCustomPicker: React.FC<{
   const [selectedItemAriaLabel, setSelectedItemAriaLabel] = useState<string>(selectedItemText);
   useEffect(() => {
     selectedItemText = GetTranslationsReplaced(
-      "alm.sort.selectedOption",
+      'alm.sort.selectedOption',
       {
         selectedOption: defaultSelectedOptionName,
       },
@@ -37,7 +37,7 @@ const ALMCustomPicker: React.FC<{
   const handleOptionSelected = (key: React.Key) => {
     const selectedOption = options.find(option => option.id === key);
     const selectedItemText = GetTranslationsReplaced(
-      "alm.sort.selectedOption",
+      'alm.sort.selectedOption',
       {
         selectedOption: selectedOption?.name!,
       },

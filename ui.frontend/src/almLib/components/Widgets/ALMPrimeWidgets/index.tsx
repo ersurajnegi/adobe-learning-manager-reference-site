@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
-import ReactDOM from "react-dom";
+import React from 'react';
+import ReactDOM from 'react-dom';
 
-import ALMPrimeWidgets from "./ALMPrimeWidgets";
-import { IntlProvider } from "react-intl";
+import ALMPrimeWidgets from './ALMPrimeWidgets';
+import { IntlProvider } from 'react-intl';
 
 window.onload = async () => {
   //   const { locale, messages } = await loadLocaleData();
@@ -33,8 +33,8 @@ window.onload = async () => {
   //     document.body.appendChild(containerEl);
   //     widgetParentEl = containerEl;
   // }
-  const root = document.createElement("div");
-  root.id = "root";
+  const root = document.createElement('div');
+  root.id = 'root';
   document.body.appendChild(root);
 
   ReactDOM.render(

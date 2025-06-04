@@ -1,4 +1,4 @@
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .new {
   border-bottom: 1px solid var(--prime-color-nc6);

@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .container.levelsFilterContainer {
   border-bottom: 1px solid var(--prime-color-neutral-2);
@@ -92,7 +92,7 @@ governing permissions and limitations under the License.
 .listContainer .customSlider {
   display: inline-block;
 }
-.customSlider div[class^="spectrum-Slider-labelContainer"] {
+.customSlider div[class^='spectrum-Slider-labelContainer'] {
   display: none;
 }
 
@@ -111,7 +111,7 @@ governing permissions and limitations under the License.
   border: 0.5px dashed var(--prime-color-neutral-2);
   position: absolute;
   left: 10px;
-  content: "";
+  content: '';
 }
 .levelsFilter .item {
   position: relative;
@@ -120,10 +120,10 @@ governing permissions and limitations under the License.
   width: 15px;
   border: 0.5px dashed var(--prime-color-neutral-2);
   position: absolute;
-  content: "";
+  content: '';
   top: 12px;
 }
-.levelsFilter label[class*="primeCheckbox"] {
+.levelsFilter label[class*='primeCheckbox'] {
   margin-left: 16px;
 }
 .loader {

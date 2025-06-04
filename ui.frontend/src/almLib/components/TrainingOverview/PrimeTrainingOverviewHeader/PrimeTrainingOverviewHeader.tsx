@@ -9,33 +9,33 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ProgressBar } from "@adobe/react-spectrum";
-import React, { useEffect, useRef, useState, useMemo } from "react";
-import { useIntl } from "react-intl";
+import { ProgressBar } from '@adobe/react-spectrum';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
+import { useIntl } from 'react-intl';
 import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLocalizationMetadata,
-} from "../../../models/PrimeModels";
-import { checkIsEnrolled } from "../../../utils/overview";
+} from '../../../models/PrimeModels';
+import { checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
-} from "../../../utils/translationService";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { ALMStarRating } from "../../ALMRatings";
-import styles from "./PrimeTrainingOverviewHeader.module.css";
-import { SHARE_ICON, DOWNLOAD_ICON } from "../../../utils/inline_svg";
-import Link from "@spectrum-icons/workflow/Link";
-import Email from "@spectrum-icons/workflow/Email";
-import Close from "@spectrum-icons/workflow/Close";
-import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
-import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
-import { PrimeLearningObject, PrimeLoInstanceSummary } from "../../../models/PrimeModels";
-import { getALMConfig, getALMObject } from "../../../utils/global";
+} from '../../../utils/translationService';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { ALMStarRating } from '../../ALMRatings';
+import styles from './PrimeTrainingOverviewHeader.module.css';
+import { SHARE_ICON, DOWNLOAD_ICON } from '../../../utils/inline_svg';
+import Link from '@spectrum-icons/workflow/Link';
+import Email from '@spectrum-icons/workflow/Email';
+import Close from '@spectrum-icons/workflow/Close';
+import BookmarkSingleOutline from '@spectrum-icons/workflow/BookmarkSingleOutline';
+import BookmarkSingle from '@spectrum-icons/workflow/BookmarkSingle';
+import { PrimeLearningObject, PrimeLoInstanceSummary } from '../../../models/PrimeModels';
+import { getALMConfig, getALMObject } from '../../../utils/global';
 import {
   CERTIFICATION,
   COMPLETED,
@@ -48,31 +48,31 @@ import {
   PENDING_APPROVAL,
   REJECTED,
   TRAINING_INSTANCE_ID_STR,
-} from "../../../utils/constants";
+} from '../../../utils/constants';
 import {
   getLoId,
   getLoName,
   getTrainingUrl,
   hasSingleActiveInstance,
   useCanShowRating,
-} from "../../../utils/hooks";
-import { GetFormattedDate } from "../../../utils/dateTime";
+} from '../../../utils/hooks';
+import { GetFormattedDate } from '../../../utils/dateTime';
 import {
   getCertificationProofPendingMessage,
   getCertificationStatusMessage,
   getTrainingLink,
-} from "../../../utils/lo-utils";
-import { ratingFormatter } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
-import store from "../../../../store/APIStore";
+} from '../../../utils/lo-utils';
+import { ratingFormatter } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getBreadcrumbPath } from '../../../utils/breadcrumbUtils';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import store from '../../../../store/APIStore';
 import {
   getDownloadLinks,
   sendDownloadContentEvent,
   showDownloadButton,
-} from "../../../utils/mobileAppUtils/downloadUtils";
-import { AppMode, DownloadStatus } from "../../../utils/mobileAppUtils/appConstants";
+} from '../../../utils/mobileAppUtils/downloadUtils';
+import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConstants';
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -180,19 +180,19 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const externalCertificationStatus = useMemo(() => {
     const state = enrollment?.state;
-    if (!isExternalCertification) return "";
+    if (!isExternalCertification) return '';
 
     switch (state) {
       case ENROLLED:
         return getCertificationProofPendingMessage(training);
       case REJECTED:
-        return GetTranslation("msg.proof.rejected");
+        return GetTranslation('msg.proof.rejected');
       case PENDING_APPROVAL:
-        return GetTranslation("msg.approvalPending");
+        return GetTranslation('msg.approvalPending');
       case COMPLETED:
-        return GetTranslation("alm.certification.completed", true);
+        return GetTranslation('alm.certification.completed', true);
       default:
-        return "";
+        return '';
     }
   }, [enrollment]);
 
@@ -205,21 +205,21 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       }
       return externalCertificationStatus;
     }
-    return "";
+    return '';
   }, [shouldDisplayExpiredMessage, shouldDisplayExpiringMessage, externalCertificationStatus]);
 
   const internalCertificationStatusMessage = useMemo(() => {
     if (!isExternalCertification && shouldDisplayExpiredMessage) {
-      return GetTranslation("msg.validityExpired.internal", true);
+      return GetTranslation('msg.validityExpired.internal', true);
     }
     if (shouldDisplayExpiringMessage && previousExpiryDate && !isExternalCertification) {
       return GetTranslationReplaced(
-        "msg.validityExpiration",
+        'msg.validityExpiration',
         GetFormattedDate(previousExpiryDate, locale),
         true
       );
     }
-    return "";
+    return '';
   }, [isExternalCertification, previousExpiryDate, shouldDisplayExpiredMessage]);
 
   function getSentenceCaseOfString(str: string) {
@@ -229,13 +229,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const getCourseFormat = () => {
     if (!trainingInstance?.loResources?.length) {
-      return "";
+      return '';
     }
     const loModules = trainingInstance.loResources;
     const firstModuleType = loModules[0]?.resourceType;
     for (const module of trainingInstance.loResources) {
       if (module.resourceType !== firstModuleType) {
-        return GetTranslation("alm.catalog.card.blended", true);
+        return GetTranslation('alm.catalog.card.blended', true);
       }
     }
     return GetTranslation(formatMap[firstModuleType], true);
@@ -244,12 +244,12 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const formatLabel = useMemo(() => {
     switch (training.loType) {
       case COURSE:
-        return format ? getCourseFormat().toUpperCase() : "";
+        return format ? getCourseFormat().toUpperCase() : '';
       case LEARNING_PROGRAM:
         return GetTranslation(`alm.training.learningProgram`, true);
       case CERTIFICATION:
         const certType = isExternalCertification ? EXTERNAL_STR : INTERNAL_STR;
-        return certType + " " + GetTranslation("alm.training.certification", true);
+        return certType + ' ' + GetTranslation('alm.training.certification', true);
     }
   }, [format]);
 
@@ -269,8 +269,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       almAlert(
         true,
         formatMessage({
-          id: "alm.copyUrlSuccess",
-          defaultMessage: "URL copied successfully",
+          id: 'alm.copyUrlSuccess',
+          defaultMessage: 'URL copied successfully',
         }),
         AlertType.success
       );
@@ -287,7 +287,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const isAvgRatingAvailable = avgRating && avgRating != 0;
 
   useEffect(() => {
-    document.addEventListener("click", handleClickOutside, true);
+    document.addEventListener('click', handleClickOutside, true);
   }, []);
 
   function copyURL() {
@@ -308,8 +308,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     const subject = title;
     window.location.href = `mailto:?subject= ${formatMessage(
       {
-        id: "alm.text.training",
-        defaultMessage: "Training",
+        id: 'alm.text.training',
+        defaultMessage: 'Training',
       },
       {
         training: GetTranslation(`alm.training.${training.loType}`, true),
@@ -317,8 +317,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       }
     )}&body=${formatMessage(
       {
-        id: "alm.text.trainingLink",
-        defaultMessage: "Training Link - ",
+        id: 'alm.text.trainingLink',
+        defaultMessage: 'Training Link - ',
       },
       {
         training: GetTranslation(`alm.training.${training.loType}`, true),
@@ -333,7 +333,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
 
   const almTrainingShareInTeams = () => {
     const shareEvent = {
-      eventType: "shareLoInTeams",
+      eventType: 'shareLoInTeams',
       data: {
         url: getTrainingUrl(window.location.href),
         name: name,
@@ -341,7 +341,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       },
     };
     console.log(shareEvent);
-    window.parent.postMessage(shareEvent, "*");
+    window.parent.postMessage(shareEvent, '*');
   };
 
   const shareHandler = () => {
@@ -369,7 +369,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         <>
           <label>{enrollmentCount}</label>
           <span className={styles.enrollmentLabel}>
-            {GetTranslation("alm.overview.enrollment.count.text")}
+            {GetTranslation('alm.overview.enrollment.count.text')}
           </span>
         </>
       )
@@ -380,20 +380,20 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const getAriaLabelForRatingsAndEnrollments = useMemo(() => {
     if (isAvgRatingAvailable && avgRating) {
       if (showEnrollmentCount) {
-        return formatRatingsAndEnrollments("alm.label.ratingsAndEnrollments", {
+        return formatRatingsAndEnrollments('alm.label.ratingsAndEnrollments', {
           x: avgRating,
           y: 5,
           ratingsCount: training?.rating?.ratingsCount,
           count: enrollmentCount,
         });
       }
-      return formatRatingsAndEnrollments("alm.label.ratings", {
+      return formatRatingsAndEnrollments('alm.label.ratings', {
         x: avgRating,
         y: 5,
         ratingsCount: training?.rating?.ratingsCount,
       });
     } else if (showEnrollmentCount) {
-      return formatRatingsAndEnrollments("alm.label.title.enrollments", { count: enrollmentCount });
+      return formatRatingsAndEnrollments('alm.label.title.enrollments', { count: enrollmentCount });
     }
   }, [avgRating, isAvgRatingAvailable, showEnrollmentCount]);
 
@@ -405,17 +405,17 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const shareButtonDisplay = () => {
     return (
       (isDesktop || isTablet) && (
-        <div title={GetTranslation("alm.sharebutton.tooltip")}>
+        <div title={GetTranslation('alm.sharebutton.tooltip')}>
           <button
             className={`${styles.shareButton}`}
             onClick={shareHandler}
             aria-label={formatMessage({
-              id: "alm.header.text.sharePop",
-              defaultMessage: "share, menu pop-up",
+              id: 'alm.header.text.sharePop',
+              defaultMessage: 'share, menu pop-up',
             })}
           >
             <span aria-hidden="true">{SHARE_ICON()}</span>
-            <span className={styles.shareText}>{GetTranslation("alm.text.share")}</span>
+            <span className={styles.shareText}>{GetTranslation('alm.text.share')}</span>
           </button>
           {showShareMenu && (
             <div className={styles.shareMenu}>
@@ -423,13 +423,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 <span aria-hidden="true" className={styles.urlIcon}>
                   <Link />
                 </span>
-                <span className={styles.shareText}>{GetTranslation("alm.text.shareUrl")}</span>
+                <span className={styles.shareText}>{GetTranslation('alm.text.shareUrl')}</span>
               </button>
               <button className={styles.boxButton} onClick={sendEmail}>
                 <span aria-hidden="true" className={styles.urlIcon}>
                   <Email />
                 </span>
-                <span className={styles.shareText}>{GetTranslation("alm.text.shareViaEmail")}</span>
+                <span className={styles.shareText}>{GetTranslation('alm.text.shareViaEmail')}</span>
               </button>
             </div>
           )}
@@ -449,16 +449,16 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
       !account.enableOffline ||
       !isLoadedInsideMobileApp(state.appState.appMode) ||
       enrollment === null ||
-      (enrollment && !["ENROLLED", "COMPLETED", "STARTED"].includes(enrollment.state))
+      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
     ) {
-      return "";
+      return '';
     }
     if (!showDownloadButton(account, lo, trainingInstance)) {
-      return "";
+      return '';
     }
     const downloadProgress = state.appState.downloadProgress?.find(item => item.loId === lo.id);
     let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
-    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : "";
+    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
     const isButtonDisabled =
       (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
       (downloadProgressValue > 0 && downloadProgressValue < 100)
@@ -511,13 +511,13 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const startDownload = async (): Promise<void> => {
     const state = store.getState();
     const instanceId = trainingInstance?.id;
-    getDownloadLinks(training, instanceId || "").then(offlineLinks => {
+    getDownloadLinks(training, instanceId || '').then(offlineLinks => {
       sendDownloadContentEvent(offlineLinks);
       // store.dispatch({
       //   type: ActionTypes.HIDE_CONFIRMATION_DIALOG,
       // });
       // showMessageBox(i18n(state.locale).DOWNLOAD_STARTED_TEXT, FeedbackType.SUCCESS, store, 4000);
-      console.log("Download started");
+      console.log('Download started');
     });
   };
 
@@ -534,7 +534,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
         {parentPath.map((loDetails: string, index: number) => {
           const loName = getLoName(loDetails);
           let loId = getLoId(loDetails);
-          let loInstanceId = "";
+          let loInstanceId = '';
           const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
           if (loId.indexOf(instanceIdPath) > -1) {
             const [id, instanceId] = loId.split(instanceIdPath);
@@ -558,7 +558,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
           );
         })}
         {(primaryEnrollment && primaryEnrollment.loInstance) || !hasMultipleInstances ? (
-          ""
+          ''
         ) : (
           <button
             className={styles.breadcrumbLink}
@@ -567,7 +567,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             }}
             data-automationid={`breadcrumb-all-instances`}
           >
-            {GetTranslation("alm.breadcrumb.all.instances", true)}
+            {GetTranslation('alm.breadcrumb.all.instances', true)}
           </button>
         )}
       </div>
@@ -588,7 +588,7 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   const getEnrollmentCount = () => {
     return (
       <>
-        {avgRatingDisplay && enrollmentDisplay && " | "}{" "}
+        {avgRatingDisplay && enrollmentDisplay && ' | '}{' '}
         <div className={styles.enrollmentHeader} data-automationid="enrollmentCount">
           {enrollmentDisplay}
         </div>
@@ -638,8 +638,8 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
             <div className={styles.progressContainer}>
               <div className={styles.progressLabel}>
                 {formatMessage({
-                  id: "alm.text.progress",
-                  defaultMessage: "Progress",
+                  id: 'alm.text.progress',
+                  defaultMessage: 'Progress',
                 })}
                 :
               </div>

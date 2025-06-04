@@ -1,4 +1,4 @@
-import { PrimeFeedbackQuestion } from "../../models";
+import { PrimeFeedbackQuestion } from '../../models';
 import {
   QuestionType,
   BaseQuestion,
@@ -7,8 +7,8 @@ import {
   LikertQuestion,
   TextQuestion,
   NpsQuestion,
-} from "../../models/FeedbackModel";
-import { L1_QUALITATIVE, NPS, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
+} from '../../models/FeedbackModel';
+import { L1_QUALITATIVE, NPS, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
 
 function createBaseQuestion(question: PrimeFeedbackQuestion, type: QuestionType): BaseQuestion {
   return {
@@ -64,7 +64,7 @@ export function getPrimeFeedbackAnswer(
       mandatory: question.mandatory,
       questionType: question.questionType,
       answer: userAnswers[question.questionId],
-      userResponseLocale: locale.replace("-", "_"),
+      userResponseLocale: locale.replace('-', '_'),
     } as PrimeFeedbackQuestion;
   });
 

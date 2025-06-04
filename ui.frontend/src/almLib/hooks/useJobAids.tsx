@@ -12,20 +12,20 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { PrimeLearningObject } from "../models/PrimeModels";
-import { useCallback, useState } from "react";
-import { getJobaidUrl, isJobaidContentTypeUrl } from "../utils/catalog";
-import { useIntl } from "react-intl";
-import { useAlert } from "../common/Alert/useAlert";
-import APIServiceInstance from "../common/APIService";
-import { GetTranslation } from "../utils/translationService";
-import { AlertType } from "../common/Alert/AlertDialog";
-import { LaunchPlayer } from "../utils/playback-utils";
-import { getWidgetConfig } from "../utils/global";
-import { CalculateIfTablet } from "../utils/widgets/utils";
-import { UPDATE_LO_ERROR } from "../utils/constants";
-import { fetchJobAidResource, getTraining } from "../utils/lo-utils";
-import { openJobAid } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
+import { PrimeLearningObject } from '../models/PrimeModels';
+import { useCallback, useState } from 'react';
+import { getJobaidUrl, isJobaidContentTypeUrl } from '../utils/catalog';
+import { useIntl } from 'react-intl';
+import { useAlert } from '../common/Alert/useAlert';
+import APIServiceInstance from '../common/APIService';
+import { GetTranslation } from '../utils/translationService';
+import { AlertType } from '../common/Alert/AlertDialog';
+import { LaunchPlayer } from '../utils/playback-utils';
+import { getWidgetConfig } from '../utils/global';
+import { CalculateIfTablet } from '../utils/widgets/utils';
+import { UPDATE_LO_ERROR } from '../utils/constants';
+import { fetchJobAidResource, getTraining } from '../utils/lo-utils';
+import { openJobAid } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -55,16 +55,16 @@ export const useJobAids = (
       if ((error as any)?.message === UPDATE_LO_ERROR) {
         removeTrainingFromListById && removeTrainingFromListById(training.id);
       } else {
-        almAlert(true, GetTranslation("alm.unenrollment.error"), AlertType.error);
+        almAlert(true, GetTranslation('alm.unenrollment.error'), AlertType.error);
       }
       setIsEnrolled(true);
     }
   };
   const handleJobAidClick = useCallback((training: PrimeLearningObject) => {
     if (isJobaidContentTypeUrl(training)) {
-      window.open(getJobaidUrl(training), "_blank");
+      window.open(getJobaidUrl(training), '_blank');
     } else {
-      const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? "100%" : "70%";
+      const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
       LaunchPlayer({ trainingId: training.id, playerDimension });
     }
   }, []);
@@ -92,13 +92,13 @@ export const useJobAids = (
     try {
       const training = await getTraining(jobAidId);
       if (training && training.enrollment) {
-        const resourceLocation = (await fetchJobAidResource(training)) || "";
+        const resourceLocation = (await fetchJobAidResource(training)) || '';
         openJobAid(training, resourceLocation);
       } else {
-        throw new Error("Job Aid not enrolled or found");
+        throw new Error('Job Aid not enrolled or found');
       }
     } catch (e) {
-      almAlert(true, GetTranslation("alm.jobAidLaunch.error", true), AlertType.error);
+      almAlert(true, GetTranslation('alm.jobAidLaunch.error', true), AlertType.error);
     }
   };
 
@@ -134,13 +134,13 @@ export const useJobAids = (
   };
 
   const jobAidAddToListMsg = formatMessage({
-    id: "alm.overview.job.aid.add.from.list",
-    defaultMessage: "Add to my list",
+    id: 'alm.overview.job.aid.add.from.list',
+    defaultMessage: 'Add to my list',
   });
 
   const jobAidRemoveToListMsg = formatMessage({
-    id: "alm.overview.job.aid.remove.from.list",
-    defaultMessage: "Remove from my list",
+    id: 'alm.overview.job.aid.remove.from.list',
+    defaultMessage: 'Remove from my list',
   });
 
   return {

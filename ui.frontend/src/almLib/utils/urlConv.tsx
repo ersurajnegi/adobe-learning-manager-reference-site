@@ -1,175 +1,175 @@
-import { LEARNER_DESKTOP_MANDATORY_PARAMS, SELECTED_SORT_OPTION, SORT } from "./constants";
-import { containsElement, containsSubstr, getALMConfig } from "./global";
-const LEARNER_SEARCH_PARAM = "searchString";
-const REACT_SEARCH_PARAM = "searchText";
+import { LEARNER_DESKTOP_MANDATORY_PARAMS, SELECTED_SORT_OPTION, SORT } from './constants';
+import { containsElement, containsSubstr, getALMConfig } from './global';
+const LEARNER_SEARCH_PARAM = 'searchString';
+const REACT_SEARCH_PARAM = 'searchText';
 
 const LEARNER_DESKTOP_PARAMS_MAP = {
   skillLevel: {
-    "1": "beginnerSelected=true",
-    "2": "intermediateSelected=true",
-    "3": "advancedSelected=true",
+    '1': 'beginnerSelected=true',
+    '2': 'intermediateSelected=true',
+    '3': 'advancedSelected=true',
   },
   learnerState: {
-    enrolled: "enrolledSelected=true",
-    completed: "completedSelected=true",
-    started: "notenrolledSelected=true",
-    notenrolled: "notenrolled=true",
+    enrolled: 'enrolledSelected=true',
+    completed: 'completedSelected=true',
+    started: 'notenrolledSelected=true',
+    notenrolled: 'notenrolled=true',
   },
   loFormat: {
-    Activity: "activitySelected=true",
-    Blended: "blendedSelected=true",
-    "Self+Paced": "selfPacedSelected=true",
-    "Virtual+Classroom": "virtualClassroomSelected=true",
-    Classroom: "classroomSelected=true",
+    Activity: 'activitySelected=true',
+    Blended: 'blendedSelected=true',
+    'Self+Paced': 'selfPacedSelected=true',
+    'Virtual+Classroom': 'virtualClassroomSelected=true',
+    Classroom: 'classroomSelected=true',
   },
   loTypes: {
-    course: "courseSelected=true",
-    learningProgram: "lpsSelected=true",
-    jobAid: "jobAidsSelected=true",
-    certification: "certificationsSelected=true",
+    course: 'courseSelected=true',
+    learningProgram: 'lpsSelected=true',
+    jobAid: 'jobAidsSelected=true',
+    certification: 'certificationsSelected=true',
   },
   duration: {
-    "0-1800": "shortDurationSelected=true",
-    "1801-7200": "mediumDurationSelected=true",
-    "7201-3600000": "longDurationSelected=true",
+    '0-1800': 'shortDurationSelected=true',
+    '1801-7200': 'mediumDurationSelected=true',
+    '7201-3600000': 'longDurationSelected=true',
   },
-  tagName: "selectedTags",
-  searchText: "searchString",
-  skillName: "selectedCategories",
-  cities: "selectedCities",
-  catalogs: "selectedListableCatalogIds",
-  products: "selectedRecommendationProducts",
-  roles: "selectedRecommendationRoles",
-  levels: "selectedPrlLevels",
-  announcedGroups: "selectedGroups",
-  sort: "selectedSortOption",
+  tagName: 'selectedTags',
+  searchText: 'searchString',
+  skillName: 'selectedCategories',
+  cities: 'selectedCities',
+  catalogs: 'selectedListableCatalogIds',
+  products: 'selectedRecommendationProducts',
+  roles: 'selectedRecommendationRoles',
+  levels: 'selectedPrlLevels',
+  announcedGroups: 'selectedGroups',
+  sort: 'selectedSortOption',
   price: {
-    free: "freeSelected=true",
-    paid: "paidSelected=true",
+    free: 'freeSelected=true',
+    paid: 'paidSelected=true',
   },
-  "filter.snippetTypes": "snippetType",
-  jobAidId: "jobAidId",
+  'filter.snippetTypes': 'snippetType',
+  jobAidId: 'jobAidId',
 } as any;
 
 const REACT_PARAMS_MAP = {
   skillLevel: {
-    "1": "beginnerSelected",
-    "2": "intermediateSelected",
-    "3": "advancedSelected",
+    '1': 'beginnerSelected',
+    '2': 'intermediateSelected',
+    '3': 'advancedSelected',
   },
   learnerState: {
-    enrolled: "enrolledSelected",
-    completed: "completedSelected",
-    started: "notenrolledSelected",
-    notenrolled: "notenrolled",
+    enrolled: 'enrolledSelected',
+    completed: 'completedSelected',
+    started: 'notenrolledSelected',
+    notenrolled: 'notenrolled',
   },
   loFormat: {
-    Activity: "activitySelected",
-    Blended: "blendedSelected",
-    "Self Paced": "selfPacedSelected",
-    "Virtual Classroom": "virtualClassroomSelected",
-    Classroom: "classroomSelected",
+    Activity: 'activitySelected',
+    Blended: 'blendedSelected',
+    'Self Paced': 'selfPacedSelected',
+    'Virtual Classroom': 'virtualClassroomSelected',
+    Classroom: 'classroomSelected',
   },
   loTypes: {
-    course: "courseSelected",
-    learningProgram: "lpsSelected",
-    jobAid: "jobAidsSelected",
-    certification: "certificationsSelected",
+    course: 'courseSelected',
+    learningProgram: 'lpsSelected',
+    jobAid: 'jobAidsSelected',
+    certification: 'certificationsSelected',
   },
   duration: {
-    "0-1800": "shortDurationSelected",
-    "1801-7200": "mediumDurationSelected",
-    "7201-3600000": "longDurationSelected",
+    '0-1800': 'shortDurationSelected',
+    '1801-7200': 'mediumDurationSelected',
+    '7201-3600000': 'longDurationSelected',
   },
-  selectedTags: "tagName",
-  selectedCategories: "skillName",
-  selectedCities: "cities",
-  selectedListableCatalogIds: "catalogs",
-  selectedRecommendationProducts: "products",
-  selectedRecommendationRoles: "roles",
-  selectedPrlLevels: "levels",
-  selectedGroups: "announcedGroups",
-  selectedSortOption: "sort",
+  selectedTags: 'tagName',
+  selectedCategories: 'skillName',
+  selectedCities: 'cities',
+  selectedListableCatalogIds: 'catalogs',
+  selectedRecommendationProducts: 'products',
+  selectedRecommendationRoles: 'roles',
+  selectedPrlLevels: 'levels',
+  selectedGroups: 'announcedGroups',
+  selectedSortOption: 'sort',
   price: {
-    free: "freeSelected",
-    paid: "paidSelected",
+    free: 'freeSelected',
+    paid: 'paidSelected',
   },
-  searchString: "searchText",
-  snippetType: "filter.snippetTypes",
-  jobAidId: "jobAidId",
+  searchString: 'searchText',
+  snippetType: 'filter.snippetTypes',
+  jobAidId: 'jobAidId',
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
-  "allGroupsSelected",
-  "mode",
-  "myLearning",
-  "authorName",
-  "isLegacyAuthor",
-  "autoCorrectMode",
-  "jobAidId",
+  'allGroupsSelected',
+  'mode',
+  'myLearning',
+  'authorName',
+  'isLegacyAuthor',
+  'autoCorrectMode',
+  'jobAidId',
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
-  dueDate: "dueDate",
-  name: "alpha",
-  "-name": "-alpha",
-  "-recommendationScore": "-recommendationScore",
-  "-date": "-date",
-  "-rating": "-loRating",
-  effectiveness: "effectiveness",
-  relevance: "relevance",
+  dueDate: 'dueDate',
+  name: 'alpha',
+  '-name': '-alpha',
+  '-recommendationScore': '-recommendationScore',
+  '-date': '-date',
+  '-rating': '-loRating',
+  effectiveness: 'effectiveness',
+  relevance: 'relevance',
 } as any;
 
 const REACT_DESKTOP_SORT_PARAMS_MAP = {
-  dueDate: "dueDate",
-  alpha: "name",
-  "-alpha": "-name",
-  "-recommendationScore": "-recommendationScore",
-  "-date": "-date",
-  "-loRating": "-rating",
-  effectiveness: "effectiveness",
-  relevance: "relevance",
+  dueDate: 'dueDate',
+  alpha: 'name',
+  '-alpha': '-name',
+  '-recommendationScore': '-recommendationScore',
+  '-date': '-date',
+  '-loRating': '-rating',
+  effectiveness: 'effectiveness',
+  relevance: 'relevance',
 } as any;
 
 const REACT_DYNAMIC_FILTERS = [
-  "tagName",
-  "skillName",
-  "cities",
-  "catalogs",
-  "products",
-  "roles",
-  "levels",
-  "announcedGroups",
-  "sort",
-  "searchText",
-  "filter.snippetTypes",
+  'tagName',
+  'skillName',
+  'cities',
+  'catalogs',
+  'products',
+  'roles',
+  'levels',
+  'announcedGroups',
+  'sort',
+  'searchText',
+  'filter.snippetTypes',
 ];
 
 const LEARNER_DESKTOP_DYNAMIC_FITLERS = [
-  "selectedTags",
-  "selectedCategories",
-  "selectedCities",
-  "selectedListableCatalogIds",
-  "selectedRecommendationProducts",
-  "selectedRecommendationRoles",
-  "selectedPrlLevels",
-  "selectedGroups",
-  "selectedSortOption",
-  "searchString",
-  "snippetType",
+  'selectedTags',
+  'selectedCategories',
+  'selectedCities',
+  'selectedListableCatalogIds',
+  'selectedRecommendationProducts',
+  'selectedRecommendationRoles',
+  'selectedPrlLevels',
+  'selectedGroups',
+  'selectedSortOption',
+  'searchString',
+  'snippetType',
 ];
-const EMPTY_STR = "";
+const EMPTY_STR = '';
 
 function formatSearchString(str: string) {
-  return str.replace('["', "").replace('"]', "");
+  return str.replace('["', '').replace('"]', '');
 }
 function formatString(str: string) {
   // function to create the format of params from '["a","b","c"]' to 'a,b,c'
-  return str.replace(/"/g, "").replace("[", "").replace("]", "");
+  return str.replace(/"/g, '').replace('[', '').replace(']', '');
 }
 
 function formatParam(str: String) {
-  return str.replace(/\?/g, "").toString();
+  return str.replace(/\?/g, '').toString();
 }
 
 function getFormattedQp(key: string, value: string) {
@@ -180,12 +180,12 @@ function encodeSearchParam(params: string) {
   // Search Param can contain reserved symbols like "+"
   // which are not encoded by encodeURI
   // hence need to decode it and reencode using encodeURIComponent
-  let paramsArr = params.split("&");
+  let paramsArr = params.split('&');
   for (let i = 0; i < paramsArr.length; i++) {
-    let [key, value] = paramsArr[i].split("=");
+    let [key, value] = paramsArr[i].split('=');
     if (isSearchParam(key)) {
       paramsArr[i] = `${key}=${encodeURIComponent(decodeURIComponent(value))}`;
-      return paramsArr.join("&");
+      return paramsArr.join('&');
     }
   }
 }
@@ -196,16 +196,16 @@ function isSearchParam(param: string) {
 
 export function convertToLearnerDesktopParams() {
   const url = new URL(window.location.href);
-  const paramsList = url.search.substring(1).split("&");
+  const paramsList = url.search.substring(1).split('&');
   const dataMap = {} as any;
   if (paramsList.length === 0) {
     return EMPTY_STR;
   }
   for (const params of paramsList) {
     const currentParam = decodeURIComponent(decodeURIComponent(params));
-    const [key, value] = currentParam.split("=");
+    const [key, value] = currentParam.split('=');
     if (value) {
-      dataMap[key] = value.split(",");
+      dataMap[key] = value.split(',');
     }
   }
 
@@ -222,7 +222,7 @@ export function convertToLearnerDesktopParams() {
       } else {
         for (let value of dataMap[key]) {
           if (key === REACT_SEARCH_PARAM) {
-            const searchValue = formatSearchString(url.searchParams.get(REACT_SEARCH_PARAM) || "");
+            const searchValue = formatSearchString(url.searchParams.get(REACT_SEARCH_PARAM) || '');
             value = decodeURIComponent(searchValue);
           }
           paramValue.push('"' + value.toString() + '"');
@@ -254,9 +254,9 @@ export function convertToLearnerDesktopParams() {
   return encodedParams;
 }
 export function convertJsonToUri(obj: any) {
-  let str = "";
+  let str = '';
   for (const key in obj) {
-    str += key + "=" + obj[key] + "&";
+    str += key + '=' + obj[key] + '&';
   }
   return str;
 }
@@ -274,7 +274,7 @@ export function convertToReactParams(params: any) {
             `param=${formatString(
               key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
             )}`
-          ).get("param");
+          ).get('param');
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       //Already converted, retain the param
       //Needs formatting
@@ -293,7 +293,7 @@ export function convertToReactParams(params: any) {
       //Static Param, search in Map
       const reactQueryParam = findKeysByValue(REACT_PARAMS_MAP, key)[0];
       if (reactQueryParam !== undefined) {
-        const [param, value] = reactQueryParam.split(".");
+        const [param, value] = reactQueryParam.split('.');
         if (dataMap[param] === undefined) {
           dataMap[param] = [];
         }
@@ -312,7 +312,7 @@ function findKeysByValue(obj: any, value: any): string[] {
 
       if (val === value) {
         keys.push(key);
-      } else if (typeof val === "object") {
+      } else if (typeof val === 'object') {
         const nestedKeys = findKeysByValue(val as any, value);
         keys.push(...nestedKeys.map(nestedKey => `${key}.${nestedKey}`));
       }

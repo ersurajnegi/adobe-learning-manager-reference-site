@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 .overviewcontainer {
   display: flex;
   width: 100%;
@@ -69,18 +69,18 @@ governing permissions and limitations under the License.
   display: none !important;
 }
 
-.tablist > div[role="tablist"] {
+.tablist > div[role='tablist'] {
   border-bottom-color: var(--prime-color-neutral-3);
   border-radius: 1px;
   max-width: fit-content !important;
 }
 
-.tablist div[role="presentation"] {
+.tablist div[role='presentation'] {
   height: 2px;
   border-radius: 1px;
 }
 
-.tablist div[role="tab"] > span {
+.tablist div[role='tab'] > span {
   cursor: pointer;
 }
 /* CSS override for inside LP */
@@ -128,7 +128,7 @@ governing permissions and limitations under the License.
   margin-top: 12px;
 }
 
-.noModulesContainer [class$="spectrum-InLineAlert-grid"] {
+.noModulesContainer [class$='spectrum-InLineAlert-grid'] {
   display: flex !important;
   flex-direction: column;
   gap: 14px;

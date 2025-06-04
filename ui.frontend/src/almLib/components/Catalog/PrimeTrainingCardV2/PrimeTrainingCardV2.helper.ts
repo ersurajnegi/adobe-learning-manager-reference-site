@@ -1,12 +1,12 @@
-import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models";
-import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
-import { Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../../models';
+import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
+import { Widget, WidgetTypeNew } from '../../../utils/widgets/common';
 import {
   getALMObject,
   getWidgetConfig,
   getWindowObject,
   navigateToLo,
-} from "../../../utils/global";
+} from '../../../utils/global';
 import {
   ACTIVE,
   ALM_LEARNER_UPDATE_URL,
@@ -17,7 +17,7 @@ import {
   LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
   SELF_ENROLL,
-} from "../../../utils/constants";
+} from '../../../utils/constants';
 import {
   GetCertPageLink,
   GetCourseInstancePageLink,
@@ -27,13 +27,13 @@ import {
   GetPlayerOpenLink,
   SendLinkEvent,
   SendMessageToParent,
-} from "../../../utils/widgets/base/EventHandlingBase";
-import { LaunchPlayer } from "../../../utils/playback-utils";
-import { ToastQueue } from "@react-spectrum/toast";
-import { getDefaultIntsance } from "../../../utils/catalog";
-import { CalculateIfTablet } from "../../../utils/widgets/utils";
-import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
-import { isEnrolledInAutoInstance } from "../../../utils/hooks";
+} from '../../../utils/widgets/base/EventHandlingBase';
+import { LaunchPlayer } from '../../../utils/playback-utils';
+import { ToastQueue } from '@react-spectrum/toast';
+import { getDefaultIntsance } from '../../../utils/catalog';
+import { CalculateIfTablet } from '../../../utils/widgets/utils';
+import { doesLPHaveActiveInstance } from '../../../utils/lo-utils';
+import { isEnrolledInAutoInstance } from '../../../utils/hooks';
 
 export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean => {
   const instances = training.instances;
@@ -51,7 +51,7 @@ export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean 
 };
 
 export const getActionTextForDisabledLinks = (widget: Widget): string => {
-  return widget?.attributes?.disableLinks ? "" : GetTranslation("locard.explore");
+  return widget?.attributes?.disableLinks ? '' : GetTranslation('locard.explore');
 };
 
 export const isLinkedinLO = (training: PrimeLearningObject): boolean => {
@@ -165,7 +165,7 @@ export const getLoViewRefLink = (training: PrimeLearningObject): string => {
     case CERTIFICATION:
       return `${GetCertPageLink()}?certId=${id}`;
     default:
-      return "";
+      return '';
   }
 };
 
@@ -173,7 +173,7 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
   if (getWidgetConfig()?.emitPlayerLaunchEvent) {
     SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
   } else {
-    const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? "100%" : "70%";
+    const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
     LaunchPlayer({ trainingId: training.id, playerDimension });
   }
 };
@@ -183,7 +183,7 @@ export const openJobAid = (training: PrimeLearningObject, url?: string): void =>
     launchPlayerHandler(training);
     return;
   }
-  const win = getWindowObject().open(url, "_blank");
+  const win = getWindowObject().open(url, '_blank');
   win?.focus();
 };
 
@@ -255,7 +255,7 @@ export const handleRedirectionForLoggedIn = (
         instancePage: true,
         type: ALM_LEARNER_UPDATE_URL,
       },
-      "*"
+      '*'
     );
     alm.navigateToInstancePage(trainingId);
     return;
@@ -294,11 +294,11 @@ export const getAuthorName = (training: PrimeLearningObject): string => {
       : GET_ABSTRACT_COM;
   }
 
-  return training.authorNames?.length ? training.authorNames[0] : "";
+  return training.authorNames?.length ? training.authorNames[0] : '';
 };
 
 export const ratingFormatter = (num: number): string => {
   return num > 999
-    ? GetTranslationReplaced("text.thousands", 1 * +(num / 1000).toFixed(1) + "")
-    : num + "";
+    ? GetTranslationReplaced('text.thousands', 1 * +(num / 1000).toFixed(1) + '')
+    : num + '';
 };

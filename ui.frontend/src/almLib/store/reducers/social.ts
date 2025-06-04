@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction, combineReducers, Reducer } from "redux";
+import { AnyAction, combineReducers, Reducer } from 'redux';
 import {
   PrimeBoard,
   PrimeComment,
@@ -18,7 +18,7 @@ import {
   PrimePostMetaData,
   PrimeReply,
   PrimeSearchResult,
-} from "../../models/PrimeModels";
+} from '../../models/PrimeModels';
 import {
   // OPEN_BOARDS_SELECTION,
   // CLOSE_BOARDS_SELECTION,
@@ -75,7 +75,7 @@ import {
   UPDATE_REPLY,
   UPDATE_REPLY_PREVIEW_DATA,
   LOAD_FAV_BOARDS,
-} from "../actions/social/actionTypes";
+} from '../actions/social/actionTypes';
 
 // import post from "./post";
 // import comment from "./comment";
@@ -158,11 +158,11 @@ export interface SocialState {
 const selectedTab: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAction) => {
   switch (action.type) {
     case LOAD_SOCIAL_BOARDS:
-      return action.socialTab ?? "MyBoards";
+      return action.socialTab ?? 'MyBoards';
     case CHANGE_SOCIAL_TAB:
       return action.socialTab;
     default:
-      return state ?? "MyBoards";
+      return state ?? 'MyBoards';
   }
 };
 
@@ -280,9 +280,9 @@ const id: Reducer<string, AnyAction> = (state: string | undefined, action: AnyAc
     case CLOSE_BOARD_OPTIONS:
     case SOCIAL_ADD_BOARD_FAVORITE_SUCCESS:
     case SOCIAL_REMOVE_BOARD_FROM_LIST:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 
@@ -461,9 +461,9 @@ const postOptionsId: Reducer<string, AnyAction> = (
       return action.payload.id;
     case DISMISS_PANEL:
     case HIDE_CONFIRMATION_DIALOG:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const postOptions: Reducer<PostOptions, AnyAction> = combineReducers({
@@ -496,9 +496,9 @@ const commentOptionsId: Reducer<string, AnyAction> = (
       return action.payload.id;
     case DISMISS_PANEL:
     case HIDE_CONFIRMATION_DIALOG:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const commentOptions: Reducer<CommentOptions, AnyAction> = combineReducers({
@@ -531,9 +531,9 @@ const replyOptionsId: Reducer<string, AnyAction> = (
       return action.payload.id;
     case DISMISS_PANEL:
     case HIDE_CONFIRMATION_DIALOG:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const replyOptions: Reducer<ReplyOptions, AnyAction> = combineReducers({

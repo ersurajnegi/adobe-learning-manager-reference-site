@@ -1,1 +1,1 @@
-export { default as ALMLeaderboard } from "./ALMLeaderboard";
+export { default as ALMLeaderboard } from './ALMLeaderboard';

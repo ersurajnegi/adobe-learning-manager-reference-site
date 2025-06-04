@@ -20,16 +20,16 @@ import {
   ListBox,
   Picker,
   Provider,
-} from "@adobe/react-spectrum";
-import Alert from "@spectrum-icons/workflow/Alert";
-import { useEffect, useState } from "react";
-import { useIntl } from "react-intl";
-import { useInstancePage } from "../../../hooks/instance/useInstancePage";
+} from '@adobe/react-spectrum';
+import Alert from '@spectrum-icons/workflow/Alert';
+import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useInstancePage } from '../../../hooks/instance/useInstancePage';
 import {
   PrimeAccount,
   PrimeExtension,
   PrimeLearningObjectResource,
-} from "../../../models/PrimeModels";
+} from '../../../models/PrimeModels';
 import {
   containsElement,
   containsSubstr,
@@ -42,25 +42,25 @@ import {
   isEnrolled,
   isExtensionAllowed,
   setTrainingsLayout,
-} from "../../../utils/global";
-import { SORT_ORDER_SVG } from "../../../utils/inline_svg";
+} from '../../../utils/global';
+import { SORT_ORDER_SVG } from '../../../utils/inline_svg';
 import {
   filterInstanceList,
   getLanguageDropdownObject,
   getLoInstanceLocales,
   getResourceBasedOnLocale,
-} from "../../../utils/instance";
+} from '../../../utils/instance';
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   GetTranslationsReplaced,
-} from "../../../utils/translationService";
-import { PrimeInstanceItem } from "../PrimeInstanceItem";
-import { PrimeInstanceCard } from "../PrimeInstanceCard";
-import styles from "./PrimeInstancePage.module.css";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import { ALMBackButton } from "../../Common/ALMBackButton";
+} from '../../../utils/translationService';
+import { PrimeInstanceItem } from '../PrimeInstanceItem';
+import { PrimeInstanceCard } from '../PrimeInstanceCard';
+import styles from './PrimeInstancePage.module.css';
+import { ALMLoader } from '../../Common/ALMLoader';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+import { ALMBackButton } from '../../Common/ALMBackButton';
 import {
   COMPLETION_DATE,
   COURSE,
@@ -70,37 +70,37 @@ import {
   LOCATION,
   TILE_VIEW,
   TRAINING_INSTANCE_ID_STR,
-} from "../../../utils/constants";
-import { getEnrollment, getLoId, getLoName } from "../../../utils/hooks";
-import React from "react";
+} from '../../../utils/constants';
+import { getEnrollment, getLoId, getLoName } from '../../../utils/hooks';
+import React from 'react';
 import {
   EXTENSION_LAUNCH_TYPE,
   getExtension,
   getExtensionAppUrl,
   InvocationType,
   openExtensionInNewTab,
-} from "../../../utils/native-extensibility";
-import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
-import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import ViewList from "@spectrum-icons/workflow/ViewList";
-import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { doesLPHaveActiveInstance } from "../../../utils/lo-utils";
-import { canShowPrice } from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { useTrainingPage } from "../../../hooks";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getBreadcrumbPath } from "../../../utils/breadcrumbUtils";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
-import { PrimeInstanceCardMobile } from "../PrimeInstanceCardMobile";
-import { getInitialView } from "../../../utils/catalog";
-import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
-import SortOrderDown from "@spectrum-icons/workflow/SortOrderDown";
-import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
+} from '../../../utils/native-extensibility';
+import { ALMExtensionIframeDialog } from '../../Common/ALMExtensionIframeDialog';
+import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
+import ViewList from '@spectrum-icons/workflow/ViewList';
+import ClassicGridView from '@spectrum-icons/workflow/ClassicGridView';
+import { doesLPHaveActiveInstance } from '../../../utils/lo-utils';
+import { canShowPrice } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { useTrainingPage } from '../../../hooks';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getBreadcrumbPath } from '../../../utils/breadcrumbUtils';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { PrimeInstanceCardMobile } from '../PrimeInstanceCardMobile';
+import { getInitialView } from '../../../utils/catalog';
+import { ALMDialog, ALMDialogHeader } from '../../ALMDialog';
+import SortOrderDown from '@spectrum-icons/workflow/SortOrderDown';
+import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 
 //TO-DO move training id str to common
-const TRAINING_ID_STR = "trainingId";
-const CLASSROOM = "Classroom";
-const VIRTUAL_CLASSROOM = "Virtual Classroom";
-const BLENDED = "Blended";
+const TRAINING_ID_STR = 'trainingId';
+const CLASSROOM = 'Classroom';
+const VIRTUAL_CLASSROOM = 'Virtual Classroom';
+const BLENDED = 'Blended';
 
 const PrimeInstancePage = () => {
   const { user } = useUserContext() || {};
@@ -125,8 +125,8 @@ const PrimeInstancePage = () => {
   const [filteredList, setFilteredList] = useState([] as any[]);
   const [isAscendingOrder, setIsAscendingOrder] = useState(true);
   const [loInstanceExtension, setLoInstanceExtension] = useState<PrimeExtension | null>(null);
-  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>("");
-  const [selectedLanguage, setSelectedLanguage] = useState<Key>("all");
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState<string>('');
+  const [selectedLanguage, setSelectedLanguage] = useState<Key>('all');
   const [languageDropdownObject, setLanguageDropdownObject] = useState<{ [key: string]: string }>(
     {}
   );
@@ -191,14 +191,14 @@ const PrimeInstancePage = () => {
   const { isDesktop, isMobile, isTablet } = useDeviceTypeContext();
   const { openDialog, closeDialog, isOpen } = useDialog();
   const instanceSortOptions = [
-    { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
-    { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
-    { id: "startDate", name: GetTranslation("alm.picker.sort.startDateNewest") },
-    { id: "-startDate", name: GetTranslation("alm.picker.sort.startDateOldest") },
-    { id: "completionDate", name: GetTranslation("alm.picker.sort.completionDateNewest") },
-    { id: "-completionDate", name: GetTranslation("alm.picker.sort.completionDateOldest") },
-    { id: "location", name: GetTranslation("alm.picker.sort.locationAZ") },
-    { id: "-location", name: GetTranslation("alm.picker.sort.locationZA") },
+    { id: 'name', name: GetTranslation('alm.picker.sort.nameAZ') },
+    { id: '-name', name: GetTranslation('alm.picker.sort.nameZA') },
+    { id: 'startDate', name: GetTranslation('alm.picker.sort.startDateNewest') },
+    { id: '-startDate', name: GetTranslation('alm.picker.sort.startDateOldest') },
+    { id: 'completionDate', name: GetTranslation('alm.picker.sort.completionDateNewest') },
+    { id: '-completionDate', name: GetTranslation('alm.picker.sort.completionDateOldest') },
+    { id: 'location', name: GetTranslation('alm.picker.sort.locationAZ') },
+    { id: '-location', name: GetTranslation('alm.picker.sort.locationZA') },
   ];
   const [currentSelectedSort, setCurrentSelectedSort] = useState<string>(instanceSortOptions[0].id);
 
@@ -326,7 +326,7 @@ const PrimeInstancePage = () => {
   const headerLabelId = () => {
     if (training.instanceSwitchEnabled) {
       return training.enrollment
-        ? "alm.instance.switch.header.enrolled.label"
+        ? 'alm.instance.switch.header.enrolled.label'
         : `alm.instance.switch.header.${training.loType}.label`;
     } else if (training.multienrollmentEnabled && training.enrollment) {
       return `alm.instance.header.${training.loType}.multienroll.label`;
@@ -346,7 +346,7 @@ const PrimeInstancePage = () => {
         {parentPath.map((loDetails: string, index: number) => {
           const loName = getLoName(loDetails);
           let loId = getLoId(loDetails);
-          let loInstanceId = "";
+          let loInstanceId = '';
           const instanceIdPath = `/${TRAINING_INSTANCE_ID_STR}/`;
           if (containsSubstr(loId, instanceIdPath)) {
             const [id, instanceId] = loId.split(instanceIdPath);
@@ -370,7 +370,7 @@ const PrimeInstancePage = () => {
           );
         })}
         <b data-automationid={`breadcrumb-all-instances`}>
-          {GetTranslation("alm.breadcrumb.all.instances", true)}
+          {GetTranslation('alm.breadcrumb.all.instances', true)}
         </b>
       </div>
     );
@@ -400,7 +400,7 @@ const PrimeInstancePage = () => {
     }
   };
   const iframeCloseHandler = () => {
-    setExtensionAppIframeUrl("");
+    setExtensionAppIframeUrl('');
   };
 
   const getSkills = () => {
@@ -410,7 +410,7 @@ const PrimeInstancePage = () => {
       if (!containsElement(skillList, skill.skillLevel?.skill.name))
         skillList.push(skill.skillLevel?.skill.name);
     });
-    return skillList.join(", ");
+    return skillList.join(', ');
   };
 
   const getPrice = () => {
@@ -423,9 +423,9 @@ const PrimeInstancePage = () => {
       return;
     }
 
-    if (elementId === "mailLink") {
+    if (elementId === 'mailLink') {
       window.location.href = `mailto:${adminEmail}`;
-    } else if (elementId === "catalogLink") {
+    } else if (elementId === 'catalogLink') {
       almObject.navigateToCatalogPage();
     }
     return;
@@ -434,14 +434,14 @@ const PrimeInstancePage = () => {
   const handleOptionSelected = (selectedOption: string) => {
     setCurrentSelectedSort(selectedOption);
     let isAscending = true;
-    if (selectedOption[0] === "-") {
+    if (selectedOption[0] === '-') {
       isAscending = false;
       selectedOption = selectedOption.slice(1);
     }
     const sortedList = sortList(list, selectedOption, isAscending);
     setList(sortedList as any[]);
     applySort(selectedOption);
-    closeDialog("alm-sort-instance-dialog");
+    closeDialog('alm-sort-instance-dialog');
   };
 
   const renderInstanceSortPickerHTML = () => {
@@ -453,7 +453,7 @@ const PrimeInstancePage = () => {
         onSelectionChange={selected => {
           const selectedSort = Array.from(selected);
           if (selectedSort.length === 0) {
-            closeDialog("alm-sort-instance-dialog");
+            closeDialog('alm-sort-instance-dialog');
             return;
           }
           handleOptionSelected(selectedSort[0].toString());
@@ -466,7 +466,7 @@ const PrimeInstancePage = () => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
+      <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.backgroundPage}>
           {!getALMConfig().hideBackButton && <ALMBackButton />}
           <section className={styles.pageContainerBackground}>
@@ -500,7 +500,7 @@ const PrimeInstancePage = () => {
                     <>
                       <p
                         className={styles.skills}
-                      >{`${GetTranslation("alm.catalog.filter.skills.label", true)}: ${getSkills()}`}</p>
+                      >{`${GetTranslation('alm.catalog.filter.skills.label', true)}: ${getSkills()}`}</p>
                       <p className={styles.type}></p>
                     </>
                   )}
@@ -516,13 +516,13 @@ const PrimeInstancePage = () => {
                 >
                   <Alert
                     UNSAFE_className={styles.alertIcon}
-                    aria-label={GetTranslation("text.alert")}
+                    aria-label={GetTranslation('text.alert')}
                   />
                   <div
                     className={styles.noInstanceAvailable}
                     dangerouslySetInnerHTML={{
                       __html: GetTranslationsReplaced(
-                        "alm.msg.lp.no.active.instances",
+                        'alm.msg.lp.no.active.instances',
                         {
                           email: adminEmail,
                           emailList: adminEmail,
@@ -552,7 +552,7 @@ const PrimeInstancePage = () => {
                     isQuiet={isMobile || isTablet ? true : false}
                     label={
                       <span className={styles.languageFilter}>
-                        {GetTranslation("alm.text.language")}
+                        {GetTranslation('alm.text.language')}
                       </span>
                     }
                     labelPosition="side"
@@ -560,7 +560,7 @@ const PrimeInstancePage = () => {
                     items={Object.entries(languageDropdownObject)}
                     defaultSelectedKey="all"
                     onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage)}
-                    UNSAFE_style={{ alignItems: "baseline" }}
+                    UNSAFE_style={{ alignItems: 'baseline' }}
                   >
                     {languageDropdownObj => (
                       <Item key={languageDropdownObj[0]}>{languageDropdownObj[1]}</Item>
@@ -572,24 +572,24 @@ const PrimeInstancePage = () => {
                     {
                       <button
                         className={styles.instanceSortButton}
-                        onClick={() => openDialog("alm-sort-instance-dialog")}
+                        onClick={() => openDialog('alm-sort-instance-dialog')}
                         data-automationid="applySortOnInstance"
-                        aria-label={GetTranslation("alm.picker.sortBy")}
+                        aria-label={GetTranslation('alm.picker.sortBy')}
                       >
                         <SortOrderDown />
                       </button>
                     }
-                    {isOpen("alm-sort-instance-dialog") && (
+                    {isOpen('alm-sort-instance-dialog') && (
                       <ALMDialog
                         id="alm-sort-instance-dialog"
                         height={30}
                         stickyPosition={true}
                         overlayClose={true}
-                        borderRadius={isMobile ? "top" : "all"}
+                        borderRadius={isMobile ? 'top' : 'all'}
                       >
                         <ALMDialogHeader>
                           <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
-                            {GetTranslation("alm.community.board.sortBy")}
+                            {GetTranslation('alm.community.board.sortBy')}
                           </Heading>
                         </ALMDialogHeader>
                         {renderInstanceSortPickerHTML()}
@@ -605,7 +605,7 @@ const PrimeInstancePage = () => {
                       }
                       onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}
                       tabIndex={0}
-                      aria-label={GetTranslation("alm.instance.listView", true)}
+                      aria-label={GetTranslation('alm.instance.listView', true)}
                     >
                       <ViewList />
                     </button>
@@ -615,7 +615,7 @@ const PrimeInstancePage = () => {
                       }
                       onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}
                       tabIndex={0}
-                      aria-label={GetTranslation("alm.instance.gridView", true)}
+                      aria-label={GetTranslation('alm.instance.gridView', true)}
                       aria-pressed={viewType === TILE_VIEW}
                     >
                       <ClassicGridView />
@@ -634,8 +634,8 @@ const PrimeInstancePage = () => {
                           role="columnheader"
                           className={`${styles.instanceNameWrapper} ${styles.commonHeader}`}
                         >
-                          {GetTranslation("alm.instance.name", true)}
-                          <span onClick={() => applySort("name")} className={styles.sortIcon}>
+                          {GetTranslation('alm.instance.name', true)}
+                          <span onClick={() => applySort('name')} className={styles.sortIcon}>
                             {SORT_ORDER_SVG()}
                           </span>
                         </div>
@@ -648,12 +648,12 @@ const PrimeInstancePage = () => {
                               className={`${styles.dateWrapper} ${styles.commonHeader} `}
                             >
                               {formatMessage({
-                                id: "alm.instance.start.date",
-                                defaultMessage: "Starts On",
+                                id: 'alm.instance.start.date',
+                                defaultMessage: 'Starts On',
                               })}
 
                               <span
-                                onClick={() => applySort("startDate")}
+                                onClick={() => applySort('startDate')}
                                 className={styles.sortIcon}
                               >
                                 {SORT_ORDER_SVG()}
@@ -668,8 +668,8 @@ const PrimeInstancePage = () => {
                             >
                               <>
                                 {formatMessage({
-                                  id: "alm.instance.completeBy.label",
-                                  defaultMessage: "Complete By",
+                                  id: 'alm.instance.completeBy.label',
+                                  defaultMessage: 'Complete By',
                                 })}
 
                                 <span
@@ -689,8 +689,8 @@ const PrimeInstancePage = () => {
                               className={`${styles.locationWrapper} ${styles.commonHeader}`}
                             >
                               {formatMessage({
-                                id: "alm.instance.location",
-                                defaultMessage: "Location(s)",
+                                id: 'alm.instance.location',
+                                defaultMessage: 'Location(s)',
                               })}
 
                               <span onClick={() => applySort(LOCATION)} className={styles.sortIcon}>
@@ -706,8 +706,8 @@ const PrimeInstancePage = () => {
                               className={`${styles.priceWrapper} ${styles.commonHeader}`}
                             >
                               {formatMessage({
-                                id: "alm.instance.price",
-                                defaultMessage: "Price",
+                                id: 'alm.instance.price',
+                                defaultMessage: 'Price',
                               })}
                             </div>
                           )}
@@ -716,11 +716,11 @@ const PrimeInstancePage = () => {
                         <div
                           role="columnheader"
                           className={`${styles.actionWrapper} ${styles.commonHeader}`}
-                          style={{ alignItems: "center" }}
+                          style={{ alignItems: 'center' }}
                         >
                           {formatMessage({
-                            id: "alm.instance.actions",
-                            defaultMessage: "Actions",
+                            id: 'alm.instance.actions',
+                            defaultMessage: 'Actions',
                           })}
                         </div>
                       </div>
@@ -858,7 +858,7 @@ const PrimeInstancePage = () => {
             extension={loInstanceExtension}
           ></ALMExtensionIframeDialog>
         ) : (
-          ""
+          ''
         )}
       </Provider>
     </ALMErrorBoundary>
@@ -890,7 +890,7 @@ const getInstanceLocationAndInstructorsName = (
   let instructorNames = new Set();
   loResources?.forEach(loResource => {
     if (!isClassroomOrVC(loResource)) {
-      return "";
+      return '';
     }
     const resource = getResourceBasedOnLocale(loResource, locale);
 
@@ -924,12 +924,12 @@ const sort = (value1: any, value2: any, type?: string) => {
   if (!value2) {
     return -1;
   }
-  return type === "date" ? value1.getTime() - value2.getTime() : value2.localeCompare(value1);
+  return type === 'date' ? value1.getTime() - value2.getTime() : value2.localeCompare(value1);
 };
 
 const sortList = (list: any[], sortParam: string, sortOrder: any) => {
   let listCopy = [...list];
-  if (sortParam === "name") {
+  if (sortParam === 'name') {
     return sortOrder
       ? listCopy.sort((arr1, arr2) => arr2[sortParam].localeCompare(arr1[sortParam]))
       : listCopy.sort((arr1, arr2) => arr1[sortParam].localeCompare(arr2[sortParam]));
@@ -945,17 +945,17 @@ const sortList = (list: any[], sortParam: string, sortOrder: any) => {
         });
   }
 
-  if (sortParam === COMPLETION_DATE || sortParam === "startDate") {
+  if (sortParam === COMPLETION_DATE || sortParam === 'startDate') {
     return sortOrder
       ? listCopy.sort((arr1, arr2) => {
           const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
           const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
-          return sort(dateA, dateB, "date");
+          return sort(dateA, dateB, 'date');
         })
       : listCopy.sort((arr1, arr2) => {
           const dateA = arr1[sortParam] ? new Date(arr1[sortParam]) : arr1[sortParam];
           const dateB = arr2[sortParam] ? new Date(arr2[sortParam]) : arr2[sortParam];
-          return sort(dateB, dateA, "date");
+          return sort(dateB, dateA, 'date');
         });
   }
 };

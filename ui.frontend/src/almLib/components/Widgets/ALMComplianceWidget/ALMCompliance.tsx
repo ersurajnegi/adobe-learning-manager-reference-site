@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import styles from "./ALMCompliance.module.css";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+import styles from './ALMCompliance.module.css';
 
 import {
   ALL_DEADLINES,
@@ -24,24 +24,24 @@ import {
   UPCOMING,
   Widget,
   WIDGET_HEIGHT,
-} from "../../../utils/widgets/common";
+} from '../../../utils/widgets/common';
 
-import { PrimeLearningObjectInstanceEnrollment } from "../../../models/PrimeModels";
+import { PrimeLearningObjectInstanceEnrollment } from '../../../models/PrimeModels';
 
 import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
-} from "../../../utils/translationService";
-import React from "react";
-import { useCompliance } from "../../../hooks/compliance";
-import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from "../../../utils/inline_svg";
-import { getDonutDimensions, GetFormattedDateForCompliance } from "../../../utils/widgets/utils";
-import { GetTileColor, GetTileImageFromId } from "../../../utils/themes";
-import { Divider, Item, Picker, StatusLight } from "@adobe/react-spectrum";
-import { getALMObject } from "../../../utils/global";
+} from '../../../utils/translationService';
+import React from 'react';
+import { useCompliance } from '../../../hooks/compliance';
+import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/inline_svg';
+import { getDonutDimensions, GetFormattedDateForCompliance } from '../../../utils/widgets/utils';
+import { GetTileColor, GetTileImageFromId } from '../../../utils/themes';
+import { Divider, Item, Picker, StatusLight } from '@adobe/react-spectrum';
+import { getALMObject } from '../../../utils/global';
 
-export const COMPLIANCE_WIDGET_NAME = "compliance-widget";
+export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW = 307;
 
 const ALMCompliance: React.FC<{
@@ -92,12 +92,12 @@ const ALMCompliance: React.FC<{
 
   useEffect(() => {
     // connected callback
-    widget.attributes!.heading = GetTranslation("text.skipToCompliance");
-    document.addEventListener("keydown", keydown);
+    widget.attributes!.heading = GetTranslation('text.skipToCompliance');
+    document.addEventListener('keydown', keydown);
 
     return () => {
       // disconnected callback
-      document.removeEventListener("keydown", keydown);
+      document.removeEventListener('keydown', keydown);
     };
   }, []);
 
@@ -154,13 +154,13 @@ const ALMCompliance: React.FC<{
   }
 
   function setDetailViewTabIndex(tabIndex: string) {
-    querySelectorAll(".trainingLink").forEach((button: Element) => {
-      button.setAttribute("tabIndex", tabIndex);
+    querySelectorAll('.trainingLink').forEach((button: Element) => {
+      button.setAttribute('tabIndex', tabIndex);
     });
   }
 
   function getAllNavigationLinksElement() {
-    return querySelectorAll(".detailContainer .trainingLink");
+    return querySelectorAll('.detailContainer .trainingLink');
   }
 
   function moveFocusToDetailViewFirstItem() {
@@ -199,7 +199,7 @@ const ALMCompliance: React.FC<{
         ) as HTMLElement;
         if (lastFocusedDiv) {
           lastFocusedDiv.focus();
-          lastFocusedDiv.setAttribute("aria-pressed", "false");
+          lastFocusedDiv.setAttribute('aria-pressed', 'false');
         }
       }
     });
@@ -209,19 +209,19 @@ const ALMCompliance: React.FC<{
     const allCourseLinks = getAllNavigationLinksElement();
 
     // When pressed back button in concise view
-    if (event.key === "Enter" && getActiveElement()?.classList[0] === "loLink") {
+    if (event.key === 'Enter' && getActiveElement()?.classList[0] === 'loLink') {
       focusOnLastElement();
-    } else if (event.key === "Escape") {
+    } else if (event.key === 'Escape') {
       focusOnLastElement();
       if (noOfCards === 1) {
         handleSessionsListBack();
       }
       if (noOfCards === 2) {
-        setDetailViewTabIndex("-1");
+        setDetailViewTabIndex('-1');
       }
     } else if (
       event.shiftKey &&
-      event.key === "Tab" &&
+      event.key === 'Tab' &&
       getActiveElement() &&
       getActiveElement() === allCourseLinks?.[0]
     ) {
@@ -230,7 +230,7 @@ const ALMCompliance: React.FC<{
       moveFocusToDetailViewLastItem();
     } else if (
       !event.shiftKey &&
-      event.key === "Tab" &&
+      event.key === 'Tab' &&
       getActiveElement() &&
       getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
     ) {
@@ -307,7 +307,7 @@ const ALMCompliance: React.FC<{
     }
 
     if (!enrollemntsList || enrollemntsList.length == 0) {
-      detailViewTemplate.push(emptyCompliance(GetTranslation("cpw.empty.detail.message")));
+      detailViewTemplate.push(emptyCompliance(GetTranslation('cpw.empty.detail.message')));
     }
 
     if (cpCatagorySelected.current == ALL_DEADLINES || cpCatagorySelected.current == OVERDUE) {
@@ -320,7 +320,7 @@ const ALMCompliance: React.FC<{
       }
       let imageUrl = enrollment.learningObject.imageUrl;
       let previewImageClass = styles.loImageImg;
-      let previewImageContainerClass = "";
+      let previewImageContainerClass = '';
       const enrollmentSourceString = `${GetTranslation(
         `cpw.loType.${enrollment.learningObject.loType}`,
         true
@@ -340,7 +340,7 @@ const ALMCompliance: React.FC<{
       if (!imageUrl) {
         imageUrl = GetTileImageFromId(enrollment.learningObject.id);
         previewImageClass = styles.loDefaultImg;
-        previewImageContainerClass = "loDefaultImgContainer";
+        previewImageContainerClass = 'loDefaultImgContainer';
       }
       detailViewTemplate.push(
         <li
@@ -359,12 +359,12 @@ const ALMCompliance: React.FC<{
                 className={previewImageClass}
                 src={imageUrl}
                 alt={GetTranslationReplaced(
-                  "cw.aria.label.image.of.course",
+                  'cw.aria.label.image.of.course',
                   enrollment.learningObject.localizedMetadata[0].name
                 )}
               />
             ) : (
-              ""
+              ''
             )}
           </span>
           <span className={styles.loDescriptionContainer}>
@@ -374,7 +374,7 @@ const ALMCompliance: React.FC<{
                 data-automationid={enrollment.learningObject.localizedMetadata[0].name}
                 onClick={() => handleClickOnSessions(enrollment)}
                 onKeyDown={(event: any) => {
-                  if (event.key === "Enter") {
+                  if (event.key === 'Enter') {
                     handleClickOnSessions(enrollment);
                   }
                 }}
@@ -394,7 +394,7 @@ const ALMCompliance: React.FC<{
                 title={enrollmentSourceString}
                 data-automationid={`enrollment-source-${index.toString()}`}
               >
-                {GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot;{" "}
+                {GetTranslation(`cpw.loType.${enrollment.learningObject.loType}`, true)} &middot;{' '}
                 {GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}
               </span>
             </span>
@@ -405,7 +405,7 @@ const ALMCompliance: React.FC<{
             >
               <span className={styles.enrollmentDueDate}>
                 {GetTranslationsReplaced(
-                  "cpw.due.text",
+                  'cpw.due.text',
                   {
                     date: GetFormattedDateForCompliance(enrollment.completionDeadline, locale),
                   },
@@ -435,12 +435,12 @@ const ALMCompliance: React.FC<{
         className={styles.progressBar}
         data-automationid="cpw-progress-bar"
         aria-label={GetTranslationReplaced(
-          "progessPercent",
-          enrollment.progressPercent ? enrollment.progressPercent.toString() : "0"
+          'progessPercent',
+          enrollment.progressPercent ? enrollment.progressPercent.toString() : '0'
         )}
         title={GetTranslationReplaced(
-          "progessPercent",
-          enrollment.progressPercent ? enrollment.progressPercent.toString() : "0"
+          'progessPercent',
+          enrollment.progressPercent ? enrollment.progressPercent.toString() : '0'
         )}
       >
         <div
@@ -464,35 +464,35 @@ const ALMCompliance: React.FC<{
 
     lastFocusedElement.current = currentTarget;
 
-    currentTarget.setAttribute("tabIndex", "0");
-    currentTarget.setAttribute("aria-pressed", "true");
+    currentTarget.setAttribute('tabIndex', '0');
+    currentTarget.setAttribute('aria-pressed', 'true');
 
     if (!donutClicked) {
       // For session view opened through buttons click
       // removing transform from current expanded slice
       if (expandedSlice) {
-        expandedSlice.classList.add("smoothTransition");
-        expandedSlice.removeAttribute("transform");
-        expandedSlice.addEventListener("transitionend", () => {
-          expandedSlice.classList.remove("smoothTransition");
+        expandedSlice.classList.add('smoothTransition');
+        expandedSlice.removeAttribute('transform');
+        expandedSlice.addEventListener('transitionend', () => {
+          expandedSlice.classList.remove('smoothTransition');
         });
         const element = querySelector(
-          `.slice-text-${expandedSlice.getAttribute("data-name")}`
+          `.slice-text-${expandedSlice.getAttribute('data-name')}`
         ) as HTMLElement;
         if (element) {
-          element.style.display = "inline";
+          element.style.display = 'inline';
         }
         setExpandedSlice(null);
       }
     }
 
-    scrollToTopOfDetailView(".trainingListContainer");
+    scrollToTopOfDetailView('.trainingListContainer');
 
     generateDetailView();
 
     const intervalId = setInterval(() => {
       moveFocusToDetailViewFirstItem();
-      setDetailViewTabIndex("0");
+      setDetailViewTabIndex('0');
     }, 0);
 
     setTimeout(() => {
@@ -531,7 +531,7 @@ const ALMCompliance: React.FC<{
           data-automationid="compliance-more-enrollments-text"
         >
           <p className={styles.overflowEllipsis}>
-            {GetTranslationsReplaced("cpw.more.enrollments.message", {
+            {GetTranslationsReplaced('cpw.more.enrollments.message', {
               count: allEnrollmentsData.count,
             })}
           </p>
@@ -542,7 +542,7 @@ const ALMCompliance: React.FC<{
           onClick={loadMyLearningPage}
           data-automationid="my-learning-button"
         >
-          {GetTranslation("cpw.view.all.enrollments", true)}
+          {GetTranslation('cpw.view.all.enrollments', true)}
         </button>
       </div>
     );
@@ -574,19 +574,19 @@ const ALMCompliance: React.FC<{
 
     data.forEach(slice => {
       if (slice.count === 0) {
-        slice.donutStyles.pathData = "";
+        slice.donutStyles.pathData = '';
         return;
       }
 
       // Slice PATH Calculations
-      let pathData = "";
+      let pathData = '';
       endAngle = startAngle + (slice.count / total) * 360;
 
       const startOuter = polarToCartesian(OUTER_RADIUS, startAngle);
       const endOuter = polarToCartesian(OUTER_RADIUS, endAngle);
       const startInner = polarToCartesian(INNER_RADIUS, startAngle);
       const endInner = polarToCartesian(INNER_RADIUS, endAngle);
-      const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+      const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
       let midAngle;
 
       // Slice Drawing
@@ -598,7 +598,7 @@ const ALMCompliance: React.FC<{
         pathData += `A ${OUTER_RADIUS} ${OUTER_RADIUS} 0 ${largeArcFlag} 1 ${endOuter.x} ${endOuter.y}`;
         pathData += `L ${endInner.x} ${endInner.y}`;
         pathData += `A ${INNER_RADIUS} ${INNER_RADIUS} 0 ${largeArcFlag} 0 ${startInner.x} ${startInner.y}`;
-        pathData += "Z";
+        pathData += 'Z';
         midAngle = (startAngle + endAngle) / 2;
       }
 
@@ -718,7 +718,7 @@ const ALMCompliance: React.FC<{
         id="by-due"
         width="280"
         height={donutDimensions.svgHeight}
-        aria-label={GetTranslation("cpw.donut.aria.label", true)}
+        aria-label={GetTranslation('cpw.donut.aria.label', true)}
         data-automationid="compliance-donut"
       >
         <g transform={`translate(145,${donutDimensions.transformY})`}>
@@ -753,7 +753,7 @@ const ALMCompliance: React.FC<{
                       r="3.5"
                       fill={data.donutStyles.color}
                     />
-                    <text fontSize="10" textAnchor={data.donutStyles.isLeftSlice ? "end" : "start"}>
+                    <text fontSize="10" textAnchor={data.donutStyles.isLeftSlice ? 'end' : 'start'}>
                       <tspan
                         x={data.donutStyles.annotationPosition.x}
                         y={data.donutStyles.annotationPosition.y}
@@ -779,14 +779,14 @@ const ALMCompliance: React.FC<{
                   ></path>
                 </g>
               ) : (
-                ""
+                ''
               );
             })
           )}
 
           <text textAnchor="middle" className={styles.donutText}>
             <tspan x="0" dy="0">
-              {GetTranslation("cpw.donut.total", true)}
+              {GetTranslation('cpw.donut.total', true)}
             </tspan>
             <tspan x="0" dy="1.2em">
               {allEnrollmentsData.count}
@@ -801,12 +801,12 @@ const ALMCompliance: React.FC<{
     return `${styles.categoryButtonText} ${
       cpCatagorySelected.current === elementCategory && !isSingleCompliance()
         ? styles.selectedCategoryStyle
-        : ""
+        : ''
     }`;
   }
   const getComplianceDropdown = () => {
     const dropdownOptions = [
-      <Item key="">{GetTranslation("cpw.all.compliance.enrollments")}</Item>,
+      <Item key="">{GetTranslation('cpw.all.compliance.enrollments')}</Item>,
       ...complianceLabelValueDetails.values.map((value: any) => (
         <Item key={value.id} data-automationid={value.id}>
           {value.name}
@@ -817,7 +817,7 @@ const ALMCompliance: React.FC<{
     return (
       <Picker
         UNSAFE_className={styles.complianceDropdown}
-        aria-label={GetTranslation("cpw.compliance.label.select.aria.label")}
+        aria-label={GetTranslation('cpw.compliance.label.select.aria.label')}
         data-automationid="compliance-dropdown-select"
         onSelectionChange={(key: any) => handleComplianceLabelValueChange(key)}
         selectedKey={selectedComplianceValueId.current}
@@ -830,7 +830,7 @@ const ALMCompliance: React.FC<{
   function renderComplianceView(containerWidth: number) {
     const complianceDataArray = Object.values(complianceData);
     const hasPathData =
-      complianceDataArray.filter(slice => slice.donutStyles.pathData === "").length === 0;
+      complianceDataArray.filter(slice => slice.donutStyles.pathData === '').length === 0;
 
     if (!hasPathData || reloadDonutForNewCategory.current) {
       addDonutSvgPath();
@@ -840,7 +840,7 @@ const ALMCompliance: React.FC<{
     const interval = setInterval(() => {
       const donutDiv = querySelector(`.donut`);
       if (donutDiv && !isDonutClickEventBound.current) {
-        donutDiv.addEventListener("click", handleComplianceSliceClick);
+        donutDiv.addEventListener('click', handleComplianceSliceClick);
         clearInterval(interval);
         if (!isSingleCompliance()) {
           //not applicable for single card view
@@ -856,9 +856,9 @@ const ALMCompliance: React.FC<{
         data-automationid="compliance-donut-container"
       >
         {isComplianceLabelEnabled && getComplianceDropdown()}
-        {isEnrollmentsOverLimit === "" ? (
-          ""
-        ) : isEnrollmentsOverLimit === "true" ? (
+        {isEnrollmentsOverLimit === '' ? (
+          ''
+        ) : isEnrollmentsOverLimit === 'true' ? (
           renderMoreEnrollmentsState()
         ) : (
           <>
@@ -874,7 +874,7 @@ const ALMCompliance: React.FC<{
               >
                 <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced(
-                    "cpw.all.message",
+                    'cpw.all.message',
                     {
                       count: allEnrollmentsData.count,
                     },
@@ -888,7 +888,7 @@ const ALMCompliance: React.FC<{
 
               <button
                 onClick={(e: any) => showDetailView(e, OVERDUE, false)}
-                title={GetTranslation("cpw.overdue.legend.tooltip", true)}
+                title={GetTranslation('cpw.overdue.legend.tooltip', true)}
                 data-automationid={`${OVERDUE}-button`}
                 className={`${OVERDUE}-button`}
               >
@@ -898,7 +898,7 @@ const ALMCompliance: React.FC<{
                 ></span>
 
                 <span className={getClassName(OVERDUE)}>
-                  {GetTranslationsReplaced("cpw.overdue.message", {
+                  {GetTranslationsReplaced('cpw.overdue.message', {
                     count: complianceData.OVERDUE.count,
                   })}
                 </span>
@@ -907,7 +907,7 @@ const ALMCompliance: React.FC<{
 
               <button
                 onClick={(e: any) => showDetailView(e, UPCOMING, false)}
-                title={GetTranslation("cpw.upcoming.legend.tooltip", true)}
+                title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
                 data-automationid={`${UPCOMING}-button`}
                 className={`${UPCOMING}-button`}
               >
@@ -918,7 +918,7 @@ const ALMCompliance: React.FC<{
 
                 <span className={getClassName(UPCOMING)}>
                   {GetTranslationsReplaced(
-                    "cpw.upcomingDeadline.message",
+                    'cpw.upcomingDeadline.message',
                     {
                       count: complianceData.UPCOMING.count,
                     },
@@ -930,7 +930,7 @@ const ALMCompliance: React.FC<{
 
               <button
                 onClick={(e: any) => showDetailView(e, ONTRACK, false)}
-                title={GetTranslation("cpw.ontrack.legend.tooltip", true)}
+                title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
                 data-automationid={`${ONTRACK}-button`}
                 className={`${ONTRACK}-button`}
               >
@@ -941,7 +941,7 @@ const ALMCompliance: React.FC<{
 
                 <span className={getClassName(ONTRACK)}>
                   {GetTranslationsReplaced(
-                    "cpw.ontrack.message",
+                    'cpw.ontrack.message',
                     {
                       count: complianceData.ONTRACK.count,
                     },
@@ -964,7 +964,7 @@ const ALMCompliance: React.FC<{
         : getSelectedCategoryData(cpCatagorySelected.current).count;
 
     const enrollmentMessage =
-      isEnrollmentsOverLimit == "true"
+      isEnrollmentsOverLimit == 'true'
         ? GetTranslationsReplaced(`cpw.more.enrollments.count.message`, {
             count: enrollmentCount,
           })
@@ -985,13 +985,13 @@ const ALMCompliance: React.FC<{
             <button
               className={`${styles.loLink} trainingLink loLink`}
               onClick={handleSessionsListBack}
-              aria-label={GetTranslation("cpw.back.button.aria.label", true)}
+              aria-label={GetTranslation('cpw.back.button.aria.label', true)}
               data-automationid="detail-card-backButton"
             >
               <div className={styles.leftArrow}></div>
             </button>
           ) : (
-            ""
+            ''
           )}
           <div
             className={`${styles.detailHeaderTitle} trainingLink`}
@@ -1063,7 +1063,7 @@ const ALMCompliance: React.FC<{
     );
   }
 
-  const widgetTitle = GetTranslation("cpw.detail.header", true);
+  const widgetTitle = GetTranslation('cpw.detail.header', true);
 
   return (
     <ALMErrorBoundary>

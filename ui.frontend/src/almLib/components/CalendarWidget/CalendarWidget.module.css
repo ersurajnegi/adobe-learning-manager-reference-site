@@ -1,4 +1,4 @@
-@import "../../styles/variables.css";
+@import '../../styles/variables.css';
 
 .small {
   height: 50px;
@@ -455,7 +455,7 @@ span.calendarDayDouble:hover {
 }
 .dot::after {
   position: absolute;
-  content: " ";
+  content: ' ';
   height: 8px;
   width: 8px;
   border-radius: 50%;

@@ -9,18 +9,18 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeCommunityObjectHeader } from "../PrimeCommunityObjectHeader";
-import { PrimeCommunityObjectBody } from "../PrimeCommunityObjectBody";
-import { PrimeCommunityObjectActions } from "../PrimeCommunityObjectActions";
-import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
-import { PrimeCommunityComments } from "../PrimeCommunityComments";
-import { useIntl } from "react-intl";
-import { useComments, usePost } from "../../../hooks/community";
-import { useRef, useEffect, useState } from "react";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
-import { DOWN, DOWNVOTE, POST, UP, UPVOTE } from "../../../utils/constants";
-import styles from "./PrimeCommunityPost.module.css";
+import { PrimeCommunityObjectHeader } from '../PrimeCommunityObjectHeader';
+import { PrimeCommunityObjectBody } from '../PrimeCommunityObjectBody';
+import { PrimeCommunityObjectActions } from '../PrimeCommunityObjectActions';
+import { PrimeCommunityObjectInput } from '../PrimeCommunityObjectInput';
+import { PrimeCommunityComments } from '../PrimeCommunityComments';
+import { useIntl } from 'react-intl';
+import { useComments, usePost } from '../../../hooks/community';
+import { useRef, useEffect, useState } from 'react';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { getAlmConfirmationBadwordParams } from '../../../utils/social-utils';
+import { DOWN, DOWNVOTE, POST, UP, UPVOTE } from '../../../utils/constants';
+import styles from './PrimeCommunityPost.module.css';
 
 const PrimeCommunityPost = (props: any) => {
   const { formatMessage } = useIntl();
@@ -28,7 +28,7 @@ const PrimeCommunityPost = (props: any) => {
   const post = props.post;
   const { addComment, votePost, deletePostVote, patchPost, submitPollVote } = usePost();
   const { fetchComments } = useComments();
-  const myVoteStatus = post.myVoteStatus ? post.myVoteStatus : "";
+  const myVoteStatus = post.myVoteStatus ? post.myVoteStatus : '';
   const [myUpVoteStatus, setMyUpVoteStatus] = useState(myVoteStatus === UPVOTE);
   const [upVoteCount, setUpVoteCount] = useState(post.upVote);
   const [myDownVoteStatus, setMyDownVoteStatus] = useState(myVoteStatus === DOWNVOTE);
@@ -37,18 +37,18 @@ const PrimeCommunityPost = (props: any) => {
   const firstRunForDownvote = useRef(true);
   const [showComments, setShowComments] = useState(false);
   const showCommentsLabel = formatMessage({
-    id: "alm.community.post.showComments",
-    defaultMessage: "Show Comments",
+    id: 'alm.community.post.showComments',
+    defaultMessage: 'Show Comments',
   });
   const hideCommentsLabel = formatMessage({
-    id: "alm.community.post.hideComments",
-    defaultMessage: "Hide Comments",
+    id: 'alm.community.post.hideComments',
+    defaultMessage: 'Hide Comments',
   });
   const [buttonLabel, setButtonLabel] = useState(showCommentsLabel);
   const [commentCount, setCommentCount] = useState(post.commentCount);
   const [postDescription, setPostDescription] = useState(post.richText);
   const [almConfirmationAlert] = useConfirmationAlert();
-  const EMPTY = "";
+  const EMPTY = '';
 
   const viewButtonClickHandler = () => {
     if (!showComments) {
@@ -139,17 +139,17 @@ const PrimeCommunityPost = (props: any) => {
   const showConfirmationDialog = (input: any) => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.postPublished.label",
-        defaultMessage: "Post Published",
+        id: 'alm.community.postPublished.label',
+        defaultMessage: 'Post Published',
       }),
       formatMessage({
-        id: "alm.community.postPublished.successMessage",
+        id: 'alm.community.postPublished.successMessage',
         defaultMessage:
-          "Your post has been published. It may take some time to appear on the board.",
+          'Your post has been published. It may take some time to appear on the board.',
       }),
       formatMessage({
-        id: "alm.community.ok.label",
-        defaultMessage: "Ok",
+        id: 'alm.community.ok.label',
+        defaultMessage: 'Ok',
       }),
       EMPTY,
       () => setPostText(input)
@@ -200,8 +200,8 @@ const PrimeCommunityPost = (props: any) => {
             ref={ref}
             object={post}
             inputPlaceholder={formatMessage({
-              id: "alm.community.post.commentHere",
-              defaultMessage: "Comment here",
+              id: 'alm.community.post.commentHere',
+              defaultMessage: 'Comment here',
             })}
             primaryActionHandler={(value: any) => saveCommentHandler(value)}
             concisedToolbarOptions={true}
@@ -214,7 +214,7 @@ const PrimeCommunityPost = (props: any) => {
           ></PrimeCommunityComments>
         )}
       </div>
-      {!props.showBorder && <hr className={styles.postSeperator} />}{" "}
+      {!props.showBorder && <hr className={styles.postSeperator} />}{' '}
     </>
   );
 };

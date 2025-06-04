@@ -4,7 +4,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeSections,
-} from "../models";
+} from '../models';
 import {
   CHECKLIST,
   COMPLETED,
@@ -14,9 +14,9 @@ import {
   PENDING_APPROVAL,
   PREWORK,
   WAITING,
-} from "./constants";
-import { getALMObject, updateURLParams } from "./global";
-import { isTrainingCompleted } from "./lo-utils";
+} from './constants';
+import { getALMObject, updateURLParams } from './global';
+import { isTrainingCompleted } from './lo-utils';
 
 export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
   const state = enrollment?.state;

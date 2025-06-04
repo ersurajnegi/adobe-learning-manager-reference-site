@@ -1,13 +1,13 @@
-import { SearchField } from "@adobe/react-spectrum";
-import { GetTranslation } from "../../../utils/translationService";
-import styles from "./PrimeCatalogFilters.module.css";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { ALL, FILTER } from "../../../utils/constants";
-import store from "../../../../store/APIStore";
-import PrimeCheckbox from "./PrimeCheckBox";
-import { useMemo } from "react";
-import React from "react";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import { SearchField } from '@adobe/react-spectrum';
+import { GetTranslation } from '../../../utils/translationService';
+import styles from './PrimeCatalogFilters.module.css';
+import { ALMLoader } from '../../Common/ALMLoader';
+import { ALL, FILTER } from '../../../utils/constants';
+import store from '../../../../store/APIStore';
+import PrimeCheckbox from './PrimeCheckBox';
+import { useMemo } from 'react';
+import React from 'react';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
@@ -18,10 +18,10 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
   const deviceContext = useDeviceTypeContext();
   const filterContainerId = `filterContainer${filter.type}`;
-  const classes = filter.type === "levels" ? `${styles.levelsFilter}` : "";
+  const classes = filter.type === 'levels' ? `${styles.levelsFilter}` : '';
   const filterType = filter.type;
   const containerClasses =
-    filterType === "levels"
+    filterType === 'levels'
       ? `${styles.container} ${styles.levelsFilterContainer}`
       : `${styles.container}`;
 
@@ -64,8 +64,8 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (showNoResultsFound) {
       return (
-        <li key={GetTranslation("alm.text.noResultsFound")}>
-          {GetTranslation("alm.text.noResultsFound")}
+        <li key={GetTranslation('alm.text.noResultsFound')}>
+          {GetTranslation('alm.text.noResultsFound')}
         </li>
       );
     }
@@ -78,7 +78,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
   const renderFilterSearch = useMemo(() => {
     return (
-      <div style={{ marginBottom: "10px" }}>
+      <div style={{ marginBottom: '10px' }}>
         <SearchField
           placeholder={GetTranslation(`alm.catalog.${filter.type}.search.placeholder`, true)}
           onChange={query => {

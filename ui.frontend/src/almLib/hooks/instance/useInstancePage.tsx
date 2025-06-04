@@ -9,29 +9,29 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useIntl } from "react-intl";
-import APIServiceInstance from "../../common/APIService";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import APIServiceInstance from '../../common/APIService';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLocalizationMetadata,
-} from "../../models/PrimeModels";
-import { getALMObject } from "../../utils/global";
-import { useCardIcon } from "../../utils/hooks";
-import { checkIfCompletionDeadlineNotPassed } from "../../utils/instance";
-import { QueryParams } from "../../utils/restAdapter";
+} from '../../models/PrimeModels';
+import { getALMObject } from '../../utils/global';
+import { useCardIcon } from '../../utils/hooks';
+import { checkIfCompletionDeadlineNotPassed } from '../../utils/instance';
+import { QueryParams } from '../../utils/restAdapter';
 import {
   formatMap,
   getPreferredLocalizedMetadata,
   GetTranslation,
-} from "../../utils/translationService";
-import { ENGLISH_LOCALE, INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from "../../utils/constants";
-import { useUserContext } from "../../contextProviders/userContextProvider";
-import { Text } from "@adobe/react-spectrum";
+} from '../../utils/translationService';
+import { ENGLISH_LOCALE, INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { Text } from '@adobe/react-spectrum';
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
-  "enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance";
+  'enrollment,instances.enrollment, instances.loResources.resources,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance';
 
 export const useInstancePage = (trainingId: string, params: QueryParams = {}) => {
   const { locale } = useIntl();
@@ -40,22 +40,22 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
   const [currentState, setCurrentState] = useState({
     training: {} as PrimeLearningObject,
     isLoading: true,
-    errorCode: "",
+    errorCode: '',
   });
   const { isLoading, training, errorCode } = currentState;
   useEffect(() => {
     const getTrainingInstance = async () => {
       try {
         let queryParam: QueryParams = {};
-        queryParam["include"] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
-        queryParam["useCache"] = true;
-        queryParam["filter.ignoreEnhancedLP"] = false;
+        queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
+        queryParam['useCache'] = true;
+        queryParam['filter.ignoreEnhancedLP'] = false;
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
         if (response) {
           setCurrentState({
             training: response,
             isLoading: false,
-            errorCode: "",
+            errorCode: '',
           });
         }
       } catch (error: any) {
@@ -70,10 +70,10 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
   }, [params.include, trainingId]);
 
   const {
-    name = "",
-    description = "",
-    overview = "",
-    richTextOverview = "",
+    name = '',
+    description = '',
+    overview = '',
+    richTextOverview = '',
   } = useMemo((): PrimeLocalizationMetadata => {
     if (!training) {
       return {} as PrimeLocalizationMetadata;
@@ -86,7 +86,7 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
     return instances?.length
       ? instances?.filter(
           instance =>
-            (instance.state === "Active" && checkIfCompletionDeadlineNotPassed(instance)) ||
+            (instance.state === 'Active' && checkIfCompletionDeadlineNotPassed(instance)) ||
             instance.enrollment
         )
       : [];
@@ -121,7 +121,7 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
   };
 
   const loFormat = (format: string) => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   };
 
   const instanceName = (name: string, selectHandler: any, styles: any) => {
@@ -141,15 +141,15 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
     return instanceLanguage ? (
       <p className={styles.languageInfo}>
         <span className={styles.label}>
-          <Text UNSAFE_style={{ fontWeight: "bold" }}>
-            {GetTranslation("alm.text.language", true)}
-            {": "}
+          <Text UNSAFE_style={{ fontWeight: 'bold' }}>
+            {GetTranslation('alm.text.language', true)}
+            {': '}
           </Text>
           <span className={styles.value}>{instanceLanguage}</span>
         </span>
       </p>
     ) : (
-      ""
+      ''
     );
   };
 
@@ -165,31 +165,31 @@ export const useInstancePage = (trainingId: string, params: QueryParams = {}) =>
       <>
         {seatsAvailable > 0 ? (
           <span className={styles.label}>
-            <Text UNSAFE_style={{ fontWeight: "bold" }}>
-              {GetTranslation("alm.overviewseatsAvailableMsg", true)}
-              {": "}
+            <Text UNSAFE_style={{ fontWeight: 'bold' }}>
+              {GetTranslation('alm.overviewseatsAvailableMsg', true)}
+              {': '}
             </Text>
             <span className={styles.value}>{seatsAvailable}</span>
           </span>
         ) : enrollment && enrollment.state === WAITING ? (
           <span>
-            {GetTranslation("alm.overview.waitlist.position", true)}
+            {GetTranslation('alm.overview.waitlist.position', true)}
             {waitlistPosition}
           </span>
         ) : (
           <span className={styles.seatNotAvailable}>
-            {GetTranslation("alm.overview.no.seats.available", true)}
+            {GetTranslation('alm.overview.no.seats.available', true)}
           </span>
         )}
       </>
     ) : hasCrVcModule ? (
       <>
         <span className={styles.label}>
-          {GetTranslation("alm.overviewseatsAvailableMsg", true)}
+          {GetTranslation('alm.overviewseatsAvailableMsg', true)}
         </span>
       </>
     ) : (
-      ""
+      ''
     );
   };
 

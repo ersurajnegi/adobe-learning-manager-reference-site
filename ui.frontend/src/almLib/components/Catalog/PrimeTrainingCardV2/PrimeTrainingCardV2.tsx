@@ -11,21 +11,21 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from "@adobe/react-spectrum";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
+import { ProgressBar } from '@adobe/react-spectrum';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
 
-import MoreVertical from "@spectrum-icons/workflow/MoreVertical";
-import { AlertType } from "../../../common/Alert/AlertDialog";
+import MoreVertical from '@spectrum-icons/workflow/MoreVertical';
+import { AlertType } from '../../../common/Alert/AlertDialog';
 import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeRecommendations,
   PrimeUser,
-} from "../../../models/PrimeModels";
-import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from "../../../utils/dateTime";
+} from '../../../models/PrimeModels';
+import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import {
   ADDED_TICK_SVG,
   ADD_BUTTON_SVG,
@@ -37,16 +37,16 @@ import {
   JOBAID_CARD_REMOVE,
   JOBAID_ICON_REMOVE,
   DOWNLOAD_ICON_ROUNDED,
-} from "../../../utils/inline_svg";
+} from '../../../utils/inline_svg';
 import {
   formatMap,
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
   ReplaceAccountTerminology,
-} from "../../../utils/translationService";
-import styles from "./PrimeTrainingCardV2.module.css";
-import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+} from '../../../utils/translationService';
+import styles from './PrimeTrainingCardV2.module.css';
+import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
 import {
   CONTINUE,
   CPENEW,
@@ -55,8 +55,8 @@ import {
   OTHER,
   VIEW,
   HUNDERED_PERCENT,
-} from "../../../utils/constants";
-import { InvocationType, getExtension } from "../../../utils/native-extensibility";
+} from '../../../utils/constants';
+import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
   canStart,
   checkIfRecoOrCPENEWDiscoveryStrip,
@@ -71,36 +71,36 @@ import {
   canShowPrice,
   openJobAid,
   showToast,
-} from "./PrimeTrainingCardV2.helper";
-import { getALMObject, getWidgetConfig } from "../../../utils/global";
-import { fetchJobAidResource, getTrainingLink } from "../../../utils/lo-utils";
-import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
-import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
-import { getFormattedPrice } from "../../../utils/price";
-import { getConflictingSessions, useRatingsTemplate } from "../../../utils/hooks";
-import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+} from './PrimeTrainingCardV2.helper';
+import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
+import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
+import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
+import { getFormattedPrice } from '../../../utils/price';
+import { getConflictingSessions, useRatingsTemplate } from '../../../utils/hooks';
+import SessionConflictDialog from '../../SessionConflict/SessionConflictDialog';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { getActiveInstances, splitStringIntoArray } from '../../../utils/catalog';
 
-import { useJobAids } from "../../../hooks/useJobAids";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { downloadFile } from "../../../utils/widgets/utils";
-import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
+import { useJobAids } from '../../../hooks/useJobAids';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { downloadFile } from '../../../utils/widgets/utils';
+import { clearBreadcrumbPathDetails } from '../../../utils/breadcrumbUtils';
 
 const UNDO_ACTIONS = {
-  unSaved: "unSaved",
-  dontRecommend: "dontRecommend",
+  unSaved: 'unSaved',
+  dontRecommend: 'dontRecommend',
 };
 
 const LOADING_TYPE = {
-  saveUnsave: "saveUnsave",
-  enroll: "enroll",
+  saveUnsave: 'saveUnsave',
+  enroll: 'enroll',
 };
 
 const LEVELS_NAME_MAP: Record<string, string> = {
-  BEGINNER: "beginner",
-  INTERMEDIATE: "intermediate",
-  ADVANCED: "advanced",
+  BEGINNER: 'beginner',
+  INTERMEDIATE: 'intermediate',
+  ADVANCED: 'advanced',
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -181,28 +181,28 @@ const PrimeTrainingCardV2: React.FC<{
   );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [almAlert] = useAlert();
-  const [undoContainerType, setUndoContainerType] = useState("");
+  const [undoContainerType, setUndoContainerType] = useState('');
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(new Map());
   const [isEnrollExtensionPresent, setIsEnrollExtensionPresent] = useState(false);
   const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
-  const [loadingType, setLoadingType] = useState("");
+  const [loadingType, setLoadingType] = useState('');
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
-  const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
-  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
+  const [enrollErrorMssage, setEnrollErrorMssage] = useState('');
+  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [showExtraActions, setExtraActions] = useState<boolean>(false);
   const extraActionsContainerRef = useRef<HTMLDivElement>(null);
   const { formatMessage, locale } = useIntl();
-  const downloadLabel = GetTranslation("alm.text.download");
+  const downloadLabel = GetTranslation('alm.text.download');
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
-  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
+  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
 
   const formatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
 
   const showDownloadButtonForJobAid = useMemo(() => {
@@ -217,10 +217,10 @@ const PrimeTrainingCardV2: React.FC<{
     }
   }, [training]);
   const dueDateorPublishedDate = useMemo(() => {
-    let translationKey = "alm.card.published.date";
+    let translationKey = 'alm.card.published.date';
     let dateText =
       training?.loType === LEARNING_PROGRAM ? training?.dateUpdated : training?.datePublished;
-    let id = "primelxp-datePublished";
+    let id = 'primelxp-datePublished';
 
     if (enrollment) {
       const { completionDeadline, loInstance } = enrollment;
@@ -228,8 +228,8 @@ const PrimeTrainingCardV2: React.FC<{
       const completionDeadlineText = completionDeadline || primeLoInstance?.completionDeadline;
       if (completionDeadlineText) {
         dateText = completionDeadlineText;
-        translationKey = "alm.card.due.date";
-        id = "primelxp-dateDue";
+        translationKey = 'alm.card.due.date';
+        id = 'primelxp-dateDue';
       }
     }
 
@@ -244,7 +244,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const actionText = useMemo(() => {
     if (!showActionButton) {
-      return "";
+      return '';
     }
     if (isEnrollExtensionPresent && !enrollment) {
       return getActionTextForDisabledLinks(widget!);
@@ -254,12 +254,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
     return enrollment
       ? enrollment.progressPercent == 100
-        ? GetTranslation("locard.revisit")
+        ? GetTranslation('locard.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
-          ? GetTranslation("continueCaps")
+          ? GetTranslation('continueCaps')
           : getActionTextForDisabledLinks(widget!)
       : canStart(training, isEnrollExtensionPresent, account)
-        ? GetTranslation("locard.start")
+        ? GetTranslation('locard.start')
         : getActionTextForDisabledLinks(widget!);
   }, [training, enrollment, widget]);
 
@@ -347,16 +347,16 @@ const PrimeTrainingCardV2: React.FC<{
         extraActionsContainerRef.current &&
         !extraActionsContainerRef.current.contains(event.target as Node)
       ) {
-        console.log("Key pressed outside the container");
+        console.log('Key pressed outside the container');
         setExtraActions(false);
       }
     };
 
-    document.addEventListener("mousedown", handleKeyDownOutside);
+    document.addEventListener('mousedown', handleKeyDownOutside);
 
     return () => {
-      console.log("removing event");
-      document.removeEventListener("mousedown", handleKeyDownOutside);
+      console.log('removing event');
+      document.removeEventListener('mousedown', handleKeyDownOutside);
     };
   }, [extraActionsContainerRef?.current, showExtraActions]);
   const getEffectivenessIndexTemplate = () => {
@@ -373,7 +373,7 @@ const PrimeTrainingCardV2: React.FC<{
       true
     );
     const effectivenessLabel = GetTranslationReplaced(
-      "alm.lo.effectiveness",
+      'alm.lo.effectiveness',
       effectivenessIndex.toString(),
       true
     );
@@ -395,7 +395,7 @@ const PrimeTrainingCardV2: React.FC<{
       widget?.type === WidgetTypeNew.SEARCH ||
       widget?.type === WidgetTypeNew.BOOKMARKS
     ) {
-      return "";
+      return '';
     }
     const getRecoReasonTemplate = () => {
       return (
@@ -410,7 +410,7 @@ const PrimeTrainingCardV2: React.FC<{
         const topRecommendation = recoReasonModel[0];
         const modelId = topRecommendation.modelId;
         const groupName = topRecommendation.modelValues.group_name;
-        const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
+        const label = topRecommendation.template.replace(new RegExp('{{group_name}}'), '');
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -438,7 +438,7 @@ const PrimeTrainingCardV2: React.FC<{
         return null;
       }
     }
-    return recoReason ? getRecoReasonTemplate() : "";
+    return recoReason ? getRecoReasonTemplate() : '';
   };
 
   const getSkillsOrPRLElement = (
@@ -454,7 +454,7 @@ const PrimeTrainingCardV2: React.FC<{
           className={styles.skillName}
           id={id}
           data-automationid={id}
-          {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+          {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         >
           {value}
         </span>
@@ -463,8 +463,8 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
-      const skillLabel = `${GetTranslation("alm.catalog.filter.skills.label", true)}: ${skill}`;
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
+      const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill, skillLabel);
       }
@@ -473,7 +473,7 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
           widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
@@ -483,14 +483,14 @@ const PrimeTrainingCardV2: React.FC<{
           skill = widget.attributes.recommendationConfig.skills[0].name;
           //if skill name present in the skills, then show else show from the skills
           if (skillNames?.includes(skill)) {
-            skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
           }
         }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
       if (recommendationList.size === 0) {
-        return "";
+        return '';
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(HEART_IN_CIRCLE(), `primelxp-skill-${skill}`, skill);
@@ -508,7 +508,7 @@ const PrimeTrainingCardV2: React.FC<{
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
-              {GetTranslation("text.matchingParameters")}
+              {GetTranslation('text.matchingParameters')}
             </h4>
             <p className={styles.matchingParams}>{skillNames}</p>
           </>
@@ -528,15 +528,15 @@ const PrimeTrainingCardV2: React.FC<{
       return (
         <>
           <h4 className={styles.matchingParamsHeader}>
-            {GetTranslation("text.matchingParameters")}
+            {GetTranslation('text.matchingParameters')}
           </h4>
-          <p className={styles.matchingParams}>{formatedParameterList.join(", ")}</p>
+          <p className={styles.matchingParams}>{formatedParameterList.join(', ')}</p>
         </>
       );
     }
     return null;
   }, [recommendationList.size, account]);
-  const getLoadingIconTemplate = (className = "") => {
+  const getLoadingIconTemplate = (className = '') => {
     return (
       <span
         id="loader"
@@ -551,9 +551,9 @@ const PrimeTrainingCardV2: React.FC<{
       <span
         id="enrolled"
         data-automationid={`${name}-enrolled`}
-        className={`${styles.actionIcon} ${showEnrolledButton ? styles.enrolled : ""}`}
+        className={`${styles.actionIcon} ${showEnrolledButton ? styles.enrolled : ''}`}
       >
-        {ADDED_TICK_SVG("white")}
+        {ADDED_TICK_SVG('white')}
       </span>
     );
   };
@@ -619,10 +619,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const jobAidIconTemplate = () => {
     return isEnrolled
-      ? getJobAidDetails(unenroll, "alm.overview.job.aid.remove.from.list", JOBAID_CARD_REMOVE())
+      ? getJobAidDetails(unenroll, 'alm.overview.job.aid.remove.from.list', JOBAID_CARD_REMOVE())
       : getJobAidDetails(
           handleJobAidEnroll,
-          "alm.overview.job.aid.add.from.list",
+          'alm.overview.job.aid.add.from.list',
           ADD_BUTTON_SVG()
         );
   };
@@ -635,7 +635,7 @@ const PrimeTrainingCardV2: React.FC<{
     ) {
       return false;
     }
-    if (actionText === "" && showActionButton) {
+    if (actionText === '' && showActionButton) {
       return null;
     }
     if (showEnrolledButton) {
@@ -651,7 +651,7 @@ const PrimeTrainingCardV2: React.FC<{
       <button
         id="enroll"
         data-automationid={`${name}-enroll`}
-        title={GetTranslation("locard.enroll", true)}
+        title={GetTranslation('locard.enroll', true)}
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
         onClick={handleClickWithDisableCheck(checkConflictingSessions)}
         disabled={showExtraActions}
@@ -670,16 +670,16 @@ const PrimeTrainingCardV2: React.FC<{
     try {
       handleAddBookmark && (await handleAddBookmark(loId));
       if (isUndo) {
-        setUndoContainerType("");
+        setUndoContainerType('');
       } else {
         training.isBookmarked = true;
       }
     } catch {
-      const translationKey = isUndo ? "alm.failed.to.undo.bookmark" : "alm.failed.to.bookmark";
+      const translationKey = isUndo ? 'alm.failed.to.undo.bookmark' : 'alm.failed.to.bookmark';
       showToast(GetTranslation(translationKey, true));
     } finally {
       setUnsaveUndoTimeout(null);
-      setLoadingType("");
+      setLoadingType('');
     }
   };
   const removeBookmarkHandler = async () => {
@@ -691,16 +691,16 @@ const PrimeTrainingCardV2: React.FC<{
       let timeout = setTimeout(() => {
         if (widget?.type === WidgetTypeNew.BOOKMARKS) {
           removeItemFromList && removeItemFromList(training.id);
-          showToast(GetTranslation("savedcourse.removed", true));
+          showToast(GetTranslation('savedcourse.removed', true));
         } else {
-          setUndoContainerType("");
+          setUndoContainerType('');
         }
       }, 3000);
       setUnsaveUndoTimeout(timeout);
     } catch {
-      showToast(GetTranslation("savedcourse.remove.failed", true));
+      showToast(GetTranslation('savedcourse.remove.failed', true));
     }
-    setLoadingType("");
+    setLoadingType('');
   };
 
   const blockLORecommendationHandler = async () => {
@@ -708,15 +708,15 @@ const PrimeTrainingCardV2: React.FC<{
       handleBlockLORecommendation && (await handleBlockLORecommendation(training.id));
       setUndoContainerType(UNDO_ACTIONS.dontRecommend);
     } catch {
-      showToast(GetTranslation("alm.please.try.again"));
+      showToast(GetTranslation('alm.please.try.again'));
     }
   };
   const unblockLORecommendationHandler = async () => {
     try {
       handleUnblockLORecommendation && (await handleUnblockLORecommendation(training.id));
-      setUndoContainerType("");
+      setUndoContainerType('');
     } catch {
-      showToast(GetTranslation("alm.please.try.again"));
+      showToast(GetTranslation('alm.please.try.again'));
     }
   };
 
@@ -730,16 +730,16 @@ const PrimeTrainingCardV2: React.FC<{
       } catch (reason: any) {
         setEnrollErrorMssage(reason.message);
       }
-      setLoadingType("");
+      setLoadingType('');
     }
   };
   const handleJobAidEnroll = async () => {
     if (!isEnrolled) {
       try {
         await enroll();
-        almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);
       } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
     }
   };
@@ -747,11 +747,11 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and open JobAid
     try {
       await handleJobAidEnroll();
-      const resourceLocation = (await fetchJobAidResource(training)) || "";
+      const resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);
       return;
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
   const handleClickForJobAidDownload = async () => {
@@ -762,7 +762,7 @@ const PrimeTrainingCardV2: React.FC<{
         downloadFile(jobAidDownloadUrl);
       }
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -822,10 +822,10 @@ const PrimeTrainingCardV2: React.FC<{
       return;
     }
 
-    let resourceLocation = "";
+    let resourceLocation = '';
     if (training.loType === JOBAID) {
       !enrollment && (await handleEnroll());
-      resourceLocation = (await fetchJobAidResource(training)) || "";
+      resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);
       return;
     }
@@ -852,7 +852,7 @@ const PrimeTrainingCardV2: React.FC<{
         {training.isBookmarked ? (
           <button
             className={`${styles.buttonTransparent} ${
-              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ''
             }`}
             onClick={handleClickWithDisableCheck(removeBookmarkHandler)}
             data-automationid={`${name}-unsave`}
@@ -865,7 +865,7 @@ const PrimeTrainingCardV2: React.FC<{
         ) : (
           <button
             className={`${styles.buttonTransparent} ${
-              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ''
             }`}
             onClick={() => handleClickWithDisableCheck(addBookmarkHandler(false))}
             data-automationid={`${name}-save`}
@@ -880,24 +880,24 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
 
-  const saveLabel = useMemo(() => GetTranslation("text.save"), []);
-  const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const saveLabel = useMemo(() => GetTranslation('text.save'), []);
+  const unSaveLabel = useMemo(() => GetTranslation('text.unsave'), []);
   const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+    return type ? GetTranslation(`alm.training.${type}`, true) : '';
   }, [type]);
-  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
+  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
     <>
-      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ""}`}>
+      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`}>
         <div
-          className={`${styles.upper} ${undoContainerType ? styles.hidden : ""}`}
+          className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
             {formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
             {showPrice && (
-              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ""}`}>
+              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}
@@ -905,7 +905,7 @@ const PrimeTrainingCardV2: React.FC<{
               <div
                 className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
-                aria-label={`${GetTranslation("alm.catalog.filter.duration.label")}: ${duration}`}
+                aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
               >
                 {duration}
               </div>
@@ -917,7 +917,7 @@ const PrimeTrainingCardV2: React.FC<{
                 value={enrollment.progressPercent}
                 UNSAFE_className={styles.progressBar}
                 data-automationid={`${name}-progressBar`}
-                aria-label={`${GetTranslation("alm.catalog.card.progressBar")}`}
+                aria-label={`${GetTranslation('alm.catalog.card.progressBar')}`}
               />
             )}
           </div>
@@ -932,7 +932,7 @@ const PrimeTrainingCardV2: React.FC<{
 
             {/* Description Starts */}
             <p
-              className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ""}`}
+              className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
             >
               {/* ${styles.descriptionWithParam */}
               {description || overview}
@@ -954,7 +954,7 @@ const PrimeTrainingCardV2: React.FC<{
           </a>
         </div>
         <div
-          className={`${styles.lower} ${undoContainerType ? styles.hidden : ""}`}
+          className={`${styles.lower} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
@@ -992,7 +992,7 @@ const PrimeTrainingCardV2: React.FC<{
               >
                 {formatMessage(
                   {
-                    id: "alm.card.by.author",
+                    id: 'alm.card.by.author',
                   },
                   { 0: authorName }
                 )}
@@ -1029,7 +1029,7 @@ const PrimeTrainingCardV2: React.FC<{
                 id={actionButtonId}
                 disabled={showExtraActions}
               >
-                {GetTranslation("alm.jobAid.view.button")}
+                {GetTranslation('alm.jobAid.view.button')}
               </button>
             )}
             {(showDownloadButtonForJobAid || showDontRecommend) && (
@@ -1057,9 +1057,9 @@ const PrimeTrainingCardV2: React.FC<{
                     data-automationid={`${name}-dontRecommend`}
                     className={styles.extraActions}
                   >
-                    {JOBAID_ICON_REMOVE("--prime-color-link")}
+                    {JOBAID_ICON_REMOVE('--prime-color-link')}
                     <span className={styles.extraActionsText}>
-                      {GetTranslation("text.dontRecommendThis")}
+                      {GetTranslation('text.dontRecommendThis')}
                     </span>
                   </button>
                 )}
@@ -1071,7 +1071,7 @@ const PrimeTrainingCardV2: React.FC<{
                   >
                     {DOWNLOAD_ICON_ROUNDED()}
                     <span className={styles.extraActionsText}>
-                      {GetTranslation("alm.text.download")}
+                      {GetTranslation('alm.text.download')}
                     </span>
                   </button>
                 )}
@@ -1088,12 +1088,12 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Extra Action ends */}
         </div>
         {/* Undo section starts */}
-        <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ""}`}>
+        <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ''}`}>
           <div className={styles.upperUndoContainer}>
             <h2>"{name}"</h2>
             <span>
               {formatMessage({
-                id: undoContainerType === UNDO_ACTIONS.unSaved ? "text.unsaved" : "text.removed",
+                id: undoContainerType === UNDO_ACTIONS.unSaved ? 'text.unsaved' : 'text.removed',
               })}
             </span>
           </div>
@@ -1102,8 +1102,8 @@ const PrimeTrainingCardV2: React.FC<{
               {formatMessage({
                 id:
                   undoContainerType === UNDO_ACTIONS.unSaved
-                    ? "text.unsaveByMistake"
-                    : "text.removedByMistake",
+                    ? 'text.unsaveByMistake'
+                    : 'text.removedByMistake',
               })}
               <a
                 className={styles.undo}
@@ -1114,7 +1114,7 @@ const PrimeTrainingCardV2: React.FC<{
                     : addBookmarkHandler(true);
                 })}
               >
-                {formatMessage({ id: "action.undo" })}
+                {formatMessage({ id: 'action.undo' })}
               </a>
             </p>
           </div>

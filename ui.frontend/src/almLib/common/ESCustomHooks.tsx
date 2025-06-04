@@ -9,36 +9,36 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { CatalogFilterState } from "../store/reducers/catalog";
-import { getRequestObjectForESApi } from "../utils/catalog";
-import { JOBAID } from "../utils/constants";
-import { getDefaultFiltersState, updateFilterList } from "../utils/filters";
+import { CatalogFilterState } from '../store/reducers/catalog';
+import { getRequestObjectForESApi } from '../utils/catalog';
+import { JOBAID } from '../utils/constants';
+import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
-} from "../utils/global";
-import { parseESResponse } from "../utils/jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "../utils/restAdapter";
-import AkamaiCustomHooksInstance from "./AkamaiCustomHooks";
-import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from "./ALMCustomHooks";
-import APIServiceInstance from "./APIService";
-import ICustomHooks from "./ICustomHooks";
-import { PrimeUserBadge } from "../models";
-import { defaultCartValues } from "../utils/lo-utils";
+} from '../utils/global';
+import { parseESResponse } from '../utils/jsonAPIAdapter';
+import { QueryParams, RestAdapter } from '../utils/restAdapter';
+import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
+import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
+import APIServiceInstance from './APIService';
+import ICustomHooks from './ICustomHooks';
+import { PrimeUserBadge } from '../models';
+import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
   date: string;
-  "-date": string;
+  '-date': string;
 }
 const sortMap: any = {
-  date: "publishDate",
-  "-date": "publishDate",
+  date: 'publishDate',
+  '-date': 'publishDate',
 };
 
 const headers = {
-  "Content-Type": "application/json",
+  'Content-Type': 'application/json',
 };
 class ESCustomHooks implements ICustomHooks {
   almConfig = getALMConfig();
@@ -48,7 +48,7 @@ class ESCustomHooks implements ICustomHooks {
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
-    searchText: string = "",
+    searchText: string = '',
     autoCorrectMode: boolean
   ) {
     if (isUserLoggedIn()) {
@@ -69,7 +69,7 @@ class ESCustomHooks implements ICustomHooks {
 
     let response: any = await RestAdapter.post({
       url: `${this.esBaseUrl}/search?size=${DEFAULT_PAGE_LIMIT}`,
-      method: "POST",
+      method: 'POST',
       headers,
       body: JSON.stringify(requestObject),
     });
@@ -77,14 +77,14 @@ class ESCustomHooks implements ICustomHooks {
     const results = parseESResponse(response.results);
     return {
       trainings: results || [],
-      next: response.next || "",
+      next: response.next || '',
     };
   }
 
   async loadMoreTrainings(
     filterState: CatalogFilterState,
     sort: string,
-    searchText: string = "",
+    searchText: string = '',
     url: string,
     autoCorrectMode: boolean
   ) {
@@ -104,7 +104,7 @@ class ESCustomHooks implements ICustomHooks {
     );
     let response: any = await RestAdapter.post({
       url,
-      method: "POST",
+      method: 'POST',
       headers,
       body: JSON.stringify(requestObject),
     });
@@ -114,7 +114,7 @@ class ESCustomHooks implements ICustomHooks {
     return {
       learningObjectList: results || [],
       links: {
-        next: response.next || "",
+        next: response.next || '',
       },
     };
   }
@@ -177,7 +177,7 @@ class ESCustomHooks implements ICustomHooks {
         label: item,
         checked: false,
       }));
-      skillsList = updateFilterList(skillsList, queryParams, "skillName");
+      skillsList = updateFilterList(skillsList, queryParams, 'skillName');
 
       //generating the Taglist
       let tagsList = terms?.tags?.map((item: string) => ({
@@ -185,23 +185,23 @@ class ESCustomHooks implements ICustomHooks {
         label: item,
         checked: false,
       }));
-      tagsList = updateFilterList(tagsList, queryParams, "tagName");
+      tagsList = updateFilterList(tagsList, queryParams, 'tagName');
 
       let citiesList = terms?.cities?.map((item: string) => ({
         value: item,
         label: item,
         checked: false,
       }));
-      citiesList = updateFilterList(citiesList, queryParams, "cities");
+      citiesList = updateFilterList(citiesList, queryParams, 'cities');
 
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
         checked: false,
       }));
-      catalogList = updateFilterList(catalogList, queryParams, "catalogs");
+      catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState["loTypes"].list = defaultFiltersState["loTypes"].list?.filter(
+      defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
         (item: any) => item.value !== JOBAID
       );
 
@@ -299,5 +299,5 @@ class ESCustomHooks implements ICustomHooks {
 
 const ESCustomHooksInstance = new ESCustomHooks();
 
-APIServiceInstance.registerServiceInstance("aem-es", ESCustomHooksInstance);
+APIServiceInstance.registerServiceInstance('aem-es', ESCustomHooksInstance);
 export default ESCustomHooksInstance;

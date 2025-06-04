@@ -3,10 +3,10 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeNote,
-} from "../../../models/PrimeModels";
-import styles from "./PrimeNoteList.module.css";
-import { PrimeNoteItem } from "../PrimeNoteItem";
-import React from "react";
+} from '../../../models/PrimeModels';
+import styles from './PrimeNoteList.module.css';
+import { PrimeNoteItem } from '../PrimeNoteItem';
+import React from 'react';
 
 const PrimeNoteList: React.FC<{
   training: PrimeLearningObject;

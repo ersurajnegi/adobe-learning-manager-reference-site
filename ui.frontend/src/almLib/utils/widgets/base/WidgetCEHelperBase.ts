@@ -1,6 +1,6 @@
-import { Widget, WidgetType } from "../common";
+import { Widget, WidgetType } from '../common';
 // import {TemplateResult} from 'lit-element';
-import { GetTranslation } from "../../translationService";
+import { GetTranslation } from '../../translationService';
 
 export interface IWidgetCEDimensionRequirements {
   minWidth: number;
@@ -89,7 +89,7 @@ export abstract class WidgetCEHelperBase {
     protected _customElementName: string,
     protected _widgetType: WidgetType,
     protected _dimensions: IWidgetCEDimensionRequirements,
-    protected _skipLinkMsg: string = ""
+    protected _skipLinkMsg: string = ''
   ) {}
 
   public customElementName(): string {
@@ -107,7 +107,7 @@ export abstract class WidgetCEHelperBase {
     return true;
   }
   public getTranslatedSkipLinkMsg() {
-    return this._skipLinkMsg ? GetTranslation(this._skipLinkMsg) || this._skipLinkMsg : "";
+    return this._skipLinkMsg ? GetTranslation(this._skipLinkMsg) || this._skipLinkMsg : '';
   }
   public getDimensionDetails(_widget: Widget): IWidgetCEDimensionRequirements {
     // _widget;

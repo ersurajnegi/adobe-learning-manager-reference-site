@@ -1,8 +1,8 @@
-import { EXTERNAL_FONT_FACE, STYLE_SHEET } from "../../utils/constants";
+import { EXTERNAL_FONT_FACE, STYLE_SHEET } from '../../utils/constants';
 
-const STYLE = "style";
-const BODY = "body";
-const LINK = "link";
+const STYLE = 'style';
+const BODY = 'body';
+const LINK = 'link';
 
 export const getCssFromParentFrame = (label: string, append = false) => {
   const stylesheets = document.styleSheets;
@@ -20,14 +20,14 @@ export const getCssFromParentFrame = (label: string, append = false) => {
       }
     }
   }
-  return append ? cssText.join(" ") : "";
+  return append ? cssText.join(' ') : '';
 };
 
 export const getExternalSkillFrameCss = (element: any) => {
   return `
-    ${getCssFromParentFrame(":root {")}
-    ${getCssFromParentFrame("@font-face", true)}
-    ${(getCssFromParentFrame("@import"), true)}
+    ${getCssFromParentFrame(':root {')}
+    ${getCssFromParentFrame('@font-face', true)}
+    ${(getCssFromParentFrame('@import'), true)}
 
     canvas {
       display: block;

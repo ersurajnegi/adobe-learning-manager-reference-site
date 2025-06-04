@@ -5,8 +5,8 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
-import { useIntl } from "react-intl";
+} from 'react';
+import { useIntl } from 'react-intl';
 import {
   PrimeFeedbackInfo,
   PrimeFeedbackQuestion,
@@ -14,21 +14,21 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeUserNotification,
-} from "../../models";
-import { PrimeEvent } from "../../utils/widgets/common";
-import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import { GetTranslation, getPreferredLocalizedMetadata } from "../../utils/translationService";
-import styles from "./PrimeFeedback.module.css";
-import { L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from "../../utils/constants";
-import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from "../../utils/global";
-import PrimeFeedbackForm from "./PrimeFeedbackForm";
-import CrossIcon from "../../assets/images/close_gray_normal.png";
-import { useAccount, useNotifications } from "../../hooks";
-import { getUserId } from "../../utils/widgets/utils";
-import { Question } from "../../models/FeedbackModel";
-import { FormRenderer } from "../ALMFeedbackV2";
-import { getPrimeFeedbackAnswer, mapQuestionType } from "./FeedbackUtil";
-import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
+} from '../../models';
+import { PrimeEvent } from '../../utils/widgets/common';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
+import styles from './PrimeFeedback.module.css';
+import { L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
+import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from '../../utils/global';
+import PrimeFeedbackForm from './PrimeFeedbackForm';
+import CrossIcon from '../../assets/images/close_gray_normal.png';
+import { useAccount, useNotifications } from '../../hooks';
+import { getUserId } from '../../utils/widgets/utils';
+import { Question } from '../../models/FeedbackModel';
+import { FormRenderer } from '../ALMFeedbackV2';
+import { getPrimeFeedbackAnswer, mapQuestionType } from './FeedbackUtil';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
@@ -48,7 +48,7 @@ const PrimeFeedbackDialog: React.FC<{
   const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
   const [enrollment, setEnrollment] = useState<PrimeLearningObjectInstanceEnrollment>();
   const [state, setState] = useState({
-    loName: "",
+    loName: '',
     questions: [] as PrimeFeedbackQuestion[],
     likeabilityQuestionValues: [] as string[],
     scaleTenQuestionValues: [] as number[],
@@ -57,9 +57,9 @@ const PrimeFeedbackDialog: React.FC<{
   const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] = useState(false);
   const isLp = training.loType === LEARNING_PROGRAM;
   const feedbackSubmitTimer = 2000;
-  const isMandatoryAnswerErrorText = GetTranslation("text.mandatory.question.error");
-  const l1FeedbackSubmittedSuccessMessage = GetTranslation("succMsg.L1Feedback.submitted");
-  const feedbackNotSubmittedErrorMessage = GetTranslation("errMsg.L1feedback");
+  const isMandatoryAnswerErrorText = GetTranslation('text.mandatory.question.error');
+  const l1FeedbackSubmittedSuccessMessage = GetTranslation('succMsg.L1Feedback.submitted');
+  const feedbackNotSubmittedErrorMessage = GetTranslation('errMsg.L1feedback');
   const { account } = useAccount();
   const isMobileBreakpoint = useDeviceTypeContext().isMobile;
   const connectedCallback = () => {
@@ -89,11 +89,11 @@ const PrimeFeedbackDialog: React.FC<{
     userNotificationData.read = userNotification.read;
     userNotificationData.role = userNotification.role;
     const notificationData: any = {};
-    notificationData["id"] = userNotification.id;
-    notificationData["type"] = "userNotification";
-    notificationData["attributes"] = userNotificationData;
+    notificationData['id'] = userNotification.id;
+    notificationData['type'] = 'userNotification';
+    notificationData['attributes'] = userNotificationData;
     const requestBody: any = {};
-    requestBody["data"] = notificationData;
+    requestBody['data'] = notificationData;
     return requestBody;
   }, [userNotification]);
 
@@ -104,8 +104,8 @@ const PrimeFeedbackDialog: React.FC<{
     const name = localizedData.name;
     const questions = l1FeedbackInfo.questions;
     const likeabilityQuestionValues =
-      "text.strongly.disagree,text.disagree,text.ok,text.agree,text.strongly.agree"
-        .split(",")
+      'text.strongly.disagree,text.disagree,text.ok,text.agree,text.strongly.agree'
+        .split(',')
         .map(item => GetTranslation(item));
     for (let i = 1; i <= 10; i++) {
       scaleTenQuestions.push(i);
@@ -132,16 +132,16 @@ const PrimeFeedbackDialog: React.FC<{
       const questionId = `${question.questionType}-${question.questionId}`;
       const isMandatory = question.mandatory;
       const questionType = question.questionType;
-      let answer = "";
+      let answer = '';
       const answeredQuestion: PrimeFeedbackQuestion = {
-        id: "",
+        id: '',
         _transient: null,
-        answer: "",
+        answer: '',
         mandatory: false,
-        questionId: "",
-        questionType: "",
+        questionId: '',
+        questionType: '',
         localizedMetadata: [],
-        userResponseLocale: "",
+        userResponseLocale: '',
       };
 
       if (questionType === SCALE_TEN) {
@@ -175,7 +175,7 @@ const PrimeFeedbackDialog: React.FC<{
       answeredQuestion.questionId = question.questionId;
       answeredQuestion.mandatory = isMandatory;
       answeredQuestion.questionType = questionType;
-      answeredQuestion.userResponseLocale = locale.replace("-", "_");
+      answeredQuestion.userResponseLocale = locale.replace('-', '_');
       if (answer.length > 0) {
         answeredQuestions.push(answeredQuestion);
       }
@@ -193,11 +193,11 @@ const PrimeFeedbackDialog: React.FC<{
     score: number
   ) => {
     const feedbackInfo: PrimeFeedbackInfo = {
-      id: "",
+      id: '',
       _transient: null,
       score: 0,
       showAutomatically: false,
-      type: "",
+      type: '',
       questions: [],
     };
     feedbackInfo.showAutomatically =
@@ -205,9 +205,9 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackInfo.questions = answeredQuestions;
     feedbackInfo.score = score;
     const feedbackBody: any = {};
-    feedbackBody["id"] = enrollment?.id;
-    feedbackBody["type"] = "learningObjectInstanceEnrollment";
-    feedbackBody["attributes"] = feedbackInfo;
+    feedbackBody['id'] = enrollment?.id;
+    feedbackBody['type'] = 'learningObjectInstanceEnrollment';
+    feedbackBody['attributes'] = feedbackInfo;
     return feedbackBody;
   };
 
@@ -248,7 +248,7 @@ const PrimeFeedbackDialog: React.FC<{
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
-      if (errorInfo === "Feedback for the LO is already given.") {
+      if (errorInfo === 'Feedback for the LO is already given.') {
         updateNotificationFunction();
         setFeedbackSubmissionFailed(true);
         setTimeout(() => {
@@ -278,7 +278,7 @@ const PrimeFeedbackDialog: React.FC<{
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
-      if (errorInfo === "Feedback for the LO is already given.") {
+      if (errorInfo === 'Feedback for the LO is already given.') {
         updateNotificationFunction();
         setFeedbackSubmissionFailed(true);
         setTimeout(() => {
@@ -288,7 +288,7 @@ const PrimeFeedbackDialog: React.FC<{
     }
   };
   const closeFeedbackDialog = () => {
-    console.log("Feedback close inside dialog component");
+    console.log('Feedback close inside dialog component');
     closeFeedbackPopUp(parentLo.id, userNotification.id);
   };
   const getHeaderDetails = () => {
@@ -296,20 +296,20 @@ const PrimeFeedbackDialog: React.FC<{
       <div className={styles.feedback_header}>
         <h3 className={styles.feedback_feedbackHeader} data-automationid="modal-heading">
           <button
-            aria-label={GetTranslation("text.closeFeedbackModal")}
+            aria-label={GetTranslation('text.closeFeedbackModal')}
             className={styles.feedback_close}
             onClick={closeFeedbackDialog}
           >
-            <img src={CrossIcon} alt={GetTranslation("text.close")} />
+            <img src={CrossIcon} alt={GetTranslation('text.close')} />
           </button>
           <div>
             {isLp
-              ? GetTranslation("text.programFeedback", true)
-              : GetTranslation("heading.courseFeedback", true)}
+              ? GetTranslation('text.programFeedback', true)
+              : GetTranslation('heading.courseFeedback', true)}
           </div>
           <div className={styles.feedback_smallMarginTop}>
             <div className={styles.feedback_subtleText}>
-              {isLp ? GetTranslation("header.program", true) : GetTranslation("text.course", true)}:
+              {isLp ? GetTranslation('header.program', true) : GetTranslation('text.course', true)}:
               {state.loName}
             </div>
           </div>
@@ -322,7 +322,7 @@ const PrimeFeedbackDialog: React.FC<{
     <div tabIndex={-1} className={styles.feedback_overlay}>
       <div
         className={styles.feedback_dialog}
-        style={account.newFeedbackFormEnabled && !isMobileBreakpoint ? { width: "780px" } : {}}
+        style={account.newFeedbackFormEnabled && !isMobileBreakpoint ? { width: '780px' } : {}}
         role="dialog"
         aria-modal="true"
       >
@@ -368,7 +368,7 @@ const PrimeFeedbackDialog: React.FC<{
               </span>
             </div>
           ) : (
-            ""
+            ''
           )}
         </div>
         {feedbackSubmittedSuccessfully && (
@@ -397,8 +397,8 @@ const PrimeFeedbackDialog: React.FC<{
         )}
         {!account.newFeedbackFormEnabled && (
           <div className={styles.feedback_l1feedback_footer}>
-            {isMobile ? "" : <div className={styles.feedback_tenCols}> </div>}
-            <div className={isMobile ? "" : styles.feedback_twoCols}>
+            {isMobile ? '' : <div className={styles.feedback_tenCols}> </div>}
+            <div className={isMobile ? '' : styles.feedback_twoCols}>
               <button
                 type="button"
                 id="l1Feedback-submit"
@@ -406,7 +406,7 @@ const PrimeFeedbackDialog: React.FC<{
                 className={styles.feedback_doneButton}
                 onClick={handleSubmitButton}
               >
-                {GetTranslation("text.done")}
+                {GetTranslation('text.done')}
               </button>
             </div>
           </div>

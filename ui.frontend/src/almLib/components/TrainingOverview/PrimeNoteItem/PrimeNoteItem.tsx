@@ -1,19 +1,19 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState } from 'react';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeNote,
-} from "../../../models/PrimeModels";
-import styles from "./PrimeNoteItem.module.css";
-import { GetTranslation, GetTranslationReplaced } from "../../../utils/translationService";
-import { getEnrolledInstancesCount } from "../../../utils/hooks";
-import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from "../../../utils/constants";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { NOTE_ICON } from "../../../utils/inline_svg";
-import { extractTrainingIdNum } from "../../../utils/lo-utils";
+} from '../../../models/PrimeModels';
+import styles from './PrimeNoteItem.module.css';
+import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
+import { getEnrolledInstancesCount } from '../../../utils/hooks';
+import { AUDIO, CP, DOC, ELEARNING, PDF, PPT, PR, VIDEO, XLS } from '../../../utils/constants';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { NOTE_ICON } from '../../../utils/inline_svg';
+import { extractTrainingIdNum } from '../../../utils/lo-utils';
 
 const DEFAULT_TIME = 0;
 const MINUTES_TO_MILLISECONDS = 60 * 1000;
@@ -91,14 +91,14 @@ const PrimeNoteItem: React.FC<{
             onClick={deleteNoteHandler}
             data-automationid={`${valueOfNotes}-delete-button`}
           >
-            {GetTranslation("alm.text.delete")}
+            {GetTranslation('alm.text.delete')}
           </button>
           <button
             className={styles.actionButton}
-            onClick={valueOfNotes.trim() !== "" ? updateNoteHandler : deleteNoteHandler}
+            onClick={valueOfNotes.trim() !== '' ? updateNoteHandler : deleteNoteHandler}
             data-automationid={`${valueOfNotes}-update-button`}
           >
-            {GetTranslation("alm.text.done")}
+            {GetTranslation('alm.text.done')}
           </button>
         </div>
       </div>
@@ -137,7 +137,7 @@ const PrimeNoteItem: React.FC<{
     const isModuleCompleted = stopAttemptOnCompletion && loResourceGrade?.hasPassed;
 
     if (isModuleLocked) {
-      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
+      almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
       return;
     }
 
@@ -168,7 +168,7 @@ const PrimeNoteItem: React.FC<{
   const defaultView = () => {
     return (
       <div
-        title={GetTranslation("alm.text.clickToEdit")}
+        title={GetTranslation('alm.text.clickToEdit')}
         className={noteTextClass}
         onClick={editNotesHandler}
         data-automationid={`${valueOfNotes}-content`}
@@ -200,19 +200,19 @@ const PrimeNoteItem: React.FC<{
       const minutes = Math.floor(note_marker / 60) - Math.floor(60 * hours);
       const seconds = Math.floor((note_marker % 3600) % 60);
 
-      const str_hours = hours !== 0 ? formatTime(hours) : "";
+      const str_hours = hours !== 0 ? formatTime(hours) : '';
       const str_minutes = formatTime(minutes);
       const str_seconds = formatTime(seconds);
 
-      let noteMarker = str_hours ? `${str_hours}:` : "";
+      let noteMarker = str_hours ? `${str_hours}:` : '';
       noteMarker += `${str_minutes}:${str_seconds}`;
 
       noteMarker =
         hours !== 0
-          ? GetTranslationReplaced("alm.text.hrs", noteMarker)
-          : str_minutes === "00"
-            ? GetTranslationReplaced("alm.text.secs", noteMarker)
-            : GetTranslationReplaced("alm.text.mins", noteMarker);
+          ? GetTranslationReplaced('alm.text.hrs', noteMarker)
+          : str_minutes === '00'
+            ? GetTranslationReplaced('alm.text.secs', noteMarker)
+            : GetTranslationReplaced('alm.text.mins', noteMarker);
 
       return noteMarker;
     } else if (
@@ -221,7 +221,7 @@ const PrimeNoteItem: React.FC<{
       contentType === PPT ||
       contentType === XLS
     ) {
-      return GetTranslationReplaced("alm.text.page", `${note.marker}`);
+      return GetTranslationReplaced('alm.text.page', `${note.marker}`);
     }
     return;
   };

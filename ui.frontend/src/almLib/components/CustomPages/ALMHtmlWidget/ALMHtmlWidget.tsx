@@ -1,9 +1,9 @@
-import { useRef, useMemo } from "react";
-import { CustomWidget, HTMLWidgetAttributes } from "../../../models";
-import { useStyleInjection } from "../../../hooks/widgets/useStyleInjection";
-import { useScriptExecution } from "../../../hooks/widgets/useScriptExecution";
+import { useRef, useMemo } from 'react';
+import { CustomWidget, HTMLWidgetAttributes } from '../../../models';
+import { useStyleInjection } from '../../../hooks/widgets/useStyleInjection';
+import { useScriptExecution } from '../../../hooks/widgets/useScriptExecution';
 // @ts-ignore
-import DOMPurify from "dompurify";
+import DOMPurify from 'dompurify';
 
 type ALMHtmlWidgetProps = {
   widget: CustomWidget;
@@ -11,9 +11,9 @@ type ALMHtmlWidgetProps = {
 
 const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
   const {
-    html = "",
-    css = "",
-    javascript = "",
+    html = '',
+    css = '',
+    javascript = '',
   } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
 

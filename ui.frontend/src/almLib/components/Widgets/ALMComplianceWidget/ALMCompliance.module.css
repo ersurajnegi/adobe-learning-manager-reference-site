@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .widget * {
   box-sizing: border-box;
@@ -444,7 +444,7 @@ governing permissions and limitations under the License.
   height: fit-content;
 }
 
-.complianceDropdown button[class*="spectrum-Dropdown-trigger"] {
+.complianceDropdown button[class*='spectrum-Dropdown-trigger'] {
   width: 256px;
   height: 24px;
   background-color: var(--prime-color-neutral-3);
@@ -453,11 +453,11 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 
-.complianceDropdown button[class*="spectrum-Dropdown-trigger"]:hover {
+.complianceDropdown button[class*='spectrum-Dropdown-trigger']:hover {
   background-color: var(--prime-color-neutral-3);
 }
 
-.complianceDropdown span[class*="spectrum-Dropdown-label"] {
+.complianceDropdown span[class*='spectrum-Dropdown-label'] {
   font-size: var(--prime-font-size-12);
 }
 

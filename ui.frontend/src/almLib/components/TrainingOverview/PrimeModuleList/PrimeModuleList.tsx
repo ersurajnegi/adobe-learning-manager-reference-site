@@ -9,21 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
+import React from 'react';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
-} from "../../../models/PrimeModels";
-import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
-import { filterLoReourcesBasedOnResourceType, getEnrollment } from "../../../utils/hooks";
+} from '../../../models/PrimeModels';
+import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
+import { filterLoReourcesBasedOnResourceType, getEnrollment } from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
   isNonBlockingChecklistModule,
-} from "../../../utils/overview";
-import { PrimeModuleItem } from "../PrimeModuleItem";
-import styles from "./PrimeModuleList.module.css";
+} from '../../../utils/overview';
+import { PrimeModuleItem } from '../PrimeModuleItem';
+import styles from './PrimeModuleList.module.css';
 
 const PrimeModuleList: React.FC<{
   training: PrimeLearningObject;
@@ -179,7 +179,7 @@ const PrimeModuleList: React.FC<{
 
   return (
     <ul
-      className={`${styles.moduleListContainer} ${isPartOfParentLO ? styles.isPartOfParentLO : ""}`}
+      className={`${styles.moduleListContainer} ${isPartOfParentLO ? styles.isPartOfParentLO : ''}`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (

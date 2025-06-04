@@ -9,20 +9,20 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeUserSkillInterest } from "../../models/PrimeModels";
+import { useCallback, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeUserSkillInterest } from '../../models/PrimeModels';
 import {
   deleteUserSkillInterest,
   loadUserSkillInterest,
   paginateUserSkillInterest,
-} from "../../store/actions/user/action";
-import { State } from "../../store/state";
-import { getALMConfig, getALMUser } from "../../utils/global";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { INTERNAL } from "../../utils/constants";
+} from '../../store/actions/user/action';
+import { State } from '../../store/state';
+import { getALMConfig, getALMUser } from '../../utils/global';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { INTERNAL } from '../../utils/constants';
 
 export const useUserSkillInterest = () => {
   const { items, next } = useSelector((state: State) => state.userSkillInterest);
@@ -33,10 +33,10 @@ export const useUserSkillInterest = () => {
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
         // params["filter.skillInterestTypes"] = type;
-        params["type"] = type;
-        params["page[offset]"] = "0";
-        params["page[limit]"] = "10";
-        params["include"] = "skill,userSkills.skillLevel";
+        params['type'] = type;
+        params['page[offset]'] = '0';
+        params['page[limit]'] = '10';
+        params['include'] = 'skill,userSkills.skillLevel';
         // params["filter.skillInterestTypes"]=INDUSTRY_ALIGNED
         const userResponse = await getALMUser();
         const response = await RestAdapter.get({
@@ -47,12 +47,12 @@ export const useUserSkillInterest = () => {
         const parsedResponse = JsonApiParse(response);
         const data = {
           items: parsedResponse.userSkillInterestList || [],
-          next: parsedResponse.links?.next || "",
+          next: parsedResponse.links?.next || '',
         };
         dispatch(loadUserSkillInterest(data));
       } catch (e) {
         dispatch(loadUserSkillInterest([] as PrimeUserSkillInterest[]));
-        console.log("Error while loading user skill interests " + e);
+        console.log('Error while loading user skill interests ' + e);
       }
     },
     [dispatch]
@@ -60,11 +60,11 @@ export const useUserSkillInterest = () => {
 
   const saveUserSkillInterest = useCallback(async skills => {
     const baseApiUrl = getALMConfig().primeApiURL;
-    const headers = { "content-type": "application/json" };
+    const headers = { 'content-type': 'application/json' };
     const userResponse = await getALMUser();
     await RestAdapter.ajax({
       url: `${baseApiUrl}/users/${userResponse?.user?.id}/userSkillInterest?`,
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(skills),
       headers: headers,
     });
@@ -73,11 +73,11 @@ export const useUserSkillInterest = () => {
   const removeUserSkillInterest = useCallback(
     async skillId => {
       const baseApiUrl = getALMConfig().primeApiURL;
-      const headers = { "content-type": "application/json" };
+      const headers = { 'content-type': 'application/json' };
       const userResponse = await getALMUser();
       await RestAdapter.ajax({
         url: `${baseApiUrl}/users/${userResponse?.user?.id}/userSkillInterest/${skillId}?`,
-        method: "DELETE",
+        method: 'DELETE',
         headers: headers,
       });
       dispatch(deleteUserSkillInterest({ skillId: skillId }));
@@ -91,7 +91,7 @@ export const useUserSkillInterest = () => {
     dispatch(
       paginateUserSkillInterest({
         items: parsedResponse!.userSkillInterestList,
-        next: parsedResponse!.links?.next || "",
+        next: parsedResponse!.links?.next || '',
       })
     );
   }, [dispatch, next]);

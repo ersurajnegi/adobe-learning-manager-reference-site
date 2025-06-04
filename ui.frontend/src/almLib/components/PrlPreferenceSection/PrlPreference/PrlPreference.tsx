@@ -9,17 +9,17 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useState } from "react";
-import { useIntl } from "react-intl";
-import { PrimeUserRecommendationCriteria } from "../../../models";
-import { ADVANCED } from "../../../utils/widgets/common";
-import { PrlChips } from "../PrlChips";
-import { PrlLevelSelector } from "../PrlLevelSelector";
-import { ALMDialog, ALMDialogHeader } from "../../ALMDialog";
-import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
+import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { PrimeUserRecommendationCriteria } from '../../../models';
+import { ADVANCED } from '../../../utils/widgets/common';
+import { PrlChips } from '../PrlChips';
+import { PrlLevelSelector } from '../PrlLevelSelector';
+import { ALMDialog, ALMDialogHeader } from '../../ALMDialog';
+import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 
-import styles from "./PrlPreference.module.css";
-import { Heading } from "@adobe/react-spectrum";
+import styles from './PrlPreference.module.css';
+import { Heading } from '@adobe/react-spectrum';
 
 const PrlPreference = (props: any) => {
   const { formatMessage } = useIntl();
@@ -27,7 +27,7 @@ const PrlPreference = (props: any) => {
   const [updatedSelectedCriteria, setUpdatedSelectedCriteria] = useState([props.selectedCriteria]);
   const [isLevelsScreen, setIsLevelsScreen] = useState(false);
   const { isOpen, openDialog, closeDialog } = useDialog();
-  const DIALOG_ID = "alm-prl-dialog";
+  const DIALOG_ID = 'alm-prl-dialog';
 
   useEffect(() => {
     if (props.selectedCriteria) {
@@ -79,7 +79,7 @@ const PrlPreference = (props: any) => {
   };
 
   const handleCritiaSave = () => {
-    if (typeof props.onUpdate === "function") {
+    if (typeof props.onUpdate === 'function') {
       props.onUpdate({
         detail: {
           criteria: updatedSelectedCriteria,
@@ -92,7 +92,7 @@ const PrlPreference = (props: any) => {
   const updateLevel = (event: CustomEvent) => {
     const item = event.detail?.item;
     if (!item?.id) {
-      console.error("NO data in custom event : ", JSON.stringify(event.detail));
+      console.error('NO data in custom event : ', JSON.stringify(event.detail));
       return;
     }
     const index = updatedSelectedCriteria.findIndex((criteria: any) => criteria.id === item.id);
@@ -146,7 +146,7 @@ const PrlPreference = (props: any) => {
   const getFormattedCriterias = () => {
     return (
       <div className={styles.prlPCriteria}>
-        {props.selectedCriteria?.map((item: any) => item.name).join(", ")}
+        {props.selectedCriteria?.map((item: any) => item.name).join(', ')}
       </div>
     );
   };
@@ -170,12 +170,12 @@ const PrlPreference = (props: any) => {
   const getUpdateActionButtons = () => {
     const shouldDisableSave = updatedSelectedCriteria?.length === 0 || props.isSaving;
     return (
-      <div className={showMobileView() ? styles.updateActionsButton : ""}>
+      <div className={showMobileView() ? styles.updateActionsButton : ''}>
         {(!showMobileView() || isMobileAndLevelsDisabled() || isMobileCriteriaScreen()) && (
           <button className={styles.prlPSecondaryButton} onClick={toggleEditMode}>
             {formatMessage({
-              id: "alm.text.cancel",
-              defaultMessage: "Cancel",
+              id: 'alm.text.cancel',
+              defaultMessage: 'Cancel',
             })}
           </button>
         )}
@@ -186,16 +186,16 @@ const PrlPreference = (props: any) => {
             disabled={shouldDisableSave}
           >
             {formatMessage({
-              id: "prl.next.text",
-              defaultMessage: "Next",
+              id: 'prl.next.text',
+              defaultMessage: 'Next',
             })}
           </button>
         )}
         {isMobileLevelsScreen() && (
           <button className={styles.prlPSecondaryButton} onClick={() => setIsLevelsScreen(false)}>
             {formatMessage({
-              id: "alm.author.back.label",
-              defaultMessage: "Back",
+              id: 'alm.author.back.label',
+              defaultMessage: 'Back',
             })}
           </button>
         )}
@@ -206,8 +206,8 @@ const PrlPreference = (props: any) => {
             disabled={shouldDisableSave}
           >
             {formatMessage({
-              id: "alm.text.save",
-              defaultMessage: "Save",
+              id: 'alm.text.save',
+              defaultMessage: 'Save',
             })}
           </button>
         )}
@@ -221,15 +221,15 @@ const PrlPreference = (props: any) => {
     return (
       <button className={styles.prlPSecondaryButton} onClick={toggleEditMode}>
         {formatMessage({
-          id: "alm.text.edit",
-          defaultMessage: "Edit",
+          id: 'alm.text.edit',
+          defaultMessage: 'Edit',
         })}
       </button>
     );
   };
 
   const getHeading = () => {
-    return `${formatMessage({ id: "alm.prl.selectPrefered", defaultMessage: "Select Prefered" })} ${isLevelsScreen ? formatMessage({ id: "levels", defaultMessage: "Levels" }) : props.heading}`;
+    return `${formatMessage({ id: 'alm.prl.selectPrefered', defaultMessage: 'Select Prefered' })} ${isLevelsScreen ? formatMessage({ id: 'levels', defaultMessage: 'Levels' }) : props.heading}`;
   };
 
   const getMobileView = () => {

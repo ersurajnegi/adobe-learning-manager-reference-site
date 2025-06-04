@@ -13,8 +13,8 @@ import {
   PrimePostCreationAttributes,
   PrimePostMetaData,
   PrimeSearchResult,
-} from "../../models/PrimeModels";
-import { AnyAction, combineReducers, Reducer } from "redux";
+} from '../../models/PrimeModels';
+import { AnyAction, combineReducers, Reducer } from 'redux';
 import {
   DISMISS_PANEL,
   SELECT_BOARD,
@@ -33,8 +33,8 @@ import {
   REMOVE_CONTENT,
   SET_POST_TEXT,
   UPDATE_CREATEPOST_PREVIEW_DATA,
-} from "../actions/social/actionTypes";
-import { CreatePostDetails, SocialSearchResultList } from "./social";
+} from '../actions/social/actionTypes';
+import { CreatePostDetails, SocialSearchResultList } from './social';
 
 const boardId: Reducer<string, AnyAction> = (
   state: string | null | undefined,
@@ -49,7 +49,7 @@ const boardId: Reducer<string, AnyAction> = (
     case NAVIGATE_TO:
       return null;
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 
@@ -66,7 +66,7 @@ const boardName: Reducer<string, AnyAction> = (
     case NAVIGATE_TO:
       return null;
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 
@@ -83,7 +83,7 @@ const boardSkill: Reducer<string, AnyAction> = (
     case NAVIGATE_TO:
       return null;
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const isBoardFixed: Reducer<boolean, AnyAction> = (
@@ -146,9 +146,9 @@ const searchTerm: Reducer<string, AnyAction> = (
     case CLEAR_SOCIAL_SEARCH_RESULTS:
     case DISMISS_PANEL:
     case CLOSE_CREATE_POST:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const searchNext: Reducer<string, AnyAction> = (
@@ -162,9 +162,9 @@ const searchNext: Reducer<string, AnyAction> = (
     case CLEAR_SOCIAL_SEARCH_RESULTS:
     case DISMISS_PANEL:
     case CLOSE_CREATE_POST:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const searchPaginating: Reducer<boolean, AnyAction> = (
@@ -188,8 +188,8 @@ const socialSearchResults: Reducer<SocialSearchResultList, AnyAction> = combineR
   searchPaginating,
 });
 
-const postingType: Reducer<"DEFAULT" | "QUESTION" | "POLL", AnyAction> = (
-  state: "DEFAULT" | "QUESTION" | "POLL" | undefined,
+const postingType: Reducer<'DEFAULT' | 'QUESTION' | 'POLL', AnyAction> = (
+  state: 'DEFAULT' | 'QUESTION' | 'POLL' | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {
@@ -197,13 +197,13 @@ const postingType: Reducer<"DEFAULT" | "QUESTION" | "POLL", AnyAction> = (
       return action.value;
     case SET_CONTENT_TYPE:
     case CLOSE_CREATE_POST:
-      return "DEFAULT";
+      return 'DEFAULT';
     default:
-      return state || "DEFAULT";
+      return state || 'DEFAULT';
   }
 };
-const contentType: Reducer<"VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "OTHER", AnyAction> = (
-  state: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "OTHER" | undefined,
+const contentType: Reducer<'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'OTHER', AnyAction> = (
+  state: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'OTHER' | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {
@@ -226,36 +226,36 @@ const data: Reducer<string, AnyAction> = (state: string | null | undefined, acti
     case NAVIGATE_TO:
       return null;
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 
 const resource: Reducer<
   {
-    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "OTHER";
+    contentType: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'OTHER';
     data: string;
   },
   AnyAction
 > = combineReducers({ contentType, data });
 
-const state: Reducer<"ACTIVE", AnyAction> = (
-  state: "ACTIVE" | null | undefined,
+const state: Reducer<'ACTIVE', AnyAction> = (
+  state: 'ACTIVE' | null | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {
     default:
-      return state ? state : "ACTIVE";
+      return state ? state : 'ACTIVE';
   }
 };
 const text: Reducer<string, AnyAction> = (state: string | null | undefined, action: AnyAction) => {
   switch (action.type) {
     case SET_POST_TEXT:
-      return action.text || "";
+      return action.text || '';
     case CLOSE_CREATE_POST:
     case NAVIGATE_TO:
       return null;
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const attributes: Reducer<PrimePostCreationAttributes, AnyAction> = combineReducers({

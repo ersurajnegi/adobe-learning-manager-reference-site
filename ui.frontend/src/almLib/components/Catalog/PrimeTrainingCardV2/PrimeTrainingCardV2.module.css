@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .card {
   display: flex;
@@ -110,12 +110,12 @@ governing permissions and limitations under the License.
   transition: all 0.5s ease-in-out;
   padding: 1px 2px;
 }
-.progressBar div[class$="spectrum-BarLoader-track"] {
+.progressBar div[class$='spectrum-BarLoader-track'] {
   height: 100%;
   border-radius: 0px 0px 10px 10px;
   background: var(--prime-color-neutral-3);
 }
-.progressBar div[class$="spectrum-BarLoader-fill"] {
+.progressBar div[class$='spectrum-BarLoader-fill'] {
   background: var(--prime-color-primary);
   height: 100%;
 }
@@ -285,7 +285,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   text-decoration: none;
 }
-.title[tabindex]:not([tabindex="0"]) {
+.title[tabindex]:not([tabindex='0']) {
   cursor: default;
 }
 .saveUnsaveContainer {

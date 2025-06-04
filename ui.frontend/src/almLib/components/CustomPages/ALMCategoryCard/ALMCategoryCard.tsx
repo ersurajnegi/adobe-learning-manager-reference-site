@@ -1,6 +1,6 @@
-import { useCategoryCard } from "../../../hooks/customPages";
-import { CategorySource, PrimeCatalog } from "../../../models";
-import styles from "./ALMCategoryCard.module.css";
+import { useCategoryCard } from '../../../hooks/customPages';
+import { CategorySource, PrimeCatalog } from '../../../models';
+import styles from './ALMCategoryCard.module.css';
 
 const ALMCategoryCard = ({
   item,

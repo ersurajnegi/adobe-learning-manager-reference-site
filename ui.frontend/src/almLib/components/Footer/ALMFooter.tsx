@@ -9,30 +9,30 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import { isUrl } from "../../utils/global";
-import { getPreferredLocalizedMetadata } from "../../utils/translationService";
-import styles from "./ALMFooter.module.css";
-import { PrimeExtension } from "../../models";
+import { useIntl } from 'react-intl';
+import { isUrl } from '../../utils/global';
+import { getPreferredLocalizedMetadata } from '../../utils/translationService';
+import styles from './ALMFooter.module.css';
+import { PrimeExtension } from '../../models';
 import {
   EXTENSION_LAUNCH_TYPE,
   InvocationType,
   openExtensionInNewTab,
   openExtensionInSameTab,
   openLink,
-} from "../../utils/native-extensibility";
-import { useState } from "react";
-import { ALMExtensionIframeDialog } from "../Common/ALMExtensionIframeDialog";
+} from '../../utils/native-extensibility';
+import { useState } from 'react';
+import { ALMExtensionIframeDialog } from '../Common/ALMExtensionIframeDialog';
 
 const ALMFooter = (props: any) => {
   const { locale } = useIntl();
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
-  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState('');
 
   const linkClickHandler = (footerData: any) => {
     let link = (getPreferredLocalizedMetadata(footerData, locale) as any).link;
-    link = isUrl(link) ? link : "mailto:" + link;
-    openLink(link, "_blank");
+    link = isUrl(link) ? link : 'mailto:' + link;
+    openLink(link, '_blank');
   };
 
   const extensionClickHandler = (extension: PrimeExtension) => {
@@ -49,7 +49,7 @@ const ALMFooter = (props: any) => {
   };
 
   const iframeCloseHandler = () => {
-    setExtensionAppIframeUrl("");
+    setExtensionAppIframeUrl('');
     setActiveExtension(undefined);
   };
 
@@ -132,7 +132,7 @@ const ALMFooter = (props: any) => {
           extension={activeExtension}
         ></ALMExtensionIframeDialog>
       ) : (
-        ""
+        ''
       )}
     </div>
   );

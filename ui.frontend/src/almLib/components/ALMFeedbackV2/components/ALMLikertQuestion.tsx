@@ -1,12 +1,12 @@
-import React from "react";
-import { getErrorMessagehandler, QuestionRendererProps } from "./question-renderer-props";
-import { Flex } from "@react-spectrum/layout";
-import { Radio, RadioGroup } from "@react-spectrum/radio";
-import { LikertQuestion, QuestionType } from "../../../models/FeedbackModel";
-import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
-import styles from "./index.module.css";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
-import { Text } from "@react-spectrum/text";
+import React from 'react';
+import { getErrorMessagehandler, QuestionRendererProps } from './question-renderer-props';
+import { Flex } from '@react-spectrum/layout';
+import { Radio, RadioGroup } from '@react-spectrum/radio';
+import { LikertQuestion, QuestionType } from '../../../models/FeedbackModel';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import styles from './index.module.css';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { Text } from '@react-spectrum/text';
 interface LikertQuestionProps extends QuestionRendererProps {
   question: LikertQuestion;
   questionText: string;
@@ -28,37 +28,37 @@ export function ALMLikertQuestionComponent({
 
   const likertScale = React.useMemo(() => {
     const radioLabelProps = {
-      UNSAFE_className: isMobile ? "" : styles.radio_label,
-      marginStart: isMobile ? "" : "size-400",
+      UNSAFE_className: isMobile ? '' : styles.radio_label,
+      marginStart: isMobile ? '' : 'size-400',
     };
     return (
-      <Flex direction={{ base: "column", M: "row" }} alignItems={{ base: "start", M: "center" }}>
+      <Flex direction={{ base: 'column', M: 'row' }} alignItems={{ base: 'start', M: 'center' }}>
         <RadioGroup
           errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
-          orientation={isMobile ? "vertical" : "horizontal"}
-          labelPosition={isMobile ? "side" : "top"}
+          orientation={isMobile ? 'vertical' : 'horizontal'}
+          labelPosition={isMobile ? 'side' : 'top'}
           aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >
           <Radio
-            UNSAFE_className={isMobile ? "" : styles.radio_label}
-            value={GetTranslation("text.strongly.agree")}
+            UNSAFE_className={isMobile ? '' : styles.radio_label}
+            value={GetTranslation('text.strongly.agree')}
           >
-            {GetTranslation("alm.feedback.text.stronglyagree")}
+            {GetTranslation('alm.feedback.text.stronglyagree')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation("text.agree")}>
-            {GetTranslation("alm.feedback.text.agree")}
+          <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
+            {GetTranslation('alm.feedback.text.agree')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation("text.ok")}>
-            {GetTranslation("alm.feedback.text.neutral")}
+          <Radio {...radioLabelProps} value={GetTranslation('text.ok')}>
+            {GetTranslation('alm.feedback.text.neutral')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation("text.disagree")}>
-            {GetTranslation("alm.feedback.text.disagree")}
+          <Radio {...radioLabelProps} value={GetTranslation('text.disagree')}>
+            {GetTranslation('alm.feedback.text.disagree')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation("text.strongly.disagree")}>
-            {GetTranslation("alm.feedback.text.stronglydisagree")}
+          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.disagree')}>
+            {GetTranslation('alm.feedback.text.stronglydisagree')}
           </Radio>
         </RadioGroup>
       </Flex>
@@ -69,12 +69,12 @@ export function ALMLikertQuestionComponent({
       <label
         id={question.id}
         lang={locale}
-        className={question.required ? styles.feedback_mandatory : ""}
+        className={question.required ? styles.feedback_mandatory : ''}
       >
         {questionText}
       </label>
       <span id={`${question.id}-question-text`} className={styles.aria_hidden}>
-        {GetTranslationsReplaced("alm.feedback.text.question", { n: order })}. {questionText}
+        {GetTranslationsReplaced('alm.feedback.text.question', { n: order })}. {questionText}
       </span>
       {likertScale}
     </>

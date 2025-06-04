@@ -5,9 +5,9 @@ export interface BaseWidgetAttributes {
 }
 
 export enum CategorySource {
-  CATALOGS = "CATALOGS",
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
+  CATALOGS = 'CATALOGS',
+  PRODUCTS = 'PRODUCTS',
+  ROLES = 'ROLES',
 }
 
 export interface CategoryWidgetAttributes extends BaseWidgetAttributes {
@@ -19,14 +19,14 @@ export interface CategoryWidgetAttributes extends BaseWidgetAttributes {
 }
 
 export enum CoursesAndPathSource {
-  CATALOGS = "CATALOGS",
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
+  CATALOGS = 'CATALOGS',
+  PRODUCTS = 'PRODUCTS',
+  ROLES = 'ROLES',
 }
 
 export enum CoursesAndPathSourceType {
-  CUSTOM = "CUSTOM",
-  ALM_DEFINED = "ALM_DEFINED",
+  CUSTOM = 'CUSTOM',
+  ALM_DEFINED = 'ALM_DEFINED',
 }
 
 export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
@@ -38,9 +38,9 @@ export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
 }
 
 export enum ElementAlignmentValues {
-  LEFT = "start",
-  RIGHT = "end",
-  CENTER = "center",
+  LEFT = 'start',
+  RIGHT = 'end',
+  CENTER = 'center',
 }
 
 export interface CustomContentBoxWidgetAttributes extends BaseWidgetAttributes {

@@ -1,1 +1,1 @@
-export { default as ALMGoToTop } from "./ALMGoToTop";
+export { default as ALMGoToTop } from './ALMGoToTop';

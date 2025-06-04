@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 export const useScriptExecution = (javascript: string, elementid: string): void => {
   useEffect(() => {
@@ -8,8 +8,8 @@ export const useScriptExecution = (javascript: string, elementid: string): void 
 
     try {
       const scriptFunction = new Function(
-        "document",
-        "window",
+        'document',
+        'window',
         `
         try {
           ${javascript}

@@ -9,21 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import { modifyTime } from "../../../utils/dateTime";
-import { PrimeNotificationText } from "../PrimeNotificationText";
-import styles from "./PrimeNotificationItem.module.css";
+import { useIntl } from 'react-intl';
+import { modifyTime } from '../../../utils/dateTime';
+import { PrimeNotificationText } from '../PrimeNotificationText';
+import styles from './PrimeNotificationItem.module.css';
 
-import Alert from "@spectrum-icons/workflow/Alert";
-import AlertCircleFilled from "@spectrum-icons/workflow/AlertCircleFilled";
-import EditCircle from "@spectrum-icons/workflow/EditCircle";
-import Star from "@spectrum-icons/workflow/Star";
+import Alert from '@spectrum-icons/workflow/Alert';
+import AlertCircleFilled from '@spectrum-icons/workflow/AlertCircleFilled';
+import EditCircle from '@spectrum-icons/workflow/EditCircle';
+import Star from '@spectrum-icons/workflow/Star';
 
-import Ansvg from "../../../assets/images/announce.svg";
-import { ANNOUNCEMENT, CERTIFICATION, COURSE } from "../../../utils/constants";
+import Ansvg from '../../../assets/images/announce.svg';
+import { ANNOUNCEMENT, CERTIFICATION, COURSE } from '../../../utils/constants';
 
-import { Grid, View } from "@adobe/react-spectrum";
-import { PrimeAnnouncement, PrimeUserNotification } from "../../../models";
+import { Grid, View } from '@adobe/react-spectrum';
+import { PrimeAnnouncement, PrimeUserNotification } from '../../../models';
 
 const PrimeNotificationItem: React.FC<{
   notification: PrimeUserNotification;
@@ -33,13 +33,13 @@ const PrimeNotificationItem: React.FC<{
   setAnnouncementData: Function;
 }> = props => {
   const notification = props.notification as PrimeUserNotification;
-  const notiType = notification.channel.split("::");
+  const notiType = notification.channel.split('::');
   const redirectOverviewPage = props.redirectOverviewPage;
   const messageTime = notification.dateCreated;
   const { locale } = useIntl();
   const addPointer = notification.announcement ? styles.pointer : styles.cursorDefault;
   const ann = notification.announcement as PrimeAnnouncement;
-  const thumbnailUrl = ann ? ann.thumbnailUrl : "";
+  const thumbnailUrl = ann ? ann.thumbnailUrl : '';
   const contentType = ann ? ann.contentType : undefined;
   const handleImgClick = () => {
     props?.setAnnouncementOpen(true);
@@ -48,15 +48,15 @@ const PrimeNotificationItem: React.FC<{
   };
   let IconHtml = () => {
     switch (true) {
-      case notiType[0] === "announcement":
+      case notiType[0] === 'announcement':
         return <img src={Ansvg} alt="AnnouncementIcon" />;
-      case notiType[0] === CERTIFICATION && notiType[1] === "completionReminder":
+      case notiType[0] === CERTIFICATION && notiType[1] === 'completionReminder':
         return <Alert />;
-      case notiType[0] === COURSE && notiType[1] === "completed":
+      case notiType[0] === COURSE && notiType[1] === 'completed':
         return <Star />;
-      case notiType[0] === COURSE && notiType[1] === "sessionReminder":
+      case notiType[0] === COURSE && notiType[1] === 'sessionReminder':
         return <AlertCircleFilled />;
-      case notiType[0] === COURSE && notiType[1] === "l1FeedbackPrompt":
+      case notiType[0] === COURSE && notiType[1] === 'l1FeedbackPrompt':
         return <EditCircle />;
       default:
         return <AlertCircleFilled />;
@@ -68,7 +68,7 @@ const PrimeNotificationItem: React.FC<{
       <div>
         <div>
           <Grid
-            areas={["header  header", "sidebar content", "sidebar image", "footer  footer"]}
+            areas={['header  header', 'sidebar content', 'sidebar image', 'footer  footer']}
             justifyContent="center"
           >
             <View gridArea="sidebar">
@@ -85,7 +85,7 @@ const PrimeNotificationItem: React.FC<{
                 setAnnouncementData={props?.setAnnouncementData}
               />
               <View gridArea="image">
-                {contentType !== "TEXT" && notiType[0] === ANNOUNCEMENT && (
+                {contentType !== 'TEXT' && notiType[0] === ANNOUNCEMENT && (
                   <img
                     src={thumbnailUrl}
                     className={styles.thumbnail}

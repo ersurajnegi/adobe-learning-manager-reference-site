@@ -1,14 +1,14 @@
-import { useCallback, useEffect } from "react";
-import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
-import { CategorySource, CategoryWidgetAttributes, CustomWidget } from "../../../models";
-import styles from "./ALMCategoryWidget.module.css";
-import { GetTranslation } from "../../../utils/translationService";
-import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryWidget";
-import { ALMCategoryCard } from "../ALMCategoryCard";
-import StripHeader from "./StripHeader";
-import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
-import ALMNoAccessContainer from "../ALMNoAccessContainer/ALMNoAccessContainer";
-import { ALMLoader } from "../../Common/ALMLoader";
+import { useCallback, useEffect } from 'react';
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from '../../../utils/widgets/common';
+import { CategorySource, CategoryWidgetAttributes, CustomWidget } from '../../../models';
+import styles from './ALMCategoryWidget.module.css';
+import { GetTranslation } from '../../../utils/translationService';
+import { useALMCategoryWidget } from '../../../hooks/customPages/useALMCategoryWidget';
+import { ALMCategoryCard } from '../ALMCategoryCard';
+import StripHeader from './StripHeader';
+import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
+import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
+import { ALMLoader } from '../../Common/ALMLoader';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;

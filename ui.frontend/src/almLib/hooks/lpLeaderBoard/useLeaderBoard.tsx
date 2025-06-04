@@ -1,21 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import {
   PrimeGamificationSettings,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeUser,
-} from "../../models";
-import { getALMConfig } from "../../utils/global";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { get } from "http";
+} from '../../models';
+import { getALMConfig } from '../../utils/global';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { get } from 'http';
 
 export const useLeaderBoard = (
   training: PrimeLearningObject,
   trainingInstanceId: PrimeLearningObjectInstance
 ) => {
   const baseApiUrl = getALMConfig().primeApiURL;
-  const headers = { "content-type": "application/json" };
+  const headers = { 'content-type': 'application/json' };
   const [leaderBoardList, setLeaderBoardList] = useState([] as PrimeUser[]);
   const [currentUser, setCurrentUser] = useState({} as PrimeUser);
   const [isGamificationEnabled, setIsGamificationEnabled] = useState(false);
@@ -58,7 +58,7 @@ export const useLeaderBoard = (
 
   const fetchLeaderBoardResults = async () => {
     const params: QueryParams = {};
-    params["page[limit]"] = LEARNER_LIMIT;
+    params['page[limit]'] = LEARNER_LIMIT;
     const parsedResponse = await getResponse(leaderBoardEndPoint, params);
     setLeaderBoardList(parsedResponse.leaderBoardUserList);
   };

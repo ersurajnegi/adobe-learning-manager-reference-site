@@ -10,9 +10,9 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useEffect, useState } from "react";
-import { PrimeAccount } from "../../models";
-import { getALMAccount } from "../../utils/global";
+import { useEffect, useState } from 'react';
+import { PrimeAccount } from '../../models';
+import { getALMAccount } from '../../utils/global';
 
 export const useAccount = () => {
   const [account, setAccount] = useState({} as PrimeAccount);
@@ -25,7 +25,7 @@ export const useAccount = () => {
         const accountInfo = await getALMAccount();
         setAccount(accountInfo);
       } catch (error: any) {
-        if (error.name === "AbortError") {
+        if (error.name === 'AbortError') {
           return;
         } else {
           throw error;

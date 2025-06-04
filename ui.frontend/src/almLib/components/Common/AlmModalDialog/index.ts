@@ -1,1 +1,1 @@
-export { default as AlmModalDialog } from "./AlmModalDialog";
+export { default as AlmModalDialog } from './AlmModalDialog';

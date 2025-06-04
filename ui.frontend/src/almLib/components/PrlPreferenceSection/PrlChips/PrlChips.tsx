@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeUserRecommendationCriteria } from "../../../models";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
-import styles from "./PrlChips.module.css";
-import { isEmptyJson } from "../../../utils/global";
+import { PrimeUserRecommendationCriteria } from '../../../models';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import styles from './PrlChips.module.css';
+import { isEmptyJson } from '../../../utils/global';
 
 const PrlChips = (props: any) => {
   const toggleSelection = (item: PrimeUserRecommendationCriteria) => {
@@ -31,7 +31,7 @@ const PrlChips = (props: any) => {
   const getCriteriaButton = (item: PrimeUserRecommendationCriteria, isSelected: boolean) => {
     return (
       <button
-        className={`${styles.prlChip} ${isSelected ? styles.prlChipSelected : ""}`}
+        className={`${styles.prlChip} ${isSelected ? styles.prlChipSelected : ''}`}
         role="checkbox"
         onClick={() => toggleSelection(item)}
         aria-checked={isSelected}
@@ -48,7 +48,7 @@ const PrlChips = (props: any) => {
       <div
         className={styles.prlChipsContainer}
         role="radiogroup"
-        aria-label={props.radioGroupAriaLabel || ""}
+        aria-label={props.radioGroupAriaLabel || ''}
       >
         {!isEmptyJson(props.options) &&
           props.options?.map((item: PrimeUserRecommendationCriteria) => {

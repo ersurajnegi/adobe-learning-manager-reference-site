@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 // Define the shape of the context
 interface DialogContextType {
@@ -18,7 +18,7 @@ interface DialogProviderProps {
 // Dialog Root Component
 export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
   const [openDialogs, setOpenDialogs] = useState<{ [key: string]: boolean }>({});
-  const [currentOpenDialogId, setCurrentOpenDialogId] = useState<string>("");
+  const [currentOpenDialogId, setCurrentOpenDialogId] = useState<string>('');
 
   const isOpen = (id: string) => !!openDialogs[id];
 
@@ -30,7 +30,7 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
   const closeDialog = (id: string) => {
     setOpenDialogs(prev => ({ ...prev, [id]: false }));
     if (currentOpenDialogId === id) {
-      setCurrentOpenDialogId("");
+      setCurrentOpenDialogId('');
     }
   };
 
@@ -45,7 +45,7 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
 export const useDialog = (): DialogContextType => {
   const context = useContext(DialogContext);
   if (!context) {
-    throw new Error("useDialog must be used within a DialogProvider");
+    throw new Error('useDialog must be used within a DialogProvider');
   }
   return context;
 };

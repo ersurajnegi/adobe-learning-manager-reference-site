@@ -9,15 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeSkill } from "../../models/PrimeModels";
-import { loadSkills, paginateSkills } from "../../store/actions/user/action";
-import { State } from "../../store/state";
-import { getALMConfig } from "../../utils/global";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeSkill } from '../../models/PrimeModels';
+import { loadSkills, paginateSkills } from '../../store/actions/user/action';
+import { State } from '../../store/state';
+import { getALMConfig } from '../../utils/global';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 
 export const useSkills = () => {
   const { items, next } = useSelector((state: State) => state.skill);
@@ -27,11 +27,11 @@ export const useSkills = () => {
     try {
       const baseApiUrl = getALMConfig().primeApiURL;
       const params: QueryParams = {};
-      params["sort"] = "name";
-      params["page[offset]"] = "0";
-      params["page[limit]"] = "10";
-      params["filter.excludeSkillInterest"] = true;
-      params["filter.activeSkillsOnly"] = true;
+      params['sort'] = 'name';
+      params['page[offset]'] = '0';
+      params['page[limit]'] = '10';
+      params['filter.excludeSkillInterest'] = true;
+      params['filter.activeSkillsOnly'] = true;
 
       const response = await RestAdapter.get({
         url: `${baseApiUrl}/skills?`,
@@ -40,12 +40,12 @@ export const useSkills = () => {
       const parsedResponse = JsonApiParse(response);
       const data = {
         items: parsedResponse.skillList,
-        next: parsedResponse.links?.next || "",
+        next: parsedResponse.links?.next || '',
       };
       dispatch(loadSkills(data));
     } catch (e) {
       dispatch(loadSkills([] as PrimeSkill[]));
-      console.log("Error while loading skills " + e);
+      console.log('Error while loading skills ' + e);
     }
   }, [dispatch]);
 
@@ -54,13 +54,13 @@ export const useSkills = () => {
       try {
         const baseApiUrl = getALMConfig().primeApiURL;
         const params: QueryParams = {};
-        params["filter.loTypes"] = "skill";
-        params["sort"] = "name";
-        params["type"] = "skill";
-        params["filter.skill.type"] = "internal";
-        params["query"] = q;
-        params["page[offset]"] = "0";
-        params["page[limit]"] = "10";
+        params['filter.loTypes'] = 'skill';
+        params['sort'] = 'name';
+        params['type'] = 'skill';
+        params['filter.skill.type'] = 'internal';
+        params['query'] = q;
+        params['page[offset]'] = '0';
+        params['page[limit]'] = '10';
 
         const response = await RestAdapter.get({
           url: `${baseApiUrl}/search?`,
@@ -69,12 +69,12 @@ export const useSkills = () => {
         const parsedResponse = JsonApiParse(response);
         const data = {
           items: parsedResponse.skillList || [],
-          next: parsedResponse.links?.next || "",
+          next: parsedResponse.links?.next || '',
         };
         dispatch(loadSkills(data));
       } catch (e) {
         dispatch(loadSkills([] as PrimeSkill[]));
-        console.log("Error while loading skills " + e);
+        console.log('Error while loading skills ' + e);
       }
     },
     [dispatch]
@@ -86,7 +86,7 @@ export const useSkills = () => {
     dispatch(
       paginateSkills({
         items: parsedResponse!.skillList,
-        next: parsedResponse!.links?.next || "",
+        next: parsedResponse!.links?.next || '',
       })
     );
   }, [dispatch, next]);

@@ -1,14 +1,14 @@
-import { useState } from "react";
-import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from "../../models";
-import { Widget } from "../../utils/widgets/common";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { getALMConfig } from "../../utils/global";
-import { GET_REQUEST } from "../../utils/constants";
-import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
+import { useState } from 'react';
+import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from '../../models';
+import { Widget } from '../../utils/widgets/common';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { getALMConfig } from '../../utils/global';
+import { GET_REQUEST } from '../../utils/constants';
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
 import {
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
-} from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+} from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 
 export const useALMCategoryWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -28,7 +28,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
     callNumber: 0,
     itemsPerPage: 4,
     enableArrows: true,
-    searchString: "",
+    searchString: '',
     hideList: false,
   });
 
@@ -57,10 +57,10 @@ export const useALMCategoryWidget = (widget: Widget) => {
     let params: QueryParams = {};
     let body: QueryParams = {};
 
-    const catalogEndPoint = "/catalogs";
-    const recommendationProductsEndPoint = "recommendationProducts";
-    const recommendationRolesEndPoint = "recommendationRoles";
-    let endpoint = "/recommendations";
+    const catalogEndPoint = '/catalogs';
+    const recommendationProductsEndPoint = 'recommendationProducts';
+    const recommendationRolesEndPoint = 'recommendationRoles';
+    let endpoint = '/recommendations';
     let maxItemToFetch = undefined;
     let pageLimit = 10;
 
@@ -78,18 +78,18 @@ export const useALMCategoryWidget = (widget: Widget) => {
         pageLimit * callNumber,
         pageLimit * callNumber + pageLimit
       );
-      params["ids"] = paginatedSourceIds;
+      params['ids'] = paginatedSourceIds;
     }
 
     if (source == CategorySource.CATALOGS) {
       endpoint = catalogEndPoint;
-      params["sort"] = "-dateCreated";
+      params['sort'] = '-dateCreated';
     } else if (source == CategorySource.PRODUCTS) {
       endpoint = recommendationProductsEndPoint;
-      params["filter.showAllRecommendationCriteria"] = false;
+      params['filter.showAllRecommendationCriteria'] = false;
     } else if (source == CategorySource.ROLES) {
       endpoint = recommendationRolesEndPoint;
-      params["filter.showAllRecommendationCriteria"] = false;
+      params['filter.showAllRecommendationCriteria'] = false;
     }
 
     return {
@@ -102,7 +102,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
     };
   };
 
-  const fetchMore = async (query: string = "") => {
+  const fetchMore = async (query: string = '') => {
     if (!hasMoreResults() || fetchingData) {
       return;
     }
@@ -115,12 +115,12 @@ export const useALMCategoryWidget = (widget: Widget) => {
     let tempOptions = { ...options, ...apiOptions };
 
     if (currentCursor) {
-      tempOptions.params["page[cursor]"] = currentCursor;
+      tempOptions.params['page[cursor]'] = currentCursor;
     } else if (currentOffset) {
-      tempOptions.params["page[offset]"] = currentOffset;
+      tempOptions.params['page[offset]'] = currentOffset;
     }
 
-    tempOptions.params["page[limit]"] = tempOptions.pageLimit;
+    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
     setState(prevState => ({ ...prevState, fetchingData: true }));
 
     let runningPromise = RestAdapter.get(tempOptions);
@@ -131,7 +131,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
         parseResponse(response, tempOptions, isSelectedSourceIds);
       })
       .catch(reason => {
-        console.log("Result fetching failed", reason);
+        console.log('Result fetching failed', reason);
         setState(prevState => ({ ...prevState, callFailed: true }));
         const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions, isSelectedSourceIds);
@@ -181,13 +181,13 @@ export const useALMCategoryWidget = (widget: Widget) => {
       const url = new URL(nextLink);
 
       if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get("page[cursor]") ? true : false;
+        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
       }
 
       if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get("page[cursor]");
+        tempCurrentCursor = url.searchParams.get('page[cursor]');
       } else {
-        tempCurrentOffset = url.searchParams.get("page[offset]")!;
+        tempCurrentOffset = url.searchParams.get('page[offset]')!;
       }
     }
 

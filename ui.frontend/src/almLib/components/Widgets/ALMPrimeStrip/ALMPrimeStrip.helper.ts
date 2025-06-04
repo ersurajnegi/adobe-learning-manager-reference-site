@@ -1,19 +1,19 @@
-import { PrimeAccount, PrimeLearningObject, PrimeRecommendation } from "../../../models";
-import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from "../../../utils/constants";
-import { GetPrimeEmitEventLinks, getALMConfig } from "../../../utils/global";
-import { GetTranslation } from "../../../utils/translationService";
+import { PrimeAccount, PrimeLearningObject, PrimeRecommendation } from '../../../models';
+import { COURSE, CPE, CPENEW, LEARNING_PROGRAM, LMS } from '../../../utils/constants';
+import { GetPrimeEmitEventLinks, getALMConfig } from '../../../utils/global';
+import { GetTranslation } from '../../../utils/translationService';
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
   GetMyLearningPageLink,
   SendMessageToParent,
-} from "../../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from "../../../utils/widgets/common";
+} from '../../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
 import {
   ShuffleArray,
   SpliceArrayIntoChunks,
   getRoundedHourMillis,
-} from "../../../utils/widgets/utils";
+} from '../../../utils/widgets/utils';
 
 export function showProgressBar(lo: PrimeLearningObject): boolean {
   return !!lo.enrollment;
@@ -118,14 +118,14 @@ export function getEmptyActionCardDetails(
   }
 
   let actionLink = gotoCatalogAllUserGroups ? GetAllCatalogGroupFilterLink() : GetCatalogPageLink();
-  let actionText = GetTranslation("go.to.catalog", true);
-  let actionHelpText = GetTranslation("go.to.catalog.help.text");
-  let actionLinkHeading = GetTranslation("alm.keep.going");
+  let actionText = GetTranslation('go.to.catalog', true);
+  let actionHelpText = GetTranslation('go.to.catalog.help.text');
+  let actionLinkHeading = GetTranslation('alm.keep.going');
   if (gotoMyLearningPage) {
     actionLink = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
-    actionText = GetTranslation("go.to.myLearningList", true);
-    actionHelpText = GetTranslation("go.to.myLearningList.help.text");
-    actionLinkHeading = GetTranslation("alm.start.learning");
+    actionText = GetTranslation('go.to.myLearningList', true);
+    actionHelpText = GetTranslation('go.to.myLearningList.help.text');
+    actionLinkHeading = GetTranslation('alm.start.learning');
   }
 
   return {

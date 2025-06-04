@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction } from "redux";
-import { PrimeUserNotification } from "../../../models/PrimeModels";
-import { LOAD_NOTIFICATIONS, LOAD_ANNOUNCEMENT, PAGINATE_NOTIFICATIONS } from "./actionTypes";
+import { AnyAction } from 'redux';
+import { PrimeUserNotification } from '../../../models/PrimeModels';
+import { LOAD_NOTIFICATIONS, LOAD_ANNOUNCEMENT, PAGINATE_NOTIFICATIONS } from './actionTypes';
 
 export const loadNotifications = (payload: any): AnyAction => ({
   type: LOAD_NOTIFICATIONS,

@@ -10,10 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeUserRecommendationCriteria } from "../../../models";
-import { INTERMEDIATE, ADVANCED } from "../../../utils/constants";
-import styles from "./PrlLevelSelector.module.css";
-import { useIntl } from "react-intl";
+import { PrimeUserRecommendationCriteria } from '../../../models';
+import { INTERMEDIATE, ADVANCED } from '../../../utils/constants';
+import styles from './PrlLevelSelector.module.css';
+import { useIntl } from 'react-intl';
 
 const PrlLevelSelector = (props: any) => {
   const { formatMessage } = useIntl();
@@ -23,7 +23,7 @@ const PrlLevelSelector = (props: any) => {
       ...item,
       levels: [(event.target as HTMLInputElement)?.value],
     };
-    if (typeof props.onChangeHandler === "function") {
+    if (typeof props.onChangeHandler === 'function') {
       props.onChangeHandler({
         detail: {
           item: updatedItem,
@@ -45,16 +45,16 @@ const PrlLevelSelector = (props: any) => {
   };
 
   const getLevelString = (level: String) => {
-    let id = "alm.catalog.filter.beginner";
-    let defaultMessage = "Beginner";
+    let id = 'alm.catalog.filter.beginner';
+    let defaultMessage = 'Beginner';
     switch (level) {
       case INTERMEDIATE:
-        id = "alm.catalog.filter.intermediate";
-        defaultMessage = "Intermediate";
+        id = 'alm.catalog.filter.intermediate';
+        defaultMessage = 'Intermediate';
         break;
       case ADVANCED:
-        id = "alm.catalog.filter.advanced";
-        defaultMessage = "Advanced";
+        id = 'alm.catalog.filter.advanced';
+        defaultMessage = 'Advanced';
     }
     return formatMessage({
       id: id,

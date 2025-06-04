@@ -1,19 +1,19 @@
-import { PrimeAccount } from "../models";
-import { ADOBE_COMMERCE } from "./constants";
-import { getALMConfig } from "./global";
+import { PrimeAccount } from '../models';
+import { ADOBE_COMMERCE } from './constants';
+import { getALMConfig } from './global';
 
-const currency = "USD";
-const locale = "en-US";
+const currency = 'USD';
+const locale = 'en-US';
 
 const fraction = new Intl.NumberFormat(locale, {
-  style: "currency",
+  style: 'currency',
   currency: currency,
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
 });
 
 const formatter = new Intl.NumberFormat(locale, {
-  style: "currency",
+  style: 'currency',
   currency: currency,
   minimumFractionDigits: 2,
 });

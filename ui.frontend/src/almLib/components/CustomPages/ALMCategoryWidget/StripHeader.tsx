@@ -1,12 +1,12 @@
-import React from "react";
-import { GetTranslation } from "../../../utils/translationService";
-import { handleLinkClick } from "../../../utils/widgets/utils";
-import { LEFT_ARROW_SVG } from "../../../utils/inline_svg";
-import styles from "./StripHeader.module.css";
+import React from 'react';
+import { GetTranslation } from '../../../utils/translationService';
+import { handleLinkClick } from '../../../utils/widgets/utils';
+import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
+import styles from './StripHeader.module.css';
 
-const nameId = "cb-name";
-const leftArrowId = "cb-leftNav";
-const rightArrowId = "cb-rightNav";
+const nameId = 'cb-name';
+const leftArrowId = 'cb-leftNav';
+const rightArrowId = 'cb-rightNav';
 
 interface StripHeaderProps {
   heading: string;
@@ -35,7 +35,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={isLeftNavIconDisabled}
-          aria-label={GetTranslation("text.leftNavigation")}
+          aria-label={GetTranslation('text.leftNavigation')}
           aria-disabled={isLeftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -46,7 +46,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={isRightNavIconDisabled}
-          aria-label={GetTranslation("text.rightNavigation")}
+          aria-label={GetTranslation('text.rightNavigation')}
           aria-disabled={isRightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}

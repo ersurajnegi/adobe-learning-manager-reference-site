@@ -1,6 +1,6 @@
-import styles from "./ALMNoAccessContainer.module.css";
-import Info from "@spectrum-icons/workflow/Info";
-import { GetTranslation } from "../../../utils/translationService";
+import styles from './ALMNoAccessContainer.module.css';
+import Info from '@spectrum-icons/workflow/Info';
+import { GetTranslation } from '../../../utils/translationService';
 
 const ALMNoAccessContainer = () => {
   return (
@@ -9,7 +9,7 @@ const ALMNoAccessContainer = () => {
         <div className={styles.noAccessIcon}>
           <Info />
         </div>
-        <div className={styles.noAccessText}>{GetTranslation("alm.default.widget.noAccess")}</div>
+        <div className={styles.noAccessText}>{GetTranslation('alm.default.widget.noAccess')}</div>
       </div>
     </div>
   );

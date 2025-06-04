@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction } from "redux";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { AnyAction } from 'redux';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
 import {
   LOAD_TRAININGS,
   PAGINATE_TRAININGS,
@@ -43,7 +43,7 @@ import {
   LOAD_USER_SKILLS,
   UPDATE_SHOW_FILTER_LISTS,
   UPDATE_ALL_FILTERS,
-} from "./actionTypes";
+} from './actionTypes';
 
 export const loadTrainings = (payload: any): AnyAction => ({
   type: LOAD_TRAININGS,
@@ -133,7 +133,7 @@ export const updateSearchText = (payload: any): AnyAction => ({
 
 export const resetSearchText = (): AnyAction => ({
   type: RESET_SEARCH_TEXT,
-  payload: "",
+  payload: '',
 });
 
 export const updateFiltersOnLoad = (payload: any): AnyAction => ({

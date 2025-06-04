@@ -241,7 +241,7 @@ export interface PrimeCommentMetaData {
 
 export interface PrimeCommentCreationAttributes {
   // resource: object;
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 
@@ -734,12 +734,12 @@ export interface PrimePostMetaData {
 }
 
 export interface PrimePostCreationAttributes {
-  postingType: "DEFAULT" | "QUESTION" | "POLL";
+  postingType: 'DEFAULT' | 'QUESTION' | 'POLL';
   resource: {
-    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "OTHER";
+    contentType: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'OTHER';
     data: string;
   };
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 
@@ -803,10 +803,10 @@ export interface PrimeReplyMetaData {
 
 export interface PrimeReplyCreationAttributes {
   resource?: {
-    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "AUDIO" | "OTHER";
+    contentType: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'AUDIO' | 'OTHER';
     data: string;
   };
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 

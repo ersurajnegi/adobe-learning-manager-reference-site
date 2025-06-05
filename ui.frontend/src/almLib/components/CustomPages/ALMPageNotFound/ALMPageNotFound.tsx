@@ -10,19 +10,24 @@ import { memo } from 'react';
 
 interface ALMPageNotFoundProps {
   url?: string;
-  page: PrimePage;
+  page?: PrimePage;
   showNavigationLink?: boolean;
   handleNavigation?: (event: React.MouseEvent<HTMLAnchorElement>, page: PrimePage) => void;
 }
 
+const getPageName = (page: PrimePage): string => {
+  if (!page) {
+    return GetTranslation('alm.default.page.HOME', true);
+  }
+  if (page.isDefault) {
+    return GetTranslation(`alm.default.page.${page.pageType}`, true);
+  }
+  return getLocalizedData(page?.localizedMetadata || [], getALMConfig().locale).name;
+};
+
 const ALMPageNotFound: React.FC<ALMPageNotFoundProps> = memo(
   ({ url = '', page = {} as PrimePage, showNavigationLink = false, handleNavigation }) => {
-    let pageName = '';
-    if (page?.isDefault) {
-      pageName = GetTranslation(`alm.default.page.${page.pageType}`, true);
-    } else {
-      pageName = getLocalizedData(page?.localizedMetadata || [], getALMConfig().locale).name;
-    }
+    const pageName = getPageName(page);
 
     // Handle navigation click
     const handleNavigationClick = (event: React.MouseEvent<HTMLAnchorElement>) => {

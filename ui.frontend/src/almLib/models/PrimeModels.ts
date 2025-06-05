@@ -67,6 +67,7 @@ export interface PrimeAccount {
   viewType: string;
   newFeedbackFormEnabled: boolean;
   shouldPreReqConsiderPassStatus: boolean;
+  templatesEnabled: boolean;
 }
 
 export interface CssInjection {

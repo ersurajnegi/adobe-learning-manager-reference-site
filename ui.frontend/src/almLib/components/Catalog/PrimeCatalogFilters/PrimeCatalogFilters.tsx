@@ -32,6 +32,7 @@ import React from 'react';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 import PrimeCatalogFiltersMobile from './PrimeCatalogFiltersMobile';
+import { isAttributeEnabled } from '../../../utils/catalog';
 
 const START = 'start';
 const END = 'end';
@@ -153,7 +154,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       const filterType = filterState[qp];
       if (filterType) {
         // Check if catalog filter is disabled and query param has catalog, then skip showing button
-        if (qp === FILTER.CATALOGS && catalogAttributes[FILTER.CATALOGS] !== 'true') {
+        if (qp === FILTER.CATALOGS && !isAttributeEnabled(catalogAttributes[FILTER.CATALOGS])) {
           continue;
         }
         return (

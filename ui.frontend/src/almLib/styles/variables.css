@@ -24,6 +24,7 @@ governing permissions and limitations under the License.
   --prime-color-banner-backgroud: #ffeccf;
   --prime-color-box-shadow: #00000029;
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
+  --prime-color-darkgray: #aba7a7;
 
   --prime-font-size-8: 8px;
   --prime-font-size-10: 10px;
@@ -53,6 +54,8 @@ governing permissions and limitations under the License.
   --prime-container-max-width-above-desktop: 1084px;
   --prime-catalog-container-max-width-desktop: 1212px;
   --prime-container-width: 90%;
+
+  --prime-mobile-device-breakpoint: 768px;
 
   --prime-background: var(--prime-color-white);
   --prime-layout-gutter-space: 20px;

@@ -616,6 +616,7 @@
   "cw.weeks.saturday": "Saturday",
   "cw.session.pending": "PENDING",
   "cw.session.enrolled": "ENROLLED",
+  "cw.session.waitlisted": "WAITLISTED",
   "cw.aria.label.pre.month": "Previous Month.",
   "cw.aria.label.next.month": "Next Month.",
   "cw.aria.label.calendar.body": "Calendar",

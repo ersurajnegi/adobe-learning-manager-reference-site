@@ -83,7 +83,7 @@ export class RestAdapter {
       context.currentRequest[options.cancelToken]?.abort();
       context.currentRequest[options.cancelToken] = xhr;
     }
-    if (store.getState().appState.appMode === AppMode.INSIDEAPP) {
+    if (store && store.getState().appState.appMode === AppMode.INSIDEAPP) {
       const isOnline = store.getState().appState.isOnline;
       const { networkStatus } = getQueryParamsFromUrl();
       const isOnlineFromQueryParams = !networkStatus || networkStatus === NetworkStatus.ONLINE;

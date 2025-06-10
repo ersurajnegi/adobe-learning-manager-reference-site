@@ -202,13 +202,7 @@ const ALMCoursePathWidget: React.FC<{
           onScroll={onScroll}
         >
           {hasNoWidgetItems ? (
-            fetchingData ? (
-              <div className={styles.loadingCard}>
-                <ALMLoader />
-              </div>
-            ) : (
-              <ALMNoAccessContainer />
-            )
+            <ALMNoAccessContainer fetchingData={fetchingData} />
           ) : (
             rowTemplate(items)
           )}

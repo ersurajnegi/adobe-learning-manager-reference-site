@@ -1073,6 +1073,7 @@
   "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
   "alm.default.page.CONTENTHUB": "Content Hub",
   "alm.default.widget.noAccess": "You do not have access to this content.",
+
   "alm.header.navigation.menu.aria": "Open navigation menu",
   "alm.header.logo.text": "Adobe Inc",
   "alm.header.notifications.aria": "Notifications",
@@ -1104,5 +1105,42 @@
   "alm.search.error.search": "Search failed. Please try again.",
   "alm.search.error.validation": "Search term must be a string",
   "alm.search.error.url": "Failed to update search URL",
-  "alm.search.error.state": "Failed to handle search state change"
+  "alm.search.error.state": "Failed to handle search state change",
+
+   "alm.profile.loading": "Loading, please wait...",
+  "alm.profile.back": "Back",
+  "alm.profile.edit": "Edit",
+  "alm.profile.upload": "Upload",
+  "alm.profile.delete": "Delete",
+  "alm.profile.cancel": "Cancel",
+  "alm.profile.uploading": "Uploading...",
+  "alm.profile.avatar.updated.success": "Avatar updated successfully",
+  "alm.profile.aboutMe": "About Me",
+  "alm.profile.aboutMe.placeholder": "Write something about yourself",
+  "alm.profile.save": "Save",
+  "alm.profile.close": "Close",
+  "alm.profile.interfaceLanguage": "Interface language",
+  "alm.profile.contentLanguage": "Content language",
+  "alm.profile.contentLanguage.description": "The default language in which the content will be shown in the Player. You can view the available languages in the Player.",
+  "alm.profile.timeZone": "Time Zone",
+  "alm.profile.timeZone.description": "Timezone adjusted for daylight savings automatically",
+  "alm.profile.preferences": "Preferences",
+  "alm.profile.preferences.enrollOnClick": "Clicking on Module enrolls and launches the Course/Learning Path/Certification",
+  "alm.profile.error.userDataNotAvailable": "User data not available. Please refresh the page and try again.",
+  "alm.profile.error.accountIdNotAvailable": "Account ID not available. Please refresh the page and try again.",
+  "alm.profile.error.avatarUpdateFailed": "Failed to update avatar. Please try again.",
+  "alm.profile.error.avatarDeleteFailed": "Failed to delete avatar. Please try again.",
+  "alm.profile.error.bioUpdateFailed": "Failed to update bio. Please try again.",
+  "alm.profile.error.profileUpdateFailed": "Failed to save profile changes. Please try again.",
+  "alm.profile.save.confirmation.header": "Language Change Confirmation",
+  "alm.profile.save.confirmation.message1": "You have selected ",
+  "alm.profile.save.confirmation.message2": "as your new Language. This change will be applied ONLY TO YOU across the application",
+  "alm.profile.save.confirmation.message": "Adobe Learning Manager will now refresh to apply this change.",
+  "alm.profile.ok": "OK",
+  "alm.profile.avatar": "ProfileAvatar",
+  "alm.profile.editAvatar": "Edit avatar",
+  "alm.profile.editBio": "Edit Bio"
 }
+
+
+

@@ -1,8 +1,7 @@
 import React from 'react';
-import { GetTranslation } from '../../../utils/translationService';
-import { handleLinkClick } from '../../../utils/widgets/utils';
-import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
-import styles from './StripHeader.module.css';
+import {GetTranslation} from '../../../utils/translationService';
+import {LEFT_ARROW_SVG} from '../../../utils/inline_svg';
+import styles from './ALMStripWidgetHeader.module.css';
 
 const nameId = 'cb-name';
 const leftArrowId = 'cb-leftNav';
@@ -68,7 +67,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
             id={nameId}
             data-automationid={heading}
             title={heading}
-            dangerouslySetInnerHTML={{ __html: heading }}
+            dangerouslySetInnerHTML={{__html: heading}}
             data-skip-link-target={widgetId}
           />
         </div>

@@ -122,7 +122,6 @@ const ALMCategoryWidget: React.FC<{
         onScroll={onScroll}
       >
         {hasNoWidgetItems ? <ALMNoAccessContainer isLoading={fetchingData} /> : rowTemplate(items)}
-        {/* {fetchingData && getLoadingCards()} */}
       </div>
     </section>
   );

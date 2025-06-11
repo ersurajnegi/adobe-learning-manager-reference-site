@@ -1,19 +1,19 @@
-import {useCallback, useEffect} from 'react';
-import {CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO} from '../../../utils/widgets/common';
-import {CategorySource, CategoryWidgetAttributes, CustomWidget} from '../../../models';
+import { useCallback, useEffect } from 'react';
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from '../../../utils/widgets/common';
+import { CategorySource, CategoryWidgetAttributes, CustomWidget } from '../../../models';
 import styles from './ALMCategoryWidget.module.css';
-import {GetTranslation} from '../../../utils/translationService';
-import {useALMCategoryWidget} from '../../../hooks/customPages/useALMCategoryWidget';
-import {ALMCategoryCard} from '../ALMCategoryCard';
+import { GetTranslation } from '../../../utils/translationService';
+import { useALMCategoryWidget } from '../../../hooks/customPages/useALMCategoryWidget';
+import { ALMCategoryCard } from '../ALMCategoryCard';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
-import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
+import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
-}> = ({widget, disableLinks}) => {
-  const {fetchingData, items, fetchMore, firstFetchDone, searchString, updateState} =
+}> = ({ widget, disableLinks }) => {
+  const { fetchingData, items, fetchMore, firstFetchDone, searchString, updateState } =
     useALMCategoryWidget(widget as any);
 
   const heading = GetTranslation(`${widget.id}.title`);
@@ -46,12 +46,6 @@ const ALMCategoryWidget: React.FC<{
       fetchMore(searchString);
     }
   }, [items]);
-
-  useEffect(() => {
-    if (firstFetchDone && items.length === 0) {
-      updateState({hideList: true});
-    }
-  }, [firstFetchDone, items.length]);
 
   const rowTemplate = useCallback((items: any) => {
     return (

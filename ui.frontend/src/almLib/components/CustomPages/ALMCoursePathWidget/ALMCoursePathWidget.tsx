@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import {useCallback, useEffect} from 'react';
-import {CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING} from '../../../utils/widgets/common';
-import {PrimeAccount, PrimeLearningObject} from '../../../models';
+import { useCallback, useEffect } from 'react';
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from '../../../utils/widgets/common';
+import { PrimeAccount, PrimeLearningObject } from '../../../models';
 import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
@@ -13,28 +13,28 @@ import {
   showRating,
   showSkills,
 } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
-import {JOBAID} from '../../../utils/constants';
+import { JOBAID } from '../../../utils/constants';
 import {
   handleLinkCLick,
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
-import {PrimeFeedbackWrapper} from '../../ALMFeedback';
-import {useFeedback} from '../../../hooks/feedback';
-import {useCoursePathWidget} from '../../../hooks/customPages/useALMCoursePathWidget';
-import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
+import { PrimeFeedbackWrapper } from '../../ALMFeedback';
+import { useFeedback } from '../../../hooks/feedback';
+import { useCoursePathWidget } from '../../../hooks/customPages/useALMCoursePathWidget';
+import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
-import {GetTranslation} from '../../../utils/translationService';
-import {useUserContext} from '../../../contextProviders/userContextProvider';
+import { GetTranslation } from '../../../utils/translationService';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import {ALMLoader} from '../../Common/ALMLoader';
+import { ALMLoader } from '../../Common/ALMLoader';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({widget, disableLinks = false}) => {
-  const {user} = useUserContext() || {};
+}> = ({ widget, disableLinks = false }) => {
+  const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
 
   const {
@@ -167,7 +167,7 @@ const ALMCoursePathWidget: React.FC<{
           (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
         )
       : 0;
-    updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
+    updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
   return (

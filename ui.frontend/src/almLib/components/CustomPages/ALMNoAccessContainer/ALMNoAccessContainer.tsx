@@ -1,17 +1,13 @@
 import styles from './ALMNoAccessContainer.module.css';
 import Info from '@spectrum-icons/workflow/Info';
 import { GetTranslation } from '../../../utils/translationService';
-import { ProgressCircle, Provider, lightTheme } from '@adobe/react-spectrum';
+import { ProgressCircle } from '@adobe/react-spectrum';
 
-const ALMNoAccessContainer = ({ fetchingData }: { fetchingData: boolean }) => {
+const ALMNoAccessContainer = ({ isLoading }: { isLoading: boolean }) => {
   return (
-    <Provider
-      theme={lightTheme}
-      colorScheme={'light'}
-      UNSAFE_className={styles.noAccessSectionProvider}
-    >
+    <div className={styles.noAccessSection}>
       <div className={styles.noAccessContainer}>
-        {!fetchingData ? (
+        {!isLoading ? (
           <>
             <div className={styles.noAccessIcon}>
               <Info />
@@ -26,7 +22,7 @@ const ALMNoAccessContainer = ({ fetchingData }: { fetchingData: boolean }) => {
           </div>
         )}
       </div>
-    </Provider>
+    </div>
   );
 };
 

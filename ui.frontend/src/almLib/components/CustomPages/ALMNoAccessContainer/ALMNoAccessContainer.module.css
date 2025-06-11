@@ -1,4 +1,4 @@
-.noAccessSectionProvider {
+.noAccessSection {
   height: 220px;
   width: 100%;
   background: var(--prime-color-lightgray);
@@ -33,9 +33,12 @@
   color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  white-space: nowrap;
+  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .loadingContainer {

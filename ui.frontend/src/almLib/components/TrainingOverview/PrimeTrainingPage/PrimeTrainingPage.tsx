@@ -112,12 +112,23 @@ const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   const trainingOverviewPath = config.trainingOverviewPath;
 
-  const pathParams = getPathParams(trainingOverviewPath, [
-    TRAINING_ID_STR,
-    TRAINING_INSTANCE_ID_STR,
-  ]);
-  const trainingId = pathParams[TRAINING_ID_STR];
-  const trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
+  // Prefer props, fallback to params
+  let trainingId = props.trainingId;
+  let trainingInstanceId = props.instanceId;
+
+  if (!trainingId || !trainingInstanceId) {
+    const pathParams = getPathParams(trainingOverviewPath, [
+      TRAINING_ID_STR,
+      TRAINING_INSTANCE_ID_STR,
+    ]);
+    if (!trainingId) {
+      trainingId = pathParams[TRAINING_ID_STR];
+    }
+    if (!trainingInstanceId) {
+      trainingInstanceId = pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0];
+    }
+  }
+
   const { formatMessage, locale } = useIntl();
 
   const {
@@ -193,7 +204,7 @@ const PrimeTrainingPage = (props: any) => {
   } = useFeedback();
 
   const { user } = useUserContext() || {};
-  const { account } = user ;
+  const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [isInstancePageLoading, setIsInstancePageLoading] = useState(true);
@@ -359,7 +370,9 @@ const PrimeTrainingPage = (props: any) => {
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
       const redirectToTrainingPage =
         enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
-      const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+      const urlContainsInstanceId =
+        window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`) ||
+        (window.location.href.includes(`/instance/`) && props.instanceId);
       const loType = training.loType;
       const lpHasNoActiveInstance =
         loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);

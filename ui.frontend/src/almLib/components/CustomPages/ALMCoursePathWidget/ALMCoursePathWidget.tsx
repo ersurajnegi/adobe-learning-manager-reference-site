@@ -24,7 +24,7 @@ import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
 import { useCoursePathWidget } from '../../../hooks/customPages/useALMCoursePathWidget';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
-import StripHeader from '../ALMCategoryWidget/StripHeader';
+import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
@@ -184,7 +184,7 @@ const ALMCoursePathWidget: React.FC<{
         />
       )}
       <section role="region" id={widget.id}>
-        <StripHeader
+        <ALMStripWidgetHeader
           heading={heading}
           widgetId={widget.id}
           widgetDescription={widgetDescription}
@@ -202,13 +202,7 @@ const ALMCoursePathWidget: React.FC<{
           onScroll={onScroll}
         >
           {hasNoWidgetItems ? (
-            fetchingData ? (
-              <div className={styles.loadingCard}>
-                <ALMLoader />
-              </div>
-            ) : (
-              <ALMNoAccessContainer />
-            )
+            <ALMNoAccessContainer isLoading={fetchingData} />
           ) : (
             rowTemplate(items)
           )}

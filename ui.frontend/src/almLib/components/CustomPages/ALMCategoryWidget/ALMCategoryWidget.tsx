@@ -5,10 +5,9 @@ import styles from './ALMCategoryWidget.module.css';
 import { GetTranslation } from '../../../utils/translationService';
 import { useALMCategoryWidget } from '../../../hooks/customPages/useALMCategoryWidget';
 import { ALMCategoryCard } from '../ALMCategoryCard';
-import StripHeader from './StripHeader';
+import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { ALMLoader } from '../../Common/ALMLoader';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -47,42 +46,6 @@ const ALMCategoryWidget: React.FC<{
       fetchMore(searchString);
     }
   }, [items]);
-
-  useEffect(() => {
-    if (firstFetchDone && items.length === 0) {
-      updateState({ hideList: true });
-    }
-  }, [firstFetchDone, items.length]);
-
-  // const getLoadingCards = useCallback(() => {
-  //   const arr = [0,0,0,0];
-  //   return <div
-  //         className={styles.stripCardContainerPage}
-  //         style={{
-  //           height: containerHeight,
-  //         }}
-  //       >
-  //           <div
-  //               className={styles.stripCardContainerPageRow}
-  //               style={{ paddingTop: `${0}px` }}
-  //             >
-  //               <ul className={styles.cardRow}>
-  //                 {arr.map((element, idx) => {
-  //                   return (
-  //                     <li
-  //                       key={idx}
-  //                       data-index={idx}
-  //                     >
-  //                       <div className={styles.loadingCard}>
-  //                         {getALMConfig()._cardProperties.cardLoadingImage}
-  //                       </div>
-  //                     </li>
-  //                   );
-  //                 })}
-  //               </ul>
-  //             </div>
-  //       </div>
-  // }, [itemsPerPage]);
 
   const rowTemplate = useCallback((items: any) => {
     return (
@@ -135,7 +98,7 @@ const ALMCategoryWidget: React.FC<{
 
   return (
     <section aria-labelledby={nameId} id={widget.id}>
-      <StripHeader
+      <ALMStripWidgetHeader
         heading={heading}
         widgetId={widget.id}
         widgetDescription={widgetDescription}
@@ -152,18 +115,7 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems ? (
-          fetchingData ? (
-            <div className={styles.loadingCard}>
-              <ALMLoader />
-            </div>
-          ) : (
-            <ALMNoAccessContainer />
-          )
-        ) : (
-          rowTemplate(items)
-        )}
-        {/* {fetchingData && getLoadingCards()} */}
+        {hasNoWidgetItems ? <ALMNoAccessContainer isLoading={fetchingData} /> : rowTemplate(items)}
       </div>
     </section>
   );

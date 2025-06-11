@@ -4,6 +4,7 @@ import ALMLayout from '../ALMLayout/ALMLayout';
 import { CustomPageProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { lightTheme, Provider } from '@adobe/react-spectrum';
 
 interface ALMCustomPageProps {
   pageConfig: CustomPageConfig;
@@ -32,11 +33,13 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
 
   const pageId = `page-${pageConfig.pageId}`;
   return (
-    <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
-      <div id={pageId}>
-        <ALMLayout layout={layout} />
-      </div>
-    </CustomPageProvider>
+    <Provider theme={lightTheme} colorScheme={'light'}>
+      <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
+        <div id={pageId}>
+          <ALMLayout layout={layout} />
+        </div>
+      </CustomPageProvider>
+    </Provider>
   );
 };
 

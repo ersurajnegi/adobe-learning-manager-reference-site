@@ -94,6 +94,7 @@ governing permissions and limitations under the License.
   background: none;
   border: none;
   padding: 0;
+  text-align: left;
 }
 
 .completePrerequisite {

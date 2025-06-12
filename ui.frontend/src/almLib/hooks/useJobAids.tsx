@@ -60,11 +60,11 @@ export const useJobAids = (
       setIsEnrolled(true);
     }
   };
-  const handleJobAidClick = useCallback((training: PrimeLearningObject) => {
+  const handleJobAidClick = useCallback((training: PrimeLearningObject, options?:{ playerDimension?: string}) => {
     if (isJobaidContentTypeUrl(training)) {
       window.open(getJobaidUrl(training), '_blank');
     } else {
-      const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
+      const playerDimension = options?.playerDimension ?? (getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%');
       LaunchPlayer({ trainingId: training.id, playerDimension });
     }
   }, []);
@@ -118,12 +118,12 @@ export const useJobAids = (
 
   const nameClickHandler = () => {
     if (isJobaidContentTypeUrl(training)) {
-      handleJobAidClick(training);
+      handleJobAidClick(training, { playerDimension: '100%' });
       return;
     }
 
     if (isEnrolled) {
-      handleJobAidClick(training);
+      handleJobAidClick(training, { playerDimension: '100%' });
       return;
     } else {
       // alert("not in your list"); - only for overview page

@@ -1,13 +1,19 @@
 .noAccessSection {
-  height: 220px;
+  height: 288px;
   width: 100%;
-  background: var(--prime-color-lightgray);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
 }
-
+.widgetBackground {
+  background: var(--prime-color-lightgray);
+}
+.whiteBackground {
+  background: var(--prime-color-white);
+  border: 1px solid var(--prime-color-lightgray);
+}
 .noAccessContainer {
   display: flex;
   align-items: center;
@@ -39,11 +45,4 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: normal;
-}
-
-.loadingContainer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100px;
 }

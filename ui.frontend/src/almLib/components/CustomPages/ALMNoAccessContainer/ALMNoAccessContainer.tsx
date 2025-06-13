@@ -1,11 +1,11 @@
 import styles from './ALMNoAccessContainer.module.css';
 import Info from '@spectrum-icons/workflow/Info';
 import { GetTranslation } from '../../../utils/translationService';
-import { ProgressCircle } from '@adobe/react-spectrum';
+import { ALMWidgetLoader } from '../ALMWidgetLoader';
 
 const ALMNoAccessContainer = ({ isLoading }: { isLoading: boolean }) => {
   return (
-    <div className={styles.noAccessSection}>
+    <div className={`${styles.noAccessSection} ${isLoading ? styles.whiteBackground : styles.widgetBackground}`}>
       <div className={styles.noAccessContainer}>
         {!isLoading ? (
           <>
@@ -17,9 +17,7 @@ const ALMNoAccessContainer = ({ isLoading }: { isLoading: boolean }) => {
             </div>
           </>
         ) : (
-          <div className={styles.loadingContainer}>
-            <ProgressCircle aria-label="Loading…" size="L" isIndeterminate />
-          </div>
+          <ALMWidgetLoader />
         )}
       </div>
     </div>

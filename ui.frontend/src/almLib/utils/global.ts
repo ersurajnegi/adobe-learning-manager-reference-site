@@ -273,13 +273,18 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   const currentUrl = getWindowObject().location;
   const pathname =
     currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
-  let params: string[] = pathname.split(pagePath)[1].split("/");
+  
+  if (!pathname.includes(pagePath)) {
+    return paramsMap;
+  }
+
+  const pathParts = pathname.split(pagePath)[1].split("/").filter(Boolean);
+  
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
-    const paramIdx = params.findIndex(element => element === pathParam);
-    if (paramIdx !== -1) {
-      const paramValueIdx = paramIdx + 1;
-      paramsMap[pathParam] = params[paramValueIdx];
+    const paramIdx = pathParts.findIndex((element: string) => element === pathParam);
+    if (paramIdx !== -1 && paramIdx + 1 < pathParts.length) {
+      paramsMap[pathParam] = pathParts[paramIdx + 1];
     }
   }
   return paramsMap;
@@ -336,32 +341,62 @@ export const redirectToLoginAndAbort = (forceRedirect = false) => {
 
 export function updateURLParams(params: any) {
   const location = getWindowObject().location;
-  const existingQueryParams = new URLSearchParams(decodeURI(location.search));
-  for (let key in params) {
-    if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
-      existingQueryParams.set(key, params[key]);
-    } else {
-      existingQueryParams.delete(key);
+  
+  // Check if this is a search scenario (has searchString or searchText)
+  const hasValidSearch = params.searchString || params.searchText;
+  
+  if (hasValidSearch) {
+    // For search scenarios, update the entire URL (original behavior)
+    const existingQueryParams = new URLSearchParams(decodeURI(location.search));
+    for (let key in params) {
+      if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
+        existingQueryParams.set(key, params[key]);
+      } else {
+        existingQueryParams.delete(key);
+      }
     }
+    const newurl =
+      window.location.protocol +
+      "//" +
+      window.location.host +
+      (containsSubstr(window.location.pathname, ".html") ? window.location.pathname : "") +
+      (existingQueryParams.toString().length !== 0
+        ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
+        : "");
+    window.history.replaceState({ path: newurl }, "", newurl);
+    window.parent.postMessage(
+      {
+        data: convertToLearnerDesktopParams(),
+        origin: window.origin,
+        href: newurl,
+        type: ALM_LEARNER_UPDATE_URL,
+      },
+      "*"
+    );
+  } else {
+    // For non-search scenarios (filters), only update query parameters
+    const currentUrl = new URL(location.href);
+    
+    for (let key in params) {
+      if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
+        currentUrl.searchParams.set(key, params[key]);
+      } else {
+        currentUrl.searchParams.delete(key);
+      }
+    }
+    
+    const newurl = currentUrl.toString();
+    window.history.replaceState({ path: newurl }, "", newurl);
+    window.parent.postMessage(
+      {
+        data: convertToLearnerDesktopParams(),
+        origin: window.origin,
+        href: newurl,
+        type: ALM_LEARNER_UPDATE_URL,
+      },
+      "*"
+    );
   }
-  const newurl =
-    window.location.protocol +
-    "//" +
-    window.location.host +
-    (containsSubstr(window.location.pathname, ".html") ? window.location.pathname : "") +
-    (existingQueryParams.toString().length !== 0
-      ? "?" + encodeURI(existingQueryParams.toString()) + window.location.hash
-      : "");
-  window.history.replaceState({ path: newurl }, "", newurl);
-  window.parent.postMessage(
-    {
-      data: convertToLearnerDesktopParams(),
-      origin: window.origin,
-      href: newurl,
-      type: ALM_LEARNER_UPDATE_URL,
-    },
-    "*"
-  );
 }
 
 export const getALMAccount = async (displayType?: string) => {

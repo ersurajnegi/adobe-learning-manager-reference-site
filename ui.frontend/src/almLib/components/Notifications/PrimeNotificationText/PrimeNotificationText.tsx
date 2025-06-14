@@ -36,9 +36,9 @@ const learningObjType: any = "learningObject";
 const PrimeNotificationText: React.FC<{
   notification: PrimeUserNotification;
   redirectOverviewPage: Function;
-  setAnnouncementOpen: Function;
-  setShowNotifications: Function;
-  setAnnouncementData: Function;
+  setAnnouncementOpen?: Function;
+  setShowNotifications?: Function;
+  setAnnouncementData?: Function;
 }> = (props: any) => {
   const { locale } = useIntl();
   const notif = props.notification;

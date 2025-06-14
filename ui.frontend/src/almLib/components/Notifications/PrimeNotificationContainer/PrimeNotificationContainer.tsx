@@ -37,6 +37,8 @@ const PrimeNotificationContainer = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [openAnnouncement, setAnnouncementOpen] = useState(false);
   const [announcementData, setAnnouncementData] = useState({} as PrimeUserNotification);
+  const [isMarkingRead, setIsMarkingRead] = useState(false);
+
   const toggleShowNotifications = () => {
     setShowNotifications(prevState => !prevState);
   };
@@ -49,7 +51,8 @@ const PrimeNotificationContainer = () => {
   };
 
   const redirectToLoPage = async (notif: any) => {
-    await markReadNotification();
+    setIsMarkingRead(true);
+    await markReadNotification(notif.id);
     redirectOverviewPage(notif);
   };
 
@@ -60,7 +63,6 @@ const PrimeNotificationContainer = () => {
     if (showNotifications) {
       fetchNotifications();
     } else {
-      markReadNotification();
       timer = setInterval(pollUnreadNotificationCount, POLLING_INTERVAL);
     }
     return () => {

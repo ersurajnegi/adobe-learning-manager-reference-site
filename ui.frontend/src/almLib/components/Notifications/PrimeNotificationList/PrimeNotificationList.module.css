@@ -10,82 +10,195 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
+
 .notificationListBox {
-  width: 450px;
-  font-size: var(--prime-font-size-16);
-  list-style: none;
-  background-color: var(--prime-color-white);
-  background-clip: padding-box;
-  opacity: 1;
-  max-height: 500px;
-  overflow-y: auto;
-  border: 1px solid var(-prime-color-nc5);
-  position: absolute;
-  right: 0px;
-  z-index: 11;
-  box-shadow: 0 0 5px rgb(0 0 0 / 20%);
-  scrollbar-color: var(--prime-color-nc5) var(--prime-color-nc4);
-  scrollbar-width: thin;
-}
-.icon {
-  width: 13px;
-  height: 13px;
-  margin: 2px;
-}
-.notificationList {
-  margin: 0px;
-  padding: 0px;
   width: 100%;
-}
-
-.unreadCountItem {
-  padding: 20px;
+  flex: 1 1 auto;
   display: flex;
-  border: 1px solid var(-prime-color-nc5);
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0;
 }
 
-.unreadCountText {
-  height: 30px;
-  background: var(--prime-icon-color) 0% 0% no-repeat padding-box;
-  border-radius: 166px;
-  opacity: 1;
-  font-size: var(--prime-font-size-14);
-  font-weight: var(--prime-font-weight-600);
-  letter-spacing: 0px;
-  color: var(--prime-color-white);
-  padding: 6px 10px 5px 10px;
+.notificationList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
 }
 
-.unreadCountNotificationText {
-  height: 20px;
-  font-size: var(--prime-font-size-14);
+.notificationItem {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding: 14px;
   font-weight: var(--prime-font-weight-600);
-  color: var(--prime-color-nc1);
+  background-color: var(--prime-color-white);
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.6;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid var(--prime-color-lightgray);
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-x;
+  margin: 0;
+  outline: none;
+}
+
+.notificationItem:hover {
+  background-color: var(--prime-color-lightgray);
+}
+
+.notificationItem.unread {
+  background-color: var(--prime-color-lightgray);
+}
+
+.notificationItem.unread::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--prime-error-color);
+  border-radius: 50%;
+  transition: all 0.2s ease;
   opacity: 1;
-  margin-left: 8px;
-  margin-top: 8px;
+  z-index: 1;
+}
+
+.notificationItem.swiped .notificationContent {
+  transform: translateX(-80px);
+}
+
+.notificationItem.swiped .markAsReadButton {
+  transform: translateX(0);
+}
+
+.notificationItem.swiped.unread::before {
+  transform: translateX(-80px);
+}
+
+.notificationItem.marking {
+  background-color: var(--prime-color-white);
+}
+
+.notificationItem.marking .notificationContent {
+  transform: translateX(0);
+}
+
+.notificationItem.marking.unread::before,
+.notificationItem:not(.unread)::before {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.notificationContent {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+  padding-right: 24px;
+}
+
+.notificationTime {
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-black);
+  text-transform: uppercase;
+  line-height: 1.4;
+  margin-top: 4px;
 }
 
 .notificationEmpty {
-  padding: 10px;
-  font-size: var(--prime-font-size-16);
-  font-weight: var(--prime-font-weight-600);
   display: flex;
   justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-darkgray);
+  background-color: var(--prime-color-white);
+  margin: 0;
+  padding: 16px;
+  min-height: 100%;
 }
 
 .notificationLoaderWrapper {
-  margin-top: 20px;
-  margin-bottom: 20px;
-  height: 200px;
   display: flex;
   justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  background-color: var(--prime-color-white);
+  margin: 0;
+  padding: 0;
 }
 
-@media screen and (max-width: 450px) {
-  .notificationListBox {
-    position: absolute;
-    width: 100vw;
-    right: -93px;
+.markAsReadButton {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  background-color: var(--primary-action);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--prime-color-white);
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-500);
+  border: none;
+  cursor: pointer;
+  transform: translateX(80px);
+  transition: transform 0.2s ease;
+}
+
+.markAsReadButton:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.markAsReadButton svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  color: var(--prime-color-white);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .notificationItem {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .notificationItem:not(.unread) {
+    touch-action: none;
   }
 }
+
+@media (max-width: var(--prime-mobile-device-breakpoint)) {
+  .notificationItem {
+    padding: 12px 16px;
+  }
+  
+  .notificationTime {
+    font-size: var(--prime-font-size-11);
+  }
+
+  .markAsReadButton {
+    font-size: var(--prime-font-size-11);
+  }
+
+  .markAsReadButton svg {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 8px;
+  }
+}
+

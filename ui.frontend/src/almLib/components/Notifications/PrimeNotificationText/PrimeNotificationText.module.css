@@ -10,7 +10,25 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import "../../../styles/variables.css";
+
 .loLink {
-  color: var(--prime-color-primary);
+  color: var(--primary-action);
   cursor: pointer;
+  font-weight: var(--prime-font-weight-700);
+  text-decoration: none;
+  display: inline;
+}
+
+.notificationText {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-body);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+@media (max-width: var(--prime-mobile-device-breakpoint)) {
+  .notificationText {
+    font-size: var(--prime-font-size-13);
+  }
 }

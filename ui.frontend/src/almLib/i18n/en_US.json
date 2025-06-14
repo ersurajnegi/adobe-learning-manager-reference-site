@@ -1104,5 +1104,7 @@
   "alm.search.error.search": "Search failed. Please try again.",
   "alm.search.error.validation": "Search term must be a string",
   "alm.search.error.url": "Failed to update search URL",
-  "alm.search.error.state": "Failed to handle search state change"
+  "alm.search.error.state": "Failed to handle search state change",
+  "alm.notifications.new": "New",
+  "alm.notifications.back":"Go back"
 }

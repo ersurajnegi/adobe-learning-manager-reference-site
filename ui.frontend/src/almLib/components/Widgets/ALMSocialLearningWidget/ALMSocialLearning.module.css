@@ -178,7 +178,6 @@ governing permissions and limitations under the License.
   margin: 0;
   border: 1px solid var(--prime-color-neutral-3);
   border-radius: 8px;
-  border-style: dashed;
   height: inherit;
   padding-top: 26px;
   background-color: var(--prime-color-white);

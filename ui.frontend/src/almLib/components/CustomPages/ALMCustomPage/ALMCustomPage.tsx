@@ -8,6 +8,10 @@ import { lightTheme, Provider } from '@adobe/react-spectrum';
 import { useLoadMore } from '../../../hooks';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { Options } from '../../../hooks/loadMore/useLoadMore';
+import { setIsCustomPage } from '../../../utils/widgets/utils';
+
+const BATCH_SIZE = 4;
+const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };
 
 interface ALMCustomPageProps {
   pageConfig: CustomPageConfig;
@@ -15,11 +19,6 @@ interface ALMCustomPageProps {
   pageData: PrimePage;
 }
 
-const options: Options = {
-  threshold: 0.1,
-};
-
-const BATCH_SIZE = 4;
 const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   pageConfig,
   disableLinks = false,
@@ -30,38 +29,37 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   const loaderContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    //Negi TODO: need to switch between layouts based on screen size
-    const initialRows = (pageConfig.desktop || []).slice(0, BATCH_SIZE);
-    setLayout(pageConfig.desktop || []);
-    setVisibleRows(initialRows);
+    const desktopLayout = pageConfig.desktop || [];
+    setLayout(desktopLayout);
+    setVisibleRows(desktopLayout.slice(0, BATCH_SIZE));
+    setIsCustomPage(true);
+    return () => setIsCustomPage(false);
   }, [isDesktop, pageConfig]);
 
-  const loadMore = () => {
+  const loadMore = useCallback(() => {
     setVisibleRows(prev => {
       const nextRows = layout.slice(prev.length, prev.length + BATCH_SIZE);
       return [...prev, ...nextRows];
     });
-  };
+  }, [layout]);
 
   useLoadMore({
     items: layout,
     callback: loadMore,
     elementRef: loaderContainerRef,
-    options
+    options: LOAD_MORE_OPTIONS,
   });
 
-  // Memoize renderWidget to avoid unnecessary re-renders
-  const renderWidget = useCallback((column: Column, widgets: WidgetMap) => {
-    return <ALMCustomWidgetRenderer column={column} widgets={widgets} />;
-  }, []);
+  const renderWidget = useCallback((column: Column, widgets: WidgetMap) => (
+    <ALMCustomWidgetRenderer column={column} widgets={widgets} />
+  ), []);
 
-  if (layout.length === 0) {
-    return null;
-  }
+  if (layout.length === 0) return null;
 
   const pageId = `page-${pageConfig.pageId}`;
+
   return (
-    <Provider theme={lightTheme} colorScheme={'light'}>
+    <Provider theme={lightTheme} colorScheme="light">
       <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
         <div id={pageId}>
           <ALMLayout layout={visibleRows} />

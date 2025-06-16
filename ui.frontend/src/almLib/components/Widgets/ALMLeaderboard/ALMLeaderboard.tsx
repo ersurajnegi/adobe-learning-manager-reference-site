@@ -15,19 +15,19 @@ import {
   PLATINUM_LEVEL_SVG,
   SILVER_LEVEL_SVG,
 } from '../../../utils/inline_svg';
-import {
-  CARD_HEIGHT,
-  CARD_WIDTH_EXCLUDING_PADDING,
-  WIDGET_HEIGHT,
-} from '../../../utils/widgets/common';
-import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+import { CARD_HEIGHT } from '../../../utils/widgets/common';
+import { getIsCustomPage } from '../../../utils/widgets/utils';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
+import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 
 const MAX_NUM_COMPETITORS = 5;
 const ALMLeaderboard = (props: any) => {
-  const { widget, doRefresh, user } = props;
+  const { widget, doRefresh } = props;
+  const { user } = useUserContext() || {};
   const { getCompetitors } = useLeaderboard();
-
-  const cardWidth = `${CARD_WIDTH_EXCLUDING_PADDING}px`;
+  const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
+  const isCustomPage = getIsCustomPage();
   const leaderboardStr = GetTranslation('leaderboard', true);
   const currUser = user;
 
@@ -193,9 +193,7 @@ const ALMLeaderboard = (props: any) => {
             <span className={styles.boldText}>{pointsEarned}</span>
           </div>
           {renderProgressBar()}
-          <div className={styles.beginnerStateTextContainer}>
-            {level.pointsAwayFromNextLevelText}
-          </div>
+          <div>{level.pointsAwayFromNextLevelText}</div>
         </div>
       </>
     );
@@ -369,7 +367,7 @@ const ALMLeaderboard = (props: any) => {
   const renderLeaderboard = () => {
     return (
       <section
-        style={{ width: cardWidth, height: `${CARD_HEIGHT}px` }}
+        style={{ width: `${containerWidth}px`, height: `${CARD_HEIGHT}px` }}
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
       >
@@ -381,34 +379,51 @@ const ALMLeaderboard = (props: any) => {
     );
   };
 
+  const heading = GetTranslation(`${widgetId}.title`);
+  const widgetDescription = GetTranslation(`${widgetId}.description`);
+
   return (
-    <div style={{ width: cardWidth, height: `${WIDGET_HEIGHT}px` }}>
-      <div className={styles.headerContainer}>
-        <h2
-          id="header"
-          data-automationid="leaderboardHeader"
-          title={leaderboardStr}
-          className={`${styles.header} `}
-          data-skip-link-target={widget.layoutAttributes?.id}
-          tabIndex={0}
-        >
-          {leaderboardStr}
-        </h2>
-        {showExploreButton && (
-          <button
-            className={styles.exploreButton}
-            onClick={handleExploreClick}
-            data-automationid={`social-explore-button`}
-            style={{
-              pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
-            }}
-          >
-            {GetTranslation('alm.text.explore')}
-          </button>
-        )}
+    <section id={widgetId} ref={isCustomPage ? sectionRef : undefined}>
+      <div style={{ width: `${containerWidth}px` }}>
+        <div className={styles.headerContainer}>
+          {isCustomPage ? (
+            <ALMStripWidgetHeader
+              heading={heading}
+              widgetId={widgetId}
+              widgetDescription={widgetDescription}
+              isLeftNavIconDisabled={true}
+              isRightNavIconDisabled={true}
+              rollAPage={() => {}}
+              showNavIcons={false}
+            />
+          ) : (
+            <h2
+              id="header"
+              data-automationid="leaderboardHeader"
+              title={leaderboardStr}
+              className={`${styles.header} `}
+              data-skip-link-target={widgetId}
+              tabIndex={0}
+            >
+              {leaderboardStr}
+            </h2>
+          )}
+          {showExploreButton && (
+            <button
+              className={styles.exploreButton}
+              onClick={handleExploreClick}
+              data-automationid={`social-explore-button`}
+              style={{
+                pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
+              }}
+            >
+              {GetTranslation('alm.text.explore')}
+            </button>
+          )}
+        </div>
+        {renderLeaderboard()}
       </div>
-      {renderLeaderboard()}
-    </div>
+    </section>
   );
 };
 

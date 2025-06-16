@@ -15,6 +15,7 @@ export const DEFAULT_MAX_CARDS = 5;
 export const INSTANCE_CARD_WIDTH = 328;
 export const ZERO = 0;
 export const ONE = 1;
+export const MIN_COLUMN_WIDTH_FOR_2_CARDS = 556;
 
 export function APIStoreInit(): void {
   GetPrimeObj()._dummystore = storeCache; //This is just for debugging purposes

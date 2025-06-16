@@ -5,6 +5,7 @@ import { CustomPageProvider } from '../../../contextProviders/ALMCustomPageProvi
 import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 import { lightTheme, Provider } from '@adobe/react-spectrum';
+import { setIsCustomPage } from '../../../utils/widgets/utils';
 
 interface ALMCustomPageProps {
   pageConfig: CustomPageConfig;
@@ -21,10 +22,14 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   const [layout, setLayout] = useState<Row[]>([]);
   useEffect(() => {
     setLayout(pageConfig.desktop || []);
+    setIsCustomPage(true);
+    return () => {
+      setIsCustomPage(false);
+    };
   }, [isDesktop, pageConfig]);
   //Negi TODO: need to switch between layouts based on screen size
   const renderWidget = (column: Column, widgets: WidgetMap) => {
-    return <ALMCustomWidgetRenderer column={column} widgets={widgets} />;
+    return <ALMCustomWidgetRenderer key={`${column.id}`} column={column} widgets={widgets} />;
   };
 
   if (layout.length === 0) {

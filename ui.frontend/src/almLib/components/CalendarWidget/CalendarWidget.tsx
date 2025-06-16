@@ -11,9 +11,11 @@ import { getALMUser, getWidgetConfig } from '../../utils/global';
 import { ONE_DAY, add, diffBetweenDates, isAfter } from '../../utils/widgets/dates';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { PrimeUserCalendar } from '../../models';
+import { useWidgetLayout, UseWidgetLayoutReturn } from '../../hooks/widgets/useWidgetLayout';
 
 import {
   GetFormattedSessionTimeForCalendar,
+  getIsCustomPage,
   TransformToUpperCase,
 } from '../../utils/widgets/utils';
 import { useIntl } from 'react-intl';
@@ -27,14 +29,10 @@ import {
 } from '../../utils/widgets/base/EventHandlingBase';
 import { useCardIcon } from '../../utils/hooks';
 import { GetTileImageFromId } from '../../utils/themes';
-import {
-  CARD_HEIGHT,
-  CARD_WIDTH_EXCLUDING_PADDING,
-  DOUBLE_CARD_WIDTH_EXCLUDING_PADDING,
-  WIDGET_HEIGHT,
-} from '../../utils/widgets/common';
+import { CARD_HEIGHT } from '../../utils/widgets/common';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
+import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -48,10 +46,24 @@ const CalendarWidget = (props: any) => {
     SESSIONS: 'SESSIONS',
   };
 
+  const {
+    containerWidth,
+    noOfCards,
+    singleCardWidth,
+    widgetId,
+    sectionRef,
+  }: UseWidgetLayoutReturn = useWidgetLayout({
+    widget,
+    doRefresh,
+    defaultCardsToShow: 1,
+    isMultiCard: true,
+  });
+  const isCustomPage = getIsCustomPage();
+  const isSingleCalender = noOfCards === 1;
+
   const { locale, formatMessage } = useIntl();
 
   const { config, getCPrimeCalendarData, getCities } = useCalendar();
-  const [noOfCards, setNoOfCards] = useState(widget.layoutAttributes?.cardsToShow);
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
@@ -109,14 +121,9 @@ const CalendarWidget = (props: any) => {
     GetTranslation('cw.months.dec'),
   ];
   const [locations, setLocations] = useState([]);
-  const isSingleCalender = noOfCards === 1;
   const isFilterApplied = selectedCities.size > 0 || viewEnrolledSessionsOnly;
-  const totalWidgetWidth = isSingleCalender
-    ? CARD_WIDTH_EXCLUDING_PADDING
-    : DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
 
   useEffect(() => {
-    setNoOfCards(widget.layoutAttributes?.cardsToShow || 1);
     widget.attributes!.heading = GetTranslation('text.skipToCalendar');
   }, [doRefresh]);
 
@@ -410,7 +417,7 @@ const CalendarWidget = (props: any) => {
         col++
       ) {
         if (row === 0 && col < firstDayOfTheMonth) {
-          rowsTemplate.push(<td className={styles.days}></td>);
+          rowsTemplate.push(<td key={`empty-${row}-${col}`} className={styles.days}></td>);
         } else {
           const curDate = new Date(year, month, day, 0, 0, 0, 0);
           const dayOfWeek = curDate.getDay();
@@ -433,7 +440,7 @@ const CalendarWidget = (props: any) => {
           if (noOfCards === 2) {
             rowsTemplate.push(
               <>
-                <td className={styles.days}>
+                <td key={`day-${row}-${col}`} className={styles.days}>
                   <button
                     id={`primelxp-calendar-date-${date}`}
                     data-automationid={`primelxp-calendar-date-${formattedDate}`}
@@ -467,7 +474,7 @@ const CalendarWidget = (props: any) => {
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(
-              <td className={styles.days}>
+              <td key={`day-${row}-${col}`} className={styles.days}>
                 <button
                   id="primelxp-calendar-date-${date}"
                   data-automationid="primelxp-calendar-date-${formattedDate}"
@@ -501,7 +508,11 @@ const CalendarWidget = (props: any) => {
         }
       }
       if (rowsTemplate.length > 0) {
-        daysTemplate.push(<tr style={{ display: 'flex', width: '100%' }}>{rowsTemplate}</tr>);
+        daysTemplate.push(
+          <tr key={`calendar-row-${row}`} style={{ display: 'flex', width: '100%' }}>
+            {rowsTemplate}
+          </tr>
+        );
       }
     }
     setDaysTemplate(daysTemplate);
@@ -635,7 +646,7 @@ const CalendarWidget = (props: any) => {
     const isWaitlisted = entry.course.enrollment?.state === WAITING;
 
     return (
-      <div className={styles.loDetail} role="listitem" key={entry.courseName}>
+      <div className={styles.loDetail} role="listitem">
         <div
           className={`${styles.loImageContainer} ${previewImageContainerClass}`}
           style={{ ...listThumbnailBgStyle }}
@@ -735,10 +746,14 @@ const CalendarWidget = (props: any) => {
       detailViewTemplate.push(emptyCalendar());
     }
 
-    entriesForDate.forEach((entry: any) => {
+    entriesForDate.forEach((entry: any, index: number) => {
       const loDetailClass = ''; // need to check
       detailViewTemplate.push(
-        <DetailView entry={entry} handleClickOnSessions={handleClickOnSessions} />
+        <DetailView
+          key={`detail-${entry.id || entry.sessionName || index}`}
+          entry={entry}
+          handleClickOnSessions={handleClickOnSessions}
+        />
       );
     });
     //Adds gradient
@@ -834,12 +849,12 @@ const CalendarWidget = (props: any) => {
       currentMonthSessions[todaysDate] ? currentMonthSessions[todaysDate] : [],
       todaysDate
     );
-  }, [cpCalendarData]);
+  }, [cpCalendarData, containerWidth]);
 
   useEffect(() => {
     generateMonthFor(year, month);
     // generate detail view
-  }, [month, year]);
+  }, [month, year, containerWidth]);
 
   function handleFilterClick(view: any) {
     if (isSingleCalender) {
@@ -877,7 +892,7 @@ const CalendarWidget = (props: any) => {
 
   const emptyCalendar = () => {
     return (
-      <div className={styles.calendarEmptyBody}>
+      <div className={styles.calendarEmptyBody} key={`${widgetId}-empty-calendar`}>
         <div className={styles.calendarEmptyBodyIcon}>{EMPTY_STATE_CARD()}</div>
         <div
           className={styles.calendarEmptyBodyString}
@@ -935,11 +950,13 @@ const CalendarWidget = (props: any) => {
 
         <table className={styles.calendarBody} role="grid">
           <thead className={styles.weeksContainer}>
-            {dayOfWeek.map((day, index) => (
-              <th scope="col" className={styles.calendarWeeks} key={`${day}${index}`}>
-                {day}
-              </th>
-            ))}
+            <tr className={styles.calendarWeeks}>
+              {dayOfWeek.map((day, index) => (
+                <th scope="col" className={styles.calendarWeeks} key={`${day}${index}`}>
+                  {day}
+                </th>
+              ))}
+            </tr>
           </thead>
           <tbody className={styles.daysContainer}>{daysTemplate}</tbody>
         </table>
@@ -1151,7 +1168,7 @@ const CalendarWidget = (props: any) => {
         className={styles.widgetContainer}
         role="complementary"
         aria-labelledby="id-calendar-header-title"
-        style={{ width: `${totalWidgetWidth}px`, height: `${cardHeight}px` }}
+        style={{ width: `${singleCardWidth}px`, height: `${cardHeight}px` }}
       >
         {viewToRender}
       </section>
@@ -1180,7 +1197,7 @@ const CalendarWidget = (props: any) => {
         role="complementary"
         aria-labelledby="id-calendar-header-title"
         style={{
-          width: `${totalWidgetWidth}px`,
+          width: `${containerWidth}px`,
           height: `${cardHeight}px`,
         }}
       >
@@ -1190,20 +1207,38 @@ const CalendarWidget = (props: any) => {
   }
 
   const calendarStr = GetTranslation('calendar');
+  const heading = GetTranslation(`${widgetId}.title`);
+  const widgetDescription = GetTranslation(`${widgetId}.description`);
   return (
     <ALMErrorBoundary>
-      <div>
-        <h2
-          data-automationid="calendar-header"
-          aria-labelledby={calendarStr}
-          className={styles.header}
-          data-skip-link-target={widget.layoutAttributes?.id}
-          tabIndex={0}
-        >
-          {calendarStr}
-        </h2>
+      <section
+        ref={isCustomPage ? sectionRef : undefined}
+        id={widgetId}
+        className={styles.container}
+      >
+        {isCustomPage ? (
+          <ALMStripWidgetHeader
+            heading={heading}
+            widgetId={widgetId}
+            widgetDescription={widgetDescription}
+            isLeftNavIconDisabled={true}
+            isRightNavIconDisabled={true}
+            rollAPage={() => {}}
+            showNavIcons={false}
+          />
+        ) : (
+          <h2
+            data-automationid="calendar-header"
+            aria-labelledby={calendarStr}
+            className={styles.header}
+            data-skip-link-target={widgetId}
+            tabIndex={0}
+          >
+            {calendarStr}
+          </h2>
+        )}
         {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
-      </div>
+      </section>
     </ALMErrorBoundary>
   );
 };

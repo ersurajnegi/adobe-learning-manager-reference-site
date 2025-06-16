@@ -15,9 +15,12 @@ governing permissions and limitations under the License.
   box-sizing: border-box;
 }
 .parentContainer {
-  gap: 16px;
   display: grid;
   font-family: var(--prime-font-family);
+}
+
+.parentContainerWithGap {
+  gap: 16px;
 }
 .containerHeader {
   margin: 0;
@@ -438,14 +441,13 @@ governing permissions and limitations under the License.
 }
 
 .complianceDropdown {
-  padding-top: 16px;
+  padding: 10px 10px 0px 10px;
   align-self: center;
-  width: fit-content;
+  width: 100%;
   height: fit-content;
 }
 
 .complianceDropdown button[class*='spectrum-Dropdown-trigger'] {
-  width: 256px;
   height: 24px;
   background-color: var(--prime-color-neutral-3);
   border: none;

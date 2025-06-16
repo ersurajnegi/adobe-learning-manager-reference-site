@@ -34,9 +34,10 @@ export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
 export const SELF_ENROLL = 'Self Enroll';
-const MYINTEREST_RECO_WIDGET_REF = 'com.adobe.captivateprime.lostrip.myinterest';
 export const MAX_AOI_STRIP_COUNT = 5;
 export const BASE_AOI_STRIP_COUNT = 2;
+
+let _isCustomPage = false;
 
 export const WIDGET_REF_MAP = {
   'com.adobe.captivateprime.calendar': 'com.adobe.captivateprime.calendar',
@@ -985,3 +986,11 @@ export function downloadFile(url: string) {
   link.click();
   document.body.removeChild(link);
 }
+
+export const setIsCustomPage = (isCustomPage: boolean) => {
+  _isCustomPage = isCustomPage;
+};
+
+export const getIsCustomPage = () => {
+  return _isCustomPage;
+};

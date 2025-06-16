@@ -21,7 +21,7 @@ import {
   openExtensionInSameTab,
   openLink,
 } from '../../utils/native-extensibility';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ALMExtensionIframeDialog } from '../Common/ALMExtensionIframeDialog';
 
 const ALMFooter = (props: any) => {
@@ -93,8 +93,8 @@ const ALMFooter = (props: any) => {
     <div className={styles.header}>
       <div className={styles.footer}>
         <div className={styles.footerMenu}>
-          {footerDataRows?.map(footerData => (
-            <>
+          {footerDataRows?.map((footerData, index) => (
+            <Fragment key={`footer-item-${index}`}>
               <button
                 className={getButtonStyle()}
                 onClick={() => {
@@ -105,7 +105,7 @@ const ALMFooter = (props: any) => {
                 {getFooterLabel(footerData)}
               </button>
               {getSeparator()}
-            </>
+            </Fragment>
           ))}
           {activeExtension && (
             <button

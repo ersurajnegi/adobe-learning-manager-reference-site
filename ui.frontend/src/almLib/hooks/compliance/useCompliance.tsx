@@ -87,30 +87,26 @@ const initializeComplianceData = (): Record<string, PrimeComplianceEnrollmentDat
 });
 
 const thirtyDaysInMillis = 30 * 24 * 60 * 60 * 1000;
-const defaultCardsToShow = 2;
 const THRESHOLD_LIMIT = 200;
 
-const isLoading: Record<string, boolean> = {
-  ALL_DEADLINES: false,
-  OVERDUE: false,
-  UPCOMING: false,
-  ONTRACK: false,
-};
-
 export const useCompliance = (
-  widget: Widget,
-  doRefresh: boolean,
   isComplianceLabelEnabled: boolean,
   complianceLabelDefaultValueId = ''
 ) => {
   const [almAlert] = useAlert();
+
+  // Instance-specific loading state to prevent interference between multiple widgets
+  const [isLoading, setIsLoading] = useState<Record<string, boolean>>({
+    ALL_DEADLINES: false,
+    OVERDUE: false,
+    UPCOMING: false,
+    ONTRACK: false,
+  });
+
   const cpCatagorySelected = useRef(ALL_DEADLINES);
 
   const [isEnrollmentsOverLimit, setIsEnrollmentsOverLimit] = useState(''); //updates when compliance label changes
   const [areEnrollmentsAboveThreshold, setAreEnrollmentsAboveThreshold] = useState(''); //for total enrollment count
-  const [noOfCards, setNoOfCards] = useState(
-    widget.layoutAttributes?.cardsToShow || defaultCardsToShow
-  );
   const selectedComplianceValueId = useRef('');
   const reloadDonutForNewCategory = useRef(false);
 
@@ -142,10 +138,6 @@ export const useCompliance = (
       type: '',
       values: [],
     });
-
-  useEffect(() => {
-    setNoOfCards(widget.layoutAttributes?.cardsToShow || defaultCardsToShow);
-  }, [doRefresh]);
 
   // Initialisation
   useEffect(() => {
@@ -473,12 +465,12 @@ export const useCompliance = (
   // Fetching batch(10) enrollments of selected category and further adding list to compliance data
   async function fetchBatchEnrollments(category = '') {
     const tempCategory = category || cpCatagorySelected.current;
-    isLoading[tempCategory] = true;
+    setIsLoading(prev => ({ ...prev, [tempCategory]: true }));
 
     const [enrollmentIds, idxToSet] = fetchEnrollmentIds(tempCategory);
 
     if (enrollmentIds.length === 0) {
-      isLoading[tempCategory] = false;
+      setIsLoading(prev => ({ ...prev, [tempCategory]: false }));
       return;
     }
 
@@ -486,7 +478,7 @@ export const useCompliance = (
     const { learningObjectInstanceEnrollmentList } = complianceResponse;
 
     updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList, idxToSet);
-    isLoading[tempCategory] = false;
+    setIsLoading(prev => ({ ...prev, [tempCategory]: false }));
   }
 
   // Fetching 10 enrollment ids for selected category and further making get enrollments call
@@ -604,7 +596,6 @@ export const useCompliance = (
     isLoading,
     getSelectedCategoryData,
     cpCatagorySelected,
-    noOfCards,
     fetchBatchEnrollments,
     handleScroll,
     handleComplianceLabelValueChange,

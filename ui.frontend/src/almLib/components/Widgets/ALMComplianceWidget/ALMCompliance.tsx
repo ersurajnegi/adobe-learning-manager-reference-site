@@ -17,16 +17,12 @@ import styles from './ALMCompliance.module.css';
 import {
   ALL_DEADLINES,
   CARD_HEIGHT,
-  CARD_WIDTH_EXCLUDING_PADDING,
-  DOUBLE_CARD_WIDTH_EXCLUDING_PADDING,
   ONTRACK,
   OVERDUE,
   UPCOMING,
-  Widget,
-  WIDGET_HEIGHT,
 } from '../../../utils/widgets/common';
 
-import { PrimeLearningObjectInstanceEnrollment } from '../../../models/PrimeModels';
+import { PrimeAccount, PrimeLearningObjectInstanceEnrollment } from '../../../models/PrimeModels';
 
 import {
   GetTranslation,
@@ -36,20 +32,42 @@ import {
 import React from 'react';
 import { useCompliance } from '../../../hooks/compliance';
 import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/inline_svg';
-import { getDonutDimensions, GetFormattedDateForCompliance } from '../../../utils/widgets/utils';
+import {
+  getDonutDimensions,
+  GetFormattedDateForCompliance,
+  getIsCustomPage,
+} from '../../../utils/widgets/utils';
 import { GetTileColor, GetTileImageFromId } from '../../../utils/themes';
 import { Divider, Item, Picker, StatusLight } from '@adobe/react-spectrum';
 import { getALMObject } from '../../../utils/global';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
+import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/useWidgetLayout';
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
-const DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW = 307;
 
-const ALMCompliance: React.FC<{
-  widget: Widget;
-  doRefresh: boolean;
-  isComplianceLabelEnabled: boolean;
-  complianceLabelDefaultValueId: string;
-}> = ({ widget, doRefresh, isComplianceLabelEnabled, complianceLabelDefaultValueId }) => {
+const ALMCompliance = (props: any) => {
+  const { widget, doRefresh } = props;
+
+  const {
+    containerWidth,
+    noOfCards,
+    sectionRef,
+    singleCardWidth,
+    widgetId,
+  }: UseWidgetLayoutReturn = useWidgetLayout({
+    widget,
+    doRefresh,
+    defaultCardsToShow: 1,
+    isMultiCard: true,
+  });
+  const isCustomPage = getIsCustomPage();
+
+  const { user } = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
+  const isComplianceLabelEnabled = account?.showComplianceLabel || false;
+  const complianceLabelDefaultValueId = account?.complianceLabelDefaultValueId || '';
+
   const {
     isEnrollmentsOverLimit,
     getDeadlineCategory,
@@ -61,12 +79,11 @@ const ALMCompliance: React.FC<{
     isLoading,
     getSelectedCategoryData,
     cpCatagorySelected,
-    noOfCards,
     handleScroll,
     handleComplianceLabelValueChange,
     selectedComplianceValueId,
     reloadDonutForNewCategory,
-  } = useCompliance(widget, doRefresh, isComplianceLabelEnabled, complianceLabelDefaultValueId);
+  } = useCompliance(isComplianceLabelEnabled, complianceLabelDefaultValueId);
 
   const { locale } = useIntl();
   // Number of cards to be displayed
@@ -86,9 +103,6 @@ const ALMCompliance: React.FC<{
 
   //Compliance detial view template
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
-  const totalWidgetWidth = isSingleCompliance()
-    ? CARD_WIDTH_EXCLUDING_PADDING
-    : DOUBLE_CARD_WIDTH_EXCLUDING_PADDING;
 
   useEffect(() => {
     // connected callback
@@ -180,11 +194,13 @@ const ALMCompliance: React.FC<{
   }
 
   function querySelectorAll(query: string) {
-    return document.querySelectorAll(query);
+    const scopedQuery = `#${widgetId} ${query}`;
+    return document.querySelectorAll(scopedQuery);
   }
 
   function querySelector(query: string) {
-    return document.querySelector(query);
+    const scopedQuery = `#${widgetId} ${query}`;
+    return document.querySelector(scopedQuery);
   }
 
   function getActiveElement() {
@@ -292,7 +308,7 @@ const ALMCompliance: React.FC<{
 
   useEffect(() => {
     generateDetailView();
-  }, [allEnrollmentsData.enrollmentList, complianceData]);
+  }, [allEnrollmentsData.enrollmentList, complianceData, widgetId]);
 
   function generateDetailView() {
     const detailViewTemplate = [];
@@ -452,9 +468,6 @@ const ALMCompliance: React.FC<{
   };
 
   function showDetailView(event: any, filter: string, donutClicked: boolean) {
-    // for scroll handling call
-    isLoading[filter] = false;
-
     setSingleComplianceView(
       noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS
     );
@@ -704,7 +717,7 @@ const ALMCompliance: React.FC<{
     if (!hasEmptyEnrollmentList) {
       return renderComplianceDonut();
     }
-  }, [complianceData, allEnrollmentsData]);
+  }, [complianceData, allEnrollmentsData, containerWidth, widgetId]);
 
   function renderComplianceDonut() {
     const complianceDataObject = Object.values(complianceData);
@@ -712,16 +725,27 @@ const ALMCompliance: React.FC<{
     const emptyComplianceState = complianceDataObject.every(data => data.count === 0);
     const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
 
+    // Calculate donut width based on page type and compliance count
+    const getDonutWidth = () => {
+      const isSingle = isSingleCompliance();
+      if (isCustomPage) {
+        return isSingle ? containerWidth / 2 : singleCardWidth / 2;
+      }
+      return singleCardWidth / 2;
+    };
+
+    const donutWidth = getDonutWidth();
+
     return (
       <svg
         focusable="false"
         id="by-due"
-        width="280"
+        width="100%"
         height={donutDimensions.svgHeight}
         aria-label={GetTranslation('cpw.donut.aria.label', true)}
         data-automationid="compliance-donut"
       >
-        <g transform={`translate(145,${donutDimensions.transformY})`}>
+        <g transform={`translate(${donutWidth},${donutDimensions.transformY})`}>
           {emptyComplianceState ? (
             <path className={styles.emptyDonut} d={donutDimensions.fullDonutSvgPath}></path>
           ) : (
@@ -827,7 +851,7 @@ const ALMCompliance: React.FC<{
     );
   };
 
-  function renderComplianceView(containerWidth: number) {
+  function renderComplianceView(containerWidth: string) {
     const complianceDataArray = Object.values(complianceData);
     const hasPathData =
       complianceDataArray.filter(slice => slice.donutStyles.pathData === '').length === 0;
@@ -852,7 +876,7 @@ const ALMCompliance: React.FC<{
     return (
       <div
         className={styles.donutCardContainer}
-        style={{ width: `${containerWidth}px`, height: `${CARD_HEIGHT}px` }}
+        style={{ width: containerWidth, height: `${CARD_HEIGHT}px` }}
         data-automationid="compliance-donut-container"
       >
         {isComplianceLabelEnabled && getComplianceDropdown()}
@@ -957,7 +981,7 @@ const ALMCompliance: React.FC<{
     );
   }
 
-  function renderSessionsListView(containerWidth: number) {
+  function renderSessionsListView(containerWidth: string) {
     const enrollmentCount =
       cpCatagorySelected.current == ALL_DEADLINES
         ? allEnrollmentsData.count
@@ -972,15 +996,15 @@ const ALMCompliance: React.FC<{
             count: enrollmentCount,
           });
 
-    const contentWidth = containerWidth - 6 - 16; // 6px and 16px for right and left padding
+    const contentWidth = 'calc(100% - 22px)'; // 6px and 16px for right and left padding
 
     return (
       <div
         className={`detailContainer ${styles.detailContainer}`}
-        style={{ height: `${CARD_HEIGHT}px` }}
+        style={{ height: `${CARD_HEIGHT}px`, width: containerWidth }}
         data-automationid="enrollments-detail-card"
       >
-        <div className={styles.detailHeader} style={{ width: `${contentWidth}px` }}>
+        <div className={styles.detailHeader} style={{ width: contentWidth }}>
           {isSingleCompliance() ? (
             <button
               className={`${styles.loLink} trainingLink loLink`}
@@ -1002,7 +1026,7 @@ const ALMCompliance: React.FC<{
         </div>
         <ul
           className={`${styles.detailBody} trainingListContainer`}
-          style={{ width: `${contentWidth}px` }}
+          style={{ width: contentWidth }}
           onScroll={handleScroll}
           data-automationid="enrollment-list"
         >
@@ -1017,10 +1041,10 @@ const ALMCompliance: React.FC<{
 
     switch (singleComplianceView) {
       case COMPLIANCE_VIEWS.COMPLIANCE:
-        viewToRender = renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING);
+        viewToRender = renderComplianceView(`${singleCardWidth}px`);
         break;
       case COMPLIANCE_VIEWS.SESSIONS:
-        viewToRender = renderSessionsListView(CARD_WIDTH_EXCLUDING_PADDING);
+        viewToRender = renderSessionsListView(`${singleCardWidth}px`);
         break;
     }
     return (
@@ -1028,7 +1052,7 @@ const ALMCompliance: React.FC<{
         className={styles.widget}
         role="application"
         aria-labelledby="id-compliance-header-title"
-        style={{ width: `${totalWidgetWidth}px`, height: `${CARD_HEIGHT}px` }}
+        style={{ width: `${singleCardWidth}px`, height: `${CARD_HEIGHT}px` }}
         data-automationid="compliance-card"
       >
         {viewToRender}
@@ -1043,9 +1067,9 @@ const ALMCompliance: React.FC<{
       case COMPLIANCE_VIEWS.COMPLIANCE:
         viewToRender = (
           <>
-            {renderComplianceView(CARD_WIDTH_EXCLUDING_PADDING)}
+            {renderComplianceView(`${singleCardWidth}px`)}
             <Divider orientation="vertical" UNSAFE_className={styles.cardsDivider}></Divider>
-            {renderSessionsListView(DETAIL_CARD_WIDTH_IN_DOUBLE_VIEW)}
+            {renderSessionsListView(`${singleCardWidth}px`)}
           </>
         );
         break;
@@ -1055,7 +1079,7 @@ const ALMCompliance: React.FC<{
         className={styles.widget}
         role="complementary"
         aria-labelledby="id-compliance-header-title"
-        style={{ width: `${totalWidgetWidth}px`, height: `${CARD_HEIGHT}px` }}
+        style={{ width: `${containerWidth}px`, height: `${CARD_HEIGHT}px` }}
         data-automationid="compliance-card"
       >
         {viewToRender}
@@ -1064,26 +1088,43 @@ const ALMCompliance: React.FC<{
   }
 
   const widgetTitle = GetTranslation('cpw.detail.header', true);
+  const heading = GetTranslation(`${widget.id}.title`);
+  const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const parentContainerClass = `${styles.parentContainer} ${isCustomPage ? '' : styles.parentContainerWithGap}`;
 
   return (
     <ALMErrorBoundary>
-      <div
-        className={styles.parentContainer}
-        style={{ width: `${totalWidgetWidth}px`, height: `${WIDGET_HEIGHT}px` }}
-        data-automationid="compliance-widget-container"
-      >
-        <h2
-          className={styles.containerHeader}
-          data-automationid="compliance-header"
-          aria-labelledby={widgetTitle}
-          title={widgetTitle}
-          data-skip-link-target={widget.layoutAttributes?.id}
-          tabIndex={0}
+      <section ref={isCustomPage ? sectionRef : undefined} id={widgetId}>
+        <div
+          className={parentContainerClass}
+          style={{ width: '100%' }}
+          data-automationid="compliance-widget-container"
         >
-          {widgetTitle}
-        </h2>
-        {isSingleCompliance() ? renderSingleViewCompliance() : renderDoubleViewCompliance()}
-      </div>
+          {isCustomPage ? (
+            <ALMStripWidgetHeader
+              heading={heading}
+              widgetId={widget.id}
+              widgetDescription={widgetDescription}
+              isLeftNavIconDisabled={true}
+              isRightNavIconDisabled={true}
+              rollAPage={() => {}}
+              showNavIcons={false}
+            />
+          ) : (
+            <h2
+              className={styles.containerHeader}
+              data-automationid="compliance-header"
+              aria-labelledby={widgetTitle}
+              title={widgetTitle}
+              data-skip-link-target={widgetId}
+              tabIndex={0}
+            >
+              {widgetTitle}
+            </h2>
+          )}
+          {isSingleCompliance() ? renderSingleViewCompliance() : renderDoubleViewCompliance()}
+        </div>
+      </section>
     </ALMErrorBoundary>
   );
 };

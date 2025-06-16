@@ -21,26 +21,32 @@ let options: Options = {
   threshold: 1.0,
 };
 const useLoadMore = (props: any) => {
-  const { items, callback, containerId, elementRef } = props;
+  const { items, callback, containerId, elementRef, options: propOptions } = props;
 
   useEffect(() => {
     const localRef = elementRef?.current!;
     let observer: IntersectionObserver;
     if (localRef) {
-      options = containerId ? { ...options, root: document.getElementById(containerId) } : options;
+      let mergedOptions: Options = {
+        ...options,
+        ...(propOptions || {}),
+      };
+      if (containerId) {
+        mergedOptions.root = document.getElementById(containerId);
+      }
 
       observer = new IntersectionObserver(entities => {
         const isIntersecting = entities[0].isIntersecting;
         if (isIntersecting) {
           callback instanceof Function && callback();
         }
-      }, options);
+      }, mergedOptions);
       observer.observe(localRef);
     }
     return () => {
       if (observer) observer.unobserve(localRef);
     };
-  }, [callback, items, containerId, elementRef]);
+  }, [callback, items, containerId, elementRef, propOptions]);
 
   return [elementRef];
 };

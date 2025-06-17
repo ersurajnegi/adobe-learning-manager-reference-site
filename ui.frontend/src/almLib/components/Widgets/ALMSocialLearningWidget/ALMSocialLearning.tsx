@@ -29,11 +29,22 @@ import { useEffect } from 'react';
 import { ALMImage } from '../../Common/ALMImage';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { PrimeAccount } from '../../../models/PrimeModels';
+import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
 
 const ALMSocialLearning = (props: any) => {
+  const { user } = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
+  const isCustomPage = getIsCustomPage();
+
+  if (!account?.enableSocialLearning) {
+    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
+  }
+
   const { widget } = props;
   const { posts, showExploreBox, emptyView } = useSocialLearning();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
@@ -44,7 +55,6 @@ const ALMSocialLearning = (props: any) => {
 
   const { locale } = useIntl();
   const hideExploreButton = emptyView || showExploreBox;
-  const isCustomPage = getIsCustomPage();
 
   const getHeaderWidth = () => {
     if (isCustomPage) {

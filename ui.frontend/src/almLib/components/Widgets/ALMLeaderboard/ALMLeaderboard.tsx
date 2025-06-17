@@ -20,14 +20,20 @@ import { getIsCustomPage } from '../../../utils/widgets/utils';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
+import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 
 const MAX_NUM_COMPETITORS = 5;
 const ALMLeaderboard = (props: any) => {
   const { widget, doRefresh } = props;
   const { user } = useUserContext() || {};
+  const isCustomPage = getIsCustomPage();
+
+  if (!user?.gamificationEnabled) {
+    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
+  }
+
   const { getCompetitors } = useLeaderboard();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
-  const isCustomPage = getIsCustomPage();
   const leaderboardStr = GetTranslation('leaderboard', true);
   const currUser = user;
 

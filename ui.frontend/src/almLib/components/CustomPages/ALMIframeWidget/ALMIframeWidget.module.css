@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
 
 .container {
   display: flex;
-  padding: 24px 20px;
   align-items: end;
   min-height: 220px;
   border-radius: 10px;

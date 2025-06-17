@@ -29,7 +29,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   } = attributes as CustomContentBoxWidgetAttributes;
   const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ''}`;
   const backgroundImage = assets.backgroundImage?.contentUrl
-    ? `url(${assets.backgroundImage.contentUrl})`
+    ? `url("${assets.backgroundImage.contentUrl}")`
     : '';
 
   const title = GetTranslation(`${widget.id}.title`);

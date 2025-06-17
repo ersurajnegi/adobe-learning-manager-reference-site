@@ -29,10 +29,7 @@ const ALMLeaderboard = (props: any) => {
   const isCustomPage = getIsCustomPage();
 
   if (!user?.gamificationEnabled) {
-    if (isCustomPage) {
-      return <ALMNoAccessContainer isLoading={false} />;
-    }
-    return null;
+    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
   const { getCompetitors } = useLeaderboard();

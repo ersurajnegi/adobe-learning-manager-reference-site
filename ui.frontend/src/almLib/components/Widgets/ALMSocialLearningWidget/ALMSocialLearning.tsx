@@ -42,10 +42,7 @@ const ALMSocialLearning = (props: any) => {
   const isCustomPage = getIsCustomPage();
 
   if (!account?.enableSocialLearning) {
-    if (isCustomPage) {
-      return <ALMNoAccessContainer isLoading={false} />;
-    }
-    return null;
+    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
   const { widget } = props;

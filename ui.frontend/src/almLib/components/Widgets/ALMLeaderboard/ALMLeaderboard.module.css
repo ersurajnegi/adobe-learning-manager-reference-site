@@ -47,6 +47,9 @@
   border: none;
   cursor: pointer;
   padding: 0px;
+  position: absolute;
+  top: 5px;
+  right: 0px;
 }
 
 .noCompetitorSvg {
@@ -171,6 +174,7 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 17px;
+  position: relative;
 }
 
 .exploreLeaderboardtext {

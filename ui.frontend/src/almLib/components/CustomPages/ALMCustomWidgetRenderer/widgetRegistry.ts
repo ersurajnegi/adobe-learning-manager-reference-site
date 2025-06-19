@@ -10,7 +10,6 @@ import { ALMSocialLearning } from '../../Widgets/ALMSocialLearningWidget';
 import CalendarWidget from '../../CalendarWidget/CalendarWidget';
 import { ALMLeaderboard } from '../../Widgets/ALMLeaderboard';
 import { ALMCompliance } from '../../Widgets/ALMComplianceWidget';
-import { ALMPrimeStrip } from '../../Widgets/ALMPrimeStrip';
 
 /**
  * Props interface for widget components
@@ -83,5 +82,5 @@ widgetRegistry.registerWidget(WidgetType.CALENDAR, CalendarWidget as WidgetCompo
 widgetRegistry.registerWidget(WidgetType.COMPLIANCE, ALMCompliance as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.SOCIAL, ALMSocialLearning as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.LEADERBOARD, ALMLeaderboard as WidgetComponentType);
-widgetRegistry.registerWidget(WidgetType.MYLEARNING, ALMPrimeStrip as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.MYLEARNING, ALMCoursePathWidget as WidgetComponentType);
 export { widgetRegistry };

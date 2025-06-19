@@ -47,7 +47,7 @@ import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/u
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
 const ALMCompliance = (props: any) => {
-  const { widget, doRefresh } = props;
+  const { widget, doRefresh, disableLinks = false } = props;
 
   const {
     containerWidth,
@@ -300,8 +300,12 @@ const ALMCompliance = (props: any) => {
     return [...sortedPastDates, ...futureDates];
   }
 
+  const isComplianceLinkDisabled = () => {
+    return widget?.attributes!.disableLinks || disableLinks;
+  };
+
   function handleClickOnSessions(enrollment: PrimeLearningObjectInstanceEnrollment) {
-    if (!widget?.attributes!.disableLinks) {
+    if (!isComplianceLinkDisabled()) {
       getALMObject().navigateFromComplianceWidget(enrollment);
     }
   }
@@ -396,6 +400,7 @@ const ALMCompliance = (props: any) => {
                 }}
                 title={enrollment.learningObject.localizedMetadata[0].name}
                 tabIndex={0}
+                disabled={disableLinks}
               >
                 {enrollment.learningObject.localizedMetadata[0].name}
               </button>
@@ -468,6 +473,10 @@ const ALMCompliance = (props: any) => {
   };
 
   function showDetailView(event: any, filter: string, donutClicked: boolean) {
+    if (donutClicked && disableLinks) {
+      return;
+    }
+
     setSingleComplianceView(
       noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS
     );
@@ -529,6 +538,7 @@ const ALMCompliance = (props: any) => {
       <button
         onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
         className={`${styles.sessionListViewButton} trainingLink`}
+        disabled={disableLinks}
       >
         <div className={styles.arrow}></div>
       </button>
@@ -554,6 +564,7 @@ const ALMCompliance = (props: any) => {
           className={`${styles.myLearning} trainingLink`}
           onClick={loadMyLearningPage}
           data-automationid="my-learning-button"
+          disabled={disableLinks}
         >
           {GetTranslation('cpw.view.all.enrollments', true)}
         </button>
@@ -845,6 +856,7 @@ const ALMCompliance = (props: any) => {
         data-automationid="compliance-dropdown-select"
         onSelectionChange={(key: any) => handleComplianceLabelValueChange(key)}
         selectedKey={selectedComplianceValueId.current}
+        isDisabled={disableLinks}
       >
         {dropdownOptions}
       </Picker>
@@ -895,6 +907,7 @@ const ALMCompliance = (props: any) => {
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
                 data-automationid={`${ALL_DEADLINES}-button`}
                 className={`${ALL_DEADLINES}-button`}
+                disabled={disableLinks}
               >
                 <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced(
@@ -915,6 +928,7 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.overdue.legend.tooltip', true)}
                 data-automationid={`${OVERDUE}-button`}
                 className={`${OVERDUE}-button`}
+                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -934,6 +948,7 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
                 data-automationid={`${UPCOMING}-button`}
                 className={`${UPCOMING}-button`}
+                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -957,6 +972,7 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
                 data-automationid={`${ONTRACK}-button`}
                 className={`${ONTRACK}-button`}
+                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -1011,6 +1027,7 @@ const ALMCompliance = (props: any) => {
               onClick={handleSessionsListBack}
               aria-label={GetTranslation('cpw.back.button.aria.label', true)}
               data-automationid="detail-card-backButton"
+              disabled={disableLinks}
             >
               <div className={styles.leftArrow}></div>
             </button>

@@ -37,7 +37,7 @@ import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWi
 //hook - look for prime config in url/ send message to parent for the config
 
 const CalendarWidget = (props: any) => {
-  const { widget, doRefresh } = props;
+  const { widget, doRefresh, disableLinks = false } = props;
   const DAYS_IN_A_YEAR = 365;
   const cardHeight = CARD_HEIGHT;
   const CALENDAR_VIEWS = {
@@ -461,6 +461,7 @@ const CalendarWidget = (props: any) => {
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
+                    disabled={disableLinks}
                   >
                     <span
                       className={`${styles.calendarDayDouble} ${calendarDayClass}`}
@@ -496,6 +497,7 @@ const CalendarWidget = (props: any) => {
                           ? 0
                           : -1
                   }
+                  disabled={disableLinks}
                 >
                   <span className={calendarDayClass} aria-hidden="true">
                     {day}
@@ -615,9 +617,13 @@ const CalendarWidget = (props: any) => {
     }
   }
 
-  function handleClickOnSessions(entry: PrimeUserCalendar) {
+  const isCalendarLinkDisabled = () => {
     const config = getWidgetConfig();
-    if (!config?.disableLinks) {
+    return config?.disableLinks || disableLinks;
+  };
+
+  function handleClickOnSessions(entry: PrimeUserCalendar) {
+    if (!isCalendarLinkDisabled()) {
       SendLinkEvent(getLoViewRefLink(entry));
     }
   }
@@ -922,6 +928,7 @@ const CalendarWidget = (props: any) => {
             onClick={() => generatePreviousMonth(true)}
             className={styles.previousMonth}
             data-automationid="calendar-previous-month"
+            disabled={disableLinks}
           >
             <div className={styles.leftArrow}></div>
           </button>
@@ -943,6 +950,7 @@ const CalendarWidget = (props: any) => {
             onClick={() => generateNextMonth(true)}
             id={styles.nextMonth}
             data-automationid="nextMonth"
+            disabled={disableLinks}
           >
             <div className={styles.rightArrow}></div>
           </button>
@@ -968,6 +976,7 @@ const CalendarWidget = (props: any) => {
             onClick={() => handleFilterClick(CALENDAR_VIEWS.FILTER)}
             id="calendar-filter-sessions"
             data-automationid="calendar-filter-sessions"
+            disabled={disableLinks}
           >
             <span className={`${styles.filterIcon} ${isFilterApplied ? styles.dot : ''}`}>
               {FILTER_ICON()}
@@ -999,6 +1008,7 @@ const CalendarWidget = (props: any) => {
               aria-label={GetTranslation('cw.aria.label.pre.month')}
               onClick={() => handleSessionsListBack()}
               data-automationid="calendar-previous-month"
+              disabled={disableLinks}
             >
               <div className={styles.leftArrow}></div>
             </button>

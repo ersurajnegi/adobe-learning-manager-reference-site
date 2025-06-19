@@ -68,7 +68,6 @@ import {
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
-import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -85,9 +84,7 @@ const rightArrowId = 'cb-rightNav';
 const cardContainerId = 'cb-cardHolder';
 
 const ALMPrimeStrip = (props: any) => {
-  const { widget, doRefresh = false, aoiStripCount } = props;
-  const { user } = useUserContext() || {};
-  const account = user?.account as PrimeAccount;
+  const { widget, doRefresh = false, aoiStripCount, account, user } = props;
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
     fetchedAll,
@@ -197,13 +194,13 @@ const ALMPrimeStrip = (props: any) => {
       }
     }
     const lastUpdated = new Date();
-    widget.attributes!.heading = stripMetaInfo?.name;
+    widget.attributes!.heading = stripMetaInfo.name;
     setState(prevState => ({
       ...prevState,
       heading: stripMetaInfo,
       lastUpdated: lastUpdated,
     }));
-  }, [widget, skillName, searchString]);
+  }, [widget, skillName, account]);
   const onResizeInternal = useCallback(() => {
     //for now taking the entire width, but this should change
     const stripMetaInfo = getStripMetaInfo(widget);

@@ -24,7 +24,7 @@ import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 
 const MAX_NUM_COMPETITORS = 5;
 const ALMLeaderboard = (props: any) => {
-  const { widget, doRefresh } = props;
+  const { widget, doRefresh, disableLinks = false } = props;
   const { user } = useUserContext() || {};
   const isCustomPage = getIsCustomPage();
 
@@ -157,7 +157,7 @@ const ALMLeaderboard = (props: any) => {
 
   function isLeaderboardLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
+    return config?.disableLinks || config?.disableLeaderBoardWidgetLink || disableLinks;
   }
 
   function handleExploreClick() {

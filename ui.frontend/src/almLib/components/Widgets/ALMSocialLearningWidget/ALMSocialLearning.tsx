@@ -45,7 +45,7 @@ const ALMSocialLearning = (props: any) => {
     return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
-  const { widget } = props;
+  const { widget, disableLinks = false } = props;
   const { posts, showExploreBox, emptyView } = useSocialLearning();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
 
@@ -54,7 +54,7 @@ const ALMSocialLearning = (props: any) => {
   }, []);
 
   const { locale } = useIntl();
-  const hideExploreButton = emptyView || showExploreBox;
+  const hideExploreButton = emptyView || showExploreBox || disableLinks;
 
   const getHeaderWidth = () => {
     if (isCustomPage) {
@@ -71,7 +71,7 @@ const ALMSocialLearning = (props: any) => {
 
   function isSocialLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableSocialWidgetLink;
+    return config?.disableLinks || config?.disableSocialWidgetLink || disableLinks;
   }
 
   function onExploreClick() {
@@ -112,6 +112,12 @@ const ALMSocialLearning = (props: any) => {
       </figure>
     );
   }
+
+  const handlePostClick = (post: any) => {
+    if (!isSocialLinkDisabled()) {
+      getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`);
+    }
+  };
 
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
@@ -182,11 +188,7 @@ const ALMSocialLearning = (props: any) => {
                       style={{
                         pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
                       }}
-                      onClick={() =>
-                        getALMObject().navigateToSocial(
-                          `/board/${post.parent.id}?postId=${post.id}`
-                        )
-                      }
+                      onClick={() => handlePostClick(post)}
                       aria-label={GetTranslationsReplaced('text.viewPost', {
                         postNum: index + 1,
                         postedBy: createdBy,

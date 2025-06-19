@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
 
 import { useCallback, useState } from 'react';
 
-import { Widget } from '../../utils/widgets/common';
+import { Widget, WidgetType } from '../../utils/widgets/common';
 import { CoursesAndPathWidgetAttributes, PrimeLearningObject } from '../../models';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
@@ -28,7 +28,12 @@ import {
   getPageLimitForWidget,
   updateLOBookmark,
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
-import { LO_TYPES, SORT_MOST_RECOMMENDED_PARAM, WIDGET_SOURCE } from '../../utils/constants';
+import {
+  LO_TYPES,
+  SORT_DATE_ENROLLED_PARAM,
+  SORT_MOST_RECOMMENDED_PARAM,
+  WIDGET_SOURCE,
+} from '../../utils/constants';
 
 export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -66,6 +71,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
   const incrementCallNumber = 1;
   const optionNumberLimit = 10;
+  const isMyLearningStrip = widget.widgetRef === WidgetType.MYLEARNING;
 
   const updateState = (newState: Partial<typeof state>) => {
     setState(prevState => ({ ...prevState, ...newState }));
@@ -114,11 +120,21 @@ export const useCoursePathWidget = (widget: Widget) => {
       LO_TYPES.JOB_AID,
     ];
     body['filter.ignoreEnhancedLP'] = false;
-    params['sort'] = SORT_MOST_RECOMMENDED_PARAM;
-    (params['enforcedFields[learningObject]'] =
-      'products,roles,extensionOverrides,effectivenessData'),
-      (params['include'] =
-        'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill');
+
+    params['enforcedFields[learningObject]'] =
+      'products,roles,extensionOverrides,effectivenessData';
+    params['include'] =
+      'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill';
+    let sortParam = SORT_MOST_RECOMMENDED_PARAM;
+
+    if (isMyLearningStrip) {
+      // For my learning strip, we want to sort by date enrolled
+      body['filter.learnerState'] = ['enrolled', 'started'];
+      sortParam = SORT_DATE_ENROLLED_PARAM;
+    }
+
+    params['sort'] = sortParam;
+
     method = 'POST';
 
     return {

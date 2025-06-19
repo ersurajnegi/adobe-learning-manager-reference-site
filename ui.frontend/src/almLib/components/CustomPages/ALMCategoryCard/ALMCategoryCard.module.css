@@ -35,7 +35,6 @@
   font-size: var(--prime-font-size-18);
   font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-black);
-  height: 23px;
   overflow: hidden;
   text-overflow: ellipsis;
 }

@@ -168,6 +168,12 @@
 .weeksContainer {
   display: flex;
   align-items: center;
+
+  .calendarWeeks {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .daysContainer {

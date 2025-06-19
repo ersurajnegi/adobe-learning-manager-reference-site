@@ -1140,5 +1140,18 @@
   "alm.profile.ok": "OK",
   "alm.profile.avatar": "ProfileAvatar",
   "alm.profile.editAvatar": "Edit avatar",
-  "alm.profile.editBio": "Edit Bio"
-}
+  "alm.profile.editBio": "Edit Bio",
+  "alm.login.LogoAlt": "logo",
+  "alm.login.InvalidEmail": "Please enter a valid email address",
+  "alm.login.NoInternet": "No internet connection available",
+  "alm.login.MobileAppDisabled": "Mobile app is disabled for this account",
+  "alm.login.FailedToFindAccounts": "Failed to find accounts. Please try again.",
+  "alm.login.WelcomeToAdobeLearningManager": "Welcome to Adobe Learning Manager",
+  "alm.login.TakeChargeOfYourLearningEnvironment": "Take charge of your learning environment",
+  "alm.login.SignInWithEmailID": "Sign in with email ID",
+  "alm.login.EnterYourEmailAddress": "Enter your email address",
+  "alm.login.Submit": "Submit",
+  "alm.login.LoadingAccounts": "Loading accounts...",
+  "alm.login.BackToLogin": "Back to Login",
+  "alm.login.NoPrimeAccountsLinked": "No Prime accounts are currently linked to your email. click here to go back to login page."
+  }

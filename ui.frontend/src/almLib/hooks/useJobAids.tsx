@@ -60,14 +60,19 @@ export const useJobAids = (
       setIsEnrolled(true);
     }
   };
-  const handleJobAidClick = useCallback((training: PrimeLearningObject, options?:{ playerDimension?: string}) => {
-    if (isJobaidContentTypeUrl(training)) {
-      window.open(getJobaidUrl(training), '_blank');
-    } else {
-      const playerDimension = options?.playerDimension ?? (getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%');
-      LaunchPlayer({ trainingId: training.id, playerDimension });
-    }
-  }, []);
+  const handleJobAidClick = useCallback(
+    (training: PrimeLearningObject, options?: { playerDimension?: string }) => {
+      if (isJobaidContentTypeUrl(training)) {
+        window.open(getJobaidUrl(training), '_blank');
+      } else {
+        const playerDimension =
+          options?.playerDimension ??
+          (getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%');
+        LaunchPlayer({ trainingId: training.id, playerDimension });
+      }
+    },
+    []
+  );
   const unenroll = () => {
     handleUnenrollment(training?.enrollment?.id);
   };

@@ -28,6 +28,11 @@ const ALMCategoryCard = ({
     navigateToCustomPage,
   } = useCategoryCard({ item, source, hideImage });
 
+  const cardId = `category-card-${id}`;
+  const cardImageId = `category-card-image-${id}`;
+  const cardTitleId = `category-card-title-${id}`;
+  const cardDescriptionId = `category-card-description-${id}`;
+
   const handleCardClick = () => {
     if (!disableLinks) {
       if (item.pageId) {
@@ -40,7 +45,7 @@ const ALMCategoryCard = ({
 
   return (
     <a
-      id={`category-card-${id}`}
+      data-automationid={cardId}
       key={index}
       href="javascript:void(0)"
       tabIndex={disableLinks ? -1 : 0}
@@ -55,6 +60,7 @@ const ALMCategoryCard = ({
               aria-label={name}
               aria-hidden="true"
               className={`${styles.header} ${styles.centeredImage}`}
+              data-automationid={cardImageId}
               style={{
                 height: `${imageHeight}px`,
                 backgroundColor: color,
@@ -64,6 +70,7 @@ const ALMCategoryCard = ({
           ) : (
             <div
               className={`${styles.header}`}
+              data-automationid={cardImageId}
               style={
                 hideImage
                   ? { height: `${imageHeight}px` }
@@ -72,8 +79,14 @@ const ALMCategoryCard = ({
             ></div>
           )}
           <div className={styles.content}>
-            <div className={styles.title}>{name}</div>
-            {!hideDescription && <p className={styles.description}>{description}</p>}
+            <div className={styles.title} data-automationid={cardTitleId}>
+              {name}
+            </div>
+            {!hideDescription && (
+              <p className={styles.description} data-automationid={cardDescriptionId}>
+                {description}
+              </p>
+            )}
           </div>
         </div>
       </div>

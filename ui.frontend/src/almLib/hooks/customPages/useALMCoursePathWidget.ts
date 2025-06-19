@@ -164,7 +164,7 @@ export const useCoursePathWidget = (widget: Widget) => {
       })
       .catch(reason => {
         console.log('Result fetching failed', reason);
-        setState(prevState => ({ ...prevState, callFailed: true }));
+        setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
         const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions, isSelectedLoIds);
       });

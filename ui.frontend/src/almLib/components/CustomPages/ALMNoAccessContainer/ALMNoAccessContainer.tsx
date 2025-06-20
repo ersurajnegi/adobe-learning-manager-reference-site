@@ -5,7 +5,9 @@ import { ALMWidgetLoader } from '../ALMWidgetLoader';
 
 const ALMNoAccessContainer = ({ isLoading }: { isLoading: boolean }) => {
   return (
-    <div className={`${styles.noAccessSection} ${isLoading ? styles.whiteBackground : styles.widgetBackground}`}>
+    <div
+      className={`${styles.noAccessSection} ${isLoading ? styles.whiteBackground : styles.widgetBackground}`}
+    >
       <div className={styles.noAccessContainer}>
         {!isLoading ? (
           <>

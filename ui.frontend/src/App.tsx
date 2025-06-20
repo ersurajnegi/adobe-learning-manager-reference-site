@@ -59,7 +59,6 @@ interface PortalConfig {
   id: string;
 }
 
-
 /**
  * Creates the portal configuration array
  */
@@ -149,7 +148,7 @@ const createPortalConfigs = (): PortalConfig[] => [
 /**
  * Main application component that sets up the portal structure
  * and renders all major application sections using React portals.
- * 
+ *
  * @param props - The component props containing locale and messages
  * @returns The main application component
  */
@@ -168,9 +167,7 @@ const App: React.FC<AppProps> = ({ locale, messages }) => {
     <IntlProvider locale={locale} messages={messages}>
       <div id="alertDialog"></div>
       <CommerceContextProvider>
-        <AppContextProvider>
-          {renderedPortals}
-        </AppContextProvider>
+        <AppContextProvider>{renderedPortals}</AppContextProvider>
       </CommerceContextProvider>
     </IntlProvider>
   );

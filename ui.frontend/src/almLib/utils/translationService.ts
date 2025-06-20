@@ -409,9 +409,9 @@ export function setupCustomPageTranslations(
   const widgetIds = Object.keys(pageConfig.widgets || {});
   // Order of locales (lowest to highest priority): page default locale, browser locale, interface (config) locale
   // Later locales override earlier ones if the same translation key exists.
-  const locales:string[] = [];
+  const locales: string[] = [];
   if (pageData.defaultLocale) {
-   locales.push(pageData.defaultLocale);
+    locales.push(pageData.defaultLocale);
   }
   const browserLocale = getBrowserLocale();
   locales.push(browserLocale);
@@ -419,15 +419,15 @@ export function setupCustomPageTranslations(
   const configLocale = getALMConfig().locale;
   locales.push(configLocale);
 
-  const pageTranslations = flattenTranslations(
-    pageConfig.translations || {},
-    widgetIds,
-    locales
-  );
+  const pageTranslations = flattenTranslations(pageConfig.translations || {}, widgetIds, locales);
   _translations = { ..._translations, ...pageTranslations };
 }
 
-function flattenTranslations(translations: Translations, widgetIds: string[], languages: string[]): Record<string, string> {
+function flattenTranslations(
+  translations: Translations,
+  widgetIds: string[],
+  languages: string[]
+): Record<string, string> {
   const result: Record<string, string> = {};
   widgetIds.forEach(widgetId => {
     for (const lang of languages) {

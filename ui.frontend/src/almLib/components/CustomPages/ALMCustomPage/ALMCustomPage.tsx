@@ -19,11 +19,7 @@ interface ALMCustomPageProps {
   pageData: PrimePage;
 }
 
-const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
-  pageConfig,
-  disableLinks = false,
-}) => {
-  const { isDesktop } = useDeviceTypeContext();
+const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks = false }) => {
   const [layout, setLayout] = useState<Row[]>([]);
   const [visibleRows, setVisibleRows] = useState<Row[]>([]);
   const loaderContainerRef = useRef<HTMLDivElement>(null);
@@ -34,7 +30,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
     setVisibleRows(desktopLayout.slice(0, BATCH_SIZE));
     setIsCustomPage(true);
     return () => setIsCustomPage(false);
-  }, [isDesktop, pageConfig]);
+  }, [pageConfig]);
 
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {
@@ -50,9 +46,12 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
     options: LOAD_MORE_OPTIONS,
   });
 
-  const renderWidget = useCallback((column: Column, widgets: WidgetMap) => (
-    <ALMCustomWidgetRenderer column={column} widgets={widgets} />
-  ), []);
+  const renderWidget = useCallback(
+    (column: Column, widgets: WidgetMap) => (
+      <ALMCustomWidgetRenderer column={column} widgets={widgets} />
+    ),
+    []
+  );
 
   if (layout.length === 0) return null;
 

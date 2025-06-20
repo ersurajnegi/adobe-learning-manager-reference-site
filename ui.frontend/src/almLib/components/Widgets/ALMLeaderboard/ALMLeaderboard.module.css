@@ -168,12 +168,12 @@
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
+  margin-bottom: 16px;
 }
 
 .headerContainer {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 17px;
   position: relative;
 }
 

@@ -34,7 +34,6 @@ code {
   fill: var(--prime-color-white) !important;
 }
 
-
-.relative{
+.relative {
   position: relative;
 }

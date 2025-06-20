@@ -3,10 +3,6 @@ import { GetTranslation } from '../../../utils/translationService';
 import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
 import styles from './ALMStripWidgetHeader.module.css';
 
-const nameId = 'cb-name';
-const leftArrowId = 'cb-leftNav';
-const rightArrowId = 'cb-rightNav';
-
 interface StripHeaderProps {
   heading: string;
   widgetId: string;
@@ -27,6 +23,12 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
     rollAPage,
     showNavIcons,
   } = StripHeaderProps;
+
+  const leftArrowId = `cb-leftNav-${widgetId}`;
+  const rightArrowId = `cb-rightNav-${widgetId}`;
+  const widgetDescriptionId = `cb-description-${widgetId}`;
+  const widgetTitleId = `cb-title-${widgetId}`;
+
   const getNavIcons = () => {
     return (
       <div className={styles.stripHeaderNavIcons}>
@@ -64,14 +66,17 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
         <div className={styles.stripHeaderLeft}>
           <h2
             className={styles.stripContainerName}
-            id={nameId}
-            data-automationid={heading}
+            data-automationid={widgetTitleId}
             title={heading}
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
           />
         </div>
-        {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
+        {widgetDescription && (
+          <div className={styles.stripDescription} data-automationid={widgetDescriptionId}>
+            {widgetDescription}
+          </div>
+        )}
       </div>
       {showNavIcons ? <div className={styles.stripHeaderRight}>{getNavIcons()}</div> : null}
     </div>

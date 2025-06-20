@@ -149,6 +149,43 @@ const CalendarWidget = (props: any) => {
     return document.activeElement;
   };
 
+    // Helper functions to abstract calendar container DOM operations
+    const getCalendarElement = (selector: string): Element | null => {
+      return calendarContainerRef.current?.querySelector(selector) || null;
+    };
+  
+    const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
+      return calendarContainerRef.current?.querySelectorAll(selector) || [];
+    };
+  
+    const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
+      const elements = getCalendarElements(selector);
+      if (elements.length > 0) {
+        elements.forEach(callback);
+      }
+    };
+  
+    // Specific helper functions for common calendar operations
+    const getDateButton = (dateStr: string): Element | null => {
+      return getCalendarElement(`button[data-of-day="${dateStr}"]`);
+    };
+  
+    const getDayElement = (dateStr: string): Element | null => {
+      return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
+    };
+  
+    const getDetailViewLinks = (): NodeListOf<Element> | [] => {
+      return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
+    };
+  
+    const setElementAttributes = (element: Element | null, attributes: Record<string, string>): void => {
+      if (element) {
+        Object.entries(attributes).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+      }
+    };
+
   function processCalendarData(parsedResponse: any) {
     try {
       const tempData = parsedResponse.data.reduce((acc: any, session: any) => {
@@ -219,14 +256,12 @@ const CalendarWidget = (props: any) => {
   }
   //remove selected class based on lastSelectedDate - scoped to current calendar instance
   function removeSelectedClass() {
-    calendarContainerRef.current
-      ?.querySelectorAll(`span.${styles.day}`)
-      .forEach((el: Element) => el.classList.remove(styles.selected));
+    const selector = `span.${styles.day}`;
+    forEachCalendarElement(selector, (el: Element) => el.classList.remove(styles.selected));
   }
+  
   function addSelectedClass(date: string) {
-    const element = calendarContainerRef.current?.querySelector(
-      `button[data-of-day="${date}"] span.${styles.day}`
-    );
+    const element = getDayElement(date);
     if (element) {
       element.classList.add(styles.selected);
     }
@@ -266,8 +301,7 @@ const CalendarWidget = (props: any) => {
 
   const moveFocusToDetailViewLastItem = () => {
     //await this.updateComplete;
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const allLinks = calendarContainerRef.current?.querySelectorAll(selectedClasses);
+    const allLinks = getDetailViewLinks();
     const lastGoToElement: any = allLinks?.[allLinks?.length - 1];
 
     if (lastGoToElement) {
@@ -276,8 +310,7 @@ const CalendarWidget = (props: any) => {
   };
 
   const keydown = (event: any) => {
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const allCourseLinks = calendarContainerRef.current?.querySelectorAll(selectedClasses);
+    const allCourseLinks = getDetailViewLinks();
     if (event.key === 'Escape') {
       if (lastFocusedDayElement) {
         lastFocusedDayElement.focus();
@@ -320,11 +353,10 @@ const CalendarWidget = (props: any) => {
   };
 
   const makeDetailViewNonTabable = () => {
-    calendarContainerRef.current
-      ?.querySelectorAll(`.${styles.loLink}`)
-      .forEach((button: Element) => {
-        button.setAttribute('tabindex', '-1');
-      });
+    const selector = `.${styles.loLink}`;
+    forEachCalendarElement(selector, (button: Element) => {
+      button.setAttribute('tabindex', '-1');
+    });
   };
 
   const daysInMonth = (date: Date) => {
@@ -374,21 +406,21 @@ const CalendarWidget = (props: any) => {
     todaysDate.setHours(0, 0, 0, 0);
     const todaysDateStr = todaysDate.toISOString();
 
-    const todayButton = calendarContainerRef.current?.querySelector(
-      `button[data-of-day="${todaysDateStr}"`
-    );
+    const todayButton = getDateButton(todaysDateStr);
     if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
-      todayButton.setAttribute('tabindex', '-1');
-      todayButton.setAttribute('aria-pressed', 'false');
+      setElementAttributes(todayButton, {
+        'tabindex': '-1',
+        'aria-pressed': 'false'
+      });
     }
     const nextDateStr = new Date(
       date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
     ).toISOString();
-    const nextElement: any = calendarContainerRef.current?.querySelector(
-      `button[data-of-day="${nextDateStr}"`
-    );
-    nextElement?.setAttribute('tabindex', '0');
-    nextElement?.focus();
+    const nextElement: any = getDateButton(nextDateStr);
+    if (nextElement) {
+      setElementAttributes(nextElement, { 'tabindex': '0' });
+      nextElement.focus();
+    }
     setLastFocusedDayElement(nextElement);
   };
 
@@ -582,22 +614,21 @@ const CalendarWidget = (props: any) => {
   }, [lastFocusedDayElement]);
 
   function moveFocusToDetailViewFirstItem() {
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const firstGoToElement: any =
-      calendarContainerRef.current?.querySelectorAll(selectedClasses)?.[0];
+    const allDetailViewLinks = getDetailViewLinks();
+    const firstGoToElement: any = allDetailViewLinks?.[0];
     if (firstGoToElement) {
       firstGoToElement.focus();
     }
   }
   function makeDetailViewTabable() {
-    calendarContainerRef.current
-      ?.querySelectorAll(`.${styles.loLink}`)
-      .forEach((button: Element) => {
-        button.setAttribute('tabindex', '0');
-      });
+    const selector = `.${styles.loLink}`;
+    forEachCalendarElement(selector, (button: Element) => {
+      button.setAttribute('tabindex', '0');
+    });
   }
+  
   function scrollToTopOfDetailView(selector: string) {
-    const element = calendarContainerRef.current?.querySelector(selector);
+    const element = getCalendarElement(selector);
 
     if (element && element.scrollTop) {
       element.scrollTop = 0;

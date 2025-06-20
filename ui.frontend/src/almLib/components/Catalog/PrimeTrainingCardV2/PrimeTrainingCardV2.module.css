@@ -15,7 +15,6 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   position: relative;
-  height: var(--prime-card-height);
   border-radius: 10px 10px 20px 20px;
   background: var(--prime-color-white);
 }
@@ -196,7 +195,6 @@ governing permissions and limitations under the License.
 }
 .lower {
   width: 100%;
-  height: 150px;
   padding: 6px;
   /* position: relative; */
 }
@@ -268,6 +266,7 @@ governing permissions and limitations under the License.
 .titleContainer {
   display: flex;
   justify-content: space-between;
+  min-height: 42px;
   max-height: 42px;
 }
 .title {
@@ -284,6 +283,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   cursor: pointer;
   text-decoration: none;
+  min-height: 41.6px; /* Ensures 2 lines of space (20.8px * 2) */
 }
 .title[tabindex]:not([tabindex='0']) {
   cursor: default;
@@ -308,6 +308,8 @@ governing permissions and limitations under the License.
   height: 18px;
   display: flex;
   align-items: center;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 .authorName {
   font-size: var(--prime-font-size-14);
@@ -323,6 +325,7 @@ governing permissions and limitations under the License.
   height: 18px;
   display: flex;
   align-items: center;
+  margin-top: 4px;
 }
 .recoReason {
   font-size: var(--prime-font-size-12);
@@ -342,8 +345,7 @@ governing permissions and limitations under the License.
 .actionContainer {
   display: flex;
   align-items: center;
-  position: absolute;
-  bottom: 6px;
+  padding-top: 2px;
   width: calc(100% - 12px);
 }
 

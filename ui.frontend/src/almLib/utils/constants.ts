@@ -349,3 +349,5 @@ export const WIDGET_SOURCE = {
   PRODUCT_SOURCE: 'PRODUCTS',
   ROLE_SOURCE: 'ROLES',
 };
+
+export const PIXEL = 'px';

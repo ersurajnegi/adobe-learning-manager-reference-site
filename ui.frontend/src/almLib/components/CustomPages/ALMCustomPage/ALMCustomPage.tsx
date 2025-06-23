@@ -4,6 +4,7 @@ import ALMLayout from '../ALMLayout/ALMLayout';
 import { CustomPageProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import styles from './ALMCustomPage.module.css';
 import { lightTheme, Provider } from '@adobe/react-spectrum';
 import { useLoadMore } from '../../../hooks';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
@@ -23,6 +24,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
   const [layout, setLayout] = useState<Row[]>([]);
   const [visibleRows, setVisibleRows] = useState<Row[]>([]);
   const loaderContainerRef = useRef<HTMLDivElement>(null);
+  const [isInspectMode, setIsInspectMode] = useState(false);
 
   useEffect(() => {
     const desktopLayout = pageConfig.desktop || [];
@@ -58,8 +60,24 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
   const pageId = `page-${pageConfig.pageId}`;
 
   return (
-    <Provider theme={lightTheme} colorScheme="light">
-      <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
+    <Provider theme={lightTheme} colorScheme={'light'}>
+      <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks, isInspectMode }}>
+        {!disableLinks && (
+          <div className={styles.toggleContainer}>
+            <span className={styles.toggleLabel}>Inspect mode</span>
+            <label className={styles.switch}>
+              <input
+                type="checkbox"
+                checked={isInspectMode}
+                onChange={() => setIsInspectMode(prev => !prev)}
+              />
+              <span className={styles.slider}>
+                <span className={styles.sliderCircle} />
+              </span>
+            </label>
+            <span className={styles.toggleText}>{isInspectMode ? 'On' : 'Off'}</span>
+          </div>
+        )}
         <div id={pageId}>
           <ALMLayout layout={visibleRows} />
           {visibleRows.length < layout.length && (

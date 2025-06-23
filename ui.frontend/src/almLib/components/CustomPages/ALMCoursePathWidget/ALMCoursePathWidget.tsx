@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from '../../../utils/widgets/common';
 import { PrimeAccount, PrimeLearningObject } from '../../../models';
 import styles from './ALMCoursePathWidget.module.css';
@@ -28,7 +28,8 @@ import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { ALMLoader } from '../../Common/ALMLoader';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -36,6 +37,9 @@ const ALMCoursePathWidget: React.FC<{
 }> = ({ widget, disableLinks = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, SetIsHovered] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const {
     fetchingData,
@@ -160,6 +164,10 @@ const ALMCoursePathWidget: React.FC<{
     );
   };
 
+  const changeHoverState = () => {
+    SetIsHovered(!isHovered);
+  };
+
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / CARD_WIDTH) : 0;
     const cardWithoutGap = categoryWidgetWidth
@@ -183,7 +191,21 @@ const ALMCoursePathWidget: React.FC<{
           closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
-      <section role="region" id={widget.id}>
+      <section
+        ref={sectionRef}
+        role="region"
+        id={widget.id}
+        className={`${styles.coursePathWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+        onMouseEnter={changeHoverState}
+        onMouseLeave={changeHoverState}
+      >
+        <ALMWidgetInspectMode
+          isInspectMode={contextIsInspectMode}
+          isHovered={isHovered}
+          widget={widget}
+          widgetWidth={categoryWidgetWidth}
+          widgetHeight={sectionRef.current?.clientHeight}
+        />
         <ALMStripWidgetHeader
           heading={heading}
           widgetId={widget.id}

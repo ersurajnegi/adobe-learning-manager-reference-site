@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from '../../../utils/widgets/common';
 import { CategorySource, CategoryWidgetAttributes, CustomWidget } from '../../../models';
 import styles from './ALMCategoryWidget.module.css';
@@ -8,13 +8,18 @@ import { ALMCategoryCard } from '../ALMCategoryCard';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
-}> = ({ widget, disableLinks }) => {
+  isInspectMode?: boolean;
+}> = ({ widget, disableLinks, isInspectMode }) => {
   const { fetchingData, items, fetchMore, firstFetchDone, searchString, updateState } =
     useALMCategoryWidget(widget as any);
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, SetIsHovered] = useState(false);
 
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
@@ -38,6 +43,7 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
+  const categoryWidgetHeight = rollContainer.current?.clientHeight;
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
 
@@ -82,6 +88,10 @@ const ALMCategoryWidget: React.FC<{
     );
   };
 
+  const changeHoverState = () => {
+    SetIsHovered(!isHovered);
+  };
+
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth
       ? Math.floor(categoryWidgetWidth / CARD_WIDTH)
@@ -97,7 +107,20 @@ const ALMCategoryWidget: React.FC<{
   }, [categoryWidgetWidth]);
 
   return (
-    <section aria-labelledby={nameId} id={widget.id}>
+    <section
+      aria-labelledby={nameId}
+      id={widget.id}
+      className={`${styles.categoryWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      <ALMWidgetInspectMode
+        isInspectMode={contextIsInspectMode}
+        isHovered={isHovered}
+        widget={widget}
+        widgetWidth={categoryWidgetWidth}
+        widgetHeight={categoryWidgetHeight}
+      />
       <ALMStripWidgetHeader
         heading={heading}
         widgetId={widget.id}

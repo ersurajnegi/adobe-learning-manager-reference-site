@@ -15,8 +15,7 @@ const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
 }> = ({ widget, disableLinks }) => {
-  const { fetchingData, items, fetchMore, searchString } =
-    useALMCategoryWidget(widget as any);
+  const { fetchingData, items, fetchMore, searchString } = useALMCategoryWidget(widget as any);
   const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -114,14 +113,14 @@ const ALMCategoryWidget: React.FC<{
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-    {contextIsInspectMode && (
-      <ALMWidgetInspectMode
-        isInspectMode={contextIsInspectMode}
-        isHovered={isHovered}
-        widget={widget}
-        widgetWidth={categoryWidgetWidth}
-        widgetHeight={Widgetsection.current?.clientHeight}
-      />
+      {contextIsInspectMode && (
+        <ALMWidgetInspectMode
+          isInspectMode={contextIsInspectMode}
+          isHovered={isHovered}
+          widget={widget}
+          widgetWidth={categoryWidgetWidth}
+          widgetHeight={Widgetsection.current?.clientHeight}
+        />
       )}
       <ALMStripWidgetHeader
         heading={heading}

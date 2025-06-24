@@ -27,10 +27,12 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
       <div className={styles.tooltip}>
         <span className={styles.widgetType}>Categories |</span>
         <span className={styles.widgetDimensions}>
-          {GetTranslation('alm.widget.inspect.mode.widgetHeight')} {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE} 
-          </span>
-          <span className={styles.widgetDimensions}>
-          {GetTranslation('alm.widget.inspect.mode.widgetWidth')} {widgetWidth ? widgetWidth + PIXEL_SYMBOL : NOT_APPLICABLE}
+          {GetTranslation('alm.widget.inspect.mode.widgetHeight')}{' '}
+          {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE}
+        </span>
+        <span className={styles.widgetDimensions}>
+          {GetTranslation('alm.widget.inspect.mode.widgetWidth')}{' '}
+          {widgetWidth ? widgetWidth + PIXEL_SYMBOL : NOT_APPLICABLE}
         </span>
       </div>
       <div className={styles.widgetOverlay}></div>

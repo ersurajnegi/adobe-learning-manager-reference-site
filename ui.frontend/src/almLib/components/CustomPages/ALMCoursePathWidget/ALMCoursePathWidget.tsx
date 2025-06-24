@@ -199,13 +199,15 @@ const ALMCoursePathWidget: React.FC<{
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >
-        <ALMWidgetInspectMode
-          isInspectMode={contextIsInspectMode}
-          isHovered={isHovered}
-          widget={widget}
-          widgetWidth={categoryWidgetWidth}
-          widgetHeight={Widgetsection.current?.clientHeight}
-        />
+        {contextIsInspectMode && (
+          <ALMWidgetInspectMode
+            isInspectMode={contextIsInspectMode}
+            isHovered={isHovered}
+            widget={widget}
+            widgetWidth={categoryWidgetWidth}
+            widgetHeight={Widgetsection.current?.clientHeight}
+          />
+        )}
         <ALMStripWidgetHeader
           heading={heading}
           widgetId={widget.id}

@@ -203,16 +203,19 @@ const PrimeTrainingCardV2: React.FC<{
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
 
   const templateConfig = JSON.parse(account.templatesConfig) as PrimeTemplateConfig;
-  const showSkillElement = templateConfig.loCardConfig?.showSkillsInfo;
-  const showRatingElement = templateConfig.loCardConfig?.showRatingInfo;
-  const showFormatInfoElement = templateConfig.loCardConfig?.showFormatInfo;
-  const showDurationInfoElement = templateConfig.loCardConfig?.showDurationInfo;
-  const showEnrollActionElement = templateConfig.loCardConfig?.showEnrollAction;
-  const showAddToMyLearningActionElement = templateConfig.loCardConfig?.showAddToMyLearningAction;
-  const showPublishedDueDateInfo = templateConfig.loCardConfig?.showPublishedDueDateInfo;
-  const showDescriptionInfoElement = templateConfig.loCardConfig?.showDescriptionInfo;
-  const showAuthorNameInfoElement = templateConfig.loCardConfig?.showAuthorNameInfo;
-  const showBookmarkElement = templateConfig.loCardConfig?.showSaveAction;
+
+  const {
+    showSkillsInfo,
+    showRatingInfo,
+    showFormatInfo,
+    showDurationInfo,
+    showEnrollAction,
+    showAddToMyLearningAction,
+    showPublishedDueDateInfo,
+    showDescriptionInfo,
+    showAuthorNameInfo,
+    showSaveAction,
+  } = templateConfig.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
@@ -908,15 +911,13 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {showFormatInfoElement && formatLabel && (
-              <div className={styles.loFormat}>{formatLabel}</div>
-            )}
+            {showFormatInfo && formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
             {showPrice && (
               <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {showDurationInfoElement && duration ? (
+            {showDurationInfo && duration ? (
               <div
                 className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
@@ -946,7 +947,7 @@ const PrimeTrainingCardV2: React.FC<{
             {/* Matching Parameters ends */}
 
             {/* Description Starts */}
-            {showDescriptionInfoElement && (
+            {showDescriptionInfo && (
               <p
                 className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
               >
@@ -974,10 +975,10 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          {showSkillElement && showRatingElement && (
+          {showSkillsInfo && showRatingInfo && (
             <div className={styles.skillsContainer}>
-              {showSkillElement && <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>}
-              {showRatingElement && showRating && ratingTemplate}
+              {showSkillsInfo && <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>}
+              {showRatingInfo && showRating && ratingTemplate}
               {showEffectivenessIndex && getEffectivenessIndexTemplate()}
             </div>
           )}
@@ -997,12 +998,12 @@ const PrimeTrainingCardV2: React.FC<{
               {name}
             </a>
             {isJobAid && jobAidIconTemplate()}
-            {showAddToMyLearningActionElement && !isJobAid && !enrollment && getIconTemplate()}
-            {showBookmarkElement && showBookmark && showBookmarkHTML()}
+            {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
+            {showSaveAction && showBookmark && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {showAuthorNameInfoElement && !isJobAid && showAuthorInfo && authorName && (
+          {showAuthorNameInfo && !isJobAid && showAuthorInfo && authorName && (
             <div className={styles.authorContainer}>
               <span
                 className={styles.authorName}
@@ -1022,7 +1023,7 @@ const PrimeTrainingCardV2: React.FC<{
           {showRecommendedReason && getRecoReasonTemplate()}
           {/* Recommend reason row ends */}
           {/* Action Button starts */}
-          {showEnrollActionElement && (
+          {showEnrollAction && (
             <>
               <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`}>
                 {!isJobAid && actionText && (

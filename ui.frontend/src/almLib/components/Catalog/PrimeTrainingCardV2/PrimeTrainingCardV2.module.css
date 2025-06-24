@@ -283,7 +283,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   cursor: pointer;
   text-decoration: none;
-  min-height: 42px; 
+  min-height: 42px;
 }
 .title[tabindex]:not([tabindex='0']) {
   cursor: default;

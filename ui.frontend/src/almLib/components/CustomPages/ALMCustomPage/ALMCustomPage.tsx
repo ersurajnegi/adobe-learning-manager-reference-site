@@ -62,7 +62,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
   return (
     <Provider theme={lightTheme} colorScheme={'light'}>
       <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks, isInspectMode }}>
-        {!disableLinks && (
+        {disableLinks && (
           <div className={styles.toggleContainer}>
             <span className={styles.toggleLabel}>
               {GetTranslation('alm.widget.inspect.mode.inspectMode')}

@@ -350,4 +350,5 @@ export const WIDGET_SOURCE = {
   ROLE_SOURCE: 'ROLES',
 };
 
-export const PIXEL = 'px';
+export const PIXEL_SYMBOL = 'px';
+export const NOT_APPLICABLE = 'N/A';

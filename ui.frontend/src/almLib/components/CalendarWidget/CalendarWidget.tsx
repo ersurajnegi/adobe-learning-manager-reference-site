@@ -46,6 +46,9 @@ const CalendarWidget = (props: any) => {
     SESSIONS: 'SESSIONS',
   };
 
+  // Add calendar container ref to scope DOM operations to this specific calendar instance
+  const calendarContainerRef = useRef<HTMLDivElement>(null);
+
   const {
     containerWidth,
     noOfCards,
@@ -63,7 +66,7 @@ const CalendarWidget = (props: any) => {
 
   const { locale, formatMessage } = useIntl();
 
-  const { config, getCPrimeCalendarData, getCities } = useCalendar();
+  const { config, getCPrimeCalendarData, getCities } = useCalendar(widget);
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
@@ -146,6 +149,43 @@ const CalendarWidget = (props: any) => {
     return document.activeElement;
   };
 
+    // Helper functions to abstract calendar container DOM operations
+    const getCalendarElement = (selector: string): Element | null => {
+      return calendarContainerRef.current?.querySelector(selector) || null;
+    };
+  
+    const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
+      return calendarContainerRef.current?.querySelectorAll(selector) || [];
+    };
+  
+    const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
+      const elements = getCalendarElements(selector);
+      if (elements.length > 0) {
+        elements.forEach(callback);
+      }
+    };
+  
+    // Specific helper functions for common calendar operations
+    const getDateButton = (dateStr: string): Element | null => {
+      return getCalendarElement(`button[data-of-day="${dateStr}"]`);
+    };
+  
+    const getDayElement = (dateStr: string): Element | null => {
+      return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
+    };
+  
+    const getDetailViewLinks = (): NodeListOf<Element> | [] => {
+      return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
+    };
+  
+    const setElementAttributes = (element: Element | null, attributes: Record<string, string>): void => {
+      if (element) {
+        Object.entries(attributes).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+      }
+    };
+
   function processCalendarData(parsedResponse: any) {
     try {
       const tempData = parsedResponse.data.reduce((acc: any, session: any) => {
@@ -214,14 +254,14 @@ const CalendarWidget = (props: any) => {
     });
     return data;
   }
-  //remove selected class based on lastSelectedDate
+  //remove selected class based on lastSelectedDate - scoped to current calendar instance
   function removeSelectedClass() {
-    document
-      .querySelectorAll(`span.${styles.day}`)
-      .forEach((el: Element) => el.classList.remove(styles.selected));
+    const selector = `span.${styles.day}`;
+    forEachCalendarElement(selector, (el: Element) => el.classList.remove(styles.selected));
   }
+  
   function addSelectedClass(date: string) {
-    const element = document.querySelector(`button[data-of-day="${date}"] span.${styles.day}`);
+    const element = getDayElement(date);
     if (element) {
       element.classList.add(styles.selected);
     }
@@ -261,8 +301,7 @@ const CalendarWidget = (props: any) => {
 
   const moveFocusToDetailViewLastItem = () => {
     //await this.updateComplete;
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const allLinks = document.querySelectorAll(selectedClasses);
+    const allLinks = getDetailViewLinks();
     const lastGoToElement: any = allLinks?.[allLinks?.length - 1];
 
     if (lastGoToElement) {
@@ -271,8 +310,7 @@ const CalendarWidget = (props: any) => {
   };
 
   const keydown = (event: any) => {
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const allCourseLinks = document.querySelectorAll(selectedClasses);
+    const allCourseLinks = getDetailViewLinks();
     if (event.key === 'Escape') {
       if (lastFocusedDayElement) {
         lastFocusedDayElement.focus();
@@ -315,7 +353,8 @@ const CalendarWidget = (props: any) => {
   };
 
   const makeDetailViewNonTabable = () => {
-    document.querySelectorAll(styles.loLink).forEach((button: Element) => {
+    const selector = `.${styles.loLink}`;
+    forEachCalendarElement(selector, (button: Element) => {
       button.setAttribute('tabindex', '-1');
     });
   };
@@ -367,17 +406,21 @@ const CalendarWidget = (props: any) => {
     todaysDate.setHours(0, 0, 0, 0);
     const todaysDateStr = todaysDate.toISOString();
 
-    const todayButton = document.querySelector(`button[data-of-day="${todaysDateStr}"`);
+    const todayButton = getDateButton(todaysDateStr);
     if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
-      todayButton.setAttribute('tabindex', '-1');
-      todayButton.setAttribute('aria-pressed', 'false');
+      setElementAttributes(todayButton, {
+        'tabindex': '-1',
+        'aria-pressed': 'false'
+      });
     }
     const nextDateStr = new Date(
       date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
     ).toISOString();
-    const nextElement: any = document.querySelector(`button[data-of-day="${nextDateStr}"`);
-    nextElement?.setAttribute('tabindex', '0');
-    nextElement?.focus();
+    const nextElement: any = getDateButton(nextDateStr);
+    if (nextElement) {
+      setElementAttributes(nextElement, { 'tabindex': '0' });
+      nextElement.focus();
+    }
     setLastFocusedDayElement(nextElement);
   };
 
@@ -571,19 +614,21 @@ const CalendarWidget = (props: any) => {
   }, [lastFocusedDayElement]);
 
   function moveFocusToDetailViewFirstItem() {
-    const selectedClasses = `.${styles.calendarDetailContainer} .${styles.loLink}`;
-    const firstGoToElement: any = document.querySelectorAll(selectedClasses)?.[0];
+    const allDetailViewLinks = getDetailViewLinks();
+    const firstGoToElement: any = allDetailViewLinks?.[0];
     if (firstGoToElement) {
       firstGoToElement.focus();
     }
   }
   function makeDetailViewTabable() {
-    document.querySelectorAll(`.${styles.loLink}`).forEach((button: Element) => {
+    const selector = `.${styles.loLink}`;
+    forEachCalendarElement(selector, (button: Element) => {
       button.setAttribute('tabindex', '0');
     });
   }
+  
   function scrollToTopOfDetailView(selector: string) {
-    const element = document.querySelector(selector);
+    const element = getCalendarElement(selector);
 
     if (element && element.scrollTop) {
       element.scrollTop = 0;
@@ -1221,11 +1266,7 @@ const CalendarWidget = (props: any) => {
   const widgetDescription = GetTranslation(`${widgetId}.description`);
   return (
     <ALMErrorBoundary>
-      <section
-        ref={isCustomPage ? sectionRef : undefined}
-        id={widgetId}
-        className={styles.container}
-      >
+      <section ref={calendarContainerRef} id={widgetId} className={styles.container}>
         {isCustomPage ? (
           <ALMStripWidgetHeader
             heading={heading}
@@ -1247,7 +1288,9 @@ const CalendarWidget = (props: any) => {
             {calendarStr}
           </h2>
         )}
-        {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
+        <div ref={isCustomPage ? sectionRef : undefined}>
+          {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
+        </div>
       </section>
     </ALMErrorBoundary>
   );

@@ -33,6 +33,7 @@ import { CARD_HEIGHT } from '../../utils/widgets/common';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
+import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -66,7 +67,7 @@ const CalendarWidget = (props: any) => {
 
   const { locale, formatMessage } = useIntl();
 
-  const { config, getCPrimeCalendarData, getCities } = useCalendar(widget);
+  const { config, getCPrimeCalendarData, getCities, fetchingData } = useCalendar(widget);
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
@@ -149,42 +150,45 @@ const CalendarWidget = (props: any) => {
     return document.activeElement;
   };
 
-    // Helper functions to abstract calendar container DOM operations
-    const getCalendarElement = (selector: string): Element | null => {
-      return calendarContainerRef.current?.querySelector(selector) || null;
-    };
-  
-    const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
-      return calendarContainerRef.current?.querySelectorAll(selector) || [];
-    };
-  
-    const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
-      const elements = getCalendarElements(selector);
-      if (elements.length > 0) {
-        elements.forEach(callback);
-      }
-    };
-  
-    // Specific helper functions for common calendar operations
-    const getDateButton = (dateStr: string): Element | null => {
-      return getCalendarElement(`button[data-of-day="${dateStr}"]`);
-    };
-  
-    const getDayElement = (dateStr: string): Element | null => {
-      return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
-    };
-  
-    const getDetailViewLinks = (): NodeListOf<Element> | [] => {
-      return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
-    };
-  
-    const setElementAttributes = (element: Element | null, attributes: Record<string, string>): void => {
-      if (element) {
-        Object.entries(attributes).forEach(([key, value]) => {
-          element.setAttribute(key, value);
-        });
-      }
-    };
+  // Helper functions to abstract calendar container DOM operations
+  const getCalendarElement = (selector: string): Element | null => {
+    return calendarContainerRef.current?.querySelector(selector) || null;
+  };
+
+  const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
+    return calendarContainerRef.current?.querySelectorAll(selector) || [];
+  };
+
+  const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
+    const elements = getCalendarElements(selector);
+    if (elements.length > 0) {
+      elements.forEach(callback);
+    }
+  };
+
+  // Specific helper functions for common calendar operations
+  const getDateButton = (dateStr: string): Element | null => {
+    return getCalendarElement(`button[data-of-day="${dateStr}"]`);
+  };
+
+  const getDayElement = (dateStr: string): Element | null => {
+    return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
+  };
+
+  const getDetailViewLinks = (): NodeListOf<Element> | [] => {
+    return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
+  };
+
+  const setElementAttributes = (
+    element: Element | null,
+    attributes: Record<string, string>
+  ): void => {
+    if (element) {
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+    }
+  };
 
   function processCalendarData(parsedResponse: any) {
     try {
@@ -259,7 +263,7 @@ const CalendarWidget = (props: any) => {
     const selector = `span.${styles.day}`;
     forEachCalendarElement(selector, (el: Element) => el.classList.remove(styles.selected));
   }
-  
+
   function addSelectedClass(date: string) {
     const element = getDayElement(date);
     if (element) {
@@ -409,8 +413,8 @@ const CalendarWidget = (props: any) => {
     const todayButton = getDateButton(todaysDateStr);
     if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
       setElementAttributes(todayButton, {
-        'tabindex': '-1',
-        'aria-pressed': 'false'
+        tabindex: '-1',
+        'aria-pressed': 'false',
       });
     }
     const nextDateStr = new Date(
@@ -418,7 +422,7 @@ const CalendarWidget = (props: any) => {
     ).toISOString();
     const nextElement: any = getDateButton(nextDateStr);
     if (nextElement) {
-      setElementAttributes(nextElement, { 'tabindex': '0' });
+      setElementAttributes(nextElement, { tabindex: '0' });
       nextElement.focus();
     }
     setLastFocusedDayElement(nextElement);
@@ -504,7 +508,6 @@ const CalendarWidget = (props: any) => {
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
-                    disabled={disableLinks}
                   >
                     <span
                       className={`${styles.calendarDayDouble} ${calendarDayClass}`}
@@ -540,7 +543,6 @@ const CalendarWidget = (props: any) => {
                           ? 0
                           : -1
                   }
-                  disabled={disableLinks}
                 >
                   <span className={calendarDayClass} aria-hidden="true">
                     {day}
@@ -626,7 +628,7 @@ const CalendarWidget = (props: any) => {
       button.setAttribute('tabindex', '0');
     });
   }
-  
+
   function scrollToTopOfDetailView(selector: string) {
     const element = getCalendarElement(selector);
 
@@ -973,7 +975,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => generatePreviousMonth(true)}
             className={styles.previousMonth}
             data-automationid="calendar-previous-month"
-            disabled={disableLinks}
           >
             <div className={styles.leftArrow}></div>
           </button>
@@ -995,7 +996,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => generateNextMonth(true)}
             id={styles.nextMonth}
             data-automationid="nextMonth"
-            disabled={disableLinks}
           >
             <div className={styles.rightArrow}></div>
           </button>
@@ -1021,7 +1021,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => handleFilterClick(CALENDAR_VIEWS.FILTER)}
             id="calendar-filter-sessions"
             data-automationid="calendar-filter-sessions"
-            disabled={disableLinks}
           >
             <span className={`${styles.filterIcon} ${isFilterApplied ? styles.dot : ''}`}>
               {FILTER_ICON()}
@@ -1053,7 +1052,6 @@ const CalendarWidget = (props: any) => {
               aria-label={GetTranslation('cw.aria.label.pre.month')}
               onClick={() => handleSessionsListBack()}
               data-automationid="calendar-previous-month"
-              disabled={disableLinks}
             >
               <div className={styles.leftArrow}></div>
             </button>
@@ -1264,6 +1262,18 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+
+  const renderContent = () => {
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainer}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar();
+  };
+
   return (
     <ALMErrorBoundary>
       <section ref={calendarContainerRef} id={widgetId} className={styles.container}>
@@ -1288,8 +1298,8 @@ const CalendarWidget = (props: any) => {
             {calendarStr}
           </h2>
         )}
-        <div ref={isCustomPage ? sectionRef : undefined}>
-          {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
+        <div ref={isCustomPage ? sectionRef : undefined} className={styles.contentContainer} style={{height: `${cardHeight}px`}}>
+          {renderContent()}
         </div>
       </section>
     </ALMErrorBoundary>

@@ -21,6 +21,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
+import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 
 const MAX_NUM_COMPETITORS = 5;
 const ALMLeaderboard = (props: any) => {
@@ -32,7 +33,7 @@ const ALMLeaderboard = (props: any) => {
     return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
-  const { getCompetitors } = useLeaderboard();
+  const { getCompetitors, fetchingData } = useLeaderboard();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
   const leaderboardStr = GetTranslation('leaderboard', true);
   const currUser = user;
@@ -377,10 +378,18 @@ const ALMLeaderboard = (props: any) => {
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
       >
-        <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
-          {levelToRender()}
-        </div>
-        {renderCompetitorsList()}
+        {fetchingData ? (
+          <div className={styles.loadingContainer}>
+            <ALMWidgetLoader />
+          </div>
+        ) : (
+          <>
+            <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
+              {levelToRender()}
+            </div>
+            {renderCompetitorsList()}
+          </>
+        )}
       </section>
     );
   };

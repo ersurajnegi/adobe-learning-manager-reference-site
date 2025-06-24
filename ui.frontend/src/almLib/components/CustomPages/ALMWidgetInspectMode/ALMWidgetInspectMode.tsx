@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './ALMWidgetInspectMode.module.css';
 import { NOT_APPLICABLE, PIXEL_SYMBOL } from '../../../utils/constants';
 import { GetTranslation } from '../../../utils/translationService';
+import { WidgetType } from '../../../utils/widgets/common';
 
 interface ALMWidgetInspectModeProps {
   isInspectMode: boolean;
@@ -22,10 +23,19 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
     return null;
   }
 
+  const getWidgetType = () => {
+    switch (widget.widgetRef) {
+      case WidgetType.CATEGORY:
+        return GetTranslation('alm.widget.inspect.mode.CategoriesWidget');
+      case WidgetType.COURSES_AND_PATHS:
+        return GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget');
+    }
+  };
+
   return (
     <>
       <div className={styles.tooltip}>
-        <span className={styles.widgetType}>Categories |</span>
+        <span className={styles.widgetType}>{getWidgetType()}</span>
         <span className={styles.widgetDimensions}>
           {GetTranslation('alm.widget.inspect.mode.widgetHeight')}{' '}
           {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE}

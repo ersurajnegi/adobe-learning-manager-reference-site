@@ -62,6 +62,11 @@
   font-size: var(--prime-font-size-12);
 }
 
+.widgetType::after {
+  content: '|';
+  padding-left: 3px;
+}
+
 .widgetDimensions {
   font-size: var(--prime-font-size-12);
   font-weight: var(--prime-font-weight-600);

@@ -1077,5 +1077,9 @@
   "alm.widget.inspect.mode.categories": "Categories",
   "alm.widget.inspect.mode.widgetHeight": "widget height:",
   "alm.widget.inspect.mode.widgetWidth": "widget width:",
-  "alm.widget.inspect.mode.inspectMode": "Inspect mode"
+  "alm.widget.inspect.mode.inspectMode": "Inspect mode",
+  "alm.widget.inspect.mode.on": "On",
+  "alm.widget.inspect.mode.off": "Off",
+  "alm.widget.inspect.mode.CategoriesWidget": "Categories",
+  "alm.widget.inspect.mode.CoursesAndPathsWidget": "Courses and Paths"
 }

@@ -73,7 +73,11 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
               UNSAFE_className={styles.customSwitch}
               isEmphasized={true}
             />
-            <span className={styles.toggleText}>{isInspectMode ? 'On' : 'Off'}</span>
+            <span className={styles.toggleText}>
+              {isInspectMode
+                ? GetTranslation('alm.widget.inspect.mode.on')
+                : GetTranslation('alm.widget.inspect.mode.off')}
+            </span>
           </div>
         )}
         <div id={pageId}>

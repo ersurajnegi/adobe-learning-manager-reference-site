@@ -1,5 +1,6 @@
 import { useCategoryCard } from '../../../hooks/customPages';
 import { CategorySource, PrimeCatalog } from '../../../models';
+import { JAVASCRIPT_VOID_0 } from '../../../utils/constants';
 import styles from './ALMCategoryCard.module.css';
 
 const ALMCategoryCard = ({
@@ -42,7 +43,7 @@ const ALMCategoryCard = ({
     <a
       id={`category-card-${id}`}
       key={index}
-      href="javascript:void(0)"
+      href={JAVASCRIPT_VOID_0}
       tabIndex={disableLinks ? -1 : 0}
       className={styles.cardLink}
       onClick={handleCardClick}
@@ -58,7 +59,7 @@ const ALMCategoryCard = ({
               style={{
                 height: `${imageHeight}px`,
                 backgroundColor: color,
-                backgroundImage: `url(${imageUrl})`,
+                backgroundImage: `url("${imageUrl}")`,
               }}
             ></div>
           ) : (

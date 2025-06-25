@@ -349,3 +349,6 @@ export const WIDGET_SOURCE = {
   PRODUCT_SOURCE: 'PRODUCTS',
   ROLE_SOURCE: 'ROLES',
 };
+
+export const EMPTY_STRING = '';
+export const JAVASCRIPT_VOID_0 = 'javascript:void(0)';

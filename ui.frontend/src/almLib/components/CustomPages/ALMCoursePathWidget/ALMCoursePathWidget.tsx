@@ -39,7 +39,7 @@ const ALMCoursePathWidget: React.FC<{
   const account = user.account as PrimeAccount;
   const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
   const [isHovered, setIsHovered] = useState(false);
-  const Widgetsection = useRef<HTMLElement>(null);
+  const widgetsection = useRef<HTMLElement>(null);
 
   const {
     fetchingData,
@@ -192,7 +192,7 @@ const ALMCoursePathWidget: React.FC<{
         />
       )}
       <section
-        ref={Widgetsection}
+        ref={widgetsection}
         role="region"
         id={widget.id}
         className={`${styles.coursePathWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
@@ -205,7 +205,7 @@ const ALMCoursePathWidget: React.FC<{
             isHovered={isHovered}
             widget={widget}
             widgetWidth={categoryWidgetWidth}
-            widgetHeight={Widgetsection.current?.clientHeight}
+            widgetHeight={widgetsection.current?.clientHeight}
           />
         )}
         <ALMStripWidgetHeader

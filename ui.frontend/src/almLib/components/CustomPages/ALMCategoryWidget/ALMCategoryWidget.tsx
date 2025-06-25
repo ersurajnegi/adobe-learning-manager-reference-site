@@ -40,7 +40,7 @@ const ALMCategoryWidget: React.FC<{
     searchString,
   });
 
-  const Widgetsection = useRef<HTMLElement>(null);
+  const widgetsection = useRef<HTMLElement>(null);
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
@@ -106,7 +106,7 @@ const ALMCategoryWidget: React.FC<{
 
   return (
     <section
-      ref={Widgetsection}
+      ref={widgetsection}
       aria-labelledby={nameId}
       id={widget.id}
       className={`${styles.categoryWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
@@ -119,7 +119,7 @@ const ALMCategoryWidget: React.FC<{
           isHovered={isHovered}
           widget={widget}
           widgetWidth={categoryWidgetWidth}
-          widgetHeight={Widgetsection.current?.clientHeight}
+          widgetHeight={widgetsection.current?.clientHeight}
         />
       )}
       <ALMStripWidgetHeader

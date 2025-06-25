@@ -33,7 +33,7 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
   };
 
   return (
-    <>
+    <div>
       <div className={styles.tooltip}>
         <span className={styles.widgetType}>{getWidgetType()}</span>
         <span className={styles.widgetDimensions}>
@@ -46,7 +46,7 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
         </span>
       </div>
       <div className={styles.widgetOverlay}></div>
-    </>
+    </div>
   );
 };
 

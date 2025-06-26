@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from '../../utils/translationService';
 import { FILTER_ICON, EMPTY_STATE_CARD } from '../../utils/inline_svg';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useCalendar } from '../../hooks/widgets/calendar/useCalendar';
 import { getALMUser, getWidgetConfig } from '../../utils/global';
 import { ONE_DAY, add, diffBetweenDates, isAfter } from '../../utils/widgets/dates';
@@ -132,22 +132,19 @@ const CalendarWidget = (props: any) => {
   }, [doRefresh]);
 
   useEffect(() => {
-    // connected callback
-    document.addEventListener('keydown', keydown);
-
-    return () => {
-      // disconnected callback
-      document.removeEventListener('keydown', keydown);
-    };
-  }, []);
-  useEffect(() => {
     if (enrolledSessionsRef.current) {
       enrolledSessionsRef.current.focus();
     }
   }, [singleCalendarView, doubleCalendarView]);
 
+  // getActiveElement to be scoped to current calendar
   const getActiveElement = () => {
-    return document.activeElement;
+    const activeElement = document.activeElement;
+    // Check if the active element is within this calendar instance
+    if (calendarContainerRef.current && activeElement) {
+      return calendarContainerRef.current.contains(activeElement as Node) ? activeElement : null;
+    }
+    return null;
   };
 
   // Helper functions to abstract calendar container DOM operations
@@ -313,7 +310,13 @@ const CalendarWidget = (props: any) => {
     }
   };
 
-  const keydown = (event: any) => {
+  const keydown = useCallback((event: any) => {
+    // Only handle keyboard events if the active element is within this calendar
+    const activeElement = getActiveElement();
+    if (!activeElement) {
+      return;
+    }
+
     const allCourseLinks = getDetailViewLinks();
     if (event.key === 'Escape') {
       if (lastFocusedDayElement) {
@@ -330,8 +333,8 @@ const CalendarWidget = (props: any) => {
     } else if (
       event.shiftKey &&
       event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[0]
+      activeElement &&
+      activeElement === allCourseLinks?.[0]
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -339,8 +342,8 @@ const CalendarWidget = (props: any) => {
     } else if (
       !event.shiftKey &&
       event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
+      activeElement &&
+      activeElement === allCourseLinks?.[allCourseLinks.length - 1]
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -354,7 +357,21 @@ const CalendarWidget = (props: any) => {
     } else if (event.key === 'ArrowLeft') {
       handleArrowKeys(event, 1, true);
     }
-  };
+  }, [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]);
+
+  useEffect(() => {
+    // connected callback - scope to calendar container
+    const calendarContainer = calendarContainerRef.current;
+    if (calendarContainer) {
+      calendarContainer.addEventListener('keydown', keydown);
+    }
+
+    return () => {
+      if (calendarContainer) {
+        calendarContainer.removeEventListener('keydown', keydown);
+      }
+    };
+  }, [keydown]);
 
   const makeDetailViewNonTabable = () => {
     const selector = `.${styles.loLink}`;

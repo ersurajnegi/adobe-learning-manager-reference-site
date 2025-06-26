@@ -246,15 +246,6 @@ const ALMCompliance = (props: any) => {
       event.preventDefault();
       event.stopPropagation();
       moveFocusToDetailViewLastItem();
-    } else if (
-      !event.shiftKey &&
-      event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewFirstItem();
     }
   }
 

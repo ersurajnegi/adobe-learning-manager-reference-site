@@ -1,5 +1,7 @@
 import { CategorySource, PrimeCatalog } from '../../models';
-import { getALMObject } from '../../utils/global';
+import { CATALOG } from '../../utils/constants';
+import { getALMConfig, getALMObject } from '../../utils/global';
+import { getLocalizedData } from '../../utils/hooks';
 import { GetTileColor } from '../../utils/themes';
 
 export const IMAGE_HEIGHT = 160;
@@ -13,9 +15,11 @@ interface UseCategoryCardProps {
 
 export const useCategoryCard = ({ item, source, hideImage = false }: UseCategoryCardProps) => {
   const alm = getALMObject();
-  const { id, name, description } = item;
+  const isCatalog = item?.type === CATALOG;
+  const { id, name } = item;
   const imageHeight = hideImage ? IMAGE_HIDDEN_HEIGHT : IMAGE_HEIGHT;
-  const imageUrl = item.imageUrl;
+  const imageUrl = isCatalog ? (item?.contentImageUrl as string) : (item?.imageUrl as string);
+  const description = isCatalog ? getLocalizedData(item?.localizedMetadata || [],getALMConfig().locale)?.overview : item?.description;
   const color = GetTileColor(id);
 
   const navigateToCatalog = () => {

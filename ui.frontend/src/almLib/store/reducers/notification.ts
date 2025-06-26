@@ -52,10 +52,7 @@ const notifications: Reducer<PrimeUserNotification[] | null, AnyAction> = (
   }
 };
 
-const unreadCount: Reducer<number, AnyAction> = (
-  state: number | undefined,
-  action: AnyAction
-) => {
+const unreadCount: Reducer<number, AnyAction> = (state: number | undefined, action: AnyAction) => {
   switch (action.type) {
     case LOAD_NOTIFICATIONS: {
       if (action.payload.unreadCount !== undefined) {

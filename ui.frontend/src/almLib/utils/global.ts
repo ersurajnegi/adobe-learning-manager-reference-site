@@ -273,13 +273,13 @@ export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
   const currentUrl = getWindowObject().location;
   const pathname =
     currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
-  
+
   if (!pathname.includes(pagePath)) {
     return paramsMap;
   }
 
   const pathParts = pathname.split(pagePath)[1].split("/").filter(Boolean);
-  
+
   for (let i = 0; i < pathParams.length; i++) {
     const pathParam = pathParams[i];
     const paramIdx = pathParts.findIndex((element: string) => element === pathParam);
@@ -341,10 +341,10 @@ export const redirectToLoginAndAbort = (forceRedirect = false) => {
 
 export function updateURLParams(params: any) {
   const location = getWindowObject().location;
-  
+
   // Check if this is a search scenario (has searchString or searchText)
   const hasValidSearch = params.searchString || params.searchText;
-  
+
   if (hasValidSearch) {
     // For search scenarios, update the entire URL (original behavior)
     const existingQueryParams = new URLSearchParams(decodeURI(location.search));
@@ -376,7 +376,7 @@ export function updateURLParams(params: any) {
   } else {
     // For non-search scenarios (filters), only update query parameters
     const currentUrl = new URL(location.href);
-    
+
     for (let key in params) {
       if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
         currentUrl.searchParams.set(key, params[key]);
@@ -384,7 +384,7 @@ export function updateURLParams(params: any) {
         currentUrl.searchParams.delete(key);
       }
     }
-    
+
     const newurl = currentUrl.toString();
     window.history.replaceState({ path: newurl }, "", newurl);
     window.parent.postMessage(

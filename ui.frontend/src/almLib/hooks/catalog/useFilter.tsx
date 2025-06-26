@@ -306,9 +306,9 @@ export const useFilter = (props?: any) => {
 
   const computedFilters = useMemo(() => {
     let queryParams = getQueryParamsFromUrl();
-    // if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {
-    //   queryParams = getReactQueryParams(queryParams);
-    // }
+    if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {
+      queryParams = getReactQueryParams(queryParams);
+    }
     if (queryParams.skillName && hasKeys(queryParams.skillName)) {
       queryParams.skillName = convertStringToObject(queryParams.skillName as any);
     }

@@ -56,7 +56,6 @@ governing permissions and limitations under the License.
   --prime-font-weight-700: 700;
   --prime-font-weight-800: 800;
 
-
   --prime-mobile-device-breakpoint: 768px;
   --prime-container-max-width-mobile: 100%;
   --prime-container-max-width-tablet: 930px;
@@ -69,7 +68,7 @@ governing permissions and limitations under the License.
   --prime-layout-gutter-space: 20px;
   --prime-layout-container-width: 1232px;
 
-  --prime-card-v2-width: 288px
+  --prime-card-v2-width: 288px;
 }
 body {
   margin: 0;

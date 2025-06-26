@@ -1060,8 +1060,8 @@
   "app.downloadsPage": "Downloads Page",
   "app.noDownloadsAvailable": "No downloads are available currently",
   "app.retry": "Retry",
-  "alm.custom.page.not.found":"Page not found",
-  "alm.custom.page.not.found.message":"You may not have access to this page.",
+  "alm.custom.page.not.found": "Page not found",
+  "alm.custom.page.not.found.message": "You may not have access to this page.",
   "alm.custom.page.not.found.action": "Go to ${pageName} page",
   "alm.default.page.HOME": "Home",
   "alm.default.page.MYLEARNING": "||MY_LEARNING||",
@@ -1073,7 +1073,6 @@
   "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
   "alm.default.page.CONTENTHUB": "Content Hub",
   "alm.default.widget.noAccess": "You do not have access to this content.",
-
   "alm.header.navigation.menu.aria": "Open navigation menu",
   "alm.header.logo.text": "Adobe Inc",
   "alm.header.notifications.aria": "Notifications",
@@ -1107,7 +1106,7 @@
   "alm.search.error.url": "Failed to update search URL",
   "alm.search.error.state": "Failed to handle search state change",
   "alm.notifications.new": "New",
-  "alm.notifications.back":"Go back",
+  "alm.notifications.back": "Go back",
   "alm.profile.loading": "Loading, please wait...",
   "alm.profile.back": "Back",
   "alm.profile.edit": "Edit",
@@ -1154,4 +1153,4 @@
   "alm.login.LoadingAccounts": "Loading accounts...",
   "alm.login.BackToLogin": "Back to Login",
   "alm.login.NoPrimeAccountsLinked": "No Prime accounts are currently linked to your email. click here to go back to login page."
-  }
+}

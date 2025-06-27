@@ -90,7 +90,7 @@ export const useNotifications = () => {
     return userResponse?.user?.id;
   };
 
-  const pageLimit = 6;
+  const pageLimit = 10;
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -311,51 +311,46 @@ export const useNotifications = () => {
     }
   };
 
-  const updateNotification = useCallback(
-    async (
-      userId: string,
-      userNotificationId: string,
-      requestBody: PrimeUserNotification,
-      retryCount = 0
-    ): Promise<any> => {
-      if (!userId || !userNotificationId) {
-        console.error("Invalid user ID or notification ID provided");
-        return;
-      }
+   const updateNotification = useCallback(async (
+    userId: string,
+    userNotificationId: string,
+    requestBody: PrimeUserNotification,
+    retryCount = 0
+  ): Promise<any> => {
+    if (!userId || !userNotificationId) {
+      console.error('Invalid user ID or notification ID provided');
+      return;
+    }
 
-      try {
-        const response = await RestAdapter.patch({
-          url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
-          method: "PATCH",
-          headers: {
-            "content-type": "application/vnd.api+json",
-            ...(config.csrfToken && { "x-csrf-token": config.csrfToken }),
-          },
-          body: JSON.stringify({
-            data: {
-              type: "userNotification",
-              id: userNotificationId,
-              attributes: requestBody,
-            },
-          }),
-        });
-
-        if (!response) {
-          throw new Error("Failed to update notification");
+    try {
+      const body = (requestBody as any).data ? requestBody : {
+        data: {
+          type: 'userNotification',
+          id: userNotificationId,
+          attributes: requestBody
         }
+      };
 
-        return response;
-      } catch (error) {
-        console.error("Error updating notification:", error);
-        if (retryCount < 2) {
-          console.log(`Retrying update notification (attempt ${retryCount + 1})`);
-          return updateNotification(userId, userNotificationId, requestBody, retryCount + 1);
-        }
-        throw error;
+      const response = await RestAdapter.patch({
+        url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
+        method: "PATCH",
+        headers: { 
+          "content-type": "application/vnd.api+json",
+          ...(config.csrfToken && { 'x-csrf-token': config.csrfToken })
+        },
+        body: JSON.stringify(body)
+      });
+
+      return response;
+    } catch (error) {
+      console.error('Error updating notification:', error);
+      if (retryCount < 2) {
+        console.log(`Retrying update notification (attempt ${retryCount + 1})`);
+        return updateNotification(userId, userNotificationId, requestBody, retryCount + 1);
       }
-    },
-    [config.primeApiURL, config.csrfToken]
-  );
+      throw error;
+    }
+  }, [config.primeApiURL, config.csrfToken]);
 
   const getUserNotification = useCallback(
     async (userNotificationId: string) => {

@@ -29,6 +29,8 @@ import { Question } from "../../models/FeedbackModel";
 import { FormRenderer } from "../ALMFeedbackV2";
 import { getPrimeFeedbackAnswer, mapQuestionType } from "./FeedbackUtil";
 import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
+import { useDispatch } from "react-redux";
+import { updateNotification } from "../../store/actions/notification/action";
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
@@ -40,7 +42,8 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackBody: any
   ) => Promise<unknown>;
 }> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
-  const { updateNotification } = useNotifications();
+  const { updateNotification: updateNotificationAPI} = useNotifications();
+  const dispatch = useDispatch();
   const showErrorRef = useRef(false);
   const [showError, setShowError] = useState(false);
   const { locale } = useIntl();
@@ -120,8 +123,9 @@ const PrimeFeedbackDialog: React.FC<{
   };
 
   const updateNotificationFunction = async () => {
+    dispatch(updateNotification(userNotification.id, { actionTaken: true }));
     const userId = await getUserId();
-    userId && updateNotification(userId, userNotification.id, userNotificationBody);
+    userId && updateNotificationAPI(userId, userNotification.id, userNotificationBody);
   };
 
   const getFeedbackSubmissionDetails = () => {

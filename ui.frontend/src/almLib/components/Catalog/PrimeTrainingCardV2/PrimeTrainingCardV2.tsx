@@ -975,14 +975,13 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          {showSkillsInfo ||
-            (showRatingInfo && (
-              <div className={styles.skillsContainer}>
-                {showSkillsInfo && <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>}
-                {showRatingInfo && showRating && ratingTemplate}
-                {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-              </div>
-            ))}
+          {(showSkillsInfo || showRatingInfo) && (
+            <div className={styles.skillsContainer}>
+              {showSkillsInfo && <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>}
+              {showRatingInfo && showRating && ratingTemplate}
+              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
           {/* SKILLS Row ENDS */}
 
           {/* Title Row Starts */}

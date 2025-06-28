@@ -158,7 +158,9 @@ export const useNotifications = () => {
   }, [config.primeApiURL, dispatch, notifications, next]);
 
   const loadMoreNotifications = useCallback(async () => {
-    if (!next) return;
+    if (!next) {
+      return;
+    }
     try {
       const parsedResponse = await APIServiceInstance.loadMore(next);
       dispatch(
@@ -180,7 +182,9 @@ export const useNotifications = () => {
       }
 
       const userId = await getUserId();
-      if (!userId) return;
+      if (!userId) {
+        return;
+      }
 
       let notification;
       let originalNotifications;
@@ -214,7 +218,7 @@ export const useNotifications = () => {
         );
 
         // Make API call to update server
-        RestAdapter.patch({
+        await RestAdapter.patch({
           url: `${config.primeApiURL}/users/${userId}/userNotifications/${notificationId}`,
           method: "PATCH",
           headers: {
@@ -285,7 +289,9 @@ export const useNotifications = () => {
     }
 
     const userId = await getUserId();
-    if (!userId) return;
+    if (!userId) {
+      return;
+    }
 
     setIsLoading(true);
     try {
@@ -361,7 +367,9 @@ export const useNotifications = () => {
 
       try {
         const userId = await getUserId();
-        if (!userId) return null;
+        if (!userId) {
+          return null;
+        }
 
         const response = await RestAdapter.get({
           url: `${config.primeApiURL}/users/userNotifications/${userNotificationId}`,

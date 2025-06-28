@@ -756,7 +756,7 @@
   "text.provideFeedback": "You have been requested to provide feedback.",
   "text.generatingFeedback": "Please wait while we generate the feedback form...",
   "text.feedbackTakingLonger": "Generating the feedback form is taking longer than expected.",
-  "text.feedbackForCourse": "You have provided feedback for the Course {{{name0}}}.",
+  "text.feedbackForCourse": "You have provided feedback for the ||COURSE|| {{{name0}}}.",
   "text.sendNotification": "We will send you a notification when it is ready.",
   "text.close": "Close",
   "text.closeFeedbackModal": "Close feedback dialog",

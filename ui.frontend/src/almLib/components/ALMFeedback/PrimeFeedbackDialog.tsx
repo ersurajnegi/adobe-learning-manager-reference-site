@@ -42,7 +42,7 @@ const PrimeFeedbackDialog: React.FC<{
     feedbackBody: any
   ) => Promise<unknown>;
 }> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
-  const { updateNotification: updateNotificationAPI} = useNotifications();
+  const { updateNotification: updateNotificationAPI } = useNotifications();
   const dispatch = useDispatch();
   const showErrorRef = useRef(false);
   const [showError, setShowError] = useState(false);

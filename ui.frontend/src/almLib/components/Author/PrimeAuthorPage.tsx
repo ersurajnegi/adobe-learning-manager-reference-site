@@ -54,7 +54,6 @@ const PrimeAuthorPage = (props: any) => {
   // Use props if available, else fallback to params
   let { authorId, authorName, isLegacyAuthor } = props;
 
-
   if (!(authorId && authorName && isLegacyAuthor)) {
     const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
     const queryParam = getQueryParamsFromUrl();

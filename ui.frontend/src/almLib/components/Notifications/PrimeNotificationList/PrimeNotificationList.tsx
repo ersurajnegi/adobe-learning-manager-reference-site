@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useRef, useState } from 'react';
-import { PrimeNotificationItem } from '../PrimeNotificationItem';
-import { useLoadMore } from '../../../hooks/loadMore';
+import { useRef, useState } from "react";
+import { PrimeNotificationItem } from "../PrimeNotificationItem";
+import { useLoadMore } from "../../../hooks/loadMore";
 
-import styles from './PrimeNotificationList.module.css';
-import { useIntl } from 'react-intl';
-import { ALMLoader } from '../../Common/ALMLoader';
+import styles from "./PrimeNotificationList.module.css";
+import { useIntl } from "react-intl";
+import { ALMLoader } from "../../Common/ALMLoader";
 
 const PrimeNotificationsList = (props: any) => {
   const [currId, setCurrId] = useState(0);
@@ -25,24 +25,24 @@ const PrimeNotificationsList = (props: any) => {
   useLoadMore({
     items: notifications,
     callback: loadMoreNotifications,
-    containerId: 'notifications',
+    containerId: "notifications",
     elementRef,
   });
 
   const handleKeyPress = (event: any) => {
-    if (event.code === 'Tab') {
+    if (event.code === "Tab") {
       //setCurrId( currId + 1);
     }
     if (event.shiftKey && event.keyCode === 9) {
       //setCurrId( currId - 1);
     }
-    if (event.code === 'ArrowDown') {
+    if (event.code === "ArrowDown") {
       let notificationItem = document.getElementById(`notification_${currId + 1}`);
 
       notificationItem?.focus();
       setCurrId(currId + 1);
       if (currId === notifications?.length - 1) setCurrId(notifications.length - 1);
-    } else if (event.code === 'ArrowUp') {
+    } else if (event.code === "ArrowUp") {
       let notificationItem = document.getElementById(`notification_${currId - 1}`);
 
       notificationItem?.focus();
@@ -70,8 +70,8 @@ const PrimeNotificationsList = (props: any) => {
     ) : (
       <div className={styles.notificationEmpty}>
         {formatMessage({
-          id: 'alm.notification.empty',
-          defaultMessage: 'No notifications available',
+          id: "alm.notification.empty",
+          defaultMessage: "No notifications available",
         })}
       </div>
     );

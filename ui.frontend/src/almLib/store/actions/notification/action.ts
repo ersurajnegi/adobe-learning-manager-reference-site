@@ -11,7 +11,12 @@ governing permissions and limitations under the License.
 */
 import { AnyAction } from "redux";
 import { PrimeUserNotification } from "../../../models/PrimeModels";
-import { LOAD_NOTIFICATIONS, LOAD_ANNOUNCEMENT, PAGINATE_NOTIFICATIONS, UPDATE_NOTIFICATION } from "./actionTypes";
+import {
+  LOAD_NOTIFICATIONS,
+  LOAD_ANNOUNCEMENT,
+  PAGINATE_NOTIFICATIONS,
+  UPDATE_NOTIFICATION,
+} from "./actionTypes";
 
 export const loadNotifications = (payload: any): AnyAction => ({
   type: LOAD_NOTIFICATIONS,
@@ -30,10 +35,13 @@ export const paginateNotifications = (payload: {
   payload,
 });
 
-export const updateNotification = (notificationId: string, updates: Partial<PrimeUserNotification>): AnyAction => ({
+export const updateNotification = (
+  notificationId: string,
+  updates: Partial<PrimeUserNotification>
+): AnyAction => ({
   type: UPDATE_NOTIFICATION,
   payload: {
     id: notificationId,
-    updates
-  }
+    updates,
+  },
 });

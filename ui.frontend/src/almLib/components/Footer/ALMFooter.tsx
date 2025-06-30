@@ -21,13 +21,35 @@ import {
   openExtensionInSameTab,
   openLink,
 } from '../../utils/native-extensibility';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import { ALMExtensionIframeDialog } from '../Common/ALMExtensionIframeDialog';
+import { useFooter } from '../../hooks/footer';
+import { injectCss } from '../../utils/widgets/utils';
+// @ts-ignore
+import DOMPurify from 'dompurify';
 
 const ALMFooter = (props: any) => {
   const { locale } = useIntl();
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
   const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState('');
+  const { isFooterStylingEnabled, html } = useFooter();
+  const [cssInjected, setCssInjected] = useState(false);
+
+  const propsHtml = props.footerConfig?.htmlCode;
+  const propsCss = props.footerConfig?.cssCode;
+
+  const effectiveStylingEnabled = !!(propsHtml && propsCss) || isFooterStylingEnabled;
+  const effectiveHtml = useMemo(() => {
+    const htmlToSanitize = propsHtml || html;
+    return DOMPurify.sanitize(htmlToSanitize || '');
+  }, [propsHtml, html]);
+
+  useEffect(() => {
+    if (propsHtml && !cssInjected) {
+      injectCss(propsCss);
+      setCssInjected(true);
+    }
+  }, [propsCss, cssInjected]);
 
   const linkClickHandler = (footerData: any) => {
     let link = (getPreferredLocalizedMetadata(footerData, locale) as any).link;
@@ -90,51 +112,57 @@ const ALMFooter = (props: any) => {
   };
 
   return (
-    <div className={styles.header}>
-      <div className={styles.footer}>
-        <div className={styles.footerMenu}>
-          {footerDataRows?.map((footerData, index) => (
-            <Fragment key={`footer-item-${index}`}>
-              <button
-                className={getButtonStyle()}
-                onClick={() => {
-                  linkClickHandler(footerData);
-                }}
-                disabled={props.disableLinks}
-              >
-                {getFooterLabel(footerData)}
-              </button>
-              {getSeparator()}
-            </Fragment>
-          ))}
-          {activeExtension && (
-            <button
-              className={getButtonStyle()}
-              onClick={() => {
-                extensionClickHandler(activeExtension);
-              }}
-              disabled={props.disableLinks}
-            >
-              {getFooterLabel(activeExtension.localizedMetadata)}
-            </button>
+    <>
+      {effectiveStylingEnabled ? (
+        <div className="custom-footer" dangerouslySetInnerHTML={{ __html: effectiveHtml }} />
+      ) : (
+        <div className={styles.header}>
+          <div className={styles.footer}>
+            <div className={styles.footerMenu}>
+              {footerDataRows?.map((footerData, index) => (
+                <Fragment key={`footer-item-${index}`}>
+                  <button
+                    className={getButtonStyle()}
+                    onClick={() => {
+                      linkClickHandler(footerData);
+                    }}
+                    disabled={props.disableLinks}
+                  >
+                    {getFooterLabel(footerData)}
+                  </button>
+                  {getSeparator()}
+                </Fragment>
+              ))}
+              {activeExtension && (
+                <button
+                  className={getButtonStyle()}
+                  onClick={() => {
+                    extensionClickHandler(activeExtension);
+                  }}
+                  disabled={props.disableLinks}
+                >
+                  {getFooterLabel(activeExtension.localizedMetadata)}
+                </button>
+              )}
+            </div>
+          </div>
+          {activeExtension && extensionAppIframeUrl?.length ? (
+            <ALMExtensionIframeDialog
+              href={extensionAppIframeUrl}
+              classes="extensionDialog"
+              onClose={iframeCloseHandler}
+              onProceed={iframeCloseHandler}
+              action={InvocationType.LEARNER_FOOTER}
+              width={`${activeExtension.width}`}
+              height={`${activeExtension.height}`}
+              extension={activeExtension}
+            ></ALMExtensionIframeDialog>
+          ) : (
+            ''
           )}
         </div>
-      </div>
-      {activeExtension && extensionAppIframeUrl?.length ? (
-        <ALMExtensionIframeDialog
-          href={extensionAppIframeUrl}
-          classes="extensionDialog"
-          onClose={iframeCloseHandler}
-          onProceed={iframeCloseHandler}
-          action={InvocationType.LEARNER_FOOTER}
-          width={`${activeExtension.width}`}
-          height={`${activeExtension.height}`}
-          extension={activeExtension}
-        ></ALMExtensionIframeDialog>
-      ) : (
-        ''
       )}
-    </div>
+    </>
   );
 };
 

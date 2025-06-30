@@ -50,8 +50,7 @@ const notifications: Reducer<PrimeUserNotification[] | null, AnyAction> = (
       return [...state, ...(action.payload.notifications || [])];
     }
     case UPDATE_NOTIFICATION: {
-      if (!state) return state;
-      return state.map(notification => 
+      return state!.map(notification => 
         notification.id === action.payload.id 
           ? { 
               id: notification.id,

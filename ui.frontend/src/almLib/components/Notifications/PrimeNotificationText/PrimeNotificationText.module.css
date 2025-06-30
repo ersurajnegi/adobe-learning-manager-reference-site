@@ -27,7 +27,7 @@ governing permissions and limitations under the License.
   margin-bottom: 4px;
 }
 
-@media (max-width: var(--prime-mobile-device-breakpoint)) {
+@media (max-width: 768px) {
   .notificationText {
     font-size: var(--prime-font-size-13);
   }

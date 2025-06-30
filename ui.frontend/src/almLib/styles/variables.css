@@ -31,7 +31,7 @@ governing permissions and limitations under the License.
   --light-grey-4: #eaeaea;
   --dark-grey-5: #666;
   --dark-grey-6: #ccc;
-  --dark-grey-7: #999;
+  --dark-grey-7: #999999;
   --dark-grey-8: #4b4b4b;
 
   --prime-font-size-8: 8px;
@@ -44,8 +44,10 @@ governing permissions and limitations under the License.
   --prime-font-size-16: 16px;
   --prime-font-size-18: 18px;
   --prime-font-size-20: 20px;
+  --prime-font-size-21: 21px;
   --prime-font-size-22: 22px;
   --prime-font-size-24: 24px;
+  --prime-font-size-25: 25px;
   --prime-font-size-28: 28px;
   --prime-font-size-32: 32px;
   --prime-font-size-36: 36px;

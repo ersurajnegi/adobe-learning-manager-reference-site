@@ -113,8 +113,7 @@ const PrimeTrainingPage = (props: any) => {
   const trainingOverviewPath = config.trainingOverviewPath;
 
   // Prefer props, fallback to params
-  let trainingId = props.trainingId;
-  let trainingInstanceId = props.instanceId;
+  let { trainingId, trainingInstanceId } = props;
 
   if (!trainingId || !trainingInstanceId) {
     const pathParams = getPathParams(trainingOverviewPath, [

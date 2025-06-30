@@ -1162,7 +1162,7 @@
   "alm.qrcode.success.attendance.on": "on",
   "alm.qrcode.returntohome": "Return to Home",
   "alm.qrcode.loading": "Loading, please wait...",
-  "alm.qrcode.goto.course": "Go to course",
+  "alm.qrcode.goto.course": "Go to ||COURSE||",
   "alm.qrcode.success.enrollment": "Successfully enrolled ",
   "alm.qrcode.success.completion": "Successfully completed",
   "alm.qrcode.success.enrollmentandcompletion": "Succesfully enrolled and completed"

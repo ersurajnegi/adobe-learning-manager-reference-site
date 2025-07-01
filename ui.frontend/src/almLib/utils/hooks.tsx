@@ -432,7 +432,7 @@ const useRatingsTemplate = (
     const ratingLabel = formatMessage({ id: messageId }, messageParams);
 
     return (
-      <div className={`${ratingsContainer} ${starContainer}`} title={ratingLabel}>
+      <div className={`${ratingsContainer} ${starContainer}`} title={ratingLabel} data-automationid={`${training?.localizedMetadata[0]?.name}-ratingContainer`}>
         {<Star />}
         <span className={`${styleRating}`}>{avgRating}/5</span> ({ratingCountLabel})
       </div>

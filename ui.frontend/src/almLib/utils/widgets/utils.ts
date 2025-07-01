@@ -994,3 +994,12 @@ export const setIsCustomPage = (isCustomPage: boolean) => {
 export const getIsCustomPage = () => {
   return _isCustomPage;
 };
+
+export const injectCss = (url: string) => {
+  if (!document.querySelector(`link[href='${url}']`)) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = url;
+    document.head.appendChild(link);
+  }
+};
